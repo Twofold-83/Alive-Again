@@ -22,6 +22,15 @@ suite('E2E-SETS', 3137, async (t) => {
   await D.done();
   await D.add('fridge');
   const fridge = await D.p.evaluate(() => window.__lastAdded);
+  {
+    // put it where no exit sign will be drawn over it, so clicking it later picks the fridge
+    const b = await sel(D, fridge).boundingBox(),
+      st = await D.p.locator('#stage').boundingBox();
+    await D.p.mouse.move(b.x + b.width / 2, b.y + b.height - 4);
+    await D.p.mouse.down();
+    await D.p.mouse.move(st.x + st.width * 0.35, st.y + st.height * 0.7, { steps: 8 });
+    await D.p.mouse.up();
+  }
   await D.done();
   /* the first room goes on the map; a second room, connected by a way out the Player cannot see */
   await D.opt('Map & campaigns');
