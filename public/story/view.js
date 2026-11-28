@@ -2,15 +2,15 @@
 import { watchCard } from './battle-ui.js';
 import { renderPrep } from './prep.js';
 import { renderInspect } from './closeup-ui.js';
+import { refreshInventory } from './inventory.js';
 import { assetUrl } from '../core/catalog.js';
 import { LAYERS as MODULES, STORY_TYPES as TYPES, PLAYER_MODES } from '../shared/rules.js';
 import { audio } from '../core/audio.js';
-import { h, clamp, add } from '../core/dom.js';
+import { h, clamp, add, $, rid, toast, keepFocus } from '../core/dom.js';
 import { glyphNode } from '../stage/render.js';
 import { mapOpen } from '../build/map.js';
 import { guidedKey, guidedTool, buildGuided } from './guided.js';
-import { $, rid, toast } from '../core/dom.js';
-import { myTurn, shown, directing, stage, heroTurn, mods, app } from '../core/state.js';
+import { myTurn, shown, directing, stage, heroTurn, mods, app, markPending, dropPending } from '../core/state.js';
 import { paint, changed, changedQuiet, saveDraft } from './turn.js';
 import { renderChrome, tick } from '../shell/chrome.js';
 import { buildFoot } from './player.js';
@@ -52,6 +52,7 @@ export function render() {
   audio.setMood(scene.mood);
   renderChrome();
   renderSheet();
+  refreshInventory(); // open over the stage: it shows the story as it stands now
   const key = [
     app.S.you,
     app.S.turn,
@@ -85,8 +86,8 @@ export function render() {
   if (mapOpen()) return; // the map covers the tools while it is open
   if (key !== app.uiKey) {
     app.uiKey = key;
-    buildPanel();
-    buildFoot();
+    keepFocus($('#panel'), buildPanel); // typing goes on where it was, whatever was redrawn
+    keepFocus($('#foot'), buildFoot);
   } else refreshMarks();
   tick();
 }
@@ -193,9 +194,13 @@ export function setRules(patch) {
       { id: rid(), name: 'Gold', value: 0, max: null },
     ];
   app.S.rules = rules;
+  markPending('rules', rules); // shown at once; a state already on its way must not take it back
   saveDraft();
   render();
-  act('settings', { rules }, 3).catch((e) => toast(e.message));
+  act('settings', { rules }, 3).catch((e) => {
+    if (app.pending.rules && app.pending.rules.value === rules) dropPending('rules');
+    toast(e.message);
+  });
 }
 
 /* ---------- panel ---------- */

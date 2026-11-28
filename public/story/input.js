@@ -3,14 +3,16 @@
 import { paintAt } from './screens/scene.js';
 import { isDoll, handPoint } from '../core/dolls.js';
 import { battleCmd } from './battle-ui.js';
-import { clamp, clone } from '../core/dom.js';
+import { clamp, clone, rid, r3, toast } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app } from '../core/state.js';
 import { G, guidedPick, guidedMark, guidedTool } from './guided.js';
-import { rid, r3, toast, $ } from '../core/dom.js';
 import { changed, rebuild, paint, undo, submit } from './turn.js';
 import { walkHero, setReply, hideVerbs, showThingMenu, intend, oneAction } from './walk.js';
 import { render } from './view.js';
 import { mapOpen } from '../build/map.js';
+import { topModal } from '../core/overlay.js';
+import { skipCut } from './cuts.js';
+import { dropTrack, trackEnd, autoTrack, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity } from './director.js';
 
 let drag = null;
@@ -18,16 +20,10 @@ function stagePos(ev) {
   const r = stage.firstElementChild.getBoundingClientRect(); // the world layer: correct even while the camera is zoomed in
   return { x: clamp((ev.clientX - r.left) / r.width, 0, 1), y: clamp((ev.clientY - r.top) / r.height, 0, 1) };
 }
-export function dropTrack(id) {
-  app.draft.tracks = app.draft.tracks.filter((t) => t.id !== id);
-}
-export function trackEnd(id) {
-  const t = app.draft.tracks.find((x) => x.id === id);
-  return t ? t.pts[t.pts.length - 3] : 0;
-}
+export { dropTrack, trackEnd, autoTrack }; // director.js finds them here
 
 stage.addEventListener('pointerdown', (ev) => {
-  if (app.cut) return void app.cut.skip();
+  if (app.cut) return void skipCut();
   if (!myTurn() || app.submitting) return;
   ev.preventDefault();
   if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur();
@@ -132,7 +128,7 @@ stage.addEventListener('pointerdown', (ev) => {
       drag = { e: hit, dx: hit.x - p.x, dy: hit.y - p.y };
       if (app.rec) {
         const off = trackEnd(hit.id); // a thing's moves follow each other; different things move together
-        if (off >= 10000) {
+        if (off >= STEP_MS) {
           toast('This one already moves for the full 10 seconds of the step');
           drag = null;
         } else drag.take = { t0: performance.now(), off, last: off, pts: [off, r3(hit.x), r3(hit.y)] };
@@ -169,7 +165,7 @@ stage.addEventListener('pointermove', (ev) => {
   const tk = drag.take;
   if (tk) {
     const t = Math.round(tk.off + performance.now() - tk.t0);
-    if (t >= 10000) return endDrag();
+    if (t >= STEP_MS) return endDrag();
     if (t - tk.last >= 50) {
       tk.pts.push(t, r3(drag.e.x), r3(drag.e.y));
       tk.last = t;
@@ -187,7 +183,7 @@ function endDrag() {
   if (d.take) {
     // store the recorded move
     const tk = d.take,
-      t = Math.min(10000, Math.round(tk.off + performance.now() - tk.t0));
+      t = Math.min(STEP_MS, Math.round(tk.off + performance.now() - tk.t0));
     tk.pts.push(Math.max(t, tk.last + 1), r3(d.e.x), r3(d.e.y));
     storeTrack(d.e.id, tk.off, tk.pts);
     app.uiKey = '';
@@ -199,39 +195,20 @@ function endDrag() {
   }
   if (myTurn()) changed();
 }
-function storeTrack(id, off, pts) {
-  const old = app.draft.tracks.find((x) => x.id === id);
-  if (old && old.pts[old.pts.length - 3] <= off) old.pts.push(...pts);
-  else {
-    dropTrack(id);
-    app.draft.tracks.push({ id, pts });
-  }
-}
-/** A ready-made move: steps are [milliseconds, x, y]. It follows that thing's earlier moves in this step. */
-export function autoTrack(e, steps) {
-  const off = trackEnd(e.id);
-  let t = off;
-  const pts = [off, r3(e.x), r3(e.y)];
-  for (const [dt, x, y] of steps) {
-    t += dt;
-    if (t > 10000) break;
-    pts.push(Math.round(t), r3(clamp(x, 0, 1)), r3(clamp(y, 0.08, 1)));
-  }
-  if (pts.length < 6) {
-    toast('This one already moves for the full 10 seconds of the step');
-    return false;
-  }
-  storeTrack(e.id, off, pts);
-  e.x = pts[pts.length - 2];
-  e.y = pts[pts.length - 1];
-  return true;
-}
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
 
 /* ---------- keyboard (computers) ---------- */
+/** Something covers the story screen: the keys are not for the stage behind it. */
+const showing = (sel) => {
+  const el = document.querySelector(sel);
+  return !!el && !el.hidden;
+};
+function keysElsewhere() {
+  return !app.S || !app.code || app.S.rpg || !!topModal() || showing('#story') || mapOpen() || showing('#dollmaker') || showing('#spriteed');
+}
 document.addEventListener('keydown', (ev) => {
-  if (!app.S || !app.code || !$('#story').hidden || mapOpen()) return;
+  if (keysElsewhere()) return;
   if (ev.key === 'Escape' && (app.walkMode || app.verb)) {
     app.walkMode = false;
     app.verb = '';
@@ -257,7 +234,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
     ev.preventDefault();
     submit();
-  } else if (ev.key === 'Escape' && app.cut) app.cut.skip();
+  } else if (ev.key === 'Escape' && app.cut) skipCut();
   else if (!typing && directing() && app.selId) {
     const sel = app.draft.entities.find((e) => e.id === app.selId);
     if (!sel) return;

@@ -7,6 +7,7 @@ import { $ } from './core/dom.js';
 import { rpgInit } from './dungeon/screen.js';
 import { loadPack, loadPixel, loadOwn } from './core/catalog.js';
 import { boot } from './shell/home.js';
+import { initOverlays } from './core/overlay.js';
 
 document.addEventListener(
   'pointerdown',
@@ -25,6 +26,7 @@ document.addEventListener(
   },
   { capture: true },
 );
+initOverlays();
 rpgInit();
 initDisplay();
 loadOwn();

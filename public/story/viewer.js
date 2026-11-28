@@ -11,7 +11,8 @@ import { app } from '../core/state.js';
 let story = null,
   storyAt = 0,
   storyCut = null,
-  playing = false;
+  playing = false,
+  nextPage = 0;
 function storyOpts() {
   return { code: app.code, names: story.names, seeHidden: app.S && app.S.you === 'director' };
 }
@@ -37,6 +38,8 @@ function showFrame() {
 }
 function stopPlay() {
   playing = false;
+  clearTimeout(nextPage); // a page waiting to start must not start a second playback
+  nextPage = 0;
   if (storyCut) storyCut.skip();
   storyCut = null;
   $('#storyPlay').textContent = '▶ Play';
@@ -52,9 +55,14 @@ function playFrom(i) {
     { ...storyOpts(), by: story.history[i].by, sfx: audio.sfx },
     () => {
       storyCut = null;
-      if (playing) setTimeout(() => playFrom(i + 1), 700);
+      if (playing) nextPage = setTimeout(() => playFrom(i + 1), 700);
     },
   );
+}
+/** Close the story so far (also when the story is left). */
+export function closeStory() {
+  if (story) stopPlay();
+  $('#story').hidden = true;
 }
 $('#storyPrev').onclick = () => {
   stopPlay();
@@ -75,10 +83,7 @@ $('#storyPlay').onclick = () => {
   $('#storyPlay').textContent = 'Pause';
   playFrom(storyAt >= story.history.length - 1 ? 0 : storyAt);
 };
-$('#storyClose').onclick = () => {
-  stopPlay();
-  $('#story').hidden = true;
-};
+$('#storyClose').onclick = closeStory;
 $('#storySave').onclick = () => {
   const a = h('a', {
     href: URL.createObjectURL(new Blob([JSON.stringify(story, null, 1)], { type: 'application/json' })),

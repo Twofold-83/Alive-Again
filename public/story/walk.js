@@ -1,8 +1,8 @@
 /* What the Player does on the stage: walking (once per turn), answering what the Director asked, verbs on active objects. */
-import { clamp, h, add } from '../core/dom.js';
+import { clamp, h, add, toast } from '../core/dom.js';
 import { findWalk, sample } from '../stage/level.js';
-import { toast, $ } from '../core/dom.js';
-import { hero, heroStart, app } from '../core/state.js';
+import { hero, heroStart, heroTurn, app } from '../core/state.js';
+import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { saveDraft, paint, changed, rebuild, submit } from './turn.js';
 import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
@@ -80,15 +80,27 @@ function spring(me, thing) {
   audio.sfx('alarm');
   saveDraft();
   render();
-  setTimeout(() => {
+  const turn = app.S.turn;
+  clearTimeout(app.trapTimer);
+  app.trapTimer = setTimeout(() => {
+    app.trapTimer = 0;
     me.fx = '';
-    submit();
+    if (app.S && app.S.turn === turn && heroTurn()) submit();
   }, 1300);
 }
 export function undoWalk() {
   const me = hero(app.draft),
     st = heroStart();
   stopWalkAnim();
+  if (app.trapTimer || app.draft.tripped) {
+    /* taken back before the trap could go off: nothing happened after all */
+    clearTimeout(app.trapTimer);
+    app.trapTimer = 0;
+    const thing = app.draft.entities.find((e) => e.id === app.draft.tripped);
+    if (thing) thing.fx = '';
+    if (me) me.fx = '';
+    app.draft.tripped = '';
+  }
   if (me && st) {
     me.x = st.x;
     me.y = st.y;
@@ -116,8 +128,7 @@ export function setReply(r) {
 }
 /* ---------- acting on the stage: a verb, aimed at a thing or at a spot ---------- */
 export function hideVerbs() {
-  const v = $('#verbs');
-  if (v) v.remove();
+  closeOverlay('verbs');
 }
 /** Where the hero ends up for a click at x, y: on the spot if one can stand there, else straight below it (a click high on a wall). */
 function standBelow(x, y) {
@@ -136,17 +147,18 @@ function react(e, verb) {
   }
   app.draft.reacted = [...(app.draft.reacted || []).filter((r) => !(r.id === e.id && r.verb === verb)), { id: e.id, verb }].slice(-8);
   if (re.text) note(`${verb}: ${called(e)}`, re.text);
-  else if ($('#reaction')) $('#reaction').remove();
+  else closeOverlay('reaction');
   audio.sfx('pop');
   changed();
   return true;
 }
 /** A note over the stage that the Player clicks away: what a thing answered, or why nothing happened. */
 function note(title, text) {
-  const old = $('#reaction');
-  if (old) old.remove();
-  const box = h('div', { id: 'reaction', onclick: () => box.remove() }, h('b', {}, title), h('p', {}, text), h('small', {}, 'click to close'));
-  add($('#stageWrap'), box);
+  closeOverlay('reaction');
+  const close = () => closeOverlay('reaction');
+  const box = openOverlay('reaction', { parent: 'stage', closeOn: ['turn'], onEscape: close });
+  box.onclick = close;
+  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, 'click to close'));
 }
 /**
  * In an adventure a turn holds one walk and one action. The action is whichever came last: something aimed at the
@@ -187,33 +199,25 @@ export function intend(verb, what, p) {
 /** A clickable thing was clicked: the actions the Director offers on it. */
 export function showThingMenu(what, p, ev) {
   hideVerbs();
-  const wrap = $('#stageWrap'),
-    r = wrap.getBoundingClientRect();
-  add(
-    wrap,
-    h(
-      'div',
-      {
-        id: 'verbs',
-        class: 'clickmenu',
-        style: `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`,
-      },
-      h('b', {}, called(what)),
-      what.active.verbs.map((v) =>
-        h(
-          'button',
-          {
-            onclick: () => {
-              hideVerbs();
-              intend(v, what, p);
-            },
+  const menu = openOverlay('verbs', { parent: 'stage', class: 'clickmenu', closeOn: ['turn'], onEscape: hideVerbs }),
+    r = menu.parentElement.getBoundingClientRect();
+  menu.style.cssText = `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`;
+  add(menu, [
+    h('b', {}, called(what)),
+    what.active.verbs.map((v) =>
+      h(
+        'button',
+        {
+          onclick: () => {
+            hideVerbs();
+            intend(v, what, p);
           },
-          v,
-        ),
+        },
+        v,
       ),
-      h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),
     ),
-  );
+    h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),
+  ]);
 }
 /** Before sending the turn: a walk still being shown jumps to its end. */
 export function settleWalk() {

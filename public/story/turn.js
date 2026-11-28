@@ -13,8 +13,10 @@ import { History } from '../core/history.js';
 import { normScene, stepFields, playerFields } from '../shared/scene-model.js';
 import { resetGuided, guidedStart, guidedTool } from './guided.js';
 import { $, toast } from '../core/dom.js';
-import { myTurn, directing, stage, hero, shown, heroTurn, app } from '../core/state.js';
-import { stopWalkAnim, settleWalk } from './walk.js';
+import { myTurn, directing, stage, hero, shown, heroTurn, app, holdPending, resetTurnUi } from '../core/state.js';
+import { settleWalk } from './walk.js';
+import { playCut, skipCut, clearCuts, onCutsIdle } from './cuts.js';
+import { closeAll } from '../core/overlay.js';
 import { renderChrome } from '../shell/chrome.js';
 import { render, renderSheet } from './view.js';
 import { act } from '../core/net.js';
@@ -30,7 +32,7 @@ export function onState(s) {
     return;
   } // dungeon mode has its own screen and its own engine
   const prev = app.S;
-  if (app.cuPending) s.closeups = app.cuPending; // the Director's close-up edits not yet confirmed by the server win
+  holdPending(prev, s); // the Director's own changes not yet confirmed by the server win
   normScene(s.scene);
   normScene(s.before);
   app.S = s;
@@ -39,26 +41,16 @@ export function onState(s) {
   const newTurn = !prev || prev.turn !== s.turn || prev.you !== s.you || prev.ended !== s.ended;
   const fought = !!prev && !!s.fight && s.fight.n > ((prev.fight && prev.fight.n) || 0); // new events of a battle came with this state
   if (newTurn) {
+    clearCuts(); // what was still playing (or waiting to) belongs to the turn that is over
     app.submitting = false;
-    app.selId = null;
-    app.selInv = null;
-    app.rec = false;
-    app.drawOn = false;
-    app.walkMode = false;
-    app.verb = '';
-    app.actionsOpen = false;
-    stopWalkAnim();
-    for (const id of ['verbs', 'reaction', 'picture', 'check']) {
-      const box = document.getElementById(id);
-      if (box) box.remove(); // menus and notes of the turn that is over
-    }
+    resetTurnUi();
+    closeAll('turn'); // menus, notes and cards of the turn that is over
     resetGuided();
     initDraft();
     history.reset();
     noteChange();
     if (directing()) guidedStart(app.draft);
     if (prev && s.lastTimeout && prev.turn !== s.turn && prev.you === prev.whose && !s.hotseat) toast('Time ran out — your turn was sent as it was');
-    if (app.cut) app.cut.skip();
     if (prev && !prev.ended && s.ended) audio.sfx('theend');
     if (prev && prev.turn !== s.turn && s.turn > 0 && !s.ended && !fought) {
       // present what just happened before handing over control
@@ -67,28 +59,21 @@ export function onState(s) {
         const first = s.scene.steps[0] || s.scene;
         if (!first.card) first.card = s.info.title;
       } // the story opens on its title
-      app.cut = playTurn(
-        stage,
-        s.before,
-        s.scene,
-        {
-          ...stageOpts(),
-          selId: null,
-          pendingRoll: 0,
-          dest: null,
-          camFrame: false,
-          by,
-          sfx: audio.sfx,
-          who: s.names[by],
-          stinger: myTurn() ? (s.hotseat ? `${s.whose === 'director' ? 'Director' : 'Player'}’s turn` : 'Your turn') : '',
-        },
+      const stinger = myTurn() ? (s.hotseat ? `${s.whose === 'director' ? 'Director' : 'Player'}’s turn` : 'Your turn') : '';
+      playCut(
+        'turn',
+        (done) =>
+          playTurn(
+            stage,
+            s.before,
+            s.scene,
+            { ...stageOpts(), selId: null, pendingRoll: 0, dest: null, camFrame: false, by, sfx: audio.sfx, who: s.names[by], stinger },
+            done,
+          ),
         () => {
-          app.cut = null;
-          if (myTurn()) {
-            audio.blip();
-            if (navigator.vibrate) navigator.vibrate(120);
-          }
-          render();
+          if (!myTurn()) return;
+          audio.blip();
+          if (navigator.vibrate) navigator.vibrate(120);
         },
       );
     }
@@ -101,38 +86,38 @@ export function onState(s) {
       history.reset();
       noteChange();
     }
-    app.fightQueue.push({ before: s.fight.before, events: s.fight.events, mine: prev.you === 'player' || !!prev.hotseat });
-    playFights();
+    queueFight({ before: s.fight.before, events: s.fight.events, mine: prev.you === 'player' || !!prev.hotseat });
   }
   render();
 }
 
-/** Play the battle events that have come in, one batch after the other; the panels follow the stage (app.fight). */
-function playFights() {
-  if (app.cut || !app.fightQueue.length) return;
-  const f = app.fightQueue.shift();
-  app.fight = { frame: null, msg: '', mine: f.mine };
-  app.uiKey = '';
-  app.cut = playFight(
-    stage,
-    normScene(f.before),
-    f.events,
-    {
-      ...stageOpts(),
-      sfx: audio.sfx,
-      onChange(frame, msg) {
-        Object.assign(app.fight, { frame, msg });
-        syncBattle();
-      },
+/** A batch of battle events, played after whatever is on the stage now; the panels follow the stage (app.fight). */
+function queueFight(f) {
+  playCut(
+    'fight',
+    (done) => {
+      app.fight = { frame: null, msg: '', mine: f.mine };
+      app.uiKey = '';
+      return playFight(
+        stage,
+        normScene(f.before),
+        f.events,
+        {
+          ...stageOpts(),
+          sfx: audio.sfx,
+          onChange(frame, msg) {
+            Object.assign(app.fight, { frame, msg });
+            syncBattle();
+          },
+        },
+        done,
+      );
     },
-    () => {
-      app.cut = null;
+    (more) => {
       app.fight = null;
       app.liveBusy = false;
       app.uiKey = '';
-      if (app.fightQueue.length) return playFights();
-      if (myTurn() && !app.S.scene.battle) audio.blip(); // the fight is over and the turn is mine
-      render();
+      if (!more && myTurn() && !app.S.scene.battle) audio.blip(); // the fight is over and the turn is mine
     },
   );
 }
@@ -319,7 +304,7 @@ export function finalScene() {
 
 export async function submit() {
   if (app.submitting || !myTurn()) return;
-  if (app.cut) app.cut.skip();
+  skipCut(true);
   settleWalk();
   app.submitting = true;
   render();
@@ -365,7 +350,7 @@ export async function submit() {
 }
 /** Preparing a campaign: try the stage out as the Player, or end the test — then everything is as it was before. */
 export async function testPlay(stop) {
-  if (app.cut) app.cut.skip();
+  skipCut(true);
   if (!stop) {
     if (app.submitting || !directing()) return;
     app.submitting = true;
@@ -390,7 +375,6 @@ function stageOpts() {
     pendingRoll: heroTurn()
       ? app.draft.rollWant || (app.draft.reply && app.draft.reply.roll && !(app.draft.ask && app.draft.ask.rolled) ? app.draft.ask.sides : 0)
       : 0,
-    dice: app.rollShow || undefined,
     noAct: (heroTurn() && app.S.rules.player === 'tell') || !!app.S.scene.battle || app.S.settings.actLine === false, // the line of what the Player did can be switched off
     seeHidden: app.S.you === 'director', // invisible things: faint for the Director, not there for the Player
     showStart: directing(),
@@ -408,17 +392,19 @@ function stageOpts() {
 
 /** Play the turn as the Player will see it: every step in order, starting from how the turn began. */
 export function previewCut() {
-  if (app.cut) return app.cut.skip();
+  if (app.cut) return skipCut();
   audio.unlock();
-  app.cut = playTurn(
-    stage,
-    app.S.scene,
-    finalScene(),
-    { ...stageOpts(), selId: null, camFrame: false, by: 'director', sfx: audio.sfx, who: '▶ Preview', noLead: true },
-    () => {
-      app.cut = null;
-      render();
-    },
+  const before = app.S.scene,
+    after = finalScene();
+  playCut('preview', (done) =>
+    playTurn(
+      stage,
+      before,
+      after,
+      { ...stageOpts(), selId: null, camFrame: false, by: 'director', sfx: audio.sfx, who: '▶ Preview', noLead: true },
+      done,
+    ),
   );
   render();
 }
+onCutsIdle(() => render());

@@ -2,6 +2,7 @@
  * it is remembered in this browser and changes nothing for the other person. The looks themselves are CSS
  * (css/game.css, "screen filters"): a class on <body>. */
 import { h, $ } from '../core/dom.js';
+import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 
 export const FILTERS = [
   ['crt', 'Old monitor', 'Scan lines, edges in shadow'],
@@ -26,14 +27,17 @@ export function setFilter(id) {
 }
 /** The little menu under the FX button in the top bar. */
 export function toggleFilterMenu(anchor) {
-  const old = $('#lookMenu');
-  if (old) return void old.remove();
-  const r = anchor.getBoundingClientRect();
-  const menu = h(
-    'div',
-    { id: 'lookMenu', style: `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px` },
+  if (overlayOpen('lookMenu')) return closeOverlay('lookMenu');
+  const r = anchor.getBoundingClientRect(),
+    close = () => closeOverlay('lookMenu');
+  const away = (ev) => {
+    if (!menu.contains(ev.target)) close();
+  };
+  const menu = openOverlay('lookMenu', { onEscape: close, onClose: () => document.removeEventListener('pointerdown', away) });
+  menu.style.cssText = `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px`;
+  menu.replaceChildren(
     h('b', {}, 'Screen filter'),
-    FILTERS.map(([id, name, hint]) =>
+    ...FILTERS.map(([id, name, hint]) =>
       h(
         'button',
         {
@@ -41,7 +45,7 @@ export function toggleFilterMenu(anchor) {
           class: currentFilter() === id ? 'on' : '',
           onclick: () => {
             setFilter(id);
-            menu.remove();
+            close();
           },
         },
         name,
@@ -49,17 +53,9 @@ export function toggleFilterMenu(anchor) {
       ),
     ),
   );
-  document.body.append(menu);
-  setTimeout(
-    () =>
-      document.addEventListener('pointerdown', function away(ev) {
-        if (!menu.contains(ev.target)) {
-          menu.remove();
-          document.removeEventListener('pointerdown', away);
-        }
-      }),
-    0,
-  );
+  setTimeout(() => {
+    if (menu.isConnected) document.addEventListener('pointerdown', away);
+  }, 0);
 }
 /** The same choice on the start screen. */
 export function initDisplay() {

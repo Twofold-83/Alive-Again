@@ -5,26 +5,25 @@
  * Data: shared/closeups.js; drawing: stage/closeup.js; the Director's tools: screens/closeup.js.
  */
 import { h, clamp, toast } from '../core/dom.js';
-import { app, directing, myTurn, shown } from '../core/state.js';
+import { app, directing, myTurn, shown, markPending, dropPending } from '../core/state.js';
 import { renderCloseup } from '../stage/closeup.js';
 import { G, guidedTool } from './guided.js';
 import { audio } from '../core/audio.js';
 import { act } from '../core/net.js';
-import { submit } from './turn.js';
+import { submit, changed } from './turn.js';
+import { openOverlay, closeOverlay } from '../core/overlay.js';
 
 let saveT = 0;
 /** The Director's close-ups changed: keep them with the story (a moment later, so dragging does not flood). */
 export function saveCloseups(now) {
   clearTimeout(saveT);
-  app.cuPending = app.S.closeups || []; // kept over any state that arrives before the server has them
-  const send = () => {
-    const list = app.cuPending;
-    return act('closeups', { list }, 3)
-      .catch((e) => toast(e.message))
-      .finally(() => {
-        if (app.cuPending === list && !saveT) app.cuPending = null;
-      });
-  };
+  const list = app.S.closeups || [];
+  markPending('closeups', list); // kept over any state that arrives before the server has them
+  const send = () =>
+    act('closeups', { list }, 3).catch((e) => {
+      if (app.pending.closeups && app.pending.closeups.value === list && !saveT) dropPending('closeups'); // refused: the server's stand
+      toast(e.message);
+    });
   if (now) {
     saveT = 0;
     return send();
@@ -35,28 +34,19 @@ export function saveCloseups(now) {
   }, 500);
 }
 
-const box = () => document.querySelector('#inspect');
+const frames = { player: null, editor: null }; // each picture frame is made once; the editor's has its drag wired in
 /** Called on every render: puts the right close-up over the stage, or takes it away. */
 export function renderInspect(rebuild) {
   const S = app.S,
     list = S.closeups || [];
-  let el = box();
   const editing = directing() && guidedTool() === 'closeup' && list.find((c) => c.id === G.cu),
     sc = shown(),
     seeing =
       !editing && S.you === 'player' && sc.inspect && !(myTurn() && app.draft.leftInspect) && !app.cut && list.find((c) => c.id === sc.inspect.id);
-  if (!editing && !seeing) {
-    if (el) el.remove();
-    return;
-  }
+  if (!editing && !seeing) return closeOverlay('inspect', 'code');
   const cu = editing || seeing,
     over = editing || (sc.inspect && sc.inspect.over === 'stage');
-  if (!el || el._over !== !!over) {
-    if (el) el.remove();
-    el = h('div', { id: 'inspect', class: over ? 'over' : 'black' });
-    el._over = !!over;
-    (over ? document.querySelector('#stageWrap') : document.body).append(el);
-  }
+  const el = openOverlay('inspect', { parent: over ? 'stage' : 'body', class: over ? 'over' : 'black', modal: true });
   if (editing) return drawEditor(el, cu, rebuild);
   drawPlayer(el, cu, sc, rebuild);
 }
@@ -66,7 +56,7 @@ function drawPlayer(el, cu, sc, rebuild) {
   const mine = myTurn() && !app.submitting,
     verbs = cu.verbs.length ? cu.verbs : ['Look at'],
     narr = (sc.inspect && sc.inspect.narr) || '';
-  const frame = el._frame || (el._frame = h('div', { class: 'cuframe' }));
+  const frame = (frames.player ||= h('div', { class: 'cuframe' }));
   renderCloseup(frame, app.code, cu, { mark: sc.point && sc.point.cu === cu.id ? sc.point.id : '' });
   const act = (verb, id) => {
     if (!mine) return toast('Wait for your turn');
@@ -113,7 +103,7 @@ function drawPlayer(el, cu, sc, rebuild) {
                 class: app.inspectVerb === v ? 'on' : '',
                 onclick: () => {
                   app.inspectVerb = app.inspectVerb === v ? '' : v;
-                  rebuild();
+                  renderInspect(rebuild); // only the close-up shows which action is picked
                 },
               },
               v,
@@ -130,7 +120,7 @@ function drawPlayer(el, cu, sc, rebuild) {
           onclick: () => {
             app.draft.leftInspect = true; // told with the turn; until then the stage is theirs again
             app.inspectVerb = '';
-            rebuild();
+            changed();
           },
         },
         'Exit',
@@ -147,10 +137,10 @@ function drawPlayer(el, cu, sc, rebuild) {
 
 /* ---------- the Director ---------- */
 function drawEditor(el, cu, rebuild) {
-  const frame = el._frame || (el._frame = h('div', { class: 'cuframe' }));
+  const fresh = !frames.editor,
+    frame = (frames.editor ||= h('div', { class: 'cuframe' }));
   renderCloseup(frame, app.code, cu, { edit: true, selId: G.cuSel });
-  if (!frame._wired) {
-    frame._wired = true;
+  if (fresh) {
     let drag = null;
     frame.addEventListener('pointerdown', (ev) => {
       const cur = (app.S.closeups || []).find((c) => c.id === G.cu);

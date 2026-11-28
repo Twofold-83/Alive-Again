@@ -7,7 +7,8 @@
 import { isDoll, poseEditor } from '../core/dolls.js';
 import { assetUrl } from '../core/catalog.js';
 import { h } from '../core/dom.js';
-import { openCheck } from './dice.js';
+import { openCheck, checkOpen } from './dice.js';
+import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { battleBox } from './battle-ui.js';
 import { openInventory } from './inventory.js';
 import { glyphNode } from '../stage/render.js';
@@ -26,11 +27,9 @@ import { leave } from '../shell/home.js';
 /* ---------- what the Director asked for ---------- */
 /** A picture the Director shows: over the whole stage; a click closes it — and, if the Director said so, ends the turn. */
 function showPicture(ask) {
-  let el = document.querySelector('#picture');
-  if (el) el.remove();
-  const over = ask.over === 'stage'; // over the stage, which shows through; or alone on black, over everything
-  el = h('div', { id: 'picture', class: over ? 'over' : '' });
-  (over ? $('#stageWrap') : document.body).append(el);
+  closeOverlay('picture'); // a fresh one: the narration of an earlier one stops typing
+  const over = ask.over === 'stage', // over the stage, which shows through; or alone on black, over everything
+    el = openOverlay('picture', { parent: over ? 'stage' : 'body', class: over ? 'over' : '', modal: true, closeOn: ['turn'] });
   const narr = h('p', { class: 'picnarr' });
   el.replaceChildren(
     h('img', { src: assetUrl(app.code, ask.image), alt: '' }),
@@ -55,8 +54,7 @@ function showPicture(ask) {
       narr.textContent = text;
       return;
     }
-    el.hidden = true;
-    el.replaceChildren();
+    closeOverlay('picture');
     setReply({ seen: true });
     saveDraft();
     if (ask.back) return submit();
@@ -65,7 +63,7 @@ function showPicture(ask) {
 }
 /** The card for a roll the Director asked for; what the Player decided goes into the draft. */
 function check(ask) {
-  if (document.querySelector('#check:not([hidden])')) return;
+  if (checkOpen()) return;
   openCheck(ask, (r) => {
     if (r.rolled) {
       if (app.draft.ask) app.draft.ask.rolled = r.rolled;
@@ -208,10 +206,7 @@ function freeAction() {
       d.action = ev.target.value;
       if (!other) return changedQuiet();
       oneAction('words'); // one action a turn: these words take the place of what was picked before
-      rebuild();
-      const el = $('#freeAction');
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
+      rebuild(); // the panel is redrawn around the typing, which goes on where it was
     },
   });
 }

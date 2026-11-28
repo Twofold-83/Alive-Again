@@ -1,6 +1,9 @@
 /* The start screen: choose what to play, start or join a story, and come back here when leaving one. */
 import { $ } from '../core/dom.js';
-import { remember, known, app } from '../core/state.js';
+import { remember, known, app, resetSession } from '../core/state.js';
+import { closeAll } from '../core/overlay.js';
+import { clearCuts } from '../story/cuts.js';
+import { closeStory } from '../story/viewer.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { rpgStop } from '../dungeon/screen.js';
@@ -17,11 +20,18 @@ function myName() {
   return n;
 }
 
+/** Forget everything of the story this screen was showing: what plays, what is open, what was half-done. */
+function endSession() {
+  if (app.es) app.es.close();
+  app.es = null;
+  clearCuts();
+  closeAll('leave');
+  closeStory();
+  resetSession();
+}
 function enter(c) {
+  endSession();
   app.code = c;
-  app.S = null;
-  app.cuPending = null;
-  app.uiKey = '';
   remember(c);
   if (location.hash.slice(1).toUpperCase() !== c) history.replaceState(null, '', '#' + c);
   $('#home').hidden = true;
@@ -29,17 +39,11 @@ function enter(c) {
   connect();
 }
 export function leave(msg) {
-  if (app.es) app.es.close();
-  if (app.cut) app.cut.skip();
-  app.es = null;
-  app.code = null;
-  app.S = null;
-  app.cuPending = null;
+  endSession();
   rpgStop();
   audio.setMood(HOME_MOOD);
   $('#homeSound').textContent = audio.icon;
   history.replaceState(null, '', location.pathname);
-  $('#story').hidden = true;
   $('#game').hidden = true;
   $('#home').hidden = false;
   $('#invite').hidden = true;

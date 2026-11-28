@@ -45,6 +45,30 @@ export function fill(el, ...kids) {
   el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
   return el;
 }
+/**
+ * Draw `root` anew with build() without losing the person's place: whatever had the focus in it (found again by
+ * its id) gets it back, with the caret where it was.
+ */
+export function keepFocus(root, build) {
+  const was = document.activeElement,
+    id = was && was.id && root.contains(was) ? was.id : '';
+  let caret = null;
+  try {
+    if (id && typeof was.selectionStart === 'number') caret = [was.selectionStart, was.selectionEnd];
+  } catch {
+    /* this kind of input has no caret */
+  }
+  build();
+  if (!id) return;
+  const now = document.getElementById(id);
+  if (!now || now === was || !root.contains(now) || now.disabled) return;
+  now.focus({ preventScroll: true });
+  try {
+    if (caret && typeof now.setSelectionRange === 'function') now.setSelectionRange(...caret);
+  } catch {
+    /* as above */
+  }
+}
 export function add(el, ...kids) {
   el.append(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
   return el;
