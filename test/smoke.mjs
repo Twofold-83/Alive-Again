@@ -156,7 +156,7 @@ try {
         say: lines[i % lines.length],
         action: acts[i % acts.length],
       });
-      await sleep(120);
+      for (let w = 0; w < 50 && me.state.turn < t + 2; w++) await sleep(40); // the bot answers in a moment (longer on a busy machine)
       assert.equal(me.state.turn, t + 2, 'bot director answered turn ' + t);
       assert(
         me.state.scene.entities.some((e) => e.id === me.state.scene.heroId),
@@ -181,7 +181,7 @@ try {
         scene = structuredClone(me.state.scene);
       scene.entities.push({ id: 'w' + i, asset: 'e:🧙', x: 0.7, y: 0.8, say: i % 2 ? 'Will you help me?' : 'Welcome.' });
       await post(`/api/rooms/${code}/act`, { token: 'solo-human-0002', type: 'submit', turn: t, scene });
-      await sleep(120);
+      for (let w = 0; w < 50 && me.state.turn < t + 2; w++) await sleep(40);
       assert.equal(me.state.turn, t + 2, 'bot player moved');
       const h = me.state.scene.entities.find((e) => e.id === 'hero');
       assert(h.say || me.state.scene.action, 'bot player did something');

@@ -1,0 +1,10 @@
+/* How much a story may hold, for the browser and the server alike (the server's own limits are in server/config.js). */
+export const MAX_ENTITIES = 80; // things on one stage
+export const MAX_STEPS = 80; // earlier steps of one Director turn (the browser stops at 79, the step being worked on makes 80)
+export const MAX_SCENES = 40; // prepared scenes on the map
+export const MAX_CLOSEUPS = 60;
+export const MAX_ASSETS = 400; // a thing drawn in the sprite editor is up to four small pictures
+export const MAX_ASSET_BYTES = 400 * 1024;
+export const MAX_INV = 24; // things the hero carries
+export const MAX_STATS = 8;
+export const ASSET_MIME = /^image\/(png|jpeg|webp|svg\+xml)$/; // what a picture of a story's own may be

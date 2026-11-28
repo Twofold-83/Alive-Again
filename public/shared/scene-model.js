@@ -8,7 +8,8 @@
  *   the place     backdrop, level, exits, sceneId, weather, mood, drawing      stays until the Director changes it
  *   the cast      entities, heroId                                             stays; lines (say) last one step
  *   the sheet     sheet { inv, stats, points }, battle                         stays
- *   one step      STEP fields: tracks, burst, sfx, card, travel, award, floats  belong to the step that made them
+ *   one step      STEP fields: tracks, burst, sfx, card, travel, award,        belong to the step that made them
+ *                 levelup, floats
  *   the telling   narration, cam, steps (the earlier steps of a Director turn)
  *   for the Player  choices, ask                                               what the Director wants next turn
  *   by the Player   PLAYER fields, plus roll: what the Player did; shown to the Director, never sent back
@@ -18,131 +19,44 @@
  *       answer    the reply to what the Director asked      exit      the way out the hero heads for
  *       reacted   what the Player did to clickable things that answered at once ([{ id, verb }])
  *       tripped   the trap the hero walked into             felt, order   the hero's feeling; the order things were done in
+ *
+ * Every field, with its default and how it is checked, is listed in scene-schema.js; endStep() there clears the
+ * groups that are over when a step or a turn ends.
  */
 
-import { newAttrs } from './stats.js';
+import { HERO_ASSET, newEntity, newScene, migrate, stepFields, playerFields } from './scene-schema.js';
+
+export { HERO_ASSET, newEntity, newScene, stepFields, playerFields };
+export { newAsk, endStep, migrate, ENTITY, SCENE } from './scene-schema.js';
+export { MAX_ENTITIES } from './limits.js';
 
 /** A level is a grid of tiles over the backdrop: LEVEL_W x LEVEL_H cells. */
 export const LEVEL_W = 16,
   LEVEL_H = 12;
-export const HERO_ASSET = 'p:hero';
-export const MAX_ENTITIES = 80;
 
-/** Belongs to the step that made it: gone when the next step starts. */
-export function stepFields() {
-  return { tracks: [], burst: '', sfx: '', card: '', travel: '', award: null, floats: [], levelup: null }; // levelup: { stat, by, to } — a stat goes up, with a fanfare
-}
-/** What the Player did on their turn (the die they rolled is `roll`, kept separately because either side can roll). */
-export function playerFields() {
-  return { action: '', target: null, point: null, order: [], use: null, answer: null, exit: null, felt: '', reacted: [], tripped: '' };
-}
-
-/** A character or thing on the stage. x and y are fractions of the stage (0..1), y at its feet. */
-export function newEntity(asset, props = {}) {
-  return {
-    id: '',
-    asset,
-    x: 0.5,
-    y: 0.78,
-    scale: 1,
-    flip: false,
-    rot: 0,
-    say: '',
-    fx: '',
-    emote: '',
-    solid: false,
-    active: null, // a thing the Player can click: { verbs: [...], re: { verb: { text, used } }, far } — what it answers to, and how; far: from anywhere
-    tie: null, // held by another thing: { to, dx, dy, front, hand: 'l' | 'r' | '' } — a hand of a paper doll moves with its arm
-    weapon: null, // a weapon: { dmg, speed, hit } (see shared/stats.js)
-    stats: null, // a being's fighting stats: { str, phy, spd }
-    item: '', // the inventory item this thing is, while the hero holds it in a hand
-    hp: null,
-    maxHp: null,
-    once: '',
-    temp: false,
-    layer: 0,
-    view: '', // which way a thing is seen: '' as drawn, 'side' from the other side
-    used: false, // shown as it looks after someone used it (an open door, a lit lamp)
-    near: false, // a trap: if the hero walks close, "something happened" and the turn goes to the Director
-    base: null, // where it stands, if not at its own feet: { dy, d } — dy moves the base line (stage fraction), d is its depth in tiles
-    name: '', // what it is called, once the Director has named it; shown to the Player. Unnamed, it is just "this"
-    hidden: false, // invisible to the Player: not drawn for them, not in their way, nothing to click; the Director sees it faintly
-    glow: '', // a light source (see LIGHTS in options.js): it shines where the thing stands
-    shine: 1, // how strongly it shines (see SHINE): 1 is the light as it comes
-    feel: '', // what a paper-doll character feels (see FEELS): it shows on the face
-    pose: null, // a paper-doll character's joints: [head, left arm, right arm, left leg, right leg] in degrees
-    ...props,
-  };
-}
-export function newScene() {
-  return {
-    backdrop: 'b:room',
-    mood: 'm:none',
-    weather: '',
-    dark: 0, // how dark the place is, 0 (lit) to 3 (pitch black): light sources cut through it
-    drawing: [],
-    level: null,
-    exits: [], // ways to other scenes: { id, to, label, x, y, locked, hidden }
-    start: null, // where the Player's hero stands when the story comes into this scene: { x, y } (else by the way they came)
-    sceneId: '',
-    entities: [newEntity(HERO_ASSET, { id: 'hero' })],
-    heroId: 'hero',
-    sheet: { inv: [], stats: [], points: 0, attrs: newAttrs() }, // inv: [{ id, asset, name, weapon, eq: 'l' | 'r' | '' }]
-    battle: null,
-    ...stepFields(),
-    narration: '',
-    cam: null,
-    steps: [],
-    choices: [],
-    ask: null,
-    inspect: null, // the Player is investigating a close-up: { id, over, narr } (see shared/closeups.js)
-    ...playerFields(),
-    roll: null,
-  };
-}
 /** Fill in whatever an older or partial scene lacks, so the rest of the code never has to check. */
-export function normScene(sc) {
-  if (!sc) return sc;
-  const base = newScene();
-  for (const k of Object.keys(base)) if (sc[k] === undefined || (sc[k] === null && Array.isArray(base[k]))) sc[k] = k === 'entities' ? [] : base[k];
-  for (const k of ['sceneId', 'travel', 'weather', 'burst', 'sfx', 'card', 'narration', 'action']) sc[k] ||= '';
-  /* older stories told an aimed action in two other ways: a verb with a target, and a written action with a bare point */
-  if (sc.verb && sc.target) Object.assign(sc, { point: { verb: sc.verb, id: sc.target }, target: null });
-  else if (sc.point && !sc.point.verb) Object.assign(sc, { point: { ...sc.point, verb: sc.action || 'Look at' }, action: '' });
-  delete sc.verb;
-  sc.sheet.inv ||= [];
-  sc.sheet.attrs = { ...newAttrs(), ...(sc.sheet.attrs || {}) };
-  sc.sheet.stats ||= [];
-  sc.sheet.points ??= 0;
-  sc.entities = sc.entities.map((e) => {
-    const full = newEntity(e.asset, e);
-    full.solid = !!full.solid;
-    full.temp = !!full.temp;
-    full.rot ||= 0;
-    full.layer ||= 0;
-    if (full.hp === undefined) full.hp = null;
-    if (full.maxHp === undefined) full.maxHp = null;
-    if (full.active && full.active.name !== undefined) {
-      full.name ||= full.active.name; // older scenes kept a clickable thing's name with its actions
-      delete full.active.name;
-    }
-    return full;
-  });
-  for (const f of sc.steps) normScene(f);
-  return sc;
-}
+export const normScene = migrate;
 /**
  * The scene as the Player may know it: no invisible things, no invisible ways out — in the steps of a turn neither.
  * (The Director's own copy keeps them; the server sends the Player only this.)
  */
 export function playerView(sc) {
   if (!sc) return sc;
-  const hid = new Set((sc.entities || []).filter((e) => e.hidden).map((e) => e.id));
-  if (!hid.size && !(sc.exits || []).some((x) => x.hidden) && !(sc.steps || []).length) return sc;
-  const out = { ...sc };
+  const hid = new Set((sc.entities || []).filter((e) => e.hidden).map((e) => e.id)),
+    plan = sc.battle && sc.battle.plan && Object.keys(sc.battle.plan).length;
+  if (!hid.size && !plan && !(sc.exits || []).some((x) => x.hidden) && !(sc.steps || []).length) return sc;
+  const out = { ...sc },
+    seen = (id) => !hid.has(id);
   out.entities = sc.entities.filter((e) => !e.hidden && !(e.tie && hid.has(e.tie.to)));
   if (sc.exits) out.exits = sc.exits.filter((x) => !x.hidden);
-  if (sc.tracks) out.tracks = sc.tracks.filter((t) => !hid.has(t.id));
+  if (sc.tracks) out.tracks = sc.tracks.filter((t) => seen(t.id));
+  if (sc.floats) out.floats = sc.floats.filter((f) => seen(f.id));
+  if (sc.ask && sc.ask.targets) out.ask = { ...sc.ask, targets: sc.ask.targets.filter(seen) };
+  if (sc.battle) {
+    // what the Director planned for the coming round is a surprise
+    const wards = Object.fromEntries(Object.entries(sc.battle.wards || {}).filter(([id]) => seen(id)));
+    out.battle = { ...sc.battle, plan: {}, wards };
+  }
   if (sc.steps) out.steps = sc.steps.map(playerView);
   return out;
 }

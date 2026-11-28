@@ -27,6 +27,7 @@
  * One blow never takes more than half of the hero's full health — except when the fight is meant to be impossible.
  */
 import { mod, newAttrs, weaponStats } from './stats.js';
+import { int, okId } from './clean.js';
 
 export const BATTLE_LEVELS = [
   // id, label, how much of the hero's health the fight should cost, hero's hit %, escape %, rounds an enemy lasts
@@ -77,14 +78,28 @@ export function facing(scene) {
   for (const f of foes) out.set(f.id, Math.sign(hero.x - f.x) || -1);
   return out;
 }
-/** The hero's health lives in a "Health" stat if the story has one, else on the hero. */
+/** The hero's health lives in a "Health" stat if the story has one, else on the hero (HERO_HEALTH until a fight
+ * gives the hero a health bar of their own, see startHealth). Reading it changes nothing. */
 export function heroHealth(scene) {
-  const stat = scene.sheet.stats.find((s) => /health|hp|life/i.test(s.name)),
+  const stat = healthStat(scene),
     hero = scene.entities.find((e) => e.id === scene.heroId);
   if (stat) return { get: () => stat.value, max: stat.max ?? stat.value, set: (v) => (stat.value = Math.max(0, Math.min(stat.max ?? 9999, v))) };
   if (!hero) return { get: () => 0, max: 0, set() {} };
-  if (hero.hp == null) hero.hp = hero.maxHp = HERO_HEALTH;
-  return { get: () => hero.hp, max: hero.maxHp, set: (v) => (hero.hp = Math.max(0, Math.min(hero.maxHp, v))) };
+  const max = hero.hp == null ? HERO_HEALTH : hero.maxHp;
+  return {
+    get: () => hero.hp ?? HERO_HEALTH,
+    max,
+    set(v) {
+      startHealth(scene);
+      hero.hp = Math.max(0, Math.min(hero.maxHp, v));
+    },
+  };
+}
+const healthStat = (scene) => scene.sheet.stats.find((s) => /health|hp|life/i.test(s.name));
+/** A fight begins: a hero without a Health stat gets a health bar of their own. */
+export function startHealth(scene) {
+  const hero = scene.entities.find((e) => e.id === scene.heroId);
+  if (hero && hero.hp == null && !healthStat(scene)) hero.hp = hero.maxHp = HERO_HEALTH;
 }
 
 /** What the hero can expect to lose against n enemies, as a share of the hero's health. */
@@ -133,21 +148,20 @@ export function planBattle(level, who) {
 /** Whatever a client sends becomes a complete, valid battle (or none). */
 export function cleanBattle(b) {
   if (!b || typeof b !== 'object' || !BATTLE_LEVELS.some((l) => l[0] === b.level)) return null;
-  const n = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
   const ids = (o, ok) =>
     Object.fromEntries(
       Object.entries(o && typeof o === 'object' ? o : {})
-        .filter(([id, v]) => /^[\w-]{1,24}$/.test(id) && ok(v))
+        .filter(([id, v]) => okId(id) && ok(v))
         .slice(0, 40),
     );
   return {
     level: b.level,
-    round: n(b.round, 1, 999, 1),
-    atk: n(b.atk, 1, 20, HERO_ATK),
-    hit: n(b.hit, 5, 100, 85),
-    foeAtk: n(b.foeAtk, 0, 20, 1),
-    foeHit: n(b.foeHit, 5, 100, 75),
-    flee: n(b.flee, 0, 100, 50),
+    round: int(b.round, 1, 999, 1),
+    atk: int(b.atk, 1, 20, HERO_ATK),
+    hit: int(b.hit, 5, 100, 85),
+    foeAtk: int(b.foeAtk, 0, 20, 1),
+    foeHit: int(b.foeHit, 5, 100, 75),
+    flee: int(b.flee, 0, 100, 50),
     guard: !!b.guard,
     paused: !!b.paused,
     plan: ids(b.plan, (v) => FOE_MOVES.some((m) => m[0] && m[0] === v)),
@@ -163,6 +177,7 @@ export function cleanBattle(b) {
  * they happen (see the top of this file), their lines, and over: '' | 'won' | 'lost' | 'fled'.
  */
 export function fightRound(scene, move, names, label, rnd = Math.random) {
+  startHealth(scene);
   const b = scene.battle,
     hp = heroHealth(scene),
     heroId = scene.heroId,
@@ -297,14 +312,13 @@ export function fightRound(scene, move, names, label, rnd = Math.random) {
   if (!over && !livingFoes(scene).length) over = 'won';
   if (over) events.push({ t: 'end', result: over, text: over === 'won' ? 'Victory!' : over === 'fled' ? 'Got away!' : `${hero} is defeated…` });
   scene.entities = scene.entities.filter((e) => e.id === heroId || e.hp == null || e.hp > 0); // the beaten and the fled are gone
-  for (const id of Object.keys(b.wards)) if (!byId(scene, id)) delete b.wards[id];
+  for (const id of Object.keys(b.wards)) if (!scene.entities.some((e) => e.id === id)) delete b.wards[id]; // nobody guards who is gone
   b.plan = {}; // a plan is for one round
   const lines = events.filter((e) => e.t !== 'say').map(lineOf);
   b.log = [...(b.log || []), ...lines].slice(-8);
   b.round++;
   return { events, lines, over };
 }
-const byId = (scene, id) => scene.entities.find((e) => e.id === id) || { asset: '' };
 /** An event as one line of the battle's log. */
 export function lineOf(e) {
   if (e.t === 'attack' && e.hit) return `${e.text}: ${e.dmg}`;

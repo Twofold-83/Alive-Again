@@ -10,6 +10,8 @@
  *
  * A stat counts in steps of two, as in the old tabletop games: mod(10) = 0, mod(14) = +2, mod(6) = -2.
  */
+import { int } from './clean.js';
+
 export const ATTRS = [
   ['str', 'Strength', 'more damage in a fight'],
   ['phy', 'Physique', 'takes less damage in a fight'],
@@ -27,21 +29,20 @@ export const attrName = (k) => (ATTRS.find((a) => a[0] === k) || [k, k])[1];
 export const mod = (v) => Math.floor(((Number(v) || 10) - 10) / 2);
 export const signed = (n) => (n >= 0 ? '+' : '') + n;
 
-const n = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
 /** Whatever a client sends becomes six valid stats. */
 export function cleanAttrs(a) {
   const o = a && typeof a === 'object' ? a : {};
-  return Object.fromEntries(ATTRS.map(([k]) => [k, n(o[k], ATTR_MIN, ATTR_MAX, 10)]));
+  return Object.fromEntries(ATTRS.map(([k]) => [k, int(o[k], ATTR_MIN, ATTR_MAX, 10)]));
 }
 /** A being's three fighting stats, or none. */
 export function cleanFoeStats(s) {
   if (!s || typeof s !== 'object') return null;
-  return Object.fromEntries(FIGHT_ATTRS.map(([k]) => [k, n(s[k], ATTR_MIN, ATTR_MAX, 10)]));
+  return Object.fromEntries(FIGHT_ATTRS.map(([k]) => [k, int(s[k], ATTR_MIN, ATTR_MAX, 10)]));
 }
 /** A weapon's stats, or none. */
 export function cleanWeapon(w) {
   if (!w || typeof w !== 'object') return null;
-  return { dmg: n(w.dmg, 0, 20, 2), speed: n(w.speed, -5, 5, 0), hit: n(w.hit, -50, 50, 0) };
+  return { dmg: int(w.dmg, 0, 20, 2), speed: int(w.speed, -5, 5, 0), hit: int(w.hit, -50, 50, 0) };
 }
 export const newWeapon = () => ({ dmg: 2, speed: 0, hit: 0 });
 /** A roll counts with the stat of a skill check added: { sides, value, stat, mod, total }. */

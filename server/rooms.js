@@ -1,7 +1,6 @@
 /* Stories ("rooms"): who is in them, what each side gets to see, keeping them on disk.
  * The server owns the committed scene, whose turn it is, the clock, the history and custom art;
  * browsers only edit a local draft and send it when the turn ends. */
-import { playerView } from '../public/shared/scene-model.js';
 import crypto from 'node:crypto';
 import * as directorAI from './director-ai.js';
 import fs from 'node:fs';
@@ -10,8 +9,8 @@ import { DATA_DIR, ROOM_TTL_MS, MAX_ROOMS } from './config.js';
 import { fail, str } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
-import { cleanScene } from './scene.js';
-import { cleanCloseups, closeupForPlayer } from '../public/shared/closeups.js';
+import { cleanSave, cleanSettings, cleanInfo, SETTINGS } from '../public/shared/save.js';
+import { redactFor } from './redact.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
 import { roomScene } from '../public/shared/rooms.js';
 
@@ -20,7 +19,7 @@ export const streams = new Map(); // code -> Set<{res, token}>
 export const timers = new Map(); // code -> timeout handle
 export const dirty = new Set();
 
-export function newCode() {
+function newCode() {
   const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ';
   for (;;) {
     let c = '';
@@ -41,11 +40,10 @@ export function createRoom(body) {
   const names = () => (dungeon ? { director: 'Overlord', player: 'Hero' } : { director: 'Director', player: 'Player' });
   const room = {
     code: newCode(),
-    createdAt: Date.now(),
     updatedAt: Date.now(),
     tokens: { director: null, player: null },
     names: names(),
-    settings: { turnSeconds: dungeon ? 0 : 60 },
+    settings: cleanSettings({}, { ...SETTINGS, turnSeconds: dungeon ? 0 : 60 }),
     turn: 0,
     whose: 'director',
     deadline: null,
@@ -57,15 +55,16 @@ export function createRoom(body) {
     assets: [],
     closeups: [], // pictures to investigate (shared/closeups.js)
     rules: cleanRules({ type }),
-    info: { title: '', text: '' },
+    info: cleanInfo({}),
   };
   if (dungeon) room.rpg = { phase: 'build', mode: 'live', def: null, state: null, run: 0, winner: null };
   room.tokens[role] = body.token;
   room.names[role] = str(body.name, 20) || room.names[role];
+  room.given = { [role]: !!str(body.name, 20) };
   if (mode === 'hotseat') {
     // one person, one device, both sides
     room.hotseat = true;
-    if (prep) Object.assign(room, { prep: true, settings: { turnSeconds: 0 } });
+    if (prep) Object.assign(room, { prep: true, settings: cleanSettings({}, { ...SETTINGS, turnSeconds: 0 }) });
     room.tokens.director = room.tokens.player = body.token;
     room.names = names();
   } else if (mode === 'bot') {
@@ -75,77 +74,19 @@ export function createRoom(body) {
     room.names[room.bot] = botName();
   }
   if (body.restore && !dungeon) restoreGame(room, body.restore);
+  delete room.given;
   rooms.set(room.code, room);
   touch(room);
   return { room, role };
 }
-/**
- * A saved game, to go on with later in a new story: everything the story is — the stage, the map, the title,
- * the rules and every picture of its own — but not the turns already played.
- */
-export function snapshot(room, name) {
-  return {
-    twofoldSave: 1,
-    name: str(name, 40) || room.info.title || 'Saved game',
-    at: Date.now(),
-    turn: room.turn,
-    names: room.names,
-    rules: room.rules,
-    settings: room.settings,
-    info: room.info,
-    scene: room.scene,
-    scenes: room.scenes || [],
-    closeups: room.closeups || [],
-    assets: room.assets,
-  };
-}
-/** A new story takes up a saved game where it was left: it is the Director's turn. */
+/** A new story takes up a saved game where it was left (see shared/save.js): it is the Director's turn. */
 function restoreGame(room, g) {
-  if (!g || typeof g !== 'object' || g.twofoldSave !== 1) throw fail(400, 'That is not a saved game');
-  const ok = (a) =>
-    a &&
-    typeof a === 'object' &&
-    /^[a-f0-9]{12}$/.test(a.id) &&
-    /^image\/(png|jpeg|webp)$/.test(a.mime) &&
-    typeof a.data === 'string' &&
-    a.data.length < 600000;
-  room.assets = (Array.isArray(g.assets) ? g.assets : [])
-    .filter(ok)
-    .slice(0, 400)
-    .map((a) => ({
-      id: a.id,
-      kind: a.kind === 'backdrop' ? 'backdrop' : 'sprite',
-      name: str(a.name, 40) || 'custom',
-      mime: a.mime,
-      data: a.data,
-      ...(a.part ? { part: true } : {}),
-      ...(a.views && typeof a.views === 'object' ? { views: a.views } : {}),
-      ...(a.base === 'side' ? { base: 'side' } : {}),
-    }));
-  room.rules = cleanRules({ ...(g.rules || {}), type: room.rules.type });
-  room.scene = cleanScene(g.scene || {}, room.scene);
-  room.scenes = (Array.isArray(g.scenes) ? g.scenes : [])
-    .slice(0, 60)
-    .filter((d) => d && d.scene && typeof d.id === 'string')
-    .map((d) => ({
-      id: str(d.id, 24),
-      name: str(d.name, 40) || 'Scene',
-      mx: Number(d.mx) || 0.5,
-      my: Number(d.my) || 0.5,
-      scene: cleanScene(d.scene, {}),
-    }));
-  const i = g.info || {};
-  room.info = { title: str(i.title, 60), text: str(i.text, 800), image: /^c:[A-Za-z0-9_-]{1,40}$/.test(i.image) ? i.image : '', onTop: !!i.onTop };
-  const st = g.settings || {};
-  room.settings = {
-    turnSeconds: Math.max(0, Math.min(600, Math.round(Number(st.turnSeconds) || 0))),
-    keepSets: !!st.keepSets,
-    actLine: st.actLine !== false,
-  };
-  room.closeups = cleanCloseups(g.closeups);
-  room.turn = Math.max(0, Math.min(100000, Math.round(Number(g.turn) || 0)));
-  room.whose = 'director';
-  room.restored = true;
+  const save = cleanSave(g, { type: room.rules.type, prev: room.scene });
+  if (!save) throw fail(400, 'That is not a saved game');
+  const { assets, rules, closeups, scene, scenes, info, settings, turn } = save;
+  Object.assign(room, { assets, rules, closeups, scene, scenes, info, settings, turn, whose: 'director' });
+  /* the names the story had, unless whoever takes it up gave their own (one person playing both sides keeps the plain names) */
+  if (!room.hotseat) for (const r of ['director', 'player']) if (!room.given[r]) room.names[r] = save.names[r] || room.names[r];
 }
 
 /** Take the free seat of a story (or come back to your own). Returns the role: director, player or spectator. */
@@ -178,18 +119,10 @@ export function online(room, role) {
   return false;
 }
 
-/** The close-ups the Player may see: the one they investigate, and those a thing on the stage opens. */
-function playerCloseups(room) {
-  const want = new Set(),
-    sc = room.scene;
-  if (sc.inspect) want.add(sc.inspect.id);
-  for (const e of sc.entities)
-    if (e.active && e.active.re && !e.hidden) for (const r of Object.values(e.active.re)) if (r.closeup) want.add(r.closeup);
-  return (room.closeups || []).filter((c) => want.has(c.id)).map(closeupForPlayer);
-}
+/** The live state of a story, as one side gets it (see redact.js for what each side may know). */
 function view(room, role) {
   const timed = room.deadline != null || room.remaining != null,
-    seen = role === 'director' || room.hotseat ? (sc) => sc : playerView; // invisible things are the Director's alone
+    r = redactFor(room, role);
   return {
     code: room.code,
     you: role,
@@ -202,18 +135,18 @@ function view(room, role) {
     ended: room.ended,
     remainingMs: room.deadline != null ? Math.max(0, room.deadline - Date.now()) : room.remaining,
     paused: timed && room.deadline == null,
-    scene: seen(room.scene),
+    scene: r.scene,
     assets: room.assets.map((a) => ({ id: a.id, kind: a.kind, name: a.name, part: a.part || undefined, views: a.views, base: a.base })),
-    before: seen(room.history.length > 1 ? room.history[room.history.length - 2].scene : null),
-    fight: room.fight ? { ...room.fight, before: seen(room.fight.before) } : null, // the latest round of a battle (or a line spoken in it): { n, before, events } — both sides play it as it happens
+    before: r.before,
+    fight: r.fight, // both sides play a battle's round as it happens
     rules: room.rules,
     info: room.info || { title: '', text: '' },
     hotseat: !!room.hotseat,
     prep: !!room.prep, // a campaign is being prepared here
     testing: !!room.test, // ...and tried out right now: all of it is undone when the test ends
     claude: directorAI.available(),
-    scenes: role === 'director' || room.hotseat ? room.scenes || [] : undefined,
-    closeups: role === 'director' || room.hotseat ? room.closeups || [] : playerCloseups(room),
+    scenes: r.scenes,
+    closeups: r.closeups,
     historyLen: room.history.length,
     bot: room.bot || null,
     rpg: room.rpg || null,
@@ -239,16 +172,23 @@ export function touch(room) {
 }
 
 /* ---------- persistence ---------- */
+const saving = new Set(); // codes of stories being written right now: one write at a time per story
 export function saveDirty() {
   for (const code of dirty) {
     const room = rooms.get(code);
-    if (!room) continue;
+    if (!room) {
+      dirty.delete(code);
+      continue;
+    }
+    if (saving.has(code)) continue; // still dirty: written on a later round, after this write is done
+    dirty.delete(code);
+    saving.add(code);
     const file = path.join(DATA_DIR, code + '.json');
     fs.writeFile(file + '.tmp', JSON.stringify(room), (err) => {
-      if (!err) fs.rename(file + '.tmp', file, () => {});
+      if (err) return void saving.delete(code);
+      fs.rename(file + '.tmp', file, () => saving.delete(code));
     });
   }
-  dirty.clear();
 }
 export function loadRooms() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -260,8 +200,14 @@ export function loadRooms() {
         room.remaining = Math.max(0, room.deadline - Date.now());
         room.deadline = null;
       }
-      normScene(room.scene); // stories saved by an older version lack newer fields
-      for (const hst of room.history) normScene(hst.scene);
+      // stories saved by an older version lack newer fields
+      for (const sc of [room.scene, ...room.history.map((h) => h.scene), ...(room.scenes || []).map((d) => d.scene)]) normScene(sc);
+      if (room.test) normScene(room.test.scene);
+      if (room.fight) {
+        room.fightN = Math.max(room.fightN || 0, room.fight.n || 0);
+        normScene(room.fight.before);
+      }
+      delete room.aiBusy; // older versions kept it on disk, and a restart left "Claude is still working" for good
       room.rules = cleanRules(room.rules);
       rooms.set(room.code, room);
     } catch (e) {

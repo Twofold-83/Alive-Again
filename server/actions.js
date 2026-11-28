@@ -1,35 +1,56 @@
-/* Everything a client may ask for, by name. Each handler takes (room, body, who) with who = { role, token }. */
+/*
+ * Everything a client may ask for, by name, and what each one needs. act() settles the same things for all of them:
+ *   who      who may ask: 'director' (the one directing right now — in a story one person plays alone, only on the
+ *            Director's turn), 'directorSeat' (the Director's seat at any time: a hand on a running battle), or anyone
+ *   stale    when the moment for it has passed, it changes nothing (see turns.js stale): 'turn' | 'player' | 'battle'
+ *   effect   what happens after: 'touch' (the story is kept), 'broadcast' (kept, and both sides are told), or nothing
+ * A handler takes (room, body, who) with who = { role, token } and returns the answer; it may still refuse (fail).
+ */
 import { fail } from './util.js';
-import { roleOf } from './rooms.js';
-import { actSubmit, actSettings, actEnd, actRoll, actBattle, actBattlePause, actBattleDirect, actSaveGame, actTest, actKeepStage } from './turns.js';
+import { roleOf, touch, broadcast } from './rooms.js';
+import { isDirector } from './redact.js';
+import { useAct } from './bot-runner.js';
+import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest, actKeepStage } from './turns.js';
+import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 
 const ACTIONS = {
-  submit: actSubmit,
-  settings: actSettings,
-  claude: actClaude,
-  saveScenes: actSaveScenes,
-  closeups: actCloseups,
-  randomScene: actRandomScene,
-  end: actEnd,
-  roll: actRoll,
-  battle: actBattle,
-  battlePause: actBattlePause,
-  battleDirect: actBattleDirect,
-  saveGame: actSaveGame,
-  test: actTest,
-  keepStage: actKeepStage,
-  addAsset: actAddAsset,
-  generate: actGenerate,
-  rpgDef: actRpgDef,
-  rpgStart: actRpgStart,
-  rpgAgain: actRpgAgain,
-  rpgCmd: actRpgCmd,
-  rpgSnap: actRpgSnap,
+  submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
+  settings: { fn: actSettings, who: 'director', effect: 'broadcast' },
+  claude: { fn: actClaude, who: 'director', effect: 'touch' }, // a draft comes back; nothing is committed
+  saveScenes: { fn: actSaveScenes, who: 'director', effect: 'broadcast' },
+  closeups: { fn: actCloseups, who: 'director', effect: 'broadcast' },
+  randomScene: { fn: actRandomScene, who: 'director' },
+  end: { fn: actEnd, who: 'director', effect: 'broadcast' },
+  roll: { fn: actRoll, stale: 'player', effect: 'touch' }, // only the Player sees the die, until the turn ends
+  battle: { fn: actBattle, stale: 'player', effect: 'broadcast' },
+  battlePause: { fn: actBattlePause, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },
+  battleDirect: { fn: actBattleDirect, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },
+  saveGame: { fn: actSaveGame, who: 'director' },
+  test: { fn: actTest, effect: 'broadcast' }, // anyone in the story may stop a test; only the Director starts one
+  keepStage: { fn: actKeepStage, who: 'director', effect: 'touch' },
+  addAsset: { fn: actAddAsset, who: 'director', effect: 'broadcast' },
+  generate: { fn: actGenerate, who: 'director', effect: 'broadcast' },
+  /* dungeon mode keeps its own rules about who does what, and tells the two sides itself */
+  rpgDef: { fn: actRpgDef },
+  rpgStart: { fn: actRpgStart },
+  rpgAgain: { fn: actRpgAgain },
+  rpgCmd: { fn: actRpgCmd },
+  rpgSnap: { fn: actRpgSnap },
 };
+const MAY = { director: (room, who) => who.role === 'director', directorSeat: isDirector };
+
 export async function act(room, token, body) {
-  const handler = Object.hasOwn(ACTIONS, body.type) ? ACTIONS[body.type] : null;
-  if (!handler) throw fail(400, 'Unknown action');
-  return handler(room, body, { role: roleOf(room, token), token });
+  const a = Object.hasOwn(ACTIONS, body.type) ? ACTIONS[body.type] : null;
+  if (!a) throw fail(400, 'Unknown action');
+  const who = { role: roleOf(room, token), token };
+  if (a.who && !MAY[a.who](room, who)) throw fail(403, 'Only the Director can do that');
+  if (a.stale && stale(room, body, who, a.stale)) return { ok: true, stale: true };
+  const out = await a.fn(room, body, who);
+  if (out && out.stale) return out; // nothing changed
+  if (a.effect) touch(room);
+  if (a.effect === 'broadcast') broadcast(room);
+  return out;
 }
+useAct(act); // the computer partner plays through the same door

@@ -1,0 +1,434 @@
+// Protocol-level test, no browser needed: battles, close-ups, what the Player is sent, saved games, trying out a campaign.
+import { spawn } from 'node:child_process';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const PORT = 3140 + Number(process.env.E2E_PORT_SHIFT || 0),
+  base = `http://localhost:${PORT}`;
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'twofold-'));
+const srv = spawn('node', [new URL('../server.js', import.meta.url).pathname], {
+  env: { ...process.env, PORT, DATA_DIR: dataDir, BOT_DELAY_MS: '20' },
+  stdio: 'inherit',
+});
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const post = async (p, body) => {
+  const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return { status: r.status, ...(await r.json()) };
+};
+function listen(code, token) {
+  // minimal SSE reader; .state is always the latest view, .all every view received
+  const o = { state: null, all: [], ctl: new AbortController() };
+  fetch(`${base}/api/rooms/${code}/events?token=${token}`, { signal: o.ctl.signal })
+    .then(async (r) => {
+      let buf = '';
+      const dec = new TextDecoder();
+      for await (const chunk of r.body) {
+        buf += dec.decode(chunk);
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const m = buf.slice(0, i);
+          buf = buf.slice(i + 2);
+          if (m.startsWith('data: ')) o.all.push((o.state = JSON.parse(m.slice(6))));
+        }
+      }
+    })
+    .catch(() => {});
+  return o;
+}
+/** Wait until a listener's state passes the test. */
+async function until(o, ok, what) {
+  for (let i = 0; i < 100; i++) {
+    if (o.state && ok(o.state)) return o.state;
+    await sleep(30);
+  }
+  throw new Error('Timed out waiting for: ' + what);
+}
+const ids = (list) => list.map((e) => e.id);
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+/** A story with two people in it, both listening. */
+async function pair(D, P, extra = {}) {
+  const { code } = await post('/api/rooms', { token: D, name: 'Mia', type: 'adventure', ...extra });
+  await post(`/api/rooms/${code}/join`, { token: P, name: 'Sam' });
+  const d = listen(code, D),
+    p = listen(code, P);
+  await until(d, (s) => s.online.player, 'both online');
+  await until(p, (s) => s.online.director, 'both online');
+  const act = (token, type, data) => post(`/api/rooms/${code}/act`, { token, type, ...data });
+  return { code, d, p, act, close: () => (d.ctl.abort(), p.ctl.abort()) };
+}
+
+try {
+  await sleep(600);
+
+  /* ---------- a battle: rounds, the Director's hand on it, stepping in, calling it off ---------- */
+  {
+    const D = 'battle-director-1',
+      P = 'battle-player-22';
+    const { d, p, act, close } = await pair(D, P);
+    const scene = {
+      backdrop: 'b:cave',
+      heroId: 'hero',
+      entities: [
+        { id: 'hero', asset: 'p:hero', x: 0.3, y: 0.8 },
+        { id: 'g', asset: 'p:ghoul', x: 0.7, y: 0.8, hp: 40, maxHp: 40, name: 'Ghoul' },
+        { id: 'spy', asset: 'p:ghost', x: 0.5, y: 0.7, hidden: true },
+      ],
+      battle: { level: 'hard', round: 1, atk: 2, hit: 80, foeAtk: 1, foeHit: 50, flee: 0 },
+      ask: { kind: 'target', targets: ['g', 'spy'], verb: 'Attack' },
+    };
+    await act(D, 'submit', { turn: 0, scene });
+    let s = await until(p, (x) => x.turn === 1, 'the battle starts');
+    assert.equal(s.whose, 'player');
+    assert.equal(s.scene.ask.kind, 'battle', 'a battle replaces whatever was asked');
+    assert.equal(s.scene.ask.text, 'Battle — round 1');
+    assert.equal(s.scene.battle.paused, false);
+    assert.deepEqual(ids(s.scene.entities), ['hero', 'g'], 'the hidden spy is not sent to the Player');
+    assert.deepEqual(ids(d.state.scene.entities), ['hero', 'g', 'spy'], 'the Director sees it');
+    assert.equal((await act(P, 'submit', { turn: 1, say: 'hi' })).status, 400, 'no ordinary turn in a battle');
+    assert.equal((await act(P, 'battle', { turn: 0, move: 'attack', id: 'g' })).stale, true, 'an old turn is stale');
+    assert.equal((await act(P, 'battle', { turn: 1, move: 'dance' })).status, 400);
+    assert.equal((await act(D, 'battle', { turn: 1, move: 'attack' })).stale, true, 'the fight is the Player’s');
+    assert.equal((await act(P, 'battleDirect', { op: 'pause' })).status, 403, 'the Player has no hand on the fight');
+
+    // a round
+    const left = p.state.remainingMs;
+    assert(left > 0 && !p.state.paused, 'the clock runs');
+    assert.equal((await act(P, 'battle', { turn: 1, move: 'attack', id: 'g' })).ok, true);
+    s = await until(p, (x) => x.fight && x.fight.n === 1, 'round one');
+    assert.equal(s.turn, 1, 'the turn stays with the Player');
+    assert(s.remainingMs > left, 'watching the round is not charged to the Player’s clock');
+    assert.equal(s.scene.battle.round, 2);
+    assert.equal(s.scene.ask.text, 'Battle — round 2');
+    assert.equal(s.scene.answer.kind, 'battle');
+    assert.equal(s.fight.events[0].who, 'hero');
+    assert.deepEqual(ids(s.fight.before.entities), ['hero', 'g'], 'where the round starts, without the hidden spy');
+    assert.equal(d.state.fight.n, 1, 'both sides watch the round');
+    assert.deepEqual(ids(d.state.fight.before.entities), ['hero', 'g', 'spy']);
+
+    // a line, spoken at once: not a round
+    await act(D, 'battleDirect', { op: 'say', id: 'g', text: 'Mine.' });
+    s = await until(p, (x) => x.fight.n === 2, 'a line');
+    assert.deepEqual(s.fight.events, [{ t: 'say', who: 'g', text: 'Mine.' }]);
+    assert.equal(s.scene.battle.round, 2);
+    assert.equal((await act(D, 'battleDirect', { op: 'say', id: 'nobody', text: 'x' })).status, 400);
+    // a line from someone the Player cannot see: the Director hears it, the Player does not
+    await act(D, 'battleDirect', { op: 'say', id: 'spy', text: 'Psst.' });
+    await until(d, (x) => x.fight.n === 3, 'a hidden line');
+    await sleep(100);
+    assert.equal(p.state.fight, null, 'nothing of it reaches the Player');
+    assert(!JSON.stringify(p.all.slice(-3)).includes('spy'));
+    // the enemy's next move, and the difficulty
+    await act(D, 'battleDirect', { op: 'plan', id: 'g', move: 'guard' });
+    await until(d, (x) => x.scene.battle.plan.g === 'guard', 'the plan');
+    assert.deepEqual(p.state.scene.battle.plan, {}, 'what the Director plans is a surprise for the Player');
+    assert.equal((await act(D, 'battleDirect', { op: 'plan', id: 'spy', move: 'guard' })).status, 400, 'a hidden thing is not in the fight');
+    await act(D, 'battleDirect', { op: 'level', level: 'veryeasy' });
+    s = await until(d, (x) => x.scene.battle.flee === 90, 'the level');
+    assert.equal(s.scene.battle.level, 'veryeasy');
+    assert.equal((await act(D, 'battleDirect', { op: 'level', level: 'silly' })).status, 400);
+    await act(P, 'battle', { turn: 1, move: 'defend' });
+    s = await until(p, (x) => x.fight && x.fight.n === 4, 'round two');
+    assert.deepEqual(
+      s.fight.events.map((e) => e.t),
+      ['defend', 'defend'],
+      'the ghoul goes on guard as planned',
+    );
+    assert.deepEqual(d.state.scene.battle.plan, {}, 'a plan is for one round');
+    // pause
+    await act(D, 'battleDirect', { op: 'pause' });
+    s = await until(p, (x) => x.scene.battle.paused, 'paused');
+    assert.equal(s.paused, true, 'the clock stands still while the Director holds the fight');
+    assert.equal((await act(P, 'battle', { turn: 1, move: 'attack', id: 'g' })).status, 409);
+    await act(D, 'battleDirect', { op: 'resume' });
+    await until(p, (x) => !x.scene.battle.paused, 'resumed');
+    // the Director steps in: the turn comes over; ending it gives the fight back
+    await act(D, 'battlePause', {});
+    s = await until(d, (x) => x.turn === 2, 'the Director steps in');
+    assert.equal(s.whose, 'director');
+    assert.equal(s.scene.battle.paused, true);
+    assert.equal(s.scene.ask, null);
+    assert.equal(s.fight, null, 'the turn begins without a round to watch');
+    assert.equal((await act(D, 'battleDirect', { op: 'pause' })).stale, true, 'not while it is the Director’s turn');
+    await act(D, 'submit', { turn: 2, scene: s.scene });
+    s = await until(p, (x) => x.turn === 3, 'the fight goes on');
+    assert.equal(s.whose, 'player');
+    assert.equal(s.scene.battle.paused, false);
+    assert.equal(s.scene.ask.kind, 'battle');
+    // calling it off
+    await act(D, 'battleDirect', { op: 'stop' });
+    s = await until(p, (x) => x.turn === 4, 'called off');
+    assert.equal(s.whose, 'director');
+    assert.equal(s.scene.battle, null);
+    assert.equal(s.scene.ask, null);
+    assert.equal(s.scene.answer.over, 'stopped');
+    assert.equal(s.fight.events[0].result, 'stopped');
+    assert.equal(s.scene.entities.find((e) => e.id === 'g').hp, null, 'the health bars are gone');
+    assert.equal((await act(P, 'battle', { turn: 4, move: 'attack' })).stale, true);
+
+    // a battle without enemies is no battle
+    await act(D, 'submit', { turn: 4, scene: { ...scene, entities: scene.entities.slice(0, 1), ask: { kind: 'battle' } } });
+    s = await until(p, (x) => x.turn === 5, 'no enemies');
+    assert.equal(s.scene.battle, null);
+    assert.equal(s.scene.ask, null);
+    close();
+  }
+
+  /* ---------- close-ups, and what the Player is sent ---------- */
+  {
+    const D = 'closeup-director-1',
+      P = 'closeup-player-22';
+    const { code, d, p, act, close } = await pair(D, P);
+    const list = [
+      {
+        id: 'fridge',
+        name: 'The fridge',
+        verbs: ['Look at', 'Open', 'Bogus'],
+        things: [
+          { id: 'ketchup', asset: 'p:bottle', name: 'Ketchup', x: 0.3, y: 0.5 },
+          { id: 'eye', asset: 'p:eye', hidden: true },
+        ],
+        spots: [{ id: 'shelf', x: 0.1, y: 0.1, w: 0.5, h: 0.2, name: 'Shelf' }],
+      },
+      { id: 'attic', name: 'The attic', things: [], spots: [] },
+      { id: 'cellar', name: 'The cellar' },
+      { id: 'fridge', name: 'Twice' },
+      { id: 'bad id!', name: 'x' },
+    ];
+    assert.equal((await act(P, 'closeups', { list })).status, 403);
+    await act(D, 'closeups', { list });
+    let s = await until(d, (x) => x.closeups.length === 3, 'close-ups kept');
+    assert.deepEqual(ids(s.closeups), ['fridge', 'attic', 'cellar']);
+    assert.deepEqual(s.closeups[0].verbs, ['Look at', 'Open']);
+    assert.deepEqual(p.state.closeups, [], 'the Player is sent no close-up nothing opens');
+    const scene = {
+      heroId: 'hero',
+      entities: [
+        { id: 'hero', asset: 'p:hero', x: 0.3, y: 0.8 },
+        { id: 'box', asset: 'p:crate', x: 0.6, y: 0.8, active: { verbs: ['Open'], re: { Open: { text: 'It opens.', closeup: 'attic' } } } },
+        { id: 'trap', asset: 'p:chest', x: 0.7, y: 0.8, hidden: true, active: { verbs: ['Open'], re: { Open: { closeup: 'cellar' } } } },
+        { id: 'lamp', asset: 'p:lamp', tie: { to: 'trap', dx: 0, dy: 0 } },
+        { id: 'shown', asset: 'p:lamp', tie: { to: 'hero', dx: 0, dy: 0 } },
+      ],
+      exits: [
+        { id: 'door', to: 'x', label: 'Door', x: 0.1, y: 0.7 },
+        { id: 'secret', to: 'y', label: 'Secret', x: 0.9, y: 0.7, hidden: true },
+      ],
+      tracks: [
+        { id: 'trap', pts: [0, 0.7, 0.8, 500, 0.6, 0.8] },
+        { id: 'box', pts: [0, 0.6, 0.8, 500, 0.5, 0.8] },
+      ],
+      steps: [
+        {
+          entities: [
+            { id: 'hero', asset: 'p:hero' },
+            { id: 'trap', asset: 'p:chest', hidden: true },
+          ],
+          narration: 'first',
+        },
+      ],
+      inspect: { id: 'fridge', over: 'stage', narr: 'Cold.' },
+      ask: { kind: 'target', targets: ['box', 'trap'], verb: 'Open' },
+      floats: [
+        { id: 'trap', text: '!' },
+        { id: 'box', text: '?' },
+      ],
+    };
+    await act(D, 'submit', { turn: 0, scene });
+    s = await until(p, (x) => x.turn === 1, 'the turn comes over');
+    assert.deepEqual(ids(s.scene.entities), ['hero', 'box', 'shown'], 'no hidden thing, nothing it holds');
+    assert.deepEqual(ids(s.scene.exits), ['door'], 'no hidden way out');
+    assert.deepEqual(ids(s.scene.tracks), ['box'], 'no hidden movement');
+    assert.deepEqual(ids(s.scene.steps[0].entities), ['hero'], 'in the earlier steps neither');
+    assert.deepEqual(ids(s.closeups), ['fridge', 'attic'], 'the one investigated, and the one a thing opens');
+    assert.deepEqual(ids(s.closeups.find((c) => c.id === 'fridge').things), ['ketchup'], 'no hidden thing in a close-up');
+    assert.equal(
+      s.closeups.some((c) => c.id === 'cellar'),
+      false,
+      'a hidden thing opens nothing for the Player',
+    );
+    assert.equal(s.scene.inspect.narr, 'Cold.');
+    assert.deepEqual(s.scene.ask.targets, ['box'], 'nothing hidden to pick');
+    assert.deepEqual(ids(s.scene.floats), ['box'], 'no number over something hidden');
+    assert(!JSON.stringify(s).includes('trap'), 'the Player is not even told its name');
+    assert.deepEqual(ids(d.state.scene.entities), ['hero', 'box', 'trap', 'lamp', 'shown'], 'the Director sees everything');
+    assert.equal(d.state.closeups.length, 3);
+    const hist = await (await fetch(`${base}/api/rooms/${code}/history?token=${P}`)).json();
+    assert.deepEqual(ids(hist.history[0].scene.entities), ['hero', 'box', 'shown'], 'nor in the history');
+    const histD = await (await fetch(`${base}/api/rooms/${code}/history?token=${D}`)).json();
+    assert.equal(histD.history[0].scene.entities.length, 5);
+    // acting in the close-up: the action is about a thing in it
+    await act(P, 'submit', { turn: 1, point: { verb: 'Look at', cu: 'fridge', id: 'ketchup' } });
+    s = await until(d, (x) => x.turn === 2, 'the Player acted');
+    assert.deepEqual(s.scene.point, { verb: 'Look at', cu: 'fridge', id: 'ketchup', name: 'Ketchup', where: 'The fridge' });
+    assert(s.scene.inspect, 'the close-up stays open');
+    // a hidden thing in it cannot be acted on; Exit closes it; nor can the Player reach for a hidden thing or way out
+    await act(D, 'submit', { turn: 2, scene: d.state.scene });
+    await until(p, (x) => x.turn === 3, 'back to the Player');
+    await act(P, 'submit', { turn: 3, point: { verb: 'Look at', cu: 'fridge', id: 'eye' }, leaveInspect: true, target: 'trap', exit: 'secret' });
+    s = await until(d, (x) => x.turn === 4, 'the Player left');
+    assert.equal(s.scene.point, null, 'nothing hidden to act on');
+    assert.equal(s.scene.inspect, null, 'Exit closes the close-up');
+    assert.deepEqual([s.scene.target, s.scene.exit], [null, null], 'nothing hidden to reach for, no hidden way out');
+    // a thing that opens a close-up: the Player already acted in it
+    await act(D, 'submit', { turn: 4, scene: { ...d.state.scene, inspect: null } });
+    await until(p, (x) => x.turn === 5, 'back to the Player');
+    await act(P, 'submit', { turn: 5, openInspect: 'attic', reacted: [{ id: 'box', verb: 'Open' }] });
+    s = await until(d, (x) => x.turn === 6, 'opened');
+    assert.deepEqual(s.scene.inspect, { id: 'attic', over: 'black', narr: '' });
+    assert.deepEqual(s.scene.reacted, [{ id: 'box', verb: 'Open' }]);
+    // a close-up taken away is no longer looked at
+    await act(D, 'closeups', { list: list.slice(0, 1) });
+    s = await until(d, (x) => x.closeups.length === 1, 'the attic is gone');
+    assert.equal(s.scene.inspect, null);
+    // the Player is not shown a close-up that does not exist
+    await act(D, 'submit', { turn: 6, scene: { ...d.state.scene, inspect: { id: 'nowhere' } } });
+    s = await until(p, (x) => x.turn === 7, 'back to the Player');
+    assert.equal(s.scene.inspect, null);
+    close();
+  }
+
+  /* ---------- a saved game, taken up in a new story ---------- */
+  {
+    const D = 'save-director-001',
+      P = 'save-player-0022';
+    const { p, act, close } = await pair(D, P);
+    const png = await act(D, 'addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG });
+    const svg = await act(D, 'generate', { kind: 'backdrop', prompt: 'purple night swamp' });
+    assert.equal(png.ok && svg.ok, true);
+    await act(D, 'settings', {
+      turnSeconds: 90,
+      keepSets: true,
+      actLine: false,
+      rules: { modules: { inventory: true, dice: true }, player: 'limited' },
+      info: { title: 'The Long Night', text: 'Line one.\nLine two.\n\nLine four.', image: 'c:' + svg.asset.id, onTop: true },
+    });
+    await act(D, 'closeups', { list: [{ id: 'desk', name: 'The desk', image: 'c:' + png.asset.id }] });
+    await act(D, 'saveScenes', {
+      scenes: [
+        { id: 'one', name: 'Hall', mx: 0, my: 1, scene: { backdrop: 'b:hall', entities: [{ id: 'k', asset: 'c:' + png.asset.id }] } },
+        { id: 'two', name: 'Garden', mx: 0.25, my: 0.75, scene: { backdrop: 'b:meadow' } },
+      ],
+    });
+    const scene = {
+      backdrop: 'c:' + svg.asset.id,
+      heroId: 'hero',
+      narration: 'Where it was left.',
+      entities: [
+        { id: 'hero', asset: 'p:hero', x: 0.3, y: 0.8 },
+        { id: 'k', asset: 'c:' + png.asset.id, x: 0.6, y: 0.7 },
+      ],
+      sheet: { inv: [{ id: 'i1', asset: 'p:key-gold', name: 'Key' }], stats: [{ id: 'hp', name: 'Health', value: 4, max: 5 }] },
+    };
+    await act(D, 'submit', { turn: 0, scene });
+    await until(p, (x) => x.turn === 1, 'a turn was played');
+    assert.equal((await act(P, 'saveGame', {})).status, 403, 'only the Director saves the game');
+    const { save } = await act(D, 'saveGame', { name: 'Night one' });
+    assert.equal(save.twofoldSave, 1);
+    assert.equal(save.name, 'Night one');
+    assert.equal(save.assets.length, 2);
+    assert(
+      save.assets.every((a) => a.data),
+      'every picture comes along',
+    );
+    close();
+
+    save.scenes.push({ ...save.scenes[1], name: 'Twin' }); // an edited save file: the same id twice
+    save.assets.push({ id: 'aaaaaaaaaaaa', kind: 'sprite', name: 'bad', mime: 'text/html', data: 'PHNjcmlwdD4=' });
+    save.assets[0].views = { side: svg.asset.id, used: 'bbbbbbbbbbbb', junk: 'x' }; // views that are no pictures of its own
+    const { code, role } = await post('/api/rooms', {
+      token: 'save-again-0003',
+      name: 'Mia',
+      type: 'adventure',
+      restore: JSON.parse(JSON.stringify(save)),
+    });
+    assert.equal(role, 'director');
+    const r = listen(code, 'save-again-0003');
+    const s = await until(r, (x) => x.code === code, 'the restored story');
+    assert.equal(s.turn, 1);
+    assert.equal(s.whose, 'director', 'a saved game goes on with the Director');
+    assert.equal(s.scene.narration, 'Where it was left.');
+    assert.deepEqual(ids(s.scene.entities), ['hero', 'k']);
+    assert.equal(s.scene.sheet.stats[0].value, 4);
+    assert.equal(s.scene.sheet.inv[0].name, 'Key');
+    assert.deepEqual(s.settings, { turnSeconds: 90, keepSets: true, actLine: false });
+    assert.equal(s.rules.player, 'limited');
+    assert.equal(s.rules.modules.dice, true);
+    assert.equal(s.info.title, 'The Long Night');
+    assert.equal(s.info.onTop, true);
+    assert.deepEqual(
+      s.scenes.map((x) => [x.id, x.name, x.mx, x.my, x.scene.backdrop]),
+      [
+        ['one', 'Hall', 0, 1, 'b:hall'],
+        ['two', 'Garden', 0.25, 0.75, 'b:meadow'],
+        [s.scenes[2].id, 'Twin', 0.25, 0.75, 'b:meadow'],
+      ],
+    );
+    assert.notEqual(s.scenes[2].id, 'two', 'every scene keeps an id of its own');
+    assert.equal(s.info.text, 'Line one.\nLine two.\n\nLine four.', 'the opening words keep their lines');
+    assert.deepEqual(s.names, { director: 'Mia', player: 'Sam' }, 'and the story its names');
+    assert.deepEqual(ids(s.assets).sort(), [png.asset.id, svg.asset.id].sort(), 'every picture of its own, drawn ones too');
+    assert.equal(s.assets.find((a) => a.id === png.asset.id).views, undefined, 'no other picture that is not one of its parts');
+    const back = await fetch(`${base}/api/rooms/${code}/assets/${svg.asset.id}`);
+    assert.equal(back.headers.get('content-type'), 'image/svg+xml');
+    assert.deepEqual(ids(s.closeups), ['desk']);
+    assert(s.assets.some((a) => a.id === png.asset.id));
+    const pic = await fetch(`${base}/api/rooms/${code}/assets/${png.asset.id}`);
+    assert.equal(pic.headers.get('content-type'), 'image/png');
+    assert.equal((await post('/api/rooms', { token: 'save-again-0004', restore: { twofoldSave: 2 } })).status, 400, 'not a saved game');
+    r.ctl.abort();
+  }
+
+  /* ---------- preparing a campaign: the stage is kept; trying it out is undone when it stops ---------- */
+  {
+    const T = 'prep-person-0001';
+    const { code } = await post('/api/rooms', { token: T, name: 'Mia', mode: 'prep', type: 'adventure' });
+    const me = listen(code, T);
+    let s = await until(me, (x) => x.code === code, 'the prepared story');
+    assert.equal(s.prep, true);
+    assert.equal(s.hotseat, true);
+    assert.equal(s.settings.turnSeconds, 0);
+    const act = (type, data) => post(`/api/rooms/${code}/act`, { token: T, type, ...data });
+    const stage = { backdrop: 'b:hall', heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero', x: 0.4, y: 0.8 }], narration: 'Built.' };
+    assert.equal((await act('keepStage', { scene: stage })).ok, true);
+    assert.equal((await act('test', { stop: true })).ok, true, 'stopping no test is fine');
+    const stranger = (type, data) => post(`/api/rooms/${code}/act`, { token: 'stranger-token-9', type, ...data });
+    assert.equal((await stranger('battleDirect', { op: 'pause' })).status, 403, 'someone watching has no hand on a battle');
+    assert.equal((await act('battleDirect', { op: 'pause' })).stale, true, 'the one playing both sides has: there is no battle');
+    assert.equal((await act('test', { scene: { ...stage, narration: 'Tried.' } })).ok, true);
+    s = await until(me, (x) => x.testing && x.turn === 1, 'the test runs');
+    assert.equal(s.whose, 'player');
+    assert.equal(s.scene.narration, 'Tried.');
+    assert.equal((await act('keepStage', { scene: stage })).status, 403, 'the stage is not kept during a test');
+    assert.equal((await act('test', { scene: stage })).status, 403, 'one test at a time');
+    await act('submit', { turn: 1, x: 0.6, y: 0.8, say: 'Hello' });
+    s = await until(me, (x) => x.turn === 2, 'the Player played');
+    assert.equal(s.scene.entities[0].x, 0.6);
+    const { save } = await act('saveGame', { name: 'Mid-test' });
+    assert.deepEqual(
+      [save.turn, save.scene.narration, save.scene.entities[0].x],
+      [0, 'Tried.', 0.4],
+      'a save made while trying it out keeps the campaign, not the test',
+    );
+    await act('test', { stop: true });
+    s = await until(me, (x) => !x.testing, 'the test stops');
+    assert.equal(s.turn, 0);
+    assert.equal(s.whose, 'director');
+    assert.equal(s.historyLen, 0);
+    assert.equal(s.scene.narration, 'Tried.', 'the stage as it was when the test began');
+    assert.equal(s.scene.entities[0].x, 0.4);
+    assert.equal(s.fight, null);
+    me.ctl.abort();
+  }
+  console.log('PROTOCOL OK');
+} finally {
+  srv.kill();
+  await sleep(400);
+  try {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  } catch {
+    /* still saving */
+  }
+}
