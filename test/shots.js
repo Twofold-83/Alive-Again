@@ -28,7 +28,7 @@ const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
     const open = async (opts = { viewport: { width: 1366, height: 768 } }) => {
       const ctx = await t.browser.newContext({ deviceScaleFactor: 1, reducedMotion: 'reduce', ...opts });
       await ctx.addInitScript(`${SEED}; Math.random = seeded(7);`);
-      const x = await t.open(ctx);
+      const x = await t.open({ context: ctx });
       return x;
     };
     const shot = async (x, name, extraMask = []) => {
