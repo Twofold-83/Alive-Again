@@ -5,12 +5,11 @@ import crypto from 'node:crypto';
 import * as directorAI from './director-ai.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_DIR, ROOM_TTL_MS, MAX_ROOMS, ASSET_MIME, MAX_ASSETS, MAX_ASSET_BYTES } from './config.js';
-import { fail, str, text, int, arr, okPic } from './util.js';
+import { DATA_DIR, ROOM_TTL_MS, MAX_ROOMS } from './config.js';
+import { fail, str } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
-import { cleanScene, cleanMapScenes } from './scene.js';
-import { cleanCloseups } from '../public/shared/closeups.js';
+import { cleanSave, cleanSettings, cleanInfo, SETTINGS } from '../public/shared/save.js';
 import { redactFor } from './redact.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
 import { roomScene } from '../public/shared/rooms.js';
@@ -20,7 +19,7 @@ export const streams = new Map(); // code -> Set<{res, token}>
 export const timers = new Map(); // code -> timeout handle
 export const dirty = new Set();
 
-export function newCode() {
+function newCode() {
   const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ';
   for (;;) {
     let c = '';
@@ -41,11 +40,10 @@ export function createRoom(body) {
   const names = () => (dungeon ? { director: 'Overlord', player: 'Hero' } : { director: 'Director', player: 'Player' });
   const room = {
     code: newCode(),
-    createdAt: Date.now(),
     updatedAt: Date.now(),
     tokens: { director: null, player: null },
     names: names(),
-    settings: { turnSeconds: dungeon ? 0 : 60 },
+    settings: cleanSettings({}, { ...SETTINGS, turnSeconds: dungeon ? 0 : 60 }),
     turn: 0,
     whose: 'director',
     deadline: null,
@@ -57,7 +55,7 @@ export function createRoom(body) {
     assets: [],
     closeups: [], // pictures to investigate (shared/closeups.js)
     rules: cleanRules({ type }),
-    info: { title: '', text: '' },
+    info: cleanInfo({}),
   };
   if (dungeon) room.rpg = { phase: 'build', mode: 'live', def: null, state: null, run: 0, winner: null };
   room.tokens[role] = body.token;
@@ -66,7 +64,7 @@ export function createRoom(body) {
   if (mode === 'hotseat') {
     // one person, one device, both sides
     room.hotseat = true;
-    if (prep) Object.assign(room, { prep: true, settings: { turnSeconds: 0 } });
+    if (prep) Object.assign(room, { prep: true, settings: cleanSettings({}, { ...SETTINGS, turnSeconds: 0 }) });
     room.tokens.director = room.tokens.player = body.token;
     room.names = names();
   } else if (mode === 'bot') {
@@ -81,68 +79,15 @@ export function createRoom(body) {
   touch(room);
   return { room, role };
 }
-/**
- * A saved game, to go on with later in a new story: everything the story is — the stage, the map, the title,
- * the rules and every picture of its own — but not the turns already played.
- */
-export function snapshot(room, name) {
-  return {
-    twofoldSave: 1,
-    name: str(name, 40) || room.info.title || 'Saved game',
-    at: Date.now(),
-    turn: room.test ? 0 : room.turn, // while a campaign is tried out, the campaign as it was before the test
-    names: room.names,
-    rules: room.rules,
-    settings: room.settings,
-    info: room.info,
-    scene: room.test ? room.test.scene : room.scene,
-    scenes: room.scenes || [],
-    closeups: room.closeups || [],
-    assets: room.assets,
-  };
-}
-/** A new story takes up a saved game where it was left: it is the Director's turn. */
+/** A new story takes up a saved game where it was left (see shared/save.js): it is the Director's turn. */
 function restoreGame(room, g) {
-  if (!g || typeof g !== 'object' || g.twofoldSave !== 1) throw fail(400, 'That is not a saved game');
-  const ok = (a) =>
-    a &&
-    typeof a === 'object' &&
-    /^[a-f0-9]{12}$/.test(a.id) &&
-    ASSET_MIME.test(a.mime) &&
-    typeof a.data === 'string' &&
-    a.data.length <= Math.ceil(MAX_ASSET_BYTES / 3) * 4; // base64
-  const assets = arr(g.assets).filter(ok).slice(0, MAX_ASSETS),
-    parts = new Set(assets.filter((a) => a.part).map((a) => a.id));
-  room.assets = assets.map((a) => {
-    /* a thing's other pictures: only pictures that came along, and only parts */
-    const views =
-      a.views && typeof a.views === 'object' ? Object.fromEntries(VIEWS.filter((k) => parts.has(a.views[k])).map((k) => [k, a.views[k]])) : {};
-    return {
-      id: a.id,
-      kind: a.kind === 'backdrop' ? 'backdrop' : 'sprite',
-      name: str(a.name, 40) || 'custom',
-      mime: a.mime,
-      data: a.data,
-      ...(a.part ? { part: true } : {}),
-      ...(Object.keys(views).length ? { views } : {}),
-      ...(a.base === 'side' ? { base: 'side' } : {}),
-    };
-  });
-  room.rules = cleanRules({ ...(g.rules || {}), type: room.rules.type });
-  room.closeups = cleanCloseups(g.closeups);
-  room.scene = cleanScene(g.scene || {}, room.scene);
-  room.scenes = cleanMapScenes(g.scenes);
-  const i = g.info || {};
-  room.info = { title: str(i.title, 60), text: text(i.text, 800), image: okPic(i.image) ? i.image : '', onTop: !!i.onTop };
-  const st = g.settings || {};
-  room.settings = { turnSeconds: int(st.turnSeconds, 0, 600, 0), keepSets: !!st.keepSets, actLine: st.actLine !== false };
+  const save = cleanSave(g, { type: room.rules.type, prev: room.scene });
+  if (!save) throw fail(400, 'That is not a saved game');
+  const { assets, rules, closeups, scene, scenes, info, settings, turn } = save;
+  Object.assign(room, { assets, rules, closeups, scene, scenes, info, settings, turn, whose: 'director' });
   /* the names the story had, unless whoever takes it up gave their own (one person playing both sides keeps the plain names) */
-  if (!room.hotseat && g.names && typeof g.names === 'object')
-    for (const r of ['director', 'player']) if (!room.given[r]) room.names[r] = str(g.names[r], 20) || room.names[r];
-  room.turn = int(g.turn, 0, 100000, 0);
-  room.whose = 'director';
+  if (!room.hotseat) for (const r of ['director', 'player']) if (!room.given[r]) room.names[r] = save.names[r] || room.names[r];
 }
-const VIEWS = ['side', 'used', 'sideUsed'];
 
 /** Take the free seat of a story (or come back to your own). Returns the role: director, player or spectator. */
 export function joinRoom(room, body) {

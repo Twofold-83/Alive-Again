@@ -3,7 +3,8 @@
 import * as directorAI from './director-ai.js';
 import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS } from './config.js';
 import { uid, str, fail } from './util.js';
-import { cleanScene, cleanMapScenes } from './scene.js';
+import { cleanScene } from './scene.js';
+import { cleanMapScenes } from '../public/shared/save.js';
 import { cleanCloseups } from '../public/shared/closeups.js';
 import { randomPlace } from './bots.js';
 import { generateAsset } from './providers.js';

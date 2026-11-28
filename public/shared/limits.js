@@ -7,3 +7,4 @@ export const MAX_ASSETS = 400; // a thing drawn in the sprite editor is up to fo
 export const MAX_ASSET_BYTES = 400 * 1024;
 export const MAX_INV = 24; // things the hero carries
 export const MAX_STATS = 8;
+export const ASSET_MIME = /^image\/(png|jpeg|webp|svg\+xml)$/; // what a picture of a story's own may be

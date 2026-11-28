@@ -1,7 +1,8 @@
 /* Turns: ending a turn (the Director's here, the Player's in player-turn.js), rolling a die, preparing a campaign,
  * the story's settings. A battle is in battle-server.js, the clock and handing over in clock.js. */
-import { timers, snapshot } from './rooms.js';
-import { clone, fail, str, text, int, okPic } from './util.js';
+import { timers } from './rooms.js';
+import { cleanSettings, cleanInfo, snapshotOf } from '../public/shared/save.js';
+import { clone, fail } from './util.js';
 import { rollDie, cleanScene } from './scene.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { mod } from '../public/shared/stats.js';
@@ -90,23 +91,15 @@ export function actSubmit(room, body, who) {
   return { ok: true };
 }
 export function actSettings(room, body) {
-  room.settings.turnSeconds = int(body.turnSeconds, 0, 600, room.settings.turnSeconds);
-  if (typeof body.keepSets === 'boolean') room.settings.keepSets = body.keepSets; // a place is kept as it was left
-  if (typeof body.actLine === 'boolean') room.settings.actLine = body.actLine; // the line of what the Player did, at the top of the stage
+  room.settings = cleanSettings(body, room.settings);
   if (body.rules && typeof body.rules === 'object') room.rules = cleanRules({ ...body.rules, type: room.rules.type }); // layers can change, the story type cannot
-  if (body.info && typeof body.info === 'object')
-    room.info = {
-      title: str(body.info.title, 60),
-      image: okPic(body.info.image) ? body.info.image : '', // the story's own title picture
-      onTop: !!body.info.onTop,
-      text: text(body.info.text, 800),
-    };
+  if (body.info && typeof body.info === 'object') room.info = cleanInfo(body.info);
   return { ok: true };
 }
-/** The Director saves the game as it stands, to go on with it another day (see rooms.js snapshot). */
+/** The Director saves the game as it stands, to go on with it another day (see shared/save.js). */
 export function actSaveGame(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
-  return { ok: true, save: snapshot(room, body.name) };
+  return { ok: true, save: snapshotOf(room, body.name) };
 }
 export function actEnd(room) {
   room.ended = true;

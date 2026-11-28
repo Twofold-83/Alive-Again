@@ -16,7 +16,6 @@ export const MAX_HISTORY = 1000;
 export const MAX_ROOMS = 5000;
 export * from '../public/shared/limits.js'; // how much one story may hold
 export const ROOM_TTL_MS = 14 * 24 * 3600 * 1000;
-export const ASSET_MIME = /^image\/(png|jpeg|webp|svg\+xml)$/; // what a custom picture may be
 export const BOT_DELAY_MS = process.env.BOT_DELAY_MS != null ? Number(process.env.BOT_DELAY_MS) : null;
 
 export const MIME = {
