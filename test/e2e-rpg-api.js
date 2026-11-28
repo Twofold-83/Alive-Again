@@ -65,6 +65,7 @@ const { server, until } = require('./lib');
       ['build', 'turn', Object.keys(def.rooms).length],
       'the castle is kept',
     );
+    assert.equal((await latest(code, hero)).rpg.def, null, 'the hero does not see the castle before the gates open');
     const noCrown = JSON.parse(JSON.stringify(def));
     for (const r of Object.values(noCrown.rooms)) r.t = r.t.replace('X', '.');
     assert.match((await act(lord, 'rpgStart', { def: noCrown })).error, /crown/, 'a castle needs a crown');
