@@ -2,12 +2,12 @@
  * the character maker) and whatever the Director has put aside for later — one press puts a thing on the stage.
  * Both are kept on this device (see core/kept.js). */
 import { h, toast, clone } from '../core/dom.js';
-import { kept } from '../core/kept.js';
+import { kept, keptVersion } from '../core/kept.js';
 import { app } from '../core/state.js';
 import { glyphNode } from '../stage/render.js';
 import { isDoll, dollNode } from '../core/dolls.js';
 import { guidedCtx } from './director.js';
-import { rebuild } from './turn.js';
+import { rebuild } from './draft.js';
 import { spriteTitle, OWN } from '../core/catalog.js';
 import { useOwn } from '../build/spriteed.js';
 
@@ -46,16 +46,18 @@ function prepare() {
   toast('Kept on your shelf');
   renderPrep(true);
 }
-export function renderPrep(show) {
+let shownFor = ''; // what the shelf was last drawn for: the story and what is kept on this device
+/** The shelf under the stage, for the Director (show). It is drawn again only when what is kept changed, or with `force`. */
+export function renderPrep(show, force) {
   const el = document.querySelector('#prep');
   if (!el) return;
   el.hidden = !show;
   if (!show) return;
+  const sig = `${app.code}|${keptVersion()}`;
+  if (shownFor === sig && !force) return;
+  shownFor = sig;
   const cast = kept.cast.all(),
     prep = kept.shelf.all();
-  const sig = JSON.stringify([cast, prep]);
-  if (el._sig === sig) return;
-  el._sig = sig;
   const tile = (item, mine) =>
     h(
       'span',

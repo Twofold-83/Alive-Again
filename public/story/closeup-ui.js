@@ -5,12 +5,13 @@
  * Data: shared/closeups.js; drawing: stage/closeup.js; the Director's tools: screens/closeup.js.
  */
 import { h, clamp, toast } from '../core/dom.js';
-import { app, directing, myTurn, shown, markPending, dropPending } from '../core/state.js';
+import { app, directing, myTurn, shown, markPending, settlePending } from '../core/state.js';
 import { renderCloseup } from '../stage/closeup.js';
 import { G, guidedTool } from './guided.js';
 import { audio } from '../core/audio.js';
-import { act } from '../core/net.js';
-import { submit, changed } from './turn.js';
+import { send } from '../core/net.js';
+import { submit } from './turn.js';
+import { changed } from './draft.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 
 let saveT = 0;
@@ -19,18 +20,17 @@ export function saveCloseups(now) {
   clearTimeout(saveT);
   const list = app.S.closeups || [];
   markPending('closeups', list); // kept over any state that arrives before the server has them
-  const send = () =>
-    act('closeups', { list }, 3).catch((e) => {
-      if (app.pending.closeups && app.pending.closeups.value === list && !saveT) dropPending('closeups'); // refused: the server's stand
-      toast(e.message);
+  const push = () =>
+    send('closeups', { list }).finally(() => {
+      if (!saveT) settlePending('closeups', list); // answered, and nothing newer on its way
     });
   if (now) {
     saveT = 0;
-    return send();
+    return push();
   }
   saveT = setTimeout(() => {
     saveT = 0;
-    send();
+    push();
   }, 500);
 }
 
@@ -46,7 +46,7 @@ export function renderInspect(rebuild) {
   if (!editing && !seeing) return closeOverlay('inspect', 'code');
   const cu = editing || seeing,
     over = editing || (sc.inspect && sc.inspect.over === 'stage');
-  const el = openOverlay('inspect', { parent: over ? 'stage' : 'body', class: over ? 'over' : 'black', modal: true });
+  const el = openOverlay('inspect', { parent: over ? 'stage' : 'body', class: over ? 'over' : 'black', modal: !editing }); // the Director works on it with the menu beside it
   if (editing) return drawEditor(el, cu, rebuild);
   drawPlayer(el, cu, sc, rebuild);
 }
@@ -61,7 +61,7 @@ function drawPlayer(el, cu, sc, rebuild) {
   const act = (verb, id) => {
     if (!mine) return toast('Wait for your turn');
     app.draft.point = { verb, cu: cu.id, id };
-    app.inspectVerb = '';
+    app.ui.inspectVerb = '';
     audio.sfx('pop');
     submit(); // one action, and the Director answers it
   };
@@ -73,7 +73,7 @@ function drawPlayer(el, cu, sc, rebuild) {
     const isSpot = t.classList.contains('cuspot'),
       thing = !isSpot && cu.things.find((x) => x.id === t.dataset.cu);
     if (!isSpot && !(thing && thing.name)) return; // an unnamed thing is part of the picture
-    if (app.inspectVerb) return act(app.inspectVerb, t.dataset.cu);
+    if (app.ui.inspectVerb) return act(app.ui.inspectVerb, t.dataset.cu);
     const r = frame.getBoundingClientRect();
     frame.append(
       h(
@@ -100,9 +100,9 @@ function drawPlayer(el, cu, sc, rebuild) {
               'button',
               {
                 'data-verb': v,
-                class: app.inspectVerb === v ? 'on' : '',
+                class: app.ui.inspectVerb === v ? 'on' : '',
                 onclick: () => {
-                  app.inspectVerb = app.inspectVerb === v ? '' : v;
+                  app.ui.inspectVerb = app.ui.inspectVerb === v ? '' : v;
                   renderInspect(rebuild); // only the close-up shows which action is picked
                 },
               },
@@ -119,7 +119,7 @@ function drawPlayer(el, cu, sc, rebuild) {
           disabled: !mine,
           onclick: () => {
             app.draft.leftInspect = true; // told with the turn; until then the stage is theirs again
-            app.inspectVerb = '';
+            app.ui.inspectVerb = '';
             changed();
           },
         },
@@ -130,7 +130,7 @@ function drawPlayer(el, cu, sc, rebuild) {
       h(
         'small',
         { class: 'dim cuhint' },
-        app.inspectVerb ? `${app.inspectVerb} — now click what it is about` : 'Click a hot spot or a named thing — or pick an action first.',
+        app.ui.inspectVerb ? `${app.ui.inspectVerb} — now click what it is about` : 'Click a hot spot or a named thing — or pick an action first.',
       ),
   );
 }

@@ -1,19 +1,18 @@
 /* The start screen: choose what to play, start or join a story, and come back here when leaving one. */
-import { $ } from '../core/dom.js';
+import { h, $ } from '../core/dom.js';
 import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
-import { clearCuts } from '../story/cuts.js';
-import { closeStory } from '../story/viewer.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
-import { rpgStop } from '../dungeon/screen.js';
-import { h } from '../core/dom.js';
 import { kept } from '../core/kept.js';
+import { clearCuts } from '../story/cuts.js';
+import { flushDraft } from '../story/draft.js';
+import { closeStory } from '../story/viewer.js';
+import { stopDungeon } from './modes.js';
 
 const nameEl = $('#name'),
   codeEl = $('#joinCode'),
   errEl = $('#homeErr');
-nameEl.value = localStorage.getItem('tf.name') || '';
 function myName() {
   const n = nameEl.value.trim();
   localStorage.setItem('tf.name', n);
@@ -22,6 +21,7 @@ function myName() {
 
 /** Forget everything of the story this screen was showing: what plays, what is open, what was half-done. */
 function endSession() {
+  flushDraft(); // a draft not yet kept is kept, for when I come back
   if (app.es) app.es.close();
   app.es = null;
   clearCuts();
@@ -40,7 +40,7 @@ function enter(c) {
 }
 export function leave(msg) {
   endSession();
-  rpgStop();
+  stopDungeon();
   audio.setMood(HOME_MOOD);
   $('#homeSound').textContent = audio.icon;
   history.replaceState(null, '', location.pathname);
@@ -63,18 +63,17 @@ const HOME_LABELS = {
     hotseat: ['Play both sides', 'Keyboard for the hero, mouse for the Overlord'],
   },
 };
-const homeDefault = Object.fromEntries([...document.querySelectorAll('#newBtns button')].map((b) => [b.id, b.innerHTML]));
-for (const b of document.querySelectorAll('#typePick button'))
-  b.onclick = () => {
-    storyType = b.dataset.type;
-    for (const o of document.querySelectorAll('#typePick button')) o.classList.toggle('on', o === b);
-    $('#prepCampaign').hidden = storyType === 'rpg'; // a castle is built in Dungeon mode itself
-    for (const o of document.querySelectorAll('#newBtns button')) {
-      const l = (HOME_LABELS[storyType] || {})[o.id];
-      if (l) o.replaceChildren(l[0], h('small', {}, l[1]));
-      else o.innerHTML = homeDefault[o.id];
-    }
-  };
+/** Pick the kind of story: the start buttons change their words to match. */
+function pickType(b, homeDefault) {
+  storyType = b.dataset.type;
+  for (const o of document.querySelectorAll('#typePick button')) o.classList.toggle('on', o === b);
+  $('#prepCampaign').hidden = storyType === 'rpg'; // a castle is built in Dungeon mode itself
+  for (const o of document.querySelectorAll('#newBtns button')) {
+    const l = (HOME_LABELS[storyType] || {})[o.id];
+    if (l) o.replaceChildren(l[0], h('small', {}, l[1]));
+    else o.innerHTML = homeDefault[o.id];
+  }
+}
 async function create(role, mode) {
   errEl.textContent = '';
   try {
@@ -98,12 +97,6 @@ async function join(c, quiet) {
     if (quiet) leave(errEl.textContent);
   }
 }
-$('#newDirector').onclick = () => create('director', 'pair');
-$('#newPlayer').onclick = () => create('player', 'pair');
-$('#soloPlayer').onclick = () => create('player', 'bot');
-$('#soloDirector').onclick = () => create('director', 'bot');
-$('#hotseat').onclick = () => create('director', 'hotseat');
-$('#prepCampaign').onclick = () => create('director', 'prep');
 
 /* ---- a saved game: a new story takes it up where it was left (see server/rooms.js snapshot) ---- */
 async function resume(save, mode) {
@@ -162,11 +155,6 @@ function savedGames() {
   );
   box.hidden = false;
 }
-$('#continueGame').onclick = () => ($('#savedGames').hidden ? savedGames() : ($('#savedGames').hidden = true));
-$('#joinBtn').onclick = () => join(codeEl.value);
-codeEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') join(codeEl.value);
-});
 
 export function boot() {
   const c = location.hash.slice(1).toUpperCase();
@@ -180,10 +168,28 @@ export function boot() {
   inv.textContent = `You've been invited to story ${c}. Enter your name and tap Join.`;
   $('#joinBtn').classList.add('primary');
 }
-window.addEventListener('hashchange', boot);
-/* the start screen: spooky music, a pixel scene, the odd clap of thunder */
-audio.setMood(HOME_MOOD);
-$('#homeSound').textContent = audio.icon;
-$('#homeSound').onclick = (e) => {
-  e.currentTarget.textContent = audio.cycle();
-};
+
+/** The start screen comes alive: its buttons, the name kept from last time, spooky music. */
+export function initHome() {
+  nameEl.value = localStorage.getItem('tf.name') || '';
+  const homeDefault = Object.fromEntries([...document.querySelectorAll('#newBtns button')].map((b) => [b.id, b.innerHTML]));
+  for (const b of document.querySelectorAll('#typePick button')) b.onclick = () => pickType(b, homeDefault);
+  $('#newDirector').onclick = () => create('director', 'pair');
+  $('#newPlayer').onclick = () => create('player', 'pair');
+  $('#soloPlayer').onclick = () => create('player', 'bot');
+  $('#soloDirector').onclick = () => create('director', 'bot');
+  $('#hotseat').onclick = () => create('director', 'hotseat');
+  $('#prepCampaign').onclick = () => create('director', 'prep');
+  $('#continueGame').onclick = () => ($('#savedGames').hidden ? savedGames() : ($('#savedGames').hidden = true));
+  $('#joinBtn').onclick = () => join(codeEl.value);
+  codeEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') join(codeEl.value);
+  });
+  window.addEventListener('hashchange', boot);
+  /* the start screen: spooky music, a pixel scene, the odd clap of thunder */
+  audio.setMood(HOME_MOOD);
+  $('#homeSound').textContent = audio.icon;
+  $('#homeSound').onclick = (e) => {
+    e.currentTarget.textContent = audio.cycle();
+  };
+}

@@ -1,12 +1,14 @@
 /* What the Player does on the stage: walking (once per turn), answering what the Director asked, verbs on active objects. */
 import { clamp, h, add, toast } from '../core/dom.js';
 import { findWalk, sample } from '../stage/level.js';
-import { hero, heroStart, heroTurn, app } from '../core/state.js';
+import { hero, heroStart, heroTurn, app, isAdventure, playerMode } from '../core/state.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
-import { saveDraft, paint, changed, rebuild, submit } from './turn.js';
+import { saveDraft, changed, rebuild } from './draft.js';
+import { paint } from './stage-opts.js';
+import { submit } from './turn.js';
 import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
-import { render } from './view.js';
+import { render } from './redraw.js';
 
 /* ---------- the Player's walk: press Walk, click where to go; once per turn ---------- */
 export function stopWalkAnim() {
@@ -18,7 +20,7 @@ export function walkHero(x, y) {
   const me = hero(app.draft),
     st = heroStart() || me;
   const track = findWalk(app.draft, st.x, st.y, x, clamp(y, 0.08, 1));
-  app.walkMode = false;
+  app.ui.walkMode = false;
   if (!track) {
     toast('There is no way to get there');
     return render();
@@ -65,7 +67,6 @@ export function walkHero(x, y) {
   me.x = fx;
   me.y = fy;
   saveDraft();
-  app.uiKey = '';
   render();
   me.x = st.x;
   me.y = st.y;
@@ -81,9 +82,9 @@ function spring(me, thing) {
   saveDraft();
   render();
   const turn = app.S.turn;
-  clearTimeout(app.trapTimer);
-  app.trapTimer = setTimeout(() => {
-    app.trapTimer = 0;
+  clearTimeout(app.ui.trapTimer);
+  app.ui.trapTimer = setTimeout(() => {
+    app.ui.trapTimer = 0;
     me.fx = '';
     if (app.S && app.S.turn === turn && heroTurn()) submit();
   }, 1300);
@@ -92,10 +93,10 @@ export function undoWalk() {
   const me = hero(app.draft),
     st = heroStart();
   stopWalkAnim();
-  if (app.trapTimer || app.draft.tripped) {
+  if (app.ui.trapTimer || app.draft.tripped) {
     /* taken back before the trap could go off: nothing happened after all */
-    clearTimeout(app.trapTimer);
-    app.trapTimer = 0;
+    clearTimeout(app.ui.trapTimer);
+    app.ui.trapTimer = 0;
     const thing = app.draft.entities.find((e) => e.id === app.draft.tripped);
     if (thing) thing.fx = '';
     if (me) me.fx = '';
@@ -166,9 +167,9 @@ function note(title, text) {
  * (What a clickable thing answers by itself is not an action: it plays out at once, as often as the Player likes.)
  */
 export function oneAction(kind) {
-  if (app.S.rules.type !== 'adventure') return;
+  if (!isAdventure()) return;
   const d = app.draft,
-    chosen = app.S.rules.player === 'limited' && d.choices.length; // then `action` is the Director's option, not a free one
+    chosen = playerMode() === 'limited' && d.choices.length; // then `action` is the Director's option, not a free one
   if (kind !== 'point') d.point = null;
   if (kind !== 'words' && !chosen) d.action = '';
   if (kind !== 'item') Object.assign(d, { use: null, target: null });
@@ -202,7 +203,8 @@ export function showThingMenu(what, p, ev) {
   const menu = openOverlay('verbs', { parent: 'stage', class: 'clickmenu', closeOn: ['turn'], onEscape: hideVerbs }),
     r = menu.parentElement.getBoundingClientRect();
   menu.style.cssText = `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`;
-  add(menu, [
+  add(
+    menu,
     h('b', {}, called(what)),
     what.active.verbs.map((v) =>
       h(
@@ -217,16 +219,6 @@ export function showThingMenu(what, p, ev) {
       ),
     ),
     h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),
-  ]);
+  );
 }
-/** Before sending the turn: a walk still being shown jumps to its end. */
-export function settleWalk() {
-  if (!app.walkAnim) return;
-  stopWalkAnim();
-  const me = hero(app.draft),
-    tr = app.draft.heroTrack;
-  if (me && tr) {
-    me.x = tr[tr.length - 2];
-    me.y = tr[tr.length - 1];
-  }
-}
+export { settleWalk } from './draft.js';

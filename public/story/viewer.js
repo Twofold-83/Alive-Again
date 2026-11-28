@@ -2,8 +2,7 @@
 import { normScene } from '../shared/scene-model.js';
 import { renderStage } from '../stage/render.js';
 import { playTurn } from '../stage/playback.js';
-import { h } from '../core/dom.js';
-import { $, toast } from '../core/dom.js';
+import { $, toast, download } from '../core/dom.js';
 import { api } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { app } from '../core/state.js';
@@ -64,31 +63,27 @@ export function closeStory() {
   if (story) stopPlay();
   $('#story').hidden = true;
 }
-$('#storyPrev').onclick = () => {
-  stopPlay();
-  storyAt = Math.max(0, storyAt - 1);
-  showFrame();
-};
-$('#storyNext').onclick = () => {
-  stopPlay();
-  storyAt = Math.min(story.history.length - 1, storyAt + 1);
-  showFrame();
-};
-$('#storyPlay').onclick = () => {
-  if (playing) {
+/** The viewer's buttons. */
+export function initViewer() {
+  $('#storyPrev').onclick = () => {
     stopPlay();
-    return showFrame();
-  }
-  playing = true;
-  $('#storyPlay').textContent = 'Pause';
-  playFrom(storyAt >= story.history.length - 1 ? 0 : storyAt);
-};
-$('#storyClose').onclick = closeStory;
-$('#storySave').onclick = () => {
-  const a = h('a', {
-    href: URL.createObjectURL(new Blob([JSON.stringify(story, null, 1)], { type: 'application/json' })),
-    download: `twofold-${app.code}.json`,
-  });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-};
+    storyAt = Math.max(0, storyAt - 1);
+    showFrame();
+  };
+  $('#storyNext').onclick = () => {
+    stopPlay();
+    storyAt = Math.min(story.history.length - 1, storyAt + 1);
+    showFrame();
+  };
+  $('#storyPlay').onclick = () => {
+    if (playing) {
+      stopPlay();
+      return showFrame();
+    }
+    playing = true;
+    $('#storyPlay').textContent = 'Pause';
+    playFrom(storyAt >= story.history.length - 1 ? 0 : storyAt);
+  };
+  $('#storyClose').onclick = closeStory;
+  $('#storySave').onclick = () => download(`twofold-${app.code}.json`, JSON.stringify(story, null, 1));
+}

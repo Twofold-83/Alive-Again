@@ -14,6 +14,13 @@
  */
 import { clone, rid } from './dom.js';
 import { normScene } from '../shared/scene-model.js';
+import { stripTransient } from './transient.js';
+
+/* Every write here (and in another tab of this browser) counts up, so a screen showing what is kept knows when to
+ * look again without reading it all back every time it is drawn. */
+let version = 0;
+export const keptVersion = () => version;
+if (typeof addEventListener === 'function') addEventListener('storage', () => version++); // (the server reads the catalog, which reads this)
 
 function list(key, max) {
   const all = () => {
@@ -26,6 +33,7 @@ function list(key, max) {
   };
   const set = (items) => {
     try {
+      version++; // even a write that fails may have changed nothing or something: look again
       localStorage.setItem(key, JSON.stringify(items.slice(0, max)));
       return true;
     } catch {
@@ -61,6 +69,7 @@ function working() {
 export const workingOn = (code) => kept.campaigns.all().find((c) => c.id === working()[code]) || null;
 export function workOn(code, id) {
   try {
+    version++;
     localStorage.setItem('tf.working', JSON.stringify({ ...working(), [code]: id }));
   } catch {
     /* it is only a pointer: without it the next Save asks for a name again */
@@ -81,7 +90,7 @@ export function keepRoom(name, scene) {
       heroId: scene.heroId,
     }),
   );
-  for (const e of room.entities) Object.assign(e, { say: '', once: '', emote: '' });
+  stripTransient(room, { emote: true }); // nobody speaking
   return kept.rooms.add({ id: rid(), name, scene: room, at: Date.now() }, 'name');
 }
 

@@ -45,6 +45,12 @@ export function fill(el, ...kids) {
   el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
   return el;
 }
+/** Save `data` (turned into JSON, unless it is a string already) as a file called `name`. */
+export function download(name, data) {
+  const url = URL.createObjectURL(new Blob([typeof data === 'string' ? data : JSON.stringify(data)], { type: 'application/json' }));
+  h('a', { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000); // the browser has taken it by then
+}
 /**
  * Draw `root` anew with build() without losing the person's place: whatever had the focus in it (found again by
  * its id) gets it back, with the caret where it was.
