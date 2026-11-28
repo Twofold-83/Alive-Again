@@ -13,8 +13,7 @@
  * Every write answers true or false: a device can be full, or refuse to keep anything at all.
  */
 import { clone, rid } from './dom.js';
-import { normScene } from '../shared/scene-model.js';
-import { stripTransient } from './transient.js';
+import { normScene, endStep, withNewIds } from '../shared/scene-model.js';
 
 /* Every write here (and in another tab of this browser) counts up, so a screen showing what is kept knows when to
  * look again without reading it all back every time it is drawn. */
@@ -90,7 +89,7 @@ export function keepRoom(name, scene) {
       heroId: scene.heroId,
     }),
   );
-  stripTransient(room, { emote: true }); // nobody speaking
+  endStep(room, { lines: 'all', once: true, emote: true }); // nobody speaking
   return kept.rooms.add({ id: rid(), name, scene: room, at: Date.now() }, 'name');
 }
 
@@ -115,9 +114,10 @@ export function enterRoom(scene, room) {
   const ids = new Map(sc.entities.filter((e) => e.id !== sc.heroId).map((e) => [e.id, rid()])); // things tied to each other stay tied
   scene.entities = [
     ...scene.entities.filter((e) => e.id === scene.heroId || (e.tie && e.tie.to === scene.heroId)),
-    ...sc.entities
-      .filter((e) => ids.has(e.id))
-      .map((e) => ({ ...e, id: ids.get(e.id), tie: e.tie && ids.has(e.tie.to) ? { ...e.tie, to: ids.get(e.tie.to) } : null })),
+    ...withNewIds(
+      sc.entities.filter((e) => ids.has(e.id)),
+      ids,
+    ),
   ];
   if (hero && there) Object.assign(hero, { x: there.x, y: there.y });
   return scene;

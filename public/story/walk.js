@@ -221,4 +221,3 @@ export function showThingMenu(what, p, ev) {
     h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),
   );
 }
-export { settleWalk } from './draft.js';

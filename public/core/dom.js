@@ -14,6 +14,14 @@ export function h(tag, props = {}, ...kids) {
 export function clone(o) {
   return JSON.parse(JSON.stringify(o));
 }
+/** Keep the pointer's moves coming to `el` while it is held down (a pointer that is already gone is let be). */
+export function capture(el, ev) {
+  try {
+    el.setPointerCapture(ev.pointerId);
+  } catch {
+    /* the pointer is gone already */
+  }
+}
 export function clamp(v, a, b) {
   return Math.min(b, Math.max(a, v));
 }

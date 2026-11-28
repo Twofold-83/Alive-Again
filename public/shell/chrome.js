@@ -13,7 +13,6 @@ import { guidedOpen } from '../story/guided.js';
 import { redraw } from '../story/redraw.js';
 import { shareLink, copyLink } from './invite.js';
 
-export { inviteLink, shareLink } from './invite.js'; // director.js finds shareLink here
 /** Open one of the Director's screens from the banner. */
 function openScreen(name) {
   guidedOpen(name);

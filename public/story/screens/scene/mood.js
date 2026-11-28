@@ -9,7 +9,7 @@ import { newExit } from '../exit.js';
 import { cls } from '../ui.js';
 
 /** A heading between the options of a menu: one row across the whole grid. */
-export const section = (text) => h('small', { class: 'dim grp gsec', style: 'grid-column:1/-1' }, text);
+export const section = (text) => h('small', { class: 'dim grp gsec' }, text);
 
 /* ================= the Mood menu ================= */
 export function screenScene(kit) {

@@ -3,7 +3,7 @@ import { PIXEL, catsWithOwn, OWN } from '../../core/catalog.js';
 import { h, add } from '../../core/dom.js';
 import { ENVIRONMENTS, OBJECT_CATS, environmentItems } from '../../shared/environments.js';
 import { G } from '../guided.js';
-import { glyphNode } from '../../stage/render.js';
+import { glyphNode } from '../../core/picture.js';
 import { openSpriteEditor, forgetOwn } from '../../build/spriteed.js';
 
 /** Categories of the pixel-art library for one "Add something" branch. */

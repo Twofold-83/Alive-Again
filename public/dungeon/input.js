@@ -1,6 +1,6 @@
 /* Dungeon mode: keys, the pointer on the game and the phone's thumb pad. The hero's keys fill D.held / D.want /
  * D.queue for the host loop (host.js); the Overlord paints the castle or places monsters and traps on the canvas. */
-import { $ } from '../core/dom.js';
+import { $, capture } from '../core/dom.js';
 import { audio } from '../core/audio.js';
 import * as R from '../shared/dungeon-rules.js';
 import { D, isLord, heroKeys, redraw, icon } from './state.js';
@@ -68,13 +68,6 @@ function tileOf(e) {
   const x = Math.floor(((e.clientX - r.left) / r.width) * R.RW),
     y = Math.floor(((e.clientY - r.top) / r.height) * R.RH);
   return x >= 0 && y >= 0 && x < R.RW && y < R.RH ? { x, y } : null;
-}
-function capture(el, e) {
-  try {
-    el.setPointerCapture(e.pointerId);
-  } catch {
-    /* the pointer is gone already */
-  }
 }
 function onPointer(e) {
   if (!D.S) return;

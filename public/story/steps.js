@@ -2,22 +2,25 @@
  * each); the draft itself is the step being worked on. Everything done within one step plays at the same time; the
  * next step plays after it. */
 import { clone, toast } from '../core/dom.js';
-import { stepFields, playerFields } from '../shared/scene-model.js';
-import { stripTransient } from '../core/transient.js';
+import { stepFields, playerFields, endStep } from '../shared/scene-model.js';
+import { MAX_STEPS } from '../shared/limits.js';
 import { app } from '../core/state.js';
 import { freshDraft, rebuild, selectNone } from './draft.js';
 
 export const ONE_STEP = stepFields(); // belongs to the step that made it
 export const PLAYERS = { ...playerFields(), roll: null }; // the Player's last turn: shown while editing, never sent back
-const MAX_STEPS = 80;
 
 /** What a new step inherits from the one before: speech and one-off animations are over, short-lived effects are gone. */
 function carry(d) {
-  return stripTransient(d, { temp: true, step: true });
+  return endStep(d, { lines: 'all', once: true, temp: true });
 }
 /** A step as it is kept and sent: without what the Player did last turn and the turn's own bookkeeping. */
 function asFrame(d) {
-  return stripTransient(clone(d), { lines: false, player: true, turn: true });
+  const f = Object.assign(clone(d), PLAYERS, { steps: [] });
+  delete f.rollWant;
+  delete f.said;
+  delete f.heroTrack;
+  return f;
 }
 function sameLook(a, b) {
   return JSON.stringify({ ...a, ...ONE_STEP, steps: 0 }) === JSON.stringify({ ...b, ...ONE_STEP, steps: 0 });

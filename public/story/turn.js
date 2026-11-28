@@ -17,11 +17,6 @@ import { initDraft, dropSavedDraft, saveDraft, flushDraft, settleWalk } from './
 import { finalScene } from './steps.js';
 import { render, invalidate } from './redraw.js';
 
-/* what others have always found here */
-export { paint } from './stage-opts.js';
-export { saveDraft, canUndo, undo, changed, changedQuiet, rebuild } from './draft.js';
-export { ONE_STEP, PLAYERS, stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from './steps.js';
-
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
   const prev = app.S;

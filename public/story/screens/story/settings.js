@@ -113,7 +113,7 @@ export function screenRules(kit) {
   /** A story setting: sent to the server, kept here at once (what the Player is shown follows it). */
   const setting = (patch) => {
     Object.assign(S.settings, patch);
-    c.act('settings', patch, 3).catch((e) => c.toast(e.message));
+    c.send('settings', patch);
   };
   add(
     p,
@@ -156,7 +156,7 @@ export function screenRules(kit) {
       h('h3', {}, 'Time per turn'),
       h(
         'select',
-        { onchange: (ev) => c.act('settings', { turnSeconds: Number(ev.target.value) }, 3).catch((e) => c.toast(e.message)) },
+        { onchange: (ev) => c.send('settings', { turnSeconds: Number(ev.target.value) }) },
         TIMES.map(([v, l]) => h('option', { value: v, selected: S.settings.turnSeconds === v }, l)),
       ),
       note('Applies from the next turn. The clock pauses if either of you drops off.'),
@@ -180,7 +180,7 @@ export function screenRules(kit) {
         {
           class: 'danger grow',
           onclick: () => {
-            if (confirm('End the story?')) c.act('end', {}, 3).catch((e) => c.toast(e.message));
+            if (confirm('End the story?')) c.send('end');
           },
         },
         'End the story',

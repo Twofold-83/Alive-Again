@@ -1,7 +1,7 @@
 /* Dungeon mode: what the hero sees around the game — the bar of hearts and things on top, the thumb pad's counters,
  * the Overlord's messages, how to play, and the cards over the game before it starts and when it is over. */
-import { h, $, fill, toast } from '../core/dom.js';
-import { act } from '../core/net.js';
+import { h, $, fill } from '../core/dom.js';
+import { send } from '../core/net.js';
 import * as R from '../shared/dungeon-rules.js';
 import { D, hot, isLord, heroKeys, soloHero, icon } from './state.js';
 import { press } from './input.js';
@@ -161,7 +161,7 @@ export function overCard() {
     heroWon = S.rpg.winner === 'player',
     mine = hot() || S.you === 'spectator' ? null : (S.you === 'player') === heroWon,
     s = (st && st.stats) || {},
-    again = (label) => h('button', { id: 'rpgAgain', class: 'go primary', onclick: () => act('rpgAgain').catch((e) => toast(e.message)) }, label);
+    again = (label) => h('button', { id: 'rpgAgain', class: 'go primary', onclick: () => send('rpgAgain', {}, 1) }, label);
   return [
     h('h2', {}, heroWon ? 'The hero takes the crown!' : 'The castle claims another hero'),
     h('p', {}, mine == null ? '' : mine ? 'You win!' : 'You lose — this time.'),

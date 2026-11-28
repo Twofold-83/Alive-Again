@@ -1,7 +1,7 @@
 /* The character sheet bar under the stage: the stats, the points and the items the hero carries. The Director
  * changes them on their turn; the Player picks an item to use. */
 import { h, clamp, rid, $ } from '../core/dom.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { app, shown, mods, directing, heroTurn } from '../core/state.js';
 import { changed, changedQuiet } from './draft.js';
 import { oneAction } from './walk.js';

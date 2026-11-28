@@ -23,10 +23,10 @@
  *   view(fn)    a change to what the panel shows only (a tab, a filter, a pen)
  * A screen only draws: it changes nothing while it is being drawn.
  */
-import { allItems, assetLabel, OWN } from '../core/catalog.js';
-import { useOwn } from '../build/spriteed.js';
+import { allItems, assetLabel } from '../core/catalog.js';
+import { inStory } from '../build/spriteed.js';
 import { h, clamp, add } from '../core/dom.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
 import { guidedCtx } from './director.js';
@@ -129,6 +129,7 @@ const PICKERS = ['speak', 'move']; // questions that start with "which one?" (a 
 /**
  * A tap on something on the stage: answers an open "which one?", otherwise opens that thing's own tools.
  * Some screens take the tap as their answer at once (tie it to that, stand on that, give that): see PICKS.
+ * The caller commits the change (rebuild()).
  */
 export function guidedPick(id, c = guidedCtx) {
   const top = G.path[G.path.length - 1] || '';
@@ -157,6 +158,10 @@ export function guidedPick(id, c = guidedCtx) {
     G.path = ['thing'];
     G.sel = id;
   }
+}
+/** Does the open screen take a tap on the stage as its answer (tie it to that, stand on that, give that)? */
+export function guidedAnswers() {
+  return !!PICKS[G.path[G.path.length - 1] || ''];
 }
 /** Open one of the Director's screens from outside the menu (a button in the banner, say). */
 export function guidedOpen(screen) {
@@ -437,15 +442,11 @@ export function buildGuided(p, c) {
     return true;
   };
   const place = (asset) => {
-    if (asset.startsWith('own:')) {
+    if (asset.startsWith('own:'))
       /* one of my own objects: it is sent into this story first (once), so the other player sees it too */
-      const o = OWN.get(asset.slice(4));
-      if (o)
-        useOwn(o)
-          .then((id) => place('c:' + id))
-          .catch((e) => c.toast(e.message));
-      return;
-    }
+      return void inStory(asset)
+        .then((a) => a && place(a))
+        .catch((e) => c.toast(e.message));
     const e = c.addEntity(asset);
     if (e) {
       /* stay in the list: put out as many things as you like, drag them into place; pressing one on the stage opens its settings */

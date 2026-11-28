@@ -116,6 +116,13 @@ export async function useOwn(o) {
   keepOwn();
   return main.asset.id;
 }
+/** A picture ready to go on this story's stage: one of my own objects ('own:<id>') is sent in first (once).
+ *  Null when that object is no longer on this device. */
+export async function inStory(asset) {
+  if (!asset.startsWith('own:')) return asset;
+  const o = OWN.get(asset.slice(4));
+  return o ? 'c:' + (await useOwn(o)) : null;
+}
 export function forgetOwn(id) {
   OWN.delete(id);
   keepOwn();

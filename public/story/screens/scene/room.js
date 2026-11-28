@@ -1,6 +1,7 @@
 /* The room itself: walls and floor in one press, painted by hand, and rooms kept on this device for every story. */
 import { h, add, toast } from '../../../core/dom.js';
 import { PIXEL, pixelInfo } from '../../../core/catalog.js';
+import { tileUrl } from '../../../core/picture.js';
 import { setCell } from '../../../stage/level.js';
 import { LEVEL_W, LEVEL_H, walkable } from '../../../shared/scene-model.js';
 import { kept, keepRoom, enterRoom } from '../../../core/kept.js';
@@ -153,7 +154,7 @@ export function screenPaint(kit) {
             h(
               'button',
               { title: i.name, class: P.asset === i.asset ? 'on' : '', onclick: view(() => Object.assign(P, { asset: i.asset, tool: 'brush' })) },
-              h('img', { src: `px/${i.asset.slice(2)}.png`, alt: '' }),
+              h('img', { src: tileUrl(i.asset), alt: '' }),
             ),
           ),
         ),

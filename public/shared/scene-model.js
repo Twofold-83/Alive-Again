@@ -27,7 +27,7 @@
 import { HERO_ASSET, newEntity, newScene, migrate, stepFields, playerFields } from './scene-schema.js';
 
 export { HERO_ASSET, newEntity, newScene, stepFields, playerFields };
-export { newAsk, endStep, migrate, ENTITY, SCENE } from './scene-schema.js';
+export { newAsk, endStep } from './scene-schema.js';
 export { MAX_ENTITIES } from './limits.js';
 
 /** A level is a grid of tiles over the backdrop: LEVEL_W x LEVEL_H cells. */
@@ -56,9 +56,15 @@ export function playerView(sc) {
     // what the Director planned for the coming round is a surprise
     const wards = Object.fromEntries(Object.entries(sc.battle.wards || {}).filter(([id]) => seen(id)));
     out.battle = { ...sc.battle, plan: {}, wards };
+    if (sc.battle.foes) out.battle.foes = sc.battle.foes.filter(seen);
   }
   if (sc.steps) out.steps = sc.steps.map(playerView);
   return out;
+}
+
+/** Things brought in from elsewhere get new ids (ids: old id -> new id); ties between them keep pointing at the right thing. */
+export function withNewIds(list, ids) {
+  return list.map((e) => ({ ...e, id: ids.get(e.id), tie: e.tie && ids.has(e.tie.to) ? { ...e.tie, to: ids.get(e.tie.to) } : null }));
 }
 
 /** What a thing is called: the name the Director gave it. Until then it has none, and everybody calls it "this". */

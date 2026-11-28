@@ -73,7 +73,7 @@ function battleSetup(kit, { hpStat, heroHp, armed }) {
             guard: false,
             paused: false,
             log: [],
-            foes: chosen.map((e) => e.id), // who got health for it (known while the battle is staged in this turn)
+            foes: chosen.map((e) => e.id), // who got health for it, so calling it off later takes back only that
             heroHp: heroGets,
           };
           d.ask = null;
@@ -126,8 +126,8 @@ function battlePaused(kit, { heroHp, armed }) {
       {
         id: 'battleEnd',
         onclick: () => {
-          /* only what got health for this battle loses it; a battle that came back from the server keeps no list, and
-             there every thing with health is in it */
+          /* only what got health for this battle loses it; a battle begun some other way (a bot Director) keeps no
+             list, and there every thing with health is in it */
           const gave = d.battle.foes;
           for (const e of d.entities) if (e.id !== d.heroId && (!gave || gave.includes(e.id))) e.hp = e.maxHp = null;
           if (d.battle.heroHp && me) me.hp = me.maxHp = null;

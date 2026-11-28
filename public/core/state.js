@@ -34,7 +34,7 @@ export const app = {
   autoTurn: -1, // the turn that was sent because the clock ran out
   localDeadline: 0, // when my clock runs out, on this computer's clock
   ui: TURN_UI(),
-  uiKey: '', // what the tool column was last built for; '' forces a rebuild (story/view.js)
+  uiKey: '', // what the tool column was last built for (story/view.js); invalidate('panel') builds it again regardless
 
   /* what plays on the stage */
   cut: null, // what plays on the main stage now: { kind, skip } (see story/cuts.js)

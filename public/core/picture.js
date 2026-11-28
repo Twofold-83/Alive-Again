@@ -5,14 +5,11 @@
  *   glyphNode(code, asset, cls, view, used, o)   the picture as an element; o.closeup = scale sizes it for a close-up
  *   spriteUrl(code, asset)                       the file of a sprite's main picture
  *   tileUrl(asset)                               the file of a level tile (p:<slug>)
- *   dollPartUrl(id), dollFaceUrl(head)           the files of a paper doll's parts (see dolls.js)
  */
 import { h } from './dom.js';
-import { isDoll, dollNode, dollPartUrl, dollFaceUrl } from './dolls.js';
+import { isDoll, dollNode } from './dolls.js';
 import { pictureOf, spriteView } from './catalog.js';
 import { CLOSEUP_DOLL_EM } from './geom.js';
-
-export { dollPartUrl, dollFaceUrl };
 
 /**
  * The picture of a thing, as an element. On the stage (cls 'glyph') pixel art is drawn at its true size: one sprite

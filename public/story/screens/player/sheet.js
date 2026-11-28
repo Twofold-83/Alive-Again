@@ -1,7 +1,7 @@
 /* The Player's sheet as the Director changes it: stats, a level up, the inventory, points, a die to roll. */
 import { h, clamp, add } from '../../../core/dom.js';
 import { assetLabel } from '../../../core/catalog.js';
-import { glyphNode } from '../../../stage/render.js';
+import { glyphNode } from '../../../core/picture.js';
 import { ATTRS, ATTR_MIN, ATTR_MAX, mod, signed, attrName, newWeapon } from '../../../shared/stats.js';
 import { G } from '../../guided.js';
 import { weaponEditor } from '../thing/fight.js';
