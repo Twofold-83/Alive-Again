@@ -14,6 +14,7 @@ import { renderStage, burst } from './render.js';
 import { isDoll } from '../core/dolls.js';
 import { eventTime, heroHealth, facing } from '../shared/battle.js';
 import { createTimeline } from './timeline.js';
+import { IMPACT_LIFT, THROW_FROM, THROW_TO, aboveFeet, pct, posStyle } from '../core/geom.js';
 
 /* a paper doll's joints: [head, left arm, right arm, left leg, right leg] in degrees */
 const WINDUP = [-6, 24, -165, -8, 14],
@@ -54,7 +55,7 @@ export function playFight(root, before, events, o, done) {
   /** A burst where a blow lands. */
   const impact = (e, big) => {
     if (tl.skipping) return;
-    const el = h('div', { class: 'impact' + (big ? ' big' : ''), style: `left:${e.x * 100}%;top:${(e.y - 0.09 * e.scale) * 100}%` });
+    const el = h('div', { class: 'impact' + (big ? ' big' : ''), style: posStyle(e.x, aboveFeet(e.y, e.scale, IMPACT_LIFT)) });
     root.firstChild.append(el);
     tl.later(420, () => el.remove());
   };
@@ -86,14 +87,9 @@ export function playFight(root, before, events, o, done) {
           if (tl.skipping) return;
           const a = A(),
             b = B(),
-            el = h('img', {
-              class: 'thrown',
-              src: `px/${String(ev.thrown).slice(2)}.png`,
-              alt: '',
-              style: `left:${a.x * 100}%;top:${(a.y - 0.12) * 100}%`,
-            });
+            el = h('img', { class: 'thrown', src: `px/${String(ev.thrown).slice(2)}.png`, alt: '', style: posStyle(a.x, a.y - THROW_FROM) });
           root.firstChild.append(el);
-          requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(el.style, { left: b.x * 100 + '%', top: (b.y - 0.1) * 100 + '%' })));
+          requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(el.style, { left: pct(b.x), top: pct(b.y - THROW_TO) })));
           tl.later(330, () => el.remove());
         });
       } else {

@@ -1,22 +1,28 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
 import { isDoll, dollNode, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
-import { spriteView, pictureOf, assetLabel, backdropCss, pixelInfo } from '../core/catalog.js';
+import { spriteView, pictureOf, assetLabel, backdropCss } from '../core/catalog.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
 import { rollTotal, rollText, attrName } from '../shared/stats.js';
 import { baseOf, nameOf, called, pointText } from '../shared/scene-model.js';
+import {
+  UNITS,
+  LIGHT_LIFT,
+  HELD_DROP,
+  BUBBLE_GAP,
+  headY,
+  tallU,
+  aboveFeet,
+  pct,
+  posStyle,
+  boxStyle,
+  spriteFont,
+  camTransform,
+  camFrame,
+  worldToScreen,
+} from '../core/geom.js';
 
-/** Fill in fields that older saved scenes do not have. */
-/** How big a thing of scale 1 is drawn, in units of --u (an eighth of the stage width): a person is a tile and a half tall. */
-const SPRITE = 0.74;
-
-/** How tall a thing stands, in em of its own font size (see .doll and img.glyph.sized in stage.css). */
-function tallOf(asset) {
-  if (isDoll(asset)) return 1.5;
-  const h = pixelInfo(asset).h;
-  return h ? h * 0.0422 + 0.12 : 1.22;
-}
 /** The picture of a thing, as an element. On the stage (cls 'glyph') pixel art is drawn at its true size: one sprite pixel is one doll pixel. */
 export function glyphNode(code, asset, cls = '', view = '', used = false) {
   if (isDoll(asset)) return dollNode(asset, cls);
@@ -92,7 +98,7 @@ function showNames(root, layer) {
     key = JSON.stringify(want);
   if (layer._key === key) return;
   layer._key = key;
-  layer.replaceChildren(...want.map(([, n]) => h('span', { style: `left:${n.x * 100}%;top:${n.y * 100}%` }, n.name)));
+  layer.replaceChildren(...want.map(([, n]) => h('span', { style: posStyle(n.x, n.y) }, n.name)));
 }
 function nameLayer(root) {
   const over = (ev) => {
@@ -152,7 +158,7 @@ export function renderStage(root, scene, o = {}) {
       h('div', { class: 'levelov', hidden: true }),
     );
     nameLayer(root);
-    const fit = () => root.style.setProperty('--u', root.clientWidth / 8 + 'px');
+    const fit = () => root.style.setProperty('--u', root.clientWidth / UNITS + 'px');
     new ResizeObserver(fit).observe(root);
     fit();
   }
@@ -166,21 +172,9 @@ export function renderStage(root, scene, o = {}) {
   }
   weather.className = 'weather' + (scene.weather ? ' w-' + scene.weather : '');
   // camera: zoom the world onto a point (shown as a frame instead while the Director edits)
-  const cam = scene.cam && scene.cam.z > 1 ? scene.cam : null;
-  let zoom = 1,
-    panX = 0,
-    panY = 0; // where a point of the world ends up on screen (speech bubbles live on the screen)
-  if (cam && !o.camFrame) {
-    const c = (v) => clamp(50 - v * cam.z * 100, (1 - cam.z) * 100, 0);
-    zoom = cam.z;
-    panX = c(cam.x);
-    panY = c(cam.y);
-    world.style.transform = `translate(${panX}%, ${panY}%) scale(${zoom})`;
-  } else world.style.transform = '';
-  camEl.style.cssText =
-    cam && o.camFrame
-      ? `display:block;width:${100 / cam.z}%;height:${100 / cam.z}%;left:${clamp(cam.x - 0.5 / cam.z, 0, 1 - 1 / cam.z) * 100}%;top:${clamp(cam.y - 0.5 / cam.z, 0, 1 - 1 / cam.z) * 100}%`
-      : 'display:none';
+  const camView = camTransform(o.camFrame ? null : scene.cam); // where a point of the world ends up on screen (speech bubbles live on the screen)
+  world.style.transform = camView.transform;
+  camEl.style.cssText = o.camFrame ? camFrame(scene.cam) : 'display:none';
 
   const lkey = scene.level ? scene.level.cells + scene.level.pal.map((t) => t.a + t.k).join() + (o.showKinds ? 'k' : '') : '';
   if (level._key !== lkey) {
@@ -199,7 +193,7 @@ export function renderStage(root, scene, o = {}) {
         : []),
     );
   }
-  destEl.style.cssText = o.dest ? `display:block;left:${o.dest.x * 100}%;top:${o.dest.y * 100}%` : 'display:none'; // where the hero is walking to
+  destEl.style.cssText = o.dest ? 'display:block;' + posStyle(o.dest.x, o.dest.y) : 'display:none'; // where the hero is walking to
 
   // exits to other scenes, and places the Director marked for the Player to choose from
   const places = scene.ask && scene.ask.kind === 'place' ? scene.ask.places : [];
@@ -215,7 +209,7 @@ export function renderStage(root, scene, o = {}) {
           'div',
           {
             class: 'exit' + (x.locked ? ' locked' : '') + (x.hidden ? ' unseen' : '') + (scene.exit === x.id ? ' on' : ''),
-            style: `left:${x.x * 100}%;top:${x.y * 100}%`,
+            style: posStyle(x.x, x.y),
           },
           (x.locked ? '' : '') + x.label,
         );
@@ -223,17 +217,11 @@ export function renderStage(root, scene, o = {}) {
         return d;
       }),
       ...(start
-        ? [
-            h(
-              'div',
-              { class: 'startmark', title: 'Where the Player starts in this scene', style: `left:${start.x * 100}%;top:${start.y * 100}%` },
-              'START',
-            ),
-          ]
+        ? [h('div', { class: 'startmark', title: 'Where the Player starts in this scene', style: posStyle(start.x, start.y) }, 'START')]
         : []),
-      ...(ptSpot ? [h('div', { class: 'pointmark', style: `left:${ptSpot.x * 100}%;top:${ptSpot.y * 100}%` }, '→')] : []),
+      ...(ptSpot ? [h('div', { class: 'pointmark', style: posStyle(ptSpot.x, ptSpot.y) }, '→')] : []),
       ...places.map((pl, i) => {
-        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: `left:${pl.x * 100}%;top:${pl.y * 100}%` }, '' + pl.label);
+        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: posStyle(pl.x, pl.y) }, '' + pl.label);
         d.dataset.place = i;
         return d;
       }),
@@ -273,7 +261,7 @@ export function renderStage(root, scene, o = {}) {
         hp = handPoint(p, e.tie.hand, m < 0);
       return {
         x: hp.x + e.tie.dx * p.scale * m,
-        y: hp.y + 0.02 * e.scale + e.tie.dy * p.scale,
+        y: hp.y + HELD_DROP * e.scale + e.tie.dy * p.scale,
         z: Math.round(p.y * 1000) + 1 + (p.layer || 0) * 3000 + (e.tie.front ? 2 : -1),
         held: p,
         rot: hp.a,
@@ -339,7 +327,7 @@ export function renderStage(root, scene, o = {}) {
     fxw.className = 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : '');
     fxw.firstChild.style.rotate = `${(e.rot || 0) + (at.rot || 0)}deg`;
     fxw.firstChild.style.scale = faces(e) !== !!(at.held && faces(at.held)) ? '-1 1' : ''; // mirrored at once: nobody is seen turning round
-    if (nameOf(e)) named.set(e.id, { name: nameOf(e), x: at.x, y: at.y - (tallOf(e.asset) * e.scale * SPRITE) / 6 }); // just above its head
+    if (nameOf(e)) named.set(e.id, { name: nameOf(e), x: at.x, y: headY(e, at) }); // just above its head
     if (emote.textContent !== (e.emote || '')) emote.textContent = e.emote || '';
     hp.style.display = e.hp == null ? 'none' : 'block';
     if (e.hp != null) hp.firstChild.style.width = clamp((e.hp / (e.maxHp || 1)) * 100, 0, 100) + '%';
@@ -349,9 +337,9 @@ export function renderStage(root, scene, o = {}) {
       fl.textContent = ft;
       fl.style.color = f ? f.c : '';
     }
-    el.style.left = at.x * 100 + '%';
-    el.style.top = at.y * 100 + '%';
-    el.style.fontSize = `calc(var(--u) * ${e.scale * SPRITE})`;
+    el.style.left = pct(at.x);
+    el.style.top = pct(at.y);
+    el.style.fontSize = spriteFont(e.scale);
     el.style.zIndex = at.z;
   }
   /* names: of whatever the pointer is over, and of everything the Player may choose from */
@@ -369,7 +357,7 @@ export function renderStage(root, scene, o = {}) {
       return (
         L && {
           x: at.x * 100,
-          y: (at.y - 0.07 * e.scale) * 100,
+          y: aboveFeet(at.y, e.scale, LIGHT_LIFT) * 100,
           col: L[2],
           r: L[3] * Math.max(0.6, e.scale) * Math.sqrt(shine),
           a: Math.min(1, 0.4 * shine),
@@ -407,12 +395,7 @@ export function renderStage(root, scene, o = {}) {
     for (const old of world.querySelectorAll('.basebar')) old.remove();
     for (const e of based) {
       const b = baseOf(e);
-      world.append(
-        h('div', {
-          class: 'basebar' + (e.id === o.showBase ? ' on' : ''),
-          style: `left:${b.x0 * 100}%;top:${b.y0 * 100}%;width:${(b.x1 - b.x0) * 100}%;height:${(b.y1 - b.y0) * 100}%`,
-        }),
-      );
+      world.append(h('div', { class: 'basebar' + (e.id === o.showBase ? ' on' : ''), style: boxStyle(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0) }));
     }
   }
   for (const [id, el] of root._els)
@@ -426,14 +409,13 @@ export function renderStage(root, scene, o = {}) {
   bubbles.replaceChildren(
     ...speakers.map((e) => {
       const at = spot(e),
-        sx = at.x * 100 * zoom + panX,
-        sy = at.y * 100 * zoom + panY;
+        s = worldToScreen(camView, at.x, at.y);
       return h(
         'div',
         {
           class: 'bubble' + (o.pop === e.id ? ' pop' : '') + (o.speaker && o.speaker !== e.id ? ' old' : '') + size(e.sayLen || e.say.length),
           'data-id': e.id,
-          style: `left:${clamp(sx, 4, 96)}%;bottom:calc(${100 - sy}% + var(--u) * ${(e.scale * SPRITE * tallOf(e.asset) + 0.12) * zoom})`,
+          style: `left:${clamp(s.x, 4, 96)}%;bottom:calc(${100 - s.y}% + var(--u) * ${(tallU(e) + BUBBLE_GAP) * camView.zoom})`,
         },
         e.say,
       );

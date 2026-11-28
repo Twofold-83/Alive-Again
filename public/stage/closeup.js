@@ -10,13 +10,14 @@
 import { h } from '../core/dom.js';
 import { pictureOf, assetUrl, spriteView } from '../core/catalog.js';
 import { isDoll, dollNode } from '../core/dolls.js';
+import { CLOSEUP_PX, CLOSEUP_DOLL_EM, posStyle, boxStyle } from '../core/geom.js';
 
 export function renderCloseup(el, code, cu, o = {}) {
   if (!el._built) {
     el._built = true;
     el.classList.add('closeup');
     el.replaceChildren(h('div', { class: 'cuthings' }), h('div', { class: 'cuspots' }));
-    const fit = () => el.style.setProperty('--cpx', el.clientWidth / 160 + 'px');
+    const fit = () => el.style.setProperty('--cpx', el.clientWidth / CLOSEUP_PX + 'px');
     new ResizeObserver(fit).observe(el);
     fit();
   }
@@ -35,7 +36,7 @@ export function renderCloseup(el, code, cu, o = {}) {
             ? h('img', { class: 'cupic', src: p.url, alt: '', draggable: 'false', style: p.w ? `width:calc(var(--cpx) * ${p.w * t.scale})` : '' })
             : h('span', { class: 'cupic' }, spriteView(code, t.asset).glyph);
         }
-        if (isDoll(t.asset)) pic.style.fontSize = `calc(var(--cpx) * ${t.scale * 23.7})`; // a doll is 16 doll pixels wide
+        if (isDoll(t.asset)) pic.style.fontSize = `calc(var(--cpx) * ${t.scale * CLOSEUP_DOLL_EM})`; // a doll is 16 doll pixels wide
         const n = h(
           'div',
           {
@@ -45,7 +46,7 @@ export function renderCloseup(el, code, cu, o = {}) {
               (o.selId === t.id ? ' sel' : '') +
               (o.mark === t.id ? ' mark' : '') +
               (t.name ? ' named' : ''),
-            style: `left:${t.x * 100}%;top:${t.y * 100}%;z-index:${Math.round(t.y * 1000)}`,
+            style: `${posStyle(t.x, t.y)};z-index:${Math.round(t.y * 1000)}`,
             'data-name': t.name || '',
           },
           pic,
@@ -60,7 +61,7 @@ export function renderCloseup(el, code, cu, o = {}) {
         'div',
         {
           class: 'cuspot' + (o.selId === s.id ? ' sel' : '') + (o.mark === s.id ? ' mark' : ''),
-          style: `left:${s.x * 100}%;top:${s.y * 100}%;width:${s.w * 100}%;height:${s.h * 100}%`,
+          style: boxStyle(s.x, s.y, s.w, s.h),
           'data-name': s.name || 'this',
         },
         o.edit && h('b', {}, s.name || 'this'),

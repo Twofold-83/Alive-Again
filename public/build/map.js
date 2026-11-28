@@ -24,7 +24,8 @@ import { backdropCss, pixelInfo, spriteTitle } from '../core/catalog.js';
 import { h, clone, clamp, rid, fill } from '../core/dom.js';
 import { kept } from '../core/kept.js';
 import { renderStage } from '../stage/render.js';
-import { LEVEL_W, LEVEL_H, normScene, newScene, newEntity } from '../shared/scene-model.js';
+import { pct, posStyle, tileSpot } from '../core/geom.js';
+import { normScene, newScene, newEntity } from '../shared/scene-model.js';
 import { ROOM_THEMES, themeOf, roomScene } from '../shared/rooms.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -184,8 +185,7 @@ function addScenario(sc) {
       doc.scene.entities.push(
         newEntity(asset, {
           id: rid(),
-          x: (cx + 0.5) / LEVEL_W,
-          y: (cy + 0.92) / LEVEL_H,
+          ...tileSpot(cx, cy),
           solid: !!pixelInfo(asset).solid,
           name: title || spriteTitle(asset),
           active: { verbs: verbs || ['Look at', 'Use', 'Take'] },
@@ -309,7 +309,7 @@ function nodeOf(d, here) {
       'button',
       {
         class: 'node' + (M.node === d.id ? ' on' : '') + (d.id === here ? ' here' : ''),
-        style: `left:${d.mx * 100}%;top:${d.my * 100}%`,
+        style: posStyle(d.mx, d.my),
         title: d.id === here ? 'The story is here now' : '',
       },
       thumb(d),
@@ -330,8 +330,8 @@ function nodeOf(d, here) {
       moved = true;
       d.mx = clamp((e2.clientX - r.left) / r.width, 0.06, 0.94);
       d.my = clamp((e2.clientY - r.top) / r.height, 0.08, 0.92);
-      n.style.left = d.mx * 100 + '%';
-      n.style.top = d.my * 100 + '%';
+      n.style.left = pct(d.mx);
+      n.style.top = pct(d.my);
     };
     const end = () => {
       n.removeEventListener('pointermove', mv);

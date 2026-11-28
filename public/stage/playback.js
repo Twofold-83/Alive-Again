@@ -5,6 +5,7 @@ import { clone, h } from '../core/dom.js';
 import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
+import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
 
 /** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it. */
 const LOOKS = ['scale', 'rot', 'flip', 'fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
@@ -214,7 +215,7 @@ function cut(root, before, after, o, end) {
         fe.emote = e.emote;
         view.pop = e.id;
         view.speaker = e.id;
-        if (autoCam) frame.cam = { x: fe.x, y: Math.max(0, fe.y - 0.1 * e.scale), z: 1.16 };
+        if (autoCam) frame.cam = { x: fe.x, y: Math.max(0, aboveFeet(fe.y, e.scale, SPEAKER_LIFT)), z: 1.16 };
       });
       types.push({ t0: t, id: e.id, text: e.say, n: 0 });
       byId.get(e.id).sayLen = e.say.length;

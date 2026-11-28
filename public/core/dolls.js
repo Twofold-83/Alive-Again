@@ -7,6 +7,7 @@
  * ("left" is the left side of the picture). 0 means hanging straight down (the head: upright). */
 import { h } from './dom.js';
 import { FEELS } from '../shared/options.js';
+import { spritePx, widthToHeight } from './geom.js';
 
 export const DOLLS = { heads: [], torsos: [], arms: [], legs: [], feels: [] };
 export async function loadDolls() {
@@ -160,7 +161,7 @@ export function feelDoll(el, feel) {
 /**
  * Where a paper doll's hand is on the stage (fractions of the stage), and the angle of its arm — for a thing held
  * in that hand. hand: 'l' or 'r' (the left or right of the picture); mirrored: the figure faces the other way.
- * (One doll pixel is .0422 of the figure's font size, which is the stage's --u x scale x 0.74: see render.js.)
+ * (One doll pixel is a sprite pixel of the figure's scale: see core/geom.js.)
  */
 export function handPoint(par, hand, mirrored) {
   const pose = Array.isArray(par.pose) && par.pose.length === 5 ? par.pose : REST,
@@ -169,9 +170,9 @@ export function handPoint(par, hand, mirrored) {
     rad = (a * Math.PI) / 180,
     hx = g.x + g.px - 9 * Math.sin(rad), // the hand is nine pixels down the arm from the shoulder
     hy = g.y + g.py + 9 * Math.cos(rad),
-    k = (0.0422 * 0.74 * (par.scale || 1)) / 8,
+    k = spritePx(par.scale || 1),
     m = mirrored ? -1 : 1;
-  return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + ((hy - DOLL_H) * k * 4) / 3, a: a * m };
+  return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + widthToHeight((hy - DOLL_H) * k), a: a * m };
 }
 export function poseDoll(el, pose) {
   const a = Array.isArray(pose) && pose.length === 5 ? pose : REST;
