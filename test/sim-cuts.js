@@ -122,16 +122,9 @@ const { setup } = require('./lib');
           const SP = 8,
             seen = new Map(),
             t0 = performance.now();
-          let lastSig = '';
           const now = () => (performance.now() - t0) * SP;
           await new Promise((ok) => {
-            const cut = playTurn(
-              stage,
-              before,
-              after,
-              { code: '', names: { player: 'Sam', director: 'Mia' }, by: 'director', speed: SP, who: 'sim' },
-              ok,
-            );
+            playTurn(stage, before, after, { code: '', names: { player: 'Sam', director: 'Mia' }, by: 'director', speed: SP, who: 'sim' }, ok);
             const watch = () => {
               if (!stage.classList.contains('cine')) return;
               const st = stage.getBoundingClientRect(),

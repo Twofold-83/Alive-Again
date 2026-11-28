@@ -1,10 +1,12 @@
 // One person playing both sides: step tools, playback order, Player modes, game movement, the level builder, Claude (stand-in), inventory.
 const assert = require('assert');
 const path = require('path');
-const { setup } = require('./lib');
-(async () => {
-  const t = await setup(3127, { DIRECTOR_AI: path.join(__dirname, 'fake-ai.js') });
-  try {
+const { suite } = require('./lib');
+
+suite(
+  'E2E-STEPS',
+  3127,
+  async (t) => {
     const x = await t.open(),
       p = x.p;
     const { side, toPlayer, toDirector } = x;
@@ -21,10 +23,7 @@ const { setup } = require('./lib');
     };
     const stage = () => p.locator('#stage').boundingBox();
 
-    await p.goto(t.base);
-    await p.click('#typeAdventure');
-    await p.click('#hotseat');
-    await p.waitForSelector('.gopts');
+    await x.start({ type: 'adventure', as: 'both' });
     const right = await p.locator('#right').boundingBox(),
       st0 = await stage();
     assert(right.x >= st0.x + st0.width - 2, 'tool column to the right of the stage');
@@ -182,7 +181,7 @@ const { setup } = require('./lib');
     };
     await dragWs('#stage .ent.sel', 3, 5.4);
     await dragWs('#stage .ent.hero', 6, 5.4);
-    await p.click('.gback').catch(() => {});
+    await p.click('.gback'); // dragging the hero opened its tools
     await x.opt('Mood');
     await x.opt('The weather');
     await p.click('[data-mark="weather=fog"]');
@@ -204,21 +203,7 @@ const { setup } = require('./lib');
     await p.click('#mapClose');
     await p.waitForSelector('#storymap', { state: 'hidden' });
     assert.equal(await p.locator('#stage .level i').count(), 192);
-    let saved = await p.evaluate(async () => {
-      const r = await fetch(`/api/rooms/${location.hash.slice(1)}/events?token=${localStorage.getItem('tf.token')}`);
-      const rd = r.body.getReader();
-      let b = '';
-      for (;;) {
-        const { value } = await rd.read();
-        b += new TextDecoder().decode(value);
-        const i = b.indexOf('data: ');
-        const e = b.indexOf('\n\n', i);
-        if (i >= 0 && e > i) {
-          rd.cancel();
-          return JSON.parse(b.slice(i + 6, e)).scenes;
-        }
-      }
-    });
+    const saved = (await x.state()).scenes;
     assert.equal(saved.length, 2);
     assert.equal(saved[0].name, 'The river crossing');
     assert(saved[0].scene.level && saved[0].scene.entities.some((e) => e.solid));
@@ -226,7 +211,7 @@ const { setup } = require('./lib');
     assert.match(await p.textContent('.gopt:has-text("Go to a scene from the map")'), /2 on the map/);
     await p.click('.gback');
     await toPlayer();
-    const [px, py] = await x.heroPos();
+    const [px] = await x.heroPos();
     assert(Math.abs(px - 6.5 / 16) < 0.03, `the hero starts where the prepared scene says (${px})`);
     // pointing past the wall: the hero finds the gap and walks around. The Player speaks first, then walks: the replay keeps that order
     await p.fill('#foot input[placeholder^="Say"]', 'Off I go!');
@@ -273,7 +258,7 @@ const { setup } = require('./lib');
     await paintCol(10, 10, 11);
     await x.done();
     await dragWs('#stage .ent.hero', 6, 5.4);
-    await p.click('.gback').catch(() => {});
+    await p.click('.gback');
     await toPlayer();
     await x.walk(13.5 / 16, 5.5 / 12); // towards the far side
     [qx] = await x.heroPos();
@@ -316,7 +301,6 @@ const { setup } = require('./lib');
     sc = await x.last();
     assert.equal(sc.entities.find((e) => e.id === sc.heroId).say, 'cheat');
     assert(Math.abs(sc.entities.find((e) => e.id === sc.heroId).x - qx) < 0.01, 'the hero was not moved into the wall');
-    const st = await stage();
 
     /* ---- Claude (stand-in) fills a step; reaching for a thing and getting it ---- */
     await x.opt('Tell Claude');
@@ -341,12 +325,6 @@ const { setup } = require('./lib');
     await toDirector();
     await p.click('.card.ask button.primary');
     assert.equal(await p.locator('#sheet .chip.item').count(), 1);
-    assert.deepEqual(t.errors, []);
-    console.log('E2E-STEPS OK');
-  } finally {
-    await t.close();
-  }
-})().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+  },
+  { DIRECTOR_AI: path.join(__dirname, 'fake-ai.js') },
+);

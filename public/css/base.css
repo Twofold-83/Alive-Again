@@ -7,65 +7,349 @@
  *   game        top bar, clock, banner, the two columns of a story
  *   stage       the stage and the playback of a turn
  *   story       the Player's sheet, the Director's menu, the turn footer, the story viewer
- *   build       Build scene and the Map
+ *   build       the map, the character maker, the sprite editor
  *   dungeon     Dungeon mode
  *   phone       everything that changes in phone mode (body.phone)
  */
-@font-face { font-family: "VT323"; src: url("../fonts/vt323-latin-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "VT323"; src: url("../fonts/vt323-latin-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-
-/* An old computer in a dark room: one pixel typeface, hard edges, bone-white on near-black, amber for what matters. */
-:root {
-  --font: "VT323", "Courier New", ui-monospace, monospace;
-  --bg: #0a090c; --panel: #131117; --panel2: #1d1a22; --field: #050506; --line: #4a4553;
-  --hi: #6f6979; --lo: #000000;                 /* the lit and the shadowed edge of a raised button */
-  --text: #d8d2c2; --dim: #8a8475;
-  --accent: #d9a441; --accent-ink: #140d02; --good: #86b06a; --bad: #c9473f;
-  --r: 0;
+@font-face {
+  font-family: 'VT323';
+  src: url('../fonts/vt323-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 19px/1.15 var(--font); letter-spacing: .01em; -webkit-font-smoothing: none; font-smooth: never; }
-[hidden] { display: none !important; }
-::selection { background: var(--accent); color: var(--accent-ink); }
-::-webkit-scrollbar { width: 12px; height: 12px; } ::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--bg); } ::-webkit-scrollbar-track { background: var(--bg); }
-img { image-rendering: pixelated; }
-h1, h2, h3 { font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
-b, strong { font-weight: 400; color: #f3eedf; }
-small { font-size: .84em; }
+@font-face {
+  font-family: 'VT323';
+  src: url('../fonts/vt323-latin-ext-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* An old computer in a dark room: one pixel typeface, hard edges, bone-white on near-black, amber for what matters.
+ * VT323 has a single weight: the bold of a heading is the browser drawing it twice over, and that is part of the look. */
+:root {
+  --font: 'VT323', 'Courier New', ui-monospace, monospace;
+  --bg: #0a090c;
+  --panel: #131117;
+  --panel2: #1d1a22;
+  --field: #050506;
+  --line: #4a4553;
+  --text: #d8d2c2;
+  --dim: #8a8475;
+  --accent: #d9a441;
+  --accent-ink: #140d02;
+  --good: #86b06a;
+  --bad: #c9473f;
+  --black: #000;
+  /* the lit and the shadowed edge: border-color of a raised key, and of a sunken field or a pressed key */
+  --hi: #6f6979;
+  --lo: #000000;
+  --bevel-up: var(--hi) var(--lo) var(--lo) var(--hi);
+  --bevel-down: var(--lo) var(--hi) var(--hi) var(--lo);
+  /* paper: speech bubbles and the lines of the story; the brightest ink; titles; a note */
+  --paper: #e9e3d2;
+  --ink-hi: #f3eedf;
+  --title: #f1ecf9;
+  --note: #26232f;
+  /* a stat, a level up, what is worth having */
+  --gold: #ffe08a;
+  /* signposts on the stage and the map */
+  --exit: #87c196;
+  --locked: #c58181;
+  --place: #a8b2e6;
+  /* a roll or a verdict that went well or badly */
+  --good-hi: #a7d68c;
+  --bad-hi: #e0766a;
+  --good-edge: #6f9a5a;
+  --bad-edge: #9a3b33;
+  /* dungeon mode: the Overlord and the hero */
+  --lord: #8c6cb3;
+  --lord-ink: #ceb2e9;
+  --hero-ink: #a7ce9e;
+  /* behind a box over the stage; behind a card over the stage */
+  --scrim: rgba(8, 7, 12, 0.94);
+  --shade: rgba(0, 0, 0, 0.88);
+  /* type: VT323 is drawn on a grid, these sizes stay crisp */
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-19: 19px;
+  --fs-20: 20px;
+  --fs-21: 21px;
+  /* the least height of a button or a field, and their type (phone.css makes them a thumb) */
+  --tap: 32px;
+  --tap-font: 1em;
+  --field-font: 1em;
+
+  /* What lies over what. Inside the stage's world things stand at y*1000 (+-3000 when sent back or brought forward, stage/render.js). */
+  --z-backdrop: -4000;
+  --z-marks: 5000;
+  --z-basebar: 5500;
+  --z-impact: 5600;
+  --z-dark: 6000;
+  --z-glow: 6001;
+  --z-names: 7000;
+  --z-weather: 8000;
+  --z-camframe: 8500;
+  /* over the world, on the stage */
+  --z-bars: 8900;
+  --z-bubbles: 8950;
+  --z-strip: 9000;
+  --z-told: 9200;
+  --z-fightend: 9250;
+  --z-card: 9300;
+  --z-award: 9350;
+  --z-levelup: 9360;
+  --z-fade: 9400;
+  --z-travel: 9450;
+  --z-flash: 9500;
+  --z-stinger: 9600;
+  /* around the stage, inside #stageWrap */
+  --z-title: 1;
+  --z-verbs: 2;
+  --z-reaction: 3;
+  --z-picture-over: 4;
+  --z-inspect-over: 5;
+  /* the page: sticky bars, the stage above them (its pop-ups may hang over the tools) */
+  --z-raised: 2;
+  --z-head: 4;
+  --z-tabs: 5;
+  --z-bar: 6;
+  --z-stagewrap: 8;
+  /* the story so far; the map and the makers (+1, +2) */
+  --z-overlay: 100;
+  --z-bench: 200;
+  /* full-screen screens of the Player */
+  --z-inspect: 300;
+  --z-inventory: 310;
+  --z-picture: 320;
+  --z-check: 330;
+  /* and over all of it: menus, the toast, the glass of the old monitor */
+  --z-menu: 400;
+  --z-toast: 500;
+  --z-vhs: 999;
+  --z-crt: 1000;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fs-19)/1.15 var(--font);
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+/* hidden always hides, whatever display a rule gives the element */
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+img {
+  image-rendering: pixelated;
+}
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+b,
+strong {
+  font-weight: 400;
+  color: var(--ink-hi);
+}
+small {
+  font-size: 0.84em;
+}
 
 /* the glass of the old monitor: faint scan lines over everything */
-body.look-crt::after, body.look-green::after, body.look-amber::after, body.look-vhs::after, body.look-moon::after, body.look-fever::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, .1) 2px 3px); mix-blend-mode: multiply; }
+body.look-crt::after,
+body.look-green::after,
+body.look-amber::after,
+body.look-vhs::after,
+body.look-moon::after,
+body.look-fever::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-crt);
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.1) 2px 3px);
+  mix-blend-mode: multiply;
+}
 
 /* ---- buttons: raised keys that go down when pressed ---- */
-button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
-button { background: var(--panel2); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); border-radius: 0; padding: 3px 12px; min-height: 32px; cursor: pointer; text-shadow: 1px 1px 0 #000; }
-button:hover:not(:disabled) { background: #2a2631; color: #fff; }
-button:active:not(:disabled) { border-color: var(--lo) var(--hi) var(--hi) var(--lo); translate: 1px 1px; }
-button:disabled { opacity: .4; cursor: default; }
-button:focus-visible { outline: 2px dotted var(--accent); outline-offset: -5px; }
-button.primary { background: var(--accent); color: var(--accent-ink); border-color: #f6d691 #5c3f0c #5c3f0c #f6d691; text-shadow: none; }
-button.primary:hover:not(:disabled) { background: #ecb955; color: var(--accent-ink); }
-button.on { background: var(--accent); color: var(--accent-ink); border-color: #5c3f0c #f6d691 #f6d691 #5c3f0c; text-shadow: none; }
-button.on b, button.primary b, button.on small, button.primary small { color: inherit; }
-button.danger { color: var(--bad); }
-button.icon { min-width: 32px; padding: 4px; }
-button.link { background: none; border: 0; color: var(--dim); text-decoration: underline; text-shadow: none; }
-button.recording { background: #8e1f1a; color: #fff; border-color: #d0605a #3a0806 #3a0806 #d0605a; animation: recpulse 1.2s steps(2) infinite; }
-@keyframes recpulse { 50% { background: #5c1410; } }
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: var(--panel2);
+  border: 2px solid;
+  border-color: var(--bevel-up);
+  border-radius: 0;
+  padding: 3px 12px;
+  min-height: var(--tap);
+  font-size: var(--tap-font);
+  cursor: pointer;
+  text-shadow: 1px 1px 0 var(--black);
+}
+button:hover:not(:disabled) {
+  background: #2a2631;
+  color: #fff;
+}
+button:active:not(:disabled) {
+  border-color: var(--bevel-down);
+  translate: 1px 1px;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px dotted var(--accent);
+  outline-offset: -5px;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: #f6d691 #5c3f0c #5c3f0c #f6d691;
+  text-shadow: none;
+}
+button.primary:hover:not(:disabled) {
+  background: #ecb955;
+  color: var(--accent-ink);
+}
+button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: #5c3f0c #f6d691 #f6d691 #5c3f0c;
+  text-shadow: none;
+}
+button.on b,
+button.primary b,
+button.on small,
+button.primary small {
+  color: inherit;
+}
+button.danger {
+  color: var(--bad);
+}
+button.icon {
+  min-width: 32px;
+  padding: 4px;
+}
+button.link {
+  background: none;
+  border: 0;
+  color: var(--dim);
+  text-decoration: underline;
+  text-shadow: none;
+}
+button.recording {
+  background: #8e1f1a;
+  color: #fff;
+  border-color: #d0605a #3a0806 #3a0806 #d0605a;
+  animation: recpulse 1.2s steps(2) infinite;
+}
+@keyframes recpulse {
+  50% {
+    background: #5c1410;
+  }
+}
 
 /* ---- fields: sunken ---- */
-input, select, textarea { background: var(--field); border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); border-radius: 0; padding: 4px 8px; min-height: 32px; width: 100%; min-width: 0; caret-color: var(--accent); }
-textarea { resize: vertical; line-height: 1.15; }
-input::placeholder, textarea::placeholder { color: #6c665b; }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+input,
+select,
+textarea {
+  background: var(--field);
+  border: 2px solid;
+  border-color: var(--bevel-down);
+  border-radius: 0;
+  padding: 4px 8px;
+  min-height: var(--tap);
+  font-size: var(--field-font);
+  width: 100%;
+  min-width: 0;
+  caret-color: var(--accent);
+}
+textarea {
+  resize: vertical;
+  line-height: 1.15;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #6c665b;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 /* ---- layout helpers ---- */
-.screen { height: 100vh; display: flex; flex-direction: column; }
-.row { display: flex; gap: 6px; align-items: center; }
-.row.center { justify-content: center; }
-.col { display: flex; flex-direction: column; gap: 6px; }
-.grow { flex: 1; min-width: 0; }
-.dim { color: var(--dim); }
-.small { font-size: 16px; }
-.err { color: var(--bad); min-height: 1.4em; margin: 4px 0 0; grid-column: 1 / -1; }
-img.mini { height: 1.4em; vertical-align: middle; image-rendering: pixelated; }
+.screen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.row.center {
+  justify-content: center;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.dim {
+  color: var(--dim);
+}
+.small {
+  font-size: var(--fs-16);
+}
+.err {
+  color: var(--bad);
+  min-height: 1.4em;
+  margin: 4px 0 0;
+  grid-column: 1 / -1;
+}
+img.mini {
+  height: 1.4em;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}

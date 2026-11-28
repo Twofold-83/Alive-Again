@@ -83,6 +83,34 @@ R.lordCmd(st, { k: 'spawn', m: 'skeleton', r: '0,0', x: 8, y: 8 });
 for (let i = 0; i < 200 && st.hero.hp === hp; i++) R.advance(st, 0.05);
 assert(st.hero.hp < hp, 'a monster reaches and hurts a hero who stands still');
 
+// doors come in pairs: a key opens both halves, slammed doors become gates that open when the room is clear
+{
+  const d = { name: '', rooms: {} };
+  R.addRoom(d, '0,0');
+  R.addRoom(d, '1,0');
+  R.paintTile(d, '0,0', ...R.CENTER, 'S');
+  R.paintTile(d, '1,0', 3, 3, 'X');
+  R.paintTile(d, '0,0', 14, 5, 'L');
+  const s = R.createState(d, 'turn');
+  const door = (r, x, y) => s.rooms[r].t[y * R.RW + x];
+  assert.equal(door('1,0', 0, 5), 'L', 'the other half is locked too');
+  Object.assign(s.hero, { x: 13, y: 5, keys: 1 });
+  assert(R.heroAct(s, { k: 'move', dir: 'right' }));
+  assert.deepEqual([door('0,0', 14, 5), door('1,0', 0, 5), s.hero.keys], ['D', 'D', 0], 'a key opens both halves');
+  while (s.turn.who === 'hero') R.heroAct(s, { k: 'wait' });
+  s.dread = s.maxDread;
+  assert.match(R.lordCmd(s, { k: 'seal' }), /No monsters/);
+  assert.equal(R.lordCmd(s, { k: 'spawn', m: 'slime', r: '0,0', x: 2, y: 2 }), '');
+  assert.equal(R.lordCmd(s, { k: 'seal' }), '');
+  assert.deepEqual([door('0,0', 14, 5), s.msg.text], ['G', 'The doors slam shut!']);
+  Object.assign(s.mobs[0], { x: 12, y: 5, hp: 1 });
+  R.lordCmd(s, { k: 'endturn' });
+  R.heroAct(s, { k: 'attack', dir: 'left' });
+  assert.equal(s.mobs.length, 0);
+  assert.equal(door('0,0', 14, 5), 'D', 'a cleared room opens its gates');
+  assert.deepEqual([R.roomLabel('2,1'), R.hostRole('player'), R.hostRole('director'), R.hostRole(null)], ['C2', 'director', 'player', 'player']);
+}
+
 // many whole games, computer against computer
 let won = 0,
   lost = 0,
