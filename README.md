@@ -389,7 +389,7 @@ public/                   the browser
     net.js                talking to the server: act/send, the event stream
     overlay.js            every pop-up screen (inventory, skill check, picture, close-up, menus): opened, closed on a
                           new turn or on leaving, Escape, and keys kept from the stage behind it
-    dom.js, history.js, transient.js   the h() helper, download, focus; undo; stripping one-turn extras
+    dom.js, history.js    the h() helper, download, focus, pointer capture; undo
     geom.js               stage geometry: units, sprite sizes, camera, where heads and hands are
     picture.js            the element for any asset, and where its pictures are
     catalog.js            every asset id and its pictures (front, side, used)
