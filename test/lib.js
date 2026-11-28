@@ -18,8 +18,8 @@ exports.setup = async (port, env = {}) => {
     await new Promise((r) => setTimeout(r, 500));
     t.srv = start();
   };
-  t.open = async () => {
-    const p = await (await t.browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
+  t.open = async (ctx) => {
+    const p = await (ctx || (await t.browser.newContext({ viewport: { width: 1366, height: 768 } }))).newPage();
     p.on('pageerror', (e) => t.errors.push(e.message));
     p.on('console', (m) => {
       if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) t.errors.push(m.text());
