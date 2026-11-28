@@ -4,22 +4,22 @@ import * as rpgSim from '../public/shared/dungeon-rules.js';
 import { streams, touch, broadcast, online } from './rooms.js';
 import { fail } from './util.js';
 
-function rpgHost(room) {
-  return room.bot === 'player' ? 'director' : 'player';
-} // whose browser runs the game
-function rpgRelay(room, obj, toHost) {
-  const set = streams.get(room.code),
-    host = room.tokens[rpgHost(room)];
-  if (!set) return;
-  const msg = `event: rpg\ndata: ${JSON.stringify(obj)}\n\n`;
-  for (const s of set)
-    if ((s.token === host) === toHost) {
+const rpgHost = (room) => rpgSim.hostRole(room.bot); // whose browser runs the game
+
+/** One server-sent event to the open streams of a story that pick(stream) chooses. */
+function sendTo(room, text, pick) {
+  for (const s of streams.get(room.code) || [])
+    if (pick(s))
       try {
-        s.res.write(msg);
+        s.res.write(text);
       } catch {
         /* closed */
       }
-    }
+}
+/** A live message for the host's browser (toHost) or for the other side's. */
+function rpgRelay(room, obj, toHost) {
+  const host = room.tokens[rpgHost(room)];
+  sendTo(room, `event: rpg\ndata: ${JSON.stringify(obj)}\n\n`, (s) => (s.token === host) === toHost);
 }
 
 function dungeon(room, who) {

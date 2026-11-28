@@ -16,7 +16,10 @@ export const RW = 15,
   BW = 5,
   BH = 4,
   AP = 5;
-export const DOORS = { N: [7, 0], S: [7, RH - 1], W: [0, 5], E: [RW - 1, 5] };
+/** The middle of a room: the doors line up with it, and a castle's hero starts there. */
+export const CENTER = [7, 5];
+const [CX, CY] = CENTER;
+export const DOORS = { N: [CX, 0], S: [CX, RH - 1], W: [0, CY], E: [RW - 1, CY] };
 const OPP = { N: 'S', S: 'N', W: 'E', E: 'W' };
 const SIDE_D = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -101,6 +104,25 @@ export function neighbor(key, side) {
 export function doorSide(x, y) {
   return Object.keys(DOORS).find((s) => DOORS[s][0] === x && DOORS[s][1] === y) || null;
 }
+/** A room's name on the board, as the Overlord sees it: column letter, row number ("C2"). */
+export function roomLabel(key) {
+  const [x, y] = key.split(',').map(Number);
+  return 'ABCDE'[x] + (y + 1);
+}
+/** Whose browser runs the game: the hero's, unless the computer plays the hero (then the Overlord's). */
+export function hostRole(bot) {
+  return bot === 'player' ? 'director' : 'player';
+}
+/** Calls fn(ch, x, y) for every tile of a room string. */
+function eachTile(t, fn) {
+  for (let i = 0; i < t.length; i++) fn(t[i], i % RW, Math.floor(i / RW));
+}
+/** The two halves of a door between neighbouring rooms of a castle being built: both get ch. */
+function setDoorPair(def, key, side, ch) {
+  const o = def.rooms[neighbor(key, side)];
+  def.rooms[key].t = setCh(def.rooms[key].t, ...DOORS[side], ch);
+  if (o) o.t = setCh(o.t, ...DOORS[OPP[side]], ch);
+}
 
 /* ---------- building a castle ---------- */
 export function emptyRoom() {
@@ -132,12 +154,7 @@ export function syncDoors(def) {
           if (!BORDER_OK.includes(ch)) r.t = setCh(r.t, x, y, '#');
           continue;
         }
-        const [ox, oy] = DOORS[OPP[side]],
-          mine = DOOR_OK.includes(ch) ? ch : 'D';
-        if (side === 'E' || side === 'S') {
-          r.t = setCh(r.t, x, y, mine);
-          other.t = setCh(other.t, ox, oy, mine);
-        }
+        if (side === 'E' || side === 'S') setDoorPair(def, key, side, DOOR_OK.includes(ch) ? ch : 'D');
       }
   }
   return def;
@@ -148,10 +165,7 @@ export function addRoom(def, key) {
   if (!m || +m[1] >= BW || +m[2] >= BH || def.rooms[key]) return false;
   const r = (def.rooms[key] = emptyRoom());
   for (const side of Object.keys(DOORS)) if (def.rooms[neighbor(key, side)]) r.t = setCh(r.t, ...DOORS[side], 'D');
-  for (const side of ['N', 'W']) {
-    const o = def.rooms[neighbor(key, side)];
-    if (o) o.t = setCh(o.t, ...DOORS[OPP[side]], 'D');
-  }
+  for (const side of ['N', 'W']) if (def.rooms[neighbor(key, side)]) setDoorPair(def, key, side, 'D');
   syncDoors(def);
   return true;
 }
@@ -168,9 +182,7 @@ export function paintTile(def, key, x, y, ch) {
   if (!inside(x, y)) {
     if (side && other) {
       if (!DOOR_OK.includes(ch)) return false;
-      const [ox, oy] = DOORS[OPP[side]];
-      r.t = setCh(r.t, x, y, ch);
-      other.t = setCh(other.t, ox, oy, ch);
+      setDoorPair(def, key, side, ch);
       return true;
     }
     if (!BORDER_OK.includes(ch)) return false;
@@ -235,19 +247,16 @@ export function randomDef() {
     for (const side of ['E', 'S']) {
       const o = neighbor(k, side);
       if (!def.rooms[o]) continue;
-      const linked = parent[k] === o || parent[o] === k || Math.random() < 0.25,
-        [x, y] = DOORS[side],
-        [ox, oy] = DOORS[OPP[side]];
-      def.rooms[k].t = setCh(def.rooms[k].t, x, y, linked ? 'D' : '#');
-      def.rooms[o].t = setCh(def.rooms[o].t, ox, oy, linked ? 'D' : '#');
+      const linked = parent[k] === o || parent[o] === k || Math.random() < 0.25;
+      setDoorPair(def, k, side, linked ? 'D' : '#');
     }
   const goal = order.reduce((a, b) => (depth[b] > depth[a] ? b : a), start);
-  const free = (r, x, y) => inside(x, y) && r.t[idx(x, y)] === '.' && x !== 7 && y !== 5; // the cross between the doors always stays open
+  const free = (r, x, y) => inside(x, y) && r.t[idx(x, y)] === '.' && x !== CX && y !== CY; // the cross between the doors always stays open
   const put = (r, ch, n = 1, any = false) => {
     for (let i = 0, g = 0; i < n && g < 200; g++) {
       const x = 1 + rnd(RW - 2),
         y = 1 + rnd(RH - 2);
-      if (any ? r.t[idx(x, y)] === '.' && !(x === 7 && y === 5) : free(r, x, y)) {
+      if (any ? r.t[idx(x, y)] === '.' && !(x === CX && y === CY) : free(r, x, y)) {
         r.t = setCh(r.t, x, y, ch);
         i++;
       }
@@ -294,7 +303,7 @@ export function randomDef() {
       d = depth[k];
     r.t = setCh(setCh(r.t, 3, 0, 'T'), 11, 0, 'T');
     if (k === start) {
-      r.t = setCh(r.t, 7, 5, 'S');
+      r.t = setCh(r.t, CX, CY, 'S');
       r.msg = 'So. A hero comes for my crown…';
       put(r, 'b', 3);
       continue;
@@ -311,15 +320,7 @@ export function randomDef() {
       ])
         r.t = setCh(r.t, x, y, '#');
       put(r, 'h', 2);
-      for (const side of Object.keys(DOORS)) {
-        const o = def.rooms[neighbor(k, side)],
-          [x, y] = DOORS[side],
-          [ox, oy] = DOORS[OPP[side]];
-        if (o && r.t[idx(x, y)] === 'D') {
-          r.t = setCh(r.t, x, y, 'L');
-          o.t = setCh(o.t, ox, oy, 'L');
-        }
-      }
+      for (const side of Object.keys(DOORS)) if (def.rooms[neighbor(k, side)] && r.t[idx(...DOORS[side])] === 'D') setDoorPair(def, k, side, 'L');
       continue;
     }
     pick(shapes)(r);
@@ -360,8 +361,8 @@ export function createState(def, mode, opt = {}) {
     items: [],
     shots: [],
     bombs: [],
-    hero: { x: 7, y: 5, dir: 'down', hp: 6, max: 6, keys: 0, potions: 1, bombs: 1, coins: 0, sword: 1, xp: 0, lvl: 1, inv: 0, cd: 0, atk: -9 },
-    entry: { x: 7, y: 5 },
+    hero: { x: CX, y: CY, dir: 'down', hp: 6, max: 6, keys: 0, potions: 1, bombs: 1, coins: 0, sword: 1, xp: 0, lvl: 1, inv: 0, cd: 0, atk: -9 },
+    entry: { x: CX, y: CY },
     dread: 6,
     maxDread: 20,
     dark: 0,
@@ -377,10 +378,7 @@ export function createState(def, mode, opt = {}) {
   };
   for (const [key, r] of Object.entries(def.rooms)) {
     let t = '';
-    for (let i = 0; i < r.t.length; i++) {
-      const ch = r.t[i],
-        x = i % RW,
-        y = Math.floor(i / RW);
+    eachTile(r.t, (ch, x, y) => {
       if (MOB_CH[ch]) {
         addMob(st, MOB_CH[ch], key, x, y);
         t += '.';
@@ -396,7 +394,7 @@ export function createState(def, mode, opt = {}) {
         if (ch === 'X') st.goal = key;
         t += ch;
       }
-    }
+    });
     st.rooms[key] = { t, fx: r.fx || 'open', msg: r.msg || '', seen: false, told: false };
   }
   if (!st.cur) st.cur = Object.keys(st.rooms)[0];
@@ -421,6 +419,22 @@ export function tileAt(st, x, y, r = st.cur) {
 }
 function setTile(st, x, y, ch, r = st.cur) {
   st.rooms[r].t = setCh(st.rooms[r].t, x, y, ch);
+}
+/** A locked door or a gate opens: it becomes floor, or an open door in the wall, and so does its other half next door
+ * (only if that half is still `was`, when given). */
+function openDoor(st, x, y, r = st.cur, was = null) {
+  const side = doorSide(x, y),
+    next = side && neighbor(r, side);
+  setTile(st, x, y, inside(x, y) ? '.' : 'D', r);
+  if (!next || !st.rooms[next]) return;
+  const [ox, oy] = DOORS[OPP[side]];
+  if (!was || tileAt(st, ox, oy, next) === was) setTile(st, ox, oy, 'D', next);
+}
+/** Every open door of the hero's room becomes a gate: it opens again when the room is cleared. */
+function sealDoors(st) {
+  eachTile(st.rooms[st.cur].t, (ch, x, y) => ch === 'D' && setTile(st, x, y, 'G'));
+  ev(st, 'slam', CX, CY);
+  say(st, 'The doors slam shut!', 'lord');
 }
 function mobAt(st, x, y, r = st.cur) {
   return st.mobs.find((m) => m.r === r && m.x === x && m.y === y);
@@ -488,19 +502,12 @@ function checkGates(st, r = st.cur) {
   const room = st.rooms[r];
   if (!room.t.includes('G') || room.t.includes('_') || roomMobs(st, r).length) return;
   let opened = false;
-  for (let i = 0; i < room.t.length; i++)
-    if (room.t[i] === 'G') {
-      const x = i % RW,
-        y = Math.floor(i / RW),
-        side = doorSide(x, y);
-      setTile(st, x, y, inside(x, y) ? '.' : 'D', r);
-      opened = true;
-      if (side && st.rooms[neighbor(r, side)]) {
-        const [ox, oy] = DOORS[OPP[side]];
-        if (tileAt(st, ox, oy, neighbor(r, side)) === 'G') setTile(st, ox, oy, 'D', neighbor(r, side));
-      }
-    }
-  if (opened && r === st.cur) ev(st, 'gate', 7, 5);
+  eachTile(room.t, (ch, x, y) => {
+    if (ch !== 'G') return;
+    openDoor(st, x, y, r, 'G');
+    opened = true;
+  });
+  if (opened && r === st.cur) ev(st, 'gate', CX, CY);
 }
 function hurtHero(st, dmg) {
   const h = st.hero;
@@ -583,21 +590,18 @@ function spawnPack(st, n, kinds) {
   }
 }
 function runFx(st, fx) {
-  const room = st.rooms[st.cur];
   if (fx === 'ambush') {
     spawnPack(st, 3, ['slime', 'skeleton', 'spider']);
     say(st, 'An ambush!', 'lord');
   } else if (fx === 'seal') {
-    for (let i = 0; i < room.t.length; i++) if (room.t[i] === 'D') setTile(st, i % RW, Math.floor(i / RW), 'G');
-    spawnPack(st, 4, ['skeleton', 'spider', 'bat', 'slime']);
-    ev(st, 'slam', 7, 5);
-    say(st, 'The doors slam shut!', 'lord');
+    spawnPack(st, 4, ['skeleton', 'spider', 'bat', 'slime']); // monsters never stand in a door, so sealing first or after is the same
+    sealDoors(st);
   } else if (fx === 'dark') {
     st.dark = st.t + 9;
-    ev(st, 'dark', 7, 5);
+    ev(st, 'dark', CX, CY);
   } else if (fx === 'arrows') fireTraps(st, true);
   else if (fx === 'quake') {
-    ev(st, 'quake', 7, 5);
+    ev(st, 'quake', CX, CY);
     const spots = freeSpots(st, st.cur, 0)
       .sort(() => Math.random() - 0.5)
       .slice(0, 7);
@@ -610,13 +614,10 @@ function runFx(st, fx) {
 }
 const TRAP_DIR = { '>': [1, 0], '<': [-1, 0], A: [0, -1], V: [0, 1] };
 function fireTraps(st, all) {
-  const room = st.rooms[st.cur],
-    h = st.hero;
-  for (let i = 0; i < room.t.length; i++) {
-    const d = TRAP_DIR[room.t[i]];
-    if (!d) continue;
-    const x = i % RW,
-      y = Math.floor(i / RW);
+  const h = st.hero;
+  eachTile(st.rooms[st.cur].t, (ch, x, y) => {
+    const d = TRAP_DIR[ch];
+    if (!d) return;
     if (!all) {
       // on their own, traps fire when the hero walks into their line
       let cx = x + d[0],
@@ -632,12 +633,12 @@ function fireTraps(st, all) {
       }
       const key = `${x},${y}`;
       st.ai.traps = st.ai.traps || {};
-      if (!seen || (st.ai.traps[key] || 0) > st.t) continue;
+      if (!seen || (st.ai.traps[key] || 0) > st.t) return;
       st.ai.traps[key] = st.t + 1.5;
     }
     st.shots.push({ id: st.nid++, k: 'arrow', x, y, dx: d[0], dy: d[1], next: st.t + 0.12, by: 'trap' });
     ev(st, 'shoot', x, y);
-  }
+  });
 }
 
 /* ---------- the hero ---------- */
@@ -698,11 +699,7 @@ function move(st) {
       return false;
     }
     h.keys--;
-    setTile(st, x, y, inside(x, y) ? '.' : 'D');
-    if (side && st.rooms[neighbor(st.cur, side)]) {
-      const [ox, oy] = DOORS[OPP[side]];
-      setTile(st, ox, oy, 'D', neighbor(st.cur, side));
-    }
+    openDoor(st, x, y);
     ev(st, 'unlock', x, y);
     h.cd = st.t + 0.3;
     return true;
@@ -981,13 +978,10 @@ export function lordCmd(st, c) {
   } else if (c.k === 'heal') {
     if (!here) return 'No monsters with the hero';
     for (const m of roomMobs(st)) m.hp = Math.min(MOBS[m.k].hp + 2, m.hp + 2);
-    ev(st, 'mend', 7, 5);
+    ev(st, 'mend', CX, CY);
   } else if (c.k === 'seal') {
     if (!here) return 'No monsters with the hero — the doors would open again at once';
-    const room = st.rooms[st.cur];
-    for (let i = 0; i < room.t.length; i++) if (room.t[i] === 'D') setTile(st, i % RW, Math.floor(i / RW), 'G');
-    ev(st, 'slam', 7, 5);
-    say(st, 'The doors slam shut!', 'lord');
+    sealDoors(st);
   } else runFx(st, c.k);
   st.dread -= cost;
   return '';
@@ -1081,9 +1075,8 @@ export function autoHero(st) {
     return null;
   };
   const tiles = (chars) => {
-    const out = [],
-      t = st.rooms[st.cur].t;
-    for (let i = 0; i < t.length; i++) if (chars.includes(t[i])) out.push({ x: i % RW, y: Math.floor(i / RW), ch: t[i] });
+    const out = [];
+    eachTile(st.rooms[st.cur].t, (ch, x, y) => chars.includes(ch) && out.push({ x, y, ch }));
     return out;
   };
   let a = mobs.length ? tryAll(mobs.map((m) => ({ x: m.x, y: m.y }))) : null;
