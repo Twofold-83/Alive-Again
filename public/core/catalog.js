@@ -8,7 +8,8 @@
  *   own:<id>     a drawing kept on this device; put on a stage it is sent to the story and becomes c:<id>
  *   b:<slug>     a built-in backdrop (a CSS painting; rooms are built from tiles on a black one)
  *   m:<name>     a music mood (see shared/sounds.js)
- *   s:<slug>, e:<text>   the first, emoji library and typed emoji: still drawn for old stories, no longer offered
+ *   e:<text>     a word or two typed by the Director, shown as a sign (the things screen offers it)
+ *   s:<slug>     the first library, of emoji (legacy-sprites.js): still drawn for old stories, no longer offered
  *
  * public/packs/manifest.json can replace any built-in picture by a file:
  *   { "pixel": { "old-oak-chest": "hd/chest.png" }, "backdrops": { "forest": "hd/forest.jpg" }, "sprites": { ... } }

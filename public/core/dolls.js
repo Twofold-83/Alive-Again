@@ -154,7 +154,6 @@ export function feelDoll(el, feel) {
   if (!face) head.append((face = h('i', { class: 'face' })));
   face.style.cssText = `background-image:url("${dollFaceUrl(el.dataset.head)}");background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 0`;
 }
-/** Turn the joints of a figure made by dollNode. */
 /**
  * Where a paper doll's hand is on the stage (fractions of the stage), and the angle of its arm — for a thing held
  * in that hand. hand: 'l' or 'r' (the left or right of the picture); mirrored: the figure faces the other way.
@@ -171,6 +170,7 @@ export function handPoint(par, hand, mirrored) {
     m = mirrored ? -1 : 1;
   return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + widthToHeight((hy - DOLL_H) * k), a: a * m };
 }
+/** Turn the joints of a figure made by dollNode. */
 export function poseDoll(el, pose) {
   const a = Array.isArray(pose) && pose.length === 5 ? pose : REST,
     key = a.join();

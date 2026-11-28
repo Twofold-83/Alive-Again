@@ -19,11 +19,12 @@ const LEAD_MS = 2200;
  * o.by says whose turn produced `after`. Returns { skip(), total }.
  */
 export function playCut(root, before, after, o, done) {
-  return cut(root, before, after, o, () => {
+  const { skip, total } = cut(root, before, after, o, () => {
     root.classList.remove('cut', 'fade');
     renderStage(root, after, o);
     if (done) done();
   });
+  return { skip, total };
 }
 /** The film itself; end(skipped) is called once it is over (the stage classes it set are still on). */
 function cut(root, before, after, o, end) {
@@ -338,7 +339,7 @@ function cut(root, before, after, o, end) {
     });
 
   root.classList.add('cut');
-  return tl.run({ total, draw: () => renderStage(root, frame, view), end });
+  return { ...tl.run({ total, draw: () => renderStage(root, frame, view), end }), flush: tl.flush };
 }
 
 /**
@@ -352,6 +353,7 @@ export function playTurn(root, before, after, o, done) {
     cur = null,
     stopped = false,
     wait = 0;
+  const played = []; // the moments so far: what they left fading goes at once when the turn is skipped
   const bars = () => root.querySelectorAll('.bar');
   const end = () => {
     // curtain: bars away, and a "Your turn" cue if control comes back to this player
@@ -371,13 +373,15 @@ export function playTurn(root, before, after, o, done) {
       frame = frames[i++],
       fo = { ...o, frameNo: i }; // which moment of the turn this is (the caller's options stay as they were)
     root.dataset.step = i;
-    cur = cut(root, prev, frame, fo, () => {
-      cur = null;
-      root.classList.remove('cut', 'fade');
-      if (stopped) return; // skipped: the turn draws its own end
-      renderStage(root, frame, fo);
-      wait = setTimeout(next, 220 / (o.speed || 1));
-    });
+    played.push(
+      (cur = cut(root, prev, frame, fo, () => {
+        cur = null;
+        root.classList.remove('cut', 'fade');
+        if (stopped) return; // skipped: the turn draws its own end
+        renderStage(root, frame, fo);
+        wait = setTimeout(next, 220 / (o.speed || 1));
+      })),
+    );
   };
   renderStage(root, before || frames[0], o); // make sure the stage exists before the bars are labelled
   root.classList.add('cine');
@@ -389,6 +393,7 @@ export function playTurn(root, before, after, o, done) {
       stopped = true;
       clearTimeout(wait);
       if (cur) cur.skip();
+      for (const c of played) c.flush();
       renderStage(root, after, o); // straight to how the turn ends, drawn once
       end();
     },

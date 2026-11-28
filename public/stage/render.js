@@ -39,9 +39,7 @@ export function actionParts(scene, pendingRoll) {
   if (item && t) parts.push(['does', `uses ${assetLabel(item.asset, item.name)} on ${name(t)}`]);
   else if (item) parts.push(['does', 'uses ' + assetLabel(item.asset, item.name)]);
   else if (t && a && a.kind === 'target') parts.push(['does', `${a.verb}: ${name(t)}`]);
-  else if (a && a.kind === 'battle')
-    void 0; // told below, line by line
-  else if (t) parts.push(['does', 'reaches for ' + name(t)]);
+  else if (t && !(a && a.kind === 'battle')) parts.push(['does', 'reaches for ' + name(t)]); // a battle is told below, line by line
   if (a && a.kind === 'battle') for (const line of a.lines || []) parts.push(['battle', line]);
   if (a && a.kind === 'place') parts.push(['goes', 'goes to ' + a.label]);
   if (a && a.kind === 'discard') parts.push(['gives', 'discards ' + assetLabel(a.asset, a.name)]);
@@ -239,7 +237,7 @@ export function renderStage(root, scene, o = {}) {
             class: 'exit' + (x.locked ? ' locked' : '') + (x.hidden ? ' unseen' : '') + (scene.exit === x.id ? ' on' : ''),
             style: posStyle(x.x, x.y),
           },
-          (x.locked ? '' : '') + x.label,
+          String(x.label),
         );
         d.dataset.exit = x.id;
         return d;
@@ -249,7 +247,7 @@ export function renderStage(root, scene, o = {}) {
         : []),
       ...(ptSpot ? [h('div', { class: 'pointmark', style: posStyle(ptSpot.x, ptSpot.y) }, '→')] : []),
       ...places.map((pl, i) => {
-        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: posStyle(pl.x, pl.y) }, '' + pl.label);
+        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: posStyle(pl.x, pl.y) }, String(pl.label));
         d.dataset.place = i;
         return d;
       }),

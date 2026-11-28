@@ -11,20 +11,21 @@
  */
 import { clone, h } from '../core/dom.js';
 import { renderStage, burst } from './render.js';
-import { isDoll } from '../core/dolls.js';
+import { isDoll, POSES } from '../core/dolls.js';
 import { spriteUrl } from '../core/picture.js';
 import { eventTime, heroHealth, facing } from '../shared/battle.js';
 import { createTimeline } from './timeline.js';
 import { IMPACT_LIFT, THROW_FROM, THROW_TO, aboveFeet, pct, posStyle } from '../core/geom.js';
 
 /* a paper doll's joints: [head, left arm, right arm, left leg, right leg] in degrees */
+const POSE = new Map(POSES);
 const WINDUP = [-6, 24, -165, -8, 14],
   STRIKE = [10, 30, -48, 16, -18],
   GUARD = [10, 128, -128, 4, -4],
   THROW = [6, 20, -100, 10, -10],
-  RUN = [6, -60, -60, 40, 40],
+  RUN = POSE.get('Run'),
   CHEER = [-8, 160, -160, 0, 0],
-  FALLEN = [-20, 110, -70, 35, -40];
+  FALLEN = POSE.get('Sprawl');
 
 export function playFight(root, before, events, o, done) {
   const frame = clone(before),
@@ -47,7 +48,7 @@ export function playFight(root, before, events, o, done) {
       view.floats = [...view.floats.filter((f) => f.id !== id), { id, text, c }];
     },
     pose = (e, p) => {
-      if (e && isDoll(e.asset)) e.pose = p;
+      if (e && isDoll(e.asset)) e.pose = [...p]; // a copy: the ready-made poses are shared
     },
     back = (e) => {
       const was = e && home.get(e.id);
