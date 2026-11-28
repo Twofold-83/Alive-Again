@@ -178,9 +178,12 @@ export function handPoint(par, hand, mirrored) {
   return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + widthToHeight((hy - DOLL_H) * k), a: a * m };
 }
 export function poseDoll(el, pose) {
-  const a = Array.isArray(pose) && pose.length === 5 ? pose : REST;
-  JOINTS.forEach((key, i) => {
-    const part = el.querySelector('.dpart.' + key + ':not(.x)');
+  const a = Array.isArray(pose) && pose.length === 5 ? pose : REST,
+    key = a.join();
+  if (el._pose === key) return; // the stage asks on every frame; most of the time nothing moved
+  el._pose = key;
+  el._joints ||= JOINTS.map((k) => el.querySelector('.dpart.' + k + ':not(.x)'));
+  el._joints.forEach((part, i) => {
     if (part) part.style.transform = `rotate(${a[i] || 0}deg)`;
   });
 }
