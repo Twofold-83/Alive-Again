@@ -12,6 +12,7 @@
 import { clone, h } from '../core/dom.js';
 import { renderStage, burst } from './render.js';
 import { isDoll } from '../core/dolls.js';
+import { spriteUrl } from '../core/picture.js';
 import { eventTime, heroHealth, facing } from '../shared/battle.js';
 import { createTimeline } from './timeline.js';
 import { IMPACT_LIFT, THROW_FROM, THROW_TO, aboveFeet, pct, posStyle } from '../core/geom.js';
@@ -87,7 +88,7 @@ export function playFight(root, before, events, o, done) {
           if (tl.skipping) return;
           const a = A(),
             b = B(),
-            el = h('img', { class: 'thrown', src: `px/${String(ev.thrown).slice(2)}.png`, alt: '', style: posStyle(a.x, a.y - THROW_FROM) });
+            el = h('img', { class: 'thrown', src: spriteUrl(o.code, ev.thrown), alt: '', style: posStyle(a.x, a.y - THROW_FROM) });
           root.firstChild.append(el);
           requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(el.style, { left: pct(b.x), top: pct(b.y - THROW_TO) })));
           tl.later(330, () => el.remove());

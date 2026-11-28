@@ -8,9 +8,9 @@
  *   o.mark      the spot or thing the Player's action is about
  */
 import { h } from '../core/dom.js';
-import { pictureOf, assetUrl, spriteView } from '../core/catalog.js';
-import { isDoll, dollNode } from '../core/dolls.js';
-import { CLOSEUP_PX, CLOSEUP_DOLL_EM, posStyle, boxStyle } from '../core/geom.js';
+import { assetUrl } from '../core/catalog.js';
+import { glyphNode } from '../core/picture.js';
+import { CLOSEUP_PX, posStyle, boxStyle } from '../core/geom.js';
 
 export function renderCloseup(el, code, cu, o = {}) {
   if (!el._built) {
@@ -28,15 +28,7 @@ export function renderCloseup(el, code, cu, o = {}) {
     ...cu.things
       .filter((t) => o.edit || !t.hidden)
       .map((t) => {
-        let pic;
-        if (isDoll(t.asset)) pic = dollNode(t.asset, 'cupic');
-        else {
-          const p = pictureOf(code, t.asset, '', false);
-          pic = p
-            ? h('img', { class: 'cupic', src: p.url, alt: '', draggable: 'false', style: p.w ? `width:calc(var(--cpx) * ${p.w * t.scale})` : '' })
-            : h('span', { class: 'cupic' }, spriteView(code, t.asset).glyph);
-        }
-        if (isDoll(t.asset)) pic.style.fontSize = `calc(var(--cpx) * ${t.scale * CLOSEUP_DOLL_EM})`; // a doll is 16 doll pixels wide
+        const pic = glyphNode(code, t.asset, 'cupic', '', false, { closeup: t.scale });
         const n = h(
           'div',
           {

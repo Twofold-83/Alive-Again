@@ -8,7 +8,7 @@
 import { h, fill, toast } from '../core/dom.js';
 import { kept } from '../core/kept.js';
 import { ENVIRONMENTS } from '../shared/environments.js';
-import { DOLLS, dollNode, dollParts, dollAsset, randomDoll, poseEditor, REST, MAX_EXTRA, DOLL_W, dollDataUrl } from '../core/dolls.js';
+import { DOLLS, dollNode, dollParts, dollAsset, randomDoll, poseEditor, REST, MAX_EXTRA, DOLL_W, dollDataUrl, dollPartUrl } from '../core/dolls.js';
 import { openSpriteEditor } from './spriteed.js';
 import { audio } from '../core/audio.js';
 
@@ -72,7 +72,7 @@ function mutations() {
       h(
         'div',
         { class: 'row mutrow' },
-        h('img', { src: `doll/${e.id}.png`, alt: '' }),
+        h('img', { src: dollPartUrl(e.id), alt: '' }),
         h('span', { class: 'grow dim small' }, { h: 'Head', a: 'Arm', l: 'Leg' }[e.id[0]]),
         btn('⟲', 'Turn left', () => (e.r = ((e.r - 30 + 540) % 360) - 180)),
         btn('⟳', 'Turn right', () => (e.r = ((e.r + 30 + 540) % 360) - 180)),
@@ -148,7 +148,7 @@ function draw() {
             draw();
           },
         },
-        h('img', { src: `doll/${p.id}.png`, alt: '', loading: 'lazy' }),
+        h('img', { src: dollPartUrl(p.id), alt: '', loading: 'lazy' }),
       ),
     ),
     !list.length && h('p', { class: 'dim' }, DOLLS.heads.length ? 'Nothing by that name.' : 'The body parts are missing (run tools/make-dolls.js).'),
@@ -256,7 +256,7 @@ function draw() {
                   draw();
                 },
               },
-              h('img', { src: `doll/${M.parts[id]}.png`, alt: '' }),
+              h('img', { src: dollPartUrl(M.parts[id]), alt: '' }),
               h('small', {}, `${label} (${DOLLS[name].length})`),
             ),
           ),

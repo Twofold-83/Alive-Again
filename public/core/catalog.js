@@ -270,12 +270,15 @@ export function pictureOf(code, asset, view, used) {
   const want = view === 'side' ? (used ? 'sideUsed' : 'side') : used ? 'used' : '';
   return all.pics[want] || (want === 'sideUsed' && all.pics.side) || all.pics[''];
 }
+/** The library entry of a sprite, of the pixel-art library or of the first one (s:), or null. */
+const libItem = (asset) =>
+  (asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null) || null;
 /** Short text for an asset, for sentences like "reaches for 🔑". */
 export function assetLabel(asset, name) {
   if (asset.startsWith('d:')) return name || 'the figure';
   const v = spriteView('', asset);
   if (v.glyph) return v.glyph;
-  const it = asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null;
+  const it = libItem(asset);
   return name || (it ? 'the ' + it.name.split(' ').slice(0, 3).join(' ') : 'it');
 }
 /** Catalog facts about a pixel sprite: { kind: 'floor'|'wall' } for tiles, { solid } for props. */
@@ -288,7 +291,7 @@ export function spriteTitle(asset) {
   return words ? words[0].toUpperCase() + words.slice(1) : 'Thing';
 }
 export function assetName(asset) {
-  const it = asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null;
+  const it = libItem(asset);
   return it ? it.name.split(' ').slice(0, 2).join(' ') : '';
 }
 

@@ -80,6 +80,9 @@ export function randomDoll() {
   return dollAsset({ h: pick(DOLLS.heads, 'h001'), t: pick(DOLLS.torsos, 't001'), a: pick(DOLLS.arms, 'a001'), l: pick(DOLLS.legs, 'l001') });
 }
 const u = (n) => `calc(var(--dp) * ${n})`;
+/** The file of one part (h012, t033, a005, l010), and the sheet of faces drawn for a head. */
+export const dollPartUrl = (id) => `doll/${id}.png`,
+  dollFaceUrl = (head) => `doll/f-${head}.png`;
 
 /** The figure as an element. It scales with the font size around it (a whole figure is about 1.55em tall). */
 export function dollNode(asset, cls = '', pose, feel) {
@@ -91,7 +94,7 @@ export function dollNode(asset, cls = '', pose, feel) {
     const part = h(
       'span',
       { class: 'dpart ' + key, style: `left:${u(g.x)};top:${u(g.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)}` },
-      h('img', { src: `doll/${src[key]}.png`, alt: '', draggable: 'false', class: g.mirror ? 'flip' : '' }),
+      h('img', { src: dollPartUrl(src[key]), alt: '', draggable: 'false', class: g.mirror ? 'flip' : '' }),
     );
     part.dataset.part = key;
     el.append(part);
@@ -105,7 +108,7 @@ export function dollNode(asset, cls = '', pose, feel) {
         class: 'dpart x',
         style: `left:${u(e.x)};top:${u(e.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)};transform:rotate(${e.r}deg)`,
       },
-      h('img', { src: `doll/${e.id}.png`, alt: '', draggable: 'false', class: e.f ? 'flip' : '' }),
+      h('img', { src: dollPartUrl(e.id), alt: '', draggable: 'false', class: e.f ? 'flip' : '' }),
     );
     part.dataset.x = i;
     if (e.id[0] === 'h') el.append(part);
@@ -132,7 +135,7 @@ export async function dollDataUrl(asset, feel) {
   for (const key of ['ll', 'lr', 't', 'al', 'ar', 'h']) {
     const r = RIG[key],
       fi = key === 'h' ? DOLLS.feels.indexOf(feel) : -1,
-      im = await img(fi >= 0 ? `doll/f-${p.h}.png` : `doll/${src[key]}.png`);
+      im = await img(fi >= 0 ? dollFaceUrl(p.h) : dollPartUrl(src[key]));
     if (!im) continue;
     g.save();
     if (r.mirror) {
@@ -155,7 +158,7 @@ export function feelDoll(el, feel) {
   let face = head.querySelector('.face');
   if (i < 0) return void (face && face.remove());
   if (!face) head.append((face = h('i', { class: 'face' })));
-  face.style.cssText = `background-image:url("doll/f-${el.dataset.head}.png");background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 0`;
+  face.style.cssText = `background-image:url("${dollFaceUrl(el.dataset.head)}");background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 0`;
 }
 /** Turn the joints of a figure made by dollNode. */
 /**

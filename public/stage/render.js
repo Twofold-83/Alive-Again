@@ -1,7 +1,8 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
-import { isDoll, dollNode, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
-import { spriteView, pictureOf, assetLabel, backdropCss } from '../core/catalog.js';
+import { isDoll, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
+import { assetLabel, backdropCss } from '../core/catalog.js';
+import { glyphNode, spriteUrl } from '../core/picture.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
 import { rollTotal, rollText, attrName } from '../shared/stats.js';
@@ -23,25 +24,8 @@ import {
   worldToScreen,
 } from '../core/geom.js';
 
-/** The picture of a thing, as an element. On the stage (cls 'glyph') pixel art is drawn at its true size: one sprite pixel is one doll pixel. */
-export function glyphNode(code, asset, cls = '', view = '', used = false) {
-  if (isDoll(asset)) return dollNode(asset, cls);
-  const pic = pictureOf(code, asset, view, used);
-  if (!pic) return h('span', { class: cls }, spriteView(code, asset).glyph);
-  const im = h('img', { class: cls, src: pic.url, alt: '', draggable: 'false' });
-  if (cls === 'glyph') {
-    const sized = (w) => {
-      im.classList.add('sized');
-      im.style.setProperty('--w', w);
-    };
-    if (pic.w) sized(pic.w);
-    else if (asset.startsWith('c:'))
-      im.addEventListener('load', () => {
-        if (im.naturalWidth <= 64 && im.naturalHeight <= 64) sized(im.naturalWidth); // a drawing of your own is pixel art too
-      });
-  }
-  return im;
-}
+/** The picture of a thing, as an element: it lives in core/picture.js; many screens still take it from here. */
+export { glyphNode };
 
 /** What the Player did this turn, as rows of [kind, text]: says, does, goes, gives, rolls. */
 export function actionParts(scene, pendingRoll) {
@@ -185,7 +169,7 @@ export function renderStage(root, scene, o = {}) {
             const t = scene.level.pal[parseInt(ch, 36) - 1],
               d = document.createElement('i');
             if (t) {
-              d.style.backgroundImage = `url("px/${t.a.slice(2)}.png")`;
+              d.style.backgroundImage = `url("${spriteUrl(code, t.a)}")`;
               if (o.showKinds && t.k === 'w') d.className = 'wall';
             }
             return d;
