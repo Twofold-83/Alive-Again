@@ -96,7 +96,8 @@ const { server, until } = require('./lib');
     assert.equal((await latest(code, lord)).rpg.state.seq, st.seq, 'the server keeps it for a reload');
 
     /* the game ends: the winner is told to both, and only the Overlord goes back to the workshop */
-    assert.equal((await act(hero, 'rpgSnap', { run: 1, state: st, over: 'won' })).status, 200);
+    assert.equal((await act(hero, 'rpgSnap', { run: 1, state: st, over: 'won' })).status, 400, 'no winner while the game goes on');
+    assert.equal((await act(hero, 'rpgSnap', { run: 1, state: { ...st, phase: 'won' }, over: 'won' })).status, 200);
     v = (await L.next((e) => e.event === 'message' && e.data.rpg.phase === 'over', 'the end')).data;
     assert.equal(v.rpg.winner, 'player');
     assert.match((await act(lord, 'rpgCmd', { cmd: { k: 'dark' } })).error, /No game/);

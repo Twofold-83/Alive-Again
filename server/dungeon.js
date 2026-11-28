@@ -76,6 +76,7 @@ export function actRpgSnap(room, body, who) {
   if (g.phase !== 'play') throw fail(409, 'No game is running');
   if (!isHost || body.run !== g.run || !body.state || typeof body.state !== 'object' || Array.isArray(body.state)) throw fail(409, 'Out of date');
   if (JSON.stringify(body.state).length > 200000) throw fail(413, 'Too large');
+  if (body.over && body.over !== body.state.phase) throw fail(400, 'The game sent is not over'); // a winner only with a game that ended so
   g.state = body.state;
   if (Date.now() - (g.savedAt || 0) > 5000) {
     g.savedAt = Date.now();
