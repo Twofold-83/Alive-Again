@@ -5,7 +5,7 @@ import { h, clone, clamp, add } from '../../core/dom.js';
 import { FX, EMOTES, LIGHTS } from '../../shared/options.js';
 import { FIGHT_ATTRS, ATTR_MIN, ATTR_MAX, mod, signed, newWeapon } from '../../shared/stats.js';
 import { ENVIRONMENTS, OBJECT_CATS, environmentItems } from '../../shared/environments.js';
-import { G, buildGuided, short } from '../guided.js';
+import { G, short } from '../guided.js';
 import { shineSelect } from './scene.js';
 import { glyphNode } from '../../stage/render.js';
 import { openSpriteEditor, forgetOwn } from '../../build/spriteed.js';
@@ -21,10 +21,7 @@ function groupCats(g) {
 /* ================= a selected character or thing: all its tools in one place ================= */
 export function screenThing(kit) {
   const { p, c, d, S, sel, lab, home, enter, done, head, doneBtn, lookRow, sayInput, pickSel } = kit;
-  if (!sel) {
-    home();
-    return buildGuided(p, c);
-  }
+  if (!sel) return kit.reroute();
   const isHero = sel.id === d.heroId;
   head(sel.name || lab(sel), 'Drag it on the stage to move it.');
   /* its name: until you type one it has none, and the Player sees and says "this" */
@@ -35,10 +32,7 @@ export function screenThing(kit) {
       placeholder: 'Name it (the Player sees the name) — unnamed, it is just “this”',
       maxlength: 40,
       value: sel.name,
-      oninput: (ev) => {
-        sel.name = ev.target.value;
-        c.changedQuiet();
-      },
+      ...kit.typed((v) => (sel.name = v)),
     }),
   );
   const b = (icon, label, fn, on) => h('button', { class: on ? 'on' : '', onclick: fn }, label);
@@ -57,7 +51,6 @@ export function screenThing(kit) {
           class: 'grow' + (on ? ' on' : ''),
           onclick: () => {
             fn();
-            c.changedQuiet();
             c.rebuild();
           },
         },
@@ -102,7 +95,6 @@ export function screenThing(kit) {
           'aria-label': 'Light',
           onchange: (ev) => {
             sel.glow = ev.target.value;
-            c.changedQuiet();
             c.rebuild();
           },
         },
@@ -125,7 +117,6 @@ export function screenThing(kit) {
         const swap = (id) => {
           sel.asset = 'c:' + id;
           sel.pose = null;
-          c.changedQuiet();
           c.rebuild();
         };
         const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
@@ -167,7 +158,6 @@ export function screenThing(kit) {
             title: 'Invisible: the Player does not see it, cannot click it and is not stopped by it — you see it faintly',
             onclick: () => {
               sel.hidden = !sel.hidden;
-              c.changedQuiet();
               c.rebuild();
             },
           },
@@ -182,7 +172,6 @@ export function screenThing(kit) {
             title: 'When the story comes into this scene, the hero stands here — whichever way they came',
             onclick: () => {
               d.start = d.start && Math.abs(d.start.x - sel.x) < 0.004 && Math.abs(d.start.y - sel.y) < 0.004 ? null : { x: sel.x, y: sel.y };
-              c.changedQuiet();
               c.rebuild();
             },
           },
@@ -196,7 +185,6 @@ export function screenThing(kit) {
         d.start &&
         b('', 'No starting point', () => {
           d.start = null;
-          c.changedQuiet();
           c.rebuild();
         }),
       !isHero &&
@@ -216,7 +204,6 @@ export function screenThing(kit) {
         '',
         sel.tie ? 'Tied — change' : 'Tie to…',
         () => {
-          G.pick = null;
           enter('tie');
         },
         !!sel.tie,
@@ -225,8 +212,7 @@ export function screenThing(kit) {
         !isHero &&
         b('', `Give to ${S.names.player}`, () => {
           const l = lab(sel);
-          c.giveToPlayer(sel);
-          done(`${S.names.player} gets ${l}`);
+          if (c.giveToPlayer(sel)) done(`${S.names.player} gets ${l}`);
         }),
       b('', 'Remove', () => {
         const l = lab(sel);
@@ -265,11 +251,10 @@ export function weaponEditor(w, changed) {
 }
 /* ================= a weapon, and a being's battle stats ================= */
 export function screenFight(kit) {
-  const { p, c, sel, lab, back, head, doneBtn } = kit;
-  if (!sel) return back();
+  const { p, c, sel, lab, head, doneBtn } = kit;
+  if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(`${lab(sel)} in a fight`, 'What it does when the Player fights with it — or against it.');
   const redo = () => {
-    c.changedQuiet();
     c.rebuild();
   };
   add(
@@ -341,8 +326,8 @@ export function screenFight(kit) {
 
 /** A paper-doll character: turn its head, arms and legs. Within a step the figure swings from the old pose into the new one. */
 export function screenPose(kit) {
-  const { p, c, sel, lab, back, head, doneBtn } = kit;
-  if (!sel || !isDoll(sel.asset)) return back();
+  const { p, c, sel, lab, head, doneBtn } = kit;
+  if (!sel || !isDoll(sel.asset)) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(`What ${lab(sel)} does`, 'Choose a feeling and something to do, or drag the limbs. It happens as the step plays.');
   add(
     p,
@@ -357,7 +342,7 @@ export function screenPose(kit) {
         feel: sel.feel,
         onFeel: (feel) => {
           sel.feel = feel;
-          c.changedQuiet();
+          c.changed();
         },
       },
     ),
@@ -366,6 +351,7 @@ export function screenPose(kit) {
 }
 export function screenSwap(kit) {
   const { p, c, sel, lab, setup, head, searchGrid } = kit;
+  if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(`Turn ${lab(sel)} into…`, 'It keeps its place and size.');
   add(
     p,
@@ -470,6 +456,7 @@ export function screenMove(kit) {
 
 export function screenMoveDrag(kit) {
   const { p, sel, lab, head, doneBtn } = kit;
+  if (!sel) return kit.reroute(['move']);
   head(`Drag ${lab(sel)} to its new place`, 'It glides there when the step plays.');
   add(
     p,
@@ -480,6 +467,7 @@ export function screenMoveDrag(kit) {
 
 export function screenMoveRec(kit) {
   const { p, c, sel, lab, head, doneBtn } = kit;
+  if (!sel) return kit.reroute(['move']);
   const used = c.trackEnd(sel.id);
   head(`Recording ${lab(sel)}`, 'Drag it across the stage now. Release to stop; drag again to continue.');
   add(
@@ -701,7 +689,7 @@ export function screenAddOwn(kit) {
 /* ================= * active object ================= */
 export function screenActive(kit) {
   const { p, c, S, sel, lab, setup, back, head } = kit;
-  if (!sel) return back();
+  if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(
     `${lab(sel)}: can the Player click it?`,
     `${S.names.player} sees its name when pointing at it, and can click it to choose one of the actions you allow.`,
@@ -732,10 +720,7 @@ export function screenActive(kit) {
         placeholder: 'Its name, e.g. “Old oak chest”',
         maxlength: 40,
         value: sel.name,
-        oninput: (ev) => {
-          sel.name = ev.target.value;
-          c.changedQuiet();
-        },
+        ...kit.typed((v) => (sel.name = v)),
       }),
       h('small', { class: 'dim' }, 'Actions offered'),
       h(
@@ -746,10 +731,11 @@ export function screenActive(kit) {
             'button',
             {
               class: sel.active.verbs.includes(v) ? 'on' : '',
-              onclick: () => {
-                sel.active.verbs = sel.active.verbs.includes(v) ? sel.active.verbs.filter((x) => x !== v) : [...sel.active.verbs, v].slice(0, 6);
-                c.rebuild();
-              },
+              onclick: kit.edit(() => {
+                const a = sel.active;
+                a.verbs = a.verbs.includes(v) ? a.verbs.filter((x) => x !== v) : [...a.verbs, v].slice(0, 6);
+                for (const k of Object.keys(a.re || {})) if (!a.verbs.includes(k)) delete a.re[k]; // no answer to an action that is gone
+              }),
             },
             v,
           ),
@@ -758,7 +744,8 @@ export function screenActive(kit) {
       /* reactions: what the Player is shown at once, without the turn coming to you */
       h('small', { class: 'dim' }, `Answer at once — ${S.names.player} sees this without the turn coming to you`),
       sel.active.verbs.map((v) => {
-        const re = ((sel.active.re ||= {})[v] ||= { text: '', used: false });
+        const now = (sel.active.re || {})[v] || { text: '', used: false },
+          re = () => ((sel.active.re ||= {})[v] ||= { text: '', used: false }); // made the first time it is written
         return h(
           'div',
           { class: 'reactrow' },
@@ -767,21 +754,18 @@ export function screenActive(kit) {
             'data-re': v,
             placeholder: 'show this text… (leave empty: you answer yourself)',
             maxlength: 240,
-            value: re.text,
-            oninput: (ev) => {
-              re.text = ev.target.value;
-              c.changedQuiet();
-            },
+            value: now.text,
+            ...kit.typed((t) => (re().text = t)),
           }),
           h(
             'label',
             { class: 'row' },
             h('input', {
               type: 'checkbox',
-              checked: re.used,
+              checked: now.used,
               onchange: (ev) => {
-                re.used = ev.target.checked;
-                c.changedQuiet();
+                re().used = ev.target.checked;
+                c.changed();
               },
             }),
             h('span', {}, 'and change its look to “used”'),
@@ -793,12 +777,12 @@ export function screenActive(kit) {
                 'data-re-cu': v,
                 title: 'Open a picture to investigate',
                 onchange: (ev) => {
-                  re.closeup = ev.target.value;
-                  c.changedQuiet();
+                  re().closeup = ev.target.value;
+                  c.changed();
                 },
               },
               h('option', { value: '' }, 'and open no close-up'),
-              S.closeups.map((x) => h('option', { value: x.id, selected: re.closeup === x.id ? '' : null }, `and open the close-up “${x.name}”`)),
+              S.closeups.map((x) => h('option', { value: x.id, selected: now.closeup === x.id ? '' : null }, `and open the close-up “${x.name}”`)),
             ),
         );
       }),
@@ -828,7 +812,6 @@ export function screenActive(kit) {
           class: sel.active.far ? '' : 'on',
           onclick: () => {
             sel.active.far = !sel.active.far;
-            c.changedQuiet();
             c.rebuild();
           },
         },
@@ -853,7 +836,6 @@ export function screenActive(kit) {
         class: sel.near ? 'on' : '',
         onclick: () => {
           sel.near = !sel.near;
-          c.changedQuiet();
           c.rebuild();
         },
       },
@@ -880,16 +862,23 @@ export function screenActive(kit) {
 }
 
 /* ================= tie: one thing holds or carries another ================= */
+/** Tie `sel` to `to` (which must not be tied itself: no chains). */
+function tieTo(sel, to) {
+  if (to && to !== sel && !to.tie) sel.tie = { to: to.id, dx: 0.05, dy: -0.02, front: true };
+}
+/** A tap on the stage while tying: that is what carries it. */
+export function pickTie(id, { c, d, sel }) {
+  if (!sel || id === sel.id) return;
+  tieTo(
+    sel,
+    d.entities.find((e) => e.id === id),
+  );
+  c.changedQuiet();
+}
 export function screenTie(kit) {
   const { p, c, d, code, sel, lab, setup, back, head } = kit;
-  if (!sel) return back();
+  if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   const par = sel.tie && d.entities.find((e) => e.id === sel.tie.to);
-  if (G.pick && G.pick !== sel.id) {
-    const to = d.entities.find((e) => e.id === G.pick);
-    if (to && !to.tie) sel.tie = { to: to.id, dx: 0.05, dy: -0.02, front: true };
-    G.pick = null;
-    return buildGuided((p.replaceChildren(), p), c);
-  }
   head(
     par ? `${lab(sel)} is tied to ${lab(par)}` : `Tie ${lab(sel)} to…`,
     par
@@ -904,18 +893,7 @@ export function screenTie(kit) {
         { class: 'grid' },
         d.entities
           .filter((e) => e.id !== sel.id && !e.tie)
-          .map((e) =>
-            h(
-              'button',
-              {
-                onclick: () => {
-                  G.pick = e.id;
-                  c.rebuild();
-                },
-              },
-              glyphNode(code, e.asset),
-            ),
-          ),
+          .map((e) => h('button', { onclick: kit.edit(() => tieTo(sel, e)) }, glyphNode(code, e.asset))),
       ),
     );
   else
@@ -938,7 +916,6 @@ export function screenTie(kit) {
                 class: 'grow' + ((sel.tie.hand || '') === hd ? ' on' : ''),
                 onclick: () => {
                   Object.assign(sel.tie, hd ? { hand: hd, dx: 0, dy: 0 } : { hand: '', dx: 0.05, dy: -0.02 });
-                  c.changedQuiet();
                   c.rebuild();
                 },
               },
@@ -1009,22 +986,11 @@ export function screenTie(kit) {
 export function screenExit(kit) {
   const { p, c, d, S, setup, home, done, head, doneBtn } = kit;
   const ex = d.exits.find((x) => x.id === G.exit);
-  if (!ex) {
-    home();
-    return buildGuided((p.replaceChildren(), p), c);
-  }
+  if (!ex) return kit.reroute();
   head('Exit', 'Drag it on the stage to where the way out is.');
   add(
     p,
-    h('input', {
-      placeholder: 'Label, e.g. “To the forest”',
-      maxlength: 40,
-      value: ex.label,
-      oninput: (ev) => {
-        ex.label = ev.target.value || 'Exit';
-        c.changedQuiet();
-      },
-    }),
+    h('input', { placeholder: 'Label, e.g. “To the forest”', maxlength: 40, value: ex.label, ...kit.typed((v) => (ex.label = v || 'Exit')) }),
     h('small', { class: 'dim' }, 'Leads to'),
     h(
       'select',
@@ -1064,7 +1030,6 @@ export function screenExit(kit) {
           title: 'An invisible way out: the Player does not see the sign and cannot use it',
           onclick: () => {
             ex.hidden = !ex.hidden;
-            c.changedQuiet();
             c.rebuild();
           },
         },
@@ -1101,21 +1066,21 @@ export function screenExit(kit) {
 }
 
 /* ================= base point: where a thing stands — what it is drawn in front of, and what it blocks ================= */
+/** "Stand on that": the thing tapped on the stage lends its base line (a candle on a table). */
+export function pickBase(id, { c, d, sel }) {
+  const on = sel && id !== sel.id && d.entities.find((e) => e.id === id);
+  if (!on) return;
+  sel.base = { dy: on.y + ((on.base && on.base.dy) || 0) - sel.y, d: (sel.base && sel.base.d) || 0.5 };
+  c.changedQuiet();
+}
 export function screenBase(kit) {
-  const { p, c, d, sel, lab, back, head } = kit;
-  if (!sel) return back();
+  const { p, c, sel, lab, back, head } = kit;
+  if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   const TILE = 1 / 12;
-  /* "stand on that": the thing clicked on the stage lends its base line */
-  if (G.pick && G.pick !== sel.id) {
-    const on = d.entities.find((e) => e.id === G.pick);
-    if (on) sel.base = { dy: on.y + ((on.base && on.base.dy) || 0) - sel.y, d: (sel.base && sel.base.d) || 0.5 };
-  }
-  G.pick = null;
   const own = !!sel.base,
     b = sel.base || { dy: 0, d: 0.5 };
   const set = (patch) => {
     sel.base = { ...b, ...patch };
-    c.changedQuiet();
     c.rebuild();
   };
   head(
@@ -1134,7 +1099,6 @@ export function screenBase(kit) {
           class: 'grow' + (own ? ' on' : ''),
           onclick: () => {
             sel.base = own ? null : { dy: 0, d: 0.5 };
-            c.changedQuiet();
             c.rebuild();
           },
         },
@@ -1172,7 +1136,6 @@ export function screenBase(kit) {
         class: sel.solid ? 'on' : '',
         onclick: () => {
           sel.solid = !sel.solid;
-          c.changedQuiet();
           c.rebuild();
         },
       },

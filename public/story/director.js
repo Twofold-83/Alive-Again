@@ -55,10 +55,34 @@ const IDEAS = [
   'It was all a stage set. What is behind it?',
   'A countdown begins. Nobody says what happens at zero.',
 ];
+/** Something goes into the Player's inventory: { asset, name, weapon }. Returns the new item; nothing (and a word why) when there is no room. */
+function giveItem(x) {
+  if (app.draft.sheet.inv.length >= 24) return void toast('The inventory is full');
+  const it = { id: rid(), asset: x.asset, name: x.name || assetName(x.asset), weapon: x.weapon || null, eq: '' };
+  app.draft.sheet.inv.push(it);
+  return it;
+}
+/** A thing on the stage goes into the Player's inventory, and off the stage. */
 function giveToPlayer(e) {
-  if (app.draft.sheet.inv.length >= 24) return toast('The inventory is full');
-  app.draft.sheet.inv.push({ id: rid(), asset: e.asset, name: e.name || assetName(e.asset), weapon: e.weapon || null, eq: '' });
+  if (!giveItem(e)) return false;
   removeEntity(e);
+  return true;
+}
+/* The title screen is sent a moment after the typing stops; until the server has it, this is what it says. */
+let infoWait = 0,
+  infoNow = null;
+function setInfo(info, later) {
+  infoNow = info;
+  app.S.info = info;
+  clearTimeout(infoWait);
+  const send = () =>
+    act('settings', { info }, 3)
+      .catch((e) => toast(e.message))
+      .finally(() => {
+        if (infoNow === info) infoNow = null;
+      });
+  if (later) infoWait = setTimeout(send, 500);
+  else send();
 }
 export function removeEntity(e) {
   app.draft.entities = app.draft.entities.filter((x) => x !== e);
@@ -109,20 +133,26 @@ export const guidedCtx = {
   act,
   audio,
   rebuild: () => rebuild(),
+  /** Only the panel is drawn again: what it shows changed, not the turn. */
+  redraw: () => {
+    app.uiKey = '';
+    render();
+  },
   changed: () => changed(),
   changedQuiet: () => changedQuiet(),
   addEntity: (a) => addEntity(a),
   removeEntity: (e) => removeEntity(e),
+  giveItem: (x) => giveItem(x),
   giveToPlayer: (e) => giveToPlayer(e),
   autoTrack: (e, st) => autoTrack(e, st),
   maker: (k, f) => maker(k, f),
   randomScene: () => randomScene(),
   typeCard: () => typeCard(),
   setRules: (r) => setRules(r),
-  setInfo: (info) => {
-    app.S.info = info;
-    act('settings', { info }, 3).catch((e) => toast(e.message));
-  },
+  /** The title screen: sent now, or (later) when the typing has stopped for a moment. */
+  setInfo: (info, later) => setInfo(info, later),
+  /** The title screen as it stands, with what was typed and not yet sent. */
+  info: () => infoNow || app.S.info,
   shareLink: () => shareLink(),
   openStory: () => openStory(),
   leave: () => leave(),
@@ -411,6 +441,7 @@ function addEntity(asset) {
   app.draft.entities.push(e);
   app.selId = e.id;
   app.selInv = null;
+  window.__lastAdded = e.id; // the tests find what was just put on the stage
   return e;
 }
 async function randomScene() {

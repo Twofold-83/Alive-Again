@@ -23,13 +23,9 @@ function titlePreview(code, info) {
 /** Title, instructions, a picture of your own: for the story, and kept with a campaign when it is saved. */
 export function titleCard(kit, heading = 'Title screen and instructions', note = '') {
   const { c, S, code } = kit;
-  const info = { title: S.info.title, text: S.info.text, image: S.info.image || '', onTop: !!S.info.onTop };
-  let infoT = 0;
-  const saveInfo = (now) => {
-    clearTimeout(infoT);
-    if (now) return c.setInfo({ ...info });
-    infoT = setTimeout(() => c.setInfo({ ...info }), 500);
-  };
+  const was = c.info(),
+    info = { title: was.title, text: was.text, image: was.image || '', onTop: !!was.onTop };
+  const saveInfo = (now) => c.setInfo({ ...info }, !now);
   let preview = titlePreview(code, info);
   const typed = () => {
     const now = titlePreview(code, info); // the preview follows every letter
@@ -244,8 +240,7 @@ export function screenRoot(kit) {
                 class: 'primary grow',
                 onclick: () => {
                   const l = lab(tgt);
-                  c.giveToPlayer(tgt);
-                  done(`${S.names.player} takes ${l}`);
+                  if (c.giveToPlayer(tgt)) done(`${S.names.player} takes ${l}`);
                 },
               },
               'Yes, they take it',
@@ -607,17 +602,19 @@ export function screenClaude(kit) {
           if (!text) return ta.focus();
           G.busy = true;
           c.rebuild();
+          const keep = c.draft,
+            gen = G.gen; // the step it is asked for: a new step, Reset, Undo or a new turn makes another
           try {
-            const r = await c.act('claude', { text, scene: { ...c.draft, steps: [] } }, 1);
-            const keep = c.draft;
+            const r = await c.act('claude', { text, scene: { ...keep, steps: [] } }, 1);
+            if (gen !== G.gen || keep !== c.draft) return void c.toast('The step changed while Claude was busy — nothing was put on the stage');
             for (const k of Object.keys(r.scene)) if (!['steps', 'action', 'target', 'use', 'roll'].includes(k)) keep[k] = r.scene[k];
-            G.note = r.note || 'Done.';
             G.busy = false;
-            c.toast('' + G.note);
+            c.toast('' + (r.note || 'Done.'));
             return done(`${short(text, 40)}`);
           } catch (e) {
             c.toast(e.message);
           }
+          if (gen !== G.gen) return;
           G.busy = false;
           c.rebuild();
         },

@@ -213,12 +213,12 @@ export function screenCloseup(kit) {
                 class: 'grow primary',
                 title: `It goes into ${S.names.player}’s inventory, and it is gone from the picture`,
                 onclick: () => {
-                  if (d.sheet.inv.length >= 24) return c.toast('The inventory is full');
-                  d.sheet.inv.push({ id: c.rid(), asset: sel.asset, name: sel.name || c.label(sel.asset), weapon: null, eq: '' });
+                  const item = c.giveItem({ asset: sel.asset, name: sel.name });
+                  if (!item) return;
                   cu.things = cu.things.filter((x) => x !== sel);
+                  G.gifts.push({ turn: S.turn, cu: cu.id, thing: sel, item: item.id }); // Undo puts it back on the picture
                   G.cuSel = '';
-                  G.log.push(`${S.names.player} takes ${sel.name || c.label(sel.asset)}`);
-                  c.changedQuiet();
+                  if (!kit.setup) G.log.push(`${S.names.player} takes ${sel.name || c.label(sel.asset)}`);
                   save();
                 },
               },
@@ -284,11 +284,10 @@ export function screenCloseup(kit) {
         maxlength: 400,
         placeholder: 'Narration when it opens (optional)',
         value: showing ? d.inspect.narr : G.cuNarr || '',
-        oninput: (ev) => {
-          if (showing) d.inspect.narr = ev.target.value;
-          else G.cuNarr = ev.target.value;
-          c.changedQuiet();
-        },
+        ...kit.typed((v) => {
+          if (showing) d.inspect.narr = v;
+          else G.cuNarr = v;
+        }),
       }),
       showing
         ? h(
@@ -297,7 +296,6 @@ export function screenCloseup(kit) {
               id: 'cuStop',
               onclick: () => {
                 d.inspect = null;
-                c.changedQuiet();
                 c.rebuild();
               },
             },
@@ -355,7 +353,6 @@ export function screenCloseup(kit) {
   function setOver(v) {
     G.cuOver = v;
     if (showing) d.inspect.over = v;
-    c.changedQuiet();
     c.rebuild();
   }
 }

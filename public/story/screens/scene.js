@@ -2,7 +2,7 @@
 import { SFX, SFX_GROUPS, MOODS } from '../../core/audio.js';
 import { h, clamp, add } from '../../core/dom.js';
 import { BURSTS, WEATHER, LIGHTS, DARKNESS, SHINE } from '../../shared/options.js';
-import { newEntity, freeSpot } from '../../shared/scene-model.js';
+import { freeSpot } from '../../shared/scene-model.js';
 import { G, short } from '../guided.js';
 import { PIXEL, pixelInfo } from '../../core/catalog.js';
 import { setCell } from '../../stage/level.js';
@@ -151,15 +151,7 @@ export function screenSceneCard(kit) {
   head('Title card', 'Shown full-screen before this step plays.');
   add(
     p,
-    h('input', {
-      placeholder: '“Chapter 2 — The Cave”',
-      maxlength: 60,
-      value: d.card,
-      oninput: (ev) => {
-        d.card = ev.target.value;
-        c.changedQuiet();
-      },
-    }),
+    h('input', { placeholder: '“Chapter 2 — The Cave”', maxlength: 60, value: d.card, ...kit.typed((v) => (d.card = v)) }),
     doneBtn(() => (d.card ? `Title card “${short(d.card)}”` : '')),
   );
   return;
@@ -228,10 +220,7 @@ export function screenNarrate(kit) {
       maxlength: 240,
       value: d.narration,
       enterkeyhint: 'done',
-      oninput: (ev) => {
-        d.narration = ev.target.value;
-        c.changedQuiet();
-      },
+      ...kit.typed((v) => (d.narration = v)),
     }),
     doneBtn(() => (d.narration ? `Narration “${short(d.narration)}”` : 'The narration clears')),
   );
@@ -362,7 +351,6 @@ export function screenRoom(kit) {
       hero.x = (a.x0 + a.x1) / 2;
       hero.y = a.y0 + (a.y1 - a.y0) * 0.92;
     }
-    c.changedQuiet();
     c.rebuild();
   };
   add(
@@ -442,7 +430,6 @@ export function screenSaveRoom(kit) {
                   title: 'Bring this room on stage',
                   onclick: () => {
                     enterRoom(d, r);
-                    c.changedQuiet();
                     done(`The scene changes to ${r.name}`);
                   },
                 },
@@ -492,7 +479,6 @@ export function shineSelect(now, set, c) {
       'aria-label': 'How strongly it shines',
       onchange: (ev) => {
         set(Number(ev.target.value));
-        c.changedQuiet();
         c.rebuild();
       },
     },
@@ -518,7 +504,6 @@ export function screenSceneLight(kit) {
             class: 'grow' + ((d.dark || 0) === n ? ' on' : ''),
             onclick: () => {
               d.dark = n;
-              c.changedQuiet();
               c.rebuild();
             },
           },
@@ -541,7 +526,6 @@ export function screenSceneLight(kit) {
                 e.glow = id;
                 Object.assign(e, freeSpot(d));
               }
-              c.changedQuiet();
               c.rebuild();
             },
           },
@@ -576,7 +560,6 @@ export function screenSceneLight(kit) {
             title: 'Put this light out',
             onclick: () => {
               e.glow = '';
-              c.changedQuiet();
               c.rebuild();
             },
           },
@@ -586,7 +569,6 @@ export function screenSceneLight(kit) {
     ),
     doneBtn(() => (d.dark ? `It is ${DARKNESS[d.dark][1].toLowerCase()} now` : 'The light changes')),
   );
-  void newEntity;
 }
 
 /* ================= paint walls and floor by hand, on the stage ================= */
@@ -695,7 +677,6 @@ export function screenPaint(kit) {
           id: 'paintClear',
           onclick: () => {
             d.level = null;
-            c.changedQuiet();
             c.rebuild();
           },
         },
@@ -712,7 +693,6 @@ export function screenPaint(kit) {
             const k = pixelInfo(P.asset).kind === 'wall' ? 'w' : 'f';
             for (let i = 0; i < LEVEL_W * LEVEL_H; i++) setCell(d, i, P.asset, k);
             d.backdrop = 'b:black';
-            c.changedQuiet();
             c.rebuild();
           },
         },

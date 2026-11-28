@@ -18,18 +18,38 @@ import { allItems, assetLabel, OWN } from '../core/catalog.js';
 import { useOwn } from '../build/spriteed.js';
 import { h, clamp, add } from '../core/dom.js';
 import { glyphNode } from '../stage/render.js';
-import { SCREENS } from './screens/index.js';
+import { SCREENS, PICKS } from './screens/index.js';
+import { guidedCtx } from './director.js';
 
-export const G = { path: [], sel: null, log: [], busy: false, cat: '', q: '', note: '', ask: '' };
+export const G = { path: [], sel: null, log: [], busy: false, cat: '', q: '', ask: '', gen: 0, gifts: [] };
 export function resetGuided() {
-  Object.assign(G, { path: [], sel: null, log: [], busy: false, cat: '', q: '', note: '', exit: null, pick: null, foe: null, askKind: '' });
+  Object.assign(G, { path: [], sel: null, log: [], busy: false, cat: '', q: '', exit: null, askKind: '', gen: G.gen + 1 });
+  returnGifts();
+}
+/**
+ * A thing given to the Player from a close-up leaves the picture for good (close-ups are kept with the story, not
+ * with the turn). When Undo, Reset step or going back a step takes the item out of the inventory again, it goes
+ * back on its picture. Once the turn is sent, the gift stands.
+ */
+function returnGifts(c = guidedCtx) {
+  const d = c.draft;
+  if (!c.S) return;
+  G.gifts = G.gifts.filter((g) => g.turn === c.S.turn);
+  if (!d) return;
+  const back = G.gifts.filter((g) => !d.sheet.inv.some((i) => i.id === g.item));
+  if (!back.length) return;
+  G.gifts = G.gifts.filter((g) => !back.includes(g));
+  for (const g of back) {
+    const cu = c.closeups().find((x) => x.id === g.cu);
+    if (cu && !cu.things.some((t) => t.id === g.thing.id)) cu.things.push(g.thing);
+  }
+  c.saveCloseups();
 }
 export function guidedKey() {
-  return [G.path.join('>'), G.sel, G.log.length, G.busy, G.cat, G.exit, G.pick, G.foe, G.style, (G.did || []).length].join('~');
+  return [G.path.join('>'), G.sel, G.log.length, G.busy, G.cat, G.exit].join('~');
 }
 /** At the start of the Director's turn: in a battle, the battle tools are what they need. */
 export function guidedStart(d) {
-  G.did = [];
   /* the Player is investigating a close-up: the Director's turn opens on it, to answer what they did there */
   if (d && d.inspect) Object.assign(G, { path: ['closeup'], cu: d.inspect.id, cuSel: d.point && d.point.cu === d.inspect.id ? d.point.id : '' });
 }
@@ -51,12 +71,28 @@ export function guidedTool() {
 }
 
 const PICKERS = ['speak', 'move', 'give', 'tie']; // questions that start with "which one?"
-/** A tap on something on the stage: answers an open "which one?", otherwise opens that thing's own tools. */
-export function guidedPick(id) {
+/**
+ * A tap on something on the stage: answers an open "which one?", otherwise opens that thing's own tools.
+ * Some screens take the tap as their answer at once (tie it to that, stand on that, give that): see PICKS.
+ */
+export function guidedPick(id, c = guidedCtx) {
   const top = G.path[G.path.length - 1] || '';
-  if (top === 'tie' || top === 'base') {
-    G.pick = id;
-    return;
+  const answer = PICKS[top];
+  if (answer) {
+    const d = c.draft,
+      setup = c.S.turn === 0;
+    return void answer(id, {
+      c,
+      d,
+      sel: d.entities.find((e) => e.id === G.sel),
+      setup,
+      done: (label) => {
+        if (label && !setup) G.log.push(label);
+        G.path = [];
+        G.sel = null;
+        c.select(null);
+      },
+    });
   }
   if (PICKERS.includes(top) && !G.sel) {
     G.sel = id;
@@ -122,6 +158,39 @@ export function buildGuided(p, c) {
     home();
     c.rebuild();
   };
+  /** Go somewhere else while this screen is being drawn (what it was about is gone): the panel starts over, once. */
+  const reroute = (path = [], to = null) => {
+    G.path = path;
+    G.sel = to;
+    c.select(to);
+    p.replaceChildren();
+    queueMicrotask(() => c.redraw());
+  };
+
+  /* ---------- the three ways a screen changes things ---------- */
+  /** A change to the turn made with one press: remembered for Undo, and the panel is drawn again. */
+  const edit =
+    (fn) =>
+    (...a) => {
+      fn(...a);
+      c.rebuild();
+    };
+  /** Props for a text field bound to the turn: every letter is saved and shown while the panel stays as it is (the
+   *  user is typing in it); when the typing is over (the field loses focus) it all becomes one change for Undo. */
+  const typed = (fn) => ({
+    oninput: (ev) => {
+      fn(ev.target.value, ev);
+      c.changedQuiet();
+    },
+    onchange: () => c.changed(),
+  });
+  /** A change to what the panel shows, not to the turn (a tab, a filter): only the panel is drawn again. */
+  const view =
+    (fn) =>
+    (...a) => {
+      fn(...a);
+      c.redraw();
+    };
 
   /* ---------- the step bar ---------- */
   if (!setup) {
@@ -201,7 +270,7 @@ export function buildGuided(p, c) {
     );
   const doneBtn = (label, text = '✓ Done') =>
     h('button', { class: 'primary gdone', onclick: () => done(typeof label === 'function' ? label() : label) }, text);
-  const picker = (title) => {
+  const picker = (title, onPick) => {
     head(title, 'Pick one here, or click it on the stage.');
     add(
       p,
@@ -214,11 +283,13 @@ export function buildGuided(p, c) {
                 'button',
                 {
                   class: e.id === d.heroId ? 'heroopt' : '',
-                  onclick: () => {
-                    G.sel = e.id;
-                    c.select(e.id);
-                    c.rebuild();
-                  },
+                  onclick: onPick
+                    ? () => onPick(e)
+                    : () => {
+                        G.sel = e.id;
+                        c.select(e.id);
+                        c.rebuild();
+                      },
                 },
                 glyphNode(code, e.asset),
               ),
@@ -282,17 +353,7 @@ export function buildGuided(p, c) {
       }),
     );
   };
-  const sayInput = (ph) =>
-    h('input', {
-      placeholder: ph,
-      maxlength: 160,
-      value: sel.say,
-      enterkeyhint: 'done',
-      oninput: (ev) => {
-        sel.say = ev.target.value;
-        c.changedQuiet();
-      },
-    });
+  const sayInput = (ph) => h('input', { placeholder: ph, maxlength: 160, value: sel.say, enterkeyhint: 'done', ...typed((v) => (sel.say = v)) });
   const pickSel = (list, key, title) =>
     h(
       'select',
@@ -301,7 +362,7 @@ export function buildGuided(p, c) {
         'aria-label': title,
         onchange: (ev) => {
           sel[key] = ev.target.value;
-          c.changedQuiet();
+          c.changed();
         },
       },
       list.map(([v, l]) => h('option', { value: v, selected: sel[key] === v }, l)),
@@ -333,7 +394,6 @@ export function buildGuided(p, c) {
       /* stay in the list: put out as many things as you like, drag them into place; pressing one on the stage opens its settings */
       if (!setup) G.log.push(`${lab(e)} appears`);
       c.select(e.id);
-      window.__lastAdded = e.id;
       c.toast(`${lab(e)} is on the stage — drag it into place, press it for its settings`);
       c.rebuild();
     }
@@ -390,6 +450,10 @@ export function buildGuided(p, c) {
     enter,
     back,
     done,
+    reroute,
+    edit,
+    typed,
+    view,
     head,
     opt,
     doneBtn,
@@ -405,7 +469,6 @@ export function buildGuided(p, c) {
     searchGrid,
   };
   const screen = SCREENS[top || 'root'];
-  if (screen) return void screen(kit);
-  home();
-  buildGuided(p, c);
+  if (screen) screen(kit);
+  else reroute();
 }

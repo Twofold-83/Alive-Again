@@ -16,6 +16,8 @@ import {
   screenAddOwn,
   screenActive,
   screenTie,
+  pickTie,
+  pickBase,
   screenFight,
   screenExit,
 } from './things.js';
@@ -35,7 +37,7 @@ import {
   screenDraw,
 } from './scene.js';
 import { screenCloseup } from './closeup.js';
-import { screenAsk, screenAward, screenBattle, screenSheet, screenGive } from './player.js';
+import { screenAsk, screenAward, screenBattle, screenSheet, screenGive, pickGive } from './player.js';
 
 /** Every screen of the question tree, by the name used in G.path. */
 export const SCREENS = {
@@ -83,3 +85,6 @@ export const SCREENS = {
   rules: screenRules,
   claude: screenClaude,
 };
+
+/** Screens that take a tap on the stage as their answer: (id of what was tapped, { c, d, sel, setup, done }). */
+export const PICKS = { tie: pickTie, base: pickBase, give: pickGive };

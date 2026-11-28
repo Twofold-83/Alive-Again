@@ -1,5 +1,5 @@
 /* Director screens about the Player: what to ask of them, points, their sheet, giving items, battles. */
-import { assetUrl } from '../../core/catalog.js';
+import { assetUrl, assetLabel } from '../../core/catalog.js';
 import { BATTLE_LEVELS, planBattle } from '../../shared/battle.js';
 import { h, clamp, add } from '../../core/dom.js';
 import { glyphNode } from '../../stage/render.js';
@@ -70,10 +70,7 @@ export function screenAsk(kit) {
               : 'Your question or instruction (optional)',
         maxlength: 120,
         value: a.text,
-        oninput: (ev) => {
-          a.text = ev.target.value;
-          c.changedQuiet();
-        },
+        ...kit.typed((v) => (a.text = v)),
       }),
     );
   if (cur === 'choice') {
@@ -82,11 +79,10 @@ export function screenAsk(kit) {
         placeholder: `Choice ${i + 1}`,
         maxlength: 40,
         value: d.choices[i] || '',
-        oninput: (ev) => {
+        ...kit.typed((v) => {
           for (let k = 0; k < 3; k++) d.choices[k] ||= '';
-          d.choices[i] = ev.target.value;
-          c.changedQuiet();
-        },
+          d.choices[i] = v;
+        }),
       });
     add(p, inp(0), inp(1), inp(2));
   } else if (cur === 'image') {
@@ -148,10 +144,7 @@ export function screenAsk(kit) {
         maxlength: 400,
         placeholder: 'Narration under the picture (optional) — typed out as they look',
         value: a.narr || '',
-        oninput: (ev) => {
-          a.narr = ev.target.value;
-          c.changedQuiet();
-        },
+        ...kit.typed((v) => (a.narr = v)),
       }),
       h('small', { class: 'dim' }, 'After they click it'),
       h(
@@ -233,14 +226,7 @@ export function screenAsk(kit) {
         h(
           'div',
           { class: 'row' },
-          h('input', {
-            maxlength: 30,
-            value: pl.label,
-            oninput: (ev) => {
-              pl.label = ev.target.value;
-              c.changedQuiet();
-            },
-          }),
+          h('input', { maxlength: 30, value: pl.label, ...kit.typed((v) => (pl.label = v)) }),
           h(
             'button',
             {
@@ -270,15 +256,7 @@ export function screenAsk(kit) {
   } else if (cur === 'target') {
     add(
       p,
-      h('input', {
-        placeholder: 'What for? e.g. Attack, Talk to, Rescue',
-        maxlength: 20,
-        value: a.verb,
-        oninput: (ev) => {
-          a.verb = ev.target.value;
-          c.changedQuiet();
-        },
-      }),
+      h('input', { placeholder: 'What for? e.g. Attack, Talk to, Rescue', maxlength: 20, value: a.verb, ...kit.typed((v) => (a.verb = v)) }),
       h('small', { class: 'dim' }, 'Who or what can be picked?'),
       h(
         'div',
@@ -337,15 +315,7 @@ export function screenAward(kit) {
       ),
     ),
     d.award &&
-      h('input', {
-        placeholder: 'What for? (shown to the Player)',
-        maxlength: 60,
-        value: d.award.text,
-        oninput: (ev) => {
-          d.award.text = ev.target.value;
-          c.changedQuiet();
-        },
-      }),
+      h('input', { placeholder: 'What for? (shown to the Player)', maxlength: 60, value: d.award.text, ...kit.typed((v) => (d.award.text = v)) }),
     doneBtn(() => (d.award ? `${d.award.n > 0 ? '+' : ''}${d.award.n} points` : '')),
   );
   return;
@@ -425,8 +395,11 @@ export function screenBattle(kit) {
           disabled: !chosen.length,
           onclick: () => {
             for (const e of chosen) e.hp = e.maxHp = plan.foeHp;
-            if (!hpStat && me && me.hp == null) me.hp = me.maxHp = 10;
+            const heroHp = !hpStat && me && me.hp == null;
+            if (heroHp) me.hp = me.maxHp = 10;
             d.battle = {
+              foes: chosen.map((e) => e.id), // who got health for it (kept while the battle is staged in this turn)
+              heroHp,
               level: plan.level,
               round: 1,
               atk: plan.atk,
@@ -487,7 +460,6 @@ export function screenBattle(kit) {
             onclick: () => {
               const plan = planBattle(id, { heroHp: heroHp(), weapon: armed, foes: Math.max(1, foes.length) });
               Object.assign(d.battle, { level: id, hit: plan.hit, foeAtk: plan.foeAtk, foeHit: plan.foeHit, flee: plan.flee });
-              c.changedQuiet();
               c.rebuild();
             },
           },
@@ -500,7 +472,11 @@ export function screenBattle(kit) {
       {
         id: 'battleEnd',
         onclick: () => {
-          for (const e of d.entities) if (e.id !== d.heroId) e.hp = e.maxHp = null;
+          /* only what got health for this battle loses it; a battle that came back from the server knows no list,
+             and there every thing with health is in it */
+          const gave = d.battle.foes;
+          for (const e of d.entities) if (e.id !== d.heroId && (!gave || gave.includes(e.id))) e.hp = e.maxHp = null;
+          if (d.battle.heroHp && me) me.hp = me.maxHp = null;
           d.battle = null;
           d.ask = null;
           if (!setup) G.log.push('The battle is called off');
@@ -524,7 +500,6 @@ export function screenSheet(kit) {
     const at = d.sheet.attrs;
     const step = (k, by) => {
       at[k] = clamp(at[k] + by, ATTR_MIN, ATTR_MAX);
-      c.changedQuiet();
       c.rebuild();
     };
     add(
@@ -552,7 +527,6 @@ export function screenSheet(kit) {
                   at[k] += by;
                   d.levelup = { stat: k, by, to: at[k] };
                   if (!setup) G.log.push(`Level up: ${label} +${by}`);
-                  c.changedQuiet();
                   c.rebuild();
                 },
               },
@@ -663,7 +637,6 @@ export function screenSheet(kit) {
         if (!it) return null;
         const redo = () => {
           for (const e of d.entities) if (e.item === it.id) e.weapon = { ...it.weapon }; // in a hand, the same
-          c.changedQuiet();
           c.rebuild();
         };
         return h(
@@ -713,16 +686,15 @@ export function screenSheet(kit) {
   return;
 }
 
+/** Give the Player something from the stage: the answer is picked here or on the stage (PICKS.give). */
 export function screenGive(kit) {
-  const { c, d, S, sel, lab, done, picker } = kit;
-  if (!sel || sel.id === d.heroId) {
-    if (sel) {
-      G.sel = null;
-      c.toast('That is the Player’s own character');
-    }
-    return picker(`Give ${S.names.player} which thing?`);
-  }
-  const l = lab(sel);
-  c.giveToPlayer(sel);
-  return done(`${S.names.player} gets ${l}`);
+  const { c, d, S, done, picker } = kit;
+  picker(`Give ${S.names.player} which thing?`, (e) => pickGive(e.id, { c, d, done }));
+}
+export function pickGive(id, { c, d, done }) {
+  const e = d.entities.find((x) => x.id === id);
+  if (!e) return;
+  if (e.id === d.heroId) return void c.toast('That is the Player’s own character');
+  const l = assetLabel(e.asset);
+  if (c.giveToPlayer(e)) done(`${c.S.names.player} gets ${l}`);
 }
