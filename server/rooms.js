@@ -149,20 +149,28 @@ function view(room, role) {
     closeups: r.closeups,
     historyLen: room.history.length,
     bot: room.bot || null,
-    rpg: room.rpg || null,
+    rpg: r.rpg,
     lastTimeout: room.lastTimeout,
   };
 }
 
+/** Both sides (and anyone watching) are sent the story as each may know it. */
 export function broadcast(room) {
-  const set = streams.get(room.code);
-  if (!set) return;
-  for (const s of set) {
-    try {
-      s.res.write(`data: ${JSON.stringify(view(room, roleOf(room, s.token)))}\n\n`);
-    } catch {
-      /* closed */
-    }
+  sendTo(room, (s) => `data: ${JSON.stringify(view(room, roleOf(room, s.token)))}\n\n`);
+}
+/** Server-sent text — or text(stream), made for each — to the open streams of a story that pick(stream) chooses. */
+export function sendTo(room, text, pick = () => true) {
+  for (const s of streams.get(room.code) || []) if (pick(s)) write(s, typeof text === 'function' ? text(s) : text);
+}
+/** Every open stream is pinged now and then: proxies keep idle streams open, and clients notice dead ones. */
+export function heartbeat() {
+  for (const set of streams.values()) for (const s of set) write(s, 'event: ping\ndata: 1\n\n');
+}
+function write(s, text) {
+  try {
+    s.res.write(text);
+  } catch {
+    /* closed */
   }
 }
 

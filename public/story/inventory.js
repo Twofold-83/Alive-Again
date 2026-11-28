@@ -8,7 +8,7 @@ import { app, hero, myTurn, heroTurn } from '../core/state.js';
 import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 import { oneAction } from './walk.js';
 import { render } from './redraw.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { isDoll, dollNode } from '../core/dolls.js';
 import { assetLabel } from '../core/catalog.js';
 import { equipHands } from '../shared/scene-model.js';

@@ -1,5 +1,6 @@
 /* Pickers shared by the Director's menu and the full-screen builder: rooms by environment. */
 import { h } from '../../core/dom.js';
+import { tileUrl } from '../../core/picture.js';
 import { ENVIRONMENTS } from '../../shared/environments.js';
 import { ROOM_THEMES } from '../../shared/rooms.js';
 
@@ -14,7 +15,7 @@ export function envOfTheme(themeId) {
 export function roomPicker(o) {
   const env = ENVIRONMENTS.find((e) => e.id === o.env) || ENVIRONMENTS[0],
     themes = env.rooms.map((id) => ROOM_THEMES.find((t) => t.id === id)).filter(Boolean);
-  const sample = (slug) => h('img', { src: `px/${slug}.png`, alt: '' });
+  const sample = (slug) => h('img', { src: tileUrl('p:' + slug), alt: '' });
   return h(
     'div',
     { class: 'roompick' },

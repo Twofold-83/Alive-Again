@@ -23,6 +23,7 @@ export function redactFor(room, role) {
     fight: !room.fight || all ? room.fight || null : fightForPlayer(room.fight), // the latest round of a battle (or a line spoken in it): { n, before, events }
     closeups: all ? room.closeups || [] : playerCloseups(room),
     scenes: all ? room.scenes || [] : undefined, // the map is the Director's
+    rpg: !room.rpg || all || room.rpg.phase !== 'build' ? room.rpg || null : { ...room.rpg, def: null }, // the hero sees the castle when the gates open
     history: () => (all ? room.history : room.history.map((h) => ({ ...h, scene: playerView(h.scene) }))),
   };
 }

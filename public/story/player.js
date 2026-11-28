@@ -11,7 +11,7 @@ import { openCheck, checkOpen } from './dice.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { battleBox } from './battle-ui.js';
 import { openInventory } from './inventory.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { nameOf, pointText } from '../shared/scene-model.js';
 import { EMOTES } from '../shared/options.js';
 import { rollTotal, rollText } from '../shared/stats.js';

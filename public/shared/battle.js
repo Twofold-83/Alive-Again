@@ -11,13 +11,14 @@
  * While the fight lasts the Director can pause it, give anyone a line (it is spoken at once, as an event of its
  * own), and decide what an enemy does next (FOE_MOVES) instead of leaving it to chance.
  *
- *   scene.battle = { level, round, atk, hit, foeAtk, foeHit, flee, guard, paused, plan, wards, log }
+ *   scene.battle = { level, round, atk, hit, foeAtk, foeHit, flee, guard, paused, plan, wards, log, foes?, heroHp? }
  *     level    one of BATTLE_LEVELS; it decides every number below
  *     atk      the hero's strength (a thing tied to the hero is a weapon and adds WEAPON)
  *     hit      the hero's chance to hit, in percent        foeAtk, foeHit   the same for an enemy
  *     flee     the chance that Escape works                 paused           the Director holds the fight
  *     guard    the hero defended this round                 wards            { enemy id: true } enemies on guard
  *     plan     { enemy id: move } what the Director decided for the coming round
+ *     foes     the ids given health for this battle      heroHp           the hero was given health for it
  *
  *   an event = { t, who, text, ... }                                         text: the line for the message window
  *     attack   { who, target, heavy, thrown (asset), hit, crit, dmg, guard, hp, max, down }
@@ -167,6 +168,9 @@ export function cleanBattle(b) {
     plan: ids(b.plan, (v) => FOE_MOVES.some((m) => m[0] && m[0] === v)),
     wards: ids(b.wards, (v) => v === true),
     log: (Array.isArray(b.log) ? b.log : []).slice(-8).map((l) => String(l).slice(0, 90)),
+    /* who was given health for this battle, and whether the hero was: calling it off takes back only that */
+    ...(Array.isArray(b.foes) && { foes: b.foes.filter(okId).slice(0, 40) }),
+    ...(b.heroHp && { heroHp: true }),
   };
 }
 

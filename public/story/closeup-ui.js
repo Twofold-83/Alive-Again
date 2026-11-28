@@ -4,7 +4,7 @@
  * open: the same picture, where things and hot spots are dragged into place and hot spots sized by their corner.
  * Data: shared/closeups.js; drawing: stage/closeup.js; the Director's tools: screens/closeup.js.
  */
-import { h, clamp, toast } from '../core/dom.js';
+import { h, clamp, toast, capture } from '../core/dom.js';
 import { app, directing, myTurn, shown, markPending, settlePending } from '../core/state.js';
 import { renderCloseup } from '../stage/closeup.js';
 import { G, guidedTool } from './guided.js';
@@ -151,7 +151,7 @@ function drawEditor(el, cu, rebuild) {
       G.cuSel = t ? t.dataset.cu : '';
       if (!t) return rebuild();
       ev.preventDefault();
-      frame.setPointerCapture(ev.pointerId);
+      capture(frame, ev);
       const obj = cur.spots.find((s) => s.id === t.dataset.cu) || cur.things.find((s) => s.id === t.dataset.cu),
         p0 = at(ev);
       drag = { obj, p0, x0: obj.x, y0: obj.y, w0: obj.w, h0: obj.h, grip: ev.target.classList.contains('cugrip'), at };

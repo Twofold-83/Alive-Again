@@ -21,7 +21,7 @@
  *   toast(text), closed()
  */
 import { backdropCss, pixelInfo, spriteTitle } from '../core/catalog.js';
-import { h, clone, clamp, rid, fill } from '../core/dom.js';
+import { h, clone, clamp, rid, fill, download } from '../core/dom.js';
 import { kept } from '../core/kept.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { overlay, dragOn } from './overlay.js';
@@ -232,10 +232,7 @@ function addScenes(scenes, max) {
   return ok.length;
 }
 function saveFile() {
-  h('a', {
-    href: URL.createObjectURL(new Blob([JSON.stringify({ twofoldScenes: 1, scenes: library() })], { type: 'application/json' })),
-    download: 'twofold-scenes.json',
-  }).click();
+  download('twofold-scenes.json', { twofoldScenes: 1, scenes: library() });
 }
 function loadFile() {
   const file = h('input', {

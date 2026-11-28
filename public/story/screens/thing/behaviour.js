@@ -144,13 +144,12 @@ function tieTo(sel, to) {
   if (to && to !== sel && !to.tie) sel.tie = { to: to.id, dx: 0.05, dy: -0.02, front: true };
 }
 /** A tap on the stage while tying: that is what carries it. */
-export function pickTie(id, { c, d, sel }) {
+export function pickTie(id, { d, sel }) {
   if (!sel || id === sel.id) return;
   tieTo(
     sel,
     d.entities.find((e) => e.id === id),
   );
-  c.changedQuiet();
 }
 
 export function screenTie(kit) {
@@ -219,11 +218,10 @@ export function screenTie(kit) {
 
 /* ================= base point: where a thing stands — what it is drawn in front of, and what it blocks ================= */
 /** "Stand on that": the thing tapped on the stage lends its base line (a candle on a table). */
-export function pickBase(id, { c, d, sel }) {
+export function pickBase(id, { d, sel }) {
   const on = sel && id !== sel.id && d.entities.find((e) => e.id === id);
   if (!on) return;
   sel.base = { dy: on.y + ((on.base && on.base.dy) || 0) - sel.y, d: (sel.base && sel.base.d) || 0.5 };
-  c.changedQuiet();
 }
 
 export function screenBase(kit) {

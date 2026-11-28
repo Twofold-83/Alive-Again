@@ -2,38 +2,25 @@
  * and the draft. Also going to scenes from the map, opening Build scene, and making custom art. */
 import { isDoll } from '../core/dolls.js';
 import { openDollMaker } from '../build/dollmaker.js';
-import { normScene, newEntity, freeSpot, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
+import { loadImage } from '../build/overlay.js';
+import { normScene, newEntity, freeSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
 import { assetName, assetUrl } from '../core/catalog.js';
-import { rid, toast, $ } from '../core/dom.js';
-import { dropTrack, trackEnd, autoTrack } from './input.js';
+import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
+import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app } from '../core/state.js';
-import { act } from '../core/net.js';
+import { act, send } from '../core/net.js';
 import { kept, workingOn, workOn } from '../core/kept.js';
+import { cleanMapScenes } from '../shared/save.js';
 import { saveCloseups } from './closeup-ui.js';
-import {
-  canUndo,
-  undo,
-  changed,
-  changedQuiet,
-  rebuild,
-  stepEmpty,
-  nextStep,
-  resetStep,
-  clearSteps,
-  gotoStep,
-  previewCut,
-  finalScene,
-  saveDraft,
-  testPlay,
-  ONE_STEP,
-  PLAYERS,
-} from './turn.js';
-import { shareLink } from '../shell/chrome.js';
-import { setRules, typeCard, render } from './view.js';
+import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft } from './draft.js';
+import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from './steps.js';
+import { previewCut, testPlay } from './turn.js';
+import { shareLink } from '../shell/invite.js';
+import { setRules, typeCard } from './rules-ui.js';
+import { redraw, invalidate } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
-import { clone, clamp, h } from '../core/dom.js';
 
 import { openMap } from '../build/map.js';
 import { resetGuided, guidedStart, guidedPick } from './guided.js';
@@ -75,14 +62,12 @@ function setInfo(info, later) {
   infoNow = info;
   app.S.info = info;
   clearTimeout(infoWait);
-  const send = () =>
-    act('settings', { info }, 3)
-      .catch((e) => toast(e.message))
-      .finally(() => {
-        if (infoNow === info) infoNow = null;
-      });
-  if (later) infoWait = setTimeout(send, 500);
-  else send();
+  const go = () =>
+    send('settings', { info }).finally(() => {
+      if (infoNow === info) infoNow = null;
+    });
+  if (later) infoWait = setTimeout(go, 500);
+  else go();
 }
 export function removeEntity(e) {
   app.draft.entities = app.draft.entities.filter((x) => x !== e);
@@ -131,13 +116,12 @@ export const guidedCtx = {
   dropTrack: (id) => dropTrack(id),
   toast,
   act,
+  /** an action whose refusal the toast tells */
+  send,
   audio,
   rebuild: () => rebuild(),
   /** Only the panel is drawn again: what it shows changed, not the turn. */
-  redraw: () => {
-    app.uiKey = '';
-    render();
-  },
+  redraw: () => redraw('panel'),
   changed: () => changed(),
   changedQuiet: () => changedQuiet(),
   addEntity: (a) => addEntity(a),
@@ -184,9 +168,11 @@ function useScene(doc) {
     cam: null,
   });
   const ids = new Map(src.entities.map((e) => [e.id, e.id === src.heroId && me ? me.id : rid()])); // ties keep pointing at the right thing
-  app.draft.entities = src.entities
-    .filter((e) => e.id !== src.heroId && !(me && e.tie && e.tie.to === src.heroId)) // what the hero holds comes from the hero on stage
-    .map((e) => ({ ...clone(e), id: ids.get(e.id), say: '', tie: e.tie && ids.has(e.tie.to) ? { ...e.tie, to: ids.get(e.tie.to) } : null }));
+  app.draft.entities = withNewIds(
+    clone(src.entities.filter((e) => e.id !== src.heroId && !(me && e.tie && e.tie.to === src.heroId))), // what the hero holds comes from the hero on stage
+    ids,
+  );
+  for (const e of app.draft.entities) e.say = '';
   if (me) {
     const door = cameFrom && app.draft.exits.find((x) => x.to === cameFrom); // arrive at the way back to where they came from
     if (src.start) {
@@ -238,21 +224,20 @@ function travelTo(sceneId) {
 }
 /** A copy of what is on stage, to keep on the map: the place and its things, without this turn's lines and moments. */
 function stageCopy() {
-  const scene = normScene({
-    ...clone(app.draft),
-    ...clone(ONE_STEP),
-    ...PLAYERS,
-    steps: [],
-    narration: '',
-    choices: [],
-    ask: null,
-    cam: null,
-    battle: null,
-    said: undefined,
-    rollWant: undefined,
+  const scene = endStep(clone(app.draft), {
+    did: true,
+    roll: true,
+    steps: true,
+    narration: true,
+    choices: true,
+    ask: true,
+    lines: 'all',
+    once: true,
   });
-  for (const e of scene.entities) Object.assign(e, { say: '', once: '' });
-  return scene;
+  Object.assign(scene, { cam: null, battle: null });
+  delete scene.said;
+  delete scene.rollWant;
+  return normScene(scene);
 }
 export function showMap() {
   const can = directing();
@@ -267,7 +252,7 @@ export function showMap() {
     sceneId: () => (can ? app.draft.sceneId : app.S.scene.sceneId),
     save: (scenes) => {
       app.S.scenes = clone(scenes);
-      return act('saveScenes', { scenes }, 3).catch((e) => toast(e.message));
+      return send('saveScenes', { scenes });
     },
     use: can ? useScene : null,
     titleToKeep,
@@ -282,8 +267,7 @@ export function showMap() {
     closed: () => {
       resetGuided();
       if (directing()) guidedStart(app.draft);
-      app.uiKey = '';
-      render();
+      redraw('panel');
     },
   });
 }
@@ -301,7 +285,7 @@ function stageOnMap() {
 }
 function putScenes(scenes) {
   app.S.scenes = scenes;
-  act('saveScenes', { scenes }, 3).catch((e) => toast(e.message));
+  send('saveScenes', { scenes });
 }
 /* A campaign keeps its own title screen. The picture goes along as data, so the campaign can open any story. */
 const blobToDataUrl = (b) =>
@@ -341,10 +325,7 @@ const hasTitle = (t) => !!(t && (t.title || t.text || t.picture));
 async function saveGame(name, toFile) {
   const { save } = await act('saveGame', { name }, 2);
   if (toFile) {
-    h('a', {
-      href: URL.createObjectURL(new Blob([JSON.stringify(save)], { type: 'application/json' })),
-      download: `${save.name.replace(/[^\w -]+/g, '') || 'twofold'}.twofold.json`,
-    }).click();
+    download(`${save.name.replace(/[^\w -]+/g, '') || 'twofold'}.twofold.json`, save);
     return toast('The save file is downloading — open it from the start screen, under “Continue a saved game”');
   }
   const ok = kept.games.add({ id: rid(), name: save.name, at: save.at, save }, 'name');
@@ -377,9 +358,7 @@ const campaign = {
   /** Work on a saved campaign: its scenes become the map, and the stage shows its first scene. */
   async load(c) {
     if (hasTitle(c.title)) await useTitle(c.title); // its own title screen comes with it
-    const scenes = clone(c.scenes || [])
-      .filter((s) => s && s.scene && Array.isArray(s.scene.entities))
-      .map((s) => ({ ...s, scene: normScene(s.scene) }));
+    const scenes = cleanMapScenes(c.scenes); // as the story will keep them
     putScenes(scenes);
     workOn(app.code, c.id);
     if (scenes[0]) useScene(scenes[0]);
@@ -475,7 +454,7 @@ async function randomScene() {
 function maker(kind, onAsset) {
   const what = kind === 'backdrop' ? 'backdrop' : 'character or thing';
   const done = (r) => {
-    app.uiKey = '';
+    invalidate('panel');
     onAsset(r.asset.id);
   };
   const file = h('input', {
@@ -521,12 +500,10 @@ function maker(kind, onAsset) {
   );
 }
 async function fileToDataUrl(f, kind) {
-  const img = await new Promise((ok, no) => {
-    const i = new Image();
-    i.onload = () => ok(i);
-    i.onerror = () => no(new Error('Could not read that image'));
-    i.src = URL.createObjectURL(f);
-  });
+  const url = URL.createObjectURL(f),
+    img = await loadImage(url);
+  URL.revokeObjectURL(url);
+  if (!img) throw new Error('Could not read that image');
   const c = document.createElement('canvas');
   if (kind === 'backdrop') {
     c.width = 640;

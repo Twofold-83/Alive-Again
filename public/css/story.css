@@ -143,6 +143,9 @@ button.chip.add {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+.gopts .gsec {
+  grid-column: 1 / -1; /* a heading between the options: one row across the grid */
+}
 .gopt {
   display: flex;
   align-items: center;

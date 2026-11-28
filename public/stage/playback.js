@@ -6,12 +6,11 @@ import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
 import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
+import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_MS, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
 
 /** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it. */
 const LOOKS = ['scale', 'rot', 'flip', 'fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
 const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
-/** How long a Director's turn first shows the scene as it was. */
-const LEAD_MS = 2200;
 
 /**
  * Present the step from scene `before` to scene `after`: things glide, recorded
@@ -99,7 +98,7 @@ function cut(root, before, after, o, end) {
       view.travel = '';
       root.classList.remove('fade');
     });
-    t = lead + 2600;
+    t = lead + TRAVEL_MS;
   } else if (before && (before.backdrop !== after.backdrop || JSON.stringify(before.level) !== JSON.stringify(after.level))) {
     // fade through black
     at(lead, () => root.classList.add('fade'));
@@ -111,11 +110,11 @@ function cut(root, before, after, o, end) {
     at(t, () => {
       view.card = after.card;
     });
-    t += 1900;
+    t += CARD_MS;
     at(t, () => {
       view.card = '';
     });
-    t += 200;
+    t += CARD_GAP_MS;
   }
   /* The rest is a few acts. A Director's step always plays: movement, lines, dice. A Player's turn plays speaking, walking
    * and acting in the order the Player did them (after.order). */
@@ -177,7 +176,7 @@ function cut(root, before, after, o, end) {
         view.levelup = after.levelup;
         if (o.sfx) o.sfx('levelup');
       });
-      t += 2600;
+      t += LEVELUP_MS;
       at(t, () => {
         view.levelup = null;
       });
@@ -187,7 +186,7 @@ function cut(root, before, after, o, end) {
         view.award = after.award;
         if (o.sfx) o.sfx(after.award.n < 0 ? 'fail' : 'coin');
       });
-      t += 1600;
+      t += AWARD_MS;
       at(t, () => {
         view.award = null;
       });
@@ -283,7 +282,7 @@ function cut(root, before, after, o, end) {
     at(t + 700, () => {
       view.dice = { ...after.roll };
     });
-    t += 1700;
+    t += DICE_MS;
     at(t, () => {
       view.dice = null;
       frame.roll = after.roll;

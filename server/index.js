@@ -10,7 +10,7 @@ import { syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
 import { fail } from './util.js';
 import { act } from './actions.js';
-import { streams, broadcast, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
+import { streams, broadcast, heartbeat, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
 import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js';
 import { loadSpriteWidths } from './sprites.js';
 import { redactFor } from './redact.js';
@@ -173,17 +173,7 @@ const server = http.createServer((req, res) => {
 loadRooms();
 setInterval(saveDirty, 1500);
 setInterval(sweep, 3600 * 1000);
-setInterval(() => {
-  // heartbeat keeps proxies from closing idle streams and lets clients detect dead ones
-  for (const set of streams.values())
-    for (const s of set) {
-      try {
-        s.res.write('event: ping\ndata: 1\n\n');
-      } catch {
-        /* closed */
-      }
-    }
-}, 15000);
+setInterval(heartbeat, 15000);
 for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, () => {
     for (const code of rooms.keys()) dirty.add(code);

@@ -1,8 +1,8 @@
 /* Dungeon mode: the host runs the game. Every frame it moves the hero (keys, or the computer), lets the world and the
  * computer Overlord act, and sends a snapshot to the server for the other side. The Overlord's commands go through
  * command(), here and on the watching side alike. */
-import { act } from '../core/net.js';
-import { toast } from '../core/dom.js';
+import { act, send } from '../core/net.js';
+import { clone } from '../core/dom.js';
 import * as R from '../shared/dungeon-rules.js';
 import { D, hot, isHost, refuse } from './state.js';
 
@@ -74,7 +74,7 @@ export function post(dt) {
 /** The Overlord's hand: tried on a copy first, so a refusal is told at once. Returns true if it was done. */
 export function command(c) {
   if (!D.st || D.S.rpg.phase !== 'play') return;
-  const probe = JSON.parse(JSON.stringify(D.st)),
+  const probe = clone(D.st),
     why = R.lordCmd(probe, c);
   if (why) {
     refuse(why);
@@ -83,7 +83,7 @@ export function command(c) {
   if (isHost()) R.lordCmd(D.st, c);
   else {
     D.st = probe; // shown at once; the hero's browser has the last word
-    act('rpgCmd', { cmd: c }).catch((e) => toast(e.message));
+    send('rpgCmd', { cmd: c }, 1);
   }
   return true;
 }

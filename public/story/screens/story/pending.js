@@ -2,7 +2,8 @@
  * do they get what they reached for, go through the exit, use the item up; the battle; options a limited will needs. */
 import { assetLabel } from '../../../core/catalog.js';
 import { h, add } from '../../../core/dom.js';
-import { glyphNode, actionParts } from '../../../stage/render.js';
+import { actionParts } from '../../../stage/render.js';
+import { glyphNode } from '../../../core/picture.js';
 
 /** The Player's last turn, read out like the log of an old adventure game. */
 function toldCard({ d, S, code }) {

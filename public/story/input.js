@@ -1,11 +1,11 @@
 /* Pointer and keyboard on the stage during a story: selecting, dragging, recording moves, drawing (Director);
  * walking, pointing, choosing (Player). */
-import { paintAt } from './screens/scene.js';
+import { paintAt } from './screens/scene/room.js';
 import { isDoll, handPoint } from '../core/dolls.js';
 import { battleCmd } from './battle-ui.js';
-import { clamp, clone, rid, r3, toast } from '../core/dom.js';
+import { clamp, clone, rid, r3, toast, capture } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app, isAdventure, playerMode } from '../core/state.js';
-import { G, guidedPick, guidedMark } from './guided.js';
+import { G, guidedPick, guidedMark, guidedAnswers } from './guided.js';
 import { changed, rebuild, undo } from './draft.js';
 import { submit } from './turn.js';
 import { paint, stageTool, recording, drawingOn } from './stage-opts.js';
@@ -14,7 +14,7 @@ import { render, invalidate } from './redraw.js';
 import { mapOpen } from '../build/map.js';
 import { topModal } from '../core/overlay.js';
 import { skipCut } from './cuts.js';
-import { dropTrack, trackEnd, autoTrack, storeTrack, STEP_MS } from './tracks.js';
+import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity } from './director.js';
 
 let drag = null;
@@ -22,7 +22,6 @@ function stagePos(ev) {
   const r = stage.firstElementChild.getBoundingClientRect(); // the world layer: correct even while the camera is zoomed in
   return { x: clamp((ev.clientX - r.left) / r.width, 0, 1), y: clamp((ev.clientY - r.top) / r.height, 0, 1) };
 }
-export { dropTrack, trackEnd, autoTrack }; // director.js finds them here
 
 function onPointerDown(ev) {
   if (app.cut) return void skipCut();
@@ -118,8 +117,12 @@ function onPointerDown(ev) {
       const obj = mark.dataset.exit ? app.draft.exits.find((x) => x.id === mark.dataset.exit) : app.draft.ask.places[Number(mark.dataset.place)];
       drag = { e: obj, dx: obj.x - p.x, dy: obj.y - p.y, mark: true };
       if (mark.dataset.exit) guidedMark(mark.dataset.exit); // which opens that exit's tools
-      stage.setPointerCapture(ev.pointerId);
+      capture(stage, ev);
       return render();
+    }
+    if (hit && guidedAnswers()) {
+      guidedPick(hit.id); // the tap is the answer: what is being set up stays selected, and the tapped thing stays put
+      return rebuild();
     }
     app.selId = hit ? hit.id : null;
     app.selInv = null;
@@ -135,7 +138,7 @@ function onPointerDown(ev) {
       }
     }
   }
-  if (drag) stage.setPointerCapture(ev.pointerId);
+  if (drag) capture(stage, ev);
   render();
 }
 function onPointerMove(ev) {

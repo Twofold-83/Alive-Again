@@ -1,4 +1,5 @@
 /* Small helpers every screen uses: building DOM, finding it, numbers, the toast. */
+export { clamp, r3 } from '../shared/clean.js'; // the same numbers as the server's
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -14,17 +15,19 @@ export function h(tag, props = {}, ...kids) {
 export function clone(o) {
   return JSON.parse(JSON.stringify(o));
 }
-export function clamp(v, a, b) {
-  return Math.min(b, Math.max(a, v));
+/** Keep the pointer's moves coming to `el` while it is held down (a pointer that is already gone is let be). */
+export function capture(el, ev) {
+  try {
+    el.setPointerCapture(ev.pointerId);
+  } catch {
+    /* the pointer is gone already */
+  }
 }
 export function $(s, r = document) {
   return r.querySelector(s);
 }
 export function rid() {
   return Math.random().toString(36).slice(2, 10);
-}
-export function r3(v) {
-  return Math.round(v * 1000) / 1000;
 }
 export function fmt(ms) {
   const s = Math.ceil(ms / 1000);

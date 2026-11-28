@@ -4,32 +4,28 @@
 import { h, toast, clone } from '../core/dom.js';
 import { kept, keptVersion } from '../core/kept.js';
 import { app } from '../core/state.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { isDoll, dollNode } from '../core/dolls.js';
 import { guidedCtx } from './director.js';
 import { rebuild } from './draft.js';
 import { spriteTitle, OWN } from '../core/catalog.js';
-import { useOwn } from '../build/spriteed.js';
+import { inStory } from '../build/spriteed.js';
 
 /** What the shelf remembers of a thing, so that it comes back the way it was prepared. */
 const PREPARED = ['name', 'pose', 'feel', 'scale', 'flip', 'solid', 'active', 'near', 'view', 'used', 'glow', 'shine', 'base', 'hp', 'maxHp'];
 
 async function put(item) {
-  let asset = item.asset;
+  let asset;
   try {
-    if (asset.startsWith('own:')) {
-      const o = OWN.get(asset.slice(4));
-      if (!o) return toast('That drawing is no longer on this device');
-      asset = 'c:' + (await useOwn(o));
-    }
+    asset = await inStory(item.asset);
   } catch (e) {
     return toast(e.message);
   }
+  if (!asset) return toast('That drawing is no longer on this device');
   const e = guidedCtx.addEntity(asset);
   if (!e) return;
   for (const k of PREPARED) if (item[k] != null) e[k] = clone(item[k]);
   if (item.name && item.active === undefined) e.active = { verbs: ['Look at', 'Use', 'Take'], re: {} }; // kept by an older version: a named thing was a clickable one
-  window.__lastAdded = e.id;
   rebuild();
 }
 /** Put what is selected on the stage onto the shelf. */

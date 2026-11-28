@@ -9,7 +9,7 @@
  */
 import { h } from '../../core/dom.js';
 import { assetUrl } from '../../core/catalog.js';
-import { glyphNode } from '../../stage/render.js';
+import { glyphNode } from '../../core/picture.js';
 
 /** Class names from the parts that apply. */
 export const cls = (...xs) => xs.filter(Boolean).join(' ');

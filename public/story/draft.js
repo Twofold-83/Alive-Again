@@ -2,7 +2,7 @@
  * Director. changed() after a finished change, changedQuiet() while typing, rebuild() when the panel must follow. */
 import { clone } from '../core/dom.js';
 import { History } from '../core/history.js';
-import { normScene, stepFields, playerFields } from '../shared/scene-model.js';
+import { normScene, playerFields, endStep } from '../shared/scene-model.js';
 import { app, myTurn, directing, hero, isPrep } from '../core/state.js';
 import { resetGuided, guidedStart } from './guided.js';
 import { render, renderQuiet, invalidate } from './redraw.js';
@@ -15,11 +15,7 @@ export function freshDraft() {
     // last turn's lines, narration and one-turn extras are over
     const me = hero(d);
     d.said = me ? me.say : ''; // what the Player said moves from their bubble into the "Player did" strip
-    for (const e of d.entities) e.say = '';
-    Object.assign(d, stepFields(), { narration: '', choices: [], steps: [] });
-    d.entities = d.entities.filter((e) => !e.temp);
-    for (const e of d.entities) e.once = '';
-    d.ask = null;
+    endStep(d, { narration: true, choices: true, steps: true, ask: true, lines: 'all', once: true, temp: true });
     if (d.roll && d.roll.by === 'director') d.roll = null;
   } else {
     const me = hero(d);

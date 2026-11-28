@@ -78,7 +78,6 @@ function paint(slug, d) {
   if (!c.px.some(Boolean)) throw new Error(`${slug} (${d.file}) is empty`);
   return c;
 }
-const render = (slug, d) => kit.png(d.w, d.h, paint(slug, d).px);
 /**
  * The other pictures of a thing, drawn by hand next to it: d.views = { base, side, used, sideUsed }.
  *   base       'front' (default) or 'side': which way the main picture looks; `side` is then the other way

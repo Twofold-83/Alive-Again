@@ -7,7 +7,7 @@ import { refreshInventory } from './inventory.js';
 import { assetUrl } from '../core/catalog.js';
 import { audio } from '../core/audio.js';
 import { h, add, fill, $, keepFocus } from '../core/dom.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { mapOpen } from '../build/map.js';
 import { guidedKey, buildGuided } from './guided.js';
 import { myTurn, shown, directing, stage, heroTurn, mods, app, isAdventure, playerMode, isHotseat } from '../core/state.js';
@@ -18,10 +18,6 @@ import { buildFoot } from './player.js';
 import { setRenderer, redraw, takeDirty } from './redraw.js';
 import { onCutsIdle } from './cuts.js';
 import { guidedCtx, showMap } from './director.js';
-
-/* what others have always found here */
-export { renderSheet } from './sheet.js';
-export { setRules, typeCard } from './rules-ui.js';
 
 /** The story screen draws itself from here on; after every cut too. */
 export function initView() {

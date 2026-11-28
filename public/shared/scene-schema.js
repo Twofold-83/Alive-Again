@@ -436,6 +436,7 @@ export function migrate(sc) {
  *   choices  the options offered             ask      what the Director asked     narration
  *   lines    'all' | 'others' (all but the hero): lines already heard do not hang around
  *   once     one-off animations              temp     things that were there for one turn
+ *   emote    the look on everybody's face
  */
 export function endStep(sc, o = {}) {
   Object.assign(sc, stepFields());
@@ -449,6 +450,7 @@ export function endStep(sc, o = {}) {
   for (const e of sc.entities) {
     if (o.lines === 'all' || (o.lines === 'others' && e.id !== sc.heroId)) e.say = '';
     if (o.once) e.once = '';
+    if (o.emote) e.emote = '';
   }
   return sc;
 }

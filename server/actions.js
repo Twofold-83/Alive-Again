@@ -32,10 +32,11 @@ const ACTIONS = {
   keepStage: { fn: actKeepStage, who: 'director', effect: 'touch' },
   addAsset: { fn: actAddAsset, who: 'director', effect: 'broadcast' },
   generate: { fn: actGenerate, who: 'director', effect: 'broadcast' },
-  /* dungeon mode keeps its own rules about who does what, and tells the two sides itself */
-  rpgDef: { fn: actRpgDef },
-  rpgStart: { fn: actRpgStart },
-  rpgAgain: { fn: actRpgAgain },
+  /* dungeon mode keeps its own rules about who does what (the Overlord, the browser running the game); live
+     commands and snapshots go straight to the other side's browser, and a snapshot is kept only now and then */
+  rpgDef: { fn: actRpgDef, effect: 'touch' },
+  rpgStart: { fn: actRpgStart, effect: 'broadcast' },
+  rpgAgain: { fn: actRpgAgain, effect: 'broadcast' },
   rpgCmd: { fn: actRpgCmd },
   rpgSnap: { fn: actRpgSnap },
 };

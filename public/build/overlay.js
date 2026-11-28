@@ -10,7 +10,7 @@
  *                                    drag), move(ev, it) and up(ev, it) follow it; the pointer is held by el meanwhile
  *   loadImage(src)                   a promise of the loaded picture (null if it cannot be loaded)
  */
-import { h } from '../core/dom.js';
+import { h, capture } from '../core/dom.js';
 
 export function overlay(selector, draw, o = {}) {
   const el = () => {
@@ -55,7 +55,7 @@ export function dragOn(el, { down, move, up }) {
     if (!got) return;
     ev.preventDefault();
     it = got;
-    el.setPointerCapture(ev.pointerId);
+    capture(el, ev);
   });
   el.addEventListener('pointermove', (ev) => {
     if (it && move) move(ev, it);

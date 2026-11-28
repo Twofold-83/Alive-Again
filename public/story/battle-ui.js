@@ -10,7 +10,7 @@
 import { h } from '../core/dom.js';
 import { send } from '../core/net.js';
 import { app, isHotseat } from '../core/state.js';
-import { glyphNode } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
 import { BATTLE_LEVELS, FOE_MOVES, livingFoes, heroHealth, weaponOf, itemHeals } from '../shared/battle.js';
 import { spriteTitle, assetLabel } from '../core/catalog.js';
 

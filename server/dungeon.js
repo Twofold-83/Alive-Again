@@ -1,21 +1,11 @@
 /* Dungeon mode on the server. The rules run in one browser (the "host", see public/shared/dungeon-rules.js);
  * the server keeps the castle, passes snapshots and commands between the two sides, and remembers the game. */
 import * as rpgSim from '../public/shared/dungeon-rules.js';
-import { streams, touch, broadcast, online } from './rooms.js';
+import { sendTo, touch, broadcast, online } from './rooms.js';
 import { fail } from './util.js';
 
 const rpgHost = (room) => rpgSim.hostRole(room.bot); // whose browser runs the game
 
-/** One server-sent event to the open streams of a story that pick(stream) chooses. */
-function sendTo(room, text, pick) {
-  for (const s of streams.get(room.code) || [])
-    if (pick(s))
-      try {
-        s.res.write(text);
-      } catch {
-        /* closed */
-      }
-}
 /** A live message for the host's browser (toHost) or for the other side's. */
 function rpgRelay(room, obj, toHost) {
   const host = room.tokens[rpgHost(room)];
@@ -40,7 +30,6 @@ export function actRpgDef(room, body, who) {
   if (!isLord) throw fail(403, 'Only the Overlord builds the castle');
   g.def = rpgSim.cleanDef(body.def);
   g.mode = mode(body.mode);
-  touch(room);
   return { ok: true };
 }
 export function actRpgStart(room, body, who) {
@@ -50,16 +39,12 @@ export function actRpgStart(room, body, who) {
     why = rpgSim.checkDef(def);
   if (why) throw fail(400, why);
   Object.assign(g, { phase: 'play', mode: mode(body.mode), def, state: null, run: g.run + 1, winner: null });
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }
 export function actRpgAgain(room, body, who) {
   const { g, boss } = dungeon(room, who);
   if (!boss) throw fail(403, 'Only the Overlord can do that');
   Object.assign(g, { phase: 'build', state: null, winner: null });
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }
 export function actRpgCmd(room, body, who) {

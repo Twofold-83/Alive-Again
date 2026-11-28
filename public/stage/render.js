@@ -24,9 +24,6 @@ import {
   worldToScreen,
 } from '../core/geom.js';
 
-/** The picture of a thing, as an element: it lives in core/picture.js; many screens still take it from here. */
-export { glyphNode };
-
 /** What the Player did this turn, as rows of [kind, text]: says, does, goes, gives, rolls. */
 export function actionParts(scene, pendingRoll) {
   const parts = [];

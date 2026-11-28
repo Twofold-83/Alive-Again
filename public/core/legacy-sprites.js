@@ -21,7 +21,8 @@ function cat(id, label, items) {
   };
 }
 
-[
+/** Its categories, for tools/upgrade-sprites.js (which can paint new pictures for them). */
+export const LEGACY_CATEGORIES = [
   cat(
     'people',
     'People',

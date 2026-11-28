@@ -1,7 +1,7 @@
 /* Dungeon mode: the Overlord builds the castle. The palette, painting rules (in the rules file), undo, saving the
  * castle to the server as it is built, and opening the gates. */
-import { h, add, toast } from '../core/dom.js';
-import { act } from '../core/net.js';
+import { h, add } from '../core/dom.js';
+import { act, send } from '../core/net.js';
 import * as R from '../shared/dungeon-rules.js';
 import { D, hot, isLord, redraw, icon, refuse } from './state.js';
 import { board } from './board.js';
@@ -84,7 +84,7 @@ export function start() {
   const why = R.checkDef(D.def);
   if (why) return refuse(why);
   clearTimeout(D.saveTimer);
-  act('rpgStart', { def: D.def, mode: D.mode }).catch((e) => toast(e.message));
+  send('rpgStart', { def: D.def, mode: D.mode }, 1);
 }
 /** Live or turn-based. */
 export function modePick() {
