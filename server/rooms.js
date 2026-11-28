@@ -1,7 +1,6 @@
 /* Stories ("rooms"): who is in them, what each side gets to see, keeping them on disk.
  * The server owns the committed scene, whose turn it is, the clock, the history and custom art;
  * browsers only edit a local draft and send it when the turn ends. */
-import { playerView } from '../public/shared/scene-model.js';
 import crypto from 'node:crypto';
 import * as directorAI from './director-ai.js';
 import fs from 'node:fs';
@@ -11,7 +10,8 @@ import { fail, str, text, int, arr, okPic } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { cleanScene, cleanMapScenes } from './scene.js';
-import { cleanCloseups, closeupForPlayer } from '../public/shared/closeups.js';
+import { cleanCloseups } from '../public/shared/closeups.js';
+import { redactFor } from './redact.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
 import { roomScene } from '../public/shared/rooms.js';
 
@@ -174,28 +174,10 @@ export function online(room, role) {
   return false;
 }
 
-/** A close-up the Player is to investigate that does not exist (yet) is not shown. */
-function inspectable(room, sc) {
-  return sc.inspect && !(room.closeups || []).some((c) => c.id === sc.inspect.id) ? { ...sc, inspect: null } : sc;
-}
-/** The close-ups the Player may see: the one they investigate, and those a thing on the stage opens. */
-function playerCloseups(room) {
-  const want = new Set(),
-    sc = room.scene;
-  if (sc.inspect) want.add(sc.inspect.id);
-  for (const e of sc.entities)
-    if (e.active && e.active.re && !e.hidden) for (const r of Object.values(e.active.re)) if (r.closeup) want.add(r.closeup);
-  return (room.closeups || []).filter((c) => want.has(c.id)).map(closeupForPlayer);
-}
-/** A round of a battle as the Player may watch it: nothing said by someone they cannot see. */
-function fightForPlayer(f) {
-  const hid = new Set(f.before.entities.filter((e) => e.hidden).map((e) => e.id)),
-    events = f.events.filter((e) => !hid.has(e.who));
-  return events.length ? { ...f, before: playerView(f.before), events } : null;
-}
+/** The live state of a story, as one side gets it (see redact.js for what each side may know). */
 function view(room, role) {
   const timed = room.deadline != null || room.remaining != null,
-    seen = role === 'director' || room.hotseat ? (sc) => sc : playerView; // invisible things are the Director's alone
+    r = redactFor(room, role);
   return {
     code: room.code,
     you: role,
@@ -208,18 +190,18 @@ function view(room, role) {
     ended: room.ended,
     remainingMs: room.deadline != null ? Math.max(0, room.deadline - Date.now()) : room.remaining,
     paused: timed && room.deadline == null,
-    scene: seen === playerView ? inspectable(room, playerView(room.scene)) : room.scene,
+    scene: r.scene,
     assets: room.assets.map((a) => ({ id: a.id, kind: a.kind, name: a.name, part: a.part || undefined, views: a.views, base: a.base })),
-    before: seen(room.history.length > 1 ? room.history[room.history.length - 2].scene : null),
-    fight: room.fight ? (seen === playerView ? fightForPlayer(room.fight) : room.fight) : null, // the latest round of a battle (or a line spoken in it): { n, before, events } — both sides play it as it happens
+    before: r.before,
+    fight: r.fight, // both sides play a battle's round as it happens
     rules: room.rules,
     info: room.info || { title: '', text: '' },
     hotseat: !!room.hotseat,
     prep: !!room.prep, // a campaign is being prepared here
     testing: !!room.test, // ...and tried out right now: all of it is undone when the test ends
     claude: directorAI.available(),
-    scenes: role === 'director' || room.hotseat ? room.scenes || [] : undefined,
-    closeups: role === 'director' || room.hotseat ? room.closeups || [] : playerCloseups(room),
+    scenes: r.scenes,
+    closeups: r.closeups,
     historyLen: room.history.length,
     bot: room.bot || null,
     rpg: room.rpg || null,

@@ -394,6 +394,9 @@ try {
     const stage = { backdrop: 'b:hall', heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero', x: 0.4, y: 0.8 }], narration: 'Built.' };
     assert.equal((await act('keepStage', { scene: stage })).ok, true);
     assert.equal((await act('test', { stop: true })).ok, true, 'stopping no test is fine');
+    const stranger = (type, data) => post(`/api/rooms/${code}/act`, { token: 'stranger-token-9', type, ...data });
+    assert.equal((await stranger('battleDirect', { op: 'pause' })).status, 403, 'someone watching has no hand on a battle');
+    assert.equal((await act('battleDirect', { op: 'pause' })).stale, true, 'the one playing both sides has: there is no battle');
     assert.equal((await act('test', { scene: { ...stage, narration: 'Tried.' } })).ok, true);
     s = await until(me, (x) => x.testing && x.turn === 1, 'the test runs');
     assert.equal(s.whose, 'player');

@@ -11,7 +11,8 @@ import { fail } from './util.js';
 import { act } from './actions.js';
 import { streams, broadcast, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
 import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js';
-import { SPRITE_WIDTH, playerView } from '../public/shared/scene-model.js';
+import { SPRITE_WIDTH } from '../public/shared/scene-model.js';
+import { redactFor } from './redact.js';
 
 function readBody(req, max = MAX_BODY) {
   return new Promise((resolve, reject) => {
@@ -137,12 +138,11 @@ async function handle(req, res) {
     return json(res, 200, await act(room, body.token, body));
   }
   if (what === 'history' && req.method === 'GET') {
-    const director = roleOf(room, url.searchParams.get('token')) === 'director' || room.hotseat;
     return json(res, 200, {
       code: room.code,
       names: room.names,
       ended: room.ended,
-      history: director ? room.history : room.history.map((h) => ({ ...h, scene: playerView(h.scene) })),
+      history: redactFor(room, roleOf(room, url.searchParams.get('token'))).history(),
     });
   }
   if (what === 'assets' && req.method === 'GET' && m[3]) {

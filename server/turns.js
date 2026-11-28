@@ -21,6 +21,7 @@ import { mod } from '../public/shared/stats.js';
 import { closeupTarget } from '../public/shared/closeups.js';
 import { walkable, equipHands, newAsk, endStep } from '../public/shared/scene-model.js';
 import { botMove } from './bots.js';
+import { isDirector } from './redact.js';
 import { act } from './actions.js';
 
 const botBusy = new Map(); // code -> the lock of the bot move being thought out: only its owner may lift it
@@ -147,6 +148,18 @@ export function maybeBot(room) {
 export function directorOnly(who) {
   if (who.role !== 'director') throw fail(403, 'Only the Director can do that');
 }
+/**
+ * Has the moment for this passed? An answer to a turn that is over (or to someone else's turn) changes nothing:
+ *   turn     it is your turn, and the one the request was made in
+ *   player   ... and it is the Player's
+ *   battle   a battle is running on the Player's turn
+ */
+export function stale(room, body, who, kind) {
+  if (room.ended) return true;
+  if (kind === 'battle') return room.whose !== 'player' || !room.scene.battle;
+  return body.turn !== room.turn || who.role !== room.whose || (kind === 'player' && room.whose !== 'player');
+}
+const STALE = { ok: true, stale: true };
 
 /** The Director ends a turn: the whole scene they staged, steps included. */
 function submitDirector(room, body) {
@@ -341,7 +354,7 @@ export function actTest(room, body, who) {
 export function actBattle(room, body, who) {
   const sc = room.scene,
     b = sc.battle;
-  if (room.ended || body.turn !== room.turn || who.role !== room.whose || room.whose !== 'player') return { ok: true, stale: true };
+  if (stale(room, body, who, 'player')) return STALE;
   if (!b) throw fail(400, 'There is no battle');
   if (b.paused) throw fail(409, 'The Director has paused the battle');
   if (!BATTLE_CMDS.some((c) => c[0] === body.move)) throw fail(400, 'That is not possible in a battle');
@@ -390,8 +403,8 @@ function endBattle(room, card) {
 export function actBattleDirect(room, body, who) {
   const sc = room.scene,
     b = sc.battle;
-  if (who.role !== 'director' && !room.hotseat) throw fail(403, 'Only the Director can do that');
-  if (room.ended || room.whose !== 'player' || !b) return { ok: true, stale: true };
+  if (!isDirector(room, who)) throw fail(403, 'Only the Director can do that');
+  if (stale(room, body, who, 'battle')) return STALE;
   const foe = livingFoes(sc).find((e) => e.id === body.id);
   if (body.op === 'pause' || body.op === 'resume') {
     b.paused = body.op === 'pause';
@@ -425,8 +438,8 @@ export function actBattleDirect(room, body, who) {
 /** The Director steps into the battle with every tool: the turn comes over at once. Ending that turn gives the fight back. */
 export function actBattlePause(room, body, who) {
   const sc = room.scene;
-  if (who.role !== 'director' && !room.hotseat) throw fail(403, 'Only the Director can do that');
-  if (room.ended || room.whose !== 'player' || !sc.battle) return { ok: true, stale: true };
+  if (!isDirector(room, who)) throw fail(403, 'Only the Director can do that');
+  if (stale(room, body, who, 'battle')) return STALE;
   endStep(sc, { did: true, steps: true }); // the last round was already seen
   sc.battle.paused = true;
   sc.ask = null;
@@ -439,7 +452,7 @@ function assetName(asset) {
 }
 /** The Player rolls the die the Director asked for: at once, so they see how it went before ending the turn. */
 export function actRoll(room, body, who) {
-  if (room.ended || body.turn !== room.turn || who.role !== room.whose || room.whose !== 'player') return { ok: true, stale: true };
+  if (stale(room, body, who, 'player')) return STALE;
   const ask = room.scene.ask;
   if (!ask || ask.kind !== 'roll') throw fail(400, 'No roll was asked for');
   if (!ask.rolled) {
@@ -454,7 +467,7 @@ export function actRoll(room, body, who) {
   return { ok: true, rolled: ask.rolled, dc: ask.dc };
 }
 export async function actSubmit(room, body, who) {
-  if (room.ended || body.turn !== room.turn || who.role !== room.whose) return { ok: true, stale: true };
+  if (stale(room, body, who, 'turn')) return STALE;
   if (who.role === 'director') submitDirector(room, body);
   else submitPlayer(room, body);
   advance(room, false);

@@ -8,7 +8,8 @@
  *   the place     backdrop, level, exits, sceneId, weather, mood, drawing      stays until the Director changes it
  *   the cast      entities, heroId                                             stays; lines (say) last one step
  *   the sheet     sheet { inv, stats, points }, battle                         stays
- *   one step      STEP fields: tracks, burst, sfx, card, travel, award, floats  belong to the step that made them
+ *   one step      STEP fields: tracks, burst, sfx, card, travel, award,        belong to the step that made them
+ *                 levelup, floats
  *   the telling   narration, cam, steps (the earlier steps of a Director turn)
  *   for the Player  choices, ask                                               what the Director wants next turn
  *   by the Player   PLAYER fields, plus roll: what the Player did; shown to the Director, never sent back
@@ -18,11 +19,13 @@
  *       answer    the reply to what the Director asked      exit      the way out the hero heads for
  *       reacted   what the Player did to clickable things that answered at once ([{ id, verb }])
  *       tripped   the trap the hero walked into             felt, order   the hero's feeling; the order things were done in
+ *
+ * Every field, with its default and how it is checked, is listed in scene-schema.js; endStep() there clears the
+ * groups that are over when a step or a turn ends.
  */
 
 import { HERO_ASSET, newEntity, newScene, migrate, stepFields, playerFields } from './scene-schema.js';
 
-/* The fields themselves, their defaults and how they are checked are listed in scene-schema.js. */
 export { HERO_ASSET, newEntity, newScene, stepFields, playerFields };
 export { newAsk, endStep, migrate, ENTITY, SCENE } from './scene-schema.js';
 export { MAX_ENTITIES } from './limits.js';
