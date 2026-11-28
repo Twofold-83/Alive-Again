@@ -1,6 +1,7 @@
 /* The menu a step starts from: what the Player's turn asks first, then everything the Director can do, by kind. */
 import { h, add } from '../../../core/dom.js';
 import { G, short } from '../../guided.js';
+import { section } from '../scene/mood.js';
 import { pendingCards } from './pending.js';
 
 export function screenRoot(kit) {
@@ -30,6 +31,7 @@ export function screenRoot(kit) {
   const m = c.mods(),
     adventure = S.rules.type === 'adventure',
     sheet = m.inventory || m.stats || m.dice || adventure;
+  /* the options keep one order; the headings between them say what each group is for */
   add(
     p,
     h(
@@ -39,6 +41,7 @@ export function screenRoot(kit) {
         opt('book-red', 'Campaign', cur ? `Working on “${short(cur.name, 20)}” — save, save as, load` : 'Not saved yet — save, save as, load', () =>
           enter('campaign'),
         ),
+      section('On the stage'),
       opt('plus', 'Add something', 'A character, a thing, an effect', () => enter('add')),
       opt('speech-bubble', 'Someone speaks', 'Give a character a line', () => enter('speak')),
       opt('boot', 'Move or animate', 'Walk, jump, record a path', () => enter('move')),
@@ -49,9 +52,11 @@ export function screenRoot(kit) {
       opt('explosion', 'Moment and sound', 'Shake, flash, boom, bell…', () => enter('moment')),
       opt('rain-cloud', 'Mood', 'Light and dark, weather, music, title', () => enter('scene')),
       opt('pencil', 'Draw on the stage', 'Freehand, in colour', () => enter('draw')),
+      section('The place'),
       opt('hammer', 'Build this room', 'Walls and floor in one press, paint tiles', () => enter('room')),
       opt('floppy-disk', 'Save room', 'Keep this room for any story, bring a saved one back', () => enter('saveroom')),
       opt('map', 'Map & campaigns', `${(S.scenes || []).length} scenes — connect, copy, save the lot`, () => c.map()),
+      section(`For ${S.names.player}`),
       sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&
         opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
@@ -60,6 +65,7 @@ export function screenRoot(kit) {
       m.points && opt('star', 'Award points', `${d.sheet.points || 0} so far`, () => enter('award')),
       adventure &&
         opt('sword', 'Battle', d.battle ? `Paused in round ${d.battle.round}` : 'Pick the enemies and how hard it is', () => enter('battle')),
+      section('Makers and settings'),
       opt('robot', 'Tell Claude', 'Describe it, Claude stages it', () => enter('claude')),
       opt('doll', 'Character maker', 'Build a person: head, body, arms, legs', () => c.dollMaker()),
       opt('paint-can', 'Sprite editor', 'Draw your own things, pixel by pixel', () => enter('add:own')),

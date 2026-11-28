@@ -8,6 +8,9 @@ import { short } from '../../guided.js';
 import { newExit } from '../exit.js';
 import { cls } from '../ui.js';
 
+/** A heading between the options of a menu: one row across the whole grid. */
+export const section = (text) => h('small', { class: 'dim grp gsec', style: 'grid-column:1/-1' }, text);
+
 /* ================= the Mood menu ================= */
 export function screenScene(kit) {
   const { p, c, d, S, enter, done, head, opt } = kit;
@@ -17,21 +20,24 @@ export function screenScene(kit) {
     h(
       'div',
       { class: 'gopts' },
-      opt('map', 'Go to a scene from the map', `${(S.scenes || []).length} on the map`, () => enter('scene:prepared')),
+      section('How the place feels'),
       opt(
         'light-bulb',
         'Light and dark',
         d.dark ? DARKNESS[d.dark][1] + ', ' + d.entities.filter((e) => e.glow).length + ' lights' : 'A dark room, lamps, fire, neon',
         () => enter('scene:light'),
       ),
-      S.rules.type === 'adventure' && opt('door', 'Add an exit', 'A way out to another prepared scene', () => newExit(kit)),
       opt('rain-cloud', 'The weather', 'Rain, fog, darkness…', () => enter('scene:weather')),
       opt('music-note', 'The music', '', () => enter('scene:music')),
       opt('book-red', 'A title card', '“Chapter 2”, “Later that night”', () => enter('scene:card')),
+      section('Somewhere else'),
+      opt('map', 'Go to a scene from the map', `${(S.scenes || []).length} on the map`, () => enter('scene:prepared')),
+      S.rules.type === 'adventure' && opt('door', 'Add an exit', 'A way out to another prepared scene', () => newExit(kit)),
       opt('dice', 'A surprise scene', 'A ready-made place and cast', async () => {
         if (await c.randomScene()) done('A whole new scene');
       }),
-      opt('light-bulb', 'Give me an idea', 'A random story twist', () => c.idea()),
+      section('Stuck?'),
+      opt('thought-bubble', 'Give me an idea', 'A random story twist', () => c.idea()),
     ),
   );
 }
