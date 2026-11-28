@@ -2,6 +2,7 @@
  * and the draft. Also going to scenes from the map, opening Build scene, and making custom art. */
 import { isDoll } from '../core/dolls.js';
 import { openDollMaker } from '../build/dollmaker.js';
+import { loadImage } from '../build/overlay.js';
 import { normScene, newEntity, freeSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
 import { assetName, assetUrl } from '../core/catalog.js';
 import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
@@ -499,12 +500,10 @@ function maker(kind, onAsset) {
   );
 }
 async function fileToDataUrl(f, kind) {
-  const img = await new Promise((ok, no) => {
-    const i = new Image();
-    i.onload = () => ok(i);
-    i.onerror = () => no(new Error('Could not read that image'));
-    i.src = URL.createObjectURL(f);
-  });
+  const url = URL.createObjectURL(f),
+    img = await loadImage(url);
+  URL.revokeObjectURL(url);
+  if (!img) throw new Error('Could not read that image');
   const c = document.createElement('canvas');
   if (kind === 'backdrop') {
     c.width = 640;

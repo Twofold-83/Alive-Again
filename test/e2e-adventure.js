@@ -39,8 +39,11 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   // tie a sword to the hero: it is drawn where the hero is, and follows
   await x.add('ritual dagger');
   await thing('Tie to');
-  await p.click('#panel .grid button >> nth=0');
+  const heroAt = await pos('#stage .ent.hero');
+  await p.locator('#stage .ent.hero').click({ force: true }); // the carrier is picked by a tap on the stage
   await p.waitForSelector('[data-layer=front].on');
+  assert(await p.locator(ent('dagger') + '.sel').count(), 'the dagger stays selected, not the hero it was tied to');
+  assert.deepEqual(await pos('#stage .ent.hero'), heroAt, 'the tapped hero stays where it was');
   await p.click('[data-layer=back]');
   await p.click('[data-layer=front]');
   await x.done();
