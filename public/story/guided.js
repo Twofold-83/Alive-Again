@@ -11,14 +11,24 @@
  *
  * G.path is where the Director is in the question tree, G.sel the character or
  * thing the current question is about. Each screen of the tree is one function
- * in screens/; buildGuided() draws the step bar, makes the shared kit of helpers
- * and hands it to the screen that is open.
+ * in screens/ (screens/index.js lists them); buildGuided() draws the step bar,
+ * makes the kit and hands it to the screen that is open.
+ *
+ * The kit: the draft (d), the story (S), what the screen is about (sel), the
+ * navigation (enter, back, done, home, reroute), the widgets of screens/ui.js,
+ * and three verbs for every change a screen makes:
+ *   edit(fn)    a change to the turn, made with a press: one step for Undo
+ *   typed(fn)   props for a text field bound to the turn: saved as it is typed,
+ *               one step for Undo when the typing is over
+ *   view(fn)    a change to what the panel shows only (a tab, a filter, a pen)
+ * A screen only draws: it changes nothing while it is being drawn.
  */
 import { allItems, assetLabel, OWN } from '../core/catalog.js';
 import { useOwn } from '../build/spriteed.js';
 import { h, clamp, add } from '../core/dom.js';
 import { glyphNode } from '../stage/render.js';
-import { SCREENS, PICKS } from './screens/index.js';
+import { SCREENS, PICKS, TOOLS } from './screens/index.js';
+import { makeUi } from './screens/ui.js';
 import { guidedCtx } from './director.js';
 
 /**
@@ -110,23 +120,12 @@ export function guidedStart(d) {
   if (d && d.inspect) Object.assign(G, { path: ['closeup'], cu: d.inspect.id, cuSel: d.point && d.point.cu === d.inspect.id ? d.point.id : '' });
 }
 
-/** Which stage tool the open screen needs: dragging records a path, or draws. */
+/** Which stage tool the open screen needs: dragging records a path, draws, sets a base line, paints, edits a close-up. */
 export function guidedTool() {
-  const top = G.path[G.path.length - 1];
-  return top === 'move:rec'
-    ? 'rec'
-    : top === 'draw'
-      ? 'draw'
-      : top === 'base'
-        ? 'base'
-        : top === 'paint'
-          ? 'paint'
-          : top === 'closeup'
-            ? 'closeup'
-            : '';
+  return TOOLS[G.path[G.path.length - 1]] || '';
 }
 
-const PICKERS = ['speak', 'move', 'give', 'tie']; // questions that start with "which one?"
+const PICKERS = ['speak', 'move']; // questions that start with "which one?" (a tap on the stage answers it)
 /**
  * A tap on something on the stage: answers an open "which one?", otherwise opens that thing's own tools.
  * Some screens take the tap as their answer at once (tie it to that, stand on that, give that): see PICKS.
@@ -176,6 +175,61 @@ export function short(s, n = 28) {
   return s.length > n ? s.slice(0, n) + '…' : s;
 }
 
+/** The steps of this turn, the one being worked on, and what can be done with them: next, preview, undo, reset, clear. */
+function stepBar(c, d, stepNo) {
+  return h(
+    'div',
+    { class: 'stepbar' },
+    h(
+      'div',
+      { class: 'steps' },
+      h('span', { class: 'dim small' }, 'Steps'),
+      d.steps.map((_, i) =>
+        h(
+          'button',
+          {
+            class: 'stepchip',
+            title: 'Go back to this step (later steps are removed)',
+            onclick: () => {
+              if (confirm(`Go back to step ${i + 1}? Steps after it will be removed.`)) c.gotoStep(i);
+            },
+          },
+          String(i + 1),
+        ),
+      ),
+      h('button', { class: 'stepchip on', title: 'The step you are working on' }, String(stepNo)),
+      h(
+        'button',
+        { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
+        '＋ Next step',
+      ),
+    ),
+    h(
+      'div',
+      { class: 'row' },
+      h('button', { class: 'grow', id: 'previewBtn', onclick: c.preview }, c.cutting() ? '■ Stop' : '▶ Preview turn'),
+      h(
+        'button',
+        { class: 'grow', id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
+        '↶ Undo',
+      ),
+      h('button', { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() }, '⟲ Reset step'),
+      h(
+        'button',
+        {
+          class: 'grow',
+          id: 'clearSteps',
+          title: 'Start the whole turn over',
+          onclick: () => {
+            if (d.steps.length === 0 || confirm('Remove every step of this turn and start over?')) c.clearSteps();
+          },
+        },
+        'Clear steps',
+      ),
+    ),
+  );
+}
+
 export function buildGuided(p, c) {
   const d = c.draft,
     S = c.S,
@@ -209,8 +263,10 @@ export function buildGuided(p, c) {
     c.select(G.sel);
     c.rebuild();
   };
-  const done = (label) => {
+  /** Finish: what was done goes into the step's log; then the menu (or, with `back`, the screen before). */
+  const done = (label, toBack) => {
     if (label && !setup) G.log.push(label);
+    if (toBack) return back();
     home();
     c.rebuild();
   };
@@ -248,63 +304,7 @@ export function buildGuided(p, c) {
       c.redraw();
     };
 
-  /* ---------- the step bar ---------- */
-  if (!setup) {
-    add(
-      p,
-      h(
-        'div',
-        { class: 'stepbar' },
-        h(
-          'div',
-          { class: 'steps' },
-          h('span', { class: 'dim small' }, 'Steps'),
-          d.steps.map((_, i) =>
-            h(
-              'button',
-              {
-                class: 'stepchip',
-                title: 'Go back to this step (later steps are removed)',
-                onclick: () => {
-                  if (confirm(`Go back to step ${i + 1}? Steps after it will be removed.`)) c.gotoStep(i);
-                },
-              },
-              String(i + 1),
-            ),
-          ),
-          h('button', { class: 'stepchip on', title: 'The step you are working on' }, String(stepNo)),
-          h(
-            'button',
-            { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
-            '＋ Next step',
-          ),
-        ),
-        h(
-          'div',
-          { class: 'row' },
-          h('button', { class: 'grow', id: 'previewBtn', onclick: c.preview }, c.cutting() ? '■ Stop' : '▶ Preview turn'),
-          h(
-            'button',
-            { class: 'grow', id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
-            '↶ Undo',
-          ),
-          h('button', { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() }, '⟲ Reset step'),
-          h(
-            'button',
-            {
-              class: 'grow',
-              id: 'clearSteps',
-              title: 'Start the whole turn over',
-              onclick: () => {
-                if (d.steps.length === 0 || confirm('Remove every step of this turn and start over?')) c.clearSteps();
-              },
-            },
-            'Clear steps',
-          ),
-        ),
-      ),
-    );
-  }
+  if (!setup) add(p, stepBar(c, d, stepNo));
 
   /* ---------- building blocks ---------- */
   const head = (title, sub) =>
@@ -324,8 +324,9 @@ export function buildGuided(p, c) {
       h('span', { class: 'gi' }, glyphNode(code, 'p:' + icon)),
       h('span', { class: 'gl' }, h('b', {}, label), hint && h('small', {}, hint)),
     );
-  const doneBtn = (label, text = '✓ Done') =>
-    h('button', { class: 'primary gdone', onclick: () => done(typeof label === 'function' ? label() : label) }, text);
+  /** The button that finishes a screen: `label` (or a function giving it) is logged; { back } returns to the screen before. */
+  const doneBtn = (label, { text = '✓ Done', back: toBack } = {}) =>
+    h('button', { class: 'primary gdone', onclick: () => done(typeof label === 'function' ? label() : label, toBack) }, text);
   const picker = (title, onPick) => {
     head(title, 'Pick one here, or click it on the stage.');
     add(
@@ -454,12 +455,9 @@ export function buildGuided(p, c) {
       c.rebuild();
     }
   };
-  const itemGrid = (items, onPick) =>
-    h(
-      'div',
-      { class: 'grid' },
-      items.map((i) => h('button', { title: i.name, 'aria-label': i.name, onclick: () => onPick(i) }, glyphNode(code, i.asset))),
-    );
+  const itemButtons = (items, onPick) =>
+    items.map((i) => h('button', { title: i.name, 'aria-label': i.name, onclick: () => onPick(i) }, glyphNode(code, i.asset)));
+  const itemGrid = (items, onPick) => h('div', { class: 'grid' }, itemButtons(items, onPick));
   const searchGrid = (onPick, ph) => {
     const grid = h('div', { class: 'grid' });
     const fill = () => {
@@ -469,9 +467,7 @@ export function buildGuided(p, c) {
             .filter((i) => i.name.includes(q))
             .slice(0, 150)
         : [];
-      grid.replaceChildren(
-        ...items.map((i) => h('button', { title: i.name, 'aria-label': i.name, onclick: () => onPick(i) }, glyphNode(code, i.asset))),
-      );
+      grid.replaceChildren(...itemButtons(items, onPick));
       if (q && !items.length) grid.append(h('p', { class: 'dim', style: 'grid-column:1/-1;margin:4px' }, 'Nothing found.'));
     };
     fill();
@@ -524,6 +520,7 @@ export function buildGuided(p, c) {
     itemGrid,
     searchGrid,
   };
+  Object.assign(kit, makeUi(kit));
   const screen = SCREENS[top || 'root'];
   if (screen) screen(kit);
   else reroute();

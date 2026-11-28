@@ -1,0 +1,185 @@
+/* A selected character or thing: all its tools in one place. Its other screens (moving it, fighting, being
+ * clicked, tied, standing somewhere) open from here. */
+import { isDoll, dollDataUrl } from '../../../core/dolls.js';
+import { PIXEL, pixelInfo, picturesOf, OWN } from '../../../core/catalog.js';
+import { h, clone, clamp, add } from '../../../core/dom.js';
+import { FX, EMOTES, LIGHTS } from '../../../shared/options.js';
+import { G } from '../../guided.js';
+import { shineSelect } from '../scene/mood.js';
+import { openSpriteEditor } from '../../../build/spriteed.js';
+import { isBeing } from './fight.js';
+
+export function screenThing(kit) {
+  const { p, c, d, S, sel, lab, enter, done, head, doneBtn, lookRow, sayInput, pickSel, edit, field, toggle, seg, note } = kit;
+  if (!sel) return kit.reroute();
+  const isHero = sel.id === d.heroId;
+  head(sel.name || lab(sel), 'Drag it on the stage to move it.');
+  /* its name: until you type one it has none, and the Player sees and says "this" */
+  add(
+    p,
+    field({
+      id: 'thingName',
+      placeholder: 'Name it (the Player sees the name) — unnamed, it is just “this”',
+      maxlength: 40,
+      value: sel.name,
+      set: (v) => (sel.name = v),
+    }),
+  );
+  const btn = (label, fn, on) => h('button', { class: on ? 'on' : '', onclick: fn }, label);
+  const atStart = d.start && Math.abs(d.start.x - sel.x) < 0.004 && Math.abs(d.start.y - sel.y) < 0.004;
+  add(
+    p,
+    sayInput('What does it say? (optional)'),
+    lookRow(),
+    !sel.tie &&
+      seg(
+        [
+          [-1, 'Behind all'],
+          [0, 'By position'],
+          [1, 'In front'],
+        ],
+        sel.layer || 0,
+        edit((v) => (sel.layer = v)),
+        { attr: 'data-lay', label: 'Layer' },
+      ),
+    h(
+      'div',
+      { class: 'row', id: 'lightRow' },
+      h(
+        'select',
+        { class: 'grow', title: 'Light', 'aria-label': 'Light', onchange: edit((ev) => (sel.glow = ev.target.value)) },
+        [['', 'No light'], ...LIGHTS].map(([v, l]) => h('option', { value: v, selected: sel.glow === v ? '' : null }, l)),
+      ),
+      sel.glow && shineSelect(sel.shine || 1, (v) => (sel.shine = v), c),
+    ),
+    h('div', { class: 'row' }, pickSel(FX, 'fx', 'Effect'), pickSel([['', 'No emote'], ...EMOTES.map((e) => [e, e])], 'emote', 'Emote')),
+    viewRow(kit),
+    h(
+      'div',
+      { class: 'thingbtns' },
+      isDoll(sel.asset) && btn('Act', () => enter('pose'), !!sel.pose || !!sel.feel),
+      isDoll(sel.asset) && btn('Change look', () => c.dollMaker(sel)),
+      btn('Move / animate', () => enter('move')),
+      !isHero && btn(sel.base ? 'Base point ✓' : 'Base point', () => enter('base'), !!sel.base),
+      btn('Edit drawing', () => editDrawing(kit)),
+      btn('Turn into…', () => {
+        G.step.q = '';
+        enter('swap');
+      }),
+      btn(
+        'Copy',
+        edit(() => {
+          const k = { ...clone(sel), id: c.rid(), x: clamp(sel.x + 0.09, 0, 1), say: '' };
+          d.entities.push(k);
+          G.sel = k.id;
+          c.select(k.id);
+        }),
+      ),
+      btn(
+        'Player’s character',
+        edit(() => (d.heroId = isHero ? null : sel.id)),
+        isHero,
+      ),
+      !isHero &&
+        toggle({
+          id: 'visibleToggle',
+          on: sel.hidden,
+          yes: 'Invisible to the Player',
+          no: 'Visible',
+          title: 'Invisible: the Player does not see it, cannot click it and is not stopped by it — you see it faintly',
+          onclick: edit(() => (sel.hidden = !sel.hidden)),
+        }),
+      isHero &&
+        toggle({
+          id: 'startToggle',
+          on: !!d.start,
+          yes: atStart ? 'Starting point ✓' : 'Starting point: move it here',
+          no: 'Starting point on stage',
+          title: 'When the story comes into this scene, the hero stands here — whichever way they came',
+          onclick: edit(() => (d.start = atStart ? null : { x: sel.x, y: sel.y })),
+        }),
+      isHero &&
+        d.start &&
+        btn(
+          'No starting point',
+          edit(() => (d.start = null)),
+        ),
+      !isHero &&
+        btn(
+          'Solid',
+          edit(() => (sel.solid = !sel.solid)),
+          sel.solid,
+        ),
+      !isHero && btn(sel.active ? 'Clickable ✓' : 'Make it clickable', () => enter('active'), !!sel.active),
+      !isHero && btn(sel.weapon ? 'Weapon ✓' : 'Weapon', () => enter('fight'), !!sel.weapon),
+      !isHero && isBeing(sel) && btn(sel.stats ? 'Battle stats ✓' : 'Battle stats', () => enter('fight'), !!sel.stats),
+      btn(sel.tie ? 'Tied — change' : 'Tie to…', () => enter('tie'), !!sel.tie),
+      c.mods().inventory &&
+        !isHero &&
+        btn(`Give to ${S.names.player}`, () => {
+          const l = lab(sel);
+          if (c.giveToPlayer(sel)) done(`${S.names.player} gets ${l}`);
+        }),
+      btn('Remove', () => {
+        const l = lab(sel);
+        c.removeEntity(sel);
+        done(`${l} disappears`);
+      }),
+    ),
+    sel.solid && note('Solid: the Player’s hero cannot walk through it.'),
+    sel.hidden && note('Invisible: the Player does not see it and cannot touch it. You see it faintly.'),
+    isHero && d.start && note('When the story comes into this scene, the hero starts at the green START mark.'),
+    doneBtn(''),
+  );
+}
+
+/** A library thing has three pictures: as drawn, turned a quarter, and after someone used it. */
+function viewRow(kit) {
+  const { sel, edit, segButtons } = kit;
+  const all = picturesOf(kit.code, sel.asset),
+    has = all ? all.pics : {};
+  if (!(has.side || has.used)) return null;
+  const names = all.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'],
+    creature = pixelInfo(sel.asset).group === 'char'; // a being's other picture shows it roused: jaws open, eyes lit
+  return h(
+    'div',
+    { class: 'row', id: 'viewRow' },
+    h('span', { class: 'dim small' }, 'View'),
+    has.side &&
+      segButtons(
+        [
+          ['drawn', names[0]],
+          ['side', names[1]],
+        ],
+        sel.view === 'side' ? 'side' : 'drawn',
+        edit((v) => (sel.view = v === 'side' ? 'side' : '')),
+        { attr: 'data-view' },
+      ),
+    (has.used || has.sideUsed) &&
+      h(
+        'button',
+        { 'data-view': 'used', class: 'grow' + (sel.used ? ' on' : ''), onclick: edit(() => (sel.used = !sel.used)) },
+        (creature ? 'Roused' : 'Used') + (sel.used ? ' ✓' : ''),
+      ),
+  );
+}
+
+/**
+ * Open all the pictures of this thing in the sprite editor. A library thing is saved as a campaign sprite (or
+ * alters the asset for good); one of my own objects is changed; a paper doll becomes a fixed picture.
+ */
+async function editDrawing(kit) {
+  const { sel, lab, edit } = kit;
+  const swap = edit((id) => {
+    sel.asset = 'c:' + id;
+    sel.pose = null;
+  });
+  const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
+  if (mine) return openSpriteEditor({ edit: mine, onSave: swap });
+  if (isDoll(sel.asset)) return openSpriteEditor({ from: { name: lab(sel), urls: { '': await dollDataUrl(sel.asset, sel.feel) } }, onSave: swap });
+  const all = picturesOf(kit.code, sel.asset),
+    urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url]));
+  const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
+    cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
+  openSpriteEditor({ from: { name: lab(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
+}

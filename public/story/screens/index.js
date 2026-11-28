@@ -1,47 +1,48 @@
-/* Every screen of the Director's question tree, by the name used in G.path. */
-import { screenRoot, screenRules, screenClaude, screenCampaign } from './story.js';
+/*
+ * Every screen of the Director's question tree, by the name used in G.path — the one place to look them up.
+ *
+ *   story/      the step's menu (root) and the questions the Player's turn left, story settings, a campaign, Claude
+ *   thing/      one character or thing: its tools (hub), moving and speaking (motion), fighting (fight),
+ *               being clicked, tied, standing somewhere (behaviour)
+ *   add.js      "Add something"            exit.js   a way out to another scene
+ *   scene/      how the place feels (mood), the room itself (room), camera, narration and drawing (stage)
+ *   player/     what to ask of the Player (ask), their sheet, points and gifts (sheet), a battle (battle)
+ *   closeup.js  pictures to investigate
+ *   ui.js       the widgets they are all built of
+ */
+import { screenRoot } from './story/root.js';
+import { screenRules } from './story/settings.js';
+import { screenCampaign } from './story/campaign.js';
+import { screenClaude } from './story/claude.js';
+import { screenThing } from './thing/hub.js';
+import { screenFight } from './thing/fight.js';
+import { screenPose, screenSwap, screenSpeak, screenMove, screenMoveDrag, screenMoveRec } from './thing/motion.js';
+import { screenActive, screenTie, screenBase, pickTie, pickBase } from './thing/behaviour.js';
+import { screenAdd, screenAddChar, screenAddEnv, screenAddSearch, screenAddOwn } from './add.js';
+import { screenExit } from './exit.js';
 import {
-  screenThing,
-  screenSwap,
-  screenPose,
-  screenSpeak,
-  screenMove,
-  screenMoveDrag,
-  screenMoveRec,
-  screenAdd,
-  screenAddChar,
-  screenBase,
-  screenAddEnv,
-  screenAddSearch,
-  screenAddOwn,
-  screenActive,
-  screenTie,
-  pickTie,
-  pickBase,
-  screenFight,
-  screenExit,
-} from './things.js';
-import {
-  screenMoment,
   screenScene,
-  screenRoom,
-  screenSaveRoom,
-  screenSceneLight,
-  screenPaint,
   screenScenePrepared,
+  screenSceneLight,
   screenSceneWeather,
   screenSceneMusic,
   screenSceneCard,
-  screenCamera,
-  screenNarrate,
-  screenDraw,
-} from './scene.js';
+  screenMoment,
+} from './scene/mood.js';
+import { screenRoom, screenSaveRoom, screenPaint } from './scene/room.js';
+import { screenCamera, screenNarrate, screenDraw } from './scene/stage.js';
+import { screenAsk } from './player/ask.js';
+import { screenSheet, screenAward, screenGive, pickGive } from './player/sheet.js';
+import { screenBattle } from './player/battle.js';
 import { screenCloseup } from './closeup.js';
-import { screenAsk, screenAward, screenBattle, screenSheet, screenGive, pickGive } from './player.js';
 
-/** Every screen of the question tree, by the name used in G.path. */
 export const SCREENS = {
   root: screenRoot,
+  /* the story */
+  rules: screenRules,
+  campaign: screenCampaign,
+  claude: screenClaude,
+  /* one thing */
   thing: screenThing,
   swap: screenSwap,
   pose: screenPose,
@@ -49,42 +50,45 @@ export const SCREENS = {
   move: screenMove,
   'move:drag': screenMoveDrag,
   'move:rec': screenMoveRec,
-  room: screenRoom,
-  saveroom: screenSaveRoom,
-  campaign: screenCampaign,
-  'scene:light': screenSceneLight,
+  fight: screenFight,
+  active: screenActive,
+  tie: screenTie,
+  base: screenBase,
+  /* adding things, exits */
   add: screenAdd,
-  'add:char': screenAddChar,
+  'add:char': screenAddChar, // the four branches of the library share one screen: G.path says which
   'add:thing': screenAddChar,
   'add:tile': screenAddChar,
   'add:fx': screenAddChar,
-  base: screenBase,
-  paint: screenPaint,
   'add:env': screenAddEnv,
   'add:search': screenAddSearch,
   'add:own': screenAddOwn,
-  moment: screenMoment,
+  exit: screenExit,
+  /* the place */
   scene: screenScene,
   'scene:prepared': screenScenePrepared,
+  'scene:light': screenSceneLight,
   'scene:weather': screenSceneWeather,
   'scene:music': screenSceneMusic,
   'scene:card': screenSceneCard,
-  ask: screenAsk,
+  moment: screenMoment,
+  room: screenRoom,
+  saveroom: screenSaveRoom,
+  paint: screenPaint,
   camera: screenCamera,
-  award: screenAward,
-  active: screenActive,
-  tie: screenTie,
-  closeup: screenCloseup,
-  fight: screenFight,
-  exit: screenExit,
-  battle: screenBattle,
   narrate: screenNarrate,
   draw: screenDraw,
+  /* the Player */
+  ask: screenAsk,
   sheet: screenSheet,
+  award: screenAward,
   give: screenGive,
-  rules: screenRules,
-  claude: screenClaude,
+  battle: screenBattle,
+  closeup: screenCloseup,
 };
 
 /** Screens that take a tap on the stage as their answer: (id of what was tapped, { c, d, sel, setup, done }). */
 export const PICKS = { tie: pickTie, base: pickBase, give: pickGive };
+
+/** The stage tool each screen needs (see guidedTool): dragging records a path, draws, sets a base line, paints. */
+export const TOOLS = { 'move:rec': 'rec', draw: 'draw', base: 'base', paint: 'paint', closeup: 'closeup' };
