@@ -1,0 +1,111 @@
+/* At the top of the step's menu: what the Player just did, and the questions their turn left for the Director —
+ * do they get what they reached for, go through the exit, use the item up; the battle; options a limited will needs. */
+import { assetLabel } from '../../../core/catalog.js';
+import { h, add } from '../../../core/dom.js';
+import { glyphNode, actionParts } from '../../../stage/render.js';
+
+/** The Player's last turn, read out like the log of an old adventure game. */
+function toldCard({ d, S, code }) {
+  const parts = actionParts(d),
+    hero = d.entities.find((e) => e.id === d.heroId);
+  return h(
+    'div',
+    { class: 'card told' },
+    h('div', { class: 'toldhead' }, hero && glyphNode(code, hero.asset), h('b', {}, S.names.player), h('small', {}, parts.length ? 'last turn' : '')),
+    parts.length
+      ? parts.map(([kind, text]) => h('div', { class: 'toldrow ' + kind }, h('span', {}, kind), h('p', {}, text)))
+      : h('div', { class: 'toldrow none' }, h('span', {}, '…'), h('p', {}, S.turn > 1 ? 'moved, and said nothing.' : 'has not done anything yet.')),
+  );
+}
+
+/** They reached for something (or picked it up from the Actions list): do they get it? */
+function reachCard(kit) {
+  const { c, d, S, code, lab, done, edit, askCard } = kit;
+  const wants = d.target || (d.point && d.point.verb === 'Pick up' && d.point.id),
+    tgt = wants && d.entities.find((e) => e.id === wants && e.id !== d.heroId);
+  if (!tgt || !c.mods().inventory) return null;
+  return askCard(
+    [`${S.names.player} ${d.target ? 'reaches for' : 'wants to pick up'} `, glyphNode(code, tgt.asset, 'mini'), ' — do they get it?'],
+    {
+      label: 'Yes, they take it',
+      onclick: () => {
+        const l = lab(tgt);
+        if (c.giveToPlayer(tgt)) done(`${S.names.player} takes ${l}`);
+      },
+    },
+    {
+      label: 'No',
+      onclick: edit(() => {
+        d.target = null;
+        if (d.point && d.point.id === tgt.id) d.point = null;
+      }),
+    },
+  );
+}
+
+/** They head for an exit: do they go through? */
+function exitCard(kit) {
+  const { c, d, S, done, edit, askCard } = kit;
+  const ex = d.exit && d.exits.find((x) => x.id === d.exit);
+  if (!ex) return null;
+  return askCard(
+    `${S.names.player} heads for “${ex.label}” — do they go through?`,
+    {
+      id: 'travelYes',
+      label: 'Yes, travel there',
+      onclick: () => {
+        const doc = c.travelTo(ex.to);
+        if (doc) done(`Traveling to “${doc.name}”`);
+      },
+    },
+    { label: 'Not now', onclick: edit(() => (d.exit = null)) },
+  );
+}
+
+/** A battle is on (paused, or about to begin). */
+function battleCard({ d, enter, label }) {
+  if (!d.battle) return null;
+  return h(
+    'div',
+    { class: 'card ask' },
+    h('b', {}, d.battle.paused ? `The battle is paused — round ${d.battle.round}` : 'A battle begins when you end your turn'),
+    label('Stage what you like; ending your turn gives the fight back.'),
+    h('button', { id: 'battleOpen', onclick: () => enter('battle') }, 'Battle: difficulty, call it off'),
+  );
+}
+
+/** They used an item: is it used up? */
+function usedCard(kit) {
+  const { d, S, code, done, edit, askCard } = kit;
+  const used = d.use && d.sheet.inv.find((i) => i.id === d.use);
+  if (!used) return null;
+  return askCard(
+    [`${S.names.player} uses `, glyphNode(code, used.asset, 'mini'), ' — is it used up?'],
+    {
+      label: 'Yes, it is gone',
+      onclick: () => {
+        d.sheet.inv = d.sheet.inv.filter((i) => i !== used);
+        d.use = null;
+        done(`${assetLabel(used.asset, used.name)} is used up`);
+      },
+    },
+    { label: 'No, they keep it', onclick: edit(() => (d.use = null)) },
+  );
+}
+
+/** A limited will: without options for next turn, the Player can act freely. */
+function optionsCard({ d, S, enter, note }) {
+  if (S.rules.player !== 'limited' || d.choices.filter(Boolean).length || d.ask) return null;
+  return h(
+    'div',
+    { class: 'card ask' },
+    h('b', {}, `Limited will: ${S.names.player} needs options`),
+    note('Write up to three things they may do next turn. Without options they can act freely.'),
+    h('button', { class: 'primary', onclick: () => enter('ask') }, '? Decide what they may do'),
+  );
+}
+
+/** Everything the Player's turn asks of this step, in the order it is answered. */
+export function pendingCards(kit) {
+  add(kit.p, toldCard(kit), reachCard(kit), exitCard(kit), battleCard(kit), usedCard(kit), optionsCard(kit));
+}
