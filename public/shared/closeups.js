@@ -17,7 +17,7 @@ import { MAX_CLOSEUPS } from './limits.js';
 export const CLOSEUP_VERBS = ['Look at', 'Push', 'Pull', 'Open', 'Use', 'Pick up', 'Give', 'Talk to', 'Attack'];
 
 /** Whatever a client sends becomes a valid close-up (or none). */
-export function cleanCloseup(c) {
+function cleanCloseup(c) {
   if (!c || typeof c !== 'object' || !okId(c.id)) return null;
   const ids = new Set(),
     fresh = (id) => okId(id) && !ids.has(id) && (ids.add(id), true);

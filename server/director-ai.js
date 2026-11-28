@@ -9,14 +9,14 @@
  *   DIRECTOR_AI        path to a module exporting `interpret(input)` to replace
  *                      the Claude call altogether (used by the tests)
  */
-import { BACKDROPS as CATALOG_BACKDROPS } from '../public/core/catalog.js';
+import { BACKDROPS as CATALOG_BACKDROPS } from '../public/shared/backdrops.js';
 import { MOODS as MOOD_LIST, SFX as SFX_LIST } from '../public/shared/sounds.js';
 import { WEATHER as WEATHER_LIST, BURSTS as BURST_LIST, FX as FX_LIST } from '../public/shared/options.js';
 import { pointText, newEntity } from '../public/shared/scene-model.js';
-import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fail, uid, clamp, fin } from './util.js';
+import { spriteIndex } from './sprites.js';
 import { MAX_ENTITIES, MAX_INV } from '../public/shared/limits.js';
 
 const require = createRequire(import.meta.url); // plug-in modules and optional libraries are loaded on demand
@@ -141,16 +141,9 @@ async function interpret(input) {
 /* Claude names a thing in words; the pixel-art library has names too. Pick the sprite whose name fits best. */
 let library = null;
 function spriteFor(words) {
-  if (!library) {
-    try {
-      const index = JSON.parse(fs.readFileSync(new URL('../public/px/index.json', import.meta.url), 'utf8'));
-      library = index.categories
-        .filter((c) => c.group !== 'tile' && !c.legacy)
-        .flatMap((c) => c.items.map((i) => ({ slug: i.slug, words: new Set(`${i.slug.replace(/-/g, ' ')} ${i.name}`.split(/\s+/)) })));
-    } catch {
-      library = [];
-    }
-  }
+  library ||= spriteIndex()
+    .filter((c) => c.group !== 'tile' && !c.legacy)
+    .flatMap((c) => c.items.map((i) => ({ slug: i.slug, words: new Set(`${i.slug.replace(/-/g, ' ')} ${i.name}`.split(/\s+/)) })));
   const want = words
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, ' ')

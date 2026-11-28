@@ -64,7 +64,7 @@ export async function actSaveScenes(room, body) {
   room.scenes = cleanMapScenes(body.scenes);
   return { ok: true };
 }
-export async function actRandomScene(room, body) {
+export async function actRandomScene() {
   return { ok: true, place: randomPlace() };
 }
 export async function actAddAsset(room, body) {

@@ -12,7 +12,7 @@ import { fail } from './util.js';
 import { act } from './actions.js';
 import { streams, broadcast, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
 import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js';
-import { SPRITE_WIDTH } from '../public/shared/scene-model.js';
+import { loadSpriteWidths } from './sprites.js';
 import { redactFor } from './redact.js';
 
 function readBody(req, max = MAX_BODY) {
@@ -197,14 +197,5 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
     process.exit(0);
   });
 }
-/* how wide each sprite is: the server checks the hero's walk with the same footprints as the browser */
-try {
-  for (const c of JSON.parse(fs.readFileSync(path.join(PUBLIC, 'px', 'index.json'), 'utf8')).categories)
-    for (const i of c.items) {
-      SPRITE_WIDTH.set('p:' + i.slug, i.w || 16);
-      if (i.v && i.v.side) SPRITE_WIDTH.set('p:' + i.slug + '|side', i.v.side[0]);
-    }
-} catch {
-  /* no sprite library: every thing counts as one tile wide */
-}
+loadSpriteWidths(); // the server checks the hero's walk with the same footprints as the browser
 server.listen(PORT, () => console.log(`Twofold listening on http://localhost:${PORT}  (${rooms.size} stories loaded)`));
