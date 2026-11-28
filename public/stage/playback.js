@@ -4,6 +4,8 @@ import { playerFields, called } from '../shared/scene-model.js';
 import { clone, h } from '../core/dom.js';
 import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
+import { createTimeline } from './timeline.js';
+import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
 
 /** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it. */
 const LOOKS = ['scale', 'rot', 'flip', 'fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
@@ -14,9 +16,18 @@ const LEAD_MS = 2200;
 /**
  * Present the step from scene `before` to scene `after`: things glide, recorded
  * moves play, new drawing draws itself, lines appear one after another.
- * o.by says whose turn produced `after`. Returns { skip() }.
+ * o.by says whose turn produced `after`. Returns { skip(), total }.
  */
 export function playCut(root, before, after, o, done) {
+  const { skip, total } = cut(root, before, after, o, () => {
+    root.classList.remove('cut', 'fade');
+    renderStage(root, after, o);
+    if (done) done();
+  });
+  return { skip, total };
+}
+/** The film itself; end(skipped) is called once it is over (the stage classes it set are still on). */
+function cut(root, before, after, o, end) {
   const frame = clone(after);
   const prev = new Map((before ? before.entities : []).map((e) => [e.id, e]));
   const fin = new Map(after.entities.map((e) => [e.id, e]));
@@ -45,6 +56,7 @@ export function playCut(root, before, after, o, done) {
       frame.entities.push({ ...p, say: '', emote: '' });
       moved = true;
     }
+  const byId = new Map(frame.entities.map((e) => [e.id, e]));
   const sameNarr = !!before && before.narration === after.narration;
   Object.assign(frame, playerFields(), {
     roll: null,
@@ -61,11 +73,10 @@ export function playCut(root, before, after, o, done) {
   }
 
   const view = { ...o, playing: true },
-    steps = [];
-  const sp = o.speed || 1,
-    types = []; // sp > 1 plays faster (used by the simulations); types: lines being typed out
+    tl = createTimeline({ speed: o.speed }), // speed > 1 plays faster (used by the simulations)
+    at = tl.at,
+    types = []; // lines being typed out
   const autoCam = o.autoCam !== false && !after.cam && !(before && before.cam);
-  const at = (ms, fn) => steps.push({ ms, fn });
   /* a Director's turn opens on the scene as the Player left it, for a moment: then it is clear what changes */
   const lead = o.by === 'director' && before && !(o.frameNo > 1) && !o.noLead ? LEAD_MS : 0;
   let t = lead;
@@ -145,7 +156,7 @@ export function playCut(root, before, after, o, done) {
           e.y = f.y;
         }
       }
-      if (after.burst) burst(root, after.burst);
+      if (after.burst) burst(root, after.burst, tl.later);
       if (after.sfx && o.sfx) o.sfx(after.sfx);
     });
     if (after.floats.length) {
@@ -201,14 +212,14 @@ export function playCut(root, before, after, o, done) {
     for (const e of sayers) {
       // each line is typed out, the camera leans in on who speaks
       at(t, () => {
-        const fe = frame.entities.find((x) => x.id === e.id);
+        const fe = byId.get(e.id);
         fe.emote = e.emote;
         view.pop = e.id;
         view.speaker = e.id;
-        if (autoCam) frame.cam = { x: fe.x, y: Math.max(0, fe.y - 0.1 * e.scale), z: 1.16 };
+        if (autoCam) frame.cam = { x: fe.x, y: Math.max(0, aboveFeet(fe.y, e.scale, SPEAKER_LIFT)), z: 1.16 };
       });
       types.push({ t0: t, id: e.id, text: e.say, n: 0 });
-      frame.entities.find((x) => x.id === e.id).sayLen = e.say.length;
+      byId.get(e.id).sayLen = e.say.length;
       t += Math.min(7500, e.say.length * 24 + Math.max(1100, 600 + 28 * e.say.length));
     }
     if (sayers.length)
@@ -284,33 +295,12 @@ export function playCut(root, before, after, o, done) {
     t += Math.min(8000, after.narration.length * 22 + Math.max(1300, 700 + 26 * after.narration.length));
   }
   const total = t + 250;
-  steps.sort((a, b) => a.ms - b.ms);
 
-  let i = 0,
-    raf = 0,
-    finished = false,
-    lastStep = -999;
-  const start = performance.now();
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    cancelAnimationFrame(raf);
-    clearTimeout(guard);
-    root.classList.remove('cut', 'fade');
-    renderStage(root, after, o);
-    if (done) done();
-  };
-  const tick = () => {
-    if (finished) return;
-    const el = (performance.now() - start) * sp;
-    let dirty = false;
-    while (i < steps.length && steps[i].ms <= el) {
-      steps[i++].fn();
-      dirty = true;
-    }
-    if (trackEnd && el >= tM && el <= tM + trackEnd + 250) {
+  /* what moves between the steps: recorded walks, lines typed out letter by letter, footsteps */
+  if (trackEnd)
+    tl.span(tM, tM + trackEnd + 250, (el) => {
       for (const tr of tracks) {
-        const e = frame.entities.find((x) => x.id === tr.id),
+        const e = byId.get(tr.id),
           p = e && e.tracked && sample(tr.pts, el - tM);
         if (p) {
           if (Math.abs(p[0] - e.x) > 0.0008) e.face = Math.sign(p[0] - e.x);
@@ -318,8 +308,10 @@ export function playCut(root, before, after, o, done) {
           e.y = p[1];
         }
       }
-      dirty = true;
-    }
+      return true;
+    });
+  tl.span(0, Infinity, (el) => {
+    let dirty = false;
     for (const ty of types) {
       // typewriter, with a soft tick every few letters
       if (el < ty.t0 || ty.n >= ty.text.length) continue;
@@ -331,23 +323,23 @@ export function playCut(root, before, after, o, done) {
       if (ty.told) {
         if (view.told) view.told = { ...view.told, text: ty.text.slice(0, n) };
       } else if (ty.id) {
-        const fe = frame.entities.find((x) => x.id === ty.id);
+        const fe = byId.get(ty.id);
         if (fe) fe.say = ty.text.slice(0, n);
       } else frame.narration = ty.text.slice(0, n);
     }
-    if (o.sfx && el >= tM && el < tEnd && el - lastStep > 290 && frame.entities.some((e) => e.walk && !e.gone)) {
-      lastStep = el;
-      o.sfx('step');
-    }
-    if (dirty) renderStage(root, frame, view);
-    if (el >= total) return finish();
-    raf = requestAnimationFrame(tick);
-  };
-  const guard = setTimeout(finish, total / sp + 1500); // background tabs pause animation frames
+    return dirty;
+  });
+  let lastStep = -999;
+  if (o.sfx)
+    tl.span(tM, tEnd, (el) => {
+      if (el < tEnd && el - lastStep > 290 && frame.entities.some((e) => e.walk && !e.gone)) {
+        lastStep = el;
+        o.sfx('step');
+      }
+    });
+
   root.classList.add('cut');
-  renderStage(root, frame, view);
-  raf = requestAnimationFrame(tick);
-  return { skip: finish, total };
+  return { ...tl.run({ total, draw: () => renderStage(root, frame, view), end }), flush: tl.flush };
 }
 
 /**
@@ -361,6 +353,7 @@ export function playTurn(root, before, after, o, done) {
     cur = null,
     stopped = false,
     wait = 0;
+  const played = []; // the moments so far: what they left fading goes at once when the turn is skipped
   const bars = () => root.querySelectorAll('.bar');
   const end = () => {
     // curtain: bars away, and a "Your turn" cue if control comes back to this player
@@ -369,7 +362,7 @@ export function playTurn(root, before, after, o, done) {
     if (o.stinger) {
       const st = h('div', { class: 'stinger' }, o.stinger);
       root.append(st);
-      setTimeout(() => st.remove(), 1500);
+      setTimeout(() => st.remove(), 1500 / (o.speed || 1));
     }
     if (done) done();
   };
@@ -377,13 +370,18 @@ export function playTurn(root, before, after, o, done) {
     if (stopped) return;
     if (i >= frames.length) return end();
     const prev = i ? frames[i - 1] : before,
-      frame = frames[i++];
+      frame = frames[i++],
+      fo = { ...o, frameNo: i }; // which moment of the turn this is (the caller's options stay as they were)
     root.dataset.step = i;
-    o.frameNo = i;
-    cur = playCut(root, prev, frame, o, () => {
-      cur = null;
-      wait = setTimeout(next, 220 / (o.speed || 1));
-    });
+    played.push(
+      (cur = cut(root, prev, frame, fo, () => {
+        cur = null;
+        root.classList.remove('cut', 'fade');
+        if (stopped) return; // skipped: the turn draws its own end
+        renderStage(root, frame, fo);
+        wait = setTimeout(next, 220 / (o.speed || 1));
+      })),
+    );
   };
   renderStage(root, before || frames[0], o); // make sure the stage exists before the bars are labelled
   root.classList.add('cine');
@@ -394,10 +392,9 @@ export function playTurn(root, before, after, o, done) {
       if (stopped) return;
       stopped = true;
       clearTimeout(wait);
-      const c = cur;
-      cur = null;
-      if (c) c.skip();
-      renderStage(root, after, o);
+      if (cur) cur.skip();
+      for (const c of played) c.flush();
+      renderStage(root, after, o); // straight to how the turn ends, drawn once
       end();
     },
   };

@@ -4,31 +4,33 @@
  * with a burst, the number flies up and the health bar drains at that very moment, the beaten fall and fade, a
  * line is spoken and cleared again, and only at the end comes "Victory!". Nothing is shown before it happened.
  *
- * playFight(root, before, events, o, done) -> { skip() }
+ * playFight(root, before, events, o, done) -> { skip(), total }
  *   o.onChange(frame, msg)   the stage changed: frame is the scene as it stands right now (health included), msg
  *                            the line of the message window — the battle's own panels are drawn from these
  *   o.sfx(name), o.speed     sound; play faster (tests)
  */
 import { clone, h } from '../core/dom.js';
 import { renderStage, burst } from './render.js';
-import { isDoll } from '../core/dolls.js';
+import { isDoll, POSES } from '../core/dolls.js';
+import { spriteUrl } from '../core/picture.js';
 import { eventTime, heroHealth, facing } from '../shared/battle.js';
+import { createTimeline } from './timeline.js';
+import { IMPACT_LIFT, THROW_FROM, THROW_TO, aboveFeet, pct, posStyle } from '../core/geom.js';
 
 /* a paper doll's joints: [head, left arm, right arm, left leg, right leg] in degrees */
+const POSE = new Map(POSES);
 const WINDUP = [-6, 24, -165, -8, 14],
   STRIKE = [10, 30, -48, 16, -18],
   GUARD = [10, 128, -128, 4, -4],
   THROW = [6, 20, -100, 10, -10],
-  RUN = [6, -60, -60, 40, 40],
+  RUN = POSE.get('Run'),
   CHEER = [-8, 160, -160, 0, 0],
-  FALLEN = [-20, 110, -70, 35, -40];
+  FALLEN = POSE.get('Sprawl');
 
 export function playFight(root, before, events, o, done) {
   const frame = clone(before),
     view = { ...o, playing: true, selId: null, dest: null, camFrame: false, noAct: true, floats: [], fightMsg: '' },
-    sp = o.speed || 1,
-    steps = [],
-    extras = new Set(); // bursts and thrown things: elements of our own on the stage
+    tl = createTimeline({ speed: o.speed });
   const ent = (id) => frame.entities.find((e) => e.id === id),
     home = new Map(frame.entities.map((e) => [e.id, { x: e.x, y: e.y, pose: e.pose, flip: e.flip, used: e.used }])),
     hp = heroHealth(frame);
@@ -37,8 +39,8 @@ export function playFight(root, before, events, o, done) {
   view.facing = facing(frame); // the two sides face each other for as long as the fight lasts
   for (const el of root.querySelectorAll('.stinger')) el.remove(); // a "Your turn" still fading must not lie over the fight
   let msg = '';
-  const at = (ms, fn) => steps.push({ ms, fn }),
-    sfx = (name) => o.sfx && o.sfx(name),
+  const at = tl.at,
+    sfx = (name) => o.sfx && !tl.skipping && o.sfx(name),
     say = (text) => {
       msg = view.fightMsg = text;
     },
@@ -46,7 +48,7 @@ export function playFight(root, before, events, o, done) {
       view.floats = [...view.floats.filter((f) => f.id !== id), { id, text, c }];
     },
     pose = (e, p) => {
-      if (e && isDoll(e.asset)) e.pose = p;
+      if (e && isDoll(e.asset)) e.pose = [...p]; // a copy: the ready-made poses are shared
     },
     back = (e) => {
       const was = e && home.get(e.id);
@@ -54,11 +56,10 @@ export function playFight(root, before, events, o, done) {
     };
   /** A burst where a blow lands. */
   const impact = (e, big) => {
-    const world = root.firstChild,
-      el = h('div', { class: 'impact' + (big ? ' big' : ''), style: `left:${e.x * 100}%;top:${(e.y - 0.09 * e.scale) * 100}%` });
-    world.append(el);
-    extras.add(el);
-    setTimeout(() => (el.remove(), extras.delete(el)), 420);
+    if (tl.skipping) return;
+    const el = h('div', { class: 'impact' + (big ? ' big' : ''), style: posStyle(e.x, aboveFeet(e.y, e.scale, IMPACT_LIFT)) });
+    root.firstChild.append(el);
+    tl.later(420, () => el.remove());
   };
   const setHealth = (id, value) => {
     if (id === frame.heroId) hp.set(value);
@@ -85,18 +86,13 @@ export function playFight(root, before, events, o, done) {
         at(T + 260, () => {
           pose(A(), STRIKE);
           sfx('whoosh');
+          if (tl.skipping) return;
           const a = A(),
             b = B(),
-            el = h('img', {
-              class: 'thrown',
-              src: `px/${String(ev.thrown).slice(2)}.png`,
-              alt: '',
-              style: `left:${a.x * 100}%;top:${(a.y - 0.12) * 100}%`,
-            });
+            el = h('img', { class: 'thrown', src: spriteUrl(o.code, ev.thrown), alt: '', style: posStyle(a.x, a.y - THROW_FROM) });
           root.firstChild.append(el);
-          extras.add(el);
-          requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(el.style, { left: b.x * 100 + '%', top: (b.y - 0.1) * 100 + '%' })));
-          setTimeout(() => (el.remove(), extras.delete(el)), 330 / sp);
+          requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(el.style, { left: pct(b.x), top: pct(b.y - THROW_TO) })));
+          tl.later(330, () => el.remove());
         });
       } else {
         at(T + 200, () => {
@@ -127,7 +123,7 @@ export function playFight(root, before, events, o, done) {
         float(b.id, (ev.crit ? 'CRIT ' : '') + '-' + ev.dmg, b.id === frame.heroId ? '#e0766a' : '#ffffff');
         setHealth(b.id, ev.hp); // the bar drains as the blow lands
         sfx(ev.crit || ev.heavy ? 'boom' : 'hit');
-        if (ev.crit || ev.heavy) burst(root, 'shake');
+        if ((ev.crit || ev.heavy) && !tl.skipping) burst(root, 'shake', tl.later);
         if (b.id === frame.heroId && ev.dmg > 0) pose(b, [16, 60, -20, -10, 12]);
         say(`${ev.text}${ev.dmg != null ? ` — ${ev.dmg}` : ''}`);
       });
@@ -259,41 +255,21 @@ export function playFight(root, before, events, o, done) {
     t += eventTime(ev);
   }
   const total = t + 200;
-  steps.sort((a, b) => a.ms - b.ms);
 
-  let i = 0,
-    raf = 0,
-    finished = false;
-  const start = performance.now();
   const show = () => {
     renderStage(root, frame, view);
     if (o.onChange) o.onChange(frame, msg);
   };
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    cancelAnimationFrame(raf);
-    clearTimeout(guard);
-    for (const el of extras) el.remove();
-    root.classList.remove('fight');
-    if (done) done();
-  };
-  const tick = () => {
-    if (finished) return;
-    const el = (performance.now() - start) * sp;
-    let dirty = false;
-    while (i < steps.length && steps[i].ms <= el) {
-      steps[i++].fn();
-      dirty = true;
-    }
-    if (dirty) show();
-    if (el >= total) return finish();
-    raf = requestAnimationFrame(tick);
-  };
-  const guard = setTimeout(finish, total / sp + 1500); // background tabs pause animation frames
   root.classList.remove('cut', 'cine');
   root.classList.add('fight');
-  show();
-  raf = requestAnimationFrame(tick);
-  return { skip: finish, total };
+  return tl.run({
+    total,
+    draw: show,
+    catchUp: true, // skipped: the round still ends as it would have, only at once and without a sound
+    end() {
+      tl.flush(); // bursts and thrown things go with the fight
+      root.classList.remove('fight');
+      if (done) done();
+    },
+  });
 }

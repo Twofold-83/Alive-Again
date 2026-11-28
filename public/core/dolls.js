@@ -7,6 +7,8 @@
  * ("left" is the left side of the picture). 0 means hanging straight down (the head: upright). */
 import { h } from './dom.js';
 import { FEELS } from '../shared/options.js';
+import { spritePx, widthToHeight } from './geom.js';
+import { dragOn, loadImage } from '../build/overlay.js';
 
 export const DOLLS = { heads: [], torsos: [], arms: [], legs: [], feels: [] };
 export async function loadDolls() {
@@ -79,6 +81,9 @@ export function randomDoll() {
   return dollAsset({ h: pick(DOLLS.heads, 'h001'), t: pick(DOLLS.torsos, 't001'), a: pick(DOLLS.arms, 'a001'), l: pick(DOLLS.legs, 'l001') });
 }
 const u = (n) => `calc(var(--dp) * ${n})`;
+/** The file of one part (h012, t033, a005, l010), and the sheet of faces drawn for a head. */
+export const dollPartUrl = (id) => `doll/${id}.png`,
+  dollFaceUrl = (head) => `doll/f-${head}.png`;
 
 /** The figure as an element. It scales with the font size around it (a whole figure is about 1.55em tall). */
 export function dollNode(asset, cls = '', pose, feel) {
@@ -90,7 +95,7 @@ export function dollNode(asset, cls = '', pose, feel) {
     const part = h(
       'span',
       { class: 'dpart ' + key, style: `left:${u(g.x)};top:${u(g.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)}` },
-      h('img', { src: `doll/${src[key]}.png`, alt: '', draggable: 'false', class: g.mirror ? 'flip' : '' }),
+      h('img', { src: dollPartUrl(src[key]), alt: '', draggable: 'false', class: g.mirror ? 'flip' : '' }),
     );
     part.dataset.part = key;
     el.append(part);
@@ -104,7 +109,7 @@ export function dollNode(asset, cls = '', pose, feel) {
         class: 'dpart x',
         style: `left:${u(e.x)};top:${u(e.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)};transform:rotate(${e.r}deg)`,
       },
-      h('img', { src: `doll/${e.id}.png`, alt: '', draggable: 'false', class: e.f ? 'flip' : '' }),
+      h('img', { src: dollPartUrl(e.id), alt: '', draggable: 'false', class: e.f ? 'flip' : '' }),
     );
     part.dataset.x = i;
     if (e.id[0] === 'h') el.append(part);
@@ -121,17 +126,10 @@ export async function dollDataUrl(asset, feel) {
     src = { ll: p.l, lr: p.l, t: p.t, al: p.a, ar: p.a, h: p.h },
     cv = Object.assign(document.createElement('canvas'), { width: DOLL_W, height: DOLL_H }),
     g = cv.getContext('2d');
-  const img = (url) =>
-    new Promise((ok) => {
-      const im = new Image();
-      im.onload = () => ok(im);
-      im.onerror = () => ok(null);
-      im.src = url;
-    });
   for (const key of ['ll', 'lr', 't', 'al', 'ar', 'h']) {
     const r = RIG[key],
       fi = key === 'h' ? DOLLS.feels.indexOf(feel) : -1,
-      im = await img(fi >= 0 ? `doll/f-${p.h}.png` : `doll/${src[key]}.png`);
+      im = await loadImage(fi >= 0 ? dollFaceUrl(p.h) : dollPartUrl(src[key]));
     if (!im) continue;
     g.save();
     if (r.mirror) {
@@ -154,13 +152,12 @@ export function feelDoll(el, feel) {
   let face = head.querySelector('.face');
   if (i < 0) return void (face && face.remove());
   if (!face) head.append((face = h('i', { class: 'face' })));
-  face.style.cssText = `background-image:url("doll/f-${el.dataset.head}.png");background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 0`;
+  face.style.cssText = `background-image:url("${dollFaceUrl(el.dataset.head)}");background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 0`;
 }
-/** Turn the joints of a figure made by dollNode. */
 /**
  * Where a paper doll's hand is on the stage (fractions of the stage), and the angle of its arm — for a thing held
  * in that hand. hand: 'l' or 'r' (the left or right of the picture); mirrored: the figure faces the other way.
- * (One doll pixel is .0422 of the figure's font size, which is the stage's --u x scale x 0.74: see render.js.)
+ * (One doll pixel is a sprite pixel of the figure's scale: see core/geom.js.)
  */
 export function handPoint(par, hand, mirrored) {
   const pose = Array.isArray(par.pose) && par.pose.length === 5 ? par.pose : REST,
@@ -169,14 +166,18 @@ export function handPoint(par, hand, mirrored) {
     rad = (a * Math.PI) / 180,
     hx = g.x + g.px - 9 * Math.sin(rad), // the hand is nine pixels down the arm from the shoulder
     hy = g.y + g.py + 9 * Math.cos(rad),
-    k = (0.0422 * 0.74 * (par.scale || 1)) / 8,
+    k = spritePx(par.scale || 1),
     m = mirrored ? -1 : 1;
-  return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + ((hy - DOLL_H) * k * 4) / 3, a: a * m };
+  return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + widthToHeight((hy - DOLL_H) * k), a: a * m };
 }
+/** Turn the joints of a figure made by dollNode. */
 export function poseDoll(el, pose) {
-  const a = Array.isArray(pose) && pose.length === 5 ? pose : REST;
-  JOINTS.forEach((key, i) => {
-    const part = el.querySelector('.dpart.' + key + ':not(.x)');
+  const a = Array.isArray(pose) && pose.length === 5 ? pose : REST,
+    key = a.join();
+  if (el._pose === key) return; // the stage asks on every frame; most of the time nothing moved
+  el._pose = key;
+  el._joints ||= JOINTS.map((k) => el.querySelector('.dpart.' + k + ':not(.x)'));
+  el._joints.forEach((part, i) => {
     if (part) part.style.transform = `rotate(${a[i] || 0}deg)`;
   });
 }
@@ -194,8 +195,7 @@ export function poseEditor(asset, pose, onChange, o = {}) {
     poseDoll(figure, cur);
     onChange([...cur]);
   };
-  let drag = null;
-  const turn = (ev) => {
+  const turn = (ev, drag) => {
     const g = RIG[drag],
       box = figure.getBoundingClientRect(),
       dp = box.width / DOLL_W;
@@ -208,23 +208,16 @@ export function poseEditor(asset, pose, onChange, o = {}) {
     next[JOINTS.indexOf(drag)] = deg;
     set(next);
   };
-  figure.addEventListener('pointerdown', (ev) => {
-    const part = ev.target.closest('.dpart');
-    if (!part || part.dataset.part === 't' || part.classList.contains('x')) return; // a mutation is moved in the character maker, not posed
-    ev.preventDefault();
-    drag = part.dataset.part;
-    figure.setPointerCapture(ev.pointerId);
-    figure.classList.add('dragging');
+  dragOn(figure, {
+    down(ev) {
+      const part = ev.target.closest('.dpart');
+      if (!part || part.dataset.part === 't' || part.classList.contains('x')) return null; // a mutation is moved in the character maker, not posed
+      figure.classList.add('dragging');
+      return part.dataset.part;
+    },
+    move: turn,
+    up: () => figure.classList.remove('dragging'),
   });
-  figure.addEventListener('pointermove', (ev) => {
-    if (drag) turn(ev);
-  });
-  const stop = () => {
-    drag = null;
-    figure.classList.remove('dragging');
-  };
-  figure.addEventListener('pointerup', stop);
-  figure.addEventListener('pointercancel', stop);
   let feel = o.feel || '';
   feelDoll(figure, feel);
   const feels = h('div', { class: 'chips wrap feels' });

@@ -1,41 +1,31 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
-import { isDoll, dollNode, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
-import { spriteView, pictureOf, assetLabel, backdropCss, pixelInfo } from '../core/catalog.js';
+import { isDoll, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
+import { assetLabel, backdropCss } from '../core/catalog.js';
+import { glyphNode, spriteUrl } from '../core/picture.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
 import { rollTotal, rollText, attrName } from '../shared/stats.js';
 import { baseOf, nameOf, called, pointText } from '../shared/scene-model.js';
+import {
+  UNITS,
+  LIGHT_LIFT,
+  HELD_DROP,
+  BUBBLE_GAP,
+  headY,
+  tallU,
+  aboveFeet,
+  pct,
+  posStyle,
+  boxStyle,
+  spriteFont,
+  camTransform,
+  camFrame,
+  worldToScreen,
+} from '../core/geom.js';
 
-/** Fill in fields that older saved scenes do not have. */
-/** How big a thing of scale 1 is drawn, in units of --u (an eighth of the stage width): a person is a tile and a half tall. */
-const SPRITE = 0.74;
-
-/** How tall a thing stands, in em of its own font size (see .doll and img.glyph.sized in stage.css). */
-function tallOf(asset) {
-  if (isDoll(asset)) return 1.5;
-  const h = pixelInfo(asset).h;
-  return h ? h * 0.0422 + 0.12 : 1.22;
-}
-/** The picture of a thing, as an element. On the stage (cls 'glyph') pixel art is drawn at its true size: one sprite pixel is one doll pixel. */
-export function glyphNode(code, asset, cls = '', view = '', used = false) {
-  if (isDoll(asset)) return dollNode(asset, cls);
-  const pic = pictureOf(code, asset, view, used);
-  if (!pic) return h('span', { class: cls }, spriteView(code, asset).glyph);
-  const im = h('img', { class: cls, src: pic.url, alt: '', draggable: 'false' });
-  if (cls === 'glyph') {
-    const sized = (w) => {
-      im.classList.add('sized');
-      im.style.setProperty('--w', w);
-    };
-    if (pic.w) sized(pic.w);
-    else if (asset.startsWith('c:'))
-      im.addEventListener('load', () => {
-        if (im.naturalWidth <= 64 && im.naturalHeight <= 64) sized(im.naturalWidth); // a drawing of your own is pixel art too
-      });
-  }
-  return im;
-}
+/** The picture of a thing, as an element: it lives in core/picture.js; many screens still take it from here. */
+export { glyphNode };
 
 /** What the Player did this turn, as rows of [kind, text]: says, does, goes, gives, rolls. */
 export function actionParts(scene, pendingRoll) {
@@ -49,9 +39,7 @@ export function actionParts(scene, pendingRoll) {
   if (item && t) parts.push(['does', `uses ${assetLabel(item.asset, item.name)} on ${name(t)}`]);
   else if (item) parts.push(['does', 'uses ' + assetLabel(item.asset, item.name)]);
   else if (t && a && a.kind === 'target') parts.push(['does', `${a.verb}: ${name(t)}`]);
-  else if (a && a.kind === 'battle')
-    void 0; // told below, line by line
-  else if (t) parts.push(['does', 'reaches for ' + name(t)]);
+  else if (t && !(a && a.kind === 'battle')) parts.push(['does', 'reaches for ' + name(t)]); // a battle is told below, line by line
   if (a && a.kind === 'battle') for (const line of a.lines || []) parts.push(['battle', line]);
   if (a && a.kind === 'place') parts.push(['goes', 'goes to ' + a.label]);
   if (a && a.kind === 'discard') parts.push(['gives', 'discards ' + assetLabel(a.asset, a.name)]);
@@ -78,6 +66,31 @@ export function actionText(scene, names, pendingRoll) {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
+/** The kinds of light, by id (the first of each id counts, as it always did). */
+const LIGHT = new Map();
+for (const l of LIGHTS) if (!LIGHT.has(l[0])) LIGHT.set(l[0], l);
+/** Counts the fonts that finished loading: text then takes another size, so bubbles are placed again. */
+let fontsLoaded = 0;
+if (typeof document !== 'undefined' && document.fonts) document.fonts.addEventListener('loadingdone', () => fontsLoaded++);
+/** Set an inline style only when it changes (the stage is drawn on every frame of a cut scene). */
+function put(node, k, v) {
+  const w = node._w || (node._w = {});
+  if (w[k] !== v) {
+    w[k] = v;
+    node.style[k] = v;
+  }
+}
+/** Set a class name only when it changes. */
+function setClass(node, cls) {
+  if (node._cls !== cls) {
+    node._cls = cls;
+    node.className = cls;
+  }
+}
+/** Set a text only when it changes. */
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
 /** 0..1 as the two hex digits of a colour's alpha. */
 const hex2 = (a) =>
   Math.round(Math.max(0, Math.min(1, a)) * 255)
@@ -92,7 +105,7 @@ function showNames(root, layer) {
     key = JSON.stringify(want);
   if (layer._key === key) return;
   layer._key = key;
-  layer.replaceChildren(...want.map(([, n]) => h('span', { style: `left:${n.x * 100}%;top:${n.y * 100}%` }, n.name)));
+  layer.replaceChildren(...want.map(([, n]) => h('span', { style: posStyle(n.x, n.y) }, n.name)));
 }
 function nameLayer(root) {
   const over = (ev) => {
@@ -100,8 +113,7 @@ function nameLayer(root) {
       id = el ? el.dataset.id : null;
     if (id === root._hover) return;
     root._hover = id;
-    const layer = root.querySelector('.names');
-    if (layer && root._named) showNames(root, layer);
+    if (root._st && root._named) showNames(root, root._st.names);
   };
   root.addEventListener('pointermove', over);
   root.addEventListener('pointerleave', over);
@@ -115,72 +127,79 @@ function nameLayer(root) {
  *   pop, card, dice, newStrokes   used by playCut while presenting
  */
 export function renderStage(root, scene, o = {}) {
-  if (!root._els) {
-    root._els = new Map();
+  let st = root._st;
+  if (!st) {
     const draw = document.createElementNS(SVG, 'svg');
     draw.setAttribute('class', 'draw');
     draw.setAttribute('viewBox', '0 0 400 300');
     draw.setAttribute('preserveAspectRatio', 'none');
+    const part = (cls, hidden) => h('div', hidden ? { class: cls, hidden: true } : { class: cls });
+    /* the parts of the stage, kept by name: other screens add things of their own to it (a stinger, a burst) */
+    st = root._st = {
+      world: part('world'),
+      bg: part('bg'),
+      level: part('level'),
+      draw,
+      marks: part('marks'),
+      ents: part('ents'),
+      dark: part('darkov'),
+      glow: part('glowov'),
+      weather: part('weather'),
+      dest: part('dest'),
+      cam: part('camframe'),
+      names: part('names'),
+      act: part('strip act'),
+      narr: part('strip narr'),
+      card: part('cardov'),
+      dice: part('diceov'),
+      award: part('awardov'),
+      bubbles: part('bubbles'),
+      told: part('toldov', true),
+      fight: part('fightmsg', true),
+      end: part('fightend', true),
+      levelup: part('levelov', true),
+      said: new Map(), // the speech bubbles, by who says it: kept while the line is typed, so it fades in only once
+      u: 0, // the width of the stage, as last measured
+    };
     // the world (everything the camera looks at) and, over it, the things that stay put on the screen
+    st.world.append(st.bg, st.level, draw, st.marks, st.ents, st.dark, st.glow, st.weather, st.dest, st.cam, st.names);
     root.append(
-      h(
-        'div',
-        { class: 'world' },
-        h('div', { class: 'bg' }),
-        h('div', { class: 'level' }),
-        draw,
-        h('div', { class: 'marks' }),
-        h('div', { class: 'ents' }),
-        h('div', { class: 'darkov' }),
-        h('div', { class: 'glowov' }),
-        h('div', { class: 'weather' }),
-        h('div', { class: 'dest' }),
-        h('div', { class: 'camframe' }),
-        h('div', { class: 'names' }),
-      ),
-      h('div', { class: 'strip act' }),
-      h('div', { class: 'strip narr' }),
-      h('div', { class: 'cardov' }),
-      h('div', { class: 'diceov' }),
-      h('div', { class: 'awardov' }),
-      h('div', { class: 'bar top' }),
-      h('div', { class: 'bar bot' }),
-      h('div', { class: 'bubbles' }),
-      h('div', { class: 'toldov', hidden: true }),
-      h('div', { class: 'fightmsg', hidden: true }),
-      h('div', { class: 'fightend', hidden: true }),
-      h('div', { class: 'levelov', hidden: true }),
+      st.world,
+      st.act,
+      st.narr,
+      st.card,
+      st.dice,
+      st.award,
+      part('bar top'),
+      part('bar bot'),
+      st.bubbles,
+      st.told,
+      st.fight,
+      st.end,
+      st.levelup,
     );
+    root._els = new Map();
     nameLayer(root);
-    const fit = () => root.style.setProperty('--u', root.clientWidth / 8 + 'px');
-    new ResizeObserver(fit).observe(root);
+    const fit = () => {
+      st.u = root.clientWidth;
+      root.style.setProperty('--u', root.clientWidth / UNITS + 'px');
+    };
+    (st.ro = new ResizeObserver(fit)).observe(root);
     fit();
   }
-  const [world, actEl, narrEl, cardEl, diceEl, awardEl, , , bubbles, toldEl, fightEl, endEl, levelEl] = root.children;
-  const [bg, level, draw, marks, ents, darkEl, glowEl, weather, destEl, camEl, namesEl] = world.children;
+  const { world, bg, level, draw, marks, ents, weather } = st;
   const code = o.code || '';
   const css = backdropCss(code, scene.backdrop);
   if (bg._css !== css) {
     bg._css = css;
     bg.style.background = css;
   }
-  weather.className = 'weather' + (scene.weather ? ' w-' + scene.weather : '');
+  setClass(weather, 'weather' + (scene.weather ? ' w-' + scene.weather : ''));
   // camera: zoom the world onto a point (shown as a frame instead while the Director edits)
-  const cam = scene.cam && scene.cam.z > 1 ? scene.cam : null;
-  let zoom = 1,
-    panX = 0,
-    panY = 0; // where a point of the world ends up on screen (speech bubbles live on the screen)
-  if (cam && !o.camFrame) {
-    const c = (v) => clamp(50 - v * cam.z * 100, (1 - cam.z) * 100, 0);
-    zoom = cam.z;
-    panX = c(cam.x);
-    panY = c(cam.y);
-    world.style.transform = `translate(${panX}%, ${panY}%) scale(${zoom})`;
-  } else world.style.transform = '';
-  camEl.style.cssText =
-    cam && o.camFrame
-      ? `display:block;width:${100 / cam.z}%;height:${100 / cam.z}%;left:${clamp(cam.x - 0.5 / cam.z, 0, 1 - 1 / cam.z) * 100}%;top:${clamp(cam.y - 0.5 / cam.z, 0, 1 - 1 / cam.z) * 100}%`
-      : 'display:none';
+  const camView = camTransform(o.camFrame ? null : scene.cam); // where a point of the world ends up on screen (speech bubbles live on the screen)
+  put(world, 'transform', camView.transform);
+  const camCss = o.camFrame ? camFrame(scene.cam) : 'display:none';
+  if (st.cam._css !== camCss) st.cam.style.cssText = st.cam._css = camCss;
 
   const lkey = scene.level ? scene.level.cells + scene.level.pal.map((t) => t.a + t.k).join() + (o.showKinds ? 'k' : '') : '';
   if (level._key !== lkey) {
@@ -191,7 +210,7 @@ export function renderStage(root, scene, o = {}) {
             const t = scene.level.pal[parseInt(ch, 36) - 1],
               d = document.createElement('i');
             if (t) {
-              d.style.backgroundImage = `url("px/${t.a.slice(2)}.png")`;
+              d.style.backgroundImage = `url("${spriteUrl(code, t.a)}")`;
               if (o.showKinds && t.k === 'w') d.className = 'wall';
             }
             return d;
@@ -199,7 +218,8 @@ export function renderStage(root, scene, o = {}) {
         : []),
     );
   }
-  destEl.style.cssText = o.dest ? `display:block;left:${o.dest.x * 100}%;top:${o.dest.y * 100}%` : 'display:none'; // where the hero is walking to
+  const destCss = o.dest ? 'display:block;' + posStyle(o.dest.x, o.dest.y) : 'display:none'; // where the hero is walking to
+  if (st.dest._css !== destCss) st.dest.style.cssText = st.dest._css = destCss;
 
   // exits to other scenes, and places the Director marked for the Player to choose from
   const places = scene.ask && scene.ask.kind === 'place' ? scene.ask.places : [];
@@ -215,25 +235,19 @@ export function renderStage(root, scene, o = {}) {
           'div',
           {
             class: 'exit' + (x.locked ? ' locked' : '') + (x.hidden ? ' unseen' : '') + (scene.exit === x.id ? ' on' : ''),
-            style: `left:${x.x * 100}%;top:${x.y * 100}%`,
+            style: posStyle(x.x, x.y),
           },
-          (x.locked ? '' : '') + x.label,
+          String(x.label),
         );
         d.dataset.exit = x.id;
         return d;
       }),
       ...(start
-        ? [
-            h(
-              'div',
-              { class: 'startmark', title: 'Where the Player starts in this scene', style: `left:${start.x * 100}%;top:${start.y * 100}%` },
-              'START',
-            ),
-          ]
+        ? [h('div', { class: 'startmark', title: 'Where the Player starts in this scene', style: posStyle(start.x, start.y) }, 'START')]
         : []),
-      ...(ptSpot ? [h('div', { class: 'pointmark', style: `left:${ptSpot.x * 100}%;top:${ptSpot.y * 100}%` }, '→')] : []),
+      ...(ptSpot ? [h('div', { class: 'pointmark', style: posStyle(ptSpot.x, ptSpot.y) }, '→')] : []),
       ...places.map((pl, i) => {
-        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: `left:${pl.x * 100}%;top:${pl.y * 100}%` }, '' + pl.label);
+        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: posStyle(pl.x, pl.y) }, String(pl.label));
         d.dataset.place = i;
         return d;
       }),
@@ -273,7 +287,7 @@ export function renderStage(root, scene, o = {}) {
         hp = handPoint(p, e.tie.hand, m < 0);
       return {
         x: hp.x + e.tie.dx * p.scale * m,
-        y: hp.y + 0.02 * e.scale + e.tie.dy * p.scale,
+        y: hp.y + HELD_DROP * e.scale + e.tie.dy * p.scale,
         z: Math.round(p.y * 1000) + 1 + (p.layer || 0) * 3000 + (e.tie.front ? 2 : -1),
         held: p,
         rot: hp.a,
@@ -287,8 +301,9 @@ export function renderStage(root, scene, o = {}) {
     };
   };
   const live = new Set(),
-    floats = o.floats || [],
+    floatOf = new Map(),
     named = new Map(); // where the name of each named thing goes
+  for (const f of o.floats || []) if (!floatOf.has(f.id)) floatOf.set(f.id, f);
   const unseen = new Set(scene.entities.filter((e) => e.hidden).map((e) => e.id)); // invisible to the Player
   for (const e of scene.entities) {
     if (!o.seeHidden && (unseen.has(e.id) || (e.tie && unseen.has(e.tie.to)))) continue; // not there at all for the Player
@@ -308,7 +323,8 @@ export function renderStage(root, scene, o = {}) {
       ents.append(el);
     }
     const [fxw, emote, hp, fl] = el.children,
-      at = spot(e);
+      at = spot(e),
+      name = nameOf(e);
     const pic = e.asset + '|' + (e.view || '') + (e.used ? '|used' : '');
     if (el._asset !== pic) {
       el._asset = pic;
@@ -318,58 +334,60 @@ export function renderStage(root, scene, o = {}) {
       poseDoll(fxw.firstChild, e.pose);
       feelDoll(fxw.firstChild, e.feel);
     }
-    el.className =
+    setClass(
+      el,
       'ent' +
-      (e.id === scene.heroId ? ' hero' : '') +
-      (e.id === o.selId ? ' sel' : '') +
-      (e.id === scene.target || (scene.point && e.id === scene.point.id) || (o.pickId && e.id === o.pickId) ? ' target' : '') +
-      (e.fresh ? ' fresh' : '') +
-      (e.gone ? ' gone' : '') +
-      (e.tracked || (at.held && at.held.tracked) ? ' tracked' : '') +
-      (at.held && (at.held.gone || at.held.fresh) ? ' gone' : '') +
-      (o.showKinds && e.solid ? ' solid' : '') +
-      (e.active ? ' active' : '') +
-      (nameOf(e) ? ' named' : '') +
-      (o.hot && o.hot.has(e.id) ? ' hot' : '') +
-      (o.speaker === e.id ? ' speaking' : '') +
-      (e.walk && !e.fx ? ' walk' : '') +
-      (e.pop ? ' popin' : '') +
-      (unseen.has(e.id) ? ' unseen' : ''); // the Director sees it faintly
-    el.dataset.name = nameOf(e); // shown when the pointer is over it — only once the Director has named it
-    fxw.className = 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : '');
-    fxw.firstChild.style.rotate = `${(e.rot || 0) + (at.rot || 0)}deg`;
-    fxw.firstChild.style.scale = faces(e) !== !!(at.held && faces(at.held)) ? '-1 1' : ''; // mirrored at once: nobody is seen turning round
-    if (nameOf(e)) named.set(e.id, { name: nameOf(e), x: at.x, y: at.y - (tallOf(e.asset) * e.scale * SPRITE) / 6 }); // just above its head
-    if (emote.textContent !== (e.emote || '')) emote.textContent = e.emote || '';
-    hp.style.display = e.hp == null ? 'none' : 'block';
-    if (e.hp != null) hp.firstChild.style.width = clamp((e.hp / (e.maxHp || 1)) * 100, 0, 100) + '%';
-    const f = floats.find((x) => x.id === e.id),
+        (e.id === scene.heroId ? ' hero' : '') +
+        (e.id === o.selId ? ' sel' : '') +
+        (e.id === scene.target || (scene.point && e.id === scene.point.id) || (o.pickId && e.id === o.pickId) ? ' target' : '') +
+        (e.fresh ? ' fresh' : '') +
+        (e.gone ? ' gone' : '') +
+        (e.tracked || (at.held && at.held.tracked) ? ' tracked' : '') +
+        (at.held && (at.held.gone || at.held.fresh) ? ' gone' : '') +
+        (o.showKinds && e.solid ? ' solid' : '') +
+        (e.active ? ' active' : '') +
+        (nameOf(e) ? ' named' : '') +
+        (o.hot && o.hot.has(e.id) ? ' hot' : '') +
+        (o.speaker === e.id ? ' speaking' : '') +
+        (e.walk && !e.fx ? ' walk' : '') +
+        (e.pop ? ' popin' : '') +
+        (unseen.has(e.id) ? ' unseen' : ''), // the Director sees it faintly
+    );
+    if (el.dataset.name !== name) el.dataset.name = name; // shown when the pointer is over it — only once the Director has named it
+    setClass(fxw, 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : ''));
+    put(fxw.firstChild, 'rotate', `${(e.rot || 0) + (at.rot || 0)}deg`);
+    put(fxw.firstChild, 'scale', faces(e) !== !!(at.held && faces(at.held)) ? '-1 1' : ''); // mirrored at once: nobody is seen turning round
+    if (name) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
+    setText(emote, e.emote || '');
+    put(hp, 'display', e.hp == null ? 'none' : 'block');
+    if (e.hp != null) put(hp.firstChild, 'width', clamp((e.hp / (e.maxHp || 1)) * 100, 0, 100) + '%');
+    const f = floatOf.get(e.id),
       ft = f ? f.text : '';
     if (fl.textContent !== ft) {
       fl.textContent = ft;
       fl.style.color = f ? f.c : '';
     }
-    el.style.left = at.x * 100 + '%';
-    el.style.top = at.y * 100 + '%';
-    el.style.fontSize = `calc(var(--u) * ${e.scale * SPRITE})`;
-    el.style.zIndex = at.z;
+    put(el, 'left', pct(at.x));
+    put(el, 'top', pct(at.y));
+    put(el, 'fontSize', spriteFont(e.scale));
+    put(el, 'zIndex', at.z);
   }
   /* names: of whatever the pointer is over, and of everything the Player may choose from */
   root._named = named;
   root._hot = o.hot || null;
-  showNames(root, namesEl);
+  showNames(root, st.names);
 
   /* light and dark: the dark lies over the room, every light source cuts a soft hole in it and adds its colour */
   const lights = scene.entities
     .filter((e) => e.glow && !e.gone)
     .map((e) => {
-      const L = LIGHTS.find((l) => l[0] === e.glow),
+      const L = LIGHT.get(e.glow),
         at = spot(e); // where it is drawn: a light that is carried goes along
       const shine = e.shine || 1; // a stronger light reaches further and colours more
       return (
         L && {
           x: at.x * 100,
-          y: (at.y - 0.07 * e.scale) * 100,
+          y: aboveFeet(at.y, e.scale, LIGHT_LIFT) * 100,
           col: L[2],
           r: L[3] * Math.max(0.6, e.scale) * Math.sqrt(shine),
           a: Math.min(1, 0.4 * shine),
@@ -383,6 +401,8 @@ export function renderStage(root, scene, o = {}) {
   if (root._light !== sig) {
     root._light = sig;
     const dark = [0, 0.45, 0.72, 0.93][scene.dark || 0];
+    const darkEl = st.dark,
+      glowEl = st.glow;
     darkEl.style.background = dark ? `rgba(4, 4, 12, ${dark})` : '';
     const holes = lights
       .map((l) => `radial-gradient(circle calc(var(--u) * ${l.r}) at ${l.x}% ${l.y}%, transparent 0, transparent 30%, #000 100%)`)
@@ -407,12 +427,7 @@ export function renderStage(root, scene, o = {}) {
     for (const old of world.querySelectorAll('.basebar')) old.remove();
     for (const e of based) {
       const b = baseOf(e);
-      world.append(
-        h('div', {
-          class: 'basebar' + (e.id === o.showBase ? ' on' : ''),
-          style: `left:${b.x0 * 100}%;top:${b.y0 * 100}%;width:${(b.x1 - b.x0) * 100}%;height:${(b.y1 - b.y0) * 100}%`,
-        }),
-      );
+      world.append(h('div', { class: 'basebar' + (e.id === o.showBase ? ' on' : ''), style: boxStyle(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0) }));
     }
   }
   for (const [id, el] of root._els)
@@ -423,53 +438,73 @@ export function renderStage(root, scene, o = {}) {
 
   const size = (n) => (n > 100 ? ' xlong' : n > 45 ? ' long' : ''); // longer text is set smaller and wider, so it never fills the stage
   const speakers = scene.entities.filter((e) => e.say && !e.gone).sort((a, b) => (b.id === o.speaker) - (a.id === o.speaker)); // whoever speaks now gets the best spot
-  bubbles.replaceChildren(
-    ...speakers.map((e) => {
+  /* speech bubbles: one each, kept from frame to frame while the line is typed out */
+  const said = st.said,
+    want = speakers.map((e) => {
       const at = spot(e),
-        sx = at.x * 100 * zoom + panX,
-        sy = at.y * 100 * zoom + panY;
-      return h(
-        'div',
-        {
-          class: 'bubble' + (o.pop === e.id ? ' pop' : '') + (o.speaker && o.speaker !== e.id ? ' old' : '') + size(e.sayLen || e.say.length),
-          'data-id': e.id,
-          style: `left:${clamp(sx, 4, 96)}%;bottom:calc(${100 - sy}% + var(--u) * ${(e.scale * SPRITE * tallOf(e.asset) + 0.12) * zoom})`,
-        },
-        e.say,
-      );
-    }),
-  );
+        p = worldToScreen(camView, at.x, at.y);
+      let b = said.get(e.id);
+      if (!b) {
+        b = h('div', { class: 'bubble', 'data-id': e.id });
+        said.set(e.id, b);
+      }
+      setClass(b, 'bubble' + (o.pop === e.id ? ' pop' : '') + (o.speaker && o.speaker !== e.id ? ' old' : '') + size(e.sayLen || e.say.length));
+      put(b, 'left', `${clamp(p.x, 4, 96)}%`);
+      put(b, 'bottom', `calc(${100 - p.y}% + var(--u) * ${(tallU(e) + BUBBLE_GAP) * camView.zoom})`);
+      setText(b, e.say);
+      return b;
+    });
+  for (const [id, b] of said)
+    if (!want.includes(b)) {
+      b.remove();
+      said.delete(id);
+    }
+  want.forEach((b, i) => {
+    if (st.bubbles.children[i] !== b) st.bubbles.insertBefore(b, st.bubbles.children[i] || null); // in order: whoever speaks now first
+  });
   const droll = scene.roll && scene.roll.by === 'director' ? `${scene.roll.value} (d${scene.roll.sides})  ` : '';
-  narrEl.textContent = droll + (scene.narration || '');
-  narrEl.className = 'strip narr' + size((scene.narrLen || (scene.narration || '').length) / 2);
-  layoutBubbles(root, bubbles, narrEl);
-  actEl.textContent = o.noAct ? '' : actionText(scene, o.names || { player: 'Player' }, o.pendingRoll);
+  setText(st.narr, droll + (scene.narration || ''));
+  setClass(st.narr, 'strip narr' + size((scene.narrLen || (scene.narration || '').length) / 2));
+  /* placing them measures the page, so it is done again only when something it depends on changed */
+  const bkey = [
+    st.u,
+    fontsLoaded,
+    root.classList.contains('cine'),
+    st.narr._cls,
+    st.narr.textContent,
+    ...want.map((b) => [b._cls, b._w.left, b._w.bottom, b.textContent].join('|')),
+  ].join('\n');
+  if (st.bubbles._key !== bkey) {
+    st.bubbles._key = bkey;
+    layoutBubbles(root, st.bubbles, st.narr);
+  }
+  setText(st.act, o.noAct ? '' : actionText(scene, o.names || { player: 'Player' }, o.pendingRoll));
   const card = o.travel ? 'Traveling to\n' + o.travel : o.card || '';
-  if (cardEl.textContent !== card) cardEl.textContent = card;
-  cardEl.classList.toggle('travel', !!o.travel);
+  setText(st.card, card);
+  st.card.classList.toggle('travel', !!o.travel);
   const dice = o.dice ? (o.dice.rolling ? '' : String(o.dice.value)) : '';
-  if (diceEl.textContent !== dice) diceEl.textContent = dice;
-  diceEl.classList.toggle('rolling', !!(o.dice && o.dice.rolling));
+  setText(st.dice, dice);
+  st.dice.classList.toggle('rolling', !!(o.dice && o.dice.rolling));
   const told = o.told ? o.told.who + '\n' + o.told.text : '';
-  if (toldEl._key !== told) {
-    toldEl._key = told;
-    toldEl.hidden = !o.told;
-    toldEl.replaceChildren(...(o.told ? [h('b', {}, o.told.who), h('p', {}, o.told.text)] : []));
+  if (st.told._key !== told) {
+    st.told._key = told;
+    st.told.hidden = !o.told;
+    st.told.replaceChildren(...(o.told ? [h('b', {}, o.told.who), h('p', {}, o.told.text)] : []));
   }
   /* a battle: the message window, and the word that ends it */
-  if (fightEl && fightEl.textContent !== (o.fightMsg || '')) {
-    fightEl.textContent = o.fightMsg || '';
-    fightEl.hidden = !o.fightMsg;
+  if (st.fight.textContent !== (o.fightMsg || '')) {
+    st.fight.textContent = o.fightMsg || '';
+    st.fight.hidden = !o.fightMsg;
   }
-  if (endEl && endEl.textContent !== (o.fightEnd || '')) {
-    endEl.textContent = o.fightEnd || '';
-    endEl.hidden = !o.fightEnd;
+  if (st.end.textContent !== (o.fightEnd || '')) {
+    st.end.textContent = o.fightEnd || '';
+    st.end.hidden = !o.fightEnd;
   }
   const lv = o.levelup ? `${o.levelup.stat}|${o.levelup.by}|${o.levelup.to}` : '';
-  if (levelEl && levelEl._key !== lv) {
-    levelEl._key = lv;
-    levelEl.hidden = !o.levelup;
-    levelEl.replaceChildren(
+  if (st.levelup._key !== lv) {
+    st.levelup._key = lv;
+    st.levelup.hidden = !o.levelup;
+    st.levelup.replaceChildren(
       ...(o.levelup
         ? [
             h('b', {}, 'Level up!'),
@@ -480,7 +515,12 @@ export function renderStage(root, scene, o = {}) {
     );
   }
   const award = o.award ? `${o.award.n >= 0 ? '+' : ''}${o.award.n} *${o.award.text ? '\n' + o.award.text : ''}` : '';
-  if (awardEl.textContent !== award) awardEl.textContent = award;
+  setText(st.award, award);
+}
+
+/** A stage that is no longer shown (a thumbnail thrown away): stop watching its size. */
+export function dropStage(root) {
+  if (root._st && root._st.ro) root._st.ro.disconnect();
 }
 
 /** Place speech bubbles: always fully on the stage, clear of the narration, and not on top of each other. */
@@ -521,7 +561,9 @@ function layoutBubbles(root, layer, narrEl) {
     b.classList.toggle('moved', Math.abs(mx) > 10 || Math.abs(my) > 10); // its pointer would point at the wrong place
   }
 }
-export function burst(root, kind) {
+/** A shake, flash or hurt of the whole stage, or confetti. later(ms, fn) clears it away again: a timeline's own
+ * (stage/timeline.js), so it follows the timeline's speed and goes at once when the film is skipped. */
+export function burst(root, kind, later = (ms, fn) => setTimeout(fn, ms)) {
   if (kind === 'confetti') {
     const box = h(
       'div',
@@ -531,11 +573,11 @@ export function burst(root, kind) {
       ),
     );
     root.append(box);
-    setTimeout(() => box.remove(), 2600);
+    later(2600, () => box.remove());
     return;
   }
   root.classList.remove('b-shake', 'b-flash', 'b-hurt');
   void root.offsetWidth;
   root.classList.add('b-' + kind);
-  setTimeout(() => root.classList.remove('b-' + kind), 900);
+  later(900, () => root.classList.remove('b-' + kind));
 }

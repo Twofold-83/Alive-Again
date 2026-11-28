@@ -8,7 +8,8 @@
  *   own:<id>     a drawing kept on this device; put on a stage it is sent to the story and becomes c:<id>
  *   b:<slug>     a built-in backdrop (a CSS painting; rooms are built from tiles on a black one)
  *   m:<name>     a music mood (see shared/sounds.js)
- *   s:<slug>, e:<text>   the first, emoji library and typed emoji: still drawn for old stories, no longer offered
+ *   e:<text>     a word or two typed by the Director, shown as a sign (the things screen offers it)
+ *   s:<slug>     the first library, of emoji (legacy-sprites.js): still drawn for old stories, no longer offered
  *
  * public/packs/manifest.json can replace any built-in picture by a file:
  *   { "pixel": { "old-oak-chest": "hd/chest.png" }, "backdrops": { "forest": "hd/forest.jpg" }, "sprites": { ... } }
@@ -270,12 +271,15 @@ export function pictureOf(code, asset, view, used) {
   const want = view === 'side' ? (used ? 'sideUsed' : 'side') : used ? 'used' : '';
   return all.pics[want] || (want === 'sideUsed' && all.pics.side) || all.pics[''];
 }
+/** The library entry of a sprite, of the pixel-art library or of the first one (s:), or null. */
+const libItem = (asset) =>
+  (asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null) || null;
 /** Short text for an asset, for sentences like "reaches for 🔑". */
 export function assetLabel(asset, name) {
   if (asset.startsWith('d:')) return name || 'the figure';
   const v = spriteView('', asset);
   if (v.glyph) return v.glyph;
-  const it = asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null;
+  const it = libItem(asset);
   return name || (it ? 'the ' + it.name.split(' ').slice(0, 3).join(' ') : 'it');
 }
 /** Catalog facts about a pixel sprite: { kind: 'floor'|'wall' } for tiles, { solid } for props. */
@@ -288,7 +292,7 @@ export function spriteTitle(asset) {
   return words ? words[0].toUpperCase() + words.slice(1) : 'Thing';
 }
 export function assetName(asset) {
-  const it = asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null;
+  const it = libItem(asset);
   return it ? it.name.split(' ').slice(0, 2).join(' ') : '';
 }
 
