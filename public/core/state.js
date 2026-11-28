@@ -104,7 +104,9 @@ export function markPending(key, value) {
 }
 /** The write of `value` has been answered (taken or refused): from now on the server's word counts again. */
 export function settlePending(key, value) {
-  if (app.pending[key] && app.pending[key].value === value) delete app.pending[key];
+  if (!app.pending[key] || app.pending[key].value !== value) return;
+  delete app.pending[key];
+  if (app.S) served[key] = app.S[key]; // answered: the next state says what stands
 }
 /** Called with every new state before it is used. */
 export function holdPending(prev, s) {
