@@ -1,0 +1,145 @@
+// Close-ups (investigate a picture), stats and level up, a skill check with a stat, the inventory screen and
+// holding things in a hand — one person playing both sides.
+const assert = require('assert');
+const { setup } = require('./lib');
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4z8DwHwyBNAMDAwMAZ/kH+a5lkwQAAAAASUVORK5CYII=', 'base64');
+
+(async () => {
+  const t = await setup(3138);
+  try {
+    const x = await t.open(),
+      p = x.p;
+    const { side, toPlayer, toDirector } = x;
+    await p.goto(t.base);
+    await p.click('#typeAdventure');
+    await p.click('#hotseat');
+    await p.waitForSelector('.gopts');
+
+    /* ---- the hero's stats: set before the story begins ---- */
+    await x.opt('Player’s sheet');
+    assert.equal(await p.locator('#attrs .attrrow').count(), 6, 'six stats');
+    for (let i = 0; i < 4; i++) await p.click('#attrs [data-attr=str] button:has-text("+")');
+    await p.waitForTimeout(200);
+    await p.click('.gback');
+
+    /* ---- a fridge that opens a close-up ---- */
+    await x.add('fridge');
+    const fridge = await p.evaluate(() => window.__lastAdded);
+    await x.done();
+    await x.opt('Close-ups');
+    await p.click('#cuNew');
+    await p.fill('#cuName', 'Inside the fridge');
+    await p.setInputFiles('#panel input[type=file]', { name: 'fridge.png', mimeType: 'image/png', buffer: PNG });
+    await p.waitForSelector('#cuPics button.on img');
+    await p.click('#cuAddThing');
+    await p.fill('#panel input[type=search]', 'bottle');
+    await p.click('#panel .grid:not(#cuPics) button >> nth=0');
+    await p.fill('#cuSelName', 'Ketchup');
+    await p.click('#cuAddSpot');
+    await p.fill('#cuSelName', 'Mustard');
+    await p.waitForSelector('#inspect .closeup.edit .cuspot');
+    assert.equal(await p.locator('#inspect .closeup .cuthing').count(), 1, 'the Director works on the picture over the stage');
+    await x.shot('cu-editor');
+    await p.waitForTimeout(700);
+    let s = await x.state();
+    assert.equal(s.closeups.length, 1);
+    assert.deepEqual([s.closeups[0].things[0].name, s.closeups[0].spots[0].name], ['Ketchup', 'Mustard'], 'it is kept with the story at once');
+    const cuId = s.closeups[0].id;
+    await p.click('.gback').catch(() => {});
+    await p.waitForSelector('.gopts');
+    // the fridge: Open shows the close-up
+    await p.locator(`#stage .ent[data-id="${fridge}"]`).click({ force: true });
+    await p.click('.thingbtns button:has-text("clickable")');
+    await p.click('#activeToggle');
+    await p.fill('#activeName', 'Fridge');
+    await p.click('#farToggle');
+    if (!(await p.getAttribute('#panel .chips button:text-is("Open")', 'class')).includes('on'))
+      await p.click('#panel .chips button:text-is("Open")');
+    await p.selectOption('[data-re-cu="Open"]', cuId);
+    await p.click('.gdone');
+    await x.done();
+    await toPlayer();
+
+    /* ---- the Player opens the fridge: the close-up opens at once ---- */
+    await p.locator(`#stage .ent[data-id="${fridge}"]`).click({ force: true });
+    await p.click('.clickmenu button:has-text("Open")');
+    await p.waitForSelector('#inspect.black .closeup');
+    assert.match(await p.textContent('#inspect .cutitle'), /Inside the fridge/);
+    // pick it up: one action, and the Director answers
+    await x.shot('cu-player');
+    await p.locator('#inspect .cuthing.named').click();
+    await x.shot('cu-menu');
+    await p.click('#inspect .cumenu button:has-text("Pick up")');
+    await side('Director');
+    await x.cutDone();
+    await p.waitForSelector('#inspect.over .closeup.edit');
+    assert.match(await p.textContent('#panel .card.told'), /Pick up Ketchup \(Inside the fridge\)/);
+    s = await x.state();
+    assert.equal(s.scene.inspect.id, cuId, 'the close-up stays open');
+    // the Director gives the ketchup, and it is gone from the picture
+    await p.locator('#inspect .cuthing').click();
+    await p.click('#cuGive');
+    await p.waitForTimeout(700);
+    assert.equal((await x.state()).closeups[0].things.length, 0);
+    /* ---- and a level up for good measure ---- */
+    await p.click('.gback').catch(() => {});
+    await p.waitForSelector('.gopts');
+    await x.opt('Player’s sheet');
+    await p.click('#attrs [data-attr=spd] .levelup');
+    await p.click('.gdone');
+    await toPlayer();
+    // the Player sees the level up as the turn plays, then is back in the close-up — without the ketchup
+    s = await x.state();
+    assert.deepEqual(s.scene.levelup && [s.scene.levelup.stat, s.scene.levelup.by], ['spd', 1]);
+    assert.equal(s.scene.sheet.inv.length, 1, 'the ketchup is in the inventory');
+    await p.waitForSelector('#inspect.black .closeup');
+    assert.equal(await p.locator('#inspect .cuthing').count(), 0, 'and not in the fridge');
+    await p.click('#cuExit');
+    await p.waitForSelector('#inspect', { state: 'detached' });
+
+    /* ---- the inventory screen: take the ketchup in the right hand ---- */
+    await p.click('#invBtn');
+    assert.match(await p.textContent('#invScreen .invstats'), /Strength\s*14/);
+    assert.match(await p.textContent('#invScreen .invstats'), /Speed\s*11/);
+    await p.click('#invScreen [data-item]');
+    await p.click('#invEquipR');
+    await x.shot('cu-inventory');
+    assert.equal(await p.locator('#invScreen .invslot.hand[data-hand=r] img').count(), 1);
+    await p.click('#invExit');
+    await p.waitForSelector('#stage .ent[data-id$="-hand-r"]');
+    await x.shot('cu-held');
+    await toDirector();
+    s = await x.state();
+    assert.equal(s.scene.inspect, null, 'Exit closed the close-up');
+    const held = s.scene.entities.find((e) => e.item);
+    assert(held && held.tie.hand === 'r' && held.tie.to === s.scene.heroId, 'the ketchup is in the hero’s right hand');
+    assert.equal(s.scene.sheet.inv[0].eq, 'r');
+
+    /* ---- a skill check with a stat ---- */
+    await x.opt('Ask Player');
+    await x.opt('Roll a die');
+    await p.click('.row button:has-text("d20")');
+    await p.click('[data-dc="12"]');
+    await p.click('#rollStat [data-stat=str]');
+    await x.done();
+    await toPlayer();
+    await p.waitForSelector('#check .need');
+    assert.match(await p.textContent('#check .need'), /\+2 for your Strength \(14\)/);
+    await p.click('#checkRoll');
+    await p.waitForSelector('#check .tumble.landed .die');
+    await side('Director');
+    await x.cutDone();
+    s = await x.state();
+    const r = s.scene.roll;
+    assert.equal(r.stat, 'str');
+    assert.equal(r.total, r.value + 2, 'Strength 14 adds two');
+    assert.deepEqual(t.errors, []);
+    console.log('E2E-CLOSEUP OK');
+  } finally {
+    await t.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -20,6 +20,7 @@ function myName() {
 function enter(c) {
   app.code = c;
   app.S = null;
+  app.cuPending = null;
   app.uiKey = '';
   remember(c);
   if (location.hash.slice(1).toUpperCase() !== c) history.replaceState(null, '', '#' + c);
@@ -33,6 +34,7 @@ export function leave(msg) {
   app.es = null;
   app.code = null;
   app.S = null;
+  app.cuPending = null;
   rpgStop();
   audio.setMood(HOME_MOOD);
   $('#homeSound').textContent = audio.icon;

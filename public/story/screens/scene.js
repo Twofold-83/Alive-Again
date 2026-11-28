@@ -254,6 +254,7 @@ export function screenDraw(kit) {
           'aria-label': 'Colour',
           onclick: () => {
             c.pen.c = col;
+            G.pickPen = false;
             c.rebuild();
           },
         }),
@@ -262,10 +263,44 @@ export function screenDraw(kit) {
     h(
       'div',
       { class: 'row' },
+      h(
+        'label',
+        { class: 'row anycol grow' },
+        h('span', { class: 'dim small' }, 'Any colour'),
+        h('input', {
+          type: 'color',
+          id: 'penAnyCol',
+          value: c.pen.c,
+          onchange: (ev) => {
+            c.pen.c = ev.target.value;
+            G.pickPen = false;
+            c.rebuild();
+          },
+        }),
+      ),
+      h(
+        'button',
+        {
+          id: 'penPick',
+          class: 'grow' + (G.pickPen ? ' on' : ''),
+          title: 'Click a line on the stage to draw in its colour',
+          onclick: () => {
+            G.pickPen = !G.pickPen;
+            c.rebuild();
+          },
+        },
+        G.pickPen ? 'Click a line…' : 'Pick a colour',
+      ),
+    ),
+    h(
+      'div',
+      { class: 'row' },
       [
+        ['Fine', 1],
         ['Thin', 2],
         ['Medium', 4],
         ['Thick', 9],
+        ['Heavy', 14],
       ].map(([l, w]) =>
         h(
           'button',
@@ -560,8 +595,15 @@ export function paintAt(scene, x, y) {
   const P = G.paint;
   if (!P || (P.tool === 'brush' && !P.asset)) return false;
   const cx = Math.min(LEVEL_W - 1, Math.floor(x * LEVEL_W)),
-    cy = Math.min(LEVEL_H - 1, Math.floor(y * LEVEL_H)),
-    k = P.tool === 'erase' ? '' : pixelInfo(P.asset).kind === 'wall' ? 'w' : 'f';
+    cy = Math.min(LEVEL_H - 1, Math.floor(y * LEVEL_H));
+  if (P.tool === 'pick') {
+    /* pick a tile: the one under the pointer becomes the brush */
+    const t = scene.level && scene.level.pal[parseInt(scene.level.cells[cy * LEVEL_W + cx], 36) - 1];
+    if (!t) return false;
+    Object.assign(P, { asset: t.a, tool: 'brush', cat: (PIXEL.find((c) => c.items.some((i) => i.asset === t.a)) || {}).id || P.cat });
+    return 'picked';
+  }
+  const k = P.tool === 'erase' ? '' : pixelInfo(P.asset).kind === 'wall' ? 'w' : 'f';
   let any = false;
   for (let j = 0; j < P.size; j++)
     for (let i = 0; i < P.size; i++) {
@@ -628,12 +670,13 @@ export function screenPaint(kit) {
       { class: 'row' },
       chip('Brush', P.tool === 'brush', () => (P.tool = 'brush'), { 'data-tool': 'brush' }),
       chip('Rub out', P.tool === 'erase', () => (P.tool = 'erase'), { 'data-tool': 'erase' }),
+      chip('Pick a tile', P.tool === 'pick', () => (P.tool = 'pick'), { 'data-tool': 'pick', title: 'Click a tile on the stage to paint with it' }),
     ),
     h(
       'div',
       { class: 'row' },
       h('span', { class: 'dim small' }, 'Size'),
-      [1, 2, 3].map((n) => chip(`${n}×${n}`, P.size === n, () => (P.size = n), { 'data-size': n })),
+      [1, 2, 3, 4, 5].map((n) => chip(`${n}×${n}`, P.size === n, () => (P.size = n), { 'data-size': n })),
     ),
     h(
       'div',

@@ -1,10 +1,11 @@
 /* Pointer and keyboard on the stage during a story: selecting, dragging, recording moves, drawing (Director);
  * walking, pointing, choosing (Player). */
 import { paintAt } from './screens/scene.js';
+import { isDoll, handPoint } from '../core/dolls.js';
 import { battleCmd } from './battle-ui.js';
 import { clamp, clone } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app } from '../core/state.js';
-import { guidedPick, guidedMark, guidedTool } from './guided.js';
+import { G, guidedPick, guidedMark, guidedTool } from './guided.js';
 import { rid, r3, toast, $ } from '../core/dom.js';
 import { changed, rebuild, paint, undo, submit } from './turn.js';
 import { walkHero, setReply, hideVerbs, showThingMenu, intend, oneAction } from './walk.js';
@@ -95,8 +96,20 @@ stage.addEventListener('pointerdown', (ev) => {
     if (app.S.rules.type === 'adventure') return intend('Walk', null, p); // point and click: a click on the floor is where the hero goes
     return toast(app.draft.walked ? 'You have already walked this turn' : 'Press “Walk”, then click where you want to go');
   } else if (guidedTool() === 'paint') {
+    if (paintAt(app.draft, p.x, p.y) === 'picked') return rebuild(); // a tile was picked: the brush is ready
     drag = { paint: true };
-    paintAt(app.draft, p.x, p.y);
+  } else if (app.drawOn && G.pickPen) {
+    /* pick a colour: the line nearest the pointer */
+    let best = null;
+    for (const d of app.draft.drawing)
+      for (let i = 0; i + 1 < d.pts.length; i += 2) {
+        const dist = Math.hypot(d.pts[i] - p.x, (d.pts[i + 1] - p.y) * 0.75);
+        if (!best || dist < best.dist) best = { dist, c: d.c };
+      }
+    if (!best || best.dist > 0.05) return toast('No line there to pick a colour from');
+    pen.c = best.c;
+    G.pickPen = false;
+    return rebuild();
   } else if (app.drawOn) {
     if (app.draft.drawing.length >= 60) return toast('That is a lot of drawing — clear some first');
     drag = { stroke: { id: rid(), c: pen.c, w: pen.w, pts: [r3(p.x), r3(p.y)] } };
@@ -144,9 +157,10 @@ stage.addEventListener('pointermove', (ev) => {
   }
   const par = drag.e.tie && app.draft.entities.find((x) => x.id === drag.e.tie.to);
   if (par) {
-    // a tied thing: dragging changes how it is held
-    drag.e.tie.dx = r3(clamp(((p.x - par.x) / par.scale) * (par.flip ? -1 : 1), -1, 1));
-    drag.e.tie.dy = r3(clamp((p.y + 0.04 - par.y) / par.scale, -1, 1));
+    // a tied thing: dragging changes how it is held — in a hand, how it sits in that hand
+    const from = drag.e.tie.hand && isDoll(par.asset) ? handPoint(par, drag.e.tie.hand, par.flip) : { x: par.x, y: par.y - 0.04 };
+    drag.e.tie.dx = r3(clamp(((p.x - from.x) / par.scale) * (par.flip ? -1 : 1), -1, 1));
+    drag.e.tie.dy = r3(clamp((p.y - from.y - (drag.e.tie.hand ? 0.02 * drag.e.scale : 0)) / par.scale, -1, 1));
     return paint();
   }
   drag.e.x = clamp(p.x + drag.dx, 0, 1);

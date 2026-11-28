@@ -30,13 +30,24 @@ export function guidedKey() {
 /** At the start of the Director's turn: in a battle, the battle tools are what they need. */
 export function guidedStart(d) {
   G.did = [];
-  void d; // a paused battle is shown on the first screen: all the usual tools are there
+  /* the Player is investigating a close-up: the Director's turn opens on it, to answer what they did there */
+  if (d && d.inspect) Object.assign(G, { path: ['closeup'], cu: d.inspect.id, cuSel: d.point && d.point.cu === d.inspect.id ? d.point.id : '' });
 }
 
 /** Which stage tool the open screen needs: dragging records a path, or draws. */
 export function guidedTool() {
   const top = G.path[G.path.length - 1];
-  return top === 'move:rec' ? 'rec' : top === 'draw' ? 'draw' : top === 'base' ? 'base' : top === 'paint' ? 'paint' : '';
+  return top === 'move:rec'
+    ? 'rec'
+    : top === 'draw'
+      ? 'draw'
+      : top === 'base'
+        ? 'base'
+        : top === 'paint'
+          ? 'paint'
+          : top === 'closeup'
+            ? 'closeup'
+            : '';
 }
 
 const PICKERS = ['speak', 'move', 'give', 'tie']; // questions that start with "which one?"

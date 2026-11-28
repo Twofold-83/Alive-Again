@@ -30,6 +30,7 @@ export function onState(s) {
     return;
   } // dungeon mode has its own screen and its own engine
   const prev = app.S;
+  if (app.cuPending) s.closeups = app.cuPending; // the Director's close-up edits not yet confirmed by the server win
   normScene(s.scene);
   normScene(s.before);
   app.S = s;
@@ -153,7 +154,7 @@ function freshDraft() {
   } else {
     const me = hero(d);
     if (me) me.say = '';
-    Object.assign(d, playerFields(), { heroTrack: null, walked: false, reply: null, act: null });
+    Object.assign(d, playerFields(), { heroTrack: null, walked: false, reply: null, act: null, equip: null, openInspect: '', leftInspect: false });
     if (d.roll && d.roll.by === 'player') d.roll = null;
   }
   d.rollWant = 0;
@@ -261,7 +262,7 @@ function sameLook(a, b) {
 export function stepEmpty() {
   const f = asFrame(app.draft),
     base = asFrame(stepStart());
-  return sameLook(f, base) && !f.tracks.length && !f.burst && !f.sfx && !f.card && !f.travel && !f.award && !f.floats.length;
+  return sameLook(f, base) && !f.tracks.length && !f.burst && !f.sfx && !f.card && !f.travel && !f.award && !f.levelup && !f.floats.length;
 }
 /** The scene as the current step found it. */
 function stepStart() {
@@ -346,6 +347,9 @@ export async function submit() {
           point: app.draft.point,
           order: app.draft.order,
           use: app.draft.use,
+          equip: app.draft.equip || null,
+          openInspect: app.draft.openInspect || '',
+          leaveInspect: !!app.draft.leftInspect,
           roll,
           track: app.draft.heroTrack,
         };

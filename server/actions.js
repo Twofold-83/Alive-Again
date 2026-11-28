@@ -2,7 +2,7 @@
 import { fail } from './util.js';
 import { roleOf } from './rooms.js';
 import { actSubmit, actSettings, actEnd, actRoll, actBattle, actBattlePause, actBattleDirect, actSaveGame, actTest, actKeepStage } from './turns.js';
-import { actClaude, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
+import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 
 const ACTIONS = {
@@ -10,6 +10,7 @@ const ACTIONS = {
   settings: actSettings,
   claude: actClaude,
   saveScenes: actSaveScenes,
+  closeups: actCloseups,
   randomScene: actRandomScene,
   end: actEnd,
   roll: actRoll,

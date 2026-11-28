@@ -129,6 +129,11 @@ function react(e, verb) {
   const re = e.active && e.active.re && e.active.re[verb];
   if (!re) return false;
   if (re.used) e.used = true;
+  if (re.closeup && (app.S.closeups || []).some((x) => x.id === re.closeup)) {
+    app.draft.inspect = { id: re.closeup, over: 'black', narr: '' }; // a picture to investigate opens
+    app.draft.openInspect = re.closeup;
+    app.draft.leftInspect = false;
+  }
   app.draft.reacted = [...(app.draft.reacted || []).filter((r) => !(r.id === e.id && r.verb === verb)), { id: e.id, verb }].slice(-8);
   if (re.text) note(`${verb}: ${called(e)}`, re.text);
   else if ($('#reaction')) $('#reaction').remove();

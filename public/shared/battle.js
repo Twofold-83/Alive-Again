@@ -26,6 +26,8 @@
  *     end      { result }  'won' | 'lost' | 'fled' | 'stopped'
  * One blow never takes more than half of the hero's full health — except when the fight is meant to be impossible.
  */
+import { mod, newAttrs, weaponStats } from './stats.js';
+
 export const BATTLE_LEVELS = [
   // id, label, how much of the hero's health the fight should cost, hero's hit %, escape %, rounds an enemy lasts
   ['veryeasy', 'Very easy', 0.15, 95, 90, 1.5],
@@ -56,7 +58,11 @@ const HERO_ATK = 2,
 const HEALS = /potion|bandage|medicine|food|bread|apple|laudanum|pill|herb|elixir|water|wine|tea|soup|heal|meat|cheese|bottle/i;
 
 export const livingFoes = (scene) => scene.entities.filter((e) => e.hp != null && e.hp > 0 && e.id !== scene.heroId && !e.temp && !e.hidden);
-export const weaponOf = (scene) => scene.entities.find((e) => e.tie && e.tie.to === scene.heroId);
+/** What the hero fights with: a weapon in a hand (or tied to the hero), else nothing. */
+export const weaponOf = (scene) => {
+  const held = scene.entities.filter((e) => e.tie && e.tie.to === scene.heroId);
+  return held.find((e) => e.weapon) || held.find((e) => weaponStats(e)) || null;
+};
 export const itemHeals = (it) => HEALS.test(it.name || '') || HEALS.test(it.asset || '');
 const nameOf = (e, label) => e.name || label(e); // in a fight a nameless thing goes by what it looks like
 
@@ -163,112 +169,131 @@ export function fightRound(scene, move, names, label, rnd = Math.random) {
     events = [];
   let over = '';
   const hero = names.player,
-    foes = livingFoes(scene),
-    target = foes.find((e) => e.id === move.id) || foes[0],
-    weapon = weaponOf(scene);
+    target = livingFoes(scene).find((e) => e.id === move.id) || livingFoes(scene)[0],
+    weapon = weaponOf(scene),
+    arms = weaponStats(weapon) || { dmg: 0, speed: 0, hit: 0 },
+    me = { ...newAttrs(), ...(scene.sheet.attrs || {}) },
+    their = (foe) => ({ str: 10, phy: 10, spd: 10, ...(foe.stats || {}) });
   b.plan = b.plan || {};
   b.wards = b.wards || {};
-  /** The hero's blow lands on an enemy: its guard halves it once. */
+  /** The hero's blow lands on an enemy: its Physique takes some of it, its guard halves what is left. */
   const strike = (foe, dmg, ev) => {
     const warded = !!b.wards[foe.id];
+    dmg = Math.max(1, dmg - Math.max(0, mod(their(foe).phy)));
     if (warded) dmg = Math.max(1, Math.ceil(dmg / 2));
     delete b.wards[foe.id];
     foe.hp = Math.max(0, foe.hp - dmg);
     const down = foe.hp === 0;
     events.push({ ...ev, t: 'attack', who: heroId, target: foe.id, hit: true, dmg, guard: warded, hp: foe.hp, max: foe.maxHp, down });
+    if (down) events.push({ t: 'down', who: foe.id, text: `${nameOf(foe, label)} is beaten` });
     return down;
   };
-  b.guard = false;
-  if (move.move === 'attack' && target) {
-    const r = rnd(),
-      crit = r > 0.92,
-      dmg = Math.max(1, b.atk + (weapon ? WEAPON : 0) + Math.floor(rnd() * 3)) * (crit ? 2 : 1),
-      who = nameOf(target, label);
-    if (r < 1 - b.hit / 100) events.push({ t: 'attack', who: heroId, target: target.id, hit: false, text: `${hero} attacks ${who} — and misses` });
-    else
-      strike(target, dmg, {
-        crit,
-        weapon: weapon ? weapon.id : undefined,
-        text: crit
-          ? `${hero} lands a terrible blow on ${who}`
-          : weapon
-            ? `${hero} strikes ${who} with the ${nameOf(weapon, label).toLowerCase()}`
-            : `${hero} hits ${who}`,
-      });
-  } else if (move.move === 'defend') {
-    b.guard = true;
-    events.push({ t: 'defend', who: heroId, text: `${hero} defends` });
-  } else if (move.move === 'item') {
-    const it = scene.sheet.inv.find((i) => i.id === move.item);
-    if (!it) events.push({ t: 'wait', who: heroId, text: `${hero} fumbles for something to use` });
-    else {
-      scene.sheet.inv = scene.sheet.inv.filter((i) => i !== it);
-      const what = it.name || label({ asset: it.asset });
-      if (itemHeals(it) || !target) {
-        const before = hp.get();
-        hp.set(before + Math.max(3, Math.round(hp.max * 0.4)));
-        events.push({ t: 'heal', who: heroId, item: it.asset, amount: hp.get() - before, hp: hp.get(), max: hp.max, text: `${hero} uses ${what}` });
-      } else strike(target, 3 + Math.floor(rnd() * 3), { thrown: it.asset, text: `${hero} throws ${what} at ${nameOf(target, label)}` });
-    }
-  } else if (move.move === 'escape') {
-    const ok = rnd() * 100 < b.flee;
-    events.push({ t: 'escape', who: heroId, ok, text: ok ? `${hero} gets away` : `${hero} tries to escape — no way out` });
-    if (ok) over = 'fled';
-  } else events.push({ t: 'wait', who: heroId, text: `${hero} hesitates` });
-  for (const e of events) if (e.down) events.push({ t: 'down', who: e.target, text: `${nameOf(byId(scene, e.target), label)} is beaten` });
 
-  /* the enemies, each in turn: what the Director planned, or what chance brings */
-  if (!over)
-    for (const foe of livingFoes(scene)) {
-      const who = nameOf(foe, label),
-        r = rnd(),
-        planned = b.plan[foe.id],
-        act = planned || (r < 0.08 ? 'wait' : r > 0.88 ? 'heavy' : 'attack');
-      delete b.wards[foe.id]; // a guard lasts until the enemy acts again
-      if (act === 'wait') events.push({ t: 'wait', who: foe.id, text: `${who} holds back` });
-      else if (act === 'guard') {
-        b.wards[foe.id] = true;
-        events.push({ t: 'defend', who: foe.id, text: `${who} is on guard` });
-      } else if (act === 'flee') {
-        foe.hp = 0;
-        events.push({ t: 'leave', who: foe.id, text: `${who} runs away` });
-      } else {
-        const heavy = act === 'heavy'; // a heavy blow: double, but it misses more
-        if (rnd() >= (b.foeHit / 100) * (heavy ? 0.7 : 1))
-          events.push({
-            t: 'attack',
-            who: foe.id,
-            target: heroId,
-            heavy,
-            hit: false,
-            text: `${who} ${heavy ? 'swings wildly and misses' : 'attacks — and misses'}`,
-          });
-        else {
-          let dmg = (b.foeAtk + Math.floor(rnd() * 3)) * (heavy ? 2 : 1);
-          if (b.guard) dmg = Math.floor(dmg / 2);
-          if (b.level !== 'impossible') dmg = Math.min(dmg, Math.max(1, Math.ceil(hp.max / 2))); // no single blow ends a fair fight
-          hp.set(hp.get() - dmg);
-          const down = hp.get() <= 0;
-          events.push({
-            t: 'attack',
-            who: foe.id,
-            target: heroId,
-            heavy,
-            hit: true,
-            dmg,
-            guard: b.guard,
-            hp: hp.get(),
-            max: hp.max,
-            down,
-            text: `${who} ${heavy ? 'lands a heavy blow on' : 'hits'} ${hero}${b.guard ? ' (defended)' : ''}`,
-          });
-          if (down) {
-            over = 'lost';
-            break;
-          }
-        }
+  /** The hero's command. */
+  const heroActs = () => {
+    if (move.move === 'attack' && target && target.hp > 0) {
+      const r = rnd(),
+        crit = r > 0.92,
+        hit = Math.max(5, Math.min(99, b.hit + arms.hit)), // a weapon's aim
+        dmg = Math.max(1, b.atk + arms.dmg + mod(me.str) + Math.floor(rnd() * 3)) * (crit ? 2 : 1), // Strength and the weapon
+        who = nameOf(target, label);
+      if (r < 1 - hit / 100) events.push({ t: 'attack', who: heroId, target: target.id, hit: false, text: `${hero} attacks ${who} — and misses` });
+      else
+        strike(target, dmg, {
+          crit,
+          weapon: weapon ? weapon.id : undefined,
+          text: crit
+            ? `${hero} lands a terrible blow on ${who}`
+            : weapon
+              ? `${hero} strikes ${who} with the ${nameOf(weapon, label).toLowerCase()}`
+              : `${hero} hits ${who}`,
+        });
+    } else if (move.move === 'defend') {
+      b.guard = true;
+      events.push({ t: 'defend', who: heroId, text: `${hero} defends` });
+    } else if (move.move === 'item') {
+      const it = scene.sheet.inv.find((i) => i.id === move.item);
+      if (!it) events.push({ t: 'wait', who: heroId, text: `${hero} fumbles for something to use` });
+      else {
+        scene.sheet.inv = scene.sheet.inv.filter((i) => i !== it);
+        scene.entities = scene.entities.filter((e) => e.item !== it.id); // it was in a hand
+        const what = it.name || label({ asset: it.asset }),
+          foe = livingFoes(scene).find((e) => e.id === move.id) || livingFoes(scene)[0];
+        if (itemHeals(it) || !foe) {
+          const before = hp.get();
+          hp.set(before + Math.max(3, Math.round(hp.max * 0.4)));
+          events.push({ t: 'heal', who: heroId, item: it.asset, amount: hp.get() - before, hp: hp.get(), max: hp.max, text: `${hero} uses ${what}` });
+        } else strike(foe, 3 + Math.floor(rnd() * 3) + mod(me.str), { thrown: it.asset, text: `${hero} throws ${what} at ${nameOf(foe, label)}` });
       }
+    } else if (move.move === 'escape') {
+      const ok = rnd() * 100 < b.flee;
+      events.push({ t: 'escape', who: heroId, ok, text: ok ? `${hero} gets away` : `${hero} tries to escape — no way out` });
+      if (ok) over = 'fled';
+    } else events.push({ t: 'wait', who: heroId, text: `${hero} hesitates` });
+  };
+
+  /** An enemy's turn: what the Director planned, or what chance brings. */
+  const foeActs = (foe) => {
+    const who = nameOf(foe, label),
+      r = rnd(),
+      planned = b.plan[foe.id],
+      act = planned || (r < 0.08 ? 'wait' : r > 0.88 ? 'heavy' : 'attack');
+    delete b.wards[foe.id]; // a guard lasts until the enemy acts again
+    if (act === 'wait') return void events.push({ t: 'wait', who: foe.id, text: `${who} holds back` });
+    if (act === 'guard') {
+      b.wards[foe.id] = true;
+      return void events.push({ t: 'defend', who: foe.id, text: `${who} is on guard` });
     }
+    if (act === 'flee') {
+      foe.hp = 0;
+      return void events.push({ t: 'leave', who: foe.id, text: `${who} runs away` });
+    }
+    const heavy = act === 'heavy'; // a heavy blow: double, but it misses more
+    if (rnd() >= (b.foeHit / 100) * (heavy ? 0.7 : 1))
+      return void events.push({
+        t: 'attack',
+        who: foe.id,
+        target: heroId,
+        heavy,
+        hit: false,
+        text: `${who} ${heavy ? 'swings wildly and misses' : 'attacks — and misses'}`,
+      });
+    let dmg = (b.foeAtk + mod(their(foe).str) + Math.floor(rnd() * 3)) * (heavy ? 2 : 1); // its Strength
+    dmg = Math.max(0, dmg - mod(me.phy)); // the hero's Physique takes some of it
+    if (b.guard) dmg = Math.floor(dmg / 2);
+    if (b.level !== 'impossible') dmg = Math.min(dmg, Math.max(1, Math.ceil(hp.max / 2))); // no single blow ends a fair fight
+    hp.set(hp.get() - dmg);
+    const down = hp.get() <= 0;
+    events.push({
+      t: 'attack',
+      who: foe.id,
+      target: heroId,
+      heavy,
+      hit: true,
+      dmg,
+      guard: b.guard,
+      hp: hp.get(),
+      max: hp.max,
+      down,
+      text: `${who} ${heavy ? 'lands a heavy blow on' : 'hits'} ${hero}${b.guard ? ' (defended)' : ''}`,
+    });
+    if (down) over = 'lost';
+  };
+
+  /* who goes first: the faster. An enemy quicker than the hero acts before the hero's command */
+  b.guard = move.move === 'defend'; // a defence counts against every blow of the round, also those that come first
+  const heroSpeed = me.spd + arms.speed,
+    order = livingFoes(scene)
+      .map((f, i) => ({ f, s: their(f).spd, i }))
+      .sort((a, z) => z.s - a.s || a.i - z.i);
+  const quick = order.filter((x) => x.s > heroSpeed),
+    slow = order.filter((x) => x.s <= heroSpeed);
+  for (const { f } of quick) if (!over && f.hp > 0) foeActs(f);
+  if (!over) {
+    if (move.move === 'defend') b.guard = false; // heroActs sets it again and tells it
+    heroActs();
+  }
+  for (const { f } of slow) if (!over && f.hp > 0 && !f.temp) foeActs(f);
   if (!over && !livingFoes(scene).length) over = 'won';
   if (over) events.push({ t: 'end', result: over, text: over === 'won' ? 'Victory!' : over === 'fled' ? 'Got away!' : `${hero} is defeated…` });
   scene.entities = scene.entities.filter((e) => e.id === heroId || e.hp == null || e.hp > 0); // the beaten and the fled are gone

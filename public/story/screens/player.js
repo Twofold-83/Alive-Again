@@ -4,6 +4,8 @@ import { BATTLE_LEVELS, planBattle } from '../../shared/battle.js';
 import { h, clamp, add } from '../../core/dom.js';
 import { glyphNode } from '../../stage/render.js';
 import { G } from '../guided.js';
+import { ATTRS, ATTR_MIN, ATTR_MAX, mod, signed, attrName, newWeapon } from '../../shared/stats.js';
+import { weaponEditor } from './things.js';
 
 /* ================= ? choices ================= */
 /* ================= ? ask the Player: exactly what they may do next turn ================= */
@@ -115,6 +117,16 @@ export function screenAsk(kit) {
         a.image = 'c:' + id;
         c.rebuild();
       }),
+      S.rules.type === 'adventure' &&
+        h(
+          'button',
+          {
+            id: 'askInvestigate',
+            title: 'Hot spots, things on the picture, actions — it stays until they press Exit',
+            onclick: () => kit.enter('closeup'),
+          },
+          'Investigate mode → a close-up',
+        ),
       h('small', { class: 'dim' }, 'Where it is shown'),
       h(
         'div',
@@ -193,6 +205,26 @@ export function screenAsk(kit) {
           ),
         ),
       ),
+      S.rules.type === 'adventure' && h('small', { class: 'dim' }, 'A skill check? Add a stat to the roll'),
+      S.rules.type === 'adventure' &&
+        h(
+          'div',
+          { class: 'chips wrap', id: 'rollStat' },
+          [['', 'No stat'], ...ATTRS.map(([k, label]) => [k, `${label} ${signed(mod(d.sheet.attrs[k]))}`])].map(([k, label]) =>
+            h(
+              'button',
+              {
+                'data-stat': k,
+                class: (a.stat || '') === k ? 'on' : '',
+                onclick: () => {
+                  a.stat = k;
+                  c.rebuild();
+                },
+              },
+              label,
+            ),
+          ),
+        ),
     );
   } else if (cur === 'place') {
     add(
@@ -484,9 +516,72 @@ export function screenBattle(kit) {
 
 /* ================= the Player's sheet ================= */
 export function screenSheet(kit) {
-  const { p, c, d, S, code, enter, head, doneBtn, chips } = kit;
+  const { p, c, d, S, code, enter, head, doneBtn, chips, setup } = kit;
   head(`${S.names.player}’s sheet`);
   const m = c.mods();
+  /* the six stats: 1 to 18; the first three count in a fight, all six in a skill check */
+  if (S.rules.type === 'adventure') {
+    const at = d.sheet.attrs;
+    const step = (k, by) => {
+      at[k] = clamp(at[k] + by, ATTR_MIN, ATTR_MAX);
+      c.changedQuiet();
+      c.rebuild();
+    };
+    add(
+      p,
+      h('small', { class: 'dim' }, `Stats (1–18, 10 is ordinary). ${S.turn === 0 ? 'These are the hero’s starting stats.' : ''}`),
+      h(
+        'div',
+        { class: 'attrgrid', id: 'attrs' },
+        ATTRS.map(([k, label, means]) =>
+          h(
+            'div',
+            { class: 'row attrrow', 'data-attr': k },
+            h('b', { class: 'grow', title: means }, label, h('small', { class: 'dim' }, means ? ' — ' + means : '')),
+            h('button', { title: 'One less', onclick: () => step(k, -1) }, '−'),
+            h('span', { class: 'attrval' }, String(at[k]), h('small', { class: 'dim' }, ` ${signed(mod(at[k]))}`)),
+            h('button', { title: 'One more', onclick: () => step(k, 1) }, '+'),
+            h(
+              'button',
+              {
+                class: 'levelup',
+                title: `Level up: ${S.names.player} sees “${label} increased” as the step plays`,
+                disabled: at[k] >= ATTR_MAX,
+                onclick: () => {
+                  const by = Math.min(G.lvlBy || 1, ATTR_MAX - at[k]);
+                  at[k] += by;
+                  d.levelup = { stat: k, by, to: at[k] };
+                  if (!setup) G.log.push(`Level up: ${label} +${by}`);
+                  c.changedQuiet();
+                  c.rebuild();
+                },
+              },
+              '▲ Level up',
+            ),
+          ),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'row' },
+        h('span', { class: 'dim small' }, 'A level up raises a stat by'),
+        [1, 2, 3].map((n) =>
+          h(
+            'button',
+            {
+              class: (G.lvlBy || 1) === n ? 'on' : '',
+              onclick: () => {
+                G.lvlBy = n;
+                c.rebuild();
+              },
+            },
+            '+' + n,
+          ),
+        ),
+      ),
+      d.levelup && h('p', { class: 'dim small' }, `This step: ${attrName(d.levelup.stat)} goes up by ${d.levelup.by}, with a fanfare.`),
+    );
+  }
   if (m.stats) {
     add(
       p,
@@ -531,20 +626,64 @@ export function screenSheet(kit) {
             { class: 'chips wrap' },
             d.sheet.inv.map((it) =>
               h(
-                'button',
-                {
-                  title: 'Take it away',
-                  onclick: () => {
-                    d.sheet.inv = d.sheet.inv.filter((x) => x !== it);
-                    c.rebuild();
+                'span',
+                { class: 'invedit' },
+                h(
+                  'button',
+                  {
+                    title: 'Take it away',
+                    onclick: () => {
+                      d.sheet.inv = d.sheet.inv.filter((x) => x !== it);
+                      d.entities = d.entities.filter((e) => e.item !== it.id); // out of the hero's hand too
+                      c.rebuild();
+                    },
                   },
-                },
-                glyphNode(code, it.asset, 'mini'),
-                ' ✕',
+                  glyphNode(code, it.asset, 'mini'),
+                  ' ✕',
+                ),
+                h(
+                  'button',
+                  {
+                    class: it.weapon ? 'on' : '',
+                    title: it.weapon ? 'A weapon — press to change its stats' : 'Make it a weapon',
+                    onclick: () => {
+                      it.weapon ||= newWeapon();
+                      G.invWeapon = G.invWeapon === it.id ? '' : it.id;
+                      c.rebuild();
+                    },
+                  },
+                  '⚔',
+                ),
               ),
             ),
           )
         : h('p', { class: 'dim small' }, 'Empty.'),
+      (() => {
+        const it = d.sheet.inv.find((x) => x.id === G.invWeapon && x.weapon);
+        if (!it) return null;
+        const redo = () => {
+          for (const e of d.entities) if (e.item === it.id) e.weapon = { ...it.weapon }; // in a hand, the same
+          c.changedQuiet();
+          c.rebuild();
+        };
+        return h(
+          'div',
+          { class: 'card' },
+          h('h3', {}, `${it.name || 'Item'} — weapon`),
+          weaponEditor(it.weapon, redo),
+          h(
+            'button',
+            {
+              onclick: () => {
+                it.weapon = null;
+                G.invWeapon = '';
+                redo();
+              },
+            },
+            'Not a weapon after all',
+          ),
+        );
+      })(),
       h(
         'button',
         {

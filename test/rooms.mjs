@@ -165,6 +165,45 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   r = fightRound(sc, { move: 'defend' }, names, label, () => 0.5);
   assert.deepEqual([r.over, r.events.map((e) => e.t).join()], ['won', 'defend,leave,end'], 'an enemy that runs is out of the fight');
 }
+/* stats in battle: Speed decides who goes first, Strength hits harder, Physique takes some of it, a weapon's own numbers */
+{
+  const { fightRound, cleanBattle, planBattle } = await import('../public/shared/battle.js');
+  const { newScene, newEntity } = await import('../public/shared/scene-model.js');
+  const { mod, cleanAttrs, cleanWeapon, rollText } = await import('../public/shared/stats.js');
+  assert.deepEqual([mod(1), mod(10), mod(11), mod(14), mod(18)], [-5, 0, 0, 2, 4]);
+  assert.deepEqual(cleanAttrs({ str: 40, phy: -3, spd: 'x' }), { str: 18, phy: 1, spd: 10, int: 10, cha: 10, luk: 10 }, 'stats are 1 to 18');
+  assert.equal(rollText({ value: 12, stat: 'str', mod: 2, total: 14 }), '12 + 2 Strength = 14');
+  const names = { player: 'Hero', director: 'D' },
+    label = () => 'imp';
+  const fresh = (foeStats) => {
+    const sc = newScene(),
+      plan = planBattle('medium', { heroHp: 10, weapon: false, foes: 1 });
+    sc.entities.push(newEntity('p:ghoul', { id: 'f', hp: 50, maxHp: 50, stats: foeStats }));
+    sc.battle = cleanBattle({ ...plan, round: 1, hit: 100 });
+    return sc;
+  };
+  let sc = fresh({ spd: 15 });
+  let r = fightRound(sc, { move: 'attack', id: 'f' }, names, label, () => 0.5);
+  assert.deepEqual(
+    r.events.map((e) => e.who),
+    ['f', sc.heroId],
+    'the faster enemy strikes before the hero',
+  );
+  sc = fresh({ spd: 15 });
+  sc.sheet.attrs.spd = 16;
+  r = fightRound(sc, { move: 'attack', id: 'f' }, names, label, () => 0.5);
+  assert.equal(r.events[0].who, sc.heroId, 'unless the hero is faster still');
+  const blow = (attrs, foe, weapon) => {
+    const s2 = fresh(foe);
+    Object.assign(s2.sheet.attrs, attrs);
+    if (weapon) s2.entities.push(newEntity('p:dagger-ritual', { id: 'w', tie: { to: s2.heroId, dx: 0, dy: 0, front: true }, weapon: cleanWeapon(weapon) }));
+    return fightRound(s2, { move: 'attack', id: 'f' }, names, label, () => 0.5).events.find((e) => e.who === s2.heroId).dmg;
+  };
+  const base = blow({}, {});
+  assert.equal(blow({ str: 16 }, {}) - base, 3, 'Strength 16 adds three');
+  assert.equal(base - blow({}, { phy: 14 }), 2, 'a tough enemy (Physique 14) takes two off');
+  assert.equal(blow({}, {}, { dmg: 6, speed: 0, hit: 0 }) - base, 6, 'a weapon adds its own damage');
+}
 /* every hand-drawn view named in the index is a file */
 {
   const fs = await import('node:fs');

@@ -381,7 +381,7 @@ export function screenRoot(kit) {
   );
   if (setup)
     add(p, h('div', { class: 'row' }, h('button', { class: 'grow', id: 'undoBtn', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo')));
-  const sheet = c.mods().inventory || c.mods().stats || c.mods().dice;
+  const sheet = c.mods().inventory || c.mods().stats || c.mods().dice || S.rules.type === 'adventure';
   add(
     p,
     h(
@@ -405,6 +405,8 @@ export function screenRoot(kit) {
       opt('floppy-disk', 'Save room', 'Keep this room for any story, bring a saved one back', () => enter('saveroom')),
       opt('map', 'Map & campaigns', `${(S.scenes || []).length} scenes — connect, copy, save the lot`, () => c.map()),
       sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
+      S.rules.type === 'adventure' &&
+        opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
       opt('question', `Ask ${S.names.player}`, 'Choices, a roll, a place, a target…', () => enter('ask')),
       opt('camera', 'Camera', 'Zoom in on something', () => enter('camera')),
       c.mods().points && opt('star', 'Award points', `${d.sheet.points || 0} so far`, () => enter('award')),

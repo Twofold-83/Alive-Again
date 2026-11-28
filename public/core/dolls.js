@@ -157,6 +157,22 @@ export function feelDoll(el, feel) {
   face.style.cssText = `background-image:url("doll/f-${el.dataset.head}.png");background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 0`;
 }
 /** Turn the joints of a figure made by dollNode. */
+/**
+ * Where a paper doll's hand is on the stage (fractions of the stage), and the angle of its arm — for a thing held
+ * in that hand. hand: 'l' or 'r' (the left or right of the picture); mirrored: the figure faces the other way.
+ * (One doll pixel is .0422 of the figure's font size, which is the stage's --u x scale x 0.74: see render.js.)
+ */
+export function handPoint(par, hand, mirrored) {
+  const pose = Array.isArray(par.pose) && par.pose.length === 5 ? par.pose : REST,
+    a = pose[hand === 'l' ? 1 : 2] || 0,
+    g = RIG[hand === 'l' ? 'al' : 'ar'],
+    rad = (a * Math.PI) / 180,
+    hx = g.x + g.px - 9 * Math.sin(rad), // the hand is nine pixels down the arm from the shoulder
+    hy = g.y + g.py + 9 * Math.cos(rad),
+    k = (0.0422 * 0.74 * (par.scale || 1)) / 8,
+    m = mirrored ? -1 : 1;
+  return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + ((hy - DOLL_H) * k * 4) / 3, a: a * m };
+}
 export function poseDoll(el, pose) {
   const a = Array.isArray(pose) && pose.length === 5 ? pose : REST;
   JOINTS.forEach((key, i) => {

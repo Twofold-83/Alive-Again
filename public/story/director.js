@@ -10,6 +10,7 @@ import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app } from '../core/state.js';
 import { act } from '../core/net.js';
 import { kept, workingOn, workOn } from '../core/kept.js';
+import { saveCloseups } from './closeup-ui.js';
 import {
   canUndo,
   undo,
@@ -56,7 +57,7 @@ const IDEAS = [
 ];
 function giveToPlayer(e) {
   if (app.draft.sheet.inv.length >= 24) return toast('The inventory is full');
-  app.draft.sheet.inv.push({ id: rid(), asset: e.asset, name: assetName(e.asset) });
+  app.draft.sheet.inv.push({ id: rid(), asset: e.asset, name: e.name || assetName(e.asset), weapon: e.weapon || null, eq: '' });
   removeEntity(e);
 }
 export function removeEntity(e) {
@@ -78,6 +79,9 @@ export const guidedCtx = {
   },
   pen,
   map: () => showMap(),
+  closeups: () => (app.S.closeups ||= []),
+  saveCloseups: () => saveCloseups(),
+  label: (asset) => assetName(asset),
   saveGame,
   get campaign() {
     return campaign; // preparing a campaign: save, save as, load

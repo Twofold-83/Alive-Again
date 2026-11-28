@@ -11,6 +11,7 @@ import { fail, str } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { cleanScene } from './scene.js';
+import { cleanCloseups, closeupForPlayer } from '../public/shared/closeups.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
 import { roomScene } from '../public/shared/rooms.js';
 
@@ -54,6 +55,7 @@ export function createRoom(body) {
     scene: roomScene(newScene()), // a new story opens in a dim old room
     history: [],
     assets: [],
+    closeups: [], // pictures to investigate (shared/closeups.js)
     rules: cleanRules({ type }),
     info: { title: '', text: '' },
   };
@@ -93,6 +95,7 @@ export function snapshot(room, name) {
     info: room.info,
     scene: room.scene,
     scenes: room.scenes || [],
+    closeups: room.closeups || [],
     assets: room.assets,
   };
 }
@@ -139,6 +142,7 @@ function restoreGame(room, g) {
     keepSets: !!st.keepSets,
     actLine: st.actLine !== false,
   };
+  room.closeups = cleanCloseups(g.closeups);
   room.turn = Math.max(0, Math.min(100000, Math.round(Number(g.turn) || 0)));
   room.whose = 'director';
   room.restored = true;
@@ -174,6 +178,15 @@ export function online(room, role) {
   return false;
 }
 
+/** The close-ups the Player may see: the one they investigate, and those a thing on the stage opens. */
+function playerCloseups(room) {
+  const want = new Set(),
+    sc = room.scene;
+  if (sc.inspect) want.add(sc.inspect.id);
+  for (const e of sc.entities)
+    if (e.active && e.active.re && !e.hidden) for (const r of Object.values(e.active.re)) if (r.closeup) want.add(r.closeup);
+  return (room.closeups || []).filter((c) => want.has(c.id)).map(closeupForPlayer);
+}
 function view(room, role) {
   const timed = room.deadline != null || room.remaining != null,
     seen = role === 'director' || room.hotseat ? (sc) => sc : playerView; // invisible things are the Director's alone
@@ -200,6 +213,7 @@ function view(room, role) {
     testing: !!room.test, // ...and tried out right now: all of it is undone when the test ends
     claude: directorAI.available(),
     scenes: role === 'director' || room.hotseat ? room.scenes || [] : undefined,
+    closeups: role === 'director' || room.hotseat ? room.closeups || [] : playerCloseups(room),
     historyLen: room.history.length,
     bot: room.bot || null,
     rpg: room.rpg || null,

@@ -9,9 +9,11 @@ import { assetUrl } from '../core/catalog.js';
 import { h } from '../core/dom.js';
 import { openCheck } from './dice.js';
 import { battleBox } from './battle-ui.js';
+import { openInventory } from './inventory.js';
 import { glyphNode } from '../stage/render.js';
 import { nameOf, pointText } from '../shared/scene-model.js';
 import { EMOTES } from '../shared/options.js';
+import { rollTotal, rollText } from '../shared/stats.js';
 import { $ } from '../core/dom.js';
 import { audio } from '../core/audio.js';
 import { myTurn, other, hero, app } from '../core/state.js';
@@ -122,9 +124,17 @@ function askBox(ask) {
     body = got
       ? h(
           'div',
-          { id: 'rolled', class: 'rolled ' + (!ask.dc ? '' : got.value >= ask.dc ? 'good' : 'bad') },
-          h('b', {}, String(got.value)),
-          h('span', {}, !ask.dc ? `You rolled ${got.value} on the d${got.sides}.` : got.value >= ask.dc ? `Success! ${need}` : `Failed. ${need}`),
+          { id: 'rolled', class: 'rolled ' + (!ask.dc ? '' : rollTotal(got) >= ask.dc ? 'good' : 'bad') },
+          h('b', {}, String(rollTotal(got))),
+          h(
+            'span',
+            {},
+            !ask.dc
+              ? `You rolled ${rollText(got)} on the d${got.sides}.`
+              : rollTotal(got) >= ask.dc
+                ? `${rollText(got)}: success! ${need}`
+                : `${rollText(got)}: failed. ${need}`,
+          ),
         )
       : opt(rp.decline ? 'You backed out — roll after all?' : `Roll the d${ask.sides}${ask.dc ? ` — you need ${ask.dc} or more` : ''}`, false, () =>
           check(ask),
@@ -331,6 +341,11 @@ function directorFoot() {
     ),
   ];
 }
+/** The Player's own screen: the hero, what they carry and hold, their stats. */
+function invButton() {
+  if (app.S.rules.type !== 'adventure' && !app.S.rules.modules.inventory) return null;
+  return h('button', { id: 'invBtn', class: 'grow', onclick: () => openInventory(rebuild) }, `Inventory (${app.draft.sheet.inv.length})`);
+}
 function playerFoot() {
   const me = hero(app.draft),
     mode = app.S.rules.player,
@@ -354,7 +369,7 @@ function playerFoot() {
       end(!app.draft.choices.includes(app.draft.action) || must),
     ];
   if (mode === 'limited' && app.draft.ask) return [ask.node, sayInput(me), app.draft.ask.kind === 'place' ? null : walk, end(must)]; // do exactly what was asked
-  return [ask.node, choices && choiceChips(), me && emoteChips(me), sayInput(me), freeAction(), aim, doll, walk, end()];
+  return [ask.node, choices && choiceChips(), me && emoteChips(me), sayInput(me), freeAction(), aim, doll, invButton(), walk, end()];
 }
 export function buildFoot() {
   const f = $('#foot'),

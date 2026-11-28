@@ -160,6 +160,17 @@ export function playCut(root, before, after, o, done) {
     const camMoved = JSON.stringify(before ? before.cam : null) !== JSON.stringify(after.cam),
       acting = after.entities.some((e) => e.once) || after.floats.length;
     t = tM + Math.max(trackEnd ? trackEnd + 250 : 0, moved || newStrokes.size || camMoved ? 950 : 300, acting ? 1100 : 0);
+    if (after.levelup) {
+      /* a stat goes up: a fanfare and a banner, for the Player above all */
+      at(t, () => {
+        view.levelup = after.levelup;
+        if (o.sfx) o.sfx('levelup');
+      });
+      t += 2600;
+      at(t, () => {
+        view.levelup = null;
+      });
+    }
     if (after.award) {
       at(t, () => {
         view.award = after.award;

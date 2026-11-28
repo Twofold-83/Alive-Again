@@ -16,6 +16,7 @@ import {
   screenAddOwn,
   screenActive,
   screenTie,
+  screenFight,
   screenExit,
 } from './things.js';
 import {
@@ -33,6 +34,7 @@ import {
   screenNarrate,
   screenDraw,
 } from './scene.js';
+import { screenCloseup } from './closeup.js';
 import { screenAsk, screenAward, screenBattle, screenSheet, screenGive } from './player.js';
 
 /** Every screen of the question tree, by the name used in G.path. */
@@ -70,6 +72,8 @@ export const SCREENS = {
   award: screenAward,
   active: screenActive,
   tie: screenTie,
+  closeup: screenCloseup,
+  fight: screenFight,
   exit: screenExit,
   battle: screenBattle,
   narrate: screenNarrate,

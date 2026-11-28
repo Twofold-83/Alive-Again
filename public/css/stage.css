@@ -244,3 +244,42 @@
 .ent.unseen { opacity: .32; } .ent.unseen.sel { opacity: .45; }
 .exit.unseen { opacity: .38; border-style: dashed; }
 .stage .startmark { position: absolute; transform: translate(-50%, -20%); padding: 0 .35em; font: 700 calc(var(--u) * .2)/1.4 var(--font); color: #0b0a10; background: #87c196; border: 1px solid #000; letter-spacing: .08em; pointer-events: none; }
+/* a stat goes up */
+.stage .levelov { position: absolute; inset: 0; z-index: 9360; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15em; pointer-events: none; text-align: center; background: radial-gradient(ellipse at 50% 50%, rgba(255, 210, 74, .22), transparent 62%); animation: levelin .45s cubic-bezier(.2, 1.6, .4, 1); }
+.stage .levelov[hidden] { display: none; }
+.stage .levelov b { font: 800 calc(var(--u) * .95)/1 var(--font); color: #ffe08a; letter-spacing: .05em; text-shadow: 0 .05em 0 #6b4a10, 0 0 .35em rgba(255, 190, 60, .8); animation: levelglow 1s ease-in-out infinite alternate; }
+.stage .levelov span { font: 700 calc(var(--u) * .36)/1.2 var(--font); color: #fff; text-shadow: 0 2px 0 #000, 0 0 .3em #000; }
+.stage .levelov small { font: 600 calc(var(--u) * .24)/1 var(--font); color: #e9e3d2; text-shadow: 0 2px 0 #000; }
+@keyframes levelin { from { transform: scale(.2) translateY(40%); opacity: 0; } }
+@keyframes levelglow { to { transform: scale(1.06); text-shadow: 0 .05em 0 #6b4a10, 0 0 .6em rgba(255, 220, 120, 1); } }
+
+/* ---- a close-up to investigate (stage/closeup.js, story/closeup-ui.js) ---- */
+#inspect { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; }
+#inspect.over { position: absolute; inset: 0; z-index: 9650; background: rgba(4, 3, 8, .7); }
+#inspect.black { position: fixed; inset: 0; z-index: 17500; background: #000; }
+#inspect .cutitle { color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
+#inspect.over { container-type: size; }
+#inspect .cuframe { position: relative; width: min(94cqw, calc((100cqh - 60px) * 4 / 3), 980px); aspect-ratio: 4 / 3; flex: none; }
+#inspect.black .cuframe { width: min(92vw, calc((100vh - 170px) * 4 / 3)); }
+.closeup { background: #050407 center / cover no-repeat; border: 2px solid; border-color: #000 var(--hi) var(--hi) #000; overflow: hidden; image-rendering: pixelated; }
+.closeup .cuthings, .closeup .cuspots { position: absolute; inset: 0; }
+.closeup .cuspots { pointer-events: none; z-index: 2000; }
+.closeup .cuthing { position: absolute; transform: translate(-50%, -100%); }
+.closeup .cuthing img.cupic { display: block; image-rendering: pixelated; }
+.closeup .cuthing.unseen { opacity: .35; }
+.closeup .cuthing.named { cursor: pointer; } .closeup .cuthing.named:hover img { filter: drop-shadow(0 0 2px #ffe08a); }
+.closeup .cuthing.named:hover::after, .closeup .cuspot:hover::after { content: attr(data-name); position: absolute; left: 50%; top: -1.6em; transform: translateX(-50%); padding: 1px 6px; background: rgba(0, 0, 0, .85); color: #e9e3d2; font: 15px/1.2 var(--font); white-space: nowrap; pointer-events: none; }
+.closeup .cuspot { position: absolute; pointer-events: auto; cursor: pointer; }
+.closeup .cuspot:hover { box-shadow: inset 0 0 0 1px rgba(255, 224, 138, .5); background: rgba(255, 224, 138, .06); }
+.closeup .cuspot.mark, .closeup .cuthing.mark img { outline: 2px solid var(--accent); }
+.closeup.edit .cuspot { border: 2px dashed #87c196; background: rgba(135, 193, 150, .12); cursor: move; }
+.closeup.edit .cuspot b { position: absolute; left: 3px; top: 1px; font: 14px/1.1 var(--font); color: #d7f0dd; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.closeup.edit .cuspot .cugrip { position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; background: #87c196; border: 1px solid #000; cursor: nwse-resize; }
+.closeup.edit .cuthing { cursor: move; } .closeup.edit .sel { outline: 2px solid #fff; outline-offset: 2px; }
+.closeup .cumenu { position: absolute; z-index: 3000; display: flex; flex-direction: column; gap: 3px; padding: 6px; min-width: 160px; background: var(--panel); border: 1px solid var(--accent); }
+.closeup .cumenu b { color: var(--accent); font-weight: normal; }
+#inspect .cubar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; width: min(94%, 980px); }
+#inspect.black .cubar { width: min(92vw, calc((100vh - 170px) * 4 / 3)); }
+#inspect .cubar button { min-height: 34px; padding: 2px 10px; } #inspect .cubar #cuExit { min-width: 110px; font-size: 1.1em; text-transform: uppercase; }
+#inspect .cunarr { margin: 0; max-width: 60em; text-align: center; color: #e9e3d2; white-space: pre-line; }
+#inspect .cuhint { margin-top: -2px; }

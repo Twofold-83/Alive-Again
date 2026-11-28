@@ -85,6 +85,7 @@ const E = {
   base: 'front',
   col: PALETTE[0],
   tool: 'pen',
+  size: 1, // the brush: 1 to 4 pixels square
   undo: [],
   name: '',
   cat: 'own',
@@ -251,9 +252,18 @@ function draw() {
       }
       return paint();
     }
-    p.px[i] = E.tool === 'erase' ? null : E.col;
-    g.fillStyle = p.px[i] || bg(x, y);
-    g.fillRect(x * cell, y * cell, cell, cell);
+    const n = E.size || 1,
+      o = (n - 1) >> 1;
+    for (let dy = 0; dy < n; dy++)
+      for (let dx = 0; dx < n; dx++) {
+        const X = x + dx - o,
+          Y = y + dy - o;
+        if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue;
+        const k = Y * p.w + X;
+        p.px[k] = E.tool === 'erase' ? null : E.col;
+        g.fillStyle = p.px[k] || bg(X, Y);
+        g.fillRect(X * cell, Y * cell, cell, cell);
+      }
   };
   let down = false;
   cv.addEventListener('pointerdown', (ev) => {
@@ -348,6 +358,28 @@ function draw() {
           'div',
           { class: 'spritetools' },
           h('div', { class: 'row' }, tool('pen', 'Draw'), tool('erase', 'Erase'), tool('fill', 'Fill'), tool('pick', 'Pick colour')),
+          h(
+            'div',
+            { class: 'row', id: 'brushSizes' },
+            h('span', { class: 'dim small' }, 'Brush'),
+            [1, 2, 3, 4].map((n) => btn(`${n}×${n}`, () => (E.size = n), { 'data-brush': n, class: (E.size || 1) === n ? 'on' : '' })),
+            h('span', { class: 'grow' }),
+            h(
+              'label',
+              { class: 'row anycol', title: 'Any colour at all' },
+              h('span', { class: 'dim small' }, 'Any colour'),
+              h('input', {
+                type: 'color',
+                id: 'spriteAnyCol',
+                value: /^#[0-9a-f]{6}$/i.test(E.col) ? E.col : '#888888',
+                oninput: (ev) => {
+                  E.col = ev.target.value;
+                  if (E.tool !== 'fill') E.tool = 'pen';
+                },
+                onchange: () => draw(),
+              }),
+            ),
+          ),
           h(
             'div',
             { class: 'swatches' },

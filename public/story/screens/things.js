@@ -3,6 +3,7 @@ import { isDoll, poseEditor } from '../../core/dolls.js';
 import { PIXEL, pixelInfo, picturesOf, catsWithOwn, OWN } from '../../core/catalog.js';
 import { h, clone, clamp, add } from '../../core/dom.js';
 import { FX, EMOTES, LIGHTS } from '../../shared/options.js';
+import { FIGHT_ATTRS, ATTR_MIN, ATTR_MAX, mod, signed, newWeapon } from '../../shared/stats.js';
 import { ENVIRONMENTS, OBJECT_CATS, environmentItems } from '../../shared/environments.js';
 import { G, buildGuided, short } from '../guided.js';
 import { shineSelect } from './scene.js';
@@ -209,6 +210,8 @@ export function screenThing(kit) {
           sel.solid,
         ),
       !isHero && b('', sel.active ? 'Clickable ✓' : 'Make it clickable', () => enter('active'), !!sel.active),
+      !isHero && b('', sel.weapon ? 'Weapon ✓' : 'Weapon', () => enter('fight'), !!sel.weapon),
+      !isHero && isBeing(sel) && b('', sel.stats ? 'Battle stats ✓' : 'Battle stats', () => enter('fight'), !!sel.stats),
       b(
         '',
         sel.tie ? 'Tied — change' : 'Tie to…',
@@ -237,6 +240,103 @@ export function screenThing(kit) {
     doneBtn(''),
   );
   return;
+}
+
+/** A being (a creature, a person) rather than a thing: it can have battle stats. */
+const isBeing = (e) => isDoll(e.asset) || pixelInfo(e.asset).group === 'char' || e.hp != null;
+/** A weapon's three numbers, each with − and +. Used for things on the stage and for items in the inventory. */
+export function weaponEditor(w, changed) {
+  const row = (k, label, lo, hi, unit) =>
+    h(
+      'div',
+      { class: 'row attrrow', 'data-wpn': k },
+      h('b', { class: 'grow' }, label),
+      h('button', { onclick: () => ((w[k] = Math.max(lo, w[k] - 1)), changed()) }, '−'),
+      h('span', { class: 'attrval' }, signed(w[k]) + unit),
+      h('button', { onclick: () => ((w[k] = Math.min(hi, w[k] + 1)), changed()) }, '+'),
+    );
+  return h(
+    'div',
+    { class: 'attrgrid weaponstats' },
+    row('dmg', 'Damage — added to every blow', 0, 20, ''),
+    row('speed', 'Speed — added to the hero’s Speed', -5, 5, ''),
+    row('hit', 'Aim — chance to hit', -50, 50, '%'),
+  );
+}
+/* ================= a weapon, and a being's battle stats ================= */
+export function screenFight(kit) {
+  const { p, c, sel, lab, back, head, doneBtn } = kit;
+  if (!sel) return back();
+  head(`${lab(sel)} in a fight`, 'What it does when the Player fights with it — or against it.');
+  const redo = () => {
+    c.changedQuiet();
+    c.rebuild();
+  };
+  add(
+    p,
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', {}, 'Weapon'),
+      h(
+        'button',
+        {
+          id: 'weaponToggle',
+          class: sel.weapon ? 'on' : '',
+          onclick: () => {
+            sel.weapon = sel.weapon ? null : newWeapon();
+            redo();
+          },
+        },
+        sel.weapon ? 'It is a weapon — press to make it an ordinary thing' : 'Make it a weapon',
+      ),
+      sel.weapon && weaponEditor(sel.weapon, redo),
+      h(
+        'p',
+        { class: 'dim small' },
+        'In the hero’s hand (or tied to the hero) a weapon adds its damage, speed and aim in a battle. Given to the hero, it stays a weapon in the inventory.',
+      ),
+    ),
+    isBeing(sel) &&
+      h(
+        'div',
+        { class: 'card' },
+        h('h3', {}, 'Battle stats'),
+        h(
+          'button',
+          {
+            id: 'foeStatsToggle',
+            class: sel.stats ? 'on' : '',
+            onclick: () => {
+              sel.stats = sel.stats ? null : { str: 10, phy: 10, spd: 10 };
+              redo();
+            },
+          },
+          sel.stats ? 'Its own stats — press to use ordinary ones' : 'Give it stats of its own',
+        ),
+        sel.stats &&
+          h(
+            'div',
+            { class: 'attrgrid' },
+            FIGHT_ATTRS.map(([k, label, means]) =>
+              h(
+                'div',
+                { class: 'row attrrow', 'data-foe-attr': k },
+                h('b', { class: 'grow', title: means }, label, h('small', { class: 'dim' }, ' — ' + means)),
+                h('button', { onclick: () => ((sel.stats[k] = Math.max(ATTR_MIN, sel.stats[k] - 1)), redo()) }, '−'),
+                h('span', { class: 'attrval' }, String(sel.stats[k]), h('small', { class: 'dim' }, ` ${signed(mod(sel.stats[k]))}`)),
+                h('button', { onclick: () => ((sel.stats[k] = Math.min(ATTR_MAX, sel.stats[k] + 1)), redo()) }, '+'),
+              ),
+            ),
+          ),
+        h(
+          'p',
+          { class: 'dim small' },
+          'Strength: its blows hurt more. Physique: the hero’s blows hurt it less. Speed: faster than the hero, it strikes first.',
+        ),
+      ),
+    doneBtn(''),
+  );
 }
 
 /** A paper-doll character: turn its head, arms and legs. Within a step the figure swings from the old pose into the new one. */
@@ -686,6 +786,20 @@ export function screenActive(kit) {
             }),
             h('span', {}, 'and change its look to “used”'),
           ),
+          (S.closeups || []).length > 0 &&
+            h(
+              'select',
+              {
+                'data-re-cu': v,
+                title: 'Open a picture to investigate',
+                onchange: (ev) => {
+                  re.closeup = ev.target.value;
+                  c.changedQuiet();
+                },
+              },
+              h('option', { value: '' }, 'and open no close-up'),
+              S.closeups.map((x) => h('option', { value: x.id, selected: re.closeup === x.id ? '' : null }, `and open the close-up “${x.name}”`)),
+            ),
         );
       }),
       h(
@@ -807,6 +921,31 @@ export function screenTie(kit) {
   else
     add(
       p,
+      isDoll(par.asset) &&
+        h(
+          'div',
+          { class: 'row', id: 'tieHand' },
+          h('span', { class: 'dim small' }, 'Held'),
+          [
+            ['l', 'Left hand'],
+            ['r', 'Right hand'],
+            ['', 'On the body'],
+          ].map(([hd, label]) =>
+            h(
+              'button',
+              {
+                'data-hand': hd,
+                class: 'grow' + ((sel.tie.hand || '') === hd ? ' on' : ''),
+                onclick: () => {
+                  Object.assign(sel.tie, hd ? { hand: hd, dx: 0, dy: 0 } : { hand: '', dx: 0.05, dy: -0.02 });
+                  c.changedQuiet();
+                  c.rebuild();
+                },
+              },
+              label,
+            ),
+          ),
+        ),
       h(
         'div',
         { class: 'row' },

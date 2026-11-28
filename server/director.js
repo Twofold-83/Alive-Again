@@ -4,6 +4,7 @@ import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS } from './config.
 import { uid, str, fail, num, r3, arr } from './util.js';
 import { broadcast, touch } from './rooms.js';
 import { cleanScene } from './scene.js';
+import { cleanCloseups } from '../public/shared/closeups.js';
 import { newScene } from '../public/shared/scene-model.js';
 import { directorOnly } from './turns.js';
 import { randomPlace } from './bots.js';
@@ -53,6 +54,14 @@ export async function actClaude(room, body, who) {
   } finally {
     room.aiBusy = false;
   }
+}
+/** The Director's close-ups: pictures to investigate, kept with the story (every change stays). */
+export function actCloseups(room, body, who) {
+  directorOnly(who);
+  room.closeups = cleanCloseups(body.list);
+  touch(room);
+  broadcast(room);
+  return { ok: true };
 }
 export async function actSaveScenes(room, body, who) {
   // the Director's prepared scenes (the scene workshop)

@@ -15,7 +15,9 @@ import {
 } from '../public/shared/battle.js';
 import { cutEstimate, rollDie, cleanScene, cleanTrackPts, cleanPose, cleanFeel } from './scene.js';
 import { cleanRules } from '../public/shared/rules.js';
-import { walkable, stepFields, playerFields } from '../public/shared/scene-model.js';
+import { mod } from '../public/shared/stats.js';
+import { closeupTarget } from '../public/shared/closeups.js';
+import { walkable, stepFields, playerFields, equipHands } from '../public/shared/scene-model.js';
 import { botMove } from './bots.js';
 import { act } from './actions.js';
 
@@ -173,7 +175,7 @@ function submitPlayer(room, body) {
     askRoll = 0,
     askTarget = null;
   if (ask && ask.kind === 'roll' && ask.rolled) {
-    answer = { kind: 'roll', dc: ask.dc }; // rolled already, in front of the Player (see actRoll)
+    answer = { kind: 'roll', dc: ask.dc, stat: ask.stat }; // rolled already, in front of the Player (see actRoll)
   } else if (ask && ans) {
     if (ask.kind === 'image' && ans.seen) answer = { kind: 'image' };
     else if (ask.kind === 'roll' && ans.decline)
@@ -210,6 +212,7 @@ function submitPlayer(room, body) {
       sc.felt = hero.feel; // told to the Director along with what the hero says and does
     }
   }
+  if (hero && body.equip && typeof body.equip === 'object') equipHands(sc, { l: str(body.equip.l, 24), r: str(body.equip.r, 24) }); // what the hero holds
   if (hero && mode !== 'tell') {
     // free and limited will: the hero may walk
     let x = num(body.x, 0, 1, hero.x),
@@ -235,11 +238,22 @@ function submitPlayer(room, body) {
     if (askTarget) sc.target = askTarget;
   }
   sc.order = [...new Set(arr(body.order).filter((k) => ['say', 'walk', 'act'].includes(k)))]; // the order the Player did things in, for the replay
+  /* a clickable thing opened a close-up for the Player: they may already have acted in it */
+  if (typeof body.openInspect === 'string' && (room.closeups || []).some((c) => c.id === body.openInspect))
+    for (const r of Array.isArray(body.reacted) ? body.reacted.slice(0, 8) : []) {
+      const e = r && sc.entities.find((x) => x.id === r.id),
+        re = e && e.active && e.active.re && e.active.re[r.verb];
+      if (re && re.closeup === body.openInspect) sc.inspect = { id: re.closeup, over: 'black', narr: '' };
+    }
   /* an action aimed at the stage: a verb, and the thing or the spot it is about */
   if (mode !== 'tell' && body.point && typeof body.point === 'object') {
     const verb = str(body.point.verb, 16) || 'Look at',
-      thing = sc.entities.find((e) => e.id === body.point.id && e.id !== sc.heroId);
-    if (thing) sc.point = { verb, id: thing.id };
+      thing = sc.entities.find((e) => e.id === body.point.id && e.id !== sc.heroId && !e.hidden),
+      cu = sc.inspect && body.point.cu === sc.inspect.id && (room.closeups || []).find((c) => c.id === sc.inspect.id),
+      inCu = cu && cu.verbs.includes(verb) && closeupTarget(cu, body.point.id);
+    if (inCu)
+      sc.point = { verb, cu: cu.id, id: inCu.id, name: inCu.name, where: cu.name }; // in a close-up
+    else if (thing) sc.point = { verb, id: thing.id };
     else if (Number.isFinite(Number(body.point.x)) && Number.isFinite(Number(body.point.y)))
       sc.point = { verb, x: r3(num(body.point.x, 0, 1, 0.5)), y: r3(num(body.point.y, 0, 1, 0.5)) };
   }
@@ -262,6 +276,7 @@ function submitPlayer(room, body) {
     if (re.used) e.used = true;
     sc.reacted.push({ id: e.id, verb: String(r.verb) });
   }
+  if (body.leaveInspect && !(sc.point && sc.point.cu)) sc.inspect = null; // the Player pressed Exit
   /* a trap sprung: the hero walked too close to something */
   const trap = typeof body.tripped === 'string' && sc.entities.find((e) => e.id === body.tripped && e.near);
   if (trap) {
@@ -422,6 +437,11 @@ export function actRoll(room, body, who) {
   if (!ask || ask.kind !== 'roll') throw fail(400, 'No roll was asked for');
   if (!ask.rolled) {
     ask.rolled = rollDie(ask.sides);
+    if (ask.stat) {
+      /* a skill check: the stat is added to what the die shows */
+      const m = mod(room.scene.sheet.attrs[ask.stat]);
+      Object.assign(ask.rolled, { stat: ask.stat, mod: m, total: ask.rolled.value + m });
+    }
     touch(room);
   }
   return { ok: true, rolled: ask.rolled, dc: ask.dc };

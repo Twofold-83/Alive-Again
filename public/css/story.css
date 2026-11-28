@@ -147,3 +147,44 @@ body.phone .verbgrid { grid-template-columns: repeat(3, 1fr); }
 #picture.over img { max-height: 62%; min-width: 0; max-width: 80%; }
 #picture.over p { font-size: 1.2em; text-shadow: 0 1px 3px #000; }
 #picture .picnarr { white-space: pre-line; color: #e9e3d2; min-height: 1.4em; }
+/* the six stats on the Director's sheet screen */
+.attrgrid { display: flex; flex-direction: column; gap: 3px; }
+.attrrow { gap: 4px; align-items: center; } .attrrow button { min-height: 28px; padding: 1px 8px; }
+.attrrow .attrval { min-width: 4.2em; text-align: center; font-size: 1.2em; } .attrrow .levelup { color: #ffe08a; }
+.invedit { display: inline-flex; gap: 2px; } .invedit button.on { color: #ffe08a; }
+
+/* ---- the Player's inventory screen ---- */
+.invscreen { position: fixed; inset: 0; z-index: 18000; display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; background: rgba(8, 7, 12, .97); }
+.invscreen[hidden] { display: none; }
+.invscreen h4 { margin: 4px 0; font-weight: normal; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; font-size: 15px; }
+.invbar { display: flex; align-items: center; gap: 18px; padding: 6px 12px; background: #000; border: 2px solid; border-color: #000 var(--hi) var(--hi) #000; font-size: 20px; }
+.invbar .invhp { position: relative; display: inline-flex; gap: 6px; align-items: center; padding: 0 10px; min-width: 180px; border: 1px solid var(--line); }
+.invbar .invhp b { position: relative; z-index: 1; } .invbar .invhp i { position: absolute; inset: 0 auto 0 0; background: #2e4835; z-index: 0; transition: width .4s; }
+.invbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(200px, 1fr) minmax(300px, 1.25fr); gap: 12px; }
+.invleft, .invright { display: flex; flex-direction: column; min-height: 0; }
+.invhands { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.invstats { display: flex; flex-direction: column; gap: 3px; }
+.invstat { display: grid; grid-template-columns: 1fr 2.4em 2.6em; align-items: center; gap: 4px; padding: 3px 8px; background: #16131c; border: 1px solid var(--line); font-size: 18px; }
+.invstat b { text-align: right; color: #ffe08a; font-size: 21px; } .invstat small { color: var(--dim); text-align: right; }
+.invhero { display: flex; align-items: flex-end; justify-content: center; padding: 10px; background: radial-gradient(ellipse at 50% 70%, #2a2232, #0d0b12 70%); border: 2px solid; border-color: #000 var(--hi) var(--hi) #000; overflow: hidden; }
+.invhero .invdoll { font-size: min(560px, 38vh); }
+.invhero img.invdoll { height: 80%; width: auto; image-rendering: pixelated; }
+.invgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; overflow-y: auto; align-content: start; padding-right: 2px; }
+.invslot { position: relative; aspect-ratio: 1; min-height: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #2a2732; border: 2px solid; border-color: var(--hi) #000 #000 var(--hi); }
+.invslot.empty { background: #1a1820; border-color: #000 #2e2b36 #2e2b36 #000; }
+.invslot.on { background: #4a3d16; outline: 2px solid var(--accent); outline-offset: -2px; }
+.invslot.held { background: #233328; }
+.invslot .invpic { width: 78%; height: 78%; object-fit: contain; image-rendering: pixelated; font-size: 40px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.invslot.hand { aspect-ratio: 1; } .invslot.hand small { position: absolute; bottom: 2px; font-size: 13px; color: var(--dim); }
+.invslot .eqmark { position: absolute; top: 3px; left: 5px; color: #87c196; font-size: 14px; } .invslot .wpnmark { position: absolute; top: 3px; right: 5px; color: #ffe08a; font-size: 14px; }
+.invfoot { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: stretch; }
+.invinfo { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: #000; border: 2px solid; border-color: #000 var(--hi) var(--hi) #000; font-size: 18px; min-height: 4.4em; }
+.invinfo b { font-size: 21px; color: #e9e3d2; }
+.invbtns { display: grid; grid-template-columns: repeat(3, minmax(110px, auto)); gap: 6px; }
+.invbtns button { min-height: 44px; font-size: 19px; text-transform: uppercase; letter-spacing: .05em; }
+.invbtns #invExit { grid-column: 3; }
+body.phone .invbody { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; } body.phone .invhero { display: none; } body.phone .invscreen { padding: 8px; }
+body.phone .invbtns { grid-template-columns: repeat(3, 1fr); } body.phone .invfoot { grid-template-columns: 1fr; }
+.anycol { gap: 6px; align-items: center; } .anycol input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--line); background: none; }
+
+#cuPics .cublack { font-size: 12px; background: #000; color: var(--dim, #8a8478); }

@@ -73,11 +73,12 @@ choice → narrower choices.
 | Narrate | One narration per step. |
 | Moment and sound | Shake, flash, confetti; sound effects in five groups — click one to hear it. |
 | Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, a surprise scene, story ideas. |
-| Draw on the stage | Freehand lines that draw themselves in playback. |
-| Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles. |
+| Draw on the stage | Freehand lines that draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
+| Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, or pick a tile from the floor to paint with. |
 | Save room | Keeps the stage as a room on this device, for any story; brings a saved room back. |
 | Map & campaigns | The scenes kept for this story and the ways between them, see below. |
-| The Player's sheet | Items, stats, points. |
+| The Player's sheet | Items (any of them can be a **weapon** with its own damage, speed and aim), the six stats, points, a **level up**. |
+| Close-ups | Pictures to investigate (adventures), see below. |
 | Ask the Player | Choices, a skill check, a picture to show, a place to go, a target to pick, a thing to give up. |
 | Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays. |
 | Battle | Pick the enemies and one of six difficulties; the fight then belongs to the Player (see below). |
@@ -147,7 +148,21 @@ The Director chooses one of three modes under Story settings, and can change it 
 - **Walking.** The hero finds its own way around walls and solid things; the same walk is replayed for the
   Director. One walk per turn (it can be taken back).
 - **Items.** Select an inventory item, then click something on stage: "uses the key on Old chest".
-- **A skill check.** The Director writes what the check is for and what number is needed. The Player's turn
+- **The inventory screen** (Inventory button): the hero as they look, the two hands, the six stats, health,
+  and everything carried in large slots. An item can be taken in the **left or right hand**: it is drawn in
+  that hand and follows it (the Director can drag it to sit right). A weapon in hand counts in a battle.
+- **Stats.** Strength (damage), Physique (defence) and Speed (who strikes first) work in battles by
+  themselves; Intelligence, Charisma and Luck mean what the Director decides. Each is 1–18; 10 is average and
+  every two points above it add one (14 → +2). The Director sets them when preparing a campaign, changes them
+  any time, and can make a **level up** of it: "Level up — Strength increased by 2", with a fanfare.
+- **Close-ups — investigating a picture.** The Director makes a picture to look into (what is inside the
+  fridge), puts things on it and draws hot spots, names them, and chooses which actions are offered (look at,
+  push, pull, use…). It is shown to the Player on black or over the stage — or opened by a clickable thing
+  (Open the fridge). The Player clicks a named thing or a hot spot and picks an action; that one action ends
+  their turn, and the Director's turn opens on the same close-up, ready to answer: change the picture, move
+  things around, give what was taken (it goes into the inventory and is gone from the picture). Every change
+  stays: leave with **Exit** and come back later, and the fridge is still without its ketchup.
+- **A skill check.** The Director writes what the check is for, what number is needed and, if they like, a stat that adds to the roll. The Player's turn
   opens on the card: Roll or Back out. The die tumbles, the result stands for three seconds, and the turn
   goes back to the Director.
 - **A battle** is a classic turn-based fight. The Director sets only the enemies and the difficulty (very easy
@@ -158,7 +173,8 @@ The Director chooses one of three modes under Story settings, and can change it 
   is shown before it has happened on the stage.
 - **The Director's hand on a fight.** While it lasts the Director can pause it, give anyone a line (spoken at
   once, then taken down again), decide an enemy's next move (attack, heavy blow, guard, hold back, run away),
-  change how hard it is, step in with every tool, or call it off.
+  change how hard it is, give each enemy its own Strength, Physique and Speed, step in with every tool, or call it off.
+  The fastest acts first: an enemy quicker than the hero (Speed plus the weapon's speed) strikes before the hero's command.
 
 Speech bubbles belong to the step they were said in: a new step starts without them, and no line survives
 into the other side's turn.
@@ -205,7 +221,7 @@ as icons, and what the Player did is read out like the log of an old adventure g
 - **Four pictures per thing.** Front and side, and each of them after someone used the thing (an open fridge,
   an unmade bed, a lit lamp) — all drawn by hand next to the sprite itself (`views` in `tools/big/*.js`, see
   `tools/make-big.js`; `--dump=<slug>` prints a sprite as text). A View row on each thing switches between them.
-- **Sprite editor.** Draws all four pictures of a thing. An edited library thing is saved as a campaign sprite
+- **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
   other player sees them. The character maker has mutations: more heads, arms and legs.
@@ -353,6 +369,7 @@ public/                   the browser
   shared/                 used by browser AND server, so every rule exists once
     scene-model.js        what a scene is: its fields by lifetime, names, base points, where the hero may stand
     battle.js             the battle: difficulty levels, planning a fight, one round
+    stats.js, closeups.js the six stats and weapons; close-ups (pictures to investigate)
     rooms.js              rooms in one press: themes, shapes, the level they make
     environments.js       the library sorted into settings, objects and beings
     options.js, sounds.js, rules.js   effects, lights, weather, feelings; tunes and sounds; story types and layers
@@ -371,6 +388,8 @@ public/                   the browser
     view.js               the tool column and the sheet
     player.js             the footer: the Player's controls, the button that ends a turn
     dice.js, battle-ui.js the skill check card; the battle for the Player, the watch card for the Director
+    inventory.js          the Player's inventory screen: hands, stats, items
+    closeup-ui.js         a close-up over the stage: the Player investigating, the Director arranging it
     director.js           what the Director's menu can do to the turn
     prep.js               the Director's shelf
     guided.js, screens/   the Director's menu: one function per screen (things, scene, player, story)
@@ -383,7 +402,7 @@ public/                   the browser
   shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters)
   css/                    style sheets by area; phone.css holds everything phone mode changes
   px/, doll/, packs/      the pixel-art library, the doll parts, art that replaces built-in pictures
-test/                     `npm test` (protocol, dungeon games, rooms and rules), `npm run test:e2e` (ten browser suites), `npm run sim`
+test/                     `npm test` (protocol, dungeon games, rooms and rules), `npm run test:e2e` (eleven browser suites), `npm run sim`
 tools/                    make-big.js + big/ (the library, drawn in code), make-dolls.js, make-sprites.js
 ```
 

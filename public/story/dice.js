@@ -5,6 +5,7 @@ import { h } from '../core/dom.js';
 import { act } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { app } from '../core/state.js';
+import { rollTotal, rollText, mod, signed, attrName } from '../shared/stats.js';
 
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 /** A die showing `value`: pips for a d6, the number on a twenty-sider. */
@@ -59,9 +60,11 @@ export function openCheck(ask, done) {
       if (++n > 11) {
         clearInterval(spin);
         holder.replaceChildren(dieFace(r.rolled.sides, r.rolled.value));
+        const total = rollTotal(r.rolled);
         holder.className = 'tumble landed';
-        const ok = !ask.dc || r.rolled.value >= ask.dc;
-        verdict.textContent = !ask.dc ? `You rolled ${r.rolled.value}.` : ok ? `${r.rolled.value} — success!` : `${r.rolled.value} — not enough.`;
+        const ok = !ask.dc || total >= ask.dc,
+          shown = rollText(r.rolled);
+        verdict.textContent = !ask.dc ? `You rolled ${shown}.` : ok ? `${shown} — success!` : `${shown} — not enough.`;
         verdict.className = 'verdict ' + (!ask.dc ? '' : ok ? 'good' : 'bad');
         if (ask.dc) audio.sfx(ok ? 'levelup' : 'fail');
         /* the result stands for three seconds, then the turn goes back to the Director */
@@ -81,7 +84,12 @@ export function openCheck(ask, done) {
       { class: 'checkcard' },
       h('small', { class: 'actlab' }, 'Skill check'),
       h('h2', {}, ask.text || 'Roll the die'),
-      h('p', { class: 'need' }, ask.dc ? `You need ${ask.dc} or more on a d${ask.sides}.` : `Roll a d${ask.sides}.`),
+      h(
+        'p',
+        { class: 'need' },
+        (ask.dc ? `You need ${ask.dc} or more on a d${ask.sides}` : `Roll a d${ask.sides}`) +
+          (ask.stat ? `, ${signed(mod(app.draft.sheet.attrs[ask.stat]))} for your ${attrName(ask.stat)} (${app.draft.sheet.attrs[ask.stat]}).` : '.'),
+      ),
       tray,
       verdict,
       buttons,

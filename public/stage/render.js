@@ -1,9 +1,10 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
-import { isDoll, dollNode, poseDoll, feelDoll } from '../core/dolls.js';
+import { isDoll, dollNode, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
 import { spriteView, pictureOf, assetLabel, backdropCss, pixelInfo } from '../core/catalog.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
+import { rollTotal, rollText, attrName } from '../shared/stats.js';
 import { baseOf, nameOf, called, pointText } from '../shared/scene-model.js';
 
 /** Fill in fields that older saved scenes do not have. */
@@ -65,8 +66,8 @@ export function actionParts(scene, pendingRoll) {
   if (scene.point) parts.push(['does', pointText(scene)]);
   if (scene.action) parts.push(['does', scene.action]);
   if (scene.roll && scene.roll.by === 'player') {
-    const need = a && a.kind === 'roll' && a.dc ? (scene.roll.value >= a.dc ? ` — success (needed ${a.dc})` : ` — fails (needed ${a.dc})`) : '';
-    parts.push(['rolls', `rolls ${scene.roll.value} (d${scene.roll.sides})${need}`]);
+    const need = a && a.kind === 'roll' && a.dc ? (rollTotal(scene.roll) >= a.dc ? ` — success (needed ${a.dc})` : ` — fails (needed ${a.dc})`) : '';
+    parts.push(['rolls', `rolls ${rollText(scene.roll)} (d${scene.roll.sides})${need}`]);
   } else if (pendingRoll) parts.push(['rolls', `will roll a d${pendingRoll}`]);
   return parts;
 }
@@ -148,13 +149,14 @@ export function renderStage(root, scene, o = {}) {
       h('div', { class: 'toldov', hidden: true }),
       h('div', { class: 'fightmsg', hidden: true }),
       h('div', { class: 'fightend', hidden: true }),
+      h('div', { class: 'levelov', hidden: true }),
     );
     nameLayer(root);
     const fit = () => root.style.setProperty('--u', root.clientWidth / 8 + 'px');
     new ResizeObserver(fit).observe(root);
     fit();
   }
-  const [world, actEl, narrEl, cardEl, diceEl, awardEl, , , bubbles, toldEl, fightEl, endEl] = root.children;
+  const [world, actEl, narrEl, cardEl, diceEl, awardEl, , , bubbles, toldEl, fightEl, endEl, levelEl] = root.children;
   const [bg, level, draw, marks, ents, darkEl, glowEl, weather, destEl, camEl, namesEl] = world.children;
   const code = o.code || '';
   const css = backdropCss(code, scene.backdrop);
@@ -265,6 +267,18 @@ export function renderStage(root, scene, o = {}) {
     const lift = (e.layer || 0) * 3000; // sent to the back / brought to the front by the Director
     const dy = (e.base && e.base.dy) || 0; // layered by its base line, not by where the picture happens to end
     if (!p || p === e || p.tie) return { x: e.x, y: e.y, z: Math.round((e.y + dy) * 1000) + 1 + (e.base ? 1 : 0) + lift };
+    if (e.tie.hand && isDoll(p.asset)) {
+      /* held in a hand: it goes where the hand goes, and turns with the arm */
+      const m = faces(p) ? -1 : 1,
+        hp = handPoint(p, e.tie.hand, m < 0);
+      return {
+        x: hp.x + e.tie.dx * p.scale * m,
+        y: hp.y + 0.02 * e.scale + e.tie.dy * p.scale,
+        z: Math.round(p.y * 1000) + 1 + (p.layer || 0) * 3000 + (e.tie.front ? 2 : -1),
+        held: p,
+        rot: hp.a,
+      };
+    }
     return {
       x: p.x + e.tie.dx * p.scale * (faces(p) ? -1 : 1),
       y: p.y + e.tie.dy * p.scale,
@@ -323,7 +337,7 @@ export function renderStage(root, scene, o = {}) {
       (unseen.has(e.id) ? ' unseen' : ''); // the Director sees it faintly
     el.dataset.name = nameOf(e); // shown when the pointer is over it — only once the Director has named it
     fxw.className = 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : '');
-    fxw.firstChild.style.rotate = `${e.rot || 0}deg`;
+    fxw.firstChild.style.rotate = `${(e.rot || 0) + (at.rot || 0)}deg`;
     fxw.firstChild.style.scale = faces(e) !== !!(at.held && faces(at.held)) ? '-1 1' : ''; // mirrored at once: nobody is seen turning round
     if (nameOf(e)) named.set(e.id, { name: nameOf(e), x: at.x, y: at.y - (tallOf(e.asset) * e.scale * SPRITE) / 6 }); // just above its head
     if (emote.textContent !== (e.emote || '')) emote.textContent = e.emote || '';
@@ -450,6 +464,20 @@ export function renderStage(root, scene, o = {}) {
   if (endEl && endEl.textContent !== (o.fightEnd || '')) {
     endEl.textContent = o.fightEnd || '';
     endEl.hidden = !o.fightEnd;
+  }
+  const lv = o.levelup ? `${o.levelup.stat}|${o.levelup.by}|${o.levelup.to}` : '';
+  if (levelEl && levelEl._key !== lv) {
+    levelEl._key = lv;
+    levelEl.hidden = !o.levelup;
+    levelEl.replaceChildren(
+      ...(o.levelup
+        ? [
+            h('b', {}, 'Level up!'),
+            h('span', {}, `${attrName(o.levelup.stat)} ${o.levelup.by >= 0 ? 'increased' : 'decreased'} by ${Math.abs(o.levelup.by)}`),
+            h('small', {}, `now ${o.levelup.to}`),
+          ]
+        : []),
+    );
   }
   const award = o.award ? `${o.award.n >= 0 ? '+' : ''}${o.award.n} *${o.award.text ? '\n' + o.award.text : ''}` : '';
   if (awardEl.textContent !== award) awardEl.textContent = award;

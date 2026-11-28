@@ -20,6 +20,8 @@
  *       tripped   the trap the hero walked into             felt, order   the hero's feeling; the order things were done in
  */
 
+import { newAttrs } from './stats.js';
+
 /** A level is a grid of tiles over the backdrop: LEVEL_W x LEVEL_H cells. */
 export const LEVEL_W = 16,
   LEVEL_H = 12;
@@ -28,7 +30,7 @@ export const MAX_ENTITIES = 80;
 
 /** Belongs to the step that made it: gone when the next step starts. */
 export function stepFields() {
-  return { tracks: [], burst: '', sfx: '', card: '', travel: '', award: null, floats: [] };
+  return { tracks: [], burst: '', sfx: '', card: '', travel: '', award: null, floats: [], levelup: null }; // levelup: { stat, by, to } — a stat goes up, with a fanfare
 }
 /** What the Player did on their turn (the die they rolled is `roll`, kept separately because either side can roll). */
 export function playerFields() {
@@ -50,7 +52,10 @@ export function newEntity(asset, props = {}) {
     emote: '',
     solid: false,
     active: null, // a thing the Player can click: { verbs: [...], re: { verb: { text, used } }, far } — what it answers to, and how; far: from anywhere
-    tie: null,
+    tie: null, // held by another thing: { to, dx, dy, front, hand: 'l' | 'r' | '' } — a hand of a paper doll moves with its arm
+    weapon: null, // a weapon: { dmg, speed, hit } (see shared/stats.js)
+    stats: null, // a being's fighting stats: { str, phy, spd }
+    item: '', // the inventory item this thing is, while the hero holds it in a hand
     hp: null,
     maxHp: null,
     once: '',
@@ -82,7 +87,7 @@ export function newScene() {
     sceneId: '',
     entities: [newEntity(HERO_ASSET, { id: 'hero' })],
     heroId: 'hero',
-    sheet: { inv: [], stats: [], points: 0 },
+    sheet: { inv: [], stats: [], points: 0, attrs: newAttrs() }, // inv: [{ id, asset, name, weapon, eq: 'l' | 'r' | '' }]
     battle: null,
     ...stepFields(),
     narration: '',
@@ -90,6 +95,7 @@ export function newScene() {
     steps: [],
     choices: [],
     ask: null,
+    inspect: null, // the Player is investigating a close-up: { id, over, narr } (see shared/closeups.js)
     ...playerFields(),
     roll: null,
   };
@@ -105,6 +111,7 @@ export function normScene(sc) {
   else if (sc.point && !sc.point.verb) Object.assign(sc, { point: { ...sc.point, verb: sc.action || 'Look at' }, action: '' });
   delete sc.verb;
   sc.sheet.inv ||= [];
+  sc.sheet.attrs = { ...newAttrs(), ...(sc.sheet.attrs || {}) };
   sc.sheet.stats ||= [];
   sc.sheet.points ??= 0;
   sc.entities = sc.entities.map((e) => {
@@ -147,7 +154,40 @@ export const called = (e) => nameOf(e) || 'this';
 export function pointText(scene, label = () => 'this') {
   const pt = scene.point,
     e = pt && pt.id && scene.entities.find((x) => x.id === pt.id);
+  if (pt && pt.cu) return `${pt.verb} ${pt.name || 'this'}${pt.where ? ` (${pt.where})` : ''}`; // in a close-up
   return pt ? `${pt.verb} ${e ? nameOf(e) || label(e) : 'here'}` : '';
+}
+
+/**
+ * The hero takes things from the inventory into their hands: want = { l: item id | '', r: item id | '' }.
+ * An item in a hand is a thing on the stage, tied to that hand (it follows the arm); an item is in one hand at most.
+ * Things already held stay as they are, so the Director's adjustment of how they sit in the hand is kept.
+ */
+export function equipHands(scene, want) {
+  const hero = scene.entities.find((e) => e.id === scene.heroId);
+  if (!hero || !want || typeof want !== 'object') return;
+  const inv = scene.sheet.inv,
+    pick = { l: inv.find((i) => i.id === want.l) || null, r: inv.find((i) => i.id === want.r) || null };
+  if (pick.l && pick.l === pick.r) pick.l = null;
+  const inHand = (e, hand) => e.tie && e.tie.to === hero.id && e.tie.hand === hand && e.item;
+  for (const hand of ['l', 'r']) {
+    const it = pick[hand];
+    scene.entities = scene.entities.filter((e) => !inHand(e, hand) || (it && e.item === it.id));
+    if (!it || scene.entities.some((e) => inHand(e, hand))) continue;
+    scene.entities.push(
+      newEntity(it.asset, {
+        id: `${hero.id}-hand-${hand}`.slice(-24),
+        item: it.id,
+        name: it.name || '',
+        weapon: it.weapon || null,
+        scale: 0.8,
+        x: hero.x,
+        y: hero.y,
+        tie: { to: hero.id, dx: 0, dy: 0, front: true, hand },
+      }),
+    );
+  }
+  for (const i of inv) i.eq = pick.l === i ? 'l' : pick.r === i ? 'r' : '';
 }
 
 /** The level cell under a point of the stage. */

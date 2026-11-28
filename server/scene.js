@@ -2,6 +2,8 @@
  * The shape of a scene itself is defined once, for browser and server, in public/shared/scene-model.js. */
 import { FEELS, LIGHTS } from '../public/shared/options.js';
 import { cleanBattle } from '../public/shared/battle.js';
+import { cleanInspect } from '../public/shared/closeups.js';
+import { ATTRS, cleanAttrs, cleanWeapon, cleanFoeStats } from '../public/shared/stats.js';
 import { MAX_ENTITIES, playerFields } from '../public/shared/scene-model.js';
 import crypto from 'node:crypto';
 import { arr, num, r3, str, uid, HEX } from './util.js';
@@ -16,7 +18,8 @@ function cleanReactions(re) {
   const out = {};
   if (re && typeof re === 'object')
     for (const [verb, r] of Object.entries(re).slice(0, 8))
-      if (r && typeof r === 'object' && (str(r.text, 240) || r.used)) out[str(verb, 16)] = { text: str(r.text, 240), used: !!r.used };
+      if (r && typeof r === 'object' && (str(r.text, 240) || r.used || r.closeup))
+        out[str(verb, 16)] = { text: str(r.text, 240), used: !!r.used, closeup: /^[\w-]{1,24}$/.test(r.closeup) ? r.closeup : '' }; // closeup: it opens a picture to investigate
   return out;
 }
 export function cleanFeel(f) {
@@ -64,6 +67,7 @@ function cleanAsk(a, ids) {
     narr: a.kind === 'image' ? str(a.narr, 400) : '', // a few lines told under the picture, typed out
     text: str(a.text, 120),
     sides: a.sides === 20 ? 20 : 6,
+    stat: a.kind === 'roll' && ATTRS.some((x) => x[0] === a.stat) ? a.stat : '', // a skill check: the stat is added to the roll
     dc: Math.round(num(a.dc, 0, 20, 0)),
     verb: str(a.verb, 20),
     places: arr(a.places)
@@ -87,14 +91,20 @@ function cleanSheet(s) {
   };
   for (const it of arr(s && s.inv).slice(0, 24)) {
     if (!it || typeof it !== 'object' || !str(it.asset, 80)) continue;
-    inv.push({ id: newId(it.id), asset: str(it.asset, 80), name: str(it.name, 30) });
+    inv.push({
+      id: newId(it.id),
+      asset: str(it.asset, 80),
+      name: str(it.name, 30),
+      weapon: cleanWeapon(it.weapon),
+      eq: it.eq === 'l' || it.eq === 'r' ? it.eq : '',
+    });
   }
   for (const st of arr(s && s.stats).slice(0, 8)) {
     if (!st || typeof st !== 'object' || !str(st.name, 20)) continue;
     const max = st.max == null || st.max === '' ? null : Math.round(num(st.max, 0, 9999, 0));
     stats.push({ id: newId(st.id), name: str(st.name, 20), value: Math.round(num(st.value, -9999, 9999, 0)), max });
   }
-  return { inv, stats, points: Math.round(num(s && s.points, -99999, 99999, 0)) };
+  return { inv, stats, points: Math.round(num(s && s.points, -99999, 99999, 0)), attrs: cleanAttrs(s && s.attrs) };
 }
 
 export function cleanScene(s, prev, inner) {
@@ -132,8 +142,17 @@ export function cleanScene(s, prev, inner) {
           : null,
       tie:
         e.tie && typeof e.tie === 'object' && typeof e.tie.to === 'string'
-          ? { to: str(e.tie.to, 24), dx: r3(num(e.tie.dx, -1, 1, 0)), dy: r3(num(e.tie.dy, -1, 1, 0)), front: e.tie.front !== false }
+          ? {
+              to: str(e.tie.to, 24),
+              dx: r3(num(e.tie.dx, -1, 1, 0)),
+              dy: r3(num(e.tie.dy, -1, 1, 0)),
+              front: e.tie.front !== false,
+              hand: e.tie.hand === 'l' || e.tie.hand === 'r' ? e.tie.hand : '',
+            }
           : null,
+      weapon: cleanWeapon(e.weapon),
+      stats: cleanFoeStats(e.stats),
+      item: str(e.item, 24),
       hp: e.hp == null ? null : Math.round(num(e.hp, 0, 9999, 1)),
       maxHp: e.hp == null ? null : Math.round(num(e.maxHp, 1, 9999, 1)),
       once: str(e.once, 12),
@@ -186,6 +205,7 @@ export function cleanScene(s, prev, inner) {
     roll: null, // a Director never sets what the Player did
     level: cleanLevel(s.level),
     ask: cleanAsk(s.ask, seen),
+    inspect: cleanInspect(s.inspect),
     exits: arr(s.exits)
       .slice(0, 12)
       .filter((x) => x && typeof x === 'object')
@@ -206,6 +226,10 @@ export function cleanScene(s, prev, inner) {
         : null,
     travel: str(s.travel, 60),
     award: s.award && typeof s.award === 'object' ? { n: Math.round(num(s.award.n, -9999, 9999, 0)), text: str(s.award.text, 60) } : null,
+    levelup:
+      s.levelup && ATTRS.some((a) => a[0] === s.levelup.stat)
+        ? { stat: s.levelup.stat, by: Math.round(num(s.levelup.by, -17, 17, 1)), to: Math.round(num(s.levelup.to, 1, 18, 10)) }
+        : null,
     floats: arr(s.floats)
       .slice(0, 12)
       .filter((f) => f && seen.has(f.id))
@@ -234,6 +258,7 @@ export function cutEstimate(scene, before, by) {
     if (sc.card) ms += 2100;
     if (sc.travel) ms += 2400;
     if (sc.award) ms += 1700;
+    if (sc.levelup) ms += 2600;
     if (sc.roll && !(sc.answer && sc.answer.kind === 'roll')) ms += 1700; // a roll the Director asked for was shown to the Player as it fell
     /* what the Player did is typed out for the Director, with what clickable things answered */
     let told = (sc.action || '').length + (sc.point ? 24 : 0) + (sc.target || sc.use ? 24 : 0);
