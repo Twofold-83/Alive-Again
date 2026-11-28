@@ -521,7 +521,9 @@ function layoutBubbles(root, layer, narrEl) {
     b.classList.toggle('moved', Math.abs(mx) > 10 || Math.abs(my) > 10); // its pointer would point at the wrong place
   }
 }
-export function burst(root, kind) {
+/** A shake, flash or hurt of the whole stage, or confetti. later(ms, fn) clears it away again: a timeline's own
+ * (stage/timeline.js), so it follows the timeline's speed and goes at once when the film is skipped. */
+export function burst(root, kind, later = (ms, fn) => setTimeout(fn, ms)) {
   if (kind === 'confetti') {
     const box = h(
       'div',
@@ -531,11 +533,11 @@ export function burst(root, kind) {
       ),
     );
     root.append(box);
-    setTimeout(() => box.remove(), 2600);
+    later(2600, () => box.remove());
     return;
   }
   root.classList.remove('b-shake', 'b-flash', 'b-hurt');
   void root.offsetWidth;
   root.classList.add('b-' + kind);
-  setTimeout(() => root.classList.remove('b-' + kind), 900);
+  later(900, () => root.classList.remove('b-' + kind));
 }
