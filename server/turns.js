@@ -175,7 +175,7 @@ function submitPlayer(room, body) {
     askRoll = 0,
     askTarget = null;
   if (ask && ask.kind === 'roll' && ask.rolled) {
-    answer = { kind: 'roll', dc: ask.dc, stat: ask.stat }; // rolled already, in front of the Player (see actRoll)
+    answer = { kind: 'roll', dc: ask.dc, ...(ask.stat ? { stat: ask.stat } : {}) }; // rolled already, in front of the Player (see actRoll)
   } else if (ask && ans) {
     if (ask.kind === 'image' && ans.seen) answer = { kind: 'image' };
     else if (ask.kind === 'roll' && ans.decline)
