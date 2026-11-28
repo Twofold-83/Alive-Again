@@ -4,7 +4,8 @@ import { FEELS, LIGHTS } from '../public/shared/options.js';
 import { cleanBattle } from '../public/shared/battle.js';
 import { cleanInspect } from '../public/shared/closeups.js';
 import { ATTRS, cleanAttrs, cleanWeapon, cleanFoeStats } from '../public/shared/stats.js';
-import { MAX_ENTITIES, playerFields } from '../public/shared/scene-model.js';
+import { MAX_ENTITIES, playerFields, newScene } from '../public/shared/scene-model.js';
+import { MAX_SCENES, MAX_STEPS, MAX_INV, MAX_STATS } from '../public/shared/limits.js';
 import crypto from 'node:crypto';
 import { arr, num, int, r3, str, uid, HEX, okId, okPic } from './util.js';
 
@@ -89,7 +90,7 @@ function cleanSheet(s) {
     seen.add(id);
     return id;
   };
-  for (const it of arr(s && s.inv).slice(0, 24)) {
+  for (const it of arr(s && s.inv).slice(0, MAX_INV)) {
     if (!it || typeof it !== 'object' || !str(it.asset, 80)) continue;
     inv.push({
       id: newId(it.id),
@@ -99,7 +100,7 @@ function cleanSheet(s) {
       eq: it.eq === 'l' || it.eq === 'r' ? it.eq : '',
     });
   }
-  for (const st of arr(s && s.stats).slice(0, 8)) {
+  for (const st of arr(s && s.stats).slice(0, MAX_STATS)) {
     if (!st || typeof st !== 'object' || !str(st.name, 20)) continue;
     const max = st.max == null || st.max === '' ? null : int(st.max, 0, 9999, 0);
     stats.push({ id: newId(st.id), name: str(st.name, 20), value: int(st.value, -9999, 9999, 0), max });
@@ -238,10 +239,30 @@ export function cleanScene(s, prev, inner) {
     steps: inner
       ? []
       : arr(s.steps)
-          .slice(0, 80)
+          .slice(0, MAX_STEPS)
           .filter((f) => f && typeof f === 'object')
           .map((f) => cleanScene(f, prev, true)),
   };
+}
+
+/** The Director's prepared scenes, for the map: each a place without the telling of a turn (no steps). */
+export function cleanMapScenes(list) {
+  const seen = new Set();
+  return arr(list)
+    .slice(0, MAX_SCENES)
+    .filter((x) => x && typeof x === 'object' && x.scene && typeof x.scene === 'object')
+    .map((x) => {
+      let id = str(x.id, 24) || uid();
+      if (seen.has(id)) id = uid();
+      seen.add(id);
+      return {
+        id,
+        name: str(x.name, 40) || 'Untitled scene',
+        mx: r3(num(x.mx, 0, 1, 0.5)),
+        my: r3(num(x.my, 0, 1, 0.5)),
+        scene: cleanScene(x.scene, newScene(), true),
+      };
+    });
 }
 
 /* How long the other side will be watching this turn play out, so it is not charged to their clock. */

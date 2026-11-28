@@ -7,6 +7,8 @@ import {
   fightTime,
   livingFoes,
   heroHealth,
+  startHealth,
+  itemHeals,
   weaponOf,
   planBattle,
   BATTLE_CMDS,
@@ -21,9 +23,9 @@ import { walkable, stepFields, playerFields, equipHands } from '../public/shared
 import { botMove } from './bots.js';
 import { act } from './actions.js';
 
-const botBusy = new Set();
+const botBusy = new Map(); // code -> the lock of the bot move being thought out: only its owner may lift it
 
-/* The clock only runs while BOTH players are connected. */
+/* The clock only runs while BOTH players are connected, and stands still while the Director holds a battle. */
 export function syncClock(room) {
   const timed = room.deadline != null || room.remaining != null;
   if (!timed || room.ended) {
@@ -32,7 +34,8 @@ export function syncClock(room) {
     room.remaining = null;
     return;
   }
-  const both = online(room, 'director') && online(room, 'player');
+  const held = room.whose === 'player' && room.scene.battle && room.scene.battle.paused,
+    both = online(room, 'director') && online(room, 'player') && !held;
   if (both && room.deadline == null) {
     room.deadline = Date.now() + room.remaining;
     room.remaining = null;
@@ -54,6 +57,18 @@ export function syncClock(room) {
   }
 }
 
+/** Give the one whose turn it is more time: what both sides watch now (a round of a battle) is not charged to them. */
+function extendClock(room, ms) {
+  if (room.deadline != null) {
+    clearTimeout(timers.get(room.code));
+    room.remaining = Math.max(0, room.deadline - Date.now());
+    room.deadline = null;
+  }
+  if (room.remaining == null) return;
+  room.remaining += ms;
+  syncClock(room);
+}
+
 /* Commit the current scene as a finished turn and hand over to the other side. */
 function advance(room, timeout, watching = 0) {
   if (timeout) {
@@ -66,6 +81,7 @@ function advance(room, timeout, watching = 0) {
   room.turn += 1;
   room.whose = room.whose === 'director' ? 'player' : 'director';
   room.lastTimeout = !!timeout;
+  if (!watching) room.fight = null; // a battle's last round is played at the start of the new turn; any other turn begins without one
   clearTimeout(timers.get(room.code));
   room.deadline = null;
   room.remaining =
@@ -88,7 +104,9 @@ function advance(room, timeout, watching = 0) {
 export function maybeBot(room) {
   if (room.rpg) return; // in dungeon mode the computer side lives in the host's browser
   if (!room.bot || room.ended || room.whose !== room.bot || botBusy.has(room.code)) return;
-  botBusy.add(room.code);
+  const lock = {},
+    release = () => botBusy.get(room.code) === lock && botBusy.delete(room.code); // a newer move may hold the lock by now
+  botBusy.set(room.code, lock);
   const turn = room.turn;
   const fighting = room.bot === 'player' && !!room.scene.battle, // a computer hero fights on, round after round
     seen = fighting && room.fight ? fightTime(room.fight.events) : 0; // ...once the last round has been watched
@@ -97,12 +115,12 @@ export function maybeBot(room) {
     try {
       if (room.turn !== turn || room.ended || rooms.get(room.code) !== room) return;
       if (fighting) {
-        botBusy.delete(room.code);
+        release();
         const b = room.scene.battle,
           foes = b ? livingFoes(room.scene) : [];
         if (!b || b.paused) return void setTimeout(() => maybeBot(room), 3000); // the Director holds the fight: look again later
         const hp = heroHealth(room.scene),
-          heal = room.scene.sheet.inv.find((i) => /potion|bandage|medicine|food|heal/i.test(i.name || i.asset || ''));
+          heal = room.scene.sheet.inv.find(itemHeals); // the same things that heal in the battle's own rules
         const move = hp.get() <= hp.max * 0.3 && heal ? { move: 'item', item: heal.id } : { move: 'attack', id: foes[0] && foes[0].id };
         return void (await act(room, room.tokens[room.bot], { ...move, type: 'battle', turn }));
       }
@@ -116,12 +134,12 @@ export function maybeBot(room) {
         memory: room.botMemory,
         history: room.history.slice(-6),
       });
-      botBusy.delete(room.code);
+      release();
       if (room.turn === turn && !room.ended) await act(room, room.tokens[room.bot], { ...move, type: 'submit', turn });
     } catch (e) {
       console.error('Bot turn failed:', e);
     } finally {
-      botBusy.delete(room.code);
+      release();
     }
   }, delay);
 }
@@ -139,6 +157,7 @@ function submitDirector(room, body) {
   if (roll) room.scene.roll = { by: 'director', ...roll };
   /* a battle belongs to the Player from here on: it starts, or goes on after a pause */
   const sc = room.scene;
+  if (sc.battle && livingFoes(sc).length) startHealth(sc);
   if (sc.battle && livingFoes(sc).length && heroHealth(sc).get() > 0) {
     sc.battle.paused = false;
     sc.ask = battleAsk(sc);
@@ -231,9 +250,9 @@ function submitPlayer(room, body) {
   }
   if (mode !== 'tell') {
     sc.use = sc.sheet.inv.some((i) => i.id === body.use) ? body.use : null;
-    const thing = sc.entities.find((e) => e.id === body.target && e.id !== sc.heroId);
+    const thing = sc.entities.find((e) => e.id === body.target && e.id !== sc.heroId && !e.hidden);
     if (thing && (mode === 'free' || sc.use)) sc.target = thing.id; // reach for it, or use an item on it
-    const ex = sc.exits.find((x) => x.id === body.exit && !x.locked);
+    const ex = sc.exits.find((x) => x.id === body.exit && !x.locked && !x.hidden);
     if (ex) sc.exit = ex.id;
     if (askTarget) sc.target = askTarget;
   }
@@ -309,6 +328,7 @@ export function actTest(room, body, who) {
     clearTimeout(timers.get(room.code));
     Object.assign(room, {
       scene: room.test.scene,
+      fight: null,
       turn: 0,
       whose: 'director',
       history: [],
@@ -356,6 +376,7 @@ export function actBattle(room, body, who) {
   sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over };
   if (!over) {
     sc.ask = battleAsk(sc);
+    extendClock(room, fightTime(events));
     touch(room);
     broadcast(room);
     maybeBot(room);
@@ -366,7 +387,8 @@ export function actBattle(room, body, who) {
 }
 /** Both sides are shown these events, played on the stage as it stood in `before`. */
 function showFight(room, before, events) {
-  room.fight = { n: ((room.fight && room.fight.n) || 0) + 1, before, events };
+  room.fightN = Math.max(room.fightN || 0, (room.fight && room.fight.n) || 0) + 1; // it only counts up: a browser plays every n it has not seen yet
+  room.fight = { n: room.fightN, before, events };
 }
 /** The battle is over: the health bars go, and the Director takes it from here. */
 function endBattle(room, card) {
@@ -389,12 +411,15 @@ export function actBattleDirect(room, body, who) {
   if (who.role !== 'director' && !room.hotseat) throw fail(403, 'Only the Director can do that');
   if (room.ended || room.whose !== 'player' || !b) return { ok: true, stale: true };
   const foe = livingFoes(sc).find((e) => e.id === body.id);
-  if (body.op === 'pause' || body.op === 'resume') b.paused = body.op === 'pause';
-  else if (body.op === 'say') {
+  if (body.op === 'pause' || body.op === 'resume') {
+    b.paused = body.op === 'pause';
+    syncClock(room);
+  } else if (body.op === 'say') {
     const e = sc.entities.find((x) => x.id === body.id),
-      text = str(body.text, 160);
-    if (!e || !text) throw fail(400, 'Who says what?');
-    showFight(room, clone(sc), [{ t: 'say', who: e.id, text }]);
+      line = str(body.text, 160);
+    if (!e || !line) throw fail(400, 'Who says what?');
+    showFight(room, clone(sc), [{ t: 'say', who: e.id, text: line }]);
+    extendClock(room, fightTime(room.fight.events));
   } else if (body.op === 'plan') {
     if (!foe) throw fail(400, 'That one is not in the fight');
     b.plan = b.plan || {};

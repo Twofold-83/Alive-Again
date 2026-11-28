@@ -1,14 +1,15 @@
 /* Things only the Director may ask for: "Tell Claude", the scenes on the map, a random place, custom art. */
 import * as directorAI from './director-ai.js';
 import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS } from './config.js';
-import { uid, str, fail, num, r3, arr } from './util.js';
+import { uid, str, fail } from './util.js';
 import { broadcast, touch } from './rooms.js';
-import { cleanScene } from './scene.js';
+import { cleanScene, cleanMapScenes } from './scene.js';
 import { cleanCloseups } from '../public/shared/closeups.js';
-import { newScene } from '../public/shared/scene-model.js';
 import { directorOnly } from './turns.js';
 import { randomPlace } from './bots.js';
 import { generateAsset } from './providers.js';
+
+const aiBusy = new Set(); // codes of stories whose last "Tell Claude" is still being worked on (never saved: a restart frees them)
 
 function storeAsset(room, kind, name, mime, data, link) {
   if (!ASSET_MIME.test(mime)) throw fail(400, 'Unsupported image type');
@@ -41,24 +42,26 @@ export async function actClaude(room, body, who) {
   const text = str(body.text, 600);
   if (!text) throw fail(400, 'Describe what should happen first');
   if ((room.aiCalls || 0) >= MAX_AI_CALLS) throw fail(429, 'This story has used up its Claude requests');
-  if (room.aiBusy) throw fail(429, 'Claude is still working on your last request');
+  if (aiBusy.has(room.code)) throw fail(429, 'Claude is still working on your last request');
   const raw = body.scene && typeof body.scene === 'object' ? body.scene : {};
   const scene = cleanScene(raw, room.scene);
   const said = { said: str(raw.said, 160), action: str(raw.action, 300), target: raw.target, use: raw.use, roll: room.scene.roll };
-  room.aiBusy = true;
+  aiBusy.add(room.code);
   try {
     const out = await directorAI.interpret(directorAI.describe({ text, scene, raw: said, rules: room.rules, names: room.names }));
     room.aiCalls = (room.aiCalls || 0) + 1;
     touch(room);
     return { ok: true, note: str(out && out.note, 300), scene: cleanScene(directorAI.applyOps(scene, out && out.ops, room.rules), room.scene) };
   } finally {
-    room.aiBusy = false;
+    aiBusy.delete(room.code);
   }
 }
 /** The Director's close-ups: pictures to investigate, kept with the story (every change stays). */
 export function actCloseups(room, body, who) {
   directorOnly(who);
   room.closeups = cleanCloseups(body.list);
+  /* a close-up that is gone can no longer be looked at */
+  for (const sc of [room.scene, ...room.scene.steps]) if (sc.inspect && !room.closeups.some((c) => c.id === sc.inspect.id)) sc.inspect = null;
   touch(room);
   broadcast(room);
   return { ok: true };
@@ -66,22 +69,7 @@ export function actCloseups(room, body, who) {
 export async function actSaveScenes(room, body, who) {
   // the Director's prepared scenes (the scene workshop)
   directorOnly(who);
-  const seen = new Set();
-  room.scenes = arr(body.scenes)
-    .slice(0, 40)
-    .filter((x) => x && typeof x === 'object' && x.scene && typeof x.scene === 'object')
-    .map((x) => {
-      let id = str(x.id, 24) || uid();
-      if (seen.has(id)) id = uid();
-      seen.add(id);
-      return {
-        id,
-        name: str(x.name, 40) || 'Untitled scene',
-        mx: r3(num(x.mx, 0, 1, 0.5)),
-        my: r3(num(x.my, 0, 1, 0.5)),
-        scene: cleanScene(x.scene, newScene(), true),
-      };
-    });
+  room.scenes = cleanMapScenes(body.scenes);
   touch(room);
   broadcast(room);
   return { ok: true };

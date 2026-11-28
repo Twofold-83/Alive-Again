@@ -26,7 +26,7 @@ import { newAttrs } from './stats.js';
 export const LEVEL_W = 16,
   LEVEL_H = 12;
 export const HERO_ASSET = 'p:hero';
-export const MAX_ENTITIES = 80;
+export { MAX_ENTITIES } from './limits.js';
 
 /** Belongs to the step that made it: gone when the next step starts. */
 export function stepFields() {
@@ -137,12 +137,21 @@ export function normScene(sc) {
  */
 export function playerView(sc) {
   if (!sc) return sc;
-  const hid = new Set((sc.entities || []).filter((e) => e.hidden).map((e) => e.id));
-  if (!hid.size && !(sc.exits || []).some((x) => x.hidden) && !(sc.steps || []).length) return sc;
-  const out = { ...sc };
+  const hid = new Set((sc.entities || []).filter((e) => e.hidden).map((e) => e.id)),
+    plan = sc.battle && sc.battle.plan && Object.keys(sc.battle.plan).length;
+  if (!hid.size && !plan && !(sc.exits || []).some((x) => x.hidden) && !(sc.steps || []).length) return sc;
+  const out = { ...sc },
+    seen = (id) => !hid.has(id);
   out.entities = sc.entities.filter((e) => !e.hidden && !(e.tie && hid.has(e.tie.to)));
   if (sc.exits) out.exits = sc.exits.filter((x) => !x.hidden);
-  if (sc.tracks) out.tracks = sc.tracks.filter((t) => !hid.has(t.id));
+  if (sc.tracks) out.tracks = sc.tracks.filter((t) => seen(t.id));
+  if (sc.floats) out.floats = sc.floats.filter((f) => seen(f.id));
+  if (sc.ask && sc.ask.targets) out.ask = { ...sc.ask, targets: sc.ask.targets.filter(seen) };
+  if (sc.battle) {
+    // what the Director planned for the coming round is a surprise
+    const wards = Object.fromEntries(Object.entries(sc.battle.wards || {}).filter(([id]) => seen(id)));
+    out.battle = { ...sc.battle, plan: {}, wards };
+  }
   if (sc.steps) out.steps = sc.steps.map(playerView);
   return out;
 }

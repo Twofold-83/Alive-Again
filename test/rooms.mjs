@@ -164,6 +164,15 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   sc.battle.plan = { g2: 'flee' };
   r = fightRound(sc, { move: 'defend' }, names, label, () => 0.5);
   assert.deepEqual([r.over, r.events.map((e) => e.t).join()], ['won', 'defend,leave,end'], 'an enemy that runs is out of the fight');
+  /* how healthy the hero is can be read without changing anything; a fight gives the hero a health bar */
+  const calm = newScene(),
+    me = calm.entities[0];
+  assert.deepEqual([heroHealth(calm).get(), heroHealth(calm).max, me.hp, me.maxHp], [10, 10, null, null]);
+  calm.entities.push(newEntity('p:ghoul', { id: 'g', hp: 50, maxHp: 50 }));
+  calm.battle = cleanBattle({ ...planBattle('medium', { heroHp: 10, foes: 1 }), round: 1, wards: { g: true, gone: true } });
+  fightRound(calm, { move: 'defend' }, names, label, () => 0.5);
+  assert.deepEqual([me.hp != null, me.maxHp], [true, 10]);
+  assert.deepEqual(Object.keys(calm.battle.wards), [], 'nobody guards who is gone, and a guard lasts until the enemy acts again');
 }
 /* stats in battle: Speed decides who goes first, Strength hits harder, Physique takes some of it, a weapon's own numbers */
 {
@@ -196,7 +205,8 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   const blow = (attrs, foe, weapon) => {
     const s2 = fresh(foe);
     Object.assign(s2.sheet.attrs, attrs);
-    if (weapon) s2.entities.push(newEntity('p:dagger-ritual', { id: 'w', tie: { to: s2.heroId, dx: 0, dy: 0, front: true }, weapon: cleanWeapon(weapon) }));
+    if (weapon)
+      s2.entities.push(newEntity('p:dagger-ritual', { id: 'w', tie: { to: s2.heroId, dx: 0, dy: 0, front: true }, weapon: cleanWeapon(weapon) }));
     return fightRound(s2, { move: 'attack', id: 'f' }, names, label, () => 0.5).events.find((e) => e.who === s2.heroId).dmg;
   };
   const base = blow({}, {});

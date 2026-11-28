@@ -12,9 +12,9 @@
  * presses Exit.
  */
 import { str, num, r3, okId, okPic } from './clean.js';
+import { MAX_CLOSEUPS } from './limits.js';
 
 export const CLOSEUP_VERBS = ['Look at', 'Push', 'Pull', 'Open', 'Use', 'Pick up', 'Give', 'Talk to', 'Attack'];
-export const MAX_CLOSEUPS = 60;
 
 /** Whatever a client sends becomes a valid close-up (or none). */
 export function cleanCloseup(c) {

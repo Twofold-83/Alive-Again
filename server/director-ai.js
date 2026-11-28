@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fail, uid, clamp, fin } from './util.js';
+import { MAX_ENTITIES, MAX_INV } from '../public/shared/limits.js';
 
 const require = createRequire(import.meta.url); // plug-in modules and optional libraries are loaded on demand
 
@@ -227,7 +228,7 @@ function applyOps(scene, ops, rules) {
   for (const op of Array.isArray(ops) ? ops.slice(0, 40) : []) {
     if (!op || typeof op !== 'object') continue;
     if (op.op === 'add') {
-      if (typeof op.look !== 'string' || !op.look.trim() || scene.entities.length >= 80) continue;
+      if (typeof op.look !== 'string' || !op.look.trim() || scene.entities.length >= MAX_ENTITIES) continue;
       const e = { id: 'ai-' + uid(), asset: '', x: 0.5, y: 0.8, scale: 1, flip: false, rot: 0, say: '', fx: '', emote: '' };
       tweak(e, op);
       scene.entities.push(e);
@@ -275,7 +276,7 @@ function applyOps(scene, ops, rules) {
           .slice(0, 3);
     } else if (op.op === 'give' && rules.modules.inventory) {
       const e = find(op);
-      if (e && e.id !== scene.heroId && scene.sheet.inv.length < 24) {
+      if (e && e.id !== scene.heroId && scene.sheet.inv.length < MAX_INV) {
         scene.sheet.inv.push({ id: uid(), asset: e.asset, name: '' });
         scene.entities = scene.entities.filter((x) => x !== e);
         scene.tracks = scene.tracks.filter((t) => t.id !== e.id);
