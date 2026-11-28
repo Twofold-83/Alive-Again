@@ -19,7 +19,7 @@ import { cutEstimate, rollDie, cleanScene, cleanTrackPts, cleanPose, cleanFeel }
 import { cleanRules } from '../public/shared/rules.js';
 import { mod } from '../public/shared/stats.js';
 import { closeupTarget } from '../public/shared/closeups.js';
-import { walkable, stepFields, playerFields, equipHands } from '../public/shared/scene-model.js';
+import { walkable, equipHands, newAsk, endStep } from '../public/shared/scene-model.js';
 import { botMove } from './bots.js';
 import { act } from './actions.js';
 
@@ -73,8 +73,7 @@ function extendClock(room, ms) {
 function advance(room, timeout, watching = 0) {
   if (timeout) {
     // nothing new was submitted: drop every one-turn extra so it does not play twice
-    Object.assign(room.scene, stepFields(), playerFields(), { roll: null, steps: [] });
-    if (room.whose === 'player') room.scene.choices = [];
+    endStep(room.scene, { did: true, roll: true, steps: true, choices: room.whose === 'player' });
   }
   room.history.push({ turn: room.turn, by: room.whose, at: Date.now(), timeout: !!timeout, scene: clone(room.scene) });
   if (room.history.length > MAX_HISTORY) room.history.shift();
@@ -167,17 +166,7 @@ function submitDirector(room, body) {
     if (sc.ask && sc.ask.kind === 'battle') sc.ask = null;
   }
 }
-const battleAsk = (sc) => ({
-  kind: 'battle',
-  image: '',
-  back: false,
-  text: `Battle — round ${sc.battle.round}`,
-  sides: 6,
-  dc: 0,
-  verb: '',
-  places: [],
-  targets: [],
-});
+const battleAsk = (sc) => newAsk('battle', { text: `Battle — round ${sc.battle.round}` });
 /** The Player ends a turn: only what a Player may change — the hero's line and walk, an action, an answer. */
 function submitPlayer(room, body) {
   const sc = room.scene,
@@ -215,12 +204,7 @@ function submitPlayer(room, body) {
     }
   }
   if (mode === 'limited' && ask && ask.kind !== 'battle' && !answer) throw fail(400, 'Do what the Director asked first');
-  Object.assign(sc, stepFields(), playerFields(), { steps: [] }); // the Director's one-turn extras are over
-  for (const e of sc.entities) {
-    if (e.id !== sc.heroId) e.say = '';
-    e.once = '';
-  } // lines already heard do not hang around
-  sc.entities = sc.entities.filter((e) => !e.temp);
+  endStep(sc, { did: true, steps: true, lines: 'others', once: true, temp: true }); // the Director's one-turn extras are over, and lines already heard
   if (hero && mode !== 'tell') {
     hero.say = str(body.say, 160);
     hero.emote = str(body.emote, 16);
@@ -361,9 +345,7 @@ export function actBattle(room, body, who) {
   if (!b) throw fail(400, 'There is no battle');
   if (b.paused) throw fail(409, 'The Director has paused the battle');
   if (!BATTLE_CMDS.some((c) => c[0] === body.move)) throw fail(400, 'That is not possible in a battle');
-  Object.assign(sc, stepFields(), playerFields(), { steps: [] });
-  sc.entities = sc.entities.filter((e) => !e.temp);
-  for (const e of sc.entities) Object.assign(e, { once: '', say: '' }); // what was said before the round is not left hanging over it
+  endStep(sc, { did: true, steps: true, lines: 'all', once: true, temp: true }); // what was said before the round is not left hanging over it
   const before = clone(sc);
   const foe = livingFoes(sc).find((e) => e.id === body.id);
   const { events, lines, over } = fightRound(
@@ -431,7 +413,7 @@ export function actBattleDirect(room, body, who) {
     Object.assign(b, { level: p.level, atk: p.atk, hit: p.hit, foeAtk: p.foeAtk, foeHit: p.foeHit, flee: p.flee });
   } else if (body.op === 'stop') {
     showFight(room, clone(sc), [{ t: 'end', result: 'stopped', text: 'The battle is called off' }]);
-    Object.assign(sc, stepFields(), playerFields(), { steps: [] });
+    endStep(sc, { did: true, steps: true });
     sc.answer = { kind: 'battle', move: '', lines: ['The battle is called off'], over: 'stopped' };
     endBattle(room, '');
     return { ok: true };
@@ -445,7 +427,7 @@ export function actBattlePause(room, body, who) {
   const sc = room.scene;
   if (who.role !== 'director' && !room.hotseat) throw fail(403, 'Only the Director can do that');
   if (room.ended || room.whose !== 'player' || !sc.battle) return { ok: true, stale: true };
-  Object.assign(sc, stepFields(), playerFields(), { steps: [] }); // the last round was already seen
+  endStep(sc, { did: true, steps: true }); // the last round was already seen
   sc.battle.paused = true;
   sc.ask = null;
   advance(room, false);

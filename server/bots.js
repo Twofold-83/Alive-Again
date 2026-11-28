@@ -19,7 +19,7 @@
  * (or throwing) falls back to the scripted bot for that turn.
  */
 import path from 'node:path';
-import { pointText } from '../public/shared/scene-model.js';
+import { pointText, endStep, newEntity, HERO_ASSET } from '../public/shared/scene-model.js';
 import { createRequire } from 'node:module';
 import { uid, clamp } from './util.js';
 
@@ -63,7 +63,7 @@ function nearest(from, list) {
   return list.slice().sort((a, b) => dist(a, from) - dist(b, from))[0];
 }
 function ent(kind, emoji, x, y, say = '', scale = 1) {
-  return { id: `${kind}-${uid()}`, asset: 'p:' + emoji, x, y, scale, flip: false, rot: 0, say, fx: '', emote: '' };
+  return newEntity('p:' + emoji, { id: `${kind}-${uid()}`, x, y, scale, say });
 }
 
 /* ====================================================================
@@ -316,7 +316,7 @@ function directorMove({ scene, memory, turn, rules }) {
   const mods = (rules && rules.modules) || {};
   let hero = scene.entities.find((e) => e.id === scene.heroId);
   if (!hero) {
-    hero = { id: 'hero', asset: 'p:hero', x: 0.3, y: 0.82, scale: 1, flip: false, rot: 0, say: '', fx: '', emote: '' };
+    hero = newEntity(HERO_ASSET, { id: 'hero', x: 0.3, y: 0.82 });
     scene.entities.push(hero);
     scene.heroId = hero.id;
   }
@@ -334,7 +334,7 @@ function directorMove({ scene, memory, turn, rules }) {
     c.push(pick(['Look around', 'Leave this place', 'Wait and listen']));
     scene.choices = c.slice(0, 3);
   };
-  Object.assign(scene, { tracks: [], burst: '', sfx: '', card: '', choices: [] });
+  endStep(scene, { choices: true }); // last turn's moments are over
 
   if (turn === 0 || !memory.place) {
     // opening scene
@@ -352,7 +352,6 @@ function directorMove({ scene, memory, turn, rules }) {
   }
 
   const said = hero.say || '';
-  hero.say = ''; // the Player's line has been heard; it does not hang over the next scene
   const tgt = scene.entities.find((e) => e.id === scene.target);
   const item = scene.sheet.inv.find((i) => i.id === scene.use);
   let did = [pointText(scene, (e) => e.asset.slice(2).replace(/-/g, ' ')), scene.action].filter(Boolean).join(', '); // an aimed action, and what was written
@@ -360,13 +359,10 @@ function directorMove({ scene, memory, turn, rules }) {
   const text = ` ${said} ${did} `.toLowerCase();
   const has = (re) => re.test(text);
 
-  // last turn's lines and effects are over
+  // last turn's lines and effects are over: the Player's line has been heard too, it does not hang over the next scene
   scene.entities = scene.entities.filter((e) => !e.id.startsWith('fx-'));
-  for (const e of scene.entities)
-    if (e !== hero) {
-      e.say = '';
-      e.emote = '';
-    }
+  endStep(scene, { lines: 'all' });
+  for (const e of scene.entities) if (e !== hero) e.emote = '';
   scene.narration = '';
   const remove = (e) => {
     scene.entities = scene.entities.filter((x) => x !== e);

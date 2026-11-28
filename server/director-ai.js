@@ -12,7 +12,7 @@
 import { BACKDROPS as CATALOG_BACKDROPS } from '../public/core/catalog.js';
 import { MOODS as MOOD_LIST, SFX as SFX_LIST } from '../public/shared/sounds.js';
 import { WEATHER as WEATHER_LIST, BURSTS as BURST_LIST, FX as FX_LIST } from '../public/shared/options.js';
-import { pointText } from '../public/shared/scene-model.js';
+import { pointText, newEntity } from '../public/shared/scene-model.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -229,7 +229,7 @@ function applyOps(scene, ops, rules) {
     if (!op || typeof op !== 'object') continue;
     if (op.op === 'add') {
       if (typeof op.look !== 'string' || !op.look.trim() || scene.entities.length >= MAX_ENTITIES) continue;
-      const e = { id: 'ai-' + uid(), asset: '', x: 0.5, y: 0.8, scale: 1, flip: false, rot: 0, say: '', fx: '', emote: '' };
+      const e = newEntity('', { id: 'ai-' + uid(), y: 0.8 });
       tweak(e, op);
       scene.entities.push(e);
       if (op.ref) refs.set(op.ref, e.id);
