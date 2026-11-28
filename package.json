@@ -24,6 +24,7 @@
   "devDependencies": {
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
+    "playwright": "^1.63.0",
     "prettier": "^3.10.1"
   }
 }

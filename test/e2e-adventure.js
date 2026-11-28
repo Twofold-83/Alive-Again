@@ -33,6 +33,15 @@ const { setup } = require('./lib');
     await x.add('mage');
     await p.click('[data-lay="1"]');
     assert(Number(await p.evaluate(() => document.querySelector('#stage .ent.sel').style.zIndex)) > 3000, 'brought to the front');
+    await p.click('[data-lay="-1"]');
+    assert(
+      await p.evaluate(() => {
+        const e = document.querySelector('#stage .ent.sel'),
+          b = e.getBoundingClientRect();
+        return Number(e.style.zIndex) < 0 && e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+      }),
+      'sent behind all, it is still seen in front of the room',
+    );
     await p.click('[data-lay="0"]');
     await x.done();
     // tie a sword to the hero: it is drawn where the hero is, and follows

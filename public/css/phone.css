@@ -4,7 +4,7 @@
    moment is always at the bottom within reach.
    ===================================================================================== */
 body.phone { touch-action: manipulation; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
-body.phone, body.phone html { overflow: hidden; }
+body.phone { overflow: hidden; }
 body.phone .screen { height: 100vh; height: 100dvh; }
 body.phone button { min-height: 44px; font-size: 20px; }
 body.phone input, body.phone select, body.phone textarea { font-size: 21px; min-height: 44px; }     /* 16px: iOS does not zoom in on focus */
@@ -125,6 +125,8 @@ body.phone #rpgPad:not([hidden]) { display: flex; align-items: center; justify-c
 #rpgBtns button:active { transform: scale(.92); background: #3d3a4c; }
 #rpgBtns button b { position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; border-radius: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; line-height: 22px; }
 #rpgBtns button.none { opacity: .4; }
+#rpgBtns button img.px { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+#rpgBtns #padSword img.px { width: 48px; height: 48px; }
 #rpgBtns #padSword { grid-column: 1 / -1; width: 92px; height: 92px; font-size: 53px; background: #3f262e; border-color: #a76977; grid-row: 2; margin-top: -4px; }
 #rpgBtns { grid-template-rows: 62px 92px; }
 

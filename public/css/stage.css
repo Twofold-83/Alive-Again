@@ -7,6 +7,7 @@
 .stage.cut .world { transition: transform .9s ease-in-out; }
 .stage .world > * { position: absolute; }
 .stage .bg, .stage .ents, .stage .bubbles, .stage .draw, .stage .weather, .stage .marks { inset: 0; }
+.stage .bg, .stage .level { z-index: -4000; }   /* under everything: a thing sent behind all (layer -1, z about -3000) is still in front of the room */
 .stage .marks { pointer-events: none; z-index: 5000; }   /* exits and marked places are signposts: never hidden behind a thing */
 .exit, .place { position: absolute; transform: translate(-50%, -50%); padding: .2em .55em; border-radius: 0; font: 600 calc(var(--u) * 0.307)/1.2 var(--font); white-space: nowrap; pointer-events: auto; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
 .exit { background: rgba(20, 60, 30, .88); color: #e2f6e2; border: 2px solid #87c196; }

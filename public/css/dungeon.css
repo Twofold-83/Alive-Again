@@ -47,3 +47,4 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 2p
 /* the thumb pad only exists in phone mode (see phone.css) */
 #rpgPad { display: none; }
 .rkeys .touch { display: none; }
+.rkeys img.px { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; }

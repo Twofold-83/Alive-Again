@@ -1124,7 +1124,17 @@ function controls() {
   return h(
     'div',
     { class: 'rkeys' },
-    h('div', { class: 'touch' }, 'Slide your thumb on the pad to walk. swings your sword, drinks a potion, drops a bomb — then run.'),
+    h(
+      'div',
+      { class: 'touch' },
+      'Slide your thumb on the pad to walk. ',
+      icon('sword'),
+      ' swings your sword, ',
+      icon('potion-red'),
+      ' drinks a potion, ',
+      icon('bomb'),
+      ' drops a bomb — then run.',
+    ),
     h(
       'div',
       {},
@@ -1337,15 +1347,18 @@ export function rpgInit() {
     if (padTimer) aim(e);
   });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(t, release);
-  for (const [id, k] of [
-    ['padSword', 'attack'],
-    ['padPotion', 'potion'],
-    ['padBomb', 'bomb'],
-  ])
-    $('#' + id).addEventListener('pointerdown', (e) => {
+  for (const [id, k, pic] of [
+    ['padSword', 'attack', 'sword'],
+    ['padPotion', 'potion', 'potion-red'],
+    ['padBomb', 'bomb', 'bomb'],
+  ]) {
+    const b = $('#' + id);
+    b.prepend(icon(pic)); // the picture on the button; the number of potions or bombs left stays in its <b>
+    b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       press(k);
     });
+  }
   $('#rpgPad').addEventListener('contextmenu', (e) => e.preventDefault());
 }
 /** The server's view of the story arrived (someone joined, the game started or ended, ...). */
