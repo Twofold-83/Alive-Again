@@ -10,19 +10,8 @@ import { fail } from './util.js';
 import { roleOf, touch, broadcast } from './rooms.js';
 import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
-import {
-  stale,
-  actSubmit,
-  actSettings,
-  actEnd,
-  actRoll,
-  actBattle,
-  actBattlePause,
-  actBattleDirect,
-  actSaveGame,
-  actTest,
-  actKeepStage,
-} from './turns.js';
+import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest, actKeepStage } from './turns.js';
+import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 

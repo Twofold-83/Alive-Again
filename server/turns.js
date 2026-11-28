@@ -1,25 +1,13 @@
-/* Turns: ending a turn (Director or Player), a battle, preparing a campaign, the story's settings. */
+/* Turns: ending a turn (the Director's here, the Player's in player-turn.js), rolling a die, preparing a campaign,
+ * the story's settings. A battle is in battle-server.js, the clock and handing over in clock.js. */
 import { timers, snapshot } from './rooms.js';
-import { clone, fail, str, text, num, int, r3, arr, okPic } from './util.js';
-import {
-  fightRound,
-  fightTime,
-  livingFoes,
-  heroHealth,
-  startHealth,
-  weaponOf,
-  planBattle,
-  BATTLE_CMDS,
-  BATTLE_LEVELS,
-  FOE_MOVES,
-} from '../public/shared/battle.js';
-import { rollDie, cleanScene, cleanTrackPts, cleanPose, cleanFeel } from './scene.js';
+import { clone, fail, str, text, int, okPic } from './util.js';
+import { rollDie, cleanScene } from './scene.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { mod } from '../public/shared/stats.js';
-import { closeupTarget } from '../public/shared/closeups.js';
-import { walkable, equipHands, newAsk, endStep } from '../public/shared/scene-model.js';
-import { advance, extendClock, syncClock } from './clock.js';
-import { maybeBot } from './bot-runner.js';
+import { advance, syncClock } from './clock.js';
+import { startBattle } from './battle-server.js';
+import { submitPlayer } from './player-turn.js';
 
 /* ---------- actions: what a client may ask for. Each takes (room, body, who) with who = { role, token }; who may ask,
  * whether the moment has passed, and telling both sides are settled for all of them in actions.js. ---------- */
@@ -41,142 +29,7 @@ function submitDirector(room, body) {
   room.scene = cleanScene(body.scene || {}, room.scene);
   const roll = rollDie(body.roll);
   if (roll) room.scene.roll = { by: 'director', ...roll };
-  /* a battle belongs to the Player from here on: it starts, or goes on after a pause */
-  const sc = room.scene;
-  if (sc.battle && livingFoes(sc).length) startHealth(sc);
-  if (sc.battle && livingFoes(sc).length && heroHealth(sc).get() > 0) {
-    sc.battle.paused = false;
-    sc.ask = battleAsk(sc);
-    sc.choices = [];
-  } else if (sc.battle) {
-    sc.battle = null; // nobody left to fight
-    if (sc.ask && sc.ask.kind === 'battle') sc.ask = null;
-  }
-}
-const battleAsk = (sc) => newAsk('battle', { text: `Battle — round ${sc.battle.round}` });
-/** The Player ends a turn: only what a Player may change — the hero's line and walk, an action, an answer. */
-function submitPlayer(room, body) {
-  const sc = room.scene,
-    mode = room.rules.player;
-  if (sc.battle) throw fail(400, 'You are in a battle: fight, or try to escape');
-  const hero = sc.entities.find((e) => e.id === sc.heroId);
-  let action = str(body.action, mode === 'tell' ? 300 : 160);
-  const chosen = mode === 'limited' && sc.choices.length > 0; // then the action is one of the Director's options
-  if (mode === 'limited' && sc.choices.length && !sc.choices.includes(action)) throw fail(400, 'Pick one of the Director’s options first');
-  // the reply to what the Director asked
-  const ask = sc.ask,
-    ans = body.answer && typeof body.answer === 'object' ? body.answer : null;
-  let answer = null,
-    askRoll = 0,
-    askTarget = null;
-  if (ask && ask.kind === 'roll' && ask.rolled) {
-    answer = { kind: 'roll', dc: ask.dc, ...(ask.stat ? { stat: ask.stat } : {}) }; // rolled already, in front of the Player (see actRoll)
-  } else if (ask && ans) {
-    if (ask.kind === 'image' && ans.seen) answer = { kind: 'image' };
-    else if (ask.kind === 'roll' && ans.decline)
-      answer = { kind: 'roll', dc: ask.dc, declined: true }; // looked at the check and backed out
-    else if (ask.kind === 'roll' && ans.roll) {
-      askRoll = ask.sides;
-      answer = { kind: 'roll', dc: ask.dc };
-    } else if (ask.kind === 'discard') {
-      const it = sc.sheet.inv.find((i) => i.id === ans.id);
-      if (it) {
-        sc.sheet.inv = sc.sheet.inv.filter((i) => i !== it);
-        answer = { kind: 'discard', asset: it.asset, name: it.name };
-      }
-    } else if (ask.kind === 'place' && ask.places[ans.index]) answer = { kind: 'place', label: ask.places[ans.index].label };
-    else if (ask.kind === 'target' && ask.targets.includes(ans.id)) {
-      askTarget = ans.id;
-      answer = { kind: 'target', verb: ask.verb || 'chooses' };
-    }
-  }
-  if (mode === 'limited' && ask && ask.kind !== 'battle' && !answer) throw fail(400, 'Do what the Director asked first');
-  endStep(sc, { did: true, steps: true, lines: 'others', once: true, temp: true }); // the Director's one-turn extras are over, and lines already heard
-  if (hero && mode !== 'tell') {
-    hero.say = str(body.say, 160);
-    hero.emote = str(body.emote, 16);
-    /* a paper-doll hero: the Player may strike a pose (how the hero looks is the Director's to decide) */
-    if (hero.asset.startsWith('d:') && cleanPose(body.pose)) hero.pose = cleanPose(body.pose);
-    if (hero.asset.startsWith('d:') && typeof body.feel === 'string' && cleanFeel(body.feel) !== (hero.feel || '')) {
-      hero.feel = cleanFeel(body.feel);
-      sc.felt = hero.feel; // told to the Director along with what the hero says and does
-    }
-  }
-  if (hero && body.equip && typeof body.equip === 'object') equipHands(sc, { l: str(body.equip.l, 24), r: str(body.equip.r, 24) }); // what the hero holds
-  if (hero && mode !== 'tell') {
-    // free and limited will: the hero may walk
-    let x = num(body.x, 0, 1, hero.x),
-      y = num(body.y, 0, 1, hero.y);
-    let track = Array.isArray(body.track) ? cleanTrackPts(body.track).map((v, i) => (i % 3 ? Math.min(1, Math.max(0, v)) : v)) : [];
-    for (let i = 0; i < track.length; i += 3)
-      if (!walkable(sc, track[i + 1], track[i + 2])) {
-        track = [];
-        break;
-      }
-    if (track.length >= 6) sc.tracks = [{ id: hero.id, pts: track }]; // the Player recorded how their hero moves
-    if (walkable(sc, x, y)) {
-      hero.x = r3(x);
-      hero.y = r3(y);
-    } else sc.tracks = []; // walls and solid things stop the hero
-  }
-  if (mode !== 'tell') {
-    sc.use = sc.sheet.inv.some((i) => i.id === body.use) ? body.use : null;
-    const thing = sc.entities.find((e) => e.id === body.target && e.id !== sc.heroId && !e.hidden);
-    if (thing && (mode === 'free' || sc.use)) sc.target = thing.id; // reach for it, or use an item on it
-    const ex = sc.exits.find((x) => x.id === body.exit && !x.locked && !x.hidden);
-    if (ex) sc.exit = ex.id;
-    if (askTarget) sc.target = askTarget;
-  }
-  sc.order = [...new Set(arr(body.order).filter((k) => ['say', 'walk', 'act'].includes(k)))]; // the order the Player did things in, for the replay
-  /* a clickable thing opened a close-up for the Player: they may already have acted in it */
-  if (typeof body.openInspect === 'string' && (room.closeups || []).some((c) => c.id === body.openInspect))
-    for (const r of Array.isArray(body.reacted) ? body.reacted.slice(0, 8) : []) {
-      const e = r && sc.entities.find((x) => x.id === r.id),
-        re = e && e.active && e.active.re && e.active.re[r.verb];
-      if (re && re.closeup === body.openInspect) sc.inspect = { id: re.closeup, over: 'black', narr: '' };
-    }
-  /* an action aimed at the stage: a verb, and the thing or the spot it is about */
-  if (mode !== 'tell' && body.point && typeof body.point === 'object') {
-    const verb = str(body.point.verb, 16) || 'Look at',
-      thing = sc.entities.find((e) => e.id === body.point.id && e.id !== sc.heroId && !e.hidden),
-      cu = sc.inspect && body.point.cu === sc.inspect.id && (room.closeups || []).find((c) => c.id === sc.inspect.id),
-      inCu = cu && cu.verbs.includes(verb) && closeupTarget(cu, body.point.id);
-    if (inCu)
-      sc.point = { verb, cu: cu.id, id: inCu.id, name: inCu.name, where: cu.name }; // in a close-up
-    else if (thing) sc.point = { verb, id: thing.id };
-    else if (Number.isFinite(Number(body.point.x)) && Number.isFinite(Number(body.point.y)))
-      sc.point = { verb, x: r3(num(body.point.x, 0, 1, 0.5)), y: r3(num(body.point.y, 0, 1, 0.5)) };
-  }
-  sc.action = action;
-  if (room.rules.type === 'adventure') {
-    /* an adventure turn holds one action: something aimed at the stage, an item used, or a free action in words */
-    if (sc.point) Object.assign(sc, { use: null, target: askTarget });
-    if ((sc.point || sc.use || (sc.target && !askTarget)) && !chosen) sc.action = '';
-  }
-  sc.answer = answer;
-  const roll = (ask && ask.kind === 'roll' && ask.rolled) || rollDie(askRoll || (room.bot === 'player' ? body.roll : 0)); // the Player rolls only when the Director asks
-  sc.roll = roll ? { by: 'player', ...roll } : null;
-  sc.choices = [];
-  sc.ask = null;
-  /* reactions the Player already saw on clickable things: note them for the Director, and leave the thing used where the reaction says so */
-  for (const r of Array.isArray(body.reacted) ? body.reacted.slice(0, 8) : []) {
-    const e = r && sc.entities.find((x) => x.id === r.id),
-      re = e && e.active && e.active.re && e.active.re[r.verb];
-    if (!re) continue;
-    if (re.used) e.used = true;
-    sc.reacted.push({ id: e.id, verb: String(r.verb) });
-  }
-  if (body.leaveInspect && !(sc.point && sc.point.cu)) sc.inspect = null; // the Player pressed Exit
-  /* a trap sprung: the hero walked too close to something */
-  const trap = typeof body.tripped === 'string' && sc.entities.find((e) => e.id === body.tripped && e.near);
-  if (trap) {
-    trap.near = false; // it happens once
-    trap.once = 'hit';
-    if (hero) hero.once = 'hit';
-    sc.tripped = trap.id;
-    sc.card = 'Something happened!';
-    sc.sfx = 'alarm';
-  }
+  startBattle(room.scene); // a battle belongs to the Player from here on: it starts, or goes on after a pause
 }
 /**
  * Preparing a campaign: keep the stage being worked on with the story (nothing is played, no turn passes).
@@ -215,101 +68,6 @@ export function actTest(room, body, who) {
   room.scene = stage;
   room.test = { scene: clone(stage) };
   return actSubmit(room, { turn: 0, scene: stage }, who);
-}
-/**
- * The Player's command in a battle: the round is worked out at once and told as a list of events, which both
- * sides watch (room.fight: where the stage stood, and what happens on it, in order). The turn stays with the
- * Player until the battle is over — then it goes to the Director.
- */
-export function actBattle(room, body) {
-  const sc = room.scene,
-    b = sc.battle;
-  if (!b) throw fail(400, 'There is no battle');
-  if (b.paused) throw fail(409, 'The Director has paused the battle');
-  if (!BATTLE_CMDS.some((c) => c[0] === body.move)) throw fail(400, 'That is not possible in a battle');
-  endStep(sc, { did: true, steps: true, lines: 'all', once: true, temp: true }); // what was said before the round is not left hanging over it
-  const before = clone(sc);
-  const foe = livingFoes(sc).find((e) => e.id === body.id);
-  const { events, lines, over } = fightRound(
-    sc,
-    { move: body.move, id: foe ? foe.id : null, item: typeof body.item === 'string' ? body.item : '' },
-    room.names,
-    (e) => assetName(e.asset),
-  );
-  showFight(room, before, events);
-  sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over };
-  if (!over) {
-    sc.ask = battleAsk(sc);
-    extendClock(room, fightTime(events));
-    maybeBot(room);
-    return { ok: true };
-  }
-  endBattle(room, over === 'won' ? 'Victory!' : over === 'fled' ? 'Got away!' : 'Defeated…');
-  return { ok: true };
-}
-/** Both sides are shown these events, played on the stage as it stood in `before`. */
-function showFight(room, before, events) {
-  room.fightN = Math.max(room.fightN || 0, (room.fight && room.fight.n) || 0) + 1; // it only counts up: a browser plays every n it has not seen yet
-  room.fight = { n: room.fightN, before, events };
-}
-/** The battle is over: the health bars go, and the Director takes it from here. */
-function endBattle(room, card) {
-  const sc = room.scene;
-  for (const e of sc.entities) if (e.id !== sc.heroId) e.hp = e.maxHp = null;
-  Object.assign(sc, { battle: null, ask: null, card });
-  advance(room, false, fightTime(room.fight.events));
-}
-/**
- * The Director's hand on a running battle, while the fight is the Player's:
- *   pause / resume   hold the fight (the Player cannot give a command meanwhile) and let it go on
- *   say              { id, text }   someone speaks, at once: an event of its own, shown to both
- *   plan             { id, move }   what an enemy does in the coming round (FOE_MOVES; '' leaves it to chance)
- *   level            { level }      make the rest of the fight easier or harder
- *   stop                            call the battle off: nobody wins, the turn comes to the Director
- */
-export function actBattleDirect(room, body) {
-  const sc = room.scene,
-    b = sc.battle;
-  const foe = livingFoes(sc).find((e) => e.id === body.id);
-  if (body.op === 'pause' || body.op === 'resume') {
-    b.paused = body.op === 'pause';
-    syncClock(room);
-  } else if (body.op === 'say') {
-    const e = sc.entities.find((x) => x.id === body.id),
-      line = str(body.text, 160);
-    if (!e || !line) throw fail(400, 'Who says what?');
-    showFight(room, clone(sc), [{ t: 'say', who: e.id, text: line }]);
-    extendClock(room, fightTime(room.fight.events));
-  } else if (body.op === 'plan') {
-    if (!foe) throw fail(400, 'That one is not in the fight');
-    b.plan = b.plan || {};
-    if (FOE_MOVES.some((m) => m[0] && m[0] === body.move)) b.plan[foe.id] = body.move;
-    else delete b.plan[foe.id];
-  } else if (body.op === 'level') {
-    if (!BATTLE_LEVELS.some((l) => l[0] === body.level)) throw fail(400, 'No such difficulty');
-    const p = planBattle(body.level, { heroHp: heroHealth(sc).max, weapon: !!weaponOf(sc), foes: livingFoes(sc).length });
-    Object.assign(b, { level: p.level, atk: p.atk, hit: p.hit, foeAtk: p.foeAtk, foeHit: p.foeHit, flee: p.flee });
-  } else if (body.op === 'stop') {
-    showFight(room, clone(sc), [{ t: 'end', result: 'stopped', text: 'The battle is called off' }]);
-    endStep(sc, { did: true, steps: true });
-    sc.answer = { kind: 'battle', move: '', lines: ['The battle is called off'], over: 'stopped' };
-    endBattle(room, '');
-    return { ok: true };
-  } else throw fail(400, 'Unknown battle command');
-  return { ok: true };
-}
-/** The Director steps into the battle with every tool: the turn comes over at once. Ending that turn gives the fight back. */
-export function actBattlePause(room) {
-  const sc = room.scene;
-  endStep(sc, { did: true, steps: true }); // the last round was already seen
-  sc.battle.paused = true;
-  sc.ask = null;
-  advance(room, false);
-  return { ok: true };
-}
-/** A plain name for a library thing, for the battle's lines: 'p:ritual-dagger' -> 'ritual dagger'. */
-function assetName(asset) {
-  return /^p:/.test(asset || '') ? asset.slice(2).replace(/-/g, ' ') : 'it';
 }
 /** The Player rolls the die the Director asked for: at once, so they see how it went before ending the turn. */
 export function actRoll(room) {
