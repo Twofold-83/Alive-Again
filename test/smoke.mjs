@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const PORT = 3124,
+const PORT = 3124 + Number(process.env.E2E_PORT_SHIFT || 0),
   base = `http://localhost:${PORT}`;
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'twofold-'));
 const srv = spawn('node', [new URL('../server.js', import.meta.url).pathname], {

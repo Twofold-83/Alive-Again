@@ -6,6 +6,7 @@ const fs = require('fs'),
   path = require('path');
 
 exports.setup = async (port, env = {}) => {
+  port += Number(process.env.E2E_PORT_SHIFT || 0); // several copies of the suites can run side by side
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'twofold-'));
   const start = () =>
     spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT: port, DATA_DIR: dataDir, ...env }, stdio: 'inherit' });
