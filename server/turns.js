@@ -1,6 +1,5 @@
-/* Turns: the clock, ending a turn (Director or Player), handing over, and the computer partner taking its turn. */
-import { GRACE_MS, MAX_HISTORY, BOT_DELAY_MS } from './config.js';
-import { timers, online, broadcast, touch, rooms, snapshot } from './rooms.js';
+/* Turns: ending a turn (Director or Player), a battle, preparing a campaign, the story's settings. */
+import { timers, snapshot } from './rooms.js';
 import { clone, fail, str, text, num, int, r3, arr, okPic } from './util.js';
 import {
   fightRound,
@@ -8,146 +7,22 @@ import {
   livingFoes,
   heroHealth,
   startHealth,
-  itemHeals,
   weaponOf,
   planBattle,
   BATTLE_CMDS,
   BATTLE_LEVELS,
   FOE_MOVES,
 } from '../public/shared/battle.js';
-import { cutEstimate, rollDie, cleanScene, cleanTrackPts, cleanPose, cleanFeel } from './scene.js';
+import { rollDie, cleanScene, cleanTrackPts, cleanPose, cleanFeel } from './scene.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { mod } from '../public/shared/stats.js';
 import { closeupTarget } from '../public/shared/closeups.js';
 import { walkable, equipHands, newAsk, endStep } from '../public/shared/scene-model.js';
-import { botMove } from './bots.js';
-import { isDirector } from './redact.js';
-import { act } from './actions.js';
+import { advance, extendClock, syncClock } from './clock.js';
+import { maybeBot } from './bot-runner.js';
 
-const botBusy = new Map(); // code -> the lock of the bot move being thought out: only its owner may lift it
-
-/* The clock only runs while BOTH players are connected, and stands still while the Director holds a battle. */
-export function syncClock(room) {
-  const timed = room.deadline != null || room.remaining != null;
-  if (!timed || room.ended) {
-    clearTimeout(timers.get(room.code));
-    room.deadline = null;
-    room.remaining = null;
-    return;
-  }
-  const held = room.whose === 'player' && room.scene.battle && room.scene.battle.paused,
-    both = online(room, 'director') && online(room, 'player') && !held;
-  if (both && room.deadline == null) {
-    room.deadline = Date.now() + room.remaining;
-    room.remaining = null;
-    const turn = room.turn;
-    clearTimeout(timers.get(room.code));
-    timers.set(
-      room.code,
-      setTimeout(
-        () => {
-          if (room.turn === turn && room.deadline != null && !room.ended) advance(room, true);
-        },
-        room.deadline - Date.now() + GRACE_MS,
-      ),
-    );
-  } else if (!both && room.deadline != null) {
-    room.remaining = Math.max(0, room.deadline - Date.now());
-    room.deadline = null;
-    clearTimeout(timers.get(room.code));
-  }
-}
-
-/** Give the one whose turn it is more time: what both sides watch now (a round of a battle) is not charged to them. */
-function extendClock(room, ms) {
-  if (room.deadline != null) {
-    clearTimeout(timers.get(room.code));
-    room.remaining = Math.max(0, room.deadline - Date.now());
-    room.deadline = null;
-  }
-  if (room.remaining == null) return;
-  room.remaining += ms;
-  syncClock(room);
-}
-
-/* Commit the current scene as a finished turn and hand over to the other side. */
-function advance(room, timeout, watching = 0) {
-  if (timeout) {
-    // nothing new was submitted: drop every one-turn extra so it does not play twice
-    endStep(room.scene, { did: true, roll: true, steps: true, choices: room.whose === 'player' });
-  }
-  room.history.push({ turn: room.turn, by: room.whose, at: Date.now(), timeout: !!timeout, scene: clone(room.scene) });
-  if (room.history.length > MAX_HISTORY) room.history.shift();
-  room.turn += 1;
-  room.whose = room.whose === 'director' ? 'player' : 'director';
-  room.lastTimeout = !!timeout;
-  if (!watching) room.fight = null; // a battle's last round is played at the start of the new turn; any other turn begins without one
-  clearTimeout(timers.get(room.code));
-  room.deadline = null;
-  room.remaining =
-    room.settings.turnSeconds > 0
-      ? room.settings.turnSeconds * 1000 +
-        cutEstimate(
-          room.scene,
-          room.history.length > 1 ? room.history[room.history.length - 2].scene : null,
-          room.history[room.history.length - 1].by,
-        ) +
-        watching // a battle's last round is watched before the turn begins
-      : null;
-  syncClock(room);
-  touch(room);
-  broadcast(room);
-  maybeBot(room);
-}
-
-/* If an AI partner holds the current turn, let it "think" for a human-ish moment and then play. */
-export function maybeBot(room) {
-  if (room.rpg) return; // in dungeon mode the computer side lives in the host's browser
-  if (!room.bot || room.ended || room.whose !== room.bot || botBusy.has(room.code)) return;
-  const lock = {},
-    release = () => botBusy.get(room.code) === lock && botBusy.delete(room.code); // a newer move may hold the lock by now
-  botBusy.set(room.code, lock);
-  const turn = room.turn;
-  const fighting = room.bot === 'player' && !!room.scene.battle, // a computer hero fights on, round after round
-    seen = fighting && room.fight ? fightTime(room.fight.events) : 0; // ...once the last round has been watched
-  const delay = BOT_DELAY_MS != null ? BOT_DELAY_MS : room.turn === 0 ? 1200 : seen + 2500 + Math.random() * (fighting ? 1000 : 3500);
-  setTimeout(async () => {
-    try {
-      if (room.turn !== turn || room.ended || rooms.get(room.code) !== room) return;
-      if (fighting) {
-        release();
-        const b = room.scene.battle,
-          foes = b ? livingFoes(room.scene) : [];
-        if (!b || b.paused) return void setTimeout(() => maybeBot(room), 3000); // the Director holds the fight: look again later
-        const hp = heroHealth(room.scene),
-          heal = room.scene.sheet.inv.find(itemHeals); // the same things that heal in the battle's own rules
-        const move = hp.get() <= hp.max * 0.3 && heal ? { move: 'item', item: heal.id } : { move: 'attack', id: foes[0] && foes[0].id };
-        return void (await act(room, room.tokens[room.bot], { ...move, type: 'battle', turn }));
-      }
-      room.botMemory = room.botMemory || {};
-      const move = await botMove({
-        rules: room.rules,
-        role: room.bot,
-        scene: clone(room.scene),
-        names: room.names,
-        turn,
-        memory: room.botMemory,
-        history: room.history.slice(-6),
-      });
-      release();
-      if (room.turn === turn && !room.ended) await act(room, room.tokens[room.bot], { ...move, type: 'submit', turn });
-    } catch (e) {
-      console.error('Bot turn failed:', e);
-    } finally {
-      release();
-    }
-  }, delay);
-}
-
-/* ---------- actions: what a client may ask for. Each takes (room, body, who) with who = { role, token }. ---------- */
-export function directorOnly(who) {
-  if (who.role !== 'director') throw fail(403, 'Only the Director can do that');
-}
+/* ---------- actions: what a client may ask for. Each takes (room, body, who) with who = { role, token }; who may ask,
+ * whether the moment has passed, and telling both sides are settled for all of them in actions.js. ---------- */
 /**
  * Has the moment for this passed? An answer to a turn that is over (or to someone else's turn) changes nothing:
  *   turn     it is your turn, and the one the request was made in
@@ -159,7 +34,6 @@ export function stale(room, body, who, kind) {
   if (kind === 'battle') return room.whose !== 'player' || !room.scene.battle;
   return body.turn !== room.turn || who.role !== room.whose || (kind === 'player' && room.whose !== 'player');
 }
-const STALE = { ok: true, stale: true };
 
 /** The Director ends a turn: the whole scene they staged, steps included. */
 function submitDirector(room, body) {
@@ -307,11 +181,9 @@ function submitPlayer(room, body) {
 /**
  * Preparing a campaign: keep the stage being worked on with the story (nothing is played, no turn passes).
  */
-export function actKeepStage(room, body, who) {
-  directorOnly(who);
+export function actKeepStage(room, body) {
   if (!room.prep || room.test || room.turn !== 0) throw fail(400, 'That is only possible while preparing a campaign');
   room.scene = cleanScene(body.scene || {}, room.scene);
-  touch(room);
   return { ok: true };
 }
 /**
@@ -335,11 +207,9 @@ export function actTest(room, body, who) {
       lastTimeout: false,
       ended: false,
     });
-    touch(room);
-    broadcast(room);
     return { ok: true };
   }
-  directorOnly(who);
+  if (who.role !== 'director') throw fail(403, 'Only the Director can do that');
   if (room.test || room.turn !== 0) return { ok: true, stale: true };
   const stage = cleanScene(body.scene || {}, room.scene);
   room.scene = stage;
@@ -351,10 +221,9 @@ export function actTest(room, body, who) {
  * sides watch (room.fight: where the stage stood, and what happens on it, in order). The turn stays with the
  * Player until the battle is over — then it goes to the Director.
  */
-export function actBattle(room, body, who) {
+export function actBattle(room, body) {
   const sc = room.scene,
     b = sc.battle;
-  if (stale(room, body, who, 'player')) return STALE;
   if (!b) throw fail(400, 'There is no battle');
   if (b.paused) throw fail(409, 'The Director has paused the battle');
   if (!BATTLE_CMDS.some((c) => c[0] === body.move)) throw fail(400, 'That is not possible in a battle');
@@ -372,8 +241,6 @@ export function actBattle(room, body, who) {
   if (!over) {
     sc.ask = battleAsk(sc);
     extendClock(room, fightTime(events));
-    touch(room);
-    broadcast(room);
     maybeBot(room);
     return { ok: true };
   }
@@ -400,11 +267,9 @@ function endBattle(room, card) {
  *   level            { level }      make the rest of the fight easier or harder
  *   stop                            call the battle off: nobody wins, the turn comes to the Director
  */
-export function actBattleDirect(room, body, who) {
+export function actBattleDirect(room, body) {
   const sc = room.scene,
     b = sc.battle;
-  if (!isDirector(room, who)) throw fail(403, 'Only the Director can do that');
-  if (stale(room, body, who, 'battle')) return STALE;
   const foe = livingFoes(sc).find((e) => e.id === body.id);
   if (body.op === 'pause' || body.op === 'resume') {
     b.paused = body.op === 'pause';
@@ -431,15 +296,11 @@ export function actBattleDirect(room, body, who) {
     endBattle(room, '');
     return { ok: true };
   } else throw fail(400, 'Unknown battle command');
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }
 /** The Director steps into the battle with every tool: the turn comes over at once. Ending that turn gives the fight back. */
-export function actBattlePause(room, body, who) {
+export function actBattlePause(room) {
   const sc = room.scene;
-  if (!isDirector(room, who)) throw fail(403, 'Only the Director can do that');
-  if (stale(room, body, who, 'battle')) return STALE;
   endStep(sc, { did: true, steps: true }); // the last round was already seen
   sc.battle.paused = true;
   sc.ask = null;
@@ -451,8 +312,7 @@ function assetName(asset) {
   return /^p:/.test(asset || '') ? asset.slice(2).replace(/-/g, ' ') : 'it';
 }
 /** The Player rolls the die the Director asked for: at once, so they see how it went before ending the turn. */
-export function actRoll(room, body, who) {
-  if (stale(room, body, who, 'player')) return STALE;
+export function actRoll(room) {
   const ask = room.scene.ask;
   if (!ask || ask.kind !== 'roll') throw fail(400, 'No roll was asked for');
   if (!ask.rolled) {
@@ -462,19 +322,16 @@ export function actRoll(room, body, who) {
       const m = mod(room.scene.sheet.attrs[ask.stat]);
       Object.assign(ask.rolled, { stat: ask.stat, mod: m, total: ask.rolled.value + m });
     }
-    touch(room);
   }
   return { ok: true, rolled: ask.rolled, dc: ask.dc };
 }
-export async function actSubmit(room, body, who) {
-  if (stale(room, body, who, 'turn')) return STALE;
+export function actSubmit(room, body, who) {
   if (who.role === 'director') submitDirector(room, body);
   else submitPlayer(room, body);
   advance(room, false);
   return { ok: true };
 }
-export async function actSettings(room, body, who) {
-  directorOnly(who);
+export function actSettings(room, body) {
   room.settings.turnSeconds = int(body.turnSeconds, 0, 600, room.settings.turnSeconds);
   if (typeof body.keepSets === 'boolean') room.settings.keepSets = body.keepSets; // a place is kept as it was left
   if (typeof body.actLine === 'boolean') room.settings.actLine = body.actLine; // the line of what the Player did, at the top of the stage
@@ -486,21 +343,15 @@ export async function actSettings(room, body, who) {
       onTop: !!body.info.onTop,
       text: text(body.info.text, 800),
     };
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }
 /** The Director saves the game as it stands, to go on with it another day (see rooms.js snapshot). */
-export function actSaveGame(room, body, who) {
-  directorOnly(who);
+export function actSaveGame(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
   return { ok: true, save: snapshot(room, body.name) };
 }
-export async function actEnd(room, body, who) {
-  directorOnly(who);
+export function actEnd(room) {
   room.ended = true;
   syncClock(room);
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }

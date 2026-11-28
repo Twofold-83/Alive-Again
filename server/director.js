@@ -1,11 +1,10 @@
-/* Things only the Director may ask for: "Tell Claude", the scenes on the map, a random place, custom art. */
+/* Things only the Director may ask for: "Tell Claude", the scenes on the map, a random place, custom art
+ * (see actions.js for who may ask, and how both sides are told). */
 import * as directorAI from './director-ai.js';
 import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS } from './config.js';
 import { uid, str, fail } from './util.js';
-import { broadcast, touch } from './rooms.js';
 import { cleanScene, cleanMapScenes } from './scene.js';
 import { cleanCloseups } from '../public/shared/closeups.js';
-import { directorOnly } from './turns.js';
 import { randomPlace } from './bots.js';
 import { generateAsset } from './providers.js';
 
@@ -32,13 +31,10 @@ function storeAsset(room, kind, name, mime, data, link) {
   }
   if (link && link.base === 'side') asset.base = 'side'; // the main picture is the side view
   room.assets.push(asset);
-  touch(room);
-  broadcast(room);
   return { id: asset.id, kind: asset.kind, name: asset.name };
 }
-export async function actClaude(room, body, who) {
+export async function actClaude(room, body) {
   // "tell Claude what happens": returns a new draft scene, commits nothing
-  directorOnly(who);
   const text = str(body.text, 600);
   if (!text) throw fail(400, 'Describe what should happen first');
   if ((room.aiCalls || 0) >= MAX_AI_CALLS) throw fail(429, 'This story has used up its Claude requests');
@@ -50,36 +46,27 @@ export async function actClaude(room, body, who) {
   try {
     const out = await directorAI.interpret(directorAI.describe({ text, scene, raw: said, rules: room.rules, names: room.names }));
     room.aiCalls = (room.aiCalls || 0) + 1;
-    touch(room);
     return { ok: true, note: str(out && out.note, 300), scene: cleanScene(directorAI.applyOps(scene, out && out.ops, room.rules), room.scene) };
   } finally {
     aiBusy.delete(room.code);
   }
 }
 /** The Director's close-ups: pictures to investigate, kept with the story (every change stays). */
-export function actCloseups(room, body, who) {
-  directorOnly(who);
+export function actCloseups(room, body) {
   room.closeups = cleanCloseups(body.list);
   /* a close-up that is gone can no longer be looked at */
   for (const sc of [room.scene, ...room.scene.steps]) if (sc.inspect && !room.closeups.some((c) => c.id === sc.inspect.id)) sc.inspect = null;
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }
-export async function actSaveScenes(room, body, who) {
+export async function actSaveScenes(room, body) {
   // the Director's prepared scenes (the scene workshop)
-  directorOnly(who);
   room.scenes = cleanMapScenes(body.scenes);
-  touch(room);
-  broadcast(room);
   return { ok: true };
 }
-export async function actRandomScene(room, body, who) {
-  directorOnly(who);
+export async function actRandomScene(room, body) {
   return { ok: true, place: randomPlace() };
 }
-export async function actAddAsset(room, body, who) {
-  directorOnly(who);
+export async function actAddAsset(room, body) {
   const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(typeof body.dataUrl === 'string' ? body.dataUrl : '');
   if (!m) throw fail(400, 'Please pick a PNG, JPEG or WebP image');
   return {
@@ -87,8 +74,7 @@ export async function actAddAsset(room, body, who) {
     asset: storeAsset(room, body.kind, body.name, m[1], Buffer.from(m[2], 'base64'), { of: body.of, view: body.view, base: body.base }),
   };
 }
-export async function actGenerate(room, body, who) {
-  directorOnly(who);
+export async function actGenerate(room, body) {
   const prompt = str(body.prompt, 200);
   if (!prompt) throw fail(400, 'Describe what you want first');
   const kind = body.kind === 'backdrop' ? 'backdrop' : 'sprite';

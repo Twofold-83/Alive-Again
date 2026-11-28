@@ -1,0 +1,82 @@
+/* Whose turn it is, and for how long: the turn clock, and handing the turn over to the other side. */
+import { GRACE_MS, MAX_HISTORY } from './config.js';
+import { timers, online, broadcast, touch } from './rooms.js';
+import { clone } from './util.js';
+import { cutEstimate } from './scene.js';
+import { endStep } from '../public/shared/scene-model.js';
+import { maybeBot } from './bot-runner.js';
+
+/* The clock only runs while BOTH players are connected, and stands still while the Director holds a battle. */
+export function syncClock(room) {
+  const timed = room.deadline != null || room.remaining != null;
+  if (!timed || room.ended) {
+    clearTimeout(timers.get(room.code));
+    room.deadline = null;
+    room.remaining = null;
+    return;
+  }
+  const held = room.whose === 'player' && room.scene.battle && room.scene.battle.paused,
+    both = online(room, 'director') && online(room, 'player') && !held;
+  if (both && room.deadline == null) {
+    room.deadline = Date.now() + room.remaining;
+    room.remaining = null;
+    const turn = room.turn;
+    clearTimeout(timers.get(room.code));
+    timers.set(
+      room.code,
+      setTimeout(
+        () => {
+          if (room.turn !== turn || room.deadline == null || room.ended) return;
+          advance(room, true); // time is up: the turn goes over as it stands
+          touch(room);
+          broadcast(room);
+        },
+        room.deadline - Date.now() + GRACE_MS,
+      ),
+    );
+  } else if (!both && room.deadline != null) {
+    room.remaining = Math.max(0, room.deadline - Date.now());
+    room.deadline = null;
+    clearTimeout(timers.get(room.code));
+  }
+}
+
+/** Give the one whose turn it is more time: what both sides watch now (a round of a battle) is not charged to them. */
+export function extendClock(room, ms) {
+  if (room.deadline != null) {
+    clearTimeout(timers.get(room.code));
+    room.remaining = Math.max(0, room.deadline - Date.now());
+    room.deadline = null;
+  }
+  if (room.remaining == null) return;
+  room.remaining += ms;
+  syncClock(room);
+}
+
+/**
+ * Commit the current scene as a finished turn and hand over to the other side (whoever called it tells both sides).
+ * timeout: nothing new was sent; watching: a battle's last round, watched before the new turn begins.
+ */
+export function advance(room, timeout, watching = 0) {
+  if (timeout) endStep(room.scene, { did: true, roll: true, steps: true, choices: room.whose === 'player' }); // so nothing plays twice
+  room.history.push({ turn: room.turn, by: room.whose, at: Date.now(), timeout: !!timeout, scene: clone(room.scene) });
+  if (room.history.length > MAX_HISTORY) room.history.shift();
+  room.turn += 1;
+  room.whose = room.whose === 'director' ? 'player' : 'director';
+  room.lastTimeout = !!timeout;
+  if (!watching) room.fight = null; // a battle's last round is played at the start of the new turn; any other turn begins without one
+  clearTimeout(timers.get(room.code));
+  room.deadline = null;
+  room.remaining =
+    room.settings.turnSeconds > 0
+      ? room.settings.turnSeconds * 1000 +
+        cutEstimate(
+          room.scene,
+          room.history.length > 1 ? room.history[room.history.length - 2].scene : null,
+          room.history[room.history.length - 1].by,
+        ) +
+        watching
+      : null;
+  syncClock(room);
+  maybeBot(room);
+}

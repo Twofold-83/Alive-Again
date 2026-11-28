@@ -6,7 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { syncClock, maybeBot } from './turns.js';
+import { syncClock } from './clock.js';
+import { maybeBot } from './bot-runner.js';
 import { fail } from './util.js';
 import { act } from './actions.js';
 import { streams, broadcast, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
