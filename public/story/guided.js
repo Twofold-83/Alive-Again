@@ -21,9 +21,65 @@ import { glyphNode } from '../stage/render.js';
 import { SCREENS, PICKS } from './screens/index.js';
 import { guidedCtx } from './director.js';
 
-export const G = { path: [], sel: null, log: [], busy: false, cat: '', q: '', ask: '', gen: 0, gifts: [] };
+/**
+ * Where the Director is in the menu, and what the open screens remember.
+ *   path, sel, log   the question tree: the screens open (G.path), what they are about, what this step did so far
+ *   step             what belongs to the step being worked on: new for every step, after Undo and on a new turn
+ *   keep             the Director's own choices, kept for the whole session (a brush, a room theme…)
+ *   gifts            things given from a close-up this turn (see returnGifts)
+ */
+const stepState = () => ({
+  busy: false, // Claude is setting the stage
+  cat: '', // the open tab of an "Add something" list
+  q: '', // what is typed in a search
+  exit: null, // the exit being changed
+  askKind: '', // Ask the Player: the kind picked before anything is filled in
+  pickPen: false, // Draw: the next click on a line picks its colour
+  foes: [], // Battle: the enemies picked so far
+  invWeapon: '', // the Player's sheet: the item whose weapon stats are open
+  cu: '', // the close-up being changed, and the spot or thing picked on it
+  cuSel: '',
+  cuAdding: false, // the close-up's "+ Thing on the picture" search is open
+  show: { cu: '', over: '', narr: '' }, // how a close-up not yet shown will be shown
+});
+const keepState = () => ({
+  env: '', // Add something > Environment: the setting
+  paint: null, // Paint walls and floor: { tool, size, cat, asset }
+  room: { theme: '', shape: '', env: '', name: '' }, // Build this room / Save room
+  level: 'medium', // Battle: how hard
+  lvlBy: 1, // the sheet: what a level up adds
+  claude: '', // Tell Claude: what is typed
+});
+export const G = {
+  path: [],
+  sel: null,
+  log: [],
+  step: stepState(),
+  keep: keepState(),
+  gifts: [],
+  /* read and written by the stage and the close-up view, so they stay names of their own */
+  get pickPen() {
+    return this.step.pickPen;
+  },
+  set pickPen(v) {
+    this.step.pickPen = v;
+  },
+  get cu() {
+    return this.step.cu;
+  },
+  set cu(v) {
+    this.step.cu = v;
+  },
+  get cuSel() {
+    return this.step.cuSel;
+  },
+  set cuSel(v) {
+    this.step.cuSel = v;
+  },
+};
+/** A new step (or Undo, or a new turn): the menu starts over; the Director's own choices stay. */
 export function resetGuided() {
-  Object.assign(G, { path: [], sel: null, log: [], busy: false, cat: '', q: '', exit: null, askKind: '', gen: G.gen + 1 });
+  Object.assign(G, { path: [], sel: null, log: [], step: stepState() });
   returnGifts();
 }
 /**
@@ -46,7 +102,7 @@ function returnGifts(c = guidedCtx) {
   c.saveCloseups();
 }
 export function guidedKey() {
-  return [G.path.join('>'), G.sel, G.log.length, G.busy, G.cat, G.exit].join('~');
+  return [G.path.join('>'), G.sel, G.log.length, G.step.busy, G.step.cat, G.step.exit].join('~');
 }
 /** At the start of the Director's turn: in a battle, the battle tools are what they need. */
 export function guidedStart(d) {
@@ -113,7 +169,7 @@ export function guidedMark(exitId) {
   if (!top || top === 'thing' || top === 'exit' || top.startsWith('add')) {
     G.path = ['exit'];
     G.sel = null;
-    G.exit = exitId;
+    G.step.exit = exitId;
   }
 }
 export function short(s, n = 28) {
@@ -407,7 +463,7 @@ export function buildGuided(p, c) {
   const searchGrid = (onPick, ph) => {
     const grid = h('div', { class: 'grid' });
     const fill = () => {
-      const q = G.q.trim().toLowerCase();
+      const q = G.step.q.trim().toLowerCase();
       const items = q
         ? allItems()
             .filter((i) => i.name.includes(q))
@@ -423,10 +479,10 @@ export function buildGuided(p, c) {
       h('input', {
         type: 'search',
         placeholder: ph,
-        value: G.q,
+        value: G.step.q,
         enterkeyhint: 'search',
         oninput: (ev) => {
-          G.q = ev.target.value;
+          G.step.q = ev.target.value;
           fill();
         },
       }),

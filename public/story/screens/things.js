@@ -130,7 +130,7 @@ export function screenThing(kit) {
         openSpriteEditor({ from: { name: lab(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
       }),
       b('', 'Turn into…', () => {
-        G.q = '';
+        G.step.q = '';
         enter('swap');
       }),
       b('⧉', 'Copy', () => {
@@ -505,23 +505,23 @@ export function screenAdd(kit) {
       { class: 'gopts' },
       opt('door-oak', 'Environment', 'Everything by setting: hospital, school, street, horror…', () => enter('add:env')),
       opt('key-brass-ornate', 'Objects', 'Clues, small finds, your own and campaign sprites', () => {
-        G.cat = '';
+        G.step.cat = '';
         enter('add:thing');
       }),
       opt('hero', 'Beings', 'People, creatures, apparitions', () => {
-        G.cat = '';
+        G.step.cat = '';
         enter('add:char');
       }),
       opt('tile-brick', 'A level piece', 'Blocks and props to place freely', () => {
-        G.cat = '';
+        G.step.cat = '';
         enter('add:tile');
       }),
       opt('sparkles', 'An effect or sign', 'Explosions, hearts, arrows…', () => {
-        G.cat = '';
+        G.step.cat = '';
         enter('add:fx');
       }),
       opt('magnifying-glass', 'Search by name', 'Look through everything', () => {
-        G.q = '';
+        G.step.q = '';
         enter('add:search');
       }),
       opt('photo-frame', 'Something of my own', 'A photo, a new creation, a written sign', () => enter('add:own')),
@@ -533,7 +533,7 @@ export function screenAdd(kit) {
 export function screenAddChar(kit) {
   const { p, c, top, head, place, itemGrid } = kit;
   const cats = groupCats(top.slice(4)),
-    cat = cats.find((x) => x.id === G.cat) || cats[0];
+    cat = cats.find((x) => x.id === G.step.cat) || cats[0];
   head('Pick one', 'It appears on the stage.');
   if (cats.length > 1)
     add(
@@ -547,7 +547,7 @@ export function screenAddChar(kit) {
             {
               class: x === cat ? 'on' : '',
               onclick: () => {
-                G.cat = x.id;
+                G.step.cat = x.id;
                 c.rebuild();
               },
             },
@@ -566,7 +566,7 @@ export function screenAddChar(kit) {
 /** Everything of one setting: its things, and the beings one meets there. */
 export function screenAddEnv(kit) {
   const { p, c, head, place, itemGrid } = kit;
-  const env = ENVIRONMENTS.find((e) => e.id === G.env) || ENVIRONMENTS[0],
+  const env = ENVIRONMENTS.find((e) => e.id === G.keep.env) || ENVIRONMENTS[0],
     cats = catsWithOwn(),
     things = environmentItems(env, cats, 'things'),
     beings = environmentItems(env, cats, 'beings');
@@ -583,7 +583,7 @@ export function screenAddEnv(kit) {
             'data-env': e.id,
             class: e === env ? 'on' : '',
             onclick: () => {
-              G.env = e.id;
+              G.keep.env = e.id;
               c.rebuild();
             },
           },
@@ -985,7 +985,7 @@ export function screenTie(kit) {
 /* ================= an exit to another scene ================= */
 export function screenExit(kit) {
   const { p, c, d, S, setup, home, done, head, doneBtn } = kit;
-  const ex = d.exits.find((x) => x.id === G.exit);
+  const ex = d.exits.find((x) => x.id === G.step.exit);
   if (!ex) return kit.reroute();
   head('Exit', 'Drag it on the stage to where the way out is.');
   add(

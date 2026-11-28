@@ -584,10 +584,10 @@ export function screenClaude(kit) {
       maxlength: 600,
       placeholder: 'e.g. “A dragon crashes through the wall, the wizard screams and runs off to the left, and it starts to rain.”',
     },
-    G.ask,
+    G.keep.claude,
   );
   ta.addEventListener('input', () => {
-    G.ask = ta.value;
+    G.keep.claude = ta.value;
   });
   add(
     p,
@@ -596,30 +596,30 @@ export function screenClaude(kit) {
       'button',
       {
         class: 'primary gdone',
-        disabled: G.busy,
+        disabled: G.step.busy,
         onclick: async () => {
           const text = ta.value.trim();
           if (!text) return ta.focus();
-          G.busy = true;
+          G.step.busy = true;
           c.rebuild();
           const keep = c.draft,
-            gen = G.gen; // the step it is asked for: a new step, Reset, Undo or a new turn makes another
+            step = G.step; // the step it is asked for: a new step, Reset, Undo or a new turn makes another
           try {
             const r = await c.act('claude', { text, scene: { ...keep, steps: [] } }, 1);
-            if (gen !== G.gen || keep !== c.draft) return void c.toast('The step changed while Claude was busy — nothing was put on the stage');
+            if (step !== G.step || keep !== c.draft) return void c.toast('The step changed while Claude was busy — nothing was put on the stage');
             for (const k of Object.keys(r.scene)) if (!['steps', 'action', 'target', 'use', 'roll'].includes(k)) keep[k] = r.scene[k];
-            G.busy = false;
+            G.step.busy = false;
             c.toast('' + (r.note || 'Done.'));
             return done(`${short(text, 40)}`);
           } catch (e) {
             c.toast(e.message);
           }
-          if (gen !== G.gen) return;
-          G.busy = false;
+          if (step !== G.step) return;
+          G.step.busy = false;
           c.rebuild();
         },
       },
-      G.busy ? 'Claude is setting the stage…' : 'Make it happen',
+      G.step.busy ? 'Claude is setting the stage…' : 'Make it happen',
     ),
     h('p', { class: 'dim small' }, 'Not happy with the result? “Reset step” at the top undoes it.'),
   );

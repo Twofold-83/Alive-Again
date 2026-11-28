@@ -66,7 +66,10 @@ export function screenCloseup(kit) {
   /* ---- one close-up ---- */
   const sel = cu.spots.find((x) => x.id === G.cuSel) || cu.things.find((x) => x.id === G.cuSel) || null,
     isSpot = sel && cu.spots.includes(sel),
-    showing = d.inspect && d.inspect.id === cu.id;
+    showing = d.inspect && d.inspect.id === cu.id,
+    /* how it will be shown, until it is: only for this close-up */
+    pend = G.step.show.cu === cu.id ? G.step.show : { cu: cu.id, over: '', narr: '' },
+    over = showing ? d.inspect.over : pend.over;
   head(cu.name, 'Drag things and hot spots on the picture; drag the corner of a hot spot to size it.');
   const pt = d.point && d.point.cu === cu.id ? d.point : null;
   add(
@@ -148,21 +151,21 @@ export function screenCloseup(kit) {
         'button',
         {
           id: 'cuAddThing',
-          class: 'grow' + (G.cuAdding ? ' on' : ''),
+          class: 'grow' + (G.step.cuAdding ? ' on' : ''),
           onclick: () => {
-            G.cuAdding = !G.cuAdding;
+            G.step.cuAdding = !G.step.cuAdding;
             c.rebuild();
           },
         },
         '+ Thing on the picture',
       ),
     ),
-    G.cuAdding &&
+    G.step.cuAdding &&
       searchGrid((i) => {
         const t = { id: c.rid(), asset: i.asset, x: 0.5, y: 0.7, scale: 2, name: '', hidden: false };
         cu.things.push(t);
         G.cuSel = t.id;
-        G.cuAdding = false;
+        G.step.cuAdding = false;
         save();
       }, 'Search: ketchup, bottle, jar, key…'),
     /* the picked spot or thing */
@@ -267,26 +270,18 @@ export function screenCloseup(kit) {
       h(
         'div',
         { class: 'row' },
-        h(
-          'button',
-          { id: 'cuBlack', class: 'grow' + ((G.cuOver || (d.inspect && d.inspect.over)) !== 'stage' ? ' on' : ''), onclick: () => setOver('black') },
-          'On black',
-        ),
-        h(
-          'button',
-          { id: 'cuOver', class: 'grow' + ((G.cuOver || (d.inspect && d.inspect.over)) === 'stage' ? ' on' : ''), onclick: () => setOver('stage') },
-          'Over the stage',
-        ),
+        h('button', { id: 'cuBlack', class: 'grow' + (over !== 'stage' ? ' on' : ''), onclick: () => setOver('black') }, 'On black'),
+        h('button', { id: 'cuOver', class: 'grow' + (over === 'stage' ? ' on' : ''), onclick: () => setOver('stage') }, 'Over the stage'),
       ),
       h('textarea', {
         id: 'cuNarr',
         rows: 2,
         maxlength: 400,
         placeholder: 'Narration when it opens (optional)',
-        value: showing ? d.inspect.narr : G.cuNarr || '',
+        value: showing ? d.inspect.narr : pend.narr,
         ...kit.typed((v) => {
           if (showing) d.inspect.narr = v;
-          else G.cuNarr = v;
+          else (G.step.show = pend).narr = v;
         }),
       }),
       showing
@@ -307,7 +302,7 @@ export function screenCloseup(kit) {
               id: 'cuShowBtn',
               class: 'primary',
               onclick: () => {
-                d.inspect = { id: cu.id, over: G.cuOver || 'black', narr: G.cuNarr || '' };
+                d.inspect = { id: cu.id, over: pend.over || 'black', narr: pend.narr };
                 done(`${S.names.player} looks at ${cu.name}`);
               },
             },
@@ -351,8 +346,8 @@ export function screenCloseup(kit) {
     ),
   );
   function setOver(v) {
-    G.cuOver = v;
     if (showing) d.inspect.over = v;
+    else (G.step.show = pend).over = v;
     c.rebuild();
   }
 }

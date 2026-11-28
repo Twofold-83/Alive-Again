@@ -34,10 +34,10 @@ export function screenAsk(kit) {
       d.ask = mk(k);
       d.choices = [];
     }
-    G.askKind = k;
+    G.step.askKind = k;
     c.rebuild();
   };
-  const cur = d.ask ? kind : G.askKind === 'choice' ? 'choice' : kind;
+  const cur = d.ask ? kind : G.step.askKind === 'choice' ? 'choice' : kind;
   head(
     `What may ${S.names.player} do next turn?`,
     S.rules.player === 'limited' ? 'Limited will: they must do this.' : 'Free will: this is offered, they may still do something else.',
@@ -334,11 +334,11 @@ export function screenBattle(kit) {
       'Start a battle',
       `Pick the enemies and how hard it is. Then the whole fight is ${S.names.player}’s: you watch every blow, and can pause it whenever you like.`,
     );
-    G.foes ||= [];
-    G.level ||= 'medium';
+    G.step.foes ||= [];
+    G.keep.level ||= 'medium';
     const cand = d.entities.filter((e) => e.id !== d.heroId && !e.tie),
-      chosen = cand.filter((e) => G.foes.includes(e.id)),
-      plan = planBattle(G.level, { heroHp: heroHp(), weapon: armed, foes: chosen.length });
+      chosen = cand.filter((e) => G.step.foes.includes(e.id)),
+      plan = planBattle(G.keep.level, { heroHp: heroHp(), weapon: armed, foes: chosen.length });
     add(
       p,
       h('small', { class: 'dim' }, 'Enemies'),
@@ -350,9 +350,9 @@ export function screenBattle(kit) {
               h(
                 'button',
                 {
-                  class: G.foes.includes(e.id) ? 'on' : '',
+                  class: G.step.foes.includes(e.id) ? 'on' : '',
                   onclick: () => {
-                    G.foes = G.foes.includes(e.id) ? G.foes.filter((x) => x !== e.id) : [...G.foes, e.id];
+                    G.step.foes = G.step.foes.includes(e.id) ? G.step.foes.filter((x) => x !== e.id) : [...G.step.foes, e.id];
                     c.rebuild();
                   },
                 },
@@ -370,9 +370,9 @@ export function screenBattle(kit) {
             'button',
             {
               'data-level': id,
-              class: G.level === id ? 'on' : '',
+              class: G.keep.level === id ? 'on' : '',
               onclick: () => {
-                G.level = id;
+                G.keep.level = id;
                 c.rebuild();
               },
             },
@@ -384,7 +384,7 @@ export function screenBattle(kit) {
         'p',
         { class: 'estimate', id: 'btEstimate' },
         chosen.length
-          ? `${levelName(G.level)}: ${S.names.player} (${heroHp()} health${armed ? ', armed' : ''}) against ${chosen.length} ${chosen.length > 1 ? 'enemies' : 'enemy'} with ${plan.foeHp} health each — about ${plan.rounds} rounds, costing about ${Math.min(plan.damage, 99)} health. ${S.names.player} hits ${plan.hit} times in 100, an enemy ${plan.foeHit}; escaping works ${plan.flee} times in 100.`
+          ? `${levelName(G.keep.level)}: ${S.names.player} (${heroHp()} health${armed ? ', armed' : ''}) against ${chosen.length} ${chosen.length > 1 ? 'enemies' : 'enemy'} with ${plan.foeHp} health each — about ${plan.rounds} rounds, costing about ${Math.min(plan.damage, 99)} health. ${S.names.player} hits ${plan.hit} times in 100, an enemy ${plan.foeHit}; escaping works ${plan.flee} times in 100.`
           : 'Pick at least one enemy.',
       ),
       h(
@@ -415,7 +415,7 @@ export function screenBattle(kit) {
             d.choices = [];
             d.sfx ||= 'alarm';
             d.card ||= 'Battle!';
-            G.foes = [];
+            G.step.foes = [];
             if (!setup) G.log.push(`A ${levelName(plan.level).toLowerCase()} battle begins when you end your turn`);
             home();
             c.rebuild();
@@ -523,7 +523,7 @@ export function screenSheet(kit) {
                 title: `Level up: ${S.names.player} sees “${label} increased” as the step plays`,
                 disabled: at[k] >= ATTR_MAX,
                 onclick: () => {
-                  const by = Math.min(G.lvlBy || 1, ATTR_MAX - at[k]);
+                  const by = Math.min(G.keep.lvlBy || 1, ATTR_MAX - at[k]);
                   at[k] += by;
                   d.levelup = { stat: k, by, to: at[k] };
                   if (!setup) G.log.push(`Level up: ${label} +${by}`);
@@ -543,9 +543,9 @@ export function screenSheet(kit) {
           h(
             'button',
             {
-              class: (G.lvlBy || 1) === n ? 'on' : '',
+              class: (G.keep.lvlBy || 1) === n ? 'on' : '',
               onclick: () => {
-                G.lvlBy = n;
+                G.keep.lvlBy = n;
                 c.rebuild();
               },
             },
@@ -622,7 +622,7 @@ export function screenSheet(kit) {
                     title: it.weapon ? 'A weapon — press to change its stats' : 'Make it a weapon',
                     onclick: () => {
                       it.weapon ||= newWeapon();
-                      G.invWeapon = G.invWeapon === it.id ? '' : it.id;
+                      G.step.invWeapon = G.step.invWeapon === it.id ? '' : it.id;
                       c.rebuild();
                     },
                   },
@@ -633,7 +633,7 @@ export function screenSheet(kit) {
           )
         : h('p', { class: 'dim small' }, 'Empty.'),
       (() => {
-        const it = d.sheet.inv.find((x) => x.id === G.invWeapon && x.weapon);
+        const it = d.sheet.inv.find((x) => x.id === G.step.invWeapon && x.weapon);
         if (!it) return null;
         const redo = () => {
           for (const e of d.entities) if (e.item === it.id) e.weapon = { ...it.weapon }; // in a hand, the same
@@ -649,7 +649,7 @@ export function screenSheet(kit) {
             {
               onclick: () => {
                 it.weapon = null;
-                G.invWeapon = '';
+                G.step.invWeapon = '';
                 redo();
               },
             },

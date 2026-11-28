@@ -60,7 +60,7 @@ export function screenScene(kit) {
         opt('door', 'Add an exit', 'A way out to another prepared scene', () => {
           const x = { id: c.rid(), to: '', label: 'Exit', x: 0.9, y: 0.6, locked: false };
           d.exits.push(x);
-          G.exit = x.id;
+          G.step.exit = x.id;
           enter('exit');
         }),
       opt('rain-cloud', 'The weather', 'Rain, fog, darkness…', () => enter('scene:weather')),
@@ -337,12 +337,12 @@ export function screenDraw(kit) {
 export function screenRoom(kit) {
   const { p, c, d, head } = kit;
   head('Build this room', 'Everything happens on the stage: pick walls and a floor, then add things from “Add something”.');
-  G.roomTheme ||= 'oldhouse';
-  G.roomShape ||= 'room';
+  G.keep.room.theme ||= 'oldhouse';
+  G.keep.room.shape ||= 'room';
   const hero = d.entities.find((e) => e.id === d.heroId);
   const lay = (theme, shape) => {
-    G.roomTheme = theme;
-    G.roomShape = shape;
+    G.keep.room.theme = theme;
+    G.keep.room.shape = shape;
     d.level = buildRoom(theme, shape);
     d.backdrop = 'b:black';
     if (d.mood === 'm:none' || ROOM_THEMES.some((t) => t.mood === d.mood)) d.mood = themeOf(theme).mood;
@@ -360,19 +360,19 @@ export function screenRoom(kit) {
       { class: 'card roomcard' },
       h('h3', {}, 'Room in one click'),
       roomPicker({
-        env: G.roomEnv || envOfTheme(G.roomTheme),
-        theme: d.level ? G.roomTheme : '',
+        env: G.keep.room.env || envOfTheme(G.keep.room.theme),
+        theme: d.level ? G.keep.room.theme : '',
         onEnv: (id) => {
-          G.roomEnv = id;
+          G.keep.room.env = id;
           c.rebuild();
         },
-        onPick: (id) => lay(id, G.roomShape),
+        onPick: (id) => lay(id, G.keep.room.shape),
       }),
       h(
         'div',
         { class: 'chips wrap' },
         ROOM_SHAPES.map((s) =>
-          h('button', { 'data-shape': s.id, class: G.roomShape === s.id ? 'on' : '', onclick: () => lay(G.roomTheme, s.id) }, s.name),
+          h('button', { 'data-shape': s.id, class: G.keep.room.shape === s.id ? 'on' : '', onclick: () => lay(G.keep.room.theme, s.id) }, s.name),
         ),
       ),
       h('div', { class: 'row' }, h('button', { class: 'grow', id: 'roomPaint', onclick: () => kit.enter('paint') }, 'Paint walls and floor by hand')),
@@ -389,8 +389,8 @@ export function screenSaveRoom(kit) {
     class: 'grow',
     placeholder: 'Name of this room',
     maxlength: 40,
-    value: G.roomName || '',
-    oninput: () => (G.roomName = name.value),
+    value: G.keep.room.name || '',
+    oninput: () => (G.keep.room.name = name.value),
   });
   const rooms = kept.rooms.all();
   add(
@@ -409,7 +409,7 @@ export function screenSaveRoom(kit) {
             id: 'roomSave',
             class: 'primary',
             onclick: () => {
-              const nm = (G.roomName || '').trim() || 'A room';
+              const nm = (G.keep.room.name || '').trim() || 'A room';
               toast(keepRoom(nm, d) ? `“${nm}” is saved for every story` : 'This device has no room left to save it');
               c.rebuild();
             },
@@ -574,7 +574,7 @@ export function screenSceneLight(kit) {
 /* ================= paint walls and floor by hand, on the stage ================= */
 /** Paint (or rub out) the tiles under a point of the stage with what is chosen on the Paint screen. */
 export function paintAt(scene, x, y) {
-  const P = G.paint;
+  const P = G.keep.paint;
   if (!P || (P.tool === 'brush' && !P.asset)) return false;
   const cx = Math.min(LEVEL_W - 1, Math.floor(x * LEVEL_W)),
     cy = Math.min(LEVEL_H - 1, Math.floor(y * LEVEL_H));
@@ -600,8 +600,8 @@ export function paintAt(scene, x, y) {
 export function screenPaint(kit) {
   const { p, c, d, head, doneBtn } = kit;
   const cats = PIXEL.filter((x) => x.group === 'tile');
-  G.paint ||= { tool: 'brush', size: 1, cat: '', asset: '' };
-  const P = G.paint,
+  G.keep.paint ||= { tool: 'brush', size: 1, cat: '', asset: '' };
+  const P = G.keep.paint,
     cat = cats.find((x) => x.id === P.cat) || cats[cats.length - 1];
   head('Paint walls and floor', 'Pick a tile, then drag on the stage. The hero walks on floor tiles; wall tiles block the way.');
   const chip = (label, on, fn, attr = {}) =>
