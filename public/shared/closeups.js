@@ -11,19 +11,10 @@
  * take in it is their turn's action; it stays open for the Director, and for the Player again, until the Player
  * presses Exit.
  */
+import { str, num, r3, okId, okPic } from './clean.js';
+
 export const CLOSEUP_VERBS = ['Look at', 'Push', 'Pull', 'Open', 'Use', 'Pick up', 'Give', 'Talk to', 'Attack'];
 export const MAX_CLOSEUPS = 60;
-
-const str = (v, n) =>
-  typeof v === 'string'
-    ? v
-        .replace(/[\u0000-\u001f\u007f]/g, ' ')
-        .trim()
-        .slice(0, n)
-    : '';
-const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
-const r3 = (v) => Math.round(v * 1000) / 1000;
-const okId = (v) => typeof v === 'string' && /^[\w-]{1,24}$/.test(v);
 
 /** Whatever a client sends becomes a valid close-up (or none). */
 export function cleanCloseup(c) {
@@ -33,7 +24,7 @@ export function cleanCloseup(c) {
   return {
     id: c.id,
     name: str(c.name, 40) || 'Close-up',
-    image: /^c:[A-Za-z0-9_-]{1,40}$/.test(c.image) ? c.image : '',
+    image: okPic(c.image) ? c.image : '',
     verbs: (Array.isArray(c.verbs) ? c.verbs : CLOSEUP_VERBS).filter((v) => CLOSEUP_VERBS.includes(v)),
     things: (Array.isArray(c.things) ? c.things : [])
       .filter((t) => t && typeof t === 'object' && fresh(t.id) && typeof t.asset === 'string' && t.asset.length < 160)

@@ -7,7 +7,7 @@ import * as directorAI from './director-ai.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR, ROOM_TTL_MS, MAX_ROOMS } from './config.js';
-import { fail, str } from './util.js';
+import { fail, str, okPic } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { cleanScene } from './scene.js';
@@ -135,7 +135,7 @@ function restoreGame(room, g) {
       scene: cleanScene(d.scene, {}),
     }));
   const i = g.info || {};
-  room.info = { title: str(i.title, 60), text: str(i.text, 800), image: /^c:[A-Za-z0-9_-]{1,40}$/.test(i.image) ? i.image : '', onTop: !!i.onTop };
+  room.info = { title: str(i.title, 60), text: str(i.text, 800), image: okPic(i.image) ? i.image : '', onTop: !!i.onTop };
   const st = g.settings || {};
   room.settings = {
     turnSeconds: Math.max(0, Math.min(600, Math.round(Number(st.turnSeconds) || 0))),

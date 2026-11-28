@@ -6,7 +6,7 @@ import { cleanInspect } from '../public/shared/closeups.js';
 import { ATTRS, cleanAttrs, cleanWeapon, cleanFoeStats } from '../public/shared/stats.js';
 import { MAX_ENTITIES, playerFields } from '../public/shared/scene-model.js';
 import crypto from 'node:crypto';
-import { arr, num, r3, str, uid, HEX } from './util.js';
+import { arr, num, int, r3, str, uid, HEX, okId, okPic } from './util.js';
 
 /* A level is a 16 x 12 grid of tiles over the backdrop. pal lists the tiles in use
  * ({ a: asset, k: 'f' floor | 'w' wall }); cells is 192 characters, '0' for empty,
@@ -19,14 +19,14 @@ function cleanReactions(re) {
   if (re && typeof re === 'object')
     for (const [verb, r] of Object.entries(re).slice(0, 8))
       if (r && typeof r === 'object' && (str(r.text, 240) || r.used || r.closeup))
-        out[str(verb, 16)] = { text: str(r.text, 240), used: !!r.used, closeup: /^[\w-]{1,24}$/.test(r.closeup) ? r.closeup : '' }; // closeup: it opens a picture to investigate
+        out[str(verb, 16)] = { text: str(r.text, 240), used: !!r.used, closeup: okId(r.closeup) ? r.closeup : '' }; // closeup: it opens a picture to investigate
   return out;
 }
 export function cleanFeel(f) {
   return FEELS.some((x) => x[0] === f) ? f : '';
 }
 export function cleanPose(p) {
-  return Array.isArray(p) && p.length === 5 ? p.map((v) => Math.round(num(v, -180, 180, 0))) : null;
+  return Array.isArray(p) && p.length === 5 ? p.map((v) => int(v, -180, 180, 0)) : null;
 }
 function cleanLevel(l) {
   if (!l || typeof l !== 'object' || typeof l.cells !== 'string' || !/^[0-9a-z]{192}$/.test(l.cells) || !/[^0]/.test(l.cells)) return null;
@@ -41,7 +41,7 @@ export function cleanTrackPts(raw) {
   const pts = [];
   let last = 0;
   for (let i = 0; i + 2 < raw.length && i < 660; i += 3) {
-    last = Math.max(last, Math.round(num(raw[i], 0, 10000, 0)));
+    last = Math.max(last, int(raw[i], 0, 10000, 0));
     pts.push(last, r3(num(raw[i + 1], -0.3, 1.3, 0)), r3(num(raw[i + 2], -0.3, 1.3, 0))); // a little beyond the edges: things may enter from outside
   }
   return pts;
@@ -61,14 +61,14 @@ function cleanAsk(a, ids) {
   if (!a || typeof a !== 'object' || !['roll', 'discard', 'place', 'target', 'battle', 'image'].includes(a.kind)) return null;
   return {
     kind: a.kind,
-    image: a.kind === 'image' && /^c:[A-Za-z0-9_-]{1,40}$/.test(a.image) ? a.image : '', // a picture shown to the Player: all they can do is click it
+    image: a.kind === 'image' && okPic(a.image) ? a.image : '', // a picture shown to the Player: all they can do is click it
     back: a.kind === 'image' && !!a.back, // ... and then the turn goes straight back to the Director
     over: a.kind === 'image' && a.over === 'stage' ? 'stage' : 'black', // the picture lies over the stage, or alone on black
     narr: a.kind === 'image' ? str(a.narr, 400) : '', // a few lines told under the picture, typed out
     text: str(a.text, 120),
     sides: a.sides === 20 ? 20 : 6,
     stat: a.kind === 'roll' && ATTRS.some((x) => x[0] === a.stat) ? a.stat : '', // a skill check: the stat is added to the roll
-    dc: Math.round(num(a.dc, 0, 20, 0)),
+    dc: int(a.dc, 0, 20, 0),
     verb: str(a.verb, 20),
     places: arr(a.places)
       .slice(0, 6)
@@ -101,10 +101,10 @@ function cleanSheet(s) {
   }
   for (const st of arr(s && s.stats).slice(0, 8)) {
     if (!st || typeof st !== 'object' || !str(st.name, 20)) continue;
-    const max = st.max == null || st.max === '' ? null : Math.round(num(st.max, 0, 9999, 0));
-    stats.push({ id: newId(st.id), name: str(st.name, 20), value: Math.round(num(st.value, -9999, 9999, 0)), max });
+    const max = st.max == null || st.max === '' ? null : int(st.max, 0, 9999, 0);
+    stats.push({ id: newId(st.id), name: str(st.name, 20), value: int(st.value, -9999, 9999, 0), max });
   }
-  return { inv, stats, points: Math.round(num(s && s.points, -99999, 99999, 0)), attrs: cleanAttrs(s && s.attrs) };
+  return { inv, stats, points: int(s && s.points, -99999, 99999, 0), attrs: cleanAttrs(s && s.attrs) };
 }
 
 export function cleanScene(s, prev, inner) {
@@ -124,7 +124,7 @@ export function cleanScene(s, prev, inner) {
       y: num(e.y, 0, 1, 0.5),
       scale: num(e.scale, 0.3, 6, 1),
       flip: !!e.flip,
-      rot: Math.round(num(e.rot, -360, 360, 0)),
+      rot: int(e.rot, -360, 360, 0),
       say: str(e.say, 160),
       fx: str(e.fx, 12),
       emote: str(e.emote, 16),
@@ -153,11 +153,11 @@ export function cleanScene(s, prev, inner) {
       weapon: cleanWeapon(e.weapon),
       stats: cleanFoeStats(e.stats),
       item: str(e.item, 24),
-      hp: e.hp == null ? null : Math.round(num(e.hp, 0, 9999, 1)),
-      maxHp: e.hp == null ? null : Math.round(num(e.maxHp, 1, 9999, 1)),
+      hp: e.hp == null ? null : int(e.hp, 0, 9999, 1),
+      maxHp: e.hp == null ? null : int(e.maxHp, 1, 9999, 1),
       once: str(e.once, 12),
       temp: !!e.temp,
-      layer: Math.sign(Math.round(num(e.layer, -1, 1, 0))),
+      layer: Math.sign(int(e.layer, -1, 1, 0)),
       pose: cleanPose(e.pose), // a paper doll's joints
       feel: cleanFeel(e.feel),
       view: e.view === 'side' ? 'side' : '', // seen from the other side
@@ -191,7 +191,7 @@ export function cleanScene(s, prev, inner) {
     entities,
     drawing,
     weather: str(s.weather, 12),
-    dark: Math.round(num(s.dark, 0, 3, 0)),
+    dark: int(s.dark, 0, 3, 0),
     tracks,
     burst: str(s.burst, 12),
     sfx: str(s.sfx, 12),
@@ -225,10 +225,10 @@ export function cleanScene(s, prev, inner) {
         ? { x: r3(num(s.cam.x, 0, 1, 0.5)), y: r3(num(s.cam.y, 0, 1, 0.5)), z: r3(num(s.cam.z, 1, 4, 1)) }
         : null,
     travel: str(s.travel, 60),
-    award: s.award && typeof s.award === 'object' ? { n: Math.round(num(s.award.n, -9999, 9999, 0)), text: str(s.award.text, 60) } : null,
+    award: s.award && typeof s.award === 'object' ? { n: int(s.award.n, -9999, 9999, 0), text: str(s.award.text, 60) } : null,
     levelup:
       s.levelup && ATTRS.some((a) => a[0] === s.levelup.stat)
-        ? { stat: s.levelup.stat, by: Math.round(num(s.levelup.by, -17, 17, 1)), to: Math.round(num(s.levelup.to, 1, 18, 10)) }
+        ? { stat: s.levelup.stat, by: int(s.levelup.by, -17, 17, 1), to: int(s.levelup.to, 1, 18, 10) }
         : null,
     floats: arr(s.floats)
       .slice(0, 12)

@@ -27,6 +27,7 @@
  * One blow never takes more than half of the hero's full health — except when the fight is meant to be impossible.
  */
 import { mod, newAttrs, weaponStats } from './stats.js';
+import { int, okId } from './clean.js';
 
 export const BATTLE_LEVELS = [
   // id, label, how much of the hero's health the fight should cost, hero's hit %, escape %, rounds an enemy lasts
@@ -133,21 +134,20 @@ export function planBattle(level, who) {
 /** Whatever a client sends becomes a complete, valid battle (or none). */
 export function cleanBattle(b) {
   if (!b || typeof b !== 'object' || !BATTLE_LEVELS.some((l) => l[0] === b.level)) return null;
-  const n = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
   const ids = (o, ok) =>
     Object.fromEntries(
       Object.entries(o && typeof o === 'object' ? o : {})
-        .filter(([id, v]) => /^[\w-]{1,24}$/.test(id) && ok(v))
+        .filter(([id, v]) => okId(id) && ok(v))
         .slice(0, 40),
     );
   return {
     level: b.level,
-    round: n(b.round, 1, 999, 1),
-    atk: n(b.atk, 1, 20, HERO_ATK),
-    hit: n(b.hit, 5, 100, 85),
-    foeAtk: n(b.foeAtk, 0, 20, 1),
-    foeHit: n(b.foeHit, 5, 100, 75),
-    flee: n(b.flee, 0, 100, 50),
+    round: int(b.round, 1, 999, 1),
+    atk: int(b.atk, 1, 20, HERO_ATK),
+    hit: int(b.hit, 5, 100, 85),
+    foeAtk: int(b.foeAtk, 0, 20, 1),
+    foeHit: int(b.foeHit, 5, 100, 75),
+    flee: int(b.flee, 0, 100, 50),
     guard: !!b.guard,
     paused: !!b.paused,
     plan: ids(b.plan, (v) => FOE_MOVES.some((m) => m[0] && m[0] === v)),

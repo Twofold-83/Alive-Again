@@ -15,24 +15,12 @@ import { WEATHER as WEATHER_LIST, BURSTS as BURST_LIST, FX as FX_LIST } from '..
 import { pointText } from '../public/shared/scene-model.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { fail, uid, clamp, fin } from './util.js';
 
 const require = createRequire(import.meta.url); // plug-in modules and optional libraries are loaded on demand
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-opus-5-5';
-function fail(status, message) {
-  return Object.assign(new Error(message), { status });
-}
-function uid() {
-  return crypto.randomBytes(4).toString('hex');
-}
-function clamp(v, a, b) {
-  return Math.min(b, Math.max(a, v));
-}
-function fin(v) {
-  return typeof v === 'number' && Number.isFinite(v);
-}
 
 /* What Claude may pick from: the very lists the Director's own menus use. */
 const BACKDROPS = CATALOG_BACKDROPS.map((b) => b.id.slice(2));

@@ -1,7 +1,7 @@
 /* Turns: the clock, ending a turn (Director or Player), handing over, and the computer partner taking its turn. */
 import { GRACE_MS, MAX_HISTORY, BOT_DELAY_MS } from './config.js';
 import { timers, online, broadcast, touch, rooms, snapshot } from './rooms.js';
-import { clone, fail, str, num, r3, arr } from './util.js';
+import { clone, fail, str, text, num, int, r3, arr, okPic } from './util.js';
 import {
   fightRound,
   fightTime,
@@ -455,22 +455,16 @@ export async function actSubmit(room, body, who) {
 }
 export async function actSettings(room, body, who) {
   directorOnly(who);
-  room.settings.turnSeconds = Math.round(num(body.turnSeconds, 0, 600, room.settings.turnSeconds));
+  room.settings.turnSeconds = int(body.turnSeconds, 0, 600, room.settings.turnSeconds);
   if (typeof body.keepSets === 'boolean') room.settings.keepSets = body.keepSets; // a place is kept as it was left
   if (typeof body.actLine === 'boolean') room.settings.actLine = body.actLine; // the line of what the Player did, at the top of the stage
   if (body.rules && typeof body.rules === 'object') room.rules = cleanRules({ ...body.rules, type: room.rules.type }); // layers can change, the story type cannot
   if (body.info && typeof body.info === 'object')
     room.info = {
       title: str(body.info.title, 60),
-      image: /^c:[A-Za-z0-9_-]{1,40}$/.test(body.info.image) ? body.info.image : '', // the story's own title picture
+      image: okPic(body.info.image) ? body.info.image : '', // the story's own title picture
       onTop: !!body.info.onTop,
-      text:
-        typeof body.info.text === 'string'
-          ? body.info.text
-              .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ')
-              .trim()
-              .slice(0, 800)
-          : '',
+      text: text(body.info.text, 800),
     };
   touch(room);
   broadcast(room);

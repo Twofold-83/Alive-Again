@@ -20,8 +20,8 @@
  */
 import path from 'node:path';
 import { pointText } from '../public/shared/scene-model.js';
-import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { uid, clamp } from './util.js';
 
 const require = createRequire(import.meta.url); // plug-in modules and optional libraries are loaded on demand
 
@@ -52,12 +52,6 @@ function pick(a) {
 }
 function chance(p) {
   return Math.random() < p;
-}
-function uid() {
-  return crypto.randomBytes(4).toString('hex');
-}
-function clamp(v, a, b) {
-  return Math.min(b, Math.max(a, v));
 }
 function glyph(e) {
   return e.asset.startsWith('p:') ? 'the ' + e.asset.slice(2).replace(/-/g, ' ') : 'the strange thing';
