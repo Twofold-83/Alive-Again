@@ -53,15 +53,26 @@ function glide(from, to, len, wave, vol, when = 0) {
   o.start(t);
   o.stop(t + len + 0.05);
 }
+/** Noise, made once for each length and shape (a hit that dies away, or a swell): a drum beat or a footstep reuses it. */
+const NOISE = new Map();
+function noiseBuffer(len, swell) {
+  const n = Math.floor(ctx.sampleRate * len),
+    key = n + (swell ? 's' : 'h');
+  let buf = NOISE.get(key);
+  if (!buf) {
+    buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const k = i / n;
+      d[i] = (Math.random() * 2 - 1) * (swell ? Math.sin(Math.PI * k) ** 2 : (1 - k) ** 2);
+    }
+    NOISE.set(key, buf);
+  }
+  return buf;
+}
 /** Filtered noise. o: { when, type (filter), to (sweep the filter to this), swell (fade in and out instead of a hit) } */
 function noise(len, vol, cutoff, o = {}) {
-  const n = Math.floor(ctx.sampleRate * len),
-    buf = ctx.createBuffer(1, n, ctx.sampleRate),
-    d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) {
-    const k = i / n;
-    d[i] = (Math.random() * 2 - 1) * (o.swell ? Math.sin(Math.PI * k) ** 2 : (1 - k) ** 2);
-  }
+  const buf = noiseBuffer(len, o.swell);
   const t = ctx.currentTime + (o.when || 0);
   const src = ctx.createBufferSource(),
     f = ctx.createBiquadFilter(),
@@ -373,9 +384,6 @@ function playSfx(name) {
       break;
     case 'tick':
       tone(93, 0.025, 'square', 0.35);
-      break;
-    case 'timeup':
-      seq([69, 64, 57], 0.16, 'square', 0.3, 0.45);
       break;
     case 'theend':
       seq([60, 64, 67, 72], 0.2, 'triangle', 0.6);
