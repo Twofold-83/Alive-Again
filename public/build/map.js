@@ -23,7 +23,8 @@
 import { backdropCss, pixelInfo, spriteTitle } from '../core/catalog.js';
 import { h, clone, clamp, rid, fill } from '../core/dom.js';
 import { kept } from '../core/kept.js';
-import { renderStage } from '../stage/render.js';
+import { renderStage, dropStage } from '../stage/render.js';
+import { overlay, dragOn } from './overlay.js';
 import { pct, posStyle, tileSpot } from '../core/geom.js';
 import { normScene, newScene, newEntity } from '../shared/scene-model.js';
 import { ROOM_THEMES, themeOf, roomScene } from '../shared/rooms.js';
@@ -38,9 +39,11 @@ const M = {
   theme: 'oldhouse', // the kind of room "Room next door" builds
   saveT: 0,
   el: null,
+  thumbs: new Map(), // a small picture of each scene, kept while the scene stays as it is: id -> { key, el }
 };
 export const mapOpen = () => M.open;
-const root = () => document.querySelector('#storymap');
+const ov = overlay('#storymap', draw),
+  root = () => ov.el;
 
 /* ---------- the scenes, and keeping them ---------- */
 const library = () => M.list.map((d) => ({ id: d.id, name: d.name, mx: d.mx, my: d.my, scene: d.scene }));
@@ -102,15 +105,15 @@ export function openMap(c) {
   };
   root().replaceChildren(M.el.bar, h('div', { class: 'benchbody' }, h('div', { class: 'mapmid' }, M.el.board, M.el.hint), M.el.tools));
   document.addEventListener('keydown', keys);
-  root().hidden = false;
-  draw();
+  ov.open();
 }
 function close() {
   if (M.saveT) saveNow();
   M.open = false;
   document.removeEventListener('keydown', keys);
-  root().hidden = true;
-  root().replaceChildren();
+  for (const t of M.thumbs.values()) dropStage(t.el);
+  M.thumbs.clear();
+  ov.close();
   if (M.c.closed) M.c.closed();
 }
 function keys(ev) {
@@ -287,10 +290,15 @@ function drawBar() {
     ),
   );
 }
-/** A small picture of a scene. */
+/** A small picture of a scene: drawn again only when the scene changed. */
 function thumb(doc) {
+  const key = JSON.stringify(doc.scene),
+    had = M.thumbs.get(doc.id);
+  if (had && had.key === key) return had.el;
+  if (had) dropStage(had.el);
   const el = h('div', { class: 'stage thumb' });
   renderStage(el, { ...doc.scene, narration: '', action: '', ask: null }, { code: M.c.code, names: M.c.names, seeHidden: true, showStart: true });
+  M.thumbs.set(doc.id, { key, el });
   return el;
 }
 function line(a, b) {
@@ -318,25 +326,18 @@ function nodeOf(d, here) {
     );
   n.dataset.node = d.id;
   n.addEventListener('dblclick', () => goThere(d));
-  n.addEventListener('pointerdown', (ev) => {
-    ev.preventDefault();
-    n.setPointerCapture(ev.pointerId);
-    const r = board.getBoundingClientRect(),
-      x0 = ev.clientX,
-      y0 = ev.clientY;
-    let moved = false;
-    const mv = (e2) => {
-      if (!moved && Math.hypot(e2.clientX - x0, e2.clientY - y0) < 5) return;
-      moved = true;
-      d.mx = clamp((e2.clientX - r.left) / r.width, 0.06, 0.94);
-      d.my = clamp((e2.clientY - r.top) / r.height, 0.08, 0.92);
+  dragOn(n, {
+    down: (ev) => ({ r: board.getBoundingClientRect(), x0: ev.clientX, y0: ev.clientY, moved: false }),
+    move(ev, g) {
+      if (!g.moved && Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 5) return;
+      g.moved = true;
+      d.mx = clamp((ev.clientX - g.r.left) / g.r.width, 0.06, 0.94);
+      d.my = clamp((ev.clientY - g.r.top) / g.r.height, 0.08, 0.92);
       n.style.left = pct(d.mx);
       n.style.top = pct(d.my);
-    };
-    const end = () => {
-      n.removeEventListener('pointermove', mv);
-      n.removeEventListener('pointerup', end);
-      if (!moved) {
+    },
+    up(ev, g) {
+      if (!g.moved && ev.type === 'pointerup') {
         const from = M.list.find((x) => x.id === M.node);
         if (M.linking && from && from !== d) {
           connect(from, d);
@@ -346,9 +347,7 @@ function nodeOf(d, here) {
       }
       saveNow();
       draw();
-    };
-    n.addEventListener('pointermove', mv);
-    n.addEventListener('pointerup', end);
+    },
   });
   return n;
 }
@@ -374,6 +373,11 @@ function drawBoard() {
         ),
       ),
   );
+  for (const [id, t] of M.thumbs)
+    if (!M.list.some((d) => d.id === id)) {
+      dropStage(t.el); // a scene that is gone
+      M.thumbs.delete(id);
+    }
   M.el.hint.textContent = M.linking
     ? 'Now click the scene to connect it to.'
     : 'Click a scene to select it, double-click to go there, drag to arrange.';

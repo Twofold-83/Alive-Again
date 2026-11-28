@@ -8,6 +8,7 @@
 import { h } from './dom.js';
 import { FEELS } from '../shared/options.js';
 import { spritePx, widthToHeight } from './geom.js';
+import { dragOn, loadImage } from '../build/overlay.js';
 
 export const DOLLS = { heads: [], torsos: [], arms: [], legs: [], feels: [] };
 export async function loadDolls() {
@@ -125,17 +126,10 @@ export async function dollDataUrl(asset, feel) {
     src = { ll: p.l, lr: p.l, t: p.t, al: p.a, ar: p.a, h: p.h },
     cv = Object.assign(document.createElement('canvas'), { width: DOLL_W, height: DOLL_H }),
     g = cv.getContext('2d');
-  const img = (url) =>
-    new Promise((ok) => {
-      const im = new Image();
-      im.onload = () => ok(im);
-      im.onerror = () => ok(null);
-      im.src = url;
-    });
   for (const key of ['ll', 'lr', 't', 'al', 'ar', 'h']) {
     const r = RIG[key],
       fi = key === 'h' ? DOLLS.feels.indexOf(feel) : -1,
-      im = await img(fi >= 0 ? dollFaceUrl(p.h) : dollPartUrl(src[key]));
+      im = await loadImage(fi >= 0 ? dollFaceUrl(p.h) : dollPartUrl(src[key]));
     if (!im) continue;
     g.save();
     if (r.mirror) {
@@ -201,8 +195,7 @@ export function poseEditor(asset, pose, onChange, o = {}) {
     poseDoll(figure, cur);
     onChange([...cur]);
   };
-  let drag = null;
-  const turn = (ev) => {
+  const turn = (ev, drag) => {
     const g = RIG[drag],
       box = figure.getBoundingClientRect(),
       dp = box.width / DOLL_W;
@@ -215,23 +208,16 @@ export function poseEditor(asset, pose, onChange, o = {}) {
     next[JOINTS.indexOf(drag)] = deg;
     set(next);
   };
-  figure.addEventListener('pointerdown', (ev) => {
-    const part = ev.target.closest('.dpart');
-    if (!part || part.dataset.part === 't' || part.classList.contains('x')) return; // a mutation is moved in the character maker, not posed
-    ev.preventDefault();
-    drag = part.dataset.part;
-    figure.setPointerCapture(ev.pointerId);
-    figure.classList.add('dragging');
+  dragOn(figure, {
+    down(ev) {
+      const part = ev.target.closest('.dpart');
+      if (!part || part.dataset.part === 't' || part.classList.contains('x')) return null; // a mutation is moved in the character maker, not posed
+      figure.classList.add('dragging');
+      return part.dataset.part;
+    },
+    move: turn,
+    up: () => figure.classList.remove('dragging'),
   });
-  figure.addEventListener('pointermove', (ev) => {
-    if (drag) turn(ev);
-  });
-  const stop = () => {
-    drag = null;
-    figure.classList.remove('dragging');
-  };
-  figure.addEventListener('pointerup', stop);
-  figure.addEventListener('pointercancel', stop);
   let feel = o.feel || '';
   feelDoll(figure, feel);
   const feels = h('div', { class: 'chips wrap feels' });

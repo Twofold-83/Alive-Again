@@ -10,6 +10,7 @@ import { kept } from '../core/kept.js';
 import { ENVIRONMENTS } from '../shared/environments.js';
 import { DOLLS, dollNode, dollParts, dollAsset, randomDoll, poseEditor, REST, MAX_EXTRA, DOLL_W, dollDataUrl, dollPartUrl } from '../core/dolls.js';
 import { openSpriteEditor } from './spriteed.js';
+import { overlay, actBtn, dragOn } from './overlay.js';
 import { audio } from '../core/audio.js';
 
 const TABS = [
@@ -19,7 +20,9 @@ const TABS = [
   ['l', 'Legs', 'legs'],
 ];
 const M = { o: null, parts: null, pose: REST, tab: 'h', q: '', theme: '' }; // theme: only the parts made for one setting
-const root = () => document.querySelector('#dollmaker');
+const ov = overlay('#dollmaker', draw),
+  root = () => ov.el,
+  close = ov.close;
 
 export function openDollMaker(o) {
   M.o = o;
@@ -27,12 +30,7 @@ export function openDollMaker(o) {
   M.pose = Array.isArray(o.pose) && o.pose.length === 5 ? [...o.pose] : [...REST];
   M.tab = 'h';
   M.q = '';
-  root().hidden = false;
-  draw();
-}
-function close() {
-  root().hidden = true;
-  root().replaceChildren();
+  ov.open();
 }
 
 /* ---------- mutations: more heads, arms and legs, put anywhere on the figure ---------- */
@@ -44,18 +42,7 @@ function mutations() {
     audio.sfx('pop');
     draw();
   };
-  const btn = (label, title, fn) =>
-    h(
-      'button',
-      {
-        title,
-        onclick: () => {
-          fn();
-          draw();
-        },
-      },
-      label,
-    );
+  const btn = (label, title, fn) => actBtn(label, fn, { title }, draw);
   return h(
     'div',
     { class: 'card mutcard', id: 'mutations' },
@@ -86,24 +73,20 @@ function mutations() {
 function dragMutations() {
   const fig = root().querySelector('.poserstage .doll');
   if (!fig) return;
-  let cur = null;
-  fig.addEventListener('pointerdown', (ev) => {
-    const part = ev.target.closest('.dpart.x');
-    if (!part) return;
-    ev.preventDefault();
-    const e = M.parts.x[+part.dataset.x],
-      dp = fig.getBoundingClientRect().width / DOLL_W;
-    cur = { e, part, dp, sx: ev.clientX, sy: ev.clientY, x: e.x, y: e.y };
-    fig.setPointerCapture(ev.pointerId);
+  dragOn(fig, {
+    down(ev) {
+      const part = ev.target.closest('.dpart.x');
+      if (!part) return null;
+      const e = M.parts.x[+part.dataset.x];
+      return { e, part, dp: fig.getBoundingClientRect().width / DOLL_W, sx: ev.clientX, sy: ev.clientY, x: e.x, y: e.y };
+    },
+    move(ev, cur) {
+      cur.e.x = Math.max(-20, Math.min(30, Math.round(cur.x + (ev.clientX - cur.sx) / cur.dp)));
+      cur.e.y = Math.max(-20, Math.min(40, Math.round(cur.y + (ev.clientY - cur.sy) / cur.dp)));
+      cur.part.style.left = `calc(var(--dp) * ${cur.e.x})`;
+      cur.part.style.top = `calc(var(--dp) * ${cur.e.y})`;
+    },
   });
-  fig.addEventListener('pointermove', (ev) => {
-    if (!cur) return;
-    cur.e.x = Math.max(-20, Math.min(30, Math.round(cur.x + (ev.clientX - cur.sx) / cur.dp)));
-    cur.e.y = Math.max(-20, Math.min(40, Math.round(cur.y + (ev.clientY - cur.sy) / cur.dp)));
-    cur.part.style.left = `calc(var(--dp) * ${cur.e.x})`;
-    cur.part.style.top = `calc(var(--dp) * ${cur.e.y})`;
-  });
-  fig.addEventListener('pointerup', () => (cur = null));
 }
 
 const inThemeOf = (theme) => (p) => !theme || (theme === 'classic' ? !p.theme : p.theme === theme);
@@ -120,21 +103,12 @@ function bare() {
 }
 const SKIN_WORDS = ['pale', 'fair', 'tan', 'brown', 'ashen', 'rotten', 'drowned'];
 
-function draw() {
-  const asset = dollAsset(M.parts),
-    [, , listName] = TABS.find((t) => t[0] === M.tab);
+/** The buttons of the grid: the parts of one kind, of the chosen setting, that match the search. */
+function gridItems(listName) {
   const q = M.q.trim().toLowerCase(),
-    inTheme = (p) => !M.theme || (M.theme === 'classic' ? !p.theme : p.theme === M.theme),
-    list = DOLLS[listName].filter((p) => inTheme(p) && (!q || p.name.includes(q)));
-  /* the settings that have parts of this kind, with how many */
-  const counts = new Map();
-  for (const p of DOLLS[listName]) counts.set(p.theme || 'classic', (counts.get(p.theme || 'classic') || 0) + 1);
-  const themes = [['classic', 'Classic'], ['basic', 'Bare skin'], ...ENVIRONMENTS.map((e) => [e.id, e.name])].filter(([id]) => counts.has(id));
-  const mine = kept.cast.all();
-  const grid = h(
-    'div',
-    { class: 'dollgrid k-' + M.tab },
-    list.map((p) =>
+    list = DOLLS[listName].filter((p) => inThemeOf(M.theme)(p) && (!q || p.name.includes(q)));
+  return [
+    ...list.map((p) =>
       h(
         'button',
         {
@@ -152,7 +126,18 @@ function draw() {
       ),
     ),
     !list.length && h('p', { class: 'dim' }, DOLLS.heads.length ? 'Nothing by that name.' : 'The body parts are missing (run tools/make-dolls.js).'),
-  );
+  ];
+}
+
+function draw() {
+  const asset = dollAsset(M.parts),
+    [, , listName] = TABS.find((t) => t[0] === M.tab);
+  /* the settings that have parts of this kind, with how many */
+  const counts = new Map();
+  for (const p of DOLLS[listName]) counts.set(p.theme || 'classic', (counts.get(p.theme || 'classic') || 0) + 1);
+  const themes = [['classic', 'Classic'], ['basic', 'Bare skin'], ...ENVIRONMENTS.map((e) => [e.id, e.name])].filter(([id]) => counts.has(id));
+  const mine = kept.cast.all();
+  const grid = h('div', { class: 'dollgrid k-' + M.tab }, gridItems(listName));
   const keepScroll = (root().querySelector('.dollgrid') || {}).scrollTop || 0;
   fill(
     root(),
@@ -282,10 +267,7 @@ function draw() {
           value: M.q,
           oninput: (ev) => {
             M.q = ev.target.value;
-            draw();
-            const i = root().querySelector('#dollSearch');
-            i.focus();
-            i.setSelectionRange(i.value.length, i.value.length);
+            fill(grid, gridItems(listName)); // only the grid changes: the search box stays as it is
           },
         }),
         grid,

@@ -16,6 +16,7 @@ import { h, toast } from '../core/dom.js';
 import { act } from '../core/net.js';
 import { app } from '../core/state.js';
 import { OWN, keepOwn, PIXEL } from '../core/catalog.js';
+import { overlay, actBtn, dragOn, loadImage } from './overlay.js';
 
 const PALETTE = [
   '#0b0a10',
@@ -92,12 +93,11 @@ const E = {
   from: null,
   edit: null,
   max: NEW_MAX,
+  thumbs: {}, // the picture on each tab, kept until that picture changes: view -> { sig, url }
 };
-const root = () => {
-  let el = document.querySelector('#spriteed');
-  if (!el) document.body.append((el = h('div', { id: 'spriteed', class: 'overlay', hidden: true })));
-  return el;
-};
+const ov = overlay('#spriteed', draw, { make: true }),
+  root = () => ov.el,
+  close = ov.close;
 const blank = (w = 16, hh = 16) => ({ w, h: hh, px: new Array(w * hh).fill(null) });
 const cur = () => E.pics[E.tab];
 const tabName = (k) => {
@@ -121,25 +121,38 @@ export function forgetOwn(id) {
   keepOwn();
 }
 
-function loadImage(src) {
-  return new Promise((ok) => {
-    const im = new Image();
-    im.onload = () => {
-      const w = Math.min(64, im.naturalWidth),
-        hh = Math.min(64, im.naturalHeight),
-        cv = Object.assign(document.createElement('canvas'), { width: w, height: hh }),
-        g = cv.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      g.drawImage(im, 0, 0, w, hh);
-      const d = g.getImageData(0, 0, w, hh).data,
-        px = [];
-      for (let i = 0; i < w * hh; i++)
-        px.push(d[i * 4 + 3] < 128 ? null : '#' + [0, 1, 2].map((k) => d[i * 4 + k].toString(16).padStart(2, '0')).join(''));
-      ok({ w, h: hh, px });
-    };
-    im.onerror = () => ok(null);
-    im.src = src;
-  });
+/** A picture as pixels (at most 64 x 64): { w, h, px: ['#rrggbb' or null, ...] }, or null if it cannot be loaded. */
+async function readPixels(src) {
+  const im = await loadImage(src);
+  if (!im) return null;
+  const w = Math.min(64, im.naturalWidth),
+    hh = Math.min(64, im.naturalHeight),
+    cv = Object.assign(document.createElement('canvas'), { width: w, height: hh }),
+    g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(im, 0, 0, w, hh);
+  const d = g.getImageData(0, 0, w, hh).data,
+    px = [];
+  for (let i = 0; i < w * hh; i++)
+    px.push(d[i * 4 + 3] < 128 ? null : '#' + [0, 1, 2].map((k) => d[i * 4 + k].toString(16).padStart(2, '0')).join(''));
+  return { w, h: hh, px };
+}
+/** The small picture on a tab: made again only when its drawing changed. */
+function tabThumb(k) {
+  const p = E.pics[k],
+    sig = p.w + 'x' + p.h + ':' + p.px.join(),
+    had = E.thumbs[k];
+  if (had && had.sig === sig) return had.url;
+  return (E.thumbs[k] = { sig, url: toDataUrl(p) }).url;
+}
+/** After a click on a tool, a brush or a colour: only the buttons show it, the drawing stays as it is. */
+function syncTools() {
+  const el = root();
+  for (const b of el.querySelectorAll('[data-tool]')) b.classList.toggle('on', b.dataset.tool === E.tool);
+  for (const b of el.querySelectorAll('[data-brush]')) b.classList.toggle('on', +b.dataset.brush === (E.size || 1));
+  for (const b of el.querySelectorAll('.swatches .sw')) b.classList.toggle('on', b.dataset.col === E.col);
+  const any = el.querySelector('#spriteAnyCol');
+  if (any && /^#[0-9a-f]{6}$/i.test(E.col)) any.value = E.col;
 }
 function toDataUrl(p) {
   const cv = Object.assign(document.createElement('canvas'), { width: p.w, height: p.h }),
@@ -234,7 +247,7 @@ function draw() {
     if (E.tool === 'pick') {
       if (p.px[i]) E.col = p.px[i];
       E.tool = 'pen';
-      return draw();
+      return syncTools();
     }
     if (E.tool === 'fill') {
       const from = p.px[i],
@@ -265,29 +278,17 @@ function draw() {
         g.fillRect(X * cell, Y * cell, cell, cell);
       }
   };
-  let down = false;
-  cv.addEventListener('pointerdown', (ev) => {
-    ev.preventDefault();
-    snap();
-    down = E.tool === 'pen' || E.tool === 'erase';
-    cv.setPointerCapture(ev.pointerId);
-    apply(...at(ev));
+  dragOn(cv, {
+    down(ev) {
+      if (E.tool !== 'pick') snap(); // picking a colour changes no pixel: nothing to undo
+      const it = { paint: E.tool === 'pen' || E.tool === 'erase' };
+      apply(...at(ev));
+      return it;
+    },
+    move: (ev, it) => it.paint && apply(...at(ev)),
   });
-  cv.addEventListener('pointermove', (ev) => down && apply(...at(ev)));
-  cv.addEventListener('pointerup', () => (down = false));
-  const btn = (label, fn, o = {}) =>
-    h(
-      'button',
-      {
-        ...o,
-        onclick: () => {
-          fn();
-          draw();
-        },
-      },
-      label,
-    );
-  const tool = (id, label) => btn(label, () => (E.tool = id), { 'data-tool': id, class: E.tool === id ? 'on' : '' });
+  const btn = (label, fn, o = {}) => actBtn(label, fn, o, draw);
+  const tool = (id, label) => actBtn(label, () => (E.tool = id), { 'data-tool': id, class: E.tool === id ? 'on' : '' }, syncTools);
   const name = h('input', {
     id: 'spriteName',
     class: 'grow',
@@ -346,7 +347,7 @@ function draw() {
             { class: 'tabs spritetabs' },
             VIEWS.map((k) =>
               btn(
-                [tabName(k), E.pics[k].px.some(Boolean) ? h('img', { src: toDataUrl(E.pics[k]), alt: '' }) : h('small', { class: 'dim' }, ' empty')],
+                [tabName(k), E.pics[k].px.some(Boolean) ? h('img', { src: tabThumb(k), alt: '' }) : h('small', { class: 'dim' }, ' empty')],
                 () => (E.tab = k),
                 { 'data-pic': k || 'main', class: E.tab === k ? 'on' : '' },
               ),
@@ -362,7 +363,7 @@ function draw() {
             'div',
             { class: 'row', id: 'brushSizes' },
             h('span', { class: 'dim small' }, 'Brush'),
-            [1, 2, 3, 4].map((n) => btn(`${n}×${n}`, () => (E.size = n), { 'data-brush': n, class: (E.size || 1) === n ? 'on' : '' })),
+            [1, 2, 3, 4].map((n) => actBtn(`${n}×${n}`, () => (E.size = n), { 'data-brush': n, class: (E.size || 1) === n ? 'on' : '' }, syncTools)),
             h('span', { class: 'grow' }),
             h(
               'label',
@@ -376,7 +377,7 @@ function draw() {
                   E.col = ev.target.value;
                   if (E.tool !== 'fill') E.tool = 'pen';
                 },
-                onchange: () => draw(),
+                onchange: syncTools,
               }),
             ),
           ),
@@ -384,13 +385,14 @@ function draw() {
             'div',
             { class: 'swatches' },
             PALETTE.map((c) =>
-              btn(
+              actBtn(
                 '',
                 () => {
                   E.col = c;
                   if (E.tool !== 'fill') E.tool = 'pen';
                 },
                 { class: 'sw' + (c === E.col ? ' on' : ''), style: `background:${c}`, 'data-col': c, title: c },
+                syncTools,
               ),
             ),
           ),
@@ -502,19 +504,14 @@ function draw() {
     ),
   );
 }
-function close() {
-  root().hidden = true;
-  root().replaceChildren();
-}
 export async function openSpriteEditor(o = {}) {
-  Object.assign(E, { o, tab: '', undo: [], tool: 'pen', from: o.from || null, edit: o.edit || null, cat: 'own', pics: {} });
+  Object.assign(E, { o, tab: '', undo: [], tool: 'pen', from: o.from || null, edit: o.edit || null, cat: 'own', pics: {}, thumbs: {} });
   const urls = o.edit ? o.edit.pics : o.from ? o.from.urls : {};
   E.base = (o.edit ? o.edit.base : o.from && o.from.base) || 'front';
   E.name = o.edit ? o.edit.name : o.from ? o.from.name : '';
-  for (const k of VIEWS) E.pics[k] = (urls[k] && (await loadImage(urls[k]))) || blank();
+  for (const k of VIEWS) E.pics[k] = (urls[k] && (await readPixels(urls[k]))) || blank();
   /* an empty picture starts at the size of the main one */
   for (const k of VIEWS.slice(1)) if (!E.pics[k].px.some(Boolean)) E.pics[k] = blank(E.pics[''].w, E.pics[''].h);
   E.max = o.from || o.edit ? 64 : NEW_MAX;
-  root().hidden = false;
-  draw();
+  ov.open();
 }
