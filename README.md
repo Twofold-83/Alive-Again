@@ -1,6 +1,6 @@
 # Twofold
 
-A two-player, turn-based storytelling stage for phones. One person is the **Player**
+A two-player, turn-based storytelling stage, for computers and phones. One person is the **Player**
 (the hero). The other is the **Director**, who controls everything else: the cast,
 the place, the music, what every other character says and what happens next.
 
@@ -11,7 +11,7 @@ node server.js
 ```
 
 Open http://localhost:3000. The game itself has no dependencies and no build step
-(Node 18+); `npm install` is only needed for the optional "Tell Claude" feature.
+(Node 18+); `npm install` is only needed for the optional "Tell Claude" feature and for the tests.
 To play over the internet, put it on any host that runs Node or Docker
 (Render, Railway, Fly.io, a VPS…): the start command is `node server.js`, it listens
 on `$PORT`, and stories are saved as JSON files in `$DATA_DIR` (default `./data`) —
@@ -25,13 +25,13 @@ mount a persistent disk there if stories should survive redeploys.
    opens a stage with no turns, for building ahead of time (see below).
 2. The Director sets the stage with no time limit, picks a story type, and taps
    **Begin the story**.
-3. Turns alternate, each on a clock (1 minute by default, changeable under ⚙️ More).
+3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings).
    Every finished turn is first played back to the other side as a short cut scene
    (things glide, recorded moves play, lines appear one by one), then they take over.
    - **Player:** walk, speak, act on things, strike a pose, answer what was asked, roll, fight.
    - **Director:** everything else — see below.
 4. If the clock runs out, the turn is sent as it stands.
-5. 📖 replays the whole story and can download it as a file.
+5. LOG in the top bar replays the whole story and can download it as a file.
 
 ### How a finished turn is shown
 
@@ -302,7 +302,7 @@ nothing for the other person. (`public/shell/display.js`, the looks are CSS.)
 ## Phone or computer
 
 The start screen asks what you are playing on (it guesses the first time and remembers).
-The 📱/💻 button in the top bar switches at any time.
+The PHONE/PC button in the top bar switches at any time.
 
 **Phone mode** is laid out for one thumb in portrait: the stage fills the width on top,
 the tools scroll under it, and the button that ends your turn stays at the bottom. Touch
@@ -310,7 +310,7 @@ targets are at least 44 px, text fields do not make iOS zoom, the layout respect
 notch and the home bar, and while you type the stage shrinks to leave room for the
 keyboard. Named things show their names without hovering. The Map and the makers
 stack their picture above the tools. Dungeon mode gets a thumb pad and sword, potion and bomb
-buttons. Held sideways, the stage sits on the left and the tools on the right.
+buttons (drawn with the pixel icons). Held sideways, the stage sits on the left and the tools on the right.
 
 ## Dungeon mode
 
@@ -337,7 +337,9 @@ A third kind of story, chosen on the start screen: an action game for two. The
 The rules are in `public/shared/dungeon-rules.js` (no drawing, no network; `npm test` plays 300 whole
 games computer-against-computer). The hero's browser runs the game so the controls have no
 lag; the server keeps the castle, relays snapshots to the Overlord and the Overlord's
-commands to the hero, and remembers the game across reloads. `public/dungeon/screen.js` is the screen.
+commands to the hero, and remembers the game across reloads. The screen is `public/dungeon/`: `screen.js` (the
+loop and side panel) with `state.js`, `draw.js`, `effects.js`, `host.js`, `input.js`, `editor.js`, `board.js`,
+`overlord.js` and `hud.js`.
 
 ## Built to be stable
 
@@ -354,55 +356,71 @@ Small files that each do one thing, named for what they do.
 
 ```
 server.js                 start here: `node server.js`
-server/                   the server (ES modules, no dependencies except the optional Claude SDK)
+server/                   the server (ES modules; no dependencies except the optional Claude SDK)
   index.js                HTTP, static files, event streams
-  rooms.js                stories: who is in them, what each side sees, saving to disk
-  turns.js                the clock, ending a turn, handing over, dice, live battle rounds
-  scene.js                checks every scene a browser sends
-  actions.js              everything a browser may ask for, by name
-  director.js             Director-only requests: Tell Claude, the map's scenes, a story's own pictures
+  actions.js              everything a browser may ask for, by name — who may ask, whether a stale turn is refused,
+                          and whether both sides are told — settled in one place for all of them
+  rooms.js                stories: who is in them, saving to disk (one write at a time per story)
+  redact.js               who may know what: the Director's full view, the Player's view without secrets
+  clock.js                the turn clock and handing the turn over
+  turns.js                the Director ending a turn, dice, preparing a campaign, the story's settings
+  player-turn.js          the Player ending a turn: answer, hero, action, reactions, traps
+  battle-server.js        live battle rounds, pausing, the Director's hand on a fight
+  scene.js                the server's side of checking a scene (the rest is the shared schema)
+  bots.js, bot-runner.js  computer partners for solo play, and when they move
+  director.js, director-ai.js   Director-only requests; "Tell Claude"
   dungeon.js              Dungeon mode: relays between the two sides, remembers the game
-  bots.js, director-ai.js computer partners for solo play; "Tell Claude"
-  providers.js            making images (hook: ASSET_PROVIDER)
+  sprites.js, providers.js, config.js, util.js   the sprite index; making images; settings; helpers
 public/                   the browser
-  main.js                 start-up
+  main.js                 start-up: every part is switched on here, in order (importing a file does nothing)
   shared/                 used by browser AND server, so every rule exists once
-    scene-model.js        what a scene is: its fields by lifetime, names, base points, where the hero may stand
-    battle.js             the battle: difficulty levels, planning a fight, one round
-    stats.js, closeups.js the six stats and weapons; close-ups (pictures to investigate)
-    rooms.js              rooms in one press: themes, shapes, the level they make
-    environments.js       the library sorted into settings, objects and beings
+    scene-schema.js       every field of a scene and of a thing, written once: default, how it is checked, how long it lasts
+    scene-model.js        built on the schema: new scenes, names, base points, where the hero may stand
+    clean.js, limits.js   the helpers every checker is built from; how much a story may hold
+    save.js               what a story keeps and a saved game: one format for saving and loading
+    cut-timing.js         how long each part of a played turn takes (playback and the server's clock agree)
+    battle.js, stats.js   the battle rules; the six stats and weapons
+    closeups.js           close-ups (pictures to investigate)
+    rooms.js, environments.js, backdrops.js   rooms in one press; the library by setting; the built-in backdrops
     options.js, sounds.js, rules.js   effects, lights, weather, feelings; tunes and sounds; story types and layers
     dungeon-rules.js      all rules of Dungeon mode (no drawing, no network)
-  core/
-    state.js              one `app` object: the server's last word, my draft, what is selected
-    net.js, dom.js, history.js, audio.js
-    catalog.js            every asset id and how to find its pictures (front, side, used)
+  core/                   the foundations
+    state.js              one `app` object (server's last word, my draft, declared UI state) and the mode helpers
+    net.js                talking to the server: act/send, the event stream
+    overlay.js            every pop-up screen (inventory, skill check, picture, close-up, menus): opened, closed on a
+                          new turn or on leaving, Escape, and keys kept from the stage behind it
+    dom.js, history.js, transient.js   the h() helper, download, focus; undo; stripping one-turn extras
+    geom.js               stage geometry: units, sprite sizes, camera, where heads and hands are
+    picture.js            the element for any asset, and where its pictures are
+    catalog.js            every asset id and its pictures (front, side, used)
     dolls.js              paper-doll characters: parts, mutations, poses, feelings
-    kept.js               everything kept on this device: cast, shelf, saved rooms, campaigns, own objects
-    legacy-sprites.js     the first, emoji library — still drawn for old stories
-  stage/                  render.js (draw a scene), playback.js (play a turn), level.js (tiles, finding a way)
+    audio.js, kept.js, legacy-sprites.js   tunes and sounds; what this device keeps; the first emoji library
+  stage/                  drawing and playing
+    render.js             draws a scene (patches what changed, keeps speech bubbles)
+    timeline.js           one clock for every animation: playback, battles, effects; it follows the speed and skips cleanly
+    playback.js, fight.js a turn played back; a battle round played blow by blow
+    closeup.js, level.js  a close-up picture; tiles and finding a way
   story/                  a story on screen
-    turn.js               the draft, steps, undo, sending the turn, receiving the next
-    input.js, walk.js     mouse, touch and keyboard on the stage; walking, the click menu, acting on things
-    view.js               the tool column and the sheet
-    player.js             the footer: the Player's controls, the button that ends a turn
-    dice.js, battle-ui.js the skill check card; the battle for the Player, the watch card for the Director
-    inventory.js          the Player's inventory screen: hands, stats, items
-    closeup-ui.js         a close-up over the stage: the Player investigating, the Director arranging it
-    director.js           what the Director's menu can do to the turn
-    prep.js               the Director's shelf
-    guided.js, screens/   the Director's menu: one function per screen (things, scene, player, story)
-    viewer.js             "the story so far"
-  build/                  full-screen workbenches
-    map.js                the map: scenes, connections, campaigns, ready-made places (scenarios.js)
-    dollmaker.js          the character maker
-    spriteed.js           the sprite editor: all four pictures of a thing
-  dungeon/screen.js       Dungeon mode: editor, game canvas, controls, Overlord panel
-  shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters)
-  css/                    style sheets by area; phone.css holds everything phone mode changes
+    turn.js               receiving the next turn, sending this one
+    draft.js, steps.js    my draft (saved, undo); the steps of a turn
+    redraw.js             one place deciding what to redraw: stage, panel, footer, sheet, top bar
+    cuts.js               the queue of things played on the stage: one at a time, nothing lost
+    view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
+    input.js, walk.js, tracks.js   mouse, touch and keys; walking and acting; recorded moves
+    dice.js, battle-ui.js, inventory.js, closeup-ui.js   skill check, battle panels, inventory, close-ups
+    guided.js, director.js        the Director's menu and what it can do to the turn
+    screens/              the Director's screens: ui.js (the shared controls), index.js (the registry),
+                          thing/, scene/, player/, story/ (by what they are about), add.js, exit.js, closeup.js
+    prep.js, rules-ui.js, stage-opts.js, viewer.js   the shelf; story types; stage options; the story so far
+  build/                  full-screen workbenches on one shell (overlay.js): map.js (scenes, campaigns, ready-made
+                          places in scenarios.js), dollmaker.js (characters), spriteed.js (all four pictures of a thing)
+  dungeon/                Dungeon mode: screen.js and its parts (see Dungeon mode)
+  shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters),
+                          invite.js, modes.js (story or Dungeon mode)
+  css/                    style sheets by area on shared tokens (colours, sizes, one z-index scale in base.css);
+                          phone.css holds every phone rule
   px/, doll/, packs/      the pixel-art library, the doll parts, art that replaces built-in pictures
-test/                     `npm test` (protocol, dungeon games, rooms and rules), `npm run test:e2e` (eleven browser suites), `npm run sim`
+test/                     see Tests
 tools/                    make-big.js + big/ (the library, drawn in code), make-dolls.js, make-sprites.js
 ```
 
@@ -425,7 +443,31 @@ How the pieces fit:
   own drawing and of a drawing kept on the device.
 - **One place for what the device keeps.** `core/kept.js`.
 - **One undo.** `core/history.js` serves the Director's turn and the castle editor.
+- **One schema, one cleaner.** `shared/scene-schema.js` describes each field once; new scenes, loading old
+  stories, the server's checks and what the Player may be told are all derived from it.
+- **One gate for actions.** `server/actions.js` says for every request who may make it and who is told;
+  `server/redact.js` decides what the Player may know.
+- **One clock and one queue on the stage.** `stage/timeline.js` runs every animation; `story/cuts.js` plays them
+  one after the other, so nothing overlaps and nothing is dropped.
+- **One redraw and one overlay manager.** `story/redraw.js` redraws only what changed; `core/overlay.js` opens and
+  closes every pop-up screen the same way.
+- **One set of controls.** The Director's screens are built from `story/screens/ui.js` (toggles, choices,
+  steppers, fields, picture and thing grids), so every screen looks and behaves alike.
 - **`npm run lint`** finds names that do not exist and code nobody uses; **`npm run format`** keeps the style even.
+
+## Tests
+
+```bash
+npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, battle maths
+npm run test:e2e         # all browser suites (needs playwright); --jobs 2 runs two at a time
+node test/run-e2e.js steps sets      # some of them
+npm run shots            # screenshots of key screens; --against <dir> compares them pixel by pixel
+npm run sim              # many turns played back, checking playback timing
+```
+
+The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, clickables,
+prep, sets, closeup) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+`E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play
 
@@ -445,7 +487,7 @@ with joining edge and corner pieces) (ids `p:…`),
 drawn by code in `tools/make-sprites.js`; behind it sits the older emoji library
 (ids `s:…`), and every backdrop is a CSS gradient. Two hooks raise the quality without touching the game:
 
-**1. One function for an image service.** The Director's "✨ Create" box and the bulk
+**1. One function for an image service.** The Director's "Create" box and the bulk
 tool below both call it:
 
 ```js
@@ -473,10 +515,10 @@ ASSET_PROVIDER=./my-provider.js node tools/upgrade-sprites.js --only=fantasy --l
 through the same service; results are listed under `pixel` in the manifest and replace
 the built-in pixel sprites everywhere.
 
-Run it without `--only`/`--limit` to redo the whole library (700+ images, so check
+Run it without `--only`/`--limit` to redo the whole library (thousands of images, so check
 the service's price first). You can also drop hand-made images into `public/packs/`
 and list them in the manifest yourself.
 
 Without a provider, a small built-in procedural generator answers the "Create" box,
 so the pipeline works today. Music moods and sound effects follow the same idea in
-`public/audio.js`.
+`public/core/audio.js`.
