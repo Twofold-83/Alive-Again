@@ -6,31 +6,30 @@
  */
 import { isDoll, poseEditor } from '../core/dolls.js';
 import { assetUrl } from '../core/catalog.js';
-import { h } from '../core/dom.js';
-import { openCheck } from './dice.js';
+import { h, $ } from '../core/dom.js';
+import { openCheck, checkOpen } from './dice.js';
+import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { battleBox } from './battle-ui.js';
 import { openInventory } from './inventory.js';
 import { glyphNode } from '../stage/render.js';
 import { nameOf, pointText } from '../shared/scene-model.js';
 import { EMOTES } from '../shared/options.js';
 import { rollTotal, rollText } from '../shared/stats.js';
-import { $ } from '../core/dom.js';
 import { audio } from '../core/audio.js';
-import { myTurn, other, hero, app } from '../core/state.js';
-import { saveDraft, changedQuiet, rebuild, submit, testPlay } from './turn.js';
+import { myTurn, other, hero, app, isAdventure, playerMode, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
+import { saveDraft, changedQuiet, rebuild } from './draft.js';
+import { submit, testPlay } from './turn.js';
 import { walkHero, undoWalk, setReply, oneAction } from './walk.js';
-import { render } from './view.js';
+import { render, redraw } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
 
 /* ---------- what the Director asked for ---------- */
 /** A picture the Director shows: over the whole stage; a click closes it — and, if the Director said so, ends the turn. */
 function showPicture(ask) {
-  let el = document.querySelector('#picture');
-  if (el) el.remove();
-  const over = ask.over === 'stage'; // over the stage, which shows through; or alone on black, over everything
-  el = h('div', { id: 'picture', class: over ? 'over' : '' });
-  (over ? $('#stageWrap') : document.body).append(el);
+  closeOverlay('picture'); // a fresh one: the narration of an earlier one stops typing
+  const over = ask.over === 'stage', // over the stage, which shows through; or alone on black, over everything
+    el = openOverlay('picture', { parent: over ? 'stage' : 'body', class: over ? 'over' : '', modal: true, closeOn: ['turn'] });
   const narr = h('p', { class: 'picnarr' });
   el.replaceChildren(
     h('img', { src: assetUrl(app.code, ask.image), alt: '' }),
@@ -55,8 +54,7 @@ function showPicture(ask) {
       narr.textContent = text;
       return;
     }
-    el.hidden = true;
-    el.replaceChildren();
+    closeOverlay('picture');
     setReply({ seen: true });
     saveDraft();
     if (ask.back) return submit();
@@ -65,7 +63,7 @@ function showPicture(ask) {
 }
 /** The card for a roll the Director asked for; what the Player decided goes into the draft. */
 function check(ask) {
-  if (document.querySelector('#check:not([hidden])')) return;
+  if (checkOpen()) return;
   openCheck(ask, (r) => {
     if (r.rolled) {
       if (app.draft.ask) app.draft.ask.rolled = r.rolled;
@@ -105,8 +103,8 @@ function askBox(ask) {
       label,
     );
   const once = (flag, fn) => {
-    if (app[flag] === app.S.turn) return;
-    app[flag] = app.S.turn;
+    if (app.ui.seen[flag]) return;
+    app.ui.seen[flag] = true;
     setTimeout(fn, 350);
   };
   let body,
@@ -167,7 +165,7 @@ function askBox(ask) {
 }
 
 /* ---------- the Player's own moves ---------- */
-/** A button that switches something in the app's state and redraws the footer. */
+/** A button that changes the draft and redraws the footer. */
 const toggle = (o, label, fn) =>
   h(
     'button',
@@ -176,6 +174,19 @@ const toggle = (o, label, fn) =>
       onclick: () => {
         fn();
         rebuild();
+      },
+    },
+    label,
+  );
+/** A button that only opens or picks something on the screen: the draft stays as it is (no undo step, nothing saved). */
+const uiToggle = (o, label, fn) =>
+  h(
+    'button',
+    {
+      ...o,
+      onclick: () => {
+        fn();
+        redraw('panel');
       },
     },
     label,
@@ -195,7 +206,7 @@ function sayInput(me) {
   });
 }
 function freeAction() {
-  const adventure = app.S.rules.type === 'adventure';
+  const adventure = isAdventure();
   return h('input', {
     id: 'freeAction',
     placeholder: adventure ? 'Free Action… (instead of an action)' : 'Free Action… (“open the drawer”)',
@@ -208,10 +219,7 @@ function freeAction() {
       d.action = ev.target.value;
       if (!other) return changedQuiet();
       oneAction('words'); // one action a turn: these words take the place of what was picked before
-      rebuild();
-      const el = $('#freeAction');
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
+      rebuild(); // the panel is redrawn around the typing, which goes on where it was
     },
   });
 }
@@ -249,19 +257,19 @@ function emoteChips(me) {
 }
 /** Point and click: pick an action, then click what it is about — a thing ("Open old chest") or a spot ("Push here"). */
 function actionBar() {
-  const open = app.actionsOpen || app.verb;
+  const open = app.ui.actionsOpen || app.ui.verb;
   return h(
     'div',
     { id: 'actionBar' },
     h(
       'div',
       { class: 'row' },
-      toggle(
+      uiToggle(
         { id: 'actionsBtn', class: 'grow' + (open ? ' on' : '') },
-        app.verb ? `${app.verb} — now click on the stage…` : app.draft.point ? pointText(app.draft) : 'Actions',
+        app.ui.verb ? `${app.ui.verb} — now click on the stage…` : app.draft.point ? pointText(app.draft) : 'Actions',
         () => {
-          app.actionsOpen = !app.actionsOpen;
-          app.verb = '';
+          app.ui.actionsOpen = !app.ui.actionsOpen;
+          app.ui.verb = '';
         },
       ),
       app.draft.point && toggle({ id: 'pointClear', title: 'Do not do this after all' }, '✕', () => (app.draft.point = null)),
@@ -271,9 +279,9 @@ function actionBar() {
         'div',
         { class: 'verbgrid' },
         VERBS.map((v) =>
-          toggle({ 'data-verb': v, class: app.verb === v ? 'on' : '', disabled: v === 'Walk' && app.draft.walked }, v, () => {
-            app.verb = app.verb === v ? '' : v;
-            app.walkMode = false;
+          uiToggle({ 'data-verb': v, class: app.ui.verb === v ? 'on' : '', disabled: v === 'Walk' && app.draft.walked }, v, () => {
+            app.ui.verb = app.ui.verb === v ? '' : v;
+            app.ui.walkMode = false;
           }),
         ),
       ),
@@ -285,14 +293,14 @@ function walkButton() {
     'button',
     {
       id: 'walkBtn',
-      class: 'grow' + (app.walkMode ? ' recording' : ''),
+      class: 'grow' + (app.ui.walkMode ? ' recording' : ''),
       onclick: () => {
-        app.walkMode = !app.walkMode;
-        app.verb = '';
+        app.ui.walkMode = !app.ui.walkMode;
+        app.ui.verb = '';
         render();
       },
     },
-    app.walkMode ? 'Click on the stage where to go…' : 'Walk',
+    app.ui.walkMode ? 'Click on the stage where to go…' : 'Walk',
   );
 }
 /** A paper-doll hero: "Act" opens the poses and feelings. How the hero looks is the Director's to decide. */
@@ -301,11 +309,11 @@ function dollRow(me) {
   return h(
     'div',
     { class: 'row', id: 'dollRow' },
-    toggle({ id: 'poseBtn', class: 'grow' + (app.poseOpen ? ' on' : '') }, 'Act', () => (app.poseOpen = !app.poseOpen)),
+    uiToggle({ id: 'poseBtn', class: 'grow' + (app.ui.poseOpen ? ' on' : '') }, 'Act', () => (app.ui.poseOpen = !app.ui.poseOpen)),
   );
 }
 function poser(me) {
-  if (!app.poseOpen || !isDoll(me.asset)) return null;
+  if (!app.ui.poseOpen || !isDoll(me.asset)) return null;
   const set = (k) => (v) => {
     me[k] = v;
     changedQuiet();
@@ -315,11 +323,12 @@ function poser(me) {
 /* ---------- the footer ---------- */
 const turnClock = () => h('span', { id: 'tlabel' });
 const status = (...kids) => h('div', { class: 'status' }, ...kids);
-const whose = () => (app.S.hotseat ? (app.S.whose === 'director' ? 'Director' : 'Player') + '’s ' : '');
+/** "End turn", or for one person playing both sides "End Director’s turn". */
+const endLabel = () => `End ${isHotseat() ? turnLabel() : 'turn'} ▶`;
 
 function directorFoot() {
   const ready = app.S.joined.player;
-  if (app.S.prep && !app.S.testing)
+  if (isPrep() && !isTesting())
     return [
       h(
         'button',
@@ -336,27 +345,27 @@ function directorFoot() {
     h(
       'button',
       { class: 'go primary', disabled: !ready, onclick: submit },
-      ready ? (app.S.turn === 0 ? 'Begin the story ▶' : `End ${whose()}turn ▶`) : 'Waiting for your Player to join…',
+      ready ? (app.S.turn === 0 ? 'Begin the story ▶' : endLabel()) : 'Waiting for your Player to join…',
       turnClock(),
     ),
   ];
 }
 /** The Player's own screen: the hero, what they carry and hold, their stats. */
 function invButton() {
-  if (app.S.rules.type !== 'adventure' && !app.S.rules.modules.inventory) return null;
+  if (!isAdventure() && !app.S.rules.modules.inventory) return null;
   return h('button', { id: 'invBtn', class: 'grow', onclick: () => openInventory(rebuild) }, `Inventory (${app.draft.sheet.inv.length})`);
 }
 function playerFoot() {
   const me = hero(app.draft),
-    mode = app.S.rules.player,
+    mode = playerMode(),
     ask = mode !== 'tell' && app.draft.ask ? askBox(app.draft.ask) : { node: null, answered: true },
     must = mode === 'limited' && !ask.answered, // limited will: first do what was asked
     choices = app.draft.choices.length > 0;
   const end = (off) =>
-    h('div', { class: 'row' }, h('button', { class: 'go primary grow', disabled: !!off, onclick: submit }, `End ${whose()}turn ▶`, turnClock()));
+    h('div', { class: 'row' }, h('button', { class: 'go primary grow', disabled: !!off, onclick: submit }, endLabel(), turnClock()));
   const walk = me && walkButton(),
     doll = me && [dollRow(me), poser(me)],
-    aim = app.S.rules.type === 'adventure' && actionBar();
+    aim = isAdventure() && actionBar();
   if (mode === 'tell') return [tellBox(), end()];
   if (mode === 'limited' && choices)
     return [
@@ -383,13 +392,13 @@ export function buildFoot() {
     ];
   else if (S.you === 'spectator') kids = [status(`${S.names[S.whose]}'s turn`, turnClock())];
   else if (app.fight && app.fight.mine)
-    [kids, tight] = [[battleBox(rebuild)], true]; // a round of my battle is playing (the last one, too, when the turn has already moved on)
+    [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // a round of my battle is playing (the last one, too, when the turn has already moved on)
   else if (app.fight)
     kids = [status('The battle…')]; // watching a round: nothing to press until it has been played
   else if (!myTurn()) kids = [status(`Waiting for ${S.joined[other()] ? S.names[other()] : 'your partner'}`, turnClock())];
   else if (app.submitting) kids = [status('Sending…')];
   else if (S.you === 'player' && S.scene.battle)
-    [kids, tight] = [[battleBox(rebuild)], true]; // locked in battle: nothing but its commands until it is over
+    [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // locked in battle: nothing but its commands until it is over
   else if (S.you === 'director') [kids, tight] = [directorFoot(), true];
   else kids = playerFoot();
   f.classList.toggle('tight', tight);

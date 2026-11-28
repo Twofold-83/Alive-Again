@@ -1,12 +1,14 @@
 /* What the Player does on the stage: walking (once per turn), answering what the Director asked, verbs on active objects. */
-import { clamp, h, add } from '../core/dom.js';
+import { clamp, h, add, toast } from '../core/dom.js';
 import { findWalk, sample } from '../stage/level.js';
-import { toast, $ } from '../core/dom.js';
-import { hero, heroStart, app } from '../core/state.js';
-import { saveDraft, paint, changed, rebuild, submit } from './turn.js';
+import { hero, heroStart, heroTurn, app, isAdventure, playerMode } from '../core/state.js';
+import { openOverlay, closeOverlay } from '../core/overlay.js';
+import { saveDraft, changed, rebuild } from './draft.js';
+import { paint } from './stage-opts.js';
+import { submit } from './turn.js';
 import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
-import { render } from './view.js';
+import { render } from './redraw.js';
 
 /* ---------- the Player's walk: press Walk, click where to go; once per turn ---------- */
 export function stopWalkAnim() {
@@ -18,7 +20,7 @@ export function walkHero(x, y) {
   const me = hero(app.draft),
     st = heroStart() || me;
   const track = findWalk(app.draft, st.x, st.y, x, clamp(y, 0.08, 1));
-  app.walkMode = false;
+  app.ui.walkMode = false;
   if (!track) {
     toast('There is no way to get there');
     return render();
@@ -65,7 +67,6 @@ export function walkHero(x, y) {
   me.x = fx;
   me.y = fy;
   saveDraft();
-  app.uiKey = '';
   render();
   me.x = st.x;
   me.y = st.y;
@@ -80,15 +81,27 @@ function spring(me, thing) {
   audio.sfx('alarm');
   saveDraft();
   render();
-  setTimeout(() => {
+  const turn = app.S.turn;
+  clearTimeout(app.ui.trapTimer);
+  app.ui.trapTimer = setTimeout(() => {
+    app.ui.trapTimer = 0;
     me.fx = '';
-    submit();
+    if (app.S && app.S.turn === turn && heroTurn()) submit();
   }, 1300);
 }
 export function undoWalk() {
   const me = hero(app.draft),
     st = heroStart();
   stopWalkAnim();
+  if (app.ui.trapTimer || app.draft.tripped) {
+    /* taken back before the trap could go off: nothing happened after all */
+    clearTimeout(app.ui.trapTimer);
+    app.ui.trapTimer = 0;
+    const thing = app.draft.entities.find((e) => e.id === app.draft.tripped);
+    if (thing) thing.fx = '';
+    if (me) me.fx = '';
+    app.draft.tripped = '';
+  }
   if (me && st) {
     me.x = st.x;
     me.y = st.y;
@@ -116,8 +129,7 @@ export function setReply(r) {
 }
 /* ---------- acting on the stage: a verb, aimed at a thing or at a spot ---------- */
 export function hideVerbs() {
-  const v = $('#verbs');
-  if (v) v.remove();
+  closeOverlay('verbs');
 }
 /** Where the hero ends up for a click at x, y: on the spot if one can stand there, else straight below it (a click high on a wall). */
 function standBelow(x, y) {
@@ -136,17 +148,18 @@ function react(e, verb) {
   }
   app.draft.reacted = [...(app.draft.reacted || []).filter((r) => !(r.id === e.id && r.verb === verb)), { id: e.id, verb }].slice(-8);
   if (re.text) note(`${verb}: ${called(e)}`, re.text);
-  else if ($('#reaction')) $('#reaction').remove();
+  else closeOverlay('reaction');
   audio.sfx('pop');
   changed();
   return true;
 }
 /** A note over the stage that the Player clicks away: what a thing answered, or why nothing happened. */
 function note(title, text) {
-  const old = $('#reaction');
-  if (old) old.remove();
-  const box = h('div', { id: 'reaction', onclick: () => box.remove() }, h('b', {}, title), h('p', {}, text), h('small', {}, 'click to close'));
-  add($('#stageWrap'), box);
+  closeOverlay('reaction');
+  const close = () => closeOverlay('reaction');
+  const box = openOverlay('reaction', { parent: 'stage', closeOn: ['turn'], onEscape: close });
+  box.onclick = close;
+  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, 'click to close'));
 }
 /**
  * In an adventure a turn holds one walk and one action. The action is whichever came last: something aimed at the
@@ -154,9 +167,9 @@ function note(title, text) {
  * (What a clickable thing answers by itself is not an action: it plays out at once, as often as the Player likes.)
  */
 export function oneAction(kind) {
-  if (app.S.rules.type !== 'adventure') return;
+  if (!isAdventure()) return;
   const d = app.draft,
-    chosen = app.S.rules.player === 'limited' && d.choices.length; // then `action` is the Director's option, not a free one
+    chosen = playerMode() === 'limited' && d.choices.length; // then `action` is the Director's option, not a free one
   if (kind !== 'point') d.point = null;
   if (kind !== 'words' && !chosen) d.action = '';
   if (kind !== 'item') Object.assign(d, { use: null, target: null });
@@ -187,42 +200,25 @@ export function intend(verb, what, p) {
 /** A clickable thing was clicked: the actions the Director offers on it. */
 export function showThingMenu(what, p, ev) {
   hideVerbs();
-  const wrap = $('#stageWrap'),
-    r = wrap.getBoundingClientRect();
+  const menu = openOverlay('verbs', { parent: 'stage', class: 'clickmenu', closeOn: ['turn'], onEscape: hideVerbs }),
+    r = menu.parentElement.getBoundingClientRect();
+  menu.style.cssText = `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`;
   add(
-    wrap,
-    h(
-      'div',
-      {
-        id: 'verbs',
-        class: 'clickmenu',
-        style: `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`,
-      },
-      h('b', {}, called(what)),
-      what.active.verbs.map((v) =>
-        h(
-          'button',
-          {
-            onclick: () => {
-              hideVerbs();
-              intend(v, what, p);
-            },
+    menu,
+    h('b', {}, called(what)),
+    what.active.verbs.map((v) =>
+      h(
+        'button',
+        {
+          onclick: () => {
+            hideVerbs();
+            intend(v, what, p);
           },
-          v,
-        ),
+        },
+        v,
       ),
-      h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),
     ),
+    h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),
   );
 }
-/** Before sending the turn: a walk still being shown jumps to its end. */
-export function settleWalk() {
-  if (!app.walkAnim) return;
-  stopWalkAnim();
-  const me = hero(app.draft),
-    tr = app.draft.heroTrack;
-  if (me && tr) {
-    me.x = tr[tr.length - 2];
-    me.y = tr[tr.length - 1];
-  }
-}
+export { settleWalk } from './draft.js';

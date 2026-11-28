@@ -1,0 +1,147 @@
+/* My turn's draft: the scene as I am changing it, kept in this tab (so a reload keeps it), with undo for the
+ * Director. changed() after a finished change, changedQuiet() while typing, rebuild() when the panel must follow. */
+import { clone } from '../core/dom.js';
+import { History } from '../core/history.js';
+import { normScene, stepFields, playerFields } from '../shared/scene-model.js';
+import { app, myTurn, directing, hero, isPrep } from '../core/state.js';
+import { resetGuided, guidedStart } from './guided.js';
+import { render, renderQuiet, invalidate } from './redraw.js';
+
+/** A new draft for my turn, made from the committed scene. */
+export function freshDraft() {
+  const d = clone(app.S.scene);
+  if (isPrep() && app.S.turn === 0) return Object.assign(d, { rollWant: 0 }); // preparing a campaign: the stage is exactly as it was left
+  if (app.S.you === 'director') {
+    // last turn's lines, narration and one-turn extras are over
+    const me = hero(d);
+    d.said = me ? me.say : ''; // what the Player said moves from their bubble into the "Player did" strip
+    for (const e of d.entities) e.say = '';
+    Object.assign(d, stepFields(), { narration: '', choices: [], steps: [] });
+    d.entities = d.entities.filter((e) => !e.temp);
+    for (const e of d.entities) e.once = '';
+    d.ask = null;
+    if (d.roll && d.roll.by === 'director') d.roll = null;
+  } else {
+    const me = hero(d);
+    if (me) me.say = '';
+    Object.assign(d, playerFields(), { heroTrack: null, walked: false, reply: null, act: null, equip: null, openInspect: '', leftInspect: false });
+    if (d.roll && d.roll.by === 'player') d.roll = null;
+  }
+  d.rollWant = 0;
+  return d;
+}
+/** The draft for the turn that just began: the one this tab kept for it, or a fresh one. Undo starts over. */
+export function initDraft() {
+  unsaved = false;
+  app.draft = clone(app.S.scene);
+  if (myTurn())
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('tf.draft') || 'null');
+      if (saved && saved.code === app.code && saved.turn === app.S.turn && saved.you === app.S.you) app.draft = normScene(saved.draft);
+      else app.draft = freshDraft();
+    } catch {
+      app.draft = freshDraft();
+    }
+  history.reset();
+  noteChange();
+}
+/** Forget the kept draft: what was just carried out must not come back with it. */
+export function dropSavedDraft() {
+  unsaved = false;
+  sessionStorage.removeItem('tf.draft');
+}
+
+/* ---------- keeping it in this tab ---------- */
+/* Saving is a whole copy of the draft, so it is done at most a few times a second; leaving the page, sending the
+ * turn or leaving the story writes what is still unsaved at once. */
+const SAVE_MS = 250;
+let unsaved = false,
+  saveTimer = 0;
+export function saveDraft() {
+  syncOrder();
+  unsaved = true;
+  if (!saveTimer) saveTimer = setTimeout(flushDraft, SAVE_MS);
+}
+export function flushDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  if (!unsaved) return;
+  unsaved = false;
+  if (!app.S || !app.draft || !myTurn()) return; // only my own turn's draft is mine to keep
+  const d = app.walkAnim ? walkedTo(clone(app.draft)) : app.draft; // a walk being shown is kept as walked
+  try {
+    sessionStorage.setItem('tf.draft', JSON.stringify({ code: app.code, turn: app.S.turn, you: app.S.you, draft: d }));
+  } catch {
+    /* a tab that keeps nothing loses the draft on reload, nothing more */
+  }
+}
+/** The hero of draft `d` where the walk of this turn ends. */
+function walkedTo(d) {
+  const me = hero(d),
+    tr = d.heroTrack;
+  if (me && tr) Object.assign(me, { x: tr[tr.length - 2], y: tr[tr.length - 1] });
+  return d;
+}
+/** Before sending the turn: a walk still being shown jumps to its end. */
+export function settleWalk() {
+  if (!app.walkAnim) return;
+  cancelAnimationFrame(app.walkAnim);
+  app.walkAnim = 0;
+  walkedTo(app.draft);
+}
+export function initDraftSaving() {
+  addEventListener('pagehide', flushDraft);
+  document.addEventListener('visibilitychange', () => document.hidden && flushDraft());
+}
+
+/** The Player's turn is replayed in the order they did things: speaking, walking, acting. Whatever is new goes last; whatever was taken back drops out. */
+function syncOrder() {
+  if (!app.S || app.S.you !== 'player' || !app.draft) return;
+  const d = app.draft,
+    me = hero(d),
+    has = { say: !!(me && me.say), walk: !!d.walked, act: !!(d.action || d.target || d.point || d.use || d.exit || (d.reply && !d.reply.roll)) };
+  d.order = (d.order || []).filter((k) => has[k]);
+  for (const k of Object.keys(has)) if (has[k] && !d.order.includes(k)) d.order.push(k);
+}
+
+/* ---------- undo for the Director: every finished change is remembered; Ctrl+Z or the Undo button steps back ---------- */
+const history = new History();
+function noteChange() {
+  if (directing()) history.note(app.draft);
+}
+export function canUndo() {
+  return history.canUndo;
+}
+export function undo() {
+  const earlier = history.undo();
+  if (!earlier) return;
+  app.draft = earlier;
+  selectNone();
+  guidedStart(null);
+  invalidate('panel');
+  saveDraft();
+  render();
+}
+
+/* ---------- after a change ---------- */
+/** A finished change: remembered for undo, kept, drawn (the panel too, if what it shows changed). */
+export function changed() {
+  noteChange();
+  saveDraft();
+  render();
+}
+/** A change while typing: kept and shown on the stage and the sheet; the panel is left alone (the person types in it). */
+export function changedQuiet() {
+  saveDraft();
+  renderQuiet();
+}
+/** A finished change after which the panel is built again. */
+export function rebuild() {
+  invalidate('panel');
+  changed();
+}
+/** Nothing selected, the Director's menu back at its start. */
+export function selectNone() {
+  app.selId = null;
+  resetGuided();
+}

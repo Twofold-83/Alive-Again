@@ -5,6 +5,7 @@ import { h } from '../core/dom.js';
 import { act } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { app } from '../core/state.js';
+import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 import { rollTotal, rollText, mod, signed, attrName } from '../shared/stats.js';
 
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -18,25 +19,34 @@ export function dieFace(sides, value) {
     );
   return h('div', { class: 'die d20' }, h('b', {}, String(value)));
 }
-function root() {
-  let el = document.querySelector('#check');
-  if (!el) document.body.append((el = h('div', { id: 'check', hidden: true })));
-  return el;
-}
+let card = null; // the card open now: its timers go when it goes
+export const checkOpen = () => overlayOpen('check');
 export function closeCheck() {
-  root().hidden = true;
-  root().replaceChildren();
+  closeOverlay('check', 'code');
 }
 /**
  * Open the card for the roll the Director asked for. done(result) is called when the Player leaves the card:
- * { rolled: { sides, value } } after a roll, { backedOut: true } otherwise.
+ * { rolled: { sides, value } } after a roll, { backedOut: true } otherwise. A card closed by a new turn (or by
+ * leaving the story) says nothing: its timers stop with it.
  */
 export function openCheck(ask, done) {
-  const el = root(),
+  if (card) closeCheck();
+  const mine = (card = { timers: [] }),
+    later = (fn, ms) => mine.timers.push(setTimeout(fn, ms)),
+    el = openOverlay('check', {
+      modal: true,
+      closeOn: ['turn'],
+      onClose: () => {
+        for (const t of mine.timers) clearTimeout(t);
+        if (card === mine) card = null;
+      },
+    }),
     tray = h('div', { class: 'tray' }),
     verdict = h('p', { class: 'verdict' }),
     buttons = h('div', { class: 'row' });
+  const live = () => card === mine;
   const leave = (result) => {
+    if (!live()) return;
     closeCheck();
     done(result);
   };
@@ -49,29 +59,31 @@ export function openCheck(ask, done) {
       verdict.textContent = e.message;
       return buttons.replaceChildren(h('button', { onclick: () => leave({ backedOut: true }) }, 'Back'));
     }
+    if (!live()) return; // the turn moved on while the die was on its way
     if (!r.rolled) return leave({ backedOut: true });
     audio.sfx('dice');
     /* tumble: the die shows other faces while it rolls across the tray, then lands on its number */
     let n = 0;
     const holder = h('div', { class: 'tumble' });
     tray.replaceChildren(holder);
-    const spin = setInterval(() => {
-      holder.replaceChildren(dieFace(r.rolled.sides, 1 + Math.floor(Math.random() * r.rolled.sides)));
-      if (++n > 11) {
-        clearInterval(spin);
-        holder.replaceChildren(dieFace(r.rolled.sides, r.rolled.value));
-        const total = rollTotal(r.rolled);
-        holder.className = 'tumble landed';
-        const ok = !ask.dc || total >= ask.dc,
-          shown = rollText(r.rolled);
-        verdict.textContent = !ask.dc ? `You rolled ${shown}.` : ok ? `${shown} — success!` : `${shown} — not enough.`;
-        verdict.className = 'verdict ' + (!ask.dc ? '' : ok ? 'good' : 'bad');
-        if (ask.dc) audio.sfx(ok ? 'levelup' : 'fail');
-        /* the result stands for three seconds, then the turn goes back to the Director */
-        buttons.replaceChildren(h('small', { class: 'dim grow', id: 'checkDone' }, 'Back to the story…'));
-        setTimeout(() => leave({ rolled: r.rolled }), 3000);
+    const spin = () => {
+      if (++n <= 11) {
+        holder.replaceChildren(dieFace(r.rolled.sides, 1 + Math.floor(Math.random() * r.rolled.sides)));
+        return later(spin, 85);
       }
-    }, 85);
+      holder.replaceChildren(dieFace(r.rolled.sides, r.rolled.value));
+      const total = rollTotal(r.rolled);
+      holder.className = 'tumble landed';
+      const ok = !ask.dc || total >= ask.dc,
+        shown = rollText(r.rolled);
+      verdict.textContent = !ask.dc ? `You rolled ${shown}.` : ok ? `${shown} — success!` : `${shown} — not enough.`;
+      verdict.className = 'verdict ' + (!ask.dc ? '' : ok ? 'good' : 'bad');
+      if (ask.dc) audio.sfx(ok ? 'levelup' : 'fail');
+      /* the result stands for three seconds, then the turn goes back to the Director */
+      buttons.replaceChildren(h('small', { class: 'dim grow', id: 'checkDone' }, 'Back to the story…'));
+      later(() => leave({ rolled: r.rolled }), 3000);
+    };
+    later(spin, 85);
   };
   tray.append(dieFace(ask.sides, ask.sides === 6 ? 6 : 20));
   buttons.append(

@@ -4,7 +4,10 @@
  * Equipping changes the draft (shared/scene-model.js equipHands) and is sent with the turn; the server does the same.
  */
 import { h, toast } from '../core/dom.js';
-import { app, hero, myTurn } from '../core/state.js';
+import { app, hero, myTurn, heroTurn } from '../core/state.js';
+import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
+import { oneAction } from './walk.js';
+import { render } from './redraw.js';
 import { glyphNode } from '../stage/render.js';
 import { isDoll, dollNode } from '../core/dolls.js';
 import { assetLabel } from '../core/catalog.js';
@@ -15,22 +18,27 @@ import { audio } from '../core/audio.js';
 
 const S = { sel: '' }; // the item picked in the grid
 const root = () => document.querySelector('#invScreen');
-export const inventoryOpen = () => !!root() && !root().hidden;
+export const inventoryOpen = () => overlayOpen('invScreen');
 
+/** Open the screen. changed() is called when equipping changes the draft, and when the screen closes on my turn. */
 export function openInventory(changed) {
-  let el = root();
-  if (!el) document.body.append((el = h('div', { id: 'invScreen', class: 'invscreen' })));
-  el.hidden = false;
+  openOverlay('invScreen', { class: 'invscreen', modal: true, closeOn: ['turn'], onEscape: close });
   S.changed = changed;
   draw();
-  document.addEventListener('keydown', esc);
+}
+/** Taken away by the code (a new turn, leaving the story): nothing to tell. */
+export function closeInventory() {
+  closeOverlay('invScreen', 'code');
 }
 function close() {
-  root().hidden = true;
-  document.removeEventListener('keydown', esc);
-  if (S.changed) S.changed();
+  closeOverlay('invScreen');
+  if (heroTurn() && S.changed) S.changed();
+  else render();
 }
-const esc = (ev) => ev.key === 'Escape' && close();
+/** A new state came: the screen shows the story as it stands now. */
+export function refreshInventory() {
+  if (inventoryOpen()) draw();
+}
 
 /** What the screen shows: the draft on my turn (so equipping shows at once), else the story as it stands. */
 const scene = () => (myTurn() ? app.draft : app.S.scene);
@@ -38,7 +46,7 @@ const itemName = (it) => it.name || assetLabel(it.asset, '').replace(/^the /, ''
 
 function equip(hand, it) {
   const sc = scene();
-  if (!myTurn()) return toast('You can do this on your turn');
+  if (!heroTurn()) return toast('You can do this on your turn');
   const want = { l: (sc.sheet.inv.find((i) => i.eq === 'l') || {}).id || '', r: (sc.sheet.inv.find((i) => i.eq === 'r') || {}).id || '' };
   if (it) {
     if (want.l === it.id) want.l = '';
@@ -59,7 +67,7 @@ function draw() {
     hp = heroHealth(sc),
     at = sc.sheet.attrs,
     sel = inv.find((i) => i.id === S.sel) || null,
-    mine = myTurn();
+    mine = heroTurn();
   const handSlot = (hand, label) => {
     const it = inv.find((i) => i.eq === hand);
     return h(
@@ -182,7 +190,9 @@ function draw() {
             disabled: !sel || !mine || !!sc.battle,
             title: 'Use it on something: then click a thing on the stage',
             onclick: () => {
+              if (!heroTurn()) return toast('You can do this on your turn');
               app.draft.use = sel.id;
+              oneAction('item'); // in an adventure this is the turn's one action
               close();
               toast(`Now click what to use ${itemName(sel)} on`);
             },

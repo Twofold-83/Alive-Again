@@ -1,12 +1,23 @@
 /* Twofold in the browser. Every screen lives in its own module (see README, "How the code is laid out");
- * this file starts them and wires the few things that belong to no screen in particular. */
+ * this file starts them, in order, and wires the few things that belong to no screen in particular.
+ * Importing a module does nothing by itself: what it listens to and draws starts here. */
 import { initDisplay } from './shell/display.js';
+import { initDevice } from './shell/device.js';
+import { initChrome, renderChrome } from './shell/chrome.js';
+import { initHome, boot, leave } from './shell/home.js';
+import { showState, dungeonEvent, initDungeon } from './shell/modes.js';
 import { loadDolls } from './core/dolls.js';
 import { audio } from './core/audio.js';
 import { $ } from './core/dom.js';
-import { rpgInit } from './dungeon/screen.js';
+import { app } from './core/state.js';
+import { initNet } from './core/net.js';
+import { initOverlays } from './core/overlay.js';
 import { loadPack, loadPixel, loadOwn } from './core/catalog.js';
-import { boot } from './shell/home.js';
+import { initView } from './story/view.js';
+import { render } from './story/redraw.js';
+import { initDraftSaving } from './story/draft.js';
+import { initInput } from './story/input.js';
+import { initViewer } from './story/viewer.js';
 
 document.addEventListener(
   'pointerdown',
@@ -25,7 +36,24 @@ document.addEventListener(
   },
   { capture: true },
 );
-rpgInit();
+
+/* the device first: the layout everything else is drawn into */
+initDevice({
+  changed() {
+    if (!app.S) return;
+    renderChrome();
+    if (!app.S.rpg) render();
+  },
+});
+initOverlays(); // before anything that listens to keys: Escape closes the top overlay first
+initView();
+initDraftSaving();
+initInput();
+initViewer();
+initChrome();
+initNet({ state: showState, rpg: dungeonEvent, gone: () => leave('That story no longer exists.'), status: () => renderChrome() });
+initDungeon();
 initDisplay();
+initHome();
 loadOwn();
 Promise.all([loadPack(), loadPixel(), loadDolls()]).then(boot);

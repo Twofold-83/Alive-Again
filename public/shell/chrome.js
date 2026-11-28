@@ -1,40 +1,60 @@
 /* Around every game: the top bar, the banner under it, and the turn clock. */
 import { toggleFilterMenu } from './display.js';
-import { toast, $, fmt } from '../core/dom.js';
+import { h, $, fmt } from '../core/dom.js';
 import { audio } from '../core/audio.js';
-import { h } from '../core/dom.js';
-import { other, roleName, myTurn, app } from '../core/state.js';
+import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
 import { setDevice, isPhone } from './device.js';
-import { submit, testPlay, rebuild } from '../story/turn.js';
-import { workingOn } from '../core/kept.js';
+import { submit, testPlay } from '../story/turn.js';
+import { workingOn, keptVersion } from '../core/kept.js';
 import { guidedCtx } from '../story/director.js';
 import { guidedOpen } from '../story/guided.js';
+import { redraw } from '../story/redraw.js';
+import { shareLink, copyLink } from './invite.js';
 
-export function shareLink() {
-  const url = location.origin + location.pathname + '#' + app.code;
-  if (navigator.share) navigator.share({ title: 'Twofold', text: 'Join my story on Twofold', url }).catch(() => {});
-  else if (navigator.clipboard)
-    navigator.clipboard.writeText(url).then(
-      () => toast('Invite link copied'),
-      () => prompt('Copy this invite link', url),
-    );
-  else prompt('Copy this invite link', url);
-}
+export { inviteLink, shareLink } from './invite.js'; // director.js finds shareLink here
 /** Open one of the Director's screens from the banner. */
 function openScreen(name) {
   guidedOpen(name);
-  rebuild();
+  redraw('panel');
 }
-export function renderChrome() {
+/** Everything the top bar and the banner show: they are drawn again only when this changes (or with `force`). */
+function chromeKey() {
+  const S = app.S;
+  return JSON.stringify([
+    app.code,
+    app.connected,
+    S.you,
+    S.whose,
+    S.ended,
+    S.rpg,
+    S.hotseat,
+    S.testing,
+    S.prep,
+    S.paused,
+    S.bot,
+    S.online,
+    S.joined,
+    S.names,
+    S.info.title,
+    S.prep && keptVersion(), // the campaign being prepared is kept on this device
+    isPhone(),
+    audio.icon,
+  ]);
+}
+let chromeFor = '';
+export function renderChrome(force) {
   if (!app.S) return;
+  const key = chromeKey();
+  if (key === chromeFor && !force) return;
+  chromeFor = key;
   const who = (role) =>
     h(
       'span',
       {
         title: roleName(role),
-        class: 'who' + (app.S.you === role && !app.S.hotseat ? ' me' : '') + (!app.S.ended && app.S.whose === role ? ' turn' : ''),
+        class: 'who' + (app.S.you === role && !isHotseat() ? ' me' : '') + (!app.S.ended && app.S.whose === role ? ' turn' : ''),
       },
       h('i', { class: 'dot' + (app.S.online[role] ? ' on' : '') }),
       h('b', {}, app.S.joined[role] ? app.S.names[role] : '…'),
@@ -46,18 +66,7 @@ export function renderChrome() {
     h('span', { class: 'grow storyname' }, app.S.info.title ? `“${app.S.info.title}”` : ''),
     h(
       'button',
-      {
-        class: 'code',
-        'aria-label': 'Copy the invite link',
-        title: 'Copy the invite link',
-        onclick: () => {
-          navigator.clipboard &&
-            navigator.clipboard.writeText(location.href).then(
-              () => toast('Invite link copied'),
-              () => {},
-            );
-        },
-      },
+      { class: 'code', 'aria-label': 'Copy the invite link', title: 'Copy the invite link', onclick: copyLink },
       'LINK',
       h('span', { class: 'codetxt' }, ' ' + app.code),
     ),
@@ -103,22 +112,22 @@ export function renderChrome() {
   let content = null;
   if (!app.connected) content = ['Reconnecting…'];
   else if (app.S.ended) content = ['The End.', h('button', { onclick: openStory }, 'Read the story')];
-  else if (app.S.hotseat && app.S.rpg)
+  else if (isHotseat() && app.S.rpg)
     content = [
       isPhone()
         ? 'Both sides: the pad moves the hero, the Overlord’s powers are below'
         : 'You play both sides — the keyboard moves the hero, the panel on the right is the Overlord',
     ];
-  else if (app.S.testing)
+  else if (isTesting())
     content = [
-      `Test play — now you are the ${app.S.whose === 'director' ? 'Director' : 'Player'}. Nothing you do here is kept.`,
+      `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`,
       h(
         'button',
         { id: 'testStop', class: 'primary', title: 'Back to preparing: the stage is as it was before the test', onclick: () => testPlay(true) },
         '■ End test',
       ),
     ];
-  else if (app.S.prep) {
+  else if (isPrep()) {
     const cur = workingOn(app.code);
     content = [
       cur ? `Preparing the campaign “${cur.name}”` : 'Preparing a campaign — not saved yet',
@@ -135,7 +144,7 @@ export function renderChrome() {
       ),
       h('button', { id: 'campOpen', onclick: () => openScreen('campaign') }, 'Save as / Load'),
     ];
-  } else if (app.S.hotseat) content = [`You play both sides — now you are the ${app.S.whose === 'director' ? 'Director' : 'Player'}`];
+  } else if (isHotseat()) content = [`You play both sides — now you are the ${roleName(app.S.whose)}`];
   else if (app.S.you === 'spectator') content = ['You are watching this story.'];
   else if (!app.S.joined[other()])
     content = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];
@@ -168,4 +177,7 @@ export function tick() {
     submit();
   }
 }
-setInterval(tick, 250);
+/** The clock runs by itself, four times a second. */
+export function initChrome() {
+  setInterval(tick, 250);
+}

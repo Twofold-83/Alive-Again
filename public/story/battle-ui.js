@@ -7,9 +7,9 @@
  * While a round is being played the panels show the fight as it stands on the stage at that moment (app.fight:
  * the frame being animated and the line of the message window), not the outcome the server already knows.
  */
-import { h, toast } from '../core/dom.js';
-import { act } from '../core/net.js';
-import { app } from '../core/state.js';
+import { h } from '../core/dom.js';
+import { send } from '../core/net.js';
+import { app, isHotseat } from '../core/state.js';
 import { glyphNode } from '../stage/render.js';
 import { BATTLE_LEVELS, FOE_MOVES, livingFoes, heroHealth, weaponOf, itemHeals } from '../shared/battle.js';
 import { spriteTitle, assetLabel } from '../core/catalog.js';
@@ -63,15 +63,13 @@ export function syncBattle() {
 /** Carry out a command of the Player's: the round is fought on the server and played on both screens. */
 export function battleCmd(move, extra = {}) {
   const b = app.S.scene.battle;
-  if (!b || b.paused || app.liveBusy || app.cut) return;
-  app.liveBusy = true;
-  app.battleMenu = '';
-  clearTimeout(app.liveTimer);
-  app.liveTimer = setTimeout(() => (app.liveBusy = false), 8000);
-  act('battle', { turn: app.S.turn, move, ...extra }, 2).catch((e) => {
-    app.liveBusy = false;
-    toast(e.message);
-  });
+  if (!b || b.paused || app.battle.busy || app.cut) return;
+  app.battle.busy = true;
+  app.ui.battleMenu = '';
+  clearTimeout(app.battle.timer);
+  const battle = app.battle; // a new turn starts over with its own
+  battle.timer = setTimeout(() => (battle.busy = false), 8000);
+  send('battle', { turn: app.S.turn, move, ...extra }, 2, () => (battle.busy = false));
 }
 /** The Player's whole footer during a battle. rebuild() redraws it. */
 export function battleBox(rebuild) {
@@ -79,18 +77,18 @@ export function battleBox(rebuild) {
     b = sc.battle || app.S.scene.battle,
     live = app.S.scene.battle, // null once the fight is decided: then only its last round is still playing
     foes = livingFoes(sc),
-    menu = app.battleMenu || '',
-    busy = playing() || app.liveBusy || !live;
+    menu = app.ui.battleMenu || '',
+    busy = playing() || app.battle.busy || !live;
   const cmd = (id, label, fn, on) => h('button', { 'data-cmd': id, class: on ? 'on' : '', onclick: fn }, label);
   const open = (id) => () => {
-    app.battleMenu = menu === id ? '' : id;
+    app.ui.battleMenu = menu === id ? '' : id;
     rebuild();
   };
   const message = playing()
     ? (app.fight && app.fight.msg) || '…'
     : live && live.paused
       ? `${app.S.names.director} has paused the battle…`
-      : app.liveBusy
+      : app.battle.busy
         ? '…'
         : menu === 'attack'
           ? 'Attack whom?'
@@ -140,16 +138,16 @@ export function battleBox(rebuild) {
 }
 
 /* ---------- the Director ---------- */
-const direct = (op, extra = {}) => act('battleDirect', { op, ...extra }, 2).catch((e) => toast(e.message));
+const direct = (op, extra = {}) => send('battleDirect', { op, ...extra }, 2);
 /** For the Director who watches: the fight as it stands, and a hand on it. */
 export function watchCard() {
   const sc = fightScene(),
     live = app.S.scene.battle,
     b = sc.battle || live;
   if (!b) return null;
-  if (app.S.hotseat && !live)
+  if (isHotseat() && !live)
     return h('div', { class: 'card', id: 'liveCard' }, h('h3', {}, 'The battle is decided'), h('p', { class: 'dim' }, 'Watch the last round…'));
-  const both = !!app.S.hotseat, // one person plays both sides: the Player's panel already shows the fight
+  const both = isHotseat(), // one person plays both sides: the Player's panel already shows the fight
     foes = live ? livingFoes(app.S.scene) : [],
     who = h(
       'select',
@@ -233,7 +231,7 @@ export function watchCard() {
               id: 'liveStep',
               class: 'grow',
               title: 'The turn comes to you with every tool; ending it gives the fight back',
-              onclick: () => act('battlePause', {}, 2).catch((e) => toast(e.message)),
+              onclick: () => send('battlePause', {}, 2),
             },
             'Step in with all tools',
           ),
