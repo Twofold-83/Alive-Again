@@ -11,7 +11,7 @@
  */
 import { str, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
 import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS } from './limits.js';
-import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats } from './stats.js';
+import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
 import { cleanInspect } from './closeups.js';
 import { FEELS, LIGHTS } from './options.js';
@@ -345,10 +345,10 @@ export const SCENE = [
     clean: (v) => (v && typeof v === 'object' ? { n: int(v.n, -9999, 9999, 0), text: str(v.text, 60) } : null),
   },
   {
-    key: 'levelup', // { stat, by, to } — a stat goes up, with a fanfare
+    key: 'levelup', // [{ stat, by, to }] — stats go up, all in one banner with a fanfare (shared/stats.js cleanLevelups)
     def: null,
     life: 'step',
-    clean: (v) => (v && ATTRS.some((a) => a[0] === v.stat) ? { stat: v.stat, by: int(v.by, -17, 17, 1), to: int(v.to, 1, 18, 10) } : null),
+    clean: cleanLevelups,
   },
   {
     key: 'floats', // numbers that rise over things: [{ id, text, c }]

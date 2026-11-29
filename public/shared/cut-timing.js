@@ -8,6 +8,9 @@ export const CARD_MS = 1900; // a title card is shown...
 export const CARD_GAP_MS = 200; // ...and a short pause after it
 export const TRAVEL_MS = 2600; // "Traveling to ..." between two places
 export const LEVELUP_MS = 2600; // a stat goes up: a fanfare and a banner
+export const LEVELUP_LINE_MS = 650; // every further stat in the same banner comes in a moment later
+/** How long the level ups of a step take: one banner for all of them. */
+export const levelupMs = (ups) => LEVELUP_MS + Math.max(0, ((ups && ups.length) || 0) - 1) * LEVELUP_LINE_MS;
 export const AWARD_MS = 1600; // points awarded
 export const DICE_MS = 1700; // a die rolls and settles
 

@@ -2,7 +2,7 @@
 import { h, clamp, add } from '../../../core/dom.js';
 import { assetLabel } from '../../../core/catalog.js';
 import { glyphNode } from '../../../core/picture.js';
-import { ATTRS, ATTR_MIN, ATTR_MAX, mod, signed, attrName, newWeapon } from '../../../shared/stats.js';
+import { ATTRS, ATTR_MIN, ATTR_MAX, mod, signed, attrName, newWeapon, addLevelup } from '../../../shared/stats.js';
 import { G } from '../../guided.js';
 import { weaponEditor } from '../thing/fight.js';
 
@@ -87,7 +87,7 @@ function sixStats(kit) {
               onclick: edit(() => {
                 const n = Math.min(by, ATTR_MAX - at[k]);
                 at[k] += n;
-                d.levelup = { stat: k, by: n, to: at[k] };
+                d.levelup = addLevelup(d.levelup, k, n, at[k]); // several stats in one step: one banner shows them all
                 if (!setup) G.log.push(`Level up: ${name} +${n}`);
               }),
             },
@@ -102,7 +102,11 @@ function sixStats(kit) {
       kit.view((n) => (G.keep.lvlBy = n)),
       { label: 'A level up raises a stat by', grow: false },
     ),
-    d.levelup && note(`This step: ${attrName(d.levelup.stat)} goes up by ${d.levelup.by}, with a fanfare.`),
+    d.levelup &&
+      note(
+        `This step: ${d.levelup.map((u) => `${attrName(u.stat)} +${u.by}`).join(', ')} — all in one banner, with a fanfare.${d.levelup.length < 6 ? ' Level up another stat to add it.' : ''}`,
+        { id: 'levelupNote' },
+      ),
   ];
 }
 

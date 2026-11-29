@@ -1391,6 +1391,31 @@
   color: var(--paper);
   text-shadow: 0 2px 0 var(--black);
 }
+/* one line per stat; with several, each comes in after the one before (as long apart as LEVELUP_LINE_MS in
+   shared/cut-timing.js) */
+.stage .levelov .lvline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  animation: lvline 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 650ms);
+}
+.stage .levelov.many .lvline {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.4em;
+}
+.stage .levelov.many b {
+  margin-bottom: 0.15em;
+}
+@keyframes lvline {
+  from {
+    transform: scale(0.3) translateY(30%);
+    opacity: 0;
+  }
+}
 @keyframes levelin {
   from {
     transform: scale(0.2) translateY(40%);

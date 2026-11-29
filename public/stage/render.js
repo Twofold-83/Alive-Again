@@ -498,16 +498,25 @@ export function renderStage(root, scene, o = {}) {
     st.end.textContent = o.fightEnd || '';
     st.end.hidden = !o.fightEnd;
   }
-  const lv = o.levelup ? `${o.levelup.stat}|${o.levelup.by}|${o.levelup.to}` : '';
+  /* level ups: one banner, a line per stat — each line comes in a moment after the one before */
+  const ups = o.levelup ? (Array.isArray(o.levelup) ? o.levelup : [o.levelup]) : [],
+    lv = ups.map((u) => `${u.stat}|${u.by}|${u.to}`).join(',');
   if (st.levelup._key !== lv) {
     st.levelup._key = lv;
-    st.levelup.hidden = !o.levelup;
+    st.levelup.hidden = !ups.length;
+    st.levelup.classList.toggle('many', ups.length > 1);
     st.levelup.replaceChildren(
-      ...(o.levelup
+      ...(ups.length
         ? [
             h('b', {}, 'Level up!'),
-            h('span', {}, `${attrName(o.levelup.stat)} ${o.levelup.by >= 0 ? 'increased' : 'decreased'} by ${Math.abs(o.levelup.by)}`),
-            h('small', {}, `now ${o.levelup.to}`),
+            ...ups.map((u, i) =>
+              h(
+                'p',
+                { class: 'lvline', style: `--i:${i}` },
+                h('span', {}, `${attrName(u.stat)} ${u.by >= 0 ? 'increased' : 'decreased'} by ${Math.abs(u.by)}`),
+                h('small', {}, ups.length > 1 ? ` → ${u.to}` : `now ${u.to}`),
+              ),
+            ),
           ]
         : []),
     );

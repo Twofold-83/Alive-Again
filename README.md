@@ -155,7 +155,8 @@ The Director chooses one of three modes under Story settings, and can change it 
   themselves; Intelligence and Charisma mean what the Director decides, and so does Luck — except that in a
   battle with Dramatic Battle Effects it also decides criticals (below). Each is 1–18; 10 is average and
   every two points above it add one (14 → +2). The Director sets them when preparing a campaign, changes them
-  any time, and can make a **level up** of it: "Level up — Strength increased by 2", with a fanfare.
+  any time, and can make a **level up** of it: "Level up — Strength increased by 2", with a fanfare. Level up
+  several stats in the same step and one banner shows them all, each line coming in after the one before.
 - **Close-ups — investigating a picture.** The Director makes a picture to look into (what is inside the
   fridge), puts things on it and draws hot spots, names them, and chooses which actions are offered (look at,
   push, pull, use…). It is shown to the Player on black or over the stage — or opened by a clickable thing

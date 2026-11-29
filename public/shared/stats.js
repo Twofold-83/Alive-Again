@@ -85,6 +85,26 @@ export const critChance = (luk) => 1 + ((Math.min(ATTR_MAX, Math.max(ATTR_MIN, N
 /** A critical blow in a dramatic battle does this many times the damage (an ordinary battle: twice). */
 export const DRAMA_CRIT = 2.5;
 export const newWeapon = () => ({ dmg: 2, speed: 0, hit: 0 });
+/**
+ * The level ups of one step: a list, one line per stat — { stat, by, to } (by: how much it went up, to: what it is
+ * now). An older story kept one level up as a single object; that becomes a list of one. The same stat twice is
+ * one line: the amounts add up.
+ */
+export function cleanLevelups(v) {
+  const out = [];
+  for (const x of Array.isArray(v) ? v : v ? [v] : []) {
+    if (!x || !ATTRS.some((a) => a[0] === x.stat)) continue;
+    const line = { stat: x.stat, by: int(x.by, -17, 17, 1), to: int(x.to, ATTR_MIN, ATTR_MAX, 10) },
+      same = out.find((o) => o.stat === line.stat);
+    if (same) Object.assign(same, { by: Math.max(-17, Math.min(17, same.by + line.by)), to: line.to });
+    else out.push(line);
+  }
+  return out.length ? out : null;
+}
+/** Adds a level up to a step's list (the same stat again adds to its line). */
+export function addLevelup(list, stat, by, to) {
+  return cleanLevelups([...(list || []), { stat, by, to }]);
+}
 /** A roll counts with the stat of a skill check added: { sides, value, stat, mod, total }. */
 export const rollTotal = (r) => (r ? (r.total ?? r.value) : 0);
 /** "14" — or "12 + 2 Strength = 14" when a stat was added. */

@@ -25,7 +25,7 @@ export function cutEstimate(scene, before, by) {
     if (sc.card) ms += T.CARD_MS + T.CARD_GAP_MS;
     if (sc.travel) ms += T.TRAVEL_MS;
     if (sc.award) ms += T.AWARD_MS;
-    if (sc.levelup) ms += T.LEVELUP_MS;
+    if (sc.levelup) ms += T.levelupMs(sc.levelup);
     if (sc.roll && !(sc.answer && sc.answer.kind === 'roll')) ms += T.DICE_MS; // a roll the Director asked for was shown to the Player as it fell
     /* what the Player did is typed out for the Director, with what clickable things answered */
     let told = (sc.action || '').length + (sc.point ? T.TOLD_THING : 0) + (sc.target || sc.use ? T.TOLD_THING : 0);

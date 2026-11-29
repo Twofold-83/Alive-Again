@@ -6,7 +6,7 @@ import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
 import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
-import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_MS, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
+import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_LINE_MS, levelupMs, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
 const ENCOUNTER_MS = 1000; // a dramatic battle's opening swirl, before its card shows
 
 /** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it. */
@@ -188,12 +188,14 @@ function cut(root, before, after, o, end) {
       acting = after.entities.some((e) => e.once) || after.floats.length;
     t = tM + Math.max(trackEnd ? trackEnd + 250 : 0, moved || newStrokes.size || camMoved ? 950 : 300, acting ? 1100 : 0);
     if (after.levelup) {
-      /* a stat goes up: a fanfare and a banner, for the Player above all */
+      /* stats go up: one banner for all of them, a fanfare, and a chime as each further stat comes in */
+      const ups = after.levelup;
       at(t, () => {
-        view.levelup = after.levelup;
+        view.levelup = ups;
         if (o.sfx) o.sfx('levelup');
       });
-      t += LEVELUP_MS;
+      for (let i = 1; i < ups.length; i++) at(t + 450 + i * LEVELUP_LINE_MS, () => o.sfx && o.sfx('pickup'));
+      t += levelupMs(ups);
       at(t, () => {
         view.levelup = null;
       });

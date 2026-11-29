@@ -81,11 +81,27 @@ suite('E2E-CLOSEUP', 3138, async (t) => {
   await p.waitForSelector('.gopts');
   await x.opt('Player’s sheet');
   await p.click('#attrs [data-attr=spd] .levelup');
+  await p.click('#attrs [data-attr=int] .levelup'); // two stats in one step: one banner shows both
+  assert.match(await p.textContent('#levelupNote'), /Speed \+1, Intelligence \+1/);
   await p.click('.gdone');
+  await p.evaluate(() => {
+    window.__lv = '';
+    new MutationObserver(() => {
+      const ov = document.querySelector('#stage .levelov:not([hidden])');
+      if (ov && ov.textContent.length > window.__lv.length) window.__lv = ov.textContent;
+    }).observe(document.querySelector('#stage'), { subtree: true, childList: true, attributes: true });
+  });
   await toPlayer();
   // the Player sees the level up as the turn plays, then is back in the close-up — without the ketchup
   s = await x.state();
-  assert.deepEqual(s.scene.levelup && [s.scene.levelup.stat, s.scene.levelup.by], ['spd', 1]);
+  assert.deepEqual(
+    s.scene.levelup.map((u) => [u.stat, u.by]),
+    [
+      ['spd', 1],
+      ['int', 1],
+    ],
+  );
+  assert.match(await p.evaluate(() => window.__lv), /Level up!.*Speed increased by 1.*Intelligence increased by 1/s, 'both in the one banner');
   assert.equal(s.scene.sheet.inv.length, 1, 'the ketchup is in the inventory');
   await p.waitForSelector('#inspect.black .closeup');
   assert.equal(await p.locator('#inspect .cuthing').count(), 0, 'and not in the fridge');
