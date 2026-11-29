@@ -62,6 +62,7 @@ suite('E2E-DRAMA', 3141, async (t) => {
   assert(f.zoom > 1.3, 'the camera came in close: ' + f.zoom);
   assert(f.charge, 'the attacker charged up');
   if (s.fight.events.some((e) => e.t === 'attack' && e.hit)) assert(f.flash, 'a blow that landed flashed');
+  assert.equal(s.fight.events.find((e) => e.who === s.scene.heroId).style, 'fist', 'with bare hands the hero punches');
   assert(!(await p.locator('#stage').getAttribute('class')).includes('dramatic'), 'and the stage is itself again');
   assert(!/scale/.test(await p.evaluate(() => document.querySelector('#stage .world').style.transform)), 'the camera is back');
 

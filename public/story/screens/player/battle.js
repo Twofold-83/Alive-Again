@@ -30,7 +30,7 @@ function dramaToggle(kit, on, set) {
     }),
     kit.note(
       on
-        ? 'Like an old console battle: the camera swoops onto who acts, blows land with a flash, a freeze and a shake, criticals get a banner, the beaten break up. Rounds take a little longer.'
+        ? 'Like an old console battle: the camera swoops onto who acts, the hero strikes the way their weapon wants (slash, smash, thrust, stabs, a shot, a spell, punches), blows land with a flash, a freeze and a shake, the beaten break up. Luck decides criticals (1% at Luck 1, 25% at 18), and a critical does 2.5 times the damage. Rounds take a little longer.'
         : 'Turn it on for camera swoops, flashes, criticals and battle sounds.',
     ),
   ];

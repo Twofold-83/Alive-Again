@@ -23,13 +23,14 @@
  *              the beaten break up — a round takes longer to watch (eventTime)
  *
  *   an event = { t, who, text, ... }                                         text: the line for the message window
- *     attack   { who, target, heavy, thrown (asset), hit, crit, dmg, guard, hp, max, down }
+ *     attack   { who, target, heavy, thrown (asset), hit, crit, dmg, guard, hp, max, down, style }
+ *              style: the hero's way of striking — the kind of weapon in hand (shared/stats.js WEAPON_KINDS)
  *     defend   { who }                heal   { who, amount, hp, max }        wait   { who }
  *     escape   { who, ok }            leave  { who }  an enemy runs          say    { who, text }
  *     end      { result }  'won' | 'lost' | 'fled' | 'stopped'
  * One blow never takes more than half of the hero's full health — except when the fight is meant to be impossible.
  */
-import { mod, newAttrs, weaponStats } from './stats.js';
+import { mod, newAttrs, weaponStats, weaponKind, critChance, DRAMA_CRIT } from './stats.js';
 import { int, okId } from './clean.js';
 
 export const BATTLE_LEVELS = [
@@ -215,14 +216,20 @@ export function fightRound(scene, move, names, label, rnd = Math.random) {
   const heroActs = () => {
     if (move.move === 'attack' && target && target.hp > 0) {
       const r = rnd(),
-        crit = r > 0.92,
         hit = Math.max(5, Math.min(99, b.hit + arms.hit)), // a weapon's aim
-        dmg = Math.max(1, b.atk + arms.dmg + mod(me.str) + Math.floor(rnd() * 3)) * (crit ? 2 : 1), // Strength and the weapon
+        missed = r < 1 - hit / 100,
+        style = weaponKind(weapon),
+        /* a critical: with Dramatic Battle Effects Luck decides it (1% at Luck 1 … 25% at 18) and it does 2.5 times the
+           damage; otherwise it is the top 8% of the throw and does twice */
+        crit = !missed && (b.dramatic ? rnd() * 100 < critChance(me.luk) : r > 0.92),
+        base = Math.max(1, b.atk + arms.dmg + mod(me.str) + Math.floor(rnd() * 3)), // Strength and the weapon
+        dmg = crit ? Math.round(base * (b.dramatic ? DRAMA_CRIT : 2)) : base,
         who = nameOf(target, label);
-      if (r < 1 - hit / 100) events.push({ t: 'attack', who: heroId, target: target.id, hit: false, text: `${hero} attacks ${who} — and misses` });
+      if (missed) events.push({ t: 'attack', who: heroId, target: target.id, hit: false, style, text: `${hero} attacks ${who} — and misses` });
       else
         strike(target, dmg, {
           crit,
+          style,
           weapon: weapon ? weapon.id : undefined,
           text: crit
             ? `${hero} lands a terrible blow on ${who}`
@@ -335,9 +342,11 @@ export function lineOf(e) {
 
 /** How long an event takes on the stage, in milliseconds (stage/fight.js keeps to it; the server's clock allows for it). */
 /** What Dramatic Battle Effects add to an event: the camera's swoop, the frozen moment of a blow, a longer fall. */
-export const DRAMA_MS = { attack: 750, down: 700, defend: 300, heal: 400, escape: 300, leave: 200, end: 900 };
+export const DRAMA_MS = { attack: 750, down: 700, defend: 300, heal: 400, end: 900 };
+/** ...and what the hero's way of striking adds on top: a leap, a flurry of stabs, a spell, two punches. */
+export const STYLE_MS = { heavy: 250, dagger: 450, magic: 350, ranged: 200, fist: 250 };
 export function eventTime(e, dramatic) {
-  return baseTime(e) + (dramatic ? DRAMA_MS[e.t] || 0 : 0);
+  return baseTime(e) + (dramatic ? (DRAMA_MS[e.t] || 0) + (e.t === 'attack' && !e.thrown ? STYLE_MS[e.style] || 0 : 0) : 0);
 }
 function baseTime(e) {
   if (e.t === 'attack') return e.thrown ? 1300 : 1350;

@@ -179,7 +179,7 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
 }
 /* stats in battle: Speed decides who goes first, Strength hits harder, Physique takes some of it, a weapon's own numbers */
 {
-  const { fightRound, cleanBattle, planBattle } = await import('../public/shared/battle.js');
+  const { fightRound, cleanBattle, planBattle, eventTime } = await import('../public/shared/battle.js');
   const { newScene, newEntity } = await import('../public/shared/scene-model.js');
   const { mod, cleanAttrs, cleanWeapon, rollText } = await import('../public/shared/stats.js');
   assert.deepEqual([mod(1), mod(10), mod(11), mod(14), mod(18)], [-5, 0, 0, 2, 4]);
@@ -216,6 +216,49 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   assert.equal(blow({ str: 16 }, {}) - base, 3, 'Strength 16 adds three');
   assert.equal(base - blow({}, { phy: 14 }), 2, 'a tough enemy (Physique 14) takes two off');
   assert.equal(blow({}, {}, { dmg: 6, speed: 0, hit: 0 }) - base, 6, 'a weapon adds its own damage');
+  /* Dramatic Battle Effects: Luck decides criticals (1% at 1 … 25% at 18), and a critical does 2.5 times the damage */
+  const { critChance, weaponKind, guessKind, WEAPON_KINDS } = await import('../public/shared/stats.js');
+  assert.deepEqual([critChance(1), critChance(18), Math.round(critChance(10) * 10) / 10], [1, 25, 13.7]);
+  const throws =
+    (...xs) =>
+    () =>
+      xs.length ? xs.shift() : 0.5; // the dice, one after the other
+  const dramatic = (luk, dice) => {
+    const s2 = fresh({});
+    s2.battle.dramatic = true;
+    s2.sheet.attrs.luk = luk;
+    return fightRound(s2, { move: 'attack', id: 'f' }, names, label, dice).events.find((e) => e.who === s2.heroId);
+  };
+  // the dice: the swing (0.5: it lands), the critical (0.1 is 10 in 100), the damage (0.5)
+  const lucky = dramatic(18, throws(0.5, 0.1, 0.5)),
+    unlucky = dramatic(1, throws(0.5, 0.1, 0.5));
+  assert.equal(lucky.crit, true, 'Luck 18: a 10 in 100 is a critical (under 25)');
+  assert.equal(unlucky.crit, false, 'Luck 1: it is not (over 1)');
+  assert.equal(lucky.dmg, Math.round(unlucky.dmg * 2.5), 'a critical does 2.5 times the damage: ' + [lucky.dmg, unlucky.dmg]);
+  assert.equal(dramatic(18, throws(0.5, 0.3, 0.5)).crit, false, '30 in 100 is over 25 even at Luck 18');
+  let crits = 0;
+  for (let i = 0; i < 4000; i++) if (dramatic(18, Math.random).crit) crits++;
+  assert(crits > 4000 * 0.25 * 0.97 * 0.75 && crits < 4000 * 0.25 * 1.03, `about a quarter of the blows that land: ${crits}/4000`);
+  /* how the hero strikes: the kind of weapon in hand */
+  assert.equal(dramatic(10, Math.random).style, 'fist', 'with bare hands: punches');
+  assert.deepEqual(
+    ['p:sword', 'p:battle-axe', 'p:spear', 'p:dagger-ritual', 'p:crossbow', 'p:staff-blue', 'p:bowl'].map((a) => guessKind({ asset: a })),
+    ['blade', 'heavy', 'pole', 'dagger', 'ranged', 'magic', 'blade'],
+  );
+  assert.equal(weaponKind({ asset: 'p:sword', weapon: { kind: 'magic' } }), 'magic', 'the Director’s choice beats the look');
+  assert.equal(cleanWeapon({ dmg: 3, kind: 'pole' }).kind, 'pole');
+  assert.equal(cleanWeapon({ dmg: 3, kind: 'laser' }).kind, undefined);
+  assert.equal(WEAPON_KINDS.length, 7);
+  {
+    const s2 = fresh({});
+    s2.battle.dramatic = true;
+    s2.entities.push(
+      newEntity('p:spear', { id: 'w', tie: { to: s2.heroId, dx: 0, dy: 0, front: true, hand: 'r' }, weapon: cleanWeapon({ dmg: 1 }) }),
+    );
+    const ev = fightRound(s2, { move: 'attack', id: 'f' }, names, label, () => 0.5).events.find((e) => e.who === s2.heroId);
+    assert.equal(ev.style, 'pole', 'a spear thrusts');
+    assert(eventTime(ev, true) > eventTime(ev, false) + 700, 'and a dramatic strike takes its time');
+  }
 }
 /* every hand-drawn view named in the index is a file */
 {

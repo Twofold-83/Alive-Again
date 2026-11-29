@@ -159,7 +159,7 @@ function itemWeapon(kit) {
     'div',
     { class: 'card' },
     h('h3', {}, `${it.name || 'Item'} — weapon`),
-    weaponEditor(it.weapon, redo),
+    weaponEditor(it.weapon, redo, it),
     h(
       'button',
       {

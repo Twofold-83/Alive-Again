@@ -152,7 +152,8 @@ The Director chooses one of three modes under Story settings, and can change it 
   and everything carried in large slots. An item can be taken in the **left or right hand**: it is drawn in
   that hand and follows it (the Director can drag it to sit right). A weapon in hand counts in a battle.
 - **Stats.** Strength (damage), Physique (defence) and Speed (who strikes first) work in battles by
-  themselves; Intelligence, Charisma and Luck mean what the Director decides. Each is 1–18; 10 is average and
+  themselves; Intelligence and Charisma mean what the Director decides, and so does Luck — except that in a
+  battle with Dramatic Battle Effects it also decides criticals (below). Each is 1–18; 10 is average and
   every two points above it add one (14 → +2). The Director sets them when preparing a campaign, changes them
   any time, and can make a **level up** of it: "Level up — Strength increased by 2", with a fanfare.
 - **Close-ups — investigating a picture.** The Director makes a picture to look into (what is inside the
@@ -182,6 +183,15 @@ The Director chooses one of three modes under Story settings, and can change it 
   gets its own banner and quake), damage numbers are big, the beaten blink white and break up, victory comes with
   a fanfare and confetti and defeat drains the colour away — each with its own sound. Rounds take a little longer
   to watch (`DRAMA_MS` in `shared/battle.js`), and the clock allows for that.
+  - **The hero strikes the way the weapon wants.** Every weapon has a kind — guessed from its look, or chosen by
+    the Director in its weapon stats: a **blade** is raised behind the head, then a dash and a slash that leaves
+    its arc in the air; a **heavy** weapon (axe, hammer, club) leaps high and smashes down with a shock wave; a
+    **polearm** lunges from far off with a long thrust; a **dagger** goes in close for three quick stabs; a **bow
+    or gun** aims and shoots from where the hero stands (an arrow, or a bullet with a muzzle flash); a **staff or
+    wand** raises a magic circle and sends a spell; **bare hands** throw a jab and an uppercut.
+  - **Luck decides criticals.** 1% at Luck 1, rising evenly to 25% at Luck 18 (about 14% at 10), and a critical
+    does 2.5 times the damage, with its banner and quake. (Without Dramatic Battle Effects a critical stays as it
+    was: 8% of the blows that land, twice the damage.)
 
 Speech bubbles belong to the step they were said in: a new step starts without them, and no line survives
 into the other side's turn.

@@ -250,6 +250,10 @@ function playSfx(name) {
       noise(0.3, 1.2, 900, { swell: true, to: 5200 });
       glide(70, 86, 0.12, 'triangle', 0.25, 0.12);
       break;
+    case 'bowshot': // a bowstring lets go
+      glide(55, 43, 0.18, 'triangle', 0.7);
+      noise(0.16, 1.4, 2400, { type: 'highpass', to: 6000, when: 0.02 });
+      break;
     case 'guard': // a shield takes it
       tone(100, 0.38, 'square', 0.32);
       tone(107, 0.32, 'triangle', 0.4, 0.03);

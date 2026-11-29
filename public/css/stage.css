@@ -1838,3 +1838,150 @@
     background: #000;
   }
 }
+
+/* ---- the hero's ways of striking, with Dramatic Battle Effects (stage/fight.js heroStrike) ---- */
+.stage .impact.small {
+  width: calc(var(--u) * 0.7);
+}
+.stage .impact.spell {
+  background: radial-gradient(circle, #ffffff 0 20%, #b9a4ff 21% 44%, #6a46e0 45% 60%, transparent 61%);
+}
+.stage .impact.pierce {
+  clip-path: polygon(0 46%, 62% 40%, 100% 50%, 62% 60%, 0 54%, 38% 50%);
+  width: calc(var(--u) * 2);
+}
+.stage .impact.heavy.big {
+  width: calc(var(--u) * 2.8);
+}
+.stage .slashtrail {
+  position: absolute;
+  width: calc(var(--u) * 1.7);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: var(--z-impact);
+  pointer-events: none;
+  border-radius: 50%;
+  border: calc(var(--u) * 0.09) solid transparent;
+  border-top-color: #ffffff;
+  border-right-color: rgba(255, 224, 138, 0.8);
+  filter: drop-shadow(0 0 0.06em var(--gold));
+  animation: slashtrail 0.4s steps(5) forwards;
+}
+@keyframes slashtrail {
+  from {
+    rotate: -80deg;
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    rotate: 40deg;
+    opacity: 0;
+  }
+}
+.stage .shockwave {
+  position: absolute;
+  width: calc(var(--u) * 3);
+  aspect-ratio: 3.2;
+  translate: -50% -50%;
+  z-index: var(--z-impact);
+  pointer-events: none;
+  border-radius: 50%;
+  border: calc(var(--u) * 0.06) solid rgba(255, 224, 138, 0.85);
+  box-shadow: 0 0 0.2em #ff9a3c inset;
+  animation: shockwave 0.7s steps(7) forwards;
+}
+@keyframes shockwave {
+  from {
+    scale: 0.15;
+    opacity: 1;
+  }
+  to {
+    scale: 1.3;
+    opacity: 0;
+  }
+}
+.stage .thrustlines {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-bars);
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 7%, rgba(255, 255, 255, 0.2) 7% 7.6%);
+  mask-image: linear-gradient(90deg, transparent, #000 30% 70%, transparent);
+  animation: speedlines 0.36s steps(4) forwards;
+}
+.stage .bolt {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: var(--z-impact);
+  pointer-events: none;
+  transition:
+    left var(--fly) linear,
+    top var(--fly) linear;
+}
+.stage .bolt.arrow {
+  width: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 0.05);
+  background: linear-gradient(90deg, #d9d2c2 0 15%, #8a6a44 15% 85%, #e9e3d2 85%);
+}
+.stage .bolt.bullet {
+  width: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 0.045);
+  background: linear-gradient(90deg, transparent, rgba(255, 224, 138, 0.8) 60%, #ffffff);
+}
+.stage .muzzle {
+  position: absolute;
+  width: calc(var(--u) * 0.55);
+  aspect-ratio: 1;
+  translate: -20% -50%;
+  z-index: var(--z-impact);
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 50%, #ffffff 0 12%, var(--gold) 13% 30%, #ff7a2a 31% 45%, transparent 46%);
+  clip-path: polygon(0 40%, 70% 0, 50% 40%, 100% 50%, 50% 60%, 70% 100%, 0 60%);
+}
+.stage .magiccircle {
+  position: absolute;
+  width: calc(var(--u) * 1.5);
+  aspect-ratio: 3;
+  translate: -50% -50%;
+  z-index: var(--z-impact);
+  pointer-events: none;
+  border-radius: 50%;
+  border: calc(var(--u) * 0.04) dashed #c7b6ff;
+  box-shadow:
+    0 0 0.25em #8f6bff,
+    0 0 0.4em #8f6bff inset;
+  animation: magiccircle 1.1s steps(11) forwards;
+}
+@keyframes magiccircle {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+  25% {
+    scale: 1;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    scale: 1.1;
+    opacity: 0;
+  }
+}
+.stage .spellorb {
+  position: absolute;
+  width: calc(var(--u) * 0.45);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: var(--z-impact);
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 25%, #b9a4ff 26% 55%, rgba(106, 70, 224, 0.6) 56% 70%, transparent 71%);
+  box-shadow: 0 0 0.3em #8f6bff;
+  transition:
+    left var(--fly) ease-in,
+    top var(--fly) ease-in;
+}

@@ -3,9 +3,11 @@
  *
  *   scene.sheet.attrs = { str, phy, spd, int, cha, luk }    each 1..18, 10 is ordinary
  *     Strength  more damage in a fight       Physique  takes less damage       Speed  strikes before slower foes
- *     Intelligence, Charisma, Luck            no meaning of their own: for the Director's skill checks
- *   a weapon (on a thing, or on an item in the inventory) = { dmg, speed, hit }
+ *     Intelligence, Charisma, Luck            for the Director's skill checks (Luck also: criticals, see below)
+ *   a weapon (on a thing, or on an item in the inventory) = { dmg, speed, hit, kind? }
  *     dmg    added to every blow                speed  added to the hero's Speed     hit   added to the chance to hit (%)
+ *     kind   how the hero fights with it (WEAPON_KINDS) — guessed from how it looks unless the Director says
+ *   Luck, in a battle with Dramatic Battle Effects: the chance of a critical blow (critChance) — 1% at 1, 25% at 18
  *   a being's battle stats (entity.stats) = { str, phy, spd }  — the same three meanings, for an enemy
  *
  * A stat counts in steps of two, as in the old tabletop games: mod(10) = 0, mod(14) = +2, mod(6) = -2.
@@ -18,7 +20,7 @@ export const ATTRS = [
   ['spd', 'Speed', 'strikes before slower foes'],
   ['int', 'Intelligence', ''],
   ['cha', 'Charisma', ''],
-  ['luk', 'Luck', ''],
+  ['luk', 'Luck', 'criticals in a dramatic battle'],
 ];
 export const FIGHT_ATTRS = ATTRS.slice(0, 3);
 export const ATTR_MIN = 1,
@@ -39,11 +41,49 @@ export function cleanFoeStats(s) {
   if (!s || typeof s !== 'object') return null;
   return Object.fromEntries(FIGHT_ATTRS.map(([k]) => [k, int(s[k], ATTR_MIN, ATTR_MAX, 10)]));
 }
+/** How the hero fights with a weapon: each kind has its own strike in a dramatic battle (stage/fight.js). */
+export const WEAPON_KINDS = [
+  ['blade', 'Blade', 'a slash'],
+  ['heavy', 'Heavy', 'a leap and an overhead smash'],
+  ['pole', 'Polearm', 'a long thrust'],
+  ['dagger', 'Dagger', 'three quick stabs'],
+  ['ranged', 'Bow or gun', 'a shot from where they stand'],
+  ['magic', 'Staff or wand', 'a spell'],
+  ['fist', 'Fists', 'a jab and an uppercut'],
+];
+const KIND_LOOKS = [
+  [
+    'ranged',
+    /\b(bow|longbow|shortbow|crossbow|gun|pistol|rifle|musket|revolver|blunderbuss|flintlock|derringer|carbine|slingshot|ray gun|tommy gun)\b/,
+  ],
+  ['magic', /\b(staff|wand|rod|orb|sceptre|scepter|tome|grimoire|spellbook|totem)\b/],
+  ['dagger', /\b(dagger|knife|shiv|dirk|stiletto|scalpel|razor|sickle|kunai|athame)\b/],
+  ['pole', /\b(spear|pike|halberd|lance|trident|pitchfork|glaive|scythe|javelin|polearm|harpoon|bayonet)\b/],
+  ['heavy', /(axe|hammer)\b|\b(hatchet|mace|club|maul|cudgel|flail|crowbar|cleaver|sledgehammer|morning star|bat|anchor|shovel|wrench|pipe)\b/],
+  ['blade', /\b(sword|sabre|saber|blade|katana|rapier|cutlass|machete|scimitar|falchion|whip)\b/],
+];
+/** The kind of weapon a thing is: the Director's choice, else a guess from its look; bare hands without one. */
+export function weaponKind(x) {
+  if (!x) return 'fist';
+  const own = x.weapon && x.weapon.kind;
+  if (own && WEAPON_KINDS.some((k) => k[0] === own)) return own;
+  return guessKind(x);
+}
+/** What a thing's look says it is (a weapon of no recognisable kind is a blade). */
+export function guessKind(x) {
+  const look = `${x.asset || ''} ${x.name || ''}`.toLowerCase().replace(/[-_]/g, ' ');
+  return (KIND_LOOKS.find(([, re]) => re.test(look)) || ['blade'])[0];
+}
 /** A weapon's stats, or none. */
 export function cleanWeapon(w) {
   if (!w || typeof w !== 'object') return null;
-  return { dmg: int(w.dmg, 0, 20, 2), speed: int(w.speed, -5, 5, 0), hit: int(w.hit, -50, 50, 0) };
+  const kind = WEAPON_KINDS.some((k) => k[0] === w.kind) ? w.kind : '';
+  return { dmg: int(w.dmg, 0, 20, 2), speed: int(w.speed, -5, 5, 0), hit: int(w.hit, -50, 50, 0), ...(kind && { kind }) };
 }
+/** Luck, in a dramatic battle: the chance of a critical blow in percent — 1 at Luck 1, rising evenly to 25 at Luck 18. */
+export const critChance = (luk) => 1 + ((Math.min(ATTR_MAX, Math.max(ATTR_MIN, Number(luk) || 10)) - ATTR_MIN) * 24) / (ATTR_MAX - ATTR_MIN);
+/** A critical blow in a dramatic battle does this many times the damage (an ordinary battle: twice). */
+export const DRAMA_CRIT = 2.5;
 export const newWeapon = () => ({ dmg: 2, speed: 0, hit: 0 });
 /** A roll counts with the stat of a skill check added: { sides, value, stat, mod, total }. */
 export const rollTotal = (r) => (r ? (r.total ?? r.value) : 0);
