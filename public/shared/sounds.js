@@ -445,6 +445,21 @@ export const SFX_GROUPS = [
     ],
   ],
   [
+    'Battle',
+    [
+      ['encounter', 'Encounter'],
+      ['charge', 'Charge up'],
+      ['slash', 'Slash'],
+      ['crit', 'Critical hit'],
+      ['smash', 'Heavy blow'],
+      ['miss', 'Miss'],
+      ['guard', 'Guard'],
+      ['defeat', 'Enemy defeated'],
+      ['victory', 'Victory fanfare'],
+      ['gameover', 'Game over'],
+    ],
+  ],
+  [
     'Magic & luck',
     [
       ['magic', 'Magic'],

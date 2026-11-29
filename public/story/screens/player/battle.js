@@ -17,7 +17,26 @@ export function screenBattle(kit) {
   else battlePaused(kit, ctx);
 }
 
-/** Before the battle: who the enemies are, and how hard it is — nothing else. */
+/** The Director's switch for Dramatic Battle Effects, and what it does. */
+function dramaToggle(kit, on, set) {
+  return [
+    kit.toggle({
+      id: 'battleDrama',
+      on,
+      yes: 'Dramatic Battle Effects: on',
+      no: 'Dramatic Battle Effects: off',
+      title: 'Camera swoops, flashes and frozen blows, big numbers, the beaten break up, battle sounds',
+      onclick: () => set(!on),
+    }),
+    kit.note(
+      on
+        ? 'Like an old console battle: the camera swoops onto who acts, blows land with a flash, a freeze and a shake, criticals get a banner, the beaten break up. Rounds take a little longer.'
+        : 'Turn it on for camera swoops, flashes, criticals and battle sounds.',
+    ),
+  ];
+}
+
+/** Before the battle: who the enemies are, how hard it is, and how dramatic. */
 function battleSetup(kit, { hpStat, heroHp, armed }) {
   const { p, d, S, me, done, head, view, label, entityGrid } = kit;
   head(
@@ -52,6 +71,11 @@ function battleSetup(kit, { hpStat, heroHp, armed }) {
         ? `${levelName(level)}: ${S.names.player} (${heroHp()} health${armed ? ', armed' : ''}) against ${chosen.length} ${chosen.length > 1 ? 'enemies' : 'enemy'} with ${plan.foeHp} health each — about ${plan.rounds} rounds, costing about ${Math.min(plan.damage, 99)} health. ${S.names.player} hits ${plan.hit} times in 100, an enemy ${plan.foeHit}; escaping works ${plan.flee} times in 100.`
         : 'Pick at least one enemy.',
     ),
+    ...dramaToggle(
+      kit,
+      G.keep.dramatic,
+      view((on) => (G.keep.dramatic = on)),
+    ),
     h(
       'button',
       {
@@ -75,6 +99,7 @@ function battleSetup(kit, { hpStat, heroHp, armed }) {
             log: [],
             foes: chosen.map((e) => e.id), // who got health for it, so calling it off later takes back only that
             heroHp: heroGets,
+            ...(G.keep.dramatic && { dramatic: true }),
           };
           d.ask = null;
           d.choices = [];
@@ -111,6 +136,14 @@ function battlePaused(kit, { heroHp, armed }) {
           { class: 'battlelog', id: 'battleLog' },
           d.battle.log.map((l) => h('p', {}, l)),
         ),
+    ),
+    ...dramaToggle(
+      kit,
+      !!d.battle.dramatic,
+      edit((on) => {
+        if (on) d.battle.dramatic = true;
+        else delete d.battle.dramatic;
+      }),
     ),
     label('Change how hard it is from here on'),
     levelGrid(

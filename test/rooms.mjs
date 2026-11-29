@@ -126,6 +126,9 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   assert.equal(r.over, '');
   assert(heroHealth(sc).get() < 10 && sc.battle.round === 2, 'the ghoul struck back');
   assert(fightTime(r.events) > 2000, 'the round takes its time on the stage');
+  assert(fightTime(r.events, true) > fightTime(r.events) + 500, 'Dramatic Battle Effects take longer to watch');
+  assert.equal(cleanBattle({ ...sc.battle, dramatic: true }).dramatic, true, 'and the battle keeps the switch');
+  assert.equal(cleanBattle({ ...sc.battle, dramatic: false }).dramatic, undefined);
   r = fightRound(sc, { move: 'item', item: 'i1' }, names, label, () => 0.5);
   assert.equal(sc.sheet.inv.length, 0, 'the potion is used up');
   assert.equal(r.events[0].t, 'heal');

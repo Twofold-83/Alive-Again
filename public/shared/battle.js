@@ -11,7 +11,7 @@
  * While the fight lasts the Director can pause it, give anyone a line (it is spoken at once, as an event of its
  * own), and decide what an enemy does next (FOE_MOVES) instead of leaving it to chance.
  *
- *   scene.battle = { level, round, atk, hit, foeAtk, foeHit, flee, guard, paused, plan, wards, log, foes?, heroHp? }
+ *   scene.battle = { level, round, atk, hit, foeAtk, foeHit, flee, guard, paused, plan, wards, log, foes?, heroHp?, dramatic? }
  *     level    one of BATTLE_LEVELS; it decides every number below
  *     atk      the hero's strength (a thing tied to the hero is a weapon and adds WEAPON)
  *     hit      the hero's chance to hit, in percent        foeAtk, foeHit   the same for an enemy
@@ -19,6 +19,8 @@
  *     guard    the hero defended this round                 wards            { enemy id: true } enemies on guard
  *     plan     { enemy id: move } what the Director decided for the coming round
  *     foes     the ids given health for this battle      heroHp           the hero was given health for it
+ *     dramatic the Director's Dramatic Battle Effects: the camera swoops in, blows land with a flash and a freeze,
+ *              the beaten break up — a round takes longer to watch (eventTime)
  *
  *   an event = { t, who, text, ... }                                         text: the line for the message window
  *     attack   { who, target, heavy, thrown (asset), hit, crit, dmg, guard, hp, max, down }
@@ -171,6 +173,7 @@ export function cleanBattle(b) {
     /* who was given health for this battle, and whether the hero was: calling it off takes back only that */
     ...(Array.isArray(b.foes) && { foes: b.foes.filter(okId).slice(0, 40) }),
     ...(b.heroHp && { heroHp: true }),
+    ...(b.dramatic && { dramatic: true }),
   };
 }
 
@@ -331,7 +334,12 @@ export function lineOf(e) {
 }
 
 /** How long an event takes on the stage, in milliseconds (stage/fight.js keeps to it; the server's clock allows for it). */
-export function eventTime(e) {
+/** What Dramatic Battle Effects add to an event: the camera's swoop, the frozen moment of a blow, a longer fall. */
+export const DRAMA_MS = { attack: 750, down: 700, defend: 300, heal: 400, escape: 300, leave: 200, end: 900 };
+export function eventTime(e, dramatic) {
+  return baseTime(e) + (dramatic ? DRAMA_MS[e.t] || 0 : 0);
+}
+function baseTime(e) {
   if (e.t === 'attack') return e.thrown ? 1300 : 1350;
   if (e.t === 'down') return 900;
   if (e.t === 'defend') return 900;
@@ -343,4 +351,4 @@ export function eventTime(e) {
   if (e.t === 'end') return 2400;
   return 600;
 }
-export const fightTime = (events) => events.reduce((n, e) => n + eventTime(e), 300);
+export const fightTime = (events, dramatic) => events.reduce((n, e) => n + eventTime(e, dramatic), 300);

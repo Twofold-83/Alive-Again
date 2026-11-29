@@ -363,6 +363,7 @@ export function renderStage(root, scene, o = {}) {
     if (fl.textContent !== ft) {
       fl.textContent = ft;
       fl.style.color = f ? f.c : '';
+      fl.className = f && f.big ? 'float big' : 'float'; // a critical or heavy blow, with Dramatic Battle Effects
     }
     put(el, 'left', pct(at.x));
     put(el, 'top', pct(at.y));

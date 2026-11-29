@@ -7,6 +7,7 @@ import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
 import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
 import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_MS, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
+const ENCOUNTER_MS = 1000; // a dramatic battle's opening swirl, before its card shows
 
 /** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it. */
 const LOOKS = ['scale', 'rot', 'flip', 'fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
@@ -19,7 +20,7 @@ const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
  */
 export function playCut(root, before, after, o, done) {
   const { skip, total } = cut(root, before, after, o, () => {
-    root.classList.remove('cut', 'fade');
+    root.classList.remove('cut', 'fade', 'encounter');
     renderStage(root, after, o);
     if (done) done();
   });
@@ -106,7 +107,23 @@ function cut(root, before, after, o, end) {
     at(lead + 760, () => root.classList.remove('fade'));
     t = lead + 760;
   } else swap();
-  if (after.card) {
+  if (after.card && after.battle && after.battle.dramatic && !(before && before.battle)) {
+    /* a battle begins with Dramatic Battle Effects: the world swirls away into black, then the card (same time as a card) */
+    const t0 = t;
+    at(t0, () => {
+      root.classList.add('encounter');
+      if (o.sfx) o.sfx('encounter');
+    });
+    at(t0 + ENCOUNTER_MS, () => {
+      view.card = after.card;
+    });
+    at(t0 + CARD_MS - 160, () => root.classList.remove('encounter'));
+    t += CARD_MS;
+    at(t, () => {
+      view.card = '';
+    });
+    t += CARD_GAP_MS;
+  } else if (after.card) {
     at(t, () => {
       view.card = after.card;
     });
@@ -375,7 +392,7 @@ export function playTurn(root, before, after, o, done) {
     played.push(
       (cur = cut(root, prev, frame, fo, () => {
         cur = null;
-        root.classList.remove('cut', 'fade');
+        root.classList.remove('cut', 'fade', 'encounter');
         if (stopped) return; // skipped: the turn draws its own end
         renderStage(root, frame, fo);
         wait = setTimeout(next, 220 / (o.speed || 1));

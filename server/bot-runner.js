@@ -23,7 +23,7 @@ export function maybeBot(room) {
   botBusy.set(room.code, lock);
   const turn = room.turn;
   const fighting = room.bot === 'player' && !!room.scene.battle, // a computer hero fights on, round after round
-    seen = fighting && room.fight ? fightTime(room.fight.events) : 0; // ...once the last round has been watched
+    seen = fighting && room.fight ? fightTime(room.fight.events, room.fight.dramatic) : 0; // ...once the last round has been watched
   const delay = BOT_DELAY_MS != null ? BOT_DELAY_MS : room.turn === 0 ? 1200 : seen + 2500 + Math.random() * (fighting ? 1000 : 3500);
   setTimeout(async () => {
     try {

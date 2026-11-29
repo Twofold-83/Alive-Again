@@ -175,6 +175,13 @@ The Director chooses one of three modes under Story settings, and can change it 
   once, then taken down again), decide an enemy's next move (attack, heavy blow, guard, hold back, run away),
   change how hard it is, give each enemy its own Strength, Physique and Speed, step in with every tool, or call it off.
   The fastest acts first: an enemy quicker than the hero (Speed plus the weapon's speed) strikes before the hero's command.
+- **Dramatic Battle Effects.** A switch for the Director — when starting a battle, while it is paused, or live
+  from the watch panel — that shoots the fight like an old console battle: the stage swirls into black before
+  the "Battle!" card, the camera swoops onto whoever acts and follows the blow in, the attacker charges up with
+  a glow and darts in with speed lines, a hit lands with a white flash, a frozen moment and a shake (a critical
+  gets its own banner and quake), damage numbers are big, the beaten blink white and break up, victory comes with
+  a fanfare and confetti and defeat drains the colour away — each with its own sound. Rounds take a little longer
+  to watch (`DRAMA_MS` in `shared/battle.js`), and the clock allows for that.
 
 Speech bubbles belong to the step they were said in: a new step starts without them, and no line survives
 into the other side's turn.
@@ -465,7 +472,7 @@ npm run shots            # screenshots of key screens; --against <dir> compares 
 npm run sim              # many turns played back, checking playback timing
 ```
 
-The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, clickables,
+The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

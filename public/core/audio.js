@@ -220,6 +220,55 @@ function playSfx(name) {
     case 'fail':
       seq([64, 60, 57, 52], 0.16, 'sawtooth', 0.35);
       break;
+    /* ---- an old console battle (Dramatic Battle Effects), and anyone's to use as a step's sound ---- */
+    case 'encounter': // the world swirls away: a rising and falling arpeggio over a rushing sweep
+      seq([60, 67, 72, 79, 84, 79, 72, 67, 64, 71, 76, 83, 88, 95], 0.055, 'square', 0.07, 0.5);
+      noise(1.0, 1.3, 500, { swell: true, to: 5000 });
+      tone(36, 0.9, 'triangle', 0.6, 0.05);
+      break;
+    case 'charge': // a power gathering
+      glide(46, 82, 0.42, 'sawtooth', 0.32);
+      glide(58, 94, 0.42, 'square', 0.18, 0.02);
+      tone(98, 0.1, 'square', 0.28, 0.4);
+      break;
+    case 'slash': // a blade through the air
+      noise(0.2, 2.4, 7000, { type: 'highpass', to: 1400 });
+      glide(91, 72, 0.14, 'triangle', 0.35);
+      break;
+    case 'crit': // a critical: a crack, a deep thump and a ringing chime
+      noise(0.28, 3.2, 2600, { to: 400 });
+      tone(33, 0.45, 'sine', 1.7);
+      glide(103, 64, 0.32, 'square', 0.38, 0.03);
+      [96, 103, 108].forEach((n, i) => tone(n, 0.35, 'square', 0.22, 0.06 + i * 0.05));
+      break;
+    case 'smash': // a heavy blow
+      noise(0.55, 3.4, 800, { to: 110 });
+      tone(29, 0.55, 'sine', 1.7);
+      tone(41, 0.2, 'square', 0.6);
+      break;
+    case 'miss': // a swing at nothing
+      noise(0.3, 1.2, 900, { swell: true, to: 5200 });
+      glide(70, 86, 0.12, 'triangle', 0.25, 0.12);
+      break;
+    case 'guard': // a shield takes it
+      tone(100, 0.38, 'square', 0.32);
+      tone(107, 0.32, 'triangle', 0.4, 0.03);
+      noise(0.06, 1.2, 6000, { type: 'highpass' });
+      break;
+    case 'defeat': // an enemy breaks up
+      seq([84, 80, 77, 72, 68, 65, 60, 56], 0.06, 'square', 0.09, 0.32);
+      noise(0.8, 1.3, 3200, { swell: true, to: 260, when: 0.1 });
+      break;
+    case 'victory': // a little fanfare of our own
+      seq([67, 72, 76, 72, 79, null, 76, 79, 84], 0.12, 'square', 0.2, 0.42);
+      seq([48, null, null, 55, null, null, 60], 0.12, 'triangle', 0.4, 0.55);
+      tone(88, 1.0, 'square', 0.45, 1.08);
+      tone(76, 1.0, 'square', 0.3, 1.08);
+      break;
+    case 'gameover': // slow, falling, and done
+      seq([67, 63, 60, 55, 51], 0.3, 'triangle', 0.5, 0.6);
+      tone(36, 1.6, 'sine', 0.8, 1.5);
+      break;
     case 'error':
       tone(41, 0.32, 'sawtooth', 1.1);
       tone(41.5, 0.32, 'square', 0.8);

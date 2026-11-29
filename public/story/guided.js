@@ -57,6 +57,7 @@ const keepState = () => ({
   paint: null, // Paint walls and floor: { tool, size, cat, asset }
   room: { theme: '', shape: '', env: '', name: '' }, // Build this room / Save room
   level: 'medium', // Battle: how hard
+  dramatic: false, // Battle: Dramatic Battle Effects for the next one
   lvlBy: 1, // the sheet: what a level up adds
   claude: '', // Tell Claude: what is typed
 });

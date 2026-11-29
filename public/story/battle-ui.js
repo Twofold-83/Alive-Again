@@ -197,6 +197,16 @@ export function watchCard() {
             ? `${app.S.names.player} cannot act until you let the battle go on.`
             : 'It pauses before the next command. Lines and plans work either way.',
         ),
+        h(
+          'button',
+          {
+            id: 'liveDrama',
+            class: live.dramatic ? 'on' : '',
+            title: 'Camera swoops, flashes and frozen blows, big numbers, battle sounds — from the next round',
+            onclick: () => direct('dramatic', { on: !live.dramatic }),
+          },
+          live.dramatic ? 'Dramatic Battle Effects: on' : 'Dramatic Battle Effects: off',
+        ),
         h('b', { class: 'actlab' }, 'Someone speaks'),
         h('div', { class: 'row' }, who, line, h('button', { id: 'liveSay', onclick: speak }, 'Say')),
         foes.length > 0 && h('b', { class: 'actlab' }, 'Next move of the enemies'),

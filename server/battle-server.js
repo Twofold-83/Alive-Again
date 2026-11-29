@@ -57,21 +57,23 @@ export function actBattle(room, body) {
   sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over };
   if (over) return endBattle(room, over === 'won' ? 'Victory!' : over === 'fled' ? 'Got away!' : 'Defeated…');
   sc.ask = battleAsk(sc);
-  extendClock(room, fightTime(events));
+  extendClock(room, watchTime(room.fight));
   maybeBot(room);
   return { ok: true };
 }
 /** Both sides are shown these events, played on the stage as it stood in `before`. */
 function showFight(room, before, events) {
   room.fightN = Math.max(room.fightN || 0, (room.fight && room.fight.n) || 0) + 1; // it only counts up: a browser plays every n it has not seen yet
-  room.fight = { n: room.fightN, before, events };
+  room.fight = { n: room.fightN, before, events, dramatic: !!(before.battle && before.battle.dramatic) };
 }
+/** How long both sides watch the last batch of events. */
+export const watchTime = (fight) => (fight ? fightTime(fight.events, fight.dramatic) : 0);
 /** The battle is over: the health bars go, and the Director takes it from here (once the last round has been watched). */
 function endBattle(room, card) {
   const sc = room.scene;
   for (const e of sc.entities) if (e.id !== sc.heroId) e.hp = e.maxHp = null;
   Object.assign(sc, { battle: null, ask: null, card });
-  advance(room, false, fightTime(room.fight.events));
+  advance(room, false, watchTime(room.fight));
   return { ok: true };
 }
 /**
@@ -81,6 +83,7 @@ function endBattle(room, card) {
  *   plan             { id, move }   what an enemy does in the coming round (FOE_MOVES; '' leaves it to chance)
  *   level            { level }      make the rest of the fight easier or harder
  *   stop                            call the battle off: nobody wins, the turn comes to the Director
+ *   dramatic         { on }         Dramatic Battle Effects on or off, from the next round
  */
 export function actBattleDirect(room, body) {
   const sc = room.scene,
@@ -94,7 +97,7 @@ export function actBattleDirect(room, body) {
       line = str(body.text, 160);
     if (!e || !line) throw fail(400, 'Who says what?');
     showFight(room, clone(sc), [{ t: 'say', who: e.id, text: line }]);
-    extendClock(room, fightTime(room.fight.events));
+    extendClock(room, watchTime(room.fight));
   } else if (body.op === 'plan') {
     if (!foe) throw fail(400, 'That one is not in the fight');
     b.plan = b.plan || {};
@@ -104,6 +107,9 @@ export function actBattleDirect(room, body) {
     if (!BATTLE_LEVELS.some((l) => l[0] === body.level)) throw fail(400, 'No such difficulty');
     const p = planBattle(body.level, { heroHp: heroHealth(sc).max, weapon: !!weaponOf(sc), foes: livingFoes(sc).length });
     Object.assign(b, { level: p.level, atk: p.atk, hit: p.hit, foeAtk: p.foeAtk, foeHit: p.foeHit, flee: p.flee });
+  } else if (body.op === 'dramatic') {
+    if (body.on) b.dramatic = true;
+    else delete b.dramatic;
   } else if (body.op === 'stop') {
     showFight(room, clone(sc), [{ t: 'end', result: 'stopped', text: 'The battle is called off' }]);
     endStep(sc, { did: true, steps: true });
