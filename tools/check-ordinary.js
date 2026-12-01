@@ -5,6 +5,7 @@
  *
  *   node tools/check-ordinary.js            all plan files; exits 1 on any problem
  *   node tools/check-ordinary.js tools      one subcategory
+ *   node tools/check-ordinary.js --missing  also lists the planned things not yet drawn
  */
 const path = require('path');
 const fs = require('fs');
@@ -20,7 +21,7 @@ const envIds = new Set(
   ),
 );
 
-const only = process.argv[2];
+const only = process.argv.slice(2).find((a) => !a.startsWith('--'));
 const plans = loadPlans().filter((it) => !only || it.sub === only);
 const problems = [];
 const bad = (it, msg) => problems.push(`${it.sub}/${it.slug || '?'}: ${msg}`);
@@ -52,3 +53,16 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('ORDINARY PLAN OK');
+/* how far the drawing has come: every thing a draw-*.js file draws must paint, with its four pictures */
+{
+  const kit = require('./big/kit.js');
+  const drawn = require('./big/ordinary.js')(kit);
+  const bySub = new Map(SUBS.map(([sub]) => [sub, 0]));
+  const sub = new Map(loadPlans().map((p) => [p.slug, p.sub]));
+  for (const slug of Object.keys(drawn)) bySub.set(sub.get(slug), bySub.get(sub.get(slug)) + 1);
+  console.log('drawn: ' + [...bySub].map(([k, n]) => `${k} ${n}`).join('  ') + `  — ${Object.keys(drawn).length} of ${sub.size}`);
+  if (process.argv.includes('--missing')) {
+    const miss = loadPlans().filter((p) => !drawn[p.slug] && (!only || p.sub === only));
+    console.log(miss.map((p) => `${p.sub}/${p.slug}`).join('\n'));
+  }
+}
