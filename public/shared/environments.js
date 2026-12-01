@@ -11,6 +11,8 @@
  * A thing may show up in more than one environment. What fits none is found under Objects; people, animals and
  * creatures are all under Beings.
  */
+import { ordinaryFits } from './ordinary-fits.js';
+
 export const ENVIRONMENTS = [
   {
     id: 'victorian',
@@ -273,15 +275,16 @@ export function environmentItems(env, cats, what = 'things') {
   const by = new Map(cats.map((c) => [c.id.replace(/^px-/, ''), c])),
     seen = new Set(),
     out = [];
-  const take = (id, test) => {
+  const takeIf = (id, ok) => {
     const c = by.get(id);
     if (!c) return;
     for (const it of c.items) {
-      if (seen.has(it.asset) || (test instanceof RegExp && !test.test(slugOf(it)) && !test.test(it.name))) continue;
+      if (seen.has(it.asset) || !ok.test(slugOf(it), it)) continue;
       seen.add(it.asset);
       out.push(it);
     }
   };
+  const take = (id, test) => takeIf(id, { test: (slug, it) => !(test instanceof RegExp) || test.test(slug) || test.test(it.name) });
   if (what === 'beings') {
     take('be-' + env.id, true); // the creatures drawn for this very setting come first
     for (const [id, test] of Object.entries(env.beings || {})) take(id, test);
@@ -289,5 +292,9 @@ export function environmentItems(env, cats, what = 'things') {
     for (const id of env.cats || []) take(id, true);
     for (const [id, test] of Object.entries(env.pick || {})) take(id, test);
   }
+  /* the Ordinary things that belong in this setting too (a mint fridge under Suburban, a sheepdog under Rural) */
+  const fits = ordinaryFits(env.id),
+    fit = { test: (slug) => fits.has(slug) };
+  for (const id of by.keys()) if (id.startsWith('ord-') && (id === 'ord-animals') === (what === 'beings')) takeIf(id, fit);
   return out;
 }
