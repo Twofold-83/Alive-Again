@@ -493,6 +493,7 @@ function routeCard(kit, tree) {
     { class: 'card ask dlgroute', id: 'dlgRoute' },
     h('h3', {}, waiting ? `${S.names.player} answers ${who} in their own words` : `${S.names.player} is talking with ${who}`),
     lines.length && h('div', { class: 'dlglog' }, lines),
+    waiting && at && at.note && note(`Your note on that line: ${at.note}`),
     waiting
       ? label('Where does it lead? Pick the line they hear next:')
       : at && label(`When your turn ends, ${S.names.player} goes on at line ${tree.nodes.indexOf(at) + 1}. Lead elsewhere:`),

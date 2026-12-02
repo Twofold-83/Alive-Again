@@ -180,6 +180,22 @@ The Director chooses one of three modes under Story settings, and can change it 
   their turn, and the Director's turn opens on the same close-up, ready to answer: change the picture, move
   things around, give what was taken (it goes into the inventory and is gone from the picture). Every change
   stays: leave with **Exit** and come back later, and the fridge is still without its ketchup.
+- **Dialogue trees — talking to beings.** The Director prepares conversations for characters and creatures: a
+  being's tools → **Dialogue**, or **Dialogue trees** in the menu for all of them. Each line it says is a card
+  with the answers the Player may give, and where each answer leads — another line, or the end of the
+  conversation; a line may also allow **own words**. Lines are added, removed and reordered, any of them can be
+  the start, the Director's notes stay with the Director, and **▶ Test-read** shows the conversation exactly as
+  the Player will see it. When the Player picks **Talk to** on the being (standing close, like any clickable
+  thing), a dialogue box opens in the old adventure style — the being's name and face, its line typed out (and
+  over its head as a speech bubble), then the answers, numbered (the number keys choose them). A pre-set answer
+  is said at once and the being answers with the line it leads to, without the turn changing; the Director is
+  told it all with the turn ("asks “Who are you?” — Old keeper: “I keep the lighthouse.”"). **Say something
+  else…** lets the Player type their own answer: that is their one action, and the Director's turn opens on it —
+  the conversation so far and their words. The Director leads them to any line (changing it first if they
+  like), writes a new line on the spot (their words can be kept as a new answer to choose next time), or ends
+  the conversation; when the turn ends, the box opens again on that line. **Leave** closes it at any time. The
+  trees belong to the campaign: saved games and campaigns keep them, and the Player is sent only those of the
+  beings they can meet.
 - **A skill check.** The Director writes what the check is for, what number is needed and, if they like, a stat that adds to the roll. The Player's turn
   opens on the card: Roll or Back out. The die tumbles, the result stands for three seconds, and the turn
   goes back to the Director.
@@ -399,6 +415,7 @@ server/                   the server (ES modules; no dependencies except the opt
   clock.js                the turn clock and handing the turn over
   turns.js                the Director ending a turn, dice, preparing a campaign, the story's settings
   player-turn.js          the Player ending a turn: answer, hero, action, reactions, traps
+  dialogue.js             dialogue trees: kept with the campaign, what the Player may know, a conversation in a turn
   battle-server.js        live battle rounds, pausing, the Director's hand on a fight
   scene.js                the server's side of checking a scene (the rest is the shared schema)
   bots.js, bot-runner.js  computer partners for solo play, and when they move
@@ -417,6 +434,7 @@ public/                   the browser
     cut-timing.js         how long each part of a played turn takes (playback and the server's clock agree)
     battle.js, stats.js   the battle rules; the six stats and weapons
     closeups.js           close-ups (pictures to investigate)
+    dialogue.js           dialogue trees: what beings say, the answers, a conversation step by step
     rooms.js, environments.js, backdrops.js   rooms in one press; the library by setting; the built-in backdrops
     options.js, sounds.js, rules.js   effects, lights, weather, feelings; tunes and sounds; story types and layers
     dungeon-rules.js      all rules of Dungeon mode (no drawing, no network)
@@ -444,9 +462,11 @@ public/                   the browser
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
     input.js, walk.js, tracks.js   mouse, touch and keys; walking and acting; recorded moves
     dice.js, battle-ui.js, inventory.js, closeup-ui.js   skill check, battle panels, inventory, close-ups
+    dialogue-ui.js        the dialogue box over the stage (the Player's, and the Director's test-read)
     guided.js, director.js        the Director's menu and what it can do to the turn
     screens/              the Director's screens: ui.js (the shared controls), index.js (the registry),
-                          thing/, scene/, player/, story/ (by what they are about), add.js, exit.js, closeup.js
+                          thing/, scene/, player/, story/ (by what they are about), add.js, exit.js, closeup.js,
+                          dialogue.js (dialogue trees, and where the Player's own words lead)
     prep.js, rules-ui.js, stage-opts.js, viewer.js   the shelf; story types; stage options; the story so far
   build/                  full-screen workbenches on one shell (overlay.js): map.js (scenes, campaigns, ready-made
                           places in scenarios.js), dollmaker.js (characters), spriteed.js (all four pictures of a thing)
@@ -502,7 +522,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, library, campaign) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+prep, sets, closeup, ordinary, library, campaign, dialogue) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play
