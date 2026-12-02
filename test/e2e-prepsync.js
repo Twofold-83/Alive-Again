@@ -2,7 +2,8 @@
 // means the library has it, even when the page is closed at once; an older preparation that is opened takes the
 // library's newer campaign instead of writing over it, and when both changed the story's is kept beside it as a copy;
 // Prepare goes back into a preparation still open; two windows of one preparation follow each other; a campaign file
-// goes into the library when it is prepared, and Keep both keeps both; an answer lost on the way is given again.
+// goes into the library when it is prepared, and Keep both keeps both; an answer lost on the way is given again; whoever
+// opens the link of a preparation only watches it.
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -174,4 +175,20 @@ suite('E2E-PREPSYNC', 3177, async (t) => {
   await z.p.goto(`${t.base}/#${s1}`);
   await z.p.waitForSelector('#invite:not([hidden])');
   assert(await z.p.isHidden('#typePick'), 'no kind of story to pick when joining');
+
+  /* ---- ...and someone who opens the link of a preparation watches it, with nothing to press that would be refused ---- */
+  await z.p.waitForFunction(() => /being prepared — you can watch/.test(document.querySelector('#invite').textContent));
+  const refused = [];
+  z.p.on('response', (r) => r.status() >= 400 && refused.push(`${r.status()} ${r.url()}`));
+  await z.p.click('#joinBtn');
+  await z.p.waitForFunction(() => /is being prepared — you are watching/.test(document.querySelector('#banner').textContent));
+  for (const id of ['#saveLoadBtn', '#overviewBtn', '#top .code', '#campQuickSave', '#testStart', '.modes'])
+    assert.equal(await z.p.locator(id).count(), 0, `the watcher has no ${id}`);
+  await z.p.keyboard.press('Delete');
+  await z.p.keyboard.press('Control+z');
+  await z.p.waitForTimeout(400);
+  assert.deepEqual(refused, [], 'nothing the watcher did was refused');
+  await p.goto(`${t.base}/#${s1}`);
+  await p.waitForSelector('.gopts');
+  assert.equal(await p.locator('#top .code').count(), 0, 'no invite link while preparing');
 });

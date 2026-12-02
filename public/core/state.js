@@ -173,8 +173,10 @@ export function heroStart() {
 export const isAdventure = () => app.S.rules.type === 'adventure';
 /** How the Player plays: 'free', 'limited' (the Director's options) or 'tell' (in words only). */
 export const playerMode = () => app.S.rules.player;
-/** One person takes both sides' turns on this screen. */
-export const isHotseat = () => !!app.S.hotseat;
+/** One person takes both sides' turns on this screen (someone watching that story takes none). */
+export const isHotseat = () => !!app.S.hotseat && app.S.you !== 'spectator';
+/** Only watching: both sides are taken (by two people, one person playing both, or one and the computer). */
+export const watching = () => !!app.S && app.S.you === 'spectator';
 /** A campaign being prepared (also while it is tried out). */
 export const isPrep = () => !!app.S.prep;
 /** Preparing a campaign: trying the stage out as the Player right now. */

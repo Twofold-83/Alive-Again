@@ -154,6 +154,7 @@ async function handle(req, res) {
       kind: room.rules.type,
       how: room.hotseat ? 'both' : room.bot ? 'solo' : 'pair',
       other: room.tokens[other] ? room.names[other] : '', // who plays the other side
+      open: !room.tokens.director || !room.tokens.player, // a side is still free to take (else whoever joins watches)
       turn: room.turn,
       whose: room.whose,
       you,

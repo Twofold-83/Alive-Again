@@ -464,6 +464,23 @@ export function boot() {
   inv.hidden = false;
   inv.textContent = `You've been invited to story ${c}. Enter your name and tap Join.`;
   $('#joinBtn').classList.add('primary');
+  watchOnlyNote(c);
+}
+/** The invite says so when the story has no side left to take: whoever joins it watches. */
+async function watchOnlyNote(c) {
+  const s = await fetch(`/api/rooms/${c}/summary?token=${encodeURIComponent(app.token)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  if (!s || s.open || s.you !== 'spectator' || codeEl.value !== c || $('#invite').hidden) return;
+  const what =
+    s.mode === 'prep' || s.mode === 'test'
+      ? 'is a campaign being prepared — you can watch it being made'
+      : s.how === 'both'
+        ? 'is played by one person on both sides — you can watch it'
+        : s.how === 'solo'
+          ? 'is played against the computer — you can watch it'
+          : 'has its Director and its Player — you can watch it';
+  $('#invite').textContent = `Story ${c} ${what}. Tap Join to watch.`;
 }
 
 /** The start screen comes alive: its buttons, the name kept from last time, spooky music. */
