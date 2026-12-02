@@ -31,6 +31,7 @@ import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
 import { guidedCtx } from './director.js';
 import { app } from '../core/state.js';
+import { isPhone } from '../shell/device.js';
 
 /**
  * Where the Director is in the menu, and what the open screens remember.
@@ -192,6 +193,35 @@ export function endOnEnter(ev) {
 }
 /** The first letter in capitals: a name at the start of a sentence. */
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+/** The library things a search finds: every word typed, in any order and with any spaces between (a plural finds the
+ * thing too), the best first — all the words found before some of them, a word in what it is (its id) before one only
+ * in its description. At most 150. */
+export function findItems(typed) {
+  const words = (typed || '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+  if (!words.length) return [];
+  const scored = [],
+    has = (list, w) => list.some((x) => x.startsWith(w)); // a word as it begins: "chair" finds chairs, "old" not golden
+  for (const i of allItems()) {
+    const desc = i.name.toLowerCase().split(/[\s,]+/),
+      id = i.asset.slice(2).split('-');
+    let found = 0,
+      named = 0;
+    for (const w of words)
+      if (has(desc, w)) {
+        found++;
+        if (has(id, w)) named++;
+      }
+    if (found) scored.push([found * 10 + named * 15, i]); // what it is counts most: "big door" finds doors first
+  }
+  return scored
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 150)
+    .map(([, i]) => i);
+}
 export function short(s, n = 28) {
   return s.length > n ? s.slice(0, n) + '…' : s;
 }
@@ -510,14 +540,15 @@ export function buildGuided(p, c) {
   const itemGrid = (items, onPick) => h('div', { class: 'grid' }, itemButtons(items, onPick));
   const searchGrid = (onPick, ph) => {
     const grid = h('div', { class: 'grid' });
+    /* after a pick the box keeps the typing (on a computer: a phone would bring its keyboard back over the stage) */
+    const pick = (i) => {
+      onPick(i);
+      if (!isPhone()) setTimeout(() => (p.querySelector('input[type=search]') || { focus() {} }).focus());
+    };
     const fill = () => {
-      const q = G.step.q.trim().toLowerCase();
-      const items = q
-        ? allItems()
-            .filter((i) => i.name.includes(q))
-            .slice(0, 150)
-        : [];
-      grid.replaceChildren(...itemButtons(items, onPick));
+      const items = findItems(G.step.q);
+      grid.replaceChildren(...itemButtons(items, pick));
+      const q = G.step.q.trim();
       if (q && !items.length) grid.append(h('p', { class: 'dim', style: 'grid-column:1/-1;margin:4px' }, 'Nothing found.'));
     };
     fill();

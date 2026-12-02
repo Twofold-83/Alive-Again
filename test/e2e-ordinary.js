@@ -7,6 +7,14 @@ suite('E2E-ORDINARY', 3146, async (t) => {
   const x = await t.open(),
     p = x.p;
   await x.start({ type: 'adventure', as: 'both' });
+  /* searching the library: every word typed, in any order and with any spaces between, the best first */
+  await x.opt('Add something');
+  await x.opt('Search by name');
+  await p.fill('input[type=search]', 'fryer   air');
+  assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /^Air fryer/, 'an Ordinary thing by its name, words in any order');
+  await p.fill('input[type=search]', 'old chest');
+  assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /chest/, 'a chest first for “old chest”');
+  for (let i = 0; i < 3 && (await p.locator('.gback').count()); i++) await p.click('.gback');
   await x.opt('Add something');
   await x.opt('Environment');
   await p.click('[data-env=ordinary]');
