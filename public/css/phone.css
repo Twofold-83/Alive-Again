@@ -129,6 +129,18 @@ body.phone #top .storyname {
 body.phone #top .who + .who {
   margin-right: auto;
 }
+/* one person on both sides: only the side whose turn it is, in full */
+body.phone #top.both:has(.who.turn) .who:not(.turn) {
+  display: none;
+}
+body.phone #top.both .who.turn {
+  max-width: 40vw;
+  margin-right: auto;
+  padding: 4px 6px;
+}
+body.phone #top.both .who .dot {
+  display: none; /* the same person on both seats: always there */
+}
 body.phone #top button {
   flex: none; /* the buttons keep their size: the names give way when the bar is full */
   min-width: 0;
@@ -248,6 +260,95 @@ body.phone #foot .go {
   min-height: 52px;
   font-size: 22px;
 }
+/* the shelf and the sheet share one row under the stage, so the tools keep the room (alone, either takes the row) */
+body.phone #left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto;
+}
+body.phone #stageWrap,
+body.phone #actionDock,
+body.phone #prep:has(+ #sheet[hidden]),
+body.phone #prep[hidden] + #sheet {
+  grid-column: 1 / -1;
+}
+body.phone #prep,
+body.phone #sheet {
+  min-width: 0;
+  min-height: 44px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+body.phone #prep .hint,
+body.phone #sheet .hint {
+  display: none;
+}
+body.phone #prep {
+  gap: 5px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+body.phone #prep > b {
+  font-size: var(--fs-15);
+  letter-spacing: 0.04em;
+}
+body.phone #prep #prepAdd {
+  padding: 2px 7px;
+}
+body.phone.typing #prep {
+  display: none;
+}
+/* the Director's tools on a phone: the menu scrolls on its own between the stage and the turn's button, and the
+   steps of the turn are one row at its foot, always within reach of the thumb */
+body.phone #right:not(.pl) {
+  overflow: hidden;
+}
+body.phone #right:not(.pl) #panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 64px; /* what is scrolled into view (a field that gets the keyboard) clears the steps */
+}
+body.phone #right:not(.pl) #foot {
+  position: static;
+}
+body.phone .stepbar,
+body.phone .setupbar {
+  order: 99;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  position: sticky;
+  top: auto;
+  bottom: -10px;
+  margin: auto -10px -10px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  overflow-x: auto;
+  box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.4);
+}
+body.phone .stepbar .steps,
+body.phone .stepbar .row {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+body.phone .stepbar .steps > span,
+body.phone .stepbar .long {
+  display: none;
+}
+body.phone .stepbar .row button,
+body.phone .setupbar #undoBtn {
+  flex: none;
+  min-height: var(--tap);
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+body.phone .setupbar {
+  justify-content: space-between;
+}
 body.phone #foot .go.alt {
   font-size: 18px;
 }
@@ -267,47 +368,38 @@ body.phone.typing #sheet,
 body.phone.typing #banner {
   display: none;
 }
+/* the options: two to a row, the picture beside the words — low tiles, so a row or two fit over the steps */
 body.phone .gopts {
-  gap: 8px;
-  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 body.phone .gopt {
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  gap: 4px;
-  min-height: 78px;
-  padding: 8px 4px;
+  gap: 7px;
+  min-height: 56px;
+  padding: 5px 7px;
 }
 body.phone .gopt .gi,
 body.phone .gopt .gi img {
-  width: 36px;
-  height: 36px;
-}
-body.phone .gopt .gl {
-  align-items: center;
+  width: 30px;
+  height: 30px;
 }
 body.phone .gopt b {
   font-size: var(--fs-18);
-  line-height: 1.15;
+  line-height: 1.1;
 }
 body.phone .gopt small {
   font-size: 14px;
-  line-height: 1.2;
+  line-height: 1.15;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* the heading scrolls with its screen (each screen opens at its top): the little room there is goes to the tools */
 body.phone .ghead {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-head);
-  background: var(--bg);
-  padding: 8px 0;
-  margin-top: -8px;
+  padding: 2px 0 6px;
 }
-/* the heading stays small while the tools scroll under it: what the screen is for, in two lines at most */
+/* the heading stays small: what the screen is for, in two lines at most */
 body.phone .ghead small {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -350,8 +442,10 @@ body.phone #verbs {
   padding: 8px;
   max-width: 86vw;
 }
+/* notes come at the top, under the bar: the tools and the keyboard are at the bottom */
 body.phone #toast {
-  bottom: calc(96px + env(safe-area-inset-bottom));
+  top: calc(56px + env(safe-area-inset-top));
+  bottom: auto;
   font-size: var(--fs-20);
 }
 /* on a phone every name is shown under its thing, all the time */
@@ -637,18 +731,37 @@ body.phone #rpgPad {
   body.phone #rpg {
     flex-direction: row;
   }
+  /* the stage takes the height its column leaves under the banner and over the shelf row, never more */
   body.phone #left {
     flex: 1.25;
     min-width: 0;
+    grid-template-rows: minmax(0, 1fr);
   }
   body.phone #stageWrap {
-    flex: 1;
+    container-type: size;
+    min-height: 0;
   }
   body.phone #game .stage {
-    width: min(100%, calc((100dvh - 96px) * 4 / 3));
+    width: min(100cqw, 100cqh * 4 / 3);
   }
   body.phone #right {
     flex: 1;
+  }
+  /* the tool column is short: one option to a row (the words fit on one line), lower bars */
+  body.phone .gopts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.phone .gopt {
+    min-height: 46px;
+  }
+  body.phone .gopt small {
+    -webkit-line-clamp: 1;
+  }
+  body.phone :is(.stepbar .row button, .stepbar .stepchip, .stepbar .stepadd, .setupbar #undoBtn) {
+    min-height: 38px;
+  }
+  body.phone #foot .go {
+    min-height: 44px;
   }
   body.phone #rpgLeft {
     flex: 1.3;
@@ -691,9 +804,6 @@ body.phone #rpgPad {
 }
 body.phone .gtitle small {
   display: none;
-}
-body.phone #undoBtn {
-  min-height: 36px;
 }
 body.phone #sheet button,
 body.phone #sheet .chip {

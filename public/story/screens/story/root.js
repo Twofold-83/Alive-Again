@@ -41,8 +41,6 @@ export function screenRoot(kit) {
         ),
     ),
   );
-  if (setup)
-    add(p, h('div', { class: 'row' }, h('button', { class: 'grow', id: 'undoBtn', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo')));
   const m = c.mods(),
     adventure = S.rules.type === 'adventure',
     sheet = m.inventory || m.stats || m.dice || adventure;

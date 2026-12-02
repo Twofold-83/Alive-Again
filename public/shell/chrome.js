@@ -2,7 +2,7 @@
 import { toggleFilterMenu } from './display.js';
 import { h, $, fmt, fill } from '../core/dom.js';
 import { audio } from '../core/audio.js';
-import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting } from '../core/state.js';
+import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
 import { setDevice, isPhone } from './device.js';
@@ -70,6 +70,7 @@ export function renderChrome(force) {
       h('b', {}, app.S.joined[role] ? app.S.names[role] : '…'),
       app.S.bot === role ? h('small', {}, ' cpu') : null,
     );
+  $('#top').classList.toggle('both', isHotseat()); // one person on both sides: a phone shows only whose turn it is
   fill(
     $('#top'),
     who('director'),
@@ -235,7 +236,8 @@ export function renderChrome(force) {
   } else {
     /* a story being played: the one message there is (if any), after the Director's mode and keep switch */
     let msg = null;
-    if (isHotseat()) msg = [`You play both sides — now you are the ${roleName(app.S.whose)}`];
+    if (isHotseat())
+      msg = [`${turnLabel()} — you play both sides`]; // the side first: a phone cuts the end of the line
     else if (app.S.you === 'spectator') msg = ['You are watching this story.'];
     else if (!app.S.joined[other()])
       msg = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];

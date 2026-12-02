@@ -214,13 +214,22 @@ function stepBar(c, d, stepNo) {
     h(
       'div',
       { class: 'row' },
-      h('button', { class: 'grow', id: 'previewBtn', onclick: c.preview }, c.cutting() ? '■ Stop' : '▶ Preview turn'),
+      h(
+        'button',
+        { class: 'grow', id: 'previewBtn', onclick: c.preview },
+        c.cutting() ? '■ Stop' : ['▶ Preview', h('span', { class: 'long' }, ' turn')],
+      ),
       h(
         'button',
         { class: 'grow', id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
         '↶ Undo',
       ),
-      h('button', { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() }, '⟲ Reset step'),
+      h(
+        'button',
+        { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() },
+        '⟲ Reset',
+        h('span', { class: 'long' }, ' step'),
+      ),
       h(
         'button',
         {
@@ -231,9 +240,23 @@ function stepBar(c, d, stepNo) {
             if (d.steps.length === 0 || confirm('Remove every step of this turn and start over?')) c.clearSteps();
           },
         },
-        'Clear steps',
+        'Clear',
+        h('span', { class: 'long' }, ' steps'),
       ),
     ),
+  );
+}
+
+/** Setting a stage (before the story begins, preparing a campaign, on the workbench): nothing is played, so no steps —
+ * but Undo, on every screen. */
+function setupBar(c, S) {
+  const what =
+    S.prep && !S.testing ? 'Preparing — saved as you go' : c.bench && c.bench() ? 'Another stage — unseen until saved' : 'Setting the stage';
+  return h(
+    'div',
+    { class: 'setupbar' },
+    h('small', { class: 'dim' }, what),
+    h('button', { id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo'),
   );
 }
 
@@ -311,7 +334,7 @@ export function buildGuided(p, c) {
       c.redraw();
     };
 
-  if (!setup) add(p, stepBar(c, d, stepNo));
+  add(p, setup ? setupBar(c, S) : stepBar(c, d, stepNo));
 
   /* ---------- building blocks ---------- */
   const head = (title, sub) =>

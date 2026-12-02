@@ -94,7 +94,8 @@ export function renderSheet() {
         ),
       );
     }
-    if (!sc.sheet.inv.length) kids.push(h('span', { class: 'dim small' }, edit ? 'empty — select something on stage and tap “Give”' : 'empty'));
+    if (!sc.sheet.inv.length)
+      kids.push(h('span', { class: 'dim small' }, 'empty', edit && h('span', { class: 'hint' }, ' — select something on stage and tap “Give”')));
   }
   el.hidden = !kids.length;
   el.replaceChildren(...kids.filter(Boolean));

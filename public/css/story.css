@@ -81,8 +81,9 @@ button.chip.add {
   flex: none;
 }
 
-/* the steps of the Director's turn */
-.stepbar {
+/* the steps of the Director's turn (setting a stage: Undo alone, in the same place) */
+.stepbar,
+.setupbar {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -116,7 +117,19 @@ button.chip.add {
   padding: 2px 6px;
   font-size: var(--fs-17);
 }
-.stepbar + .ghead {
+.setupbar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 6px;
+}
+.setupbar #undoBtn {
+  min-height: 28px;
+  padding: 2px 12px;
+  font-size: var(--fs-17);
+}
+.stepbar + .ghead,
+.setupbar + .ghead {
   position: static;
 }
 .thingbtns {
