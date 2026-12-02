@@ -236,6 +236,22 @@ suite('E2E-STAGE', 3157, async (t) => {
   );
   await x.done();
 
+  /* the camera is the film's: it leans in as the turn plays; the Player's turn, and the Director's next, see the whole stage */
+  await x.opt('Camera');
+  await p.click('[data-zoom="2"]');
+  await x.done();
+  await p.evaluate(() => {
+    window.__zoomed = false;
+    window.__zw = setInterval(() => {
+      if (/scale\(2\)/.test(document.querySelector('#stage .world').style.transform)) window.__zoomed = true;
+    }, 40);
+  });
+  await x.toPlayer();
+  assert(await p.evaluate(() => (clearInterval(window.__zw), window.__zoomed)), 'the camera leans in as the turn plays');
+  await p.waitForFunction(() => !/scale/.test(document.querySelector('#stage .world').style.transform)); // the Player's turn: whole
+  await x.toDirector();
+  assert.equal(await p.evaluate(async () => (await import('/core/state.js')).app.draft.cam), null, 'the next turn starts without the old camera');
+
   /* a figure holds a sword; in the next step it raises the arm: the sword stays in the hand on every frame */
   await stageIt(x, (d, newEntity, holdAs) => {
     const me = d.entities.find((e) => e.id === d.heroId);

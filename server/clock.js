@@ -74,6 +74,7 @@ export function extendClock(room, ms) {
  */
 export function advance(room, timeout, watching = 0) {
   if (timeout) endStep(room.scene, { did: true, roll: true, steps: true, choices: room.whose === 'player' }); // so nothing plays twice
+  if (room.whose === 'player') room.scene.cam = null; // the camera was the Director's film's: their next turn starts on the whole stage
   room.history.push({ turn: room.turn, by: room.whose, at: Date.now(), timeout: !!timeout, scene: clone(room.scene) });
   if (room.history.length > MAX_HISTORY) room.history.shift();
   room.turn += 1;

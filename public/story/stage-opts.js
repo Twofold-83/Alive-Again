@@ -55,5 +55,6 @@ export function paint() {
   if (app.cut || !app.S) return;
   const writer = heroTurn() ? 'hero' : directing() ? 'director' : '',
     o = stageOpts();
-  renderStage(stage, quietStage(shown(), writer), writer === 'hero' ? o : { ...o, noAct: true }); // what the Player did: told in the Director's panel
+  /* the camera is the film's: once it has played, the stage is seen whole again (it eases back, css/stage.css) */
+  renderStage(stage, quietStage(shown(), writer), writer === 'hero' ? { ...o, noCam: true } : { ...o, noAct: true, noCam: true }); // what the Player did: told in the Director's panel
 }

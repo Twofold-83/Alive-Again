@@ -195,8 +195,8 @@ export function renderStage(root, scene, o = {}) {
     bg.style.background = css;
   }
   setClass(weather, 'weather' + (scene.weather ? ' w-' + scene.weather : ''));
-  // camera: zoom the world onto a point (shown as a frame instead while the Director edits)
-  const camView = camTransform(o.camFrame ? null : scene.cam); // where a point of the world ends up on screen (speech bubbles live on the screen)
+  // camera: zoom the world onto a point — in a film only (shown as a frame while the Director edits; the live stage is whole)
+  const camView = camTransform(o.camFrame || o.noCam ? null : scene.cam); // where a point of the world ends up on screen (speech bubbles live on the screen)
   put(world, 'transform', camView.transform);
   const camCss = o.camFrame ? camFrame(scene.cam) : 'display:none';
   if (st.cam._css !== camCss) st.cam.style.cssText = st.cam._css = camCss;

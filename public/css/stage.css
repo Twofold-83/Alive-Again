@@ -31,6 +31,7 @@
 .stage .world {
   inset: 0;
   transform-origin: 0 0;
+  transition: transform 0.6s ease-in-out; /* a film's camera eases back to the whole stage when it ends */
 }
 .stage.cut .world {
   transition: transform 0.9s ease-in-out;

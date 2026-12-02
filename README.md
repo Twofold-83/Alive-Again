@@ -99,7 +99,7 @@ choice → narrower choices.
 | The Player's sheet | Items (any of them can be a **weapon** with its own damage, speed and aim), the six stats, points, a **level up**. |
 | Close-ups | Pictures to investigate (adventures), see below. |
 | Ask the Player | Choices, a skill check, a picture to show, a place to go, a target to pick, a thing to give up. |
-| Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays. |
+| Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays, and eases back to the whole stage when the turn has played. |
 | Battle | Pick the enemies and one of six difficulties; the fight then belongs to the Player (see below). |
 | Tell Claude | Describe the step in words; Claude stages it (needs `ANTHROPIC_API_KEY` and `npm install`; see `server/director-ai.js`). |
 | Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them. |
