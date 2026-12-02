@@ -15,7 +15,7 @@
  *   mapOp(op), open(doc), bringPictures(ids), setCamp(patch), campaign, saveGame(name), gameSave(name),
  *   start(entry, how), resume(save, mode), campaignFile(), chip(), toast(text), closed()
  */
-import { h, $, rid, download, day } from '../core/dom.js';
+import { h, $, rid, download, day, fill } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { glyphNode } from '../core/picture.js';
 import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignEntry } from '../core/kept.js';
@@ -102,7 +102,8 @@ function draw() {
 }
 function drawHead() {
   const safe = h('span', { class: 'dim small', id: 'slSafe' }, '');
-  SL.el.head.replaceChildren(
+  fill(
+    SL.el.head,
     h(
       'button',
       { id: 'slClose', class: 'primary', title: 'Back to the story (Esc)', onclick: closeSaveLoad },
@@ -293,7 +294,6 @@ function stageTab() {
           {
             id: 'saveScene',
             class: 'primary',
-            disabled: playing && !SL.c.sceneSave(true),
             title: prep
               ? 'Everything is saved by itself; this saves it now, and says so'
               : 'This stage, as it is now, into this game’s scene and the campaign',

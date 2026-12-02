@@ -38,6 +38,7 @@ export function stageOpts() {
     seeHidden: app.S.you === 'director', // invisible things: faint for the Director, not there for the Player
     showStart: directing(),
     showArrive,
+    dragArrive: directing() && G.path[G.path.length - 1] === 'exit' ? G.step.exit || null : null, // its screen is open: its mark can be dragged
     sceneNames: showArrive ? Object.fromEntries((app.S.scenes || []).map((x) => [x.id, x.name])) : null,
     facing: battle && app.S.whose === 'player' ? facing(app.S.scene) : null, // in a fight the two sides face each other
     hot: battle && app.ui.battleMenu === 'attack' ? new Set(livingFoes(app.S.scene).map((e) => e.id)) : null, // who can be attacked

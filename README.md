@@ -154,6 +154,16 @@ sides): the story begins in its first scene, with its hero. **Prepare a campaign
 one from the library to go on with (or one saved as a file). Nothing is dropped to make room, and when the device
 refuses to keep something it says so. What older versions kept on the device is brought into the library once.
 
+**Directing** a story with a Player, the banner shows the mode — **DIRECTING** — and the keep switch: **Stages:
+changes kept** (a place keeps what happened in it when the story leaves it: a fridge left open is still open when the
+story comes back) or **Stages: changes undone when left** (the place is as the campaign has it again). New stories
+keep changes unless the campaign says otherwise (or locked it in). What happens in play stays in this game; the
+campaign in the library changes only on purpose: everything done in the Campaign Overview (the map, the ways, the
+title, the hero, settings), **Save Scene to Campaign** in Save / Load (the stage as it is now, into this game's scene
+and the library's — the other scenes changed in play stay as they are there), the campaign's cast set-ups, and a
+close-up's **Save to campaign**. A game whose campaign the library does not have yet asks once for a name to keep it
+under.
+
 The **Campaign Overview** (CAMPAIGN in the top bar, or "Campaign overview" in the Director's menu) holds everything
 about the campaign as a whole, in tabs: the **Map** (with a START badge on the scene a story begins in, and "Start
 here" to change it), the **Title** screen, the **Hero** a story starts with (their look — "Change look" opens the

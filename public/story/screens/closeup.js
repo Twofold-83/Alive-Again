@@ -91,6 +91,16 @@ function oneCloseup(kit, list, cu) {
         c.saveCloseups();
       },
     }),
+    S.mode === 'direct' &&
+      h(
+        'button',
+        {
+          id: 'cuToCampaign',
+          title: 'This close-up, as it is now, into the campaign in your library (this game keeps every change anyway)',
+          onclick: () => c.closeupToCampaign(cu),
+        },
+        'Save to campaign',
+      ),
     h('b', { class: 'actlab' }, 'Picture'),
     pictureGrid({ id: 'cuPics', now: cu.image, pick: save((img) => (cu.image = img)), none: { label: 'Black', class: 'cublack' } }),
     h(

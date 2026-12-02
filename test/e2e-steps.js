@@ -203,8 +203,8 @@ suite(
     await p.click('#slTab-campaigns');
     await p.fill('#campAsName', 'River');
     await p.click('#campSaveAs');
-    await p.waitForSelector('#campList .myroom'); // kept on the device a moment later
-    assert.equal(await p.locator('#campList .myroom').count(), 1);
+    await p.waitForSelector('#campList .myroom:has-text("River")'); // kept on the device a moment later
+    assert.equal(await p.locator('#campList .myroom:has-text("River")').count(), 1);
     assert.match(JSON.stringify(await x.kept('campaigns')), /The river crossing/);
     await p.click('#slClose');
     assert.equal(await p.locator('#stage .level i').count(), 192);

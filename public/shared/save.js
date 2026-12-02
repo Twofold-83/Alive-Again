@@ -20,7 +20,7 @@ export function cleanInfo(i) {
 }
 /** How a story is played: seconds per turn (0: no clock); keepSets: a place is kept as it was left; actLine: the line
  * of what the Player did shows at the top of the stage. What is not sent stays as it was (prev). */
-export const SETTINGS = { turnSeconds: 60, keepSets: false, actLine: true };
+export const SETTINGS = { turnSeconds: 60, keepSets: true, actLine: true };
 export function cleanSettings(st, prev = SETTINGS) {
   const o = st && typeof st === 'object' ? st : {};
   return {

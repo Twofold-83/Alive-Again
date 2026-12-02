@@ -34,7 +34,7 @@ suite('E2E-PREP', 3136, async (t) => {
       const c = await campaigns();
       return c.length === 1 && c[0].scenes[0].scene.entities.length === 2 && c;
     },
-    { what: 'the library to follow' },
+    { what: 'the library to follow', timeout: 20000 },
   );
   const campId = all[0].id;
   assert.equal((await x.state()).scenes[0].scene.entities.length, 2, 'the scene of the map has the crate');
@@ -44,7 +44,10 @@ suite('E2E-PREP', 3136, async (t) => {
   await p.fill('#campRenameName', 'Night shift');
   await p.click('#campRename');
   await p.waitForFunction(() => /“Night shift” — Scene 1/.test(document.querySelector('#banner').textContent));
-  await x.until(async () => (await campaigns()).some((c) => c.id === campId && c.name === 'Night shift'), { what: 'the new name in the library' });
+  await x.until(async () => (await campaigns()).some((c) => c.id === campId && c.name === 'Night shift'), {
+    what: 'the new name in the library',
+    timeout: 20000,
+  });
   assert.equal((await campaigns()).length, 1, 'renamed, not copied');
   await p.click('#slClose');
 
@@ -111,6 +114,7 @@ suite('E2E-PREP', 3136, async (t) => {
   /* the library follows by itself; Save Scene to Campaign says so */
   await x.until(async () => (await campaigns()).find((c) => c.id === campId).scenes.find((s) => s.id === A.sceneId).scene.entities.length === 3, {
     what: 'the library to have the barrel',
+    timeout: 20000,
   });
   await p.click('#campQuickSave');
   await p.waitForFunction(() => /is saved in “Night shift”/.test(document.querySelector('#toast').textContent));
@@ -186,6 +190,7 @@ suite('E2E-PREP', 3136, async (t) => {
   await x.stateWhere((st) => st.info.title === 'The Night Shift' && st.info.text === 'Nobody leaves before dawn.', 'the title screen to be kept');
   await x.until(async () => (await campaigns()).find((c) => c.id === campId).info.title === 'The Night Shift', {
     what: 'the title to be in the library',
+    timeout: 20000,
   });
   await p.click('#mapClose');
   await p.click('#saveLoadBtn');

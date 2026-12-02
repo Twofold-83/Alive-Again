@@ -30,7 +30,7 @@ import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
-import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow } from './autosave.js';
+import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
@@ -112,6 +112,8 @@ export const guidedCtx = {
   overview: (tab) => showOverview(tab),
   closeups: () => (app.S.closeups ||= []),
   saveCloseups: () => saveCloseups(),
+  /** While playing: a close-up goes into the campaign in the library. */
+  closeupToCampaign: (cu) => closeupToCampaign(cu),
   label: (asset) => assetName(asset),
   saveGame,
   get campaign() {
@@ -195,7 +197,7 @@ export const mapSent = () => settled();
  * being made when the change reaches the ways of its scene (Undo then starts over: it must not bring back a way the map
  * no longer has) — and sent to the story, one change after the other. False, with a word why, when it cannot be made.
  */
-function mapOp(op) {
+function mapOp(op, o = {}) {
   const scenes = clone(app.S.scenes || []),
     d = directing() && app.draft ? app.draft : null,
     before = d && JSON.stringify(d.exits);
@@ -215,6 +217,9 @@ function mapOp(op) {
   inOrder(() => act('mapOp', { op }, 3))
     .catch((e) => toast(e.message))
     .finally(() => settlePending('scenes', scenes));
+  /* while playing, a change of the map is a change of the campaign — in the library too — unless it is play itself (a
+     place kept as the story left it) */
+  if (!o.play && app.S.mode === 'direct') toLibrary((e) => applyMapOp(e.scenes, op, { camp: e, at: Date.now() }));
   return true;
 }
 
@@ -303,7 +308,7 @@ function keepPlace(nextId) {
     me = hero(now),
     was = doc.scene && hero(normScene(clone(doc.scene)));
   if (me && was) Object.assign(me, { x: was.x, y: was.y }); // where the hero stood in the place, not where they left it
-  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft).map((e) => e.id) });
+  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft).map((e) => e.id) }, { play: true });
 }
 /** The Player goes through an exit (`via`, of the scene the story is in): the scene behind it comes in with a
  * "Traveling to" moment, and the hero arrives by the way they come in. */
@@ -323,18 +328,10 @@ function travelTo(sceneId, via) {
   rebuild();
   return doc;
 }
-/** A copy of what is on stage, to keep on the map: the place and its things, without this turn's lines and moments. */
-function stageCopy() {
-  const scene = endStep(clone(app.draft), {
-    did: true,
-    roll: true,
-    steps: true,
-    narration: true,
-    choices: true,
-    ask: true,
-    lines: 'all',
-    once: true,
-  });
+/** A copy of what is on stage (the draft, or `sc`), to keep on the map: the place and its things, without this turn's
+ * lines and moments. */
+function stageCopy(sc = app.draft) {
+  const scene = endStep(clone(sc), { did: true, roll: true, steps: true, narration: true, choices: true, ask: true, lines: 'all', once: true });
   Object.assign(scene, { cam: null, battle: null });
   delete scene.said;
   delete scene.rollWant;
@@ -374,11 +371,58 @@ async function setCamp(patch) {
     const r = await act('campaignMeta', patch, 3);
     app.S.camp = r.camp; // (the new state is on its way)
     redraw('chrome');
-    return true;
   } catch (e) {
     toast(e.message);
     return false;
   }
+  if (!patch.id) toLibrary((e) => Object.assign(e, clone(patch))); // (Save as makes a copy of its own)
+  return true;
+}
+/** The keep switch while directing (the banner): changes on stages kept when the story leaves them, or undone. This
+ * game only — the campaign's own setting is in the Campaign Overview. */
+export function setKeepSets(on) {
+  setSetting({ keepSets: !!on }).then(
+    (ok) => ok && toast(on ? 'Stages: changes are kept when the story leaves them' : 'Stages: changes are undone when the story leaves them'),
+  );
+}
+/** A change of the campaign made while typing goes into the library's copy once the typing has stopped. */
+const libTimers = {};
+function libSoon(key, change) {
+  clearTimeout(libTimers[key]);
+  libTimers[key] = setTimeout(() => toLibrary(change), 900);
+}
+/**
+ * Save Scene to Campaign while playing: the live stage — the Director's draft on their turn, the stage as it is on the
+ * Player's — into this game's scene and the campaign in the library (without whoever goes along with the hero: they
+ * belong to the hero). A place that is no scene of the campaign yet becomes a new one, under a name asked for.
+ */
+async function sceneSave() {
+  const live = directing() ? app.draft : app.S.scene,
+    scene = stageCopy(live),
+    without = travellers(live).map((e) => e.id),
+    doc = (app.S.scenes || []).find((d) => d.id === live.sceneId),
+    camp = app.S.camp;
+  if (doc) {
+    if (!mapOp({ op: 'stageInto', id: doc.id, scene, without })) return false;
+    toast(`“${doc.name}” is saved in “${camp.name}” — in this game, and in your library`);
+    return true;
+  }
+  const name = prompt('This place is no scene of the campaign yet. Its name on the map:', `Scene ${(app.S.scenes || []).length + 1}`);
+  if (!name || !name.trim()) return false;
+  scene.entities = scene.entities.filter((e) => !without.includes(e.id));
+  const add = { id: rid(), name: name.trim().slice(0, 40), mx: 0.5, my: 0.5, scene };
+  if (!mapOp({ op: 'add', doc: add })) return false;
+  if (directing() && app.draft === live) {
+    app.draft.sceneId = add.id; // the stage is that scene from now on
+    saveDraft();
+  }
+  toast(`“${add.name}” is a scene of “${camp.name}” now — in this game, and in your library`);
+  return true;
+}
+/** A close-up of this game goes into the campaign in the library as it is now. */
+async function closeupToCampaign(cu) {
+  if (await toLibrary((e) => (e.closeups = [...(e.closeups || []).filter((x) => x.id !== cu.id), clone(cu)])))
+    toast(`“${cu.name}” is saved in “${app.S.camp.name}” in your library`);
 }
 /** A setting of the story (the campaign's, in a story being prepared): shown at once, then kept. Locked ones are refused. */
 async function setSetting(patch) {
@@ -410,7 +454,10 @@ export function showOverview(tab = 'map') {
       testing: () => isTesting(),
       map: mapCtx,
       info: () => guidedCtx.info(),
-      setInfo: (info, later) => setInfo(info, later),
+      setInfo: (info, later) => {
+        setInfo(info, later);
+        libSoon('info', (e) => (e.info = clone(info))); // the campaign's title screen: in the library too, once the typing stops
+      },
       maker: (k, f) => maker(k, f),
       hero: () => campHero(),
       heroLook: (then) => changeHeroLook(then),
@@ -425,10 +472,13 @@ export function showOverview(tab = 'map') {
         if (!hero(sc)) return toast('There is no hero on the stage');
         if (await setCamp({ hero: heroFrom(sc) })) toast('The campaign’s hero is now the hero as they are in this game');
       },
-      setting: (patch) => setSetting(patch),
+      setting: async (patch) => {
+        if (await setSetting(patch)) toLibrary((e) => Object.assign(e.settings, patch));
+      },
       rules: async (patch) => {
         if (directing()) setRules(patch);
         else await setSetting({ rules: { ...app.S.rules, ...patch } });
+        toLibrary((e) => Object.assign(e.rules, clone(patch)));
       },
       lock: (key, on) => setCamp({ locks: { ...app.S.camp.locks, [key]: on } }),
       rename: (name) => campaign.rename(name),
@@ -442,6 +492,7 @@ export function showOverview(tab = 'map') {
         G.step.exit = exitId;
         redraw('panel');
       },
+      closeupToCampaign: (cu) => closeupToCampaign(cu),
       editCloseup: (id) => {
         closeOverview();
         guidedOpen('closeup');
@@ -506,6 +557,7 @@ export function showSaveLoad(tab = 'stage') {
       selected: () => app.selId,
       stage: () => stageCopy(),
       saveScene: () => saveScene(),
+      sceneSave: app.S.mode === 'direct' ? () => sceneSave() : null,
       putPlace: (scene, same) => putOnStage(scene, same),
       addThings: (things) => addThings(things),
       putKept: (item) => putKept(item),

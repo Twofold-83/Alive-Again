@@ -217,9 +217,13 @@ body:not(.phone) .ovmap .mapboard {
   border: 2px dashed var(--exit);
   border-radius: 50%;
   background: rgba(20, 60, 30, 0.4);
-  pointer-events: auto;
+  pointer-events: none; /* a mark, not in the way of the things on the stage... */
+}
+.stage .arrivemark.live {
+  pointer-events: auto; /* ...but the one of the way whose screen is open can be dragged */
   cursor: grab;
   touch-action: none;
+  box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.6);
 }
 .stage .arrivemark.set {
   border-style: solid;

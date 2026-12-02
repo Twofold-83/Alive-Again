@@ -9,7 +9,7 @@ import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
 import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
-import { showOverview, showSaveLoad } from '../story/director.js';
+import { showOverview, showSaveLoad, setKeepSets } from '../story/director.js';
 import { shareLink, copyLink } from './invite.js';
 
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
@@ -40,6 +40,8 @@ function chromeKey() {
     S.names,
     S.info.title,
     S.mode,
+    S.settings.keepSets,
+    S.camp && S.camp.locks && S.camp.locks.keepSets,
     S.camp && S.camp.name,
     S.prep && sceneName(),
     app.saveState,
@@ -173,13 +175,55 @@ export function renderChrome(force) {
         'Save Scene to Campaign',
       ),
     ];
-  } else if (isHotseat()) content = [`You play both sides — now you are the ${roleName(app.S.whose)}`];
-  else if (app.S.you === 'spectator') content = ['You are watching this story.'];
-  else if (!app.S.joined[other()])
-    content = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];
-  else if (!app.S.online[other()]) content = [`${app.S.names[other()]} is offline${app.S.paused ? ' — the clock is paused' : ''}`];
+  } else {
+    /* a story being played: the one message there is (if any), after the Director's mode and keep switch */
+    let msg = null;
+    if (isHotseat()) msg = [`You play both sides — now you are the ${roleName(app.S.whose)}`];
+    else if (app.S.you === 'spectator') msg = ['You are watching this story.'];
+    else if (!app.S.joined[other()])
+      msg = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];
+    else if (!app.S.online[other()]) msg = [`${app.S.names[other()]} is offline${app.S.paused ? ' — the clock is paused' : ''}`];
+    content = directorBar() ? [directRow(), keepSwitch(), ...(msg || [])] : msg;
+  }
+  b.classList.toggle('directing', !!content && content.some((c) => c && c.id === 'keepMode'));
   b.hidden = !content;
   if (content) b.replaceChildren(...content.map((c) => (typeof c === 'string' ? h('span', {}, c) : c)));
+}
+/** The Director's mode while a story is played: DIRECTING (the Player plays the hero). */
+function directRow() {
+  return h(
+    'span',
+    { class: 'modes', role: 'group', 'aria-label': 'Mode' },
+    h(
+      'button',
+      { id: 'modeDirect', class: 'on', 'aria-pressed': 'true', title: 'Directing: you stage the world, your Player plays the hero' },
+      'DIRECTING',
+    ),
+  );
+}
+/** Whether a stage keeps what happened on it when the story leaves it ("changes kept"), or is as the campaign has it
+ * again the next time ("changes undone when left"). Greyed when the campaign locked it in. */
+function keepSwitch() {
+  const on = !!app.S.settings.keepSets,
+    locked = !!(app.S.camp && app.S.camp.locks && app.S.camp.locks.keepSets),
+    mine = !app.S.hotseat || app.S.whose === 'director'; // one person playing both sides: on the Director's turn
+  return h(
+    'button',
+    {
+      id: 'keepMode',
+      class: 'keepmode' + (on ? ' kept' : ''),
+      disabled: locked || !mine,
+      title: locked
+        ? 'Locked by the campaign'
+        : on
+          ? 'A place keeps what happened in it when the story leaves it — press to have changes undone instead'
+          : 'A place is as the campaign has it again when the story comes back — press to keep changes instead',
+      onclick: () => setKeepSets(!on),
+    },
+    h('span', { class: 'long' }, on ? 'Stages: changes kept' : 'Stages: changes undone when left'),
+    h('span', { class: 'short' }, on ? 'Changes kept' : 'Changes undone'), // a phone's narrow banner
+    locked ? h('small', {}, ' (locked)') : null,
+  );
 }
 /** The Director's mode while a campaign is prepared: PREPARATION, or TEST CAMPAIGN (it is played as the Player). */
 function modeRow() {

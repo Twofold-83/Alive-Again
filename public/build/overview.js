@@ -16,7 +16,7 @@
  *   mapOp(op), showWay(sceneId, exitId), editCloseup(id), chip()
  *   toast(text), closed()
  */
-import { h, $, rid } from '../core/dom.js';
+import { h, $, rid, fill } from '../core/dom.js';
 import { assetUrl } from '../core/catalog.js';
 import { glyphNode } from '../core/picture.js';
 import { segButtons, toggle, note, stepper, makeUi } from '../story/screens/ui.js';
@@ -103,7 +103,8 @@ function drawHead() {
       if (n !== camp.name) O.c.rename(n);
     },
   });
-  O.el.head.replaceChildren(
+  fill(
+    O.el.head,
     h(
       'button',
       { id: 'mapClose', class: 'primary', title: 'Back to the story (Esc)', onclick: closeOverview },
@@ -715,6 +716,13 @@ function closeupsTab() {
                 { disabled: !can, title: can ? 'Edit it' : 'Possible during your own turn', onclick: () => O.c.editCloseup(cu.id) },
                 'Edit',
               ),
+              !O.c.prep() &&
+                !O.c.testing() &&
+                h(
+                  'button',
+                  { title: 'This close-up, as this game has it, into the campaign in your library', onclick: () => O.c.closeupToCampaign(cu) },
+                  'Save to campaign',
+                ),
             ),
           )
         : note('None yet. Make one in the Director’s menu: Close-ups.'),

@@ -291,4 +291,124 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     'on the stage that was sent',
   );
   assert.equal(sc.travel, s.scenes.find((e) => e.id === B2).name, 'after the “Traveling to” card');
+
+  /* ================= directing: changes on stages kept or undone; the library's campaign changes only on purpose ================= */
+  /* a campaign of two connected rooms, a fridge in the first */
+  await x.start({ type: 'adventure', as: 'prep' });
+  await x.add('fridge');
+  const fridge = await p.evaluate(() => window.__lastAdded);
+  await x.done();
+  await p.evaluate(async (id) => {
+    const { app } = await import('/core/state.js');
+    Object.assign(
+      app.draft.entities.find((e) => e.id === id),
+      { x: 0.35, y: 0.72 },
+    ); // where no sign of a way will lie over it
+    (await import('/story/draft.js')).changed();
+  }, fridge);
+  await p.click('#overviewBtn');
+  await p.waitForSelector('#overview .mapboard');
+  const H = (await x.state()).scenes[0].id;
+  await p.click(`.mapboard .node[data-node="${H}"]`);
+  await p.click('.mapact:has-text("Room next door")');
+  await p.click('#mapClose');
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
+  await p.fill('#campRenameName', 'Two rooms');
+  await p.click('#campRename');
+  await p.waitForFunction(() => /“Two rooms”/.test(document.querySelector('#banner').textContent));
+  await p.click('#campSaveCur');
+  await p.waitForFunction(() => /is saved in “Two rooms”/.test(document.querySelector('#toast').textContent));
+  await p.click('#slClose');
+  const two = (await x.kept('campaigns')).find((c) => c.name === 'Two rooms'),
+    N = two.scenes.find((e) => e.id !== H).id,
+    libScene = async (id) => (await x.kept('campaigns')).find((c) => c.id === two.id).scenes.find((e) => e.id === id).scene;
+  /* a story with a Player, started with it */
+  await p.goto(t.base);
+  await p.click('#typeAdventure');
+  await p.waitForSelector('#startRow:not([hidden])');
+  await p.selectOption('#startWith', two.id);
+  await p.click('#newDirector');
+  await p.waitForSelector('.gopts');
+  const P = await t.open();
+  await P.join(await p.evaluate(() => location.hash.slice(1)));
+  await P.p.waitForSelector('#foot .status');
+  assert.match(await p.textContent('#banner'), /DIRECTING.*Stages: changes kept/, 'changes kept, unless asked otherwise');
+  const goTo = async (id) => {
+    await p.click('#overviewBtn');
+    await p.waitForSelector('#overview .mapboard');
+    await p.click(`.mapboard .node[data-node="${id}"]`);
+    await p.click('#mapUse');
+    await p.waitForSelector('.gopts');
+    await x.until(async () => (await draft()).sceneId === id, { what: 'the story to be there', timeout: 20000 });
+  };
+  /* kept: the fridge opened here is still open when the story comes back */
+  await p.locator(`#stage .ent[data-id="${fridge}"]`).click({ force: true });
+  await p.click('#viewRow [data-view=used]');
+  await x.done();
+  await goTo(N);
+  await goTo(H);
+  d = await draft();
+  assert(d.entities.find((e) => e.id === fridge).used, 'kept: the fridge is still open');
+  assert(!(await libScene(H)).entities.find((e) => e.id === fridge).used, 'and the campaign in the library never saw it');
+  /* undone: a crate put here is gone when the story comes back (what was kept before stays) */
+  await p.click('#keepMode');
+  await x.stateWhere((st) => st.settings.keepSets === false, 'changes undone');
+  assert.match(await p.textContent('#keepMode'), /changes undone when left/);
+  await x.add('crate');
+  const crate = await p.evaluate(() => window.__lastAdded);
+  await x.done();
+  await goTo(N);
+  await goTo(H);
+  d = await draft();
+  assert(!d.entities.some((e) => e.id === crate), 'undone: the crate is gone');
+  assert(d.entities.find((e) => e.id === fridge).used, 'the fridge kept before is still open');
+  /* Save Scene to Campaign: this scene as it is goes into the library; the other scene, changed in play, does not */
+  await p.click('#keepMode');
+  await x.stateWhere((st) => st.settings.keepSets === true, 'changes kept again');
+  await goTo(N);
+  await x.add('barrel');
+  const barrel = await p.evaluate(() => window.__lastAdded);
+  await x.done();
+  await goTo(H);
+  await x.add('lantern');
+  const lantern = await p.evaluate(() => window.__lastAdded);
+  await x.done();
+  await p.click('#saveLoadBtn');
+  await p.click('#saveScene');
+  await p.waitForFunction(() => /is saved in “Two rooms” — in this game, and in your library/.test(document.querySelector('#toast').textContent));
+  await p.click('#slClose');
+  const hall = await x.until(
+    async () => {
+      const sc = await libScene(H);
+      return sc.entities.some((e) => e.id === lantern) && sc;
+    },
+    { what: 'the scene in the library', timeout: 20000 },
+  );
+  assert(hall.entities.find((e) => e.id === fridge).used, 'the scene as it is now: its open fridge too');
+  assert(!(await libScene(N)).entities.some((e) => e.id === barrel), 'the other scene changed in play stays in this game');
+  assert(
+    (await x.state()).scenes.find((e) => e.id === N).scene.entities.some((e) => e.id === barrel),
+    '(where it is kept)',
+  );
+  /* a change in the Campaign Overview while playing — a new room, connected — reaches the library */
+  await p.click('#overviewBtn');
+  await p.waitForSelector('#overview .mapboard');
+  await p.click(`.mapboard .node[data-node="${N}"]`);
+  await p.click('.mapact:has-text("Room next door")');
+  const lib3 = await x.until(
+    async () => {
+      const c = (await x.kept('campaigns')).find((e) => e.id === two.id),
+        third = c.scenes.find((e) => e.id !== H && e.id !== N);
+      return third && third.scene.exits.some((y) => y.to === N) && c;
+    },
+    { what: 'the new room in the library', timeout: 20000 },
+  );
+  const third = lib3.scenes.find((e) => e.id !== H && e.id !== N);
+  assert(
+    lib3.scenes.find((e) => e.id === N).scene.exits.some((y) => y.to === third.id && y.pair),
+    'with both ends of the way to it',
+  );
+  await p.click('#mapClose');
+  assert.equal((await P.state()).camp, undefined, 'the Player is told nothing of it');
 });

@@ -600,7 +600,16 @@ function arrivals(exits, o) {
     .filter((x) => connected(x) && (o.showArrive === true || o.showArrive === x.id))
     .map((x) => {
       const at = x.arrive || besideSign(x);
-      return { id: x.id, x: at.x, y: at.y, sx: x.x, sy: x.y, set: !!x.arrive, from: (o.sceneNames && o.sceneNames[x.to]) || '' };
+      return {
+        id: x.id,
+        x: at.x,
+        y: at.y,
+        sx: x.x,
+        sy: x.y,
+        set: !!x.arrive,
+        live: o.dragArrive === x.id,
+        from: (o.sceneNames && o.sceneNames[x.to]) || '',
+      };
     });
 }
 /** A spot on the floor with a dotted line to its sign ("in from the Cellar"); dragged to move it. */
@@ -614,7 +623,7 @@ function arriveMark(a) {
   const mark = h(
     'div',
     {
-      class: 'arrivemark' + (a.set ? ' set' : ''),
+      class: 'arrivemark' + (a.set ? ' set' : '') + (a.live ? ' live' : ''), // only the mark of the way whose screen is open is dragged
       style: posStyle(a.x, a.y),
       title: 'Whoever comes in through this way stands here — drag it to move it',
     },

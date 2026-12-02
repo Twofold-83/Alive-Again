@@ -209,6 +209,49 @@ export function saveChip() {
   );
 }
 
+/* ---------- directing: what is about the campaign goes into the library's copy too ---------- */
+let declined = ''; // the story whose Director chose not to keep its campaign in the library
+/**
+ * While a story is being played, a change made to the campaign itself — in the Campaign Overview, Save Scene to
+ * Campaign, the cast set-ups of the campaign, a close-up's "Save to campaign" — is made to the campaign in the library
+ * too: `change(entry)` makes it to the library's copy (it may throw: the copy is then left as it is). What happens in
+ * play never reaches it. A game whose campaign the library does not have yet asks once, for a name. True when kept.
+ */
+export function toLibrary(change) {
+  const S = app.S;
+  if (!S || S.mode !== 'direct' || !S.camp || S.rpg || (S.you !== 'director' && !S.hotseat)) return Promise.resolve(true);
+  const code = app.code,
+    camp = { ...S.camp },
+    game = () => campaignOf(S); // this game's campaign, for a library that has none yet
+  const run = libChain.then(() => (app.code === code ? patchLibrary(camp, change, game) : true)); // one after the other: each sees the last
+  libChain = run.catch(() => {});
+  return run;
+}
+let libChain = Promise.resolve();
+async function patchLibrary(camp, change, game) {
+  let entry = kept.campaigns.get(camp.id);
+  if (entry) entry = clone(entry);
+  else {
+    if (declined === app.code) return true;
+    const name = prompt(`“${camp.name}” is not in your library yet. Keep it there, with this change? Its name:`, camp.name);
+    if (!name || !name.trim()) {
+      declined = app.code;
+      return true;
+    }
+    entry = game(); // (the change is in it already)
+    entry.name = name.trim().slice(0, 40);
+    change = null;
+  }
+  try {
+    if (change) change(entry);
+  } catch {
+    toast('The campaign in your library has no place for that change: it stays in this game');
+    return false;
+  }
+  entry.at = Date.now();
+  return keepCampaign({ ...entry, twofoldCampaign: 2 }, 'id');
+}
+
 /* ---------- Save Scene to Campaign ---------- */
 /** Everything is saved now — the stage into its scene, the campaign into the library — and the Director is told so. */
 export async function saveScene() {
