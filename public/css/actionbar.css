@@ -53,8 +53,9 @@
   cursor: crosshair;
 }
 
-/* ---- colours: each theme names its own; the bar takes them ---- */
-.abar {
+/* ---- colours: each theme names its own; the bar (and its swatch on the Director's screen) takes them ---- */
+.abar,
+.abswatch {
   --ab-bg: #100e14;
   --ab-face: #1d1a22;
   --ab-well: #070609;
@@ -70,7 +71,8 @@
   --ab-tap: 30px;
   --ab-slot: 42px;
 }
-.abar[data-theme='amber'] {
+.abar[data-theme='amber'],
+.abswatch[data-theme='amber'] {
   --ab-bg: #0d0903;
   --ab-face: #1b1307;
   --ab-well: #060402;
@@ -82,7 +84,8 @@
   --ab-line: #ffbf4d;
   --ab-done: #ffe7b0;
 }
-.abar[data-theme='moss'] {
+.abar[data-theme='moss'],
+.abswatch[data-theme='moss'] {
   --ab-bg: #0b0f0b;
   --ab-face: #151d15;
   --ab-well: #050805;
@@ -94,7 +97,8 @@
   --ab-line: #b4d98f;
   --ab-done: #e6f3d6;
 }
-.abar[data-theme='dusk'] {
+.abar[data-theme='dusk'],
+.abswatch[data-theme='dusk'] {
   --ab-bg: #0d0b18;
   --ab-face: #1a1630;
   --ab-well: #06050d;
@@ -106,7 +110,8 @@
   --ab-line: #c3b8f2;
   --ab-done: #f1ecf9;
 }
-.abar[data-theme='bone'] {
+.abar[data-theme='bone'],
+.abswatch[data-theme='bone'] {
   --ab-bg: #221d14;
   --ab-face: #352d1f;
   --ab-well: #15110b;
@@ -119,7 +124,8 @@
   --ab-line: #f0e2b8;
   --ab-done: #fffaf0;
 }
-.abar[data-theme='ember'] {
+.abar[data-theme='ember'],
+.abswatch[data-theme='ember'] {
   --ab-bg: #120707;
   --ab-face: #221010;
   --ab-well: #080303;
@@ -298,6 +304,36 @@
   gap: 10px;
   align-items: stretch;
   min-width: 0;
+}
+
+/* a narrow bar (the Director's preview, a narrow window): the things carried go under the verbs */
+.abar {
+  container: abar / inline-size;
+}
+@container abar (max-width: 520px) {
+  .abar.ab-grid .abbody,
+  .abar.ab-row .abbody {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .abar.ab-grid .abinv {
+    padding: 4px 0 0;
+    border-left: 0;
+    border-top: 2px solid var(--ab-lo);
+    box-shadow: 0 -2px 0 var(--ab-hi);
+  }
+  .abar.ab-grid .abslots {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: var(--ab-slot);
+    max-height: none;
+    overflow: auto hidden;
+  }
+  .abar .abverbs.ab3 {
+    grid-auto-columns: minmax(0, 1fr);
+    flex: 1;
+  }
 }
 
 /* ---- Folders ---- */
@@ -709,7 +745,7 @@
 .abpthing,
 .abphero {
   position: absolute;
-  translate: -50% -100%;
+  transform: translate(-50%, -100%); /* not translate: a pressed button moves by its translate (base.css) */
   width: 16%;
   aspect-ratio: 1;
   padding: 0;

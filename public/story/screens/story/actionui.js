@@ -255,7 +255,7 @@ export function screenActionUi(kit) {
         'div',
         { class: 'abthemes' },
         THEMES.map(([v, l]) =>
-          btn('data-abtheme', v, [h('span', { class: 'abswatch abar', 'data-theme': v }, h('i'), h('i'), h('i')), l], ui.theme === v, () =>
+          btn('data-abtheme', v, [h('span', { class: 'abswatch', 'data-theme': v }, h('i'), h('i'), h('i')), l], ui.theme === v, () =>
             put({ theme: v }),
           ),
         ),
