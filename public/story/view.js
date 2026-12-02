@@ -114,7 +114,7 @@ function renderTitle() {
   const ts = $('#titleScreen'),
     i = app.S.info,
     showTitle = app.S.turn === 0 && !(myTurn() && app.S.you === 'director') && !!(i.title || i.text || i.image),
-    key = showTitle ? JSON.stringify([app.code, i.title, i.text, i.image, i.onTop, app.S.names.director]) : '';
+    key = showTitle ? JSON.stringify([app.code, i.title, i.text, i.image, i.onTop, app.S.names.director, app.S.joined.director]) : '';
   if (key === titleKey) return;
   titleKey = key;
   ts.hidden = !showTitle;
@@ -125,7 +125,7 @@ function renderTitle() {
       ts,
       !(i.image && i.onTop) && h('h2', {}, i.title || 'A new story'),
       i.text && h('p', {}, i.text),
-      h('small', {}, `${app.S.names.director} is setting the stage…`),
+      h('small', {}, app.S.joined.director ? `${app.S.names.director} is setting the stage…` : 'Waiting for a Director to join…'),
     );
 }
 
@@ -186,18 +186,26 @@ function buildPanel() {
   const playing = app.cut && app.cut.kind === 'turn', // the turn that just happened is still playing on the stage
     tips =
       S.you === 'spectator'
-        ? null
-        : myTurn()
-          ? ['Your turn', playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip()]
-          : S.you === 'player'
-            ? [
-                S.turn === 0 ? `${S.names.director} is setting the stage…` : `${S.names.director} is deciding what happens…`,
-                'The whole world is in their hands. Watch the stage.',
-              ]
-            : [
-                `${S.names.player} is making a move…`,
-                'When they finish you can change anything: the cast, the place, the music, what everybody says.',
-              ];
+        ? [
+            'You are watching',
+            `${S.names.director} directs and ${S.names.player} plays the hero. You see the story as ${S.names.player} does, turn by turn — LOG shows it from the start.`,
+          ]
+        : S.you === 'player' && !S.joined.director
+          ? [
+              'Waiting for your Director',
+              `Nobody is directing yet. Send them the invite link, or the code ${app.code} — the story begins as soon as they join.`,
+            ]
+          : myTurn()
+            ? ['Your turn', playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip()]
+            : S.you === 'player'
+              ? [
+                  S.turn === 0 ? `${S.names.director} is setting the stage…` : `${S.names.director} is deciding what happens…`,
+                  'The whole world is in their hands. Watch the stage.',
+                ]
+              : [
+                  `${S.names.player} is making a move…`,
+                  'When they finish you can change anything: the cast, the place, the music, what everybody says.',
+                ];
   /* a battle is on: the Director watches it and keeps a hand on it (one person playing both sides gets that hand too) */
   if ((S.scene.battle || app.fight) && S.whose === 'player' && (S.you === 'director' || isHotseat())) add(p, watchCard());
   if (S.info.text && S.you !== 'director')

@@ -22,10 +22,8 @@ export function currentFilter() {
 export function setFilter(id) {
   for (const [f] of FILTERS) document.body.classList.toggle('look-' + f, f === id);
   localStorage.setItem('tf.look', id);
-  const pick = $('#lookPick');
-  if (pick) pick.value = id;
 }
-/** The little menu under the FX button in the top bar. */
+/** The little menu under the FX button: in a story's top bar (on a phone, under MENU), and on the start screen. */
 export function toggleFilterMenu(anchor) {
   if (overlayOpen('lookMenu')) return closeOverlay('lookMenu');
   const r = anchor.getBoundingClientRect(),
@@ -57,12 +55,9 @@ export function toggleFilterMenu(anchor) {
     if (menu.isConnected) document.addEventListener('pointerdown', away);
   }, 0);
 }
-/** The same choice on the start screen. */
+/** The same button and menu on the start screen. */
 export function initDisplay() {
-  const pick = $('#lookPick');
-  if (pick) {
-    pick.replaceChildren(...FILTERS.map(([id, name]) => h('option', { value: id }, 'Screen: ' + name)));
-    pick.onchange = () => setFilter(pick.value);
-  }
+  const fx = $('#homeFx');
+  if (fx) fx.onclick = () => toggleFilterMenu(fx);
   setFilter(currentFilter());
 }

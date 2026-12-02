@@ -63,6 +63,7 @@ body.phone .homebox {
 }
 body.phone .titlecol {
   gap: 2px;
+  padding-right: 112px; /* the title keeps clear of the sound and FX buttons in the corner */
 }
 body.phone .gametitle {
   font-size: 45px;
@@ -96,15 +97,12 @@ body.phone button.big {
   padding: 12px 14px;
   font-size: var(--fs-21);
 }
-body.phone #homeSound {
+body.phone #home > .homecorner {
   top: calc(8px + env(safe-area-inset-top));
   right: 8px;
 }
 body.phone #joinBtn {
   min-width: 84px;
-}
-body.phone #lookPick {
-  max-width: none;
 }
 
 /* top bar: names, then icons */
@@ -115,7 +113,8 @@ body.phone #top {
 body.phone #top .who {
   padding: 4px 8px;
   font-size: var(--fs-17);
-  max-width: 26vw;
+  max-width: 36vw;
+  min-width: 3.6em; /* a name keeps a few letters: the bar holds few buttons (the rest is under MENU) */
 }
 body.phone #top .who.me b::after {
   content: '';
@@ -822,10 +821,12 @@ body.phone #sheet button.chip.item img {
 }
 
 /* the screen-filter menu */
-body.phone #lookMenu {
+body.phone #lookMenu,
+body.phone #topMenu {
   width: min(280px, 92vw);
 }
-body.phone #lookMenu button {
+body.phone #lookMenu button,
+body.phone #topMenu button {
   min-height: 44px;
 }
 

@@ -2,6 +2,7 @@
 import { toggleFilterMenu } from './display.js';
 import { h, $, fmt, fill, toast } from '../core/dom.js';
 import { audio } from '../core/audio.js';
+import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
@@ -9,13 +10,54 @@ import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
 import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
-import { showOverview, showSaveLoad, setKeepSets, pickStage, syncAside } from '../story/director.js';
+import { showOverview, showSaveLoad, setKeepSets, pickStage, syncAside, guidedCtx } from '../story/director.js';
 import { benchOffered, benchName, liveName, liveThumb, leaveBench } from '../story/bench.js';
 import { showEnding } from '../story/ending.js';
 import { shareLink, copyLink } from './invite.js';
 
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
 const directorBar = () => !app.S.rpg && (app.S.you === 'director' || isHotseat());
+/** Back to the start screen, whoever you are: the story goes on, and Continue there brings you back (a turn not yet
+ * sent is kept). Asked first only when the last changes could not be saved. */
+const exitStory = () => (app.S.rpg ? leave() : guidedCtx.leave());
+const EXIT_TITLE = 'Leave: back to the start screen — the story goes on, and Continue there brings you back';
+/** On a phone the top bar keeps the names, the story so far, the Director's two hubs and the sound; the rest waits
+ * under MENU: the invite link, the screen filter, the computer layout, and leaving. */
+function phoneMenu(anchor) {
+  if (overlayOpen('topMenu')) return closeOverlay('topMenu');
+  const r = anchor.getBoundingClientRect(),
+    close = () => closeOverlay('topMenu'),
+    away = (ev) => {
+      if (!menu.contains(ev.target) && !anchor.contains(ev.target)) close();
+    };
+  const menu = openOverlay('topMenu', { onEscape: close, onClose: () => document.removeEventListener('pointerdown', away) });
+  menu.style.cssText = `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px`;
+  const item = (attrs, name, hint, fn) =>
+    h(
+      'button',
+      {
+        ...attrs,
+        onclick: () => {
+          close();
+          fn();
+        },
+      },
+      name,
+      h('small', {}, hint),
+    );
+  menu.replaceChildren(
+    h('b', {}, 'Menu'),
+    item({ id: 'menuLink' }, 'Invite link', `Story code ${app.code} — send it to whoever should join`, shareLink),
+    item({ id: 'fxBtn', 'aria-label': 'Screen filter' }, 'Screen filter', 'How the picture looks on this phone', () => toggleFilterMenu(anchor)),
+    item({ id: 'devBtn', 'aria-label': 'Phone or computer layout' }, 'Computer layout', 'The screen as it is on a computer', () =>
+      setDevice('computer', true),
+    ),
+    item({ id: 'exitBtn', 'aria-label': 'Leave' }, 'Leave the story', 'Back to the start screen — Continue there brings you back', exitStory),
+  );
+  setTimeout(() => {
+    if (menu.isConnected) document.addEventListener('pointerdown', away);
+  }, 0);
+}
 /** The scene of the map the stage shows (preparing a campaign: the one being worked on). */
 function sceneName() {
   const sc = myTurn() && app.draft ? app.draft : app.S.scene,
@@ -64,27 +106,28 @@ export function renderChrome(force) {
       'span',
       {
         title: roleName(role),
-        class: 'who' + (app.S.you === role && !isHotseat() ? ' me' : '') + (!app.S.ended && app.S.whose === role ? ' turn' : ''),
+        class:
+          'who' + (app.S.you === role && !isHotseat() ? ' me' : '') + (!app.S.ended && app.S.whose === role && app.S.joined[role] ? ' turn' : ''), // (an empty seat plays nothing)
       },
       h('i', { class: 'dot' + (app.S.online[role] ? ' on' : '') }),
       h('b', {}, app.S.joined[role] ? app.S.names[role] : '…'),
       app.S.bot === role ? h('small', {}, ' cpu') : null,
     );
   $('#top').classList.toggle('both', isHotseat()); // one person on both sides: a phone shows only whose turn it is
+  const phone = isPhone();
   fill(
     $('#top'),
     who('director'),
     who('player'),
     h('span', { class: 'grow storyname' }, app.S.info.title ? `“${app.S.info.title}”` : ''),
-    h(
-      'button',
-      { class: 'code', 'aria-label': 'Copy the invite link', title: 'Copy the invite link', onclick: copyLink },
-      'LINK',
-      h('span', { class: 'codetxt' }, ' ' + app.code),
-    ),
-    app.S.rpg
-      ? h('button', { onclick: () => leave(), 'aria-label': 'Leave', title: 'Back to the title screen' }, 'EXIT')
-      : h('button', { onclick: openStory, 'aria-label': 'Story so far', title: 'Story so far' }, 'LOG'),
+    !phone &&
+      h(
+        'button',
+        { class: 'code', 'aria-label': 'Copy the invite link', title: 'Copy the invite link', onclick: copyLink },
+        'LINK',
+        h('span', { class: 'codetxt' }, ' ' + app.code),
+      ),
+    !app.S.rpg && h('button', { onclick: openStory, 'aria-label': 'Story so far', title: 'Story so far' }, 'LOG'),
     directorBar() &&
       h(
         'button',
@@ -121,26 +164,35 @@ export function renderChrome(force) {
       },
       audio.icon,
     ),
-    h(
-      'button',
-      {
-        id: 'fxBtn',
-        'aria-label': 'Screen filter',
-        title: 'Screen filter: how the picture looks on this device',
-        onclick: (e) => toggleFilterMenu(e.currentTarget),
-      },
-      'FX',
-    ),
-    h(
-      'button',
-      {
-        id: 'devBtn',
-        onclick: () => setDevice(isPhone() ? 'computer' : 'phone', true),
-        'aria-label': 'Phone or computer layout',
-        title: 'Switch between the phone and the computer layout',
-      },
-      isPhone() ? 'PHONE' : 'PC',
-    ),
+    !phone &&
+      h(
+        'button',
+        {
+          id: 'fxBtn',
+          'aria-label': 'Screen filter',
+          title: 'Screen filter: how the picture looks on this device',
+          onclick: (e) => toggleFilterMenu(e.currentTarget),
+        },
+        'FX',
+      ),
+    !phone &&
+      h(
+        'button',
+        {
+          id: 'devBtn',
+          onclick: () => setDevice('phone', true),
+          'aria-label': 'Phone or computer layout',
+          title: 'Switch between the phone and the computer layout',
+        },
+        'PC',
+      ),
+    !phone && h('button', { id: 'exitBtn', onclick: exitStory, 'aria-label': 'Leave', title: EXIT_TITLE }, 'EXIT'),
+    phone &&
+      h(
+        'button',
+        { id: 'menuBtn', 'aria-label': 'Menu', title: 'Invite link, screen filter, layout, leave', onclick: (e) => phoneMenu(e.currentTarget) },
+        'MENU',
+      ),
   );
 
   const b = $('#banner');

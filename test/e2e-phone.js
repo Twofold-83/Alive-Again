@@ -26,6 +26,31 @@ suite('E2E-PHONE', 3132, async (t) => {
   await fits('start screen');
   await x.shot('ph-0-home');
 
+  /* a story for two: the names in the top bar keep their letters, the rarer buttons wait under MENU */
+  {
+    const code = await x.start({ as: 'director', name: 'Dorothea' }),
+      pc = await t.open();
+    await pc.join(code, 'Bartholomew');
+    await p.waitForFunction(() => document.querySelectorAll('#top .dot.on').length === 2);
+    const boxes = await p.evaluate(() =>
+      [...document.querySelectorAll('#top .who b, #top button')].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [e.tagName, Math.round(r.left), Math.round(r.right)];
+      }),
+    );
+    const names = boxes.filter((b) => b[0] === 'B'),
+      buttons = boxes.filter((b) => b[0] === 'BUTTON');
+    assert(names.length === 2 && names.every(([, l, r]) => r - l >= 30), 'each name keeps a few letters: ' + JSON.stringify(boxes));
+    assert(names[1][2] <= buttons[0][1], 'no name runs under a button: ' + JSON.stringify(boxes));
+    await fits('a story for two');
+    await p.tap('#menuBtn');
+    for (const id of ['#menuLink', '#fxBtn', '#devBtn', '#exitBtn']) await inView(id);
+    await x.shot('ph-0b-menu');
+    await p.tap('#exitBtn'); // every role can leave: back to the start screen
+    await p.waitForSelector('#home:not([hidden])');
+    await pc.p.context().close();
+  }
+
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
   await p.tap('#hotseat');
@@ -161,6 +186,7 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('#padSword');
   await p.waitForFunction((a) => window.rpgDebug.st.hero.atk > a, atk); // the sword button swings
   await x.shot('ph-4-dungeon');
+  await p.tap('#menuBtn'); // the layout switch is under MENU on a phone
   await p.tap('#devBtn');
   assert(!(await phone()), 'the top bar switches layouts');
   assert(await p.locator('#rpgPad').isHidden());

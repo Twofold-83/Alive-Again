@@ -24,7 +24,10 @@
 <body>
 
 <main id="home" class="screen">
-  <button id="homeSound" aria-label="Sound" title="Sound"></button>
+  <div class="homecorner">
+    <button id="homeSound" aria-label="Sound" title="Sound"></button>
+    <button id="homeFx" aria-label="Screen filter" title="Screen filter: how the picture looks on this device">FX</button>
+  </div>
   <div class="titlecol">
     <h1 class="gametitle">Twofold</h1>
     <p class="tag">A story told by two.<br>One plays the hero. One plays the whole world.</p>
@@ -35,7 +38,6 @@
       <button data-dev="phone">Phone</button>
       <button data-dev="computer">Computer</button>
     </div>
-    <select id="lookPick" aria-label="Screen filter"></select>
     <p id="invite" class="invite" hidden></p>
     <input id="name" maxlength="20" placeholder="Your name" autocomplete="nickname" enterkeyhint="done">
     <div id="typePick" class="typepick">

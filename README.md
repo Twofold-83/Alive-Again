@@ -34,7 +34,12 @@ mount a persistent disk there if stories should survive redeploys.
    - **Player:** walk, speak, act on things, strike a pose, answer what was asked, roll, fight.
    - **Director:** everything else — see below.
 4. Ten seconds before the clock runs out a note says so; then the turn is sent as it stands.
-5. LOG in the top bar replays the whole story and can download it as a file.
+5. LOG in the top bar replays the whole story and can download it as a file (← → turn its pages, Space plays and
+   pauses, Escape closes it).
+6. EXIT in the top bar, for everyone, goes back to the start screen: the story goes on, and Continue there brings you
+   back (a turn not yet sent is kept). Someone who joins a story whose two seats are taken is asked first whether to
+   watch it; a watcher's panel says who directs and who plays. A story started as the Player waits with "Waiting for
+   your Director" until one joins.
 
 ### How a finished turn is shown
 
@@ -497,7 +502,8 @@ from tired faces to plague doctors and drowned girls, 417 torsos, 255 arms, 262 
 
 ## Screen filters
 
-The **FX** button in the top bar (and the start screen) changes how the picture looks on
+The **FX** button in the top bar (and the same button, with the same menu, in the start screen's corner beside the
+sound) changes how the picture looks on
 your own device: Old monitor, Clean, Green screen, Amber screen, Black and white, Old
 photograph, Moonlight, Fever, Worn tape. It is remembered in the browser and changes
 nothing for the other person. (`public/shell/display.js`, the looks are CSS.)
@@ -505,7 +511,10 @@ nothing for the other person. (`public/shell/display.js`, the looks are CSS.)
 ## Phone or computer
 
 The start screen asks what you are playing on (it guesses the first time and remembers).
-The PHONE/PC button in the top bar switches at any time.
+The PC button in the top bar (on a phone: MENU, Computer layout) switches at any time. In a narrow window the top
+bar drops the story code and puts what does not fit on a second row rather than squeezing a name; on a phone it keeps
+the names, LOG, the Director's SAVE and CAMP and the sound, and MENU holds the invite link, the screen filter, the
+layout and Leave.
 
 **Phone mode** is laid out for one thumb in portrait: the stage fills the width on top,
 the tools scroll under it, and the button that ends your turn stays at the bottom. Touch

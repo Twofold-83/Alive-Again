@@ -2,6 +2,7 @@
 import { h, $, day } from '../core/dom.js';
 import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
+import { ask } from '../core/ask.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { kept, initKept, savedGame, getPictures } from '../core/kept.js';
@@ -184,7 +185,9 @@ async function join(c, quiet) {
   errEl.textContent = '';
   try {
     await initKept();
-    await api(`/api/rooms/${c}/join`, { token: app.token, name: myName() });
+    const { role } = await api(`/api/rooms/${c}/join`, { token: app.token, name: myName() });
+    /* both seats are taken: told before going in (nothing is kept of a watcher who goes back) */
+    if (role === 'spectator' && !quiet && !(await ask('Both seats of this story are taken. Watch it instead?', { yes: 'Watch', no: 'Back' }))) return;
     enter(c);
   } catch (e) {
     errEl.textContent = e.status === 404 ? 'No story with that code' : e.message;

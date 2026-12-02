@@ -7,7 +7,19 @@ suite('E2E-DOLLS', 3133, async (t) => {
   const x = await t.open(),
     p = x.p;
   await p.goto(t.base);
-  assert.equal(await p.locator('#lookPick option').count(), 9, 'nine screen filters on the start screen');
+  /* the start screen has the same FX button and menu as a story's top bar */
+  await p.click('#homeFx');
+  assert.equal(await p.locator('#lookMenu button').count(), 9, 'nine screen filters on the start screen');
+  await p.click('[data-look=amber]');
+  assert(
+    await p.evaluate(() => document.body.classList.contains('look-amber') && !document.getElementById('lookMenu')),
+    'chosen, and the menu closes',
+  );
+  await p.click('#homeFx');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('#lookMenu').count(), 0, 'Escape closes it');
+  await p.click('#homeFx');
+  await p.click('[data-look=crt]');
   await x.start({ type: 'adventure', as: 'both' });
   const angle = (sel) => p.evaluate((s) => document.querySelector(s).style.transform, sel);
 
