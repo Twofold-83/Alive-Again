@@ -133,6 +133,25 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.click('#mutHead');
   await p.click('#mutArm');
   assert.equal(await p.locator('#dollmaker .poserstage .dpart.x').count(), 2);
+  const outside = () =>
+    p.evaluate(() => {
+      const box = document.querySelector('#dollmaker .poserstage').getBoundingClientRect();
+      return Math.max(
+        ...[...document.querySelectorAll('#dollmaker .poserstage .dpart')].map((d) => {
+          const b = d.getBoundingClientRect();
+          return Math.max(box.top - b.top, b.bottom - box.bottom, box.left - b.left, b.right - box.right);
+        }),
+      );
+    });
+  assert((await outside()) <= 1, 'the figure is shrunk to keep its mutations inside its box');
+  // every change can be taken back: Surprise me, then Ctrl+Z (or the Undo button)
+  const look = () => p.evaluate(() => [...document.querySelectorAll('#dollmaker .poserstage .dpart img')].map((i) => i.getAttribute('src')).join());
+  const mutant = await look();
+  await p.click('#dollRandom');
+  assert.notEqual(await look(), mutant);
+  await p.keyboard.press('Control+z');
+  assert.equal(await look(), mutant, 'Ctrl+Z gives the figure back');
+  assert(!(await p.isDisabled('#dollUndo')), 'and Undo can go further back');
   // drag the right arm up: it turns about the shoulder
   const arm = await p.locator('#dollmaker .dpart.ar').boundingBox();
   await p.mouse.move(arm.x + arm.width / 2, arm.y + arm.height * 0.8);
@@ -143,6 +162,9 @@ suite('E2E-DOLLS', 3133, async (t) => {
   assert.match(turned, /rotate\(-1\d\d(\.\d+)?deg\)/, 'dragging turns the arm: ' + turned);
   await p.click('#dollKeep');
   await p.waitForSelector('.castitem');
+  await p.waitForSelector('#dollKeep.done'); // (once the device has kept it)
+  assert.equal(await p.textContent('#dollKeep'), 'Kept in your cast', 'the button says so (no note over the buttons)');
+  assert.match(await p.innerText('.castitem'), /Remove/, 'a kept character says how to take it out of the cast');
   await x.shot('d-1-maker');
   await p.click('#dollAct0');
   await p.waitForSelector('.thingbtns');

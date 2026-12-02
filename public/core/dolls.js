@@ -56,6 +56,40 @@ export const POSES = [
   ['Stagger', [-24, 44, -12, -18, 30]],
 ];
 
+/** How far a figure's mutations reach out of the figure (0, 0 to 16, 33), in figure pixels, each turned about its
+ * joint: { top, bottom } — what its box needs above and below it to hold them all. */
+export function dollReach(parts) {
+  let y0 = 0,
+    y1 = DOLL_H;
+  for (const e of parts.x || []) {
+    const g = RIG[{ h: 'h', a: 'al', l: 'lr' }[e.id[0]]],
+      t = ((e.r || 0) * Math.PI) / 180;
+    for (const [dx, dy] of [
+      [-g.px, -g.py],
+      [g.w - g.px, -g.py],
+      [-g.px, g.h - g.py],
+      [g.w - g.px, g.h - g.py],
+    ]) {
+      const y = e.y + g.py + dx * Math.sin(t) + dy * Math.cos(t);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+  }
+  return { top: -y0, bottom: y1 - DOLL_H };
+}
+
+/** Keep a figure inside its box: room is made above and below for the mutations that reach out of it, and the whole
+ * is shrunk to the height of a plain figure. A doll of class "fit" takes --fit as its size (stage.css); the character
+ * maker's big one has a rule of its own. */
+export function fitDoll(el, parts) {
+  const { top, bottom } = dollReach(parts),
+    over = (n) => Math.max(0, n);
+  el.style.marginTop = u(over(top).toFixed(2));
+  el.style.marginBottom = u(over(bottom).toFixed(2));
+  el.style.setProperty('--fit', Math.min(1, DOLL_H / (DOLL_H + over(top) + over(bottom))).toFixed(3));
+  return el;
+}
+
 export const isDoll = (asset) => typeof asset === 'string' && asset.startsWith('d:');
 export function dollParts(asset) {
   const m = /^d:(h\d+)\.(t\d+)\.(a\d+)\.(l\d+)((?:~[^~]+)*)$/.exec(asset || '');

@@ -96,6 +96,24 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.waitForSelector('.ghead');
   await x.shot('ph-3b-director');
 
+  /* the character maker: Close on the title's line, every row wraps, every button in reach, the figure in sight */
+  for (let i = 0; i < 3 && !(await p.locator('.gopt:has-text("Character maker")').count()); i++) await p.tap('.gback');
+  await p.tap('.gopt:has-text("Character maker")');
+  await p.waitForSelector('.dollgrid button');
+  await fits('character maker');
+  const [ttl, cls] = await Promise.all(['#dollmaker > header > b', '#dollClose'].map((s) => p.locator(s).boundingBox()));
+  assert(Math.abs(ttl.y + ttl.height / 2 - (cls.y + cls.height / 2)) < 12, 'Close stays on the line of the title');
+  for (const sel of ['[data-pose="Stagger"]', '#dollAct0', '#dollAct1', '#dollEdit', '#dollKeep']) {
+    await p.locator(sel).scrollIntoViewIfNeeded();
+    await inView(sel);
+  }
+  await p.locator('.dollgrid').scrollIntoViewIfNeeded();
+  await inView('#dollmaker .poserstage'); // picking parts, the figure stays in sight above them
+  await p.tap('.dollgrid button >> nth=2');
+  assert(!(await p.locator('#dollUndo').isDisabled()), 'a part picked can be taken back');
+  await x.shot('ph-3c-maker');
+  await p.tap('#dollClose');
+
   /* held sideways: the stage keeps to its column under the banner, and the menu is in reach there too */
   const side = await t.open({ device: 'iPhone 13 landscape' }),
     sp = side.p;

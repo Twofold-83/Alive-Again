@@ -103,6 +103,8 @@ const ov = overlay('#spriteed', draw, { make: true }),
     ov.close();
     document.removeEventListener('keydown', keys, true);
   };
+/** Is the sprite editor open? (The character maker under it leaves the keys to it.) */
+export const spriteEditorOpen = () => !root().hidden;
 /** Close, or Escape: a drawing that is not kept yet is asked about first — nothing drawn is lost without a word. */
 async function leave() {
   if (

@@ -821,9 +821,21 @@ body.phone #sheet button.chip.item img {
   height: 30px;
 }
 
-/* the character maker and the screen-filter menu */
+/* the screen-filter menu */
+body.phone #lookMenu {
+  width: min(280px, 92vw);
+}
+body.phone #lookMenu button {
+  min-height: 44px;
+}
+
+/* the character maker. Upright: one column that scrolls under the figure, which stays in sight at the top; the rows
+   of poses and buttons wrap; the header is the title and Close, then the figure's own buttons. Sideways: the figure
+   and its buttons on the left, the parts on the right, each scrolling. */
 body.phone #dollmaker > header {
   flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 6px;
   padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
 }
 body.phone #dollmaker > header .small {
@@ -831,47 +843,99 @@ body.phone #dollmaker > header .small {
 }
 body.phone .dollbody {
   flex-direction: column;
-}
-body.phone .dollleft {
-  flex: none;
-  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 6px;
-  justify-content: flex-start;
+  padding: 0 8px;
+}
+body.phone .dollleft,
+body.phone .dollleft .poser {
+  display: contents;
 }
 body.phone .dollleft .poserstage {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
   padding: 12px 0 6px;
 }
 body.phone .dolltools {
   width: auto;
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  overflow: visible;
+  padding: 4px 0 calc(14px + env(safe-area-inset-bottom));
 }
 body.phone .dollgrid {
   grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  flex: none;
+  height: max(200px, calc(100dvh - 440px)); /* the parts fill the screen under the figure once scrolled to */
 }
-body.phone #lookMenu {
-  width: min(280px, 92vw);
-}
-body.phone #lookMenu button {
-  min-height: 44px;
-}
-body.phone .dollleft .doll.big {
-  font-size: 74px;
+body.phone #dollmaker .poserstage .doll.big {
+  font-size: calc(74px * var(--fit, 1));
 }
 body.phone .dollleft .poser small {
   display: none;
 }
 body.phone .dollleft .chips,
 body.phone .dollacts {
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
   justify-content: flex-start;
-  width: 100%;
 }
 body.phone .dollleft .chips button,
 body.phone .dollacts button {
-  flex: none;
   white-space: nowrap;
+}
+body.phone .dollacts button {
+  flex: 1 1 auto;
+}
+@media (orientation: portrait) {
+  body.phone #dollmaker > header > b {
+    flex: 1;
+  }
+  body.phone #dollmaker > header > .grow {
+    order: 2;
+    flex-basis: 100%; /* the line under the title and Close */
+    height: 0;
+  }
+  body.phone #dollmaker > header > button {
+    order: 3;
+  }
+  body.phone #dollmaker > header > #dollClose {
+    order: 1;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone .dollbody {
+    flex-direction: row;
+    overflow: hidden;
+    gap: 0;
+    padding: 0;
+  }
+  body.phone .dollleft {
+    display: flex;
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  body.phone .dollleft .poser {
+    display: flex;
+    width: 100%;
+  }
+  body.phone .dollleft .poserstage {
+    position: static;
+  }
+  body.phone .dolltools {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px calc(14px + env(safe-area-inset-bottom));
+  }
+  body.phone .dollgrid {
+    flex: 1;
+    height: auto;
+    min-height: 120px;
+  }
 }
 body.phone #mapClose .wide,
 body.phone #slClose .wide,

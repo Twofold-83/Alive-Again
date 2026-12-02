@@ -236,11 +236,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 12px;
   padding: 14px;
   background: var(--black);
   overflow-y: auto;
+}
+/* in the middle when there is room; from the top, scrolling, when there is not (a centred column would hide its top) */
+.dollleft > :first-child {
+  margin-top: auto;
+}
+.dollleft > :last-child {
+  margin-bottom: auto;
 }
 .dollleft .poser {
   width: min(100%, 460px);
@@ -306,6 +312,26 @@
   font-size: 30px;
   padding: 4px 6px;
   min-height: 0;
+}
+.castitem.new > button:first-child {
+  outline: 2px solid var(--accent); /* the one just kept */
+  outline-offset: -2px;
+}
+.castitem .castx {
+  min-height: 0;
+  padding: 1px 5px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.castitem .castx:hover {
+  color: var(--bad-hi);
+}
+#dollKeep.done {
+  color: var(--accent);
+}
+/* the big figure: shrunk to keep its mutations inside its box (core/dolls.js fitDoll) */
+#dollmaker .poserstage .doll.big {
+  font-size: calc(150px * var(--fit, 1));
 }
 
 /* ---- the sprite editor ---- */

@@ -1012,6 +1012,9 @@
   vertical-align: bottom;
   flex: none;
 }
+.doll.fit {
+  font-size: calc(1em * var(--fit, 1)); /* shrunk to keep its mutations inside the box it is shown in (dolls.js fitDoll) */
+}
 .dpart {
   position: absolute;
   transition: transform 0.45s ease;
