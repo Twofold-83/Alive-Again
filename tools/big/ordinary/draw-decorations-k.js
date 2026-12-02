@@ -86,25 +86,27 @@ module.exports = (kit, add, H) => {
       R: hex('#c88a9a'),
       k: hex('#3a3028'),
     };
-    const green = ['gGgGGgGgGGgG', 'GqpGgGgGgRrg', '.gpdgGdgGrg.'];
-    /* the four candles: how tall each still is */
+    const green = ['gGgGdGGgGdgGgGg', 'GqpGgGgdGgGgRrG', '.gpdGgGgGdGgrg.'];
+    /* the four candles, four pixels apart so that the table shows between them: how tall each still is */
     const wreath = (c, tall, lit, oy = 0) => {
-      put(c, green, pal, 1, 4 + oy);
-      [2, 5, 8, 11].forEach((x, n) => {
+      put(c, green, pal, 1, 5 + oy);
+      [2, 6, 10, 14].forEach((x, n) => {
         const h = tall[n],
-          y = 3 + oy;
+          y = 4 + oy;
         for (let j = 0; j < h; j++) c.set(x, y - j, j === h - 1 && h > 1 ? pal.i : pal.I);
         if (lit[n]) (c.set(x, y - h, FLAME), c.set(x, y - h - 1, FLAMEL));
         else if (lit.length) c.set(x, y - h, pal.k); // a burnt wick
       });
     };
     add('advent-wreath-candles', {
+      w: 17,
+      h: 9,
       f(c, used) {
-        if (!used) return wreath(c, [3, 3, 3, 3], []);
-        wreath(c, [3, 2, 3, 0], [1, 1, 1, 0], 2); // two rows more above, for the flames
-        return soft(c, () => dots(c, SMOKE, [11, 4, 12, 3, 11, 2, 12, 1]));
+        if (!used) return wreath(c, [4, 4, 4, 4], []);
+        wreath(c, [4, 3, 4, 1], [1, 1, 1, 0], 2); // two rows more above, for the flames
+        return soft(c, () => dots(c, SMOKE, [14, 4, 15, 3, 14, 2, 15, 1]));
       },
-      us: [14, 10],
+      us: [17, 11],
     });
   }
   {
@@ -157,8 +159,17 @@ module.exports = (kit, add, H) => {
     add('paper-chains-christmas', {
       f: (c, used) => (used ? fallen(c, 24, 11, true) : swag(c, 26, 3, true)),
       us: [13, 26],
-      s: (c, used) => (used ? fallen(c, 24, 7, false) : swag(c, 10, 3, false)),
-      sw: 12,
+      /* turned: three loops in a deep sag, a link edge-on between each two */
+      s(c, used) {
+        if (used) return fallen(c, 24, 5, true);
+        loop(c, 1, 1, TONES[1]);
+        c.col(4, 3, 4, D(TONES[2]));
+        loop(c, 5, 4, TONES[3]);
+        c.col(8, 3, 4, D(TONES[4]));
+        loop(c, 9, 1, TONES[0]);
+      },
+      sw: 13,
+      sh: 9,
       sus: [9, 26],
     });
   }
@@ -331,23 +342,39 @@ module.exports = (kit, add, H) => {
       b: hex('#5a7690'),
       c: hex('#d0c8a8'),
     };
-    const hoops = ['...gGGg...', '.gpGggGwg.', '.G..gG..y.', 'g...Gp...G', 'w...gG...g', 'G...yg...p', '.g..Gg..G.', '.GygGgwgg.', '...gGpg...'],
-      hang = ['...rbcp...', '..r.bc.p..', '.r..b.c.p.'],
-      fly = ['...gGpgr......', '....b.c.rr....', '.....b.c..rr..', '......b.cc..r.'],
-      turned = ['..gGg..', '.GpgwG.', 'gG...gy', 'Gg...Gg', 'wG...pG', 'gy...gG', 'Gg...Gw', '.GgpGg.', '..GgG..'],
-      hangT = ['..rbc..', '.r.b.c.', '.r.b.c.'],
-      flyT = ['..GgGr....', '...b.c.rr.', '....b.c..r', '.....b.c..'];
+    /* one hoop a ring, the other edge-on down its middle, wide enough apart to see through; turned a quarter the
+       two lie over each other as one narrow ring */
+    const hoops = [
+        '...gGpGg...',
+        '.wG..g..Gy.',
+        '.g...G...g.',
+        'G....g....p',
+        'g....y....G',
+        'p....G....g',
+        'G....g....w',
+        'g....G....G',
+        '.G...p...g.',
+        '.yg..G..Gg.',
+        '...GgGwg...',
+      ],
+      hang = ['...r.b.c.p...', '...r.b.c.p...', '..r..b.c..p..', '..r..b..c.p..'],
+      fly = ['.....rbcp.......', '......b.c.pp....', '......rb.c..pp..', '.......rr.cc...p', '.........r..c...'],
+      turned = ['..gGpg..', '.wG..Gy.', '.g....g.', 'G......p', 'g......G', 'p......g', 'G......w', 'g......G', '.G....g.', '.yg..Gg.', '..GpGg..'],
+      hangT = ['..r.b.c..', '..r.b.c..', '.r..b..c.', '.r..b..c.'],
+      flyT = ['...rbc......', '....b.cc....', '....rb..cc..', '.....rr...c.'];
     add('may-garland-hoop', {
+      w: 13,
+      h: 17,
       f(c, used) {
         put(c, hoops, pal);
-        put(c, used ? fly : hang, pal, 1, used ? 9 : 10);
+        put(c, used ? fly : hang, pal, 0, 12);
       },
       u: [0, 0, 4],
       s(c, used) {
         put(c, turned, pal);
-        put(c, used ? flyT : hangT, pal, 1, used ? 9 : 10);
+        put(c, used ? flyT : hangT, pal, 0, 12);
       },
-      sw: 9,
+      sw: 10,
       su: [0, 0, 3],
     });
   }
@@ -633,35 +660,46 @@ module.exports = (kit, add, H) => {
       e: hex('#d6d2c4'),
       p: hex('#c8ac7c'),
     };
-    const rack = ['..wWWWw..', 'WWWWWWWWw', 'WawbwgwyW', 'dsdsdsdsd', 'wSwTwSwSw', 'wwwwwwwww', 'wgwywewbw', 'dsdsdsdsd', 'wSwSwTwSw', 'wwwwwwwww'],
-      side = ['..www.', '.dWWWw', '.dwawb', 'ddsdsd', 'SdwSwT', '.dwwww', '.dwgwy', 'ddsdsd', 'SdwSwS', '.dwwww'];
+    /* three spoons to a row, each a crest, a thin handle through the rail and a round bowl, on a dark board */
+    const rack = [
+        '....WWWWW....',
+        '.WWWWWWWWWWW.',
+        'WdaddybdddgdW',
+        'WdsdddsdddsdW',
+        'wwswwwswwwsww',
+        'WSSSdSSSdSSSW',
+        'WdTddddTdddTdW'.slice(0, 13),
+        'WdbdddgdddadW',
+        'WdsdddsdddsdW',
+        'wwswwwswwwsww',
+        'WSSSdSSSdSSSW',
+        'WdTdddTdddTdW',
+      ],
+      side = ['...wW', '...Ww', '..aWw', '..sWw', '.wwWw', '.SSWw', '..TWw', '..bWw', '..sWw', '.wwWw', '.SSWw', '..TWw'],
+      gone = [
+        [5, 2, 'd'],
+        [6, 2, 'p'],
+        [6, 3, 'p'],
+        [6, 4, 'w'],
+        [5, 5, 'p'],
+        [6, 5, 'p'],
+        [7, 5, 'p'],
+        [7, 6, 'd'],
+        [6, 6, 'p'],
+      ],
+      goneT = [
+        [2, 2, '.'],
+        [2, 3, '.'],
+        [1, 5, '.'],
+        [2, 5, 'p'],
+        [2, 6, '.'],
+      ];
     add('souvenir-spoons-rack', {
-      w: 11,
-      f: (c, used) =>
-        put(
-          c,
-          used
-            ? patch(rack, [
-                [5, 2, 'p'],
-                [5, 3, 'p'],
-                [5, 4, 'p'],
-              ])
-            : rack,
-          pal,
-        ),
-      s: (c, used) =>
-        put(
-          c,
-          used
-            ? patch(side, [
-                [3, 2, 'p'],
-                [3, 3, 'p'],
-                [3, 4, 'p'],
-              ])
-            : side,
-          pal,
-        ),
-      sw: 8,
+      w: 15,
+      h: 14,
+      f: (c, used) => put(c, used ? patch(rack, gone) : rack, pal),
+      s: (c, used) => put(c, used ? patch(side, goneT) : side, pal),
+      sw: 7,
     });
   }
 };
