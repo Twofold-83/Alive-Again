@@ -18,6 +18,7 @@ import { SPRITE_WIDTH } from '../shared/scene-model.js';
 import { kept } from './kept.js';
 import { LEGACY_SPRITES } from './legacy-sprites.js';
 import { BACKDROPS } from '../shared/backdrops.js'; // plain data, shared with the server
+import { readName, theName } from '../shared/names.js';
 
 /* ---------- the pixel-art library (public/px, made by tools/make-sprites.js) ----------
  * Asset ids p:<slug>. PIXEL holds its categories once loaded; each has a group:
@@ -166,32 +167,19 @@ export function pictureOf(code, asset, view, used) {
 /** The library entry of a sprite, of the pixel-art library or of the first one (s:), or null. */
 const libItem = (asset) =>
   (asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null) || null;
-/* words that never end a name */
-const SMALL = new Set(['a', 'an', 'the', 'of', 'with', 'in', 'on', 'and', 'at', 'to', 'into', 'for', 'from', 'by', 'one', 'two', 'three']);
 /** A library thing as a person would call it: "Hospital cot", "Innkeeper", "Wooden treasure chest", "Row of rusty
- * lockers". Its description is a list of words to search by, so it is read up to the last of its first five words
- * that its id shares (the id says what it is), four words at most; the Ordinary things come named. '' when it has none. */
+ * lockers" (the reading is in shared/names.js: the server names things the same way). '' when it has none. */
 export function plainName(asset) {
   const it = libItem(asset);
   if (!it || !it.name || it.glyph) return '';
-  if (/^[A-Z]/.test(it.name)) return it.name;
-  const words = it.name.split(/\s+/),
-    id = asset.slice(2).split('-'),
-    shares = (w) => id.some((x) => w === x || (x.length > 2 && w.startsWith(x) && w.length - x.length <= 2)); // (lockers: locker)
-  let end = 0;
-  for (let i = 0; i < Math.min(5, words.length); i++) if (shares(words[i])) end = i;
-  const out = words.slice(0, Math.min(end, 3) + 1);
-  while (out.length > 1 && SMALL.has(out[out.length - 1])) out.pop();
-  const s = out.join(' ');
-  return s[0].toUpperCase() + s.slice(1);
+  return readName(it.name, asset.slice(2));
 }
 /** Short text for an asset, for sentences like "reaches for the wooden treasure chest" (or its own name). */
 export function assetLabel(asset, name) {
   if (asset.startsWith('d:')) return name || 'the figure';
   const v = spriteView('', asset);
   if (v.glyph) return name || v.glyph;
-  const plain = plainName(asset);
-  return name || (plain ? 'the ' + plain[0].toLowerCase() + plain.slice(1) : 'it');
+  return name || theName(plainName(asset)) || 'it';
 }
 /** Catalog facts about a pixel sprite: { kind: 'floor'|'wall' } for tiles, { solid } for props. */
 export function pixelInfo(asset) {

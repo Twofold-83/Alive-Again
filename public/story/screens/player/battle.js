@@ -11,6 +11,12 @@ export function screenBattle(kit) {
   const ctx = {
     hpStat,
     heroHp: () => (hpStat ? hpStat.value : me && me.hp != null ? me.hp : 10),
+    heroMax: () => (hpStat ? (hpStat.max ?? hpStat.value) : me && me.hp != null ? me.maxHp : 10),
+    /** Health back in full (after a lost fight the hero has none left, and no battle can begin). */
+    heal: () => {
+      if (hpStat) hpStat.value = hpStat.max ?? hpStat.value;
+      else if (me && me.hp != null) me.hp = me.maxHp;
+    },
     armed: d.entities.some((e) => e.tie && e.tie.to === d.heroId),
   };
   if (!d.battle) battleSetup(kit, ctx);
@@ -37,8 +43,8 @@ function dramaToggle(kit, on, set) {
 }
 
 /** Before the battle: who the enemies are, how hard it is, and how dramatic. */
-function battleSetup(kit, { hpStat, heroHp, armed }) {
-  const { p, d, S, me, done, head, view, label, entityGrid } = kit;
+function battleSetup(kit, { hpStat, heroHp, heroMax, heal, armed }) {
+  const { p, d, S, me, done, head, view, edit, label, entityGrid } = kit;
   head(
     'Start a battle',
     `Pick the enemies and how hard it is. Then the whole fight is ${S.names.player}’s: you watch every blow, and can pause it whenever you like.`,
@@ -47,9 +53,23 @@ function battleSetup(kit, { hpStat, heroHp, armed }) {
     cand = d.entities.filter((e) => e.id !== d.heroId && !e.tie),
     chosen = cand.filter((e) => G.step.foes.includes(e.id)),
     plan = planBattle(level, { heroHp: heroHp(), weapon: armed, foes: chosen.length });
-  const foes = G.step.foes;
+  const foes = G.step.foes,
+    spent = heroHp() <= 0; // a lost fight left the hero with no health: a battle could not even begin
   add(
     p,
+    heroHp() < heroMax() &&
+      h(
+        'div',
+        { class: 'row', id: 'btHealth' },
+        h(
+          'span',
+          { class: 'grow' + (spent ? ' spent' : ' dim') },
+          spent
+            ? `${S.names.player} has no health left. Give it back before a new battle.`
+            : `${S.names.player} has ${heroHp()} of ${heroMax()} health.`,
+        ),
+        h('button', { id: 'btHeal', class: spent ? 'primary' : '', onclick: edit(heal) }, 'Restore health'),
+      ),
     label('Enemies'),
     cand.length
       ? entityGrid(cand, {
@@ -81,7 +101,7 @@ function battleSetup(kit, { hpStat, heroHp, armed }) {
       {
         class: 'primary gdone',
         id: 'battleStart',
-        disabled: !chosen.length,
+        disabled: !chosen.length || spent,
         onclick: () => {
           for (const e of chosen) e.hp = e.maxHp = plan.foeHp;
           const heroGets = !hpStat && me && me.hp == null;

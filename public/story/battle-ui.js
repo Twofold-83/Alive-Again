@@ -13,13 +13,21 @@ import { send } from '../core/net.js';
 import { app, isHotseat } from '../core/state.js';
 import { glyphNode } from '../core/picture.js';
 import { BATTLE_LEVELS, FOE_MOVES, livingFoes, heroHealth, weaponOf, itemHeals } from '../shared/battle.js';
-import { spriteTitle, assetLabel } from '../core/catalog.js';
+import { plainName, assetLabel } from '../core/catalog.js';
 
-const nameOf = (e) => e.name || spriteTitle(e.asset.startsWith('p:') ? e.asset : 'p:enemy');
+/** What the fight calls a thing, as its lines do (server/sprites.js thingName) but with a capital: "Ghoul". */
+const nameOf = (e) =>
+  e.name ||
+  plainName(e.asset) ||
+  (e.asset.startsWith('d:') && 'Figure') ||
+  (e.asset.startsWith('c:') && (app.S.assets.find((a) => 'c:' + a.id === e.asset) || {}).name) ||
+  'Enemy';
 const levelName = (b) => (BATTLE_LEVELS.find((l) => l[0] === b.level) || [0, ''])[1];
 /** The fight as the stage shows it right now. */
 const fightScene = () => (app.fight && app.fight.frame) || app.S.scene;
 const playing = () => !!app.fight;
+/** The fight was not decided but called off by the Director (shared/battle.js: an 'end' event with result 'stopped'). */
+const calledOff = () => !app.S.scene.battle && !!app.S.fight && (app.S.fight.events || []).some((e) => e.t === 'end' && e.result === 'stopped');
 
 /* ---------- health: one bar each, kept in step with the stage ---------- */
 const bar = (cls, name, hp, max, id) =>
@@ -57,7 +65,7 @@ export function syncBattle() {
     el.querySelector('i').style.width = (now[0] / (now[1] || 1)) * 100 + '%';
     el.classList.toggle('low', now[0] <= now[1] * 0.3);
   }
-  for (const el of document.querySelectorAll('.battlemsg')) el.textContent = (app.fight && app.fight.msg) || '…';
+  for (const el of document.querySelectorAll('.battlemsg')) el.textContent = (app.fight && app.fight.msg) || el.dataset.idle || '…'; // (between lines: what each box says when nothing happens)
 }
 
 /* ---------- the Player ---------- */
@@ -80,15 +88,17 @@ export function battleBox(rebuild) {
     foes = livingFoes(sc),
     menu = app.ui.battleMenu || '',
     busy = playing() || app.battle.busy || !live;
-  const cmd = (id, label, fn, on) => h('button', { 'data-cmd': id, class: on ? 'on' : '', onclick: fn }, label);
+  const cmd = (id, label, fn, on, off) =>
+    h('button', { 'data-cmd': id, class: on ? 'on' : '', disabled: !!off, title: off || null, onclick: fn }, label);
   const open = (id) => () => {
     app.ui.battleMenu = menu === id ? '' : id;
     rebuild();
   };
+  const idle = live && live.paused ? `${app.S.names.director} has paused the battle…` : '…';
   const message = playing()
-    ? (app.fight && app.fight.msg) || '…'
+    ? (app.fight && app.fight.msg) || idle
     : live && live.paused
-      ? `${app.S.names.director} has paused the battle…`
+      ? idle
       : app.battle.busy
         ? '…'
         : menu === 'attack'
@@ -101,7 +111,7 @@ export function battleBox(rebuild) {
     { class: 'battlebox' + (busy ? ' busy' : ''), id: 'battleBox' },
     h('b', { class: 'actlab' }, `Battle — round ${b ? b.round : ''}${b ? ' · ' + levelName(b) : ''}`),
     h('div', { id: 'battleHud' }, hud(sc)),
-    h('div', { class: 'battlemsg', id: 'battleMsg' }, message),
+    h('div', { class: 'battlemsg', id: 'battleMsg', 'data-idle': idle }, message),
     !busy &&
       !(live && live.paused) &&
       h(
@@ -109,7 +119,7 @@ export function battleBox(rebuild) {
         { class: 'battlecmds' },
         cmd('attack', 'Attack', foes.length === 1 ? () => battleCmd('attack', { id: foes[0].id }) : open('attack'), menu === 'attack'),
         cmd('defend', 'Defend', () => battleCmd('defend')),
-        cmd('item', `Item (${sc.sheet.inv.length})`, open('item'), menu === 'item'),
+        cmd('item', `Item (${sc.sheet.inv.length})`, open('item'), menu === 'item', !sc.sheet.inv.length && 'You carry nothing'),
         cmd('escape', `Escape (${live.flee}%)`, () => battleCmd('escape')),
       ),
     !busy &&
@@ -147,7 +157,14 @@ export function watchCard() {
     b = sc.battle || live;
   if (!b) return null;
   if (isHotseat() && !live)
-    return h('div', { class: 'card', id: 'liveCard' }, h('h3', {}, 'The battle is decided'), h('p', { class: 'dim' }, 'Watch the last round…'));
+    return calledOff()
+      ? h(
+          'div',
+          { class: 'card', id: 'liveCard' },
+          h('h3', {}, 'The battle is called off'),
+          h('p', { class: 'dim' }, 'Nobody wins. The turn comes back to you.'),
+        )
+      : h('div', { class: 'card', id: 'liveCard' }, h('h3', {}, 'The battle is decided'), h('p', { class: 'dim' }, 'Watch the last round…'));
   const both = isHotseat(), // one person plays both sides: the Player's panel already shows the fight
     foes = live ? livingFoes(app.S.scene) : [],
     who = h(
@@ -157,7 +174,14 @@ export function watchCard() {
         .filter((e) => !e.tie)
         .map((e) => h('option', { value: e.id }, e.id === app.S.scene.heroId ? app.S.names.player : e.name || assetLabel(e.asset))),
     ),
-    line = h('input', { id: 'liveSayText', class: 'grow', maxlength: 160, placeholder: 'A line, spoken at once…', enterkeyhint: 'send' });
+    line = h('input', {
+      id: 'liveSayText',
+      class: 'grow',
+      maxlength: 160,
+      placeholder: 'A line…',
+      title: 'A line, spoken at once',
+      enterkeyhint: 'send',
+    });
   const speak = () => {
     const text = line.value.trim();
     if (!text) return;
@@ -175,9 +199,9 @@ export function watchCard() {
     !both &&
       h(
         'div',
-        { class: 'battlemsg' },
+        { class: 'battlemsg', 'data-idle': live && live.paused ? 'Paused. The fight waits for you.' : '…' },
         playing()
-          ? (app.fight && app.fight.msg) || '…'
+          ? (app.fight && app.fight.msg) || (live && live.paused ? 'Paused. The fight waits for you.' : '…')
           : live && live.paused
             ? 'Paused. The fight waits for you.'
             : `${app.S.names.player} is choosing…`,

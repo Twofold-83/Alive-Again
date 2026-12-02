@@ -437,6 +437,8 @@ export function buildFoot() {
     [kids, tight] = [benchFoot(), true]; // another stage on the workbench: the way back to the live one
   else if (!myTurn()) kids = [status(`Waiting for ${S.joined[other()] ? S.names[other()] : 'your partner'}`, turnClock())];
   else if (app.submitting) kids = [status('Sending…')];
+  else if (S.you === 'player' && S.scene.battle && app.cut)
+    kids = [status(S.scene.battle.round > 1 ? 'The battle goes on…' : 'The battle begins…')]; // the turn that leads into it is still playing: nothing of the fight before the stage shows it
   else if (S.you === 'player' && S.scene.battle)
     [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // locked in battle: nothing but its commands until it is over
   else if (S.you === 'director') [kids, tight] = [directorFoot(), true];

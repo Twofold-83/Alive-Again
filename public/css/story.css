@@ -637,7 +637,9 @@ button.foe.on {
   max-width: 34%;
 }
 .liveplan select {
-  min-width: 46%;
+  width: auto; /* as wide as its longest move: the enemy's name keeps the rest of the row */
+  flex: none;
+  max-width: 62%;
 }
 .battlehud .bar.hero i {
   background: #2e4835;
@@ -757,6 +759,13 @@ button.foe.on {
   height: 12px;
   border-radius: 50%;
   flex: none;
+}
+/* the hero's health before a battle, when it is not full: none left, and no battle can begin */
+#btHealth {
+  align-items: center;
+}
+#btHealth .spent {
+  color: var(--bad-hi);
 }
 .estimate {
   margin: 4px 0 0;

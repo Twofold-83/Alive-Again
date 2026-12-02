@@ -6,6 +6,7 @@ import { newScene, walkable, LEVEL_W, LEVEL_H } from '../public/shared/scene-mod
 import { SCENARIOS } from '../public/build/scenarios.js';
 import { MOODS } from '../public/shared/sounds.js';
 import { ENVIRONMENTS } from '../public/shared/environments.js';
+import { seeded } from './seeded.js';
 
 const sprite = (s) => assert(fs.existsSync(`public/px/${s}.png`), 'sprite ' + s);
 for (const t of ROOM_THEMES) {
@@ -237,11 +238,12 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   assert.equal(lucky.dmg, Math.round(unlucky.dmg * 2.5), 'a critical does 2.5 times the damage: ' + [lucky.dmg, unlucky.dmg]);
   assert.equal(dramatic(18, throws(0.5, 0.3, 0.5)).crit, false, '30 in 100 is over 25 even at Luck 18');
   let crits = 0;
-  for (let i = 0; i < 4000; i++) if (dramatic(18, Math.random).crit) crits++;
-  // (one in four of 4000 varies by about 27 either way: the band is four times that, so chance alone never fails it)
-  assert(crits > 4000 * 0.25 * 0.97 * 0.75 && crits < 4000 * 0.25 + 110, `about a quarter of the blows that land: ${crits}/4000`);
+  const dice = seeded(18); // the same throws every run: this count never changes by chance
+  for (let i = 0; i < 4000; i++) if (dramatic(18, dice).crit) crits++;
+  // (a blow lands 99 times in 100 here, and a quarter of those are criticals: about 990 of 4000)
+  assert(crits > 4000 * 0.99 * 0.25 - 60 && crits < 4000 * 0.99 * 0.25 + 60, `about a quarter of the blows that land: ${crits}/4000`);
   /* how the hero strikes: the kind of weapon in hand */
-  assert.equal(dramatic(10, Math.random).style, 'fist', 'with bare hands: punches');
+  assert.equal(dramatic(10, dice).style, 'fist', 'with bare hands: punches');
   assert.deepEqual(
     ['p:sword', 'p:battle-axe', 'p:spear', 'p:dagger-ritual', 'p:crossbow', 'p:staff-blue', 'p:bowl'].map((a) => guessKind({ asset: a })),
     ['blade', 'heavy', 'pole', 'dagger', 'ranged', 'magic', 'blade'],

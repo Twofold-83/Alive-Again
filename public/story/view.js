@@ -183,17 +183,21 @@ function buildPanel() {
   if (app.bench) return buildGuided(p, guidedCtx); // another stage on the workbench: the Director's menu works on it
   if (app.fight && S.you === 'director') return void add(p, watchCard());
   if (myTurn() && S.you === 'director') return buildGuided(p, guidedCtx); // the Director's turn: their menu
-  const tips =
-    S.you === 'spectator'
-      ? null
-      : myTurn()
-        ? ['Your turn', playerTip()]
-        : S.you === 'player'
-          ? [
-              S.turn === 0 ? `${S.names.director} is setting the stage…` : `${S.names.director} is deciding what happens…`,
-              'The whole world is in their hands. Watch the stage.',
-            ]
-          : [`${S.names.player} is making a move…`, 'When they finish you can change anything: the cast, the place, the music, what everybody says.'];
+  const playing = app.cut && app.cut.kind === 'turn', // the turn that just happened is still playing on the stage
+    tips =
+      S.you === 'spectator'
+        ? null
+        : myTurn()
+          ? ['Your turn', playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip()]
+          : S.you === 'player'
+            ? [
+                S.turn === 0 ? `${S.names.director} is setting the stage…` : `${S.names.director} is deciding what happens…`,
+                'The whole world is in their hands. Watch the stage.',
+              ]
+            : [
+                `${S.names.player} is making a move…`,
+                'When they finish you can change anything: the cast, the place, the music, what everybody says.',
+              ];
   /* a battle is on: the Director watches it and keeps a hand on it (one person playing both sides gets that hand too) */
   if ((S.scene.battle || app.fight) && S.whose === 'player' && (S.you === 'director' || isHotseat())) add(p, watchCard());
   if (S.info.text && S.you !== 'director')
@@ -221,6 +225,6 @@ function buildPanel() {
         h('button', { id: 'mapOpen', class: 'grow', onclick: showMap }, 'Campaign overview — while you wait'),
       ),
     );
-  const r = recap(S.scene);
+  const r = recap(playing && S.before ? S.before : S.scene); // what the stage has shown so far, not what it is about to
   if (r) add(p, r);
 }

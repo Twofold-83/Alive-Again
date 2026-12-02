@@ -20,6 +20,7 @@ import {
 import { newAsk, endStep } from '../public/shared/scene-model.js';
 import { advance, extendClock, syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
+import { thingName } from './sprites.js';
 
 const battleAsk = (sc) => newAsk('battle', { text: `Battle — round ${sc.battle.round}` });
 
@@ -51,7 +52,7 @@ export function actBattle(room, body) {
     sc,
     { move: body.move, id: foe ? foe.id : null, item: typeof body.item === 'string' ? body.item : '' },
     room.names,
-    (e) => assetName(e.asset),
+    (e) => thingName(e, room), // 'the ghoul', as the browser names it
   );
   showFight(room, before, events);
   sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over };
@@ -126,8 +127,4 @@ export function actBattlePause(room) {
   sc.ask = null;
   advance(room, false);
   return { ok: true };
-}
-/** A plain name for a library thing, for the battle's lines: 'p:ritual-dagger' -> 'ritual dagger'. */
-function assetName(asset) {
-  return /^p:/.test(asset || '') ? asset.slice(2).replace(/-/g, ' ') : 'it';
 }

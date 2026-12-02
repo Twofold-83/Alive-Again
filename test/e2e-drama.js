@@ -13,9 +13,23 @@ suite('E2E-DRAMA', 3141, async (t) => {
   const watch = () =>
     p.evaluate(() => {
       if (window.__dramaObs) window.__dramaObs.disconnect();
-      const f = (window.__drama = { encounter: false, dramatic: false, zoom: 0, flash: false, big: false, charge: false });
+      const f = (window.__drama = { encounter: false, dramatic: false, zoom: 0, flash: false, big: false, charge: false, floats: 0, out: 0 });
       const st = document.querySelector('#stage');
+      /* a number over a head, once it has swollen and settled: how far it sticks out of the stage */
+      const measure = (fl) =>
+        setTimeout(() => {
+          if (!fl.textContent) return;
+          const r = fl.getBoundingClientRect(),
+            s = st.getBoundingClientRect();
+          f.floats++;
+          f.out = Math.max(f.out, s.left - r.left, r.right - s.right);
+        }, 450);
       window.__dramaObs = new MutationObserver(() => {
+        for (const fl of st.querySelectorAll('.ent .float'))
+          if (fl.textContent && fl._seen !== fl.textContent) {
+            fl._seen = fl.textContent;
+            measure(fl);
+          }
         if (st.classList.contains('encounter')) f.encounter = true;
         if (st.classList.contains('dramatic')) f.dramatic = true;
         const m = /scale\(([\d.]+)\)/.exec(st.querySelector('.world').style.transform);
@@ -31,6 +45,10 @@ suite('E2E-DRAMA', 3141, async (t) => {
   await x.start({ type: 'adventure', as: 'both' });
   await x.add('ghoul');
   await x.done();
+  await p.evaluate(async () => {
+    const { app } = await import('/core/state.js');
+    app.draft.entities.find((e) => e.asset === 'p:ghoul').x = 0.005; // right at the left edge: its numbers must stay on the stage
+  });
   await x.opt('Battle');
   await p.click('#panel > .grid button >> nth=0');
   await p.click('[data-level=hard]');
@@ -62,6 +80,7 @@ suite('E2E-DRAMA', 3141, async (t) => {
   assert(f.zoom > 1.3, 'the camera came in close: ' + f.zoom);
   assert(f.charge, 'the attacker charged up');
   if (s.fight.events.some((e) => e.t === 'attack' && e.hit)) assert(f.flash, 'a blow that landed flashed');
+  assert(f.floats > 0 && f.out <= 2, `the numbers over the heads stayed on the stage (${f.floats} seen, ${Math.round(f.out)} px out)`);
   assert.equal(s.fight.events.find((e) => e.who === s.scene.heroId).style, 'fist', 'with bare hands the hero punches');
   assert(!(await p.locator('#stage').getAttribute('class')).includes('dramatic'), 'and the stage is itself again');
   assert(!/scale/.test(await p.evaluate(() => document.querySelector('#stage .world').style.transform)), 'the camera is back');

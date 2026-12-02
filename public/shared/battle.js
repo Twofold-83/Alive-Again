@@ -32,6 +32,7 @@
  */
 import { mod, newAttrs, weaponStats, weaponKind, critChance, DRAMA_CRIT } from './stats.js';
 import { int, okId } from './clean.js';
+import { cap } from './names.js';
 
 export const BATTLE_LEVELS = [
   // id, label, how much of the hero's health the fight should cost, hero's hit %, escape %, rounds an enemy lasts
@@ -69,7 +70,7 @@ export const weaponOf = (scene) => {
   return held.find((e) => e.weapon) || held.find((e) => weaponStats(e)) || null;
 };
 export const itemHeals = (it) => HEALS.test(it.name || '') || HEALS.test(it.asset || '');
-const nameOf = (e, label) => e.name || label(e); // in a fight a nameless thing goes by what it looks like
+const nameOf = (e, label) => e.name || label(e); // in a fight a nameless thing goes by what it looks like ('the ghoul')
 
 /** In a fight the two sides face each other: id -> -1 (looks left) or 1 (looks right). */
 export function facing(scene) {
@@ -181,6 +182,7 @@ export function cleanBattle(b) {
 /**
  * One round: the hero's command, then every enemy still standing.
  * move = { move: 'attack' | 'defend' | 'item' | 'escape', id (target), item (inventory id) }
+ * names = { player } (the hero's name); label(e) says what a thing nobody named is called in a sentence ('the ghoul').
  * Changes the scene to how it stands after the round; returns { events, lines, over } — the events in the order
  * they happen (see the top of this file), their lines, and over: '' | 'won' | 'lost' | 'fled'.
  */
@@ -208,7 +210,7 @@ export function fightRound(scene, move, names, label, rnd = Math.random) {
     foe.hp = Math.max(0, foe.hp - dmg);
     const down = foe.hp === 0;
     events.push({ ...ev, t: 'attack', who: heroId, target: foe.id, hit: true, dmg, guard: warded, hp: foe.hp, max: foe.maxHp, down });
-    if (down) events.push({ t: 'down', who: foe.id, text: `${nameOf(foe, label)} is beaten` });
+    if (down) events.push({ t: 'down', who: foe.id, text: `${cap(nameOf(foe, label))} is beaten` });
     return down;
   };
 
@@ -234,7 +236,7 @@ export function fightRound(scene, move, names, label, rnd = Math.random) {
           text: crit
             ? `${hero} lands a terrible blow on ${who}`
             : weapon
-              ? `${hero} strikes ${who} with the ${nameOf(weapon, label).toLowerCase()}`
+              ? `${hero} strikes ${who} with ${nameOf(weapon, label)}`
               : `${hero} hits ${who}`,
         });
     } else if (move.move === 'defend') {
@@ -263,7 +265,7 @@ export function fightRound(scene, move, names, label, rnd = Math.random) {
 
   /** An enemy's turn: what the Director planned, or what chance brings. */
   const foeActs = (foe) => {
-    const who = nameOf(foe, label),
+    const who = cap(nameOf(foe, label)), // it starts every line of its own
       r = rnd(),
       planned = b.plan[foe.id],
       act = planned || (r < 0.08 ? 'wait' : r > 0.88 ? 'heavy' : 'attack');
