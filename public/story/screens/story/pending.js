@@ -4,6 +4,7 @@ import { assetLabel } from '../../../core/catalog.js';
 import { h, add } from '../../../core/dom.js';
 import { actionParts } from '../../../stage/render.js';
 import { glyphNode } from '../../../core/picture.js';
+import { talkCard } from '../dialogue.js';
 
 /** The Player's last turn, read out like the log of an old adventure game. */
 function toldCard({ d, S, code }) {
@@ -108,5 +109,5 @@ function optionsCard({ d, S, enter, note }) {
 
 /** Everything the Player's turn asks of this step, in the order it is answered. */
 export function pendingCards(kit) {
-  add(kit.p, toldCard(kit), reachCard(kit), exitCard(kit), battleCard(kit), usedCard(kit), optionsCard(kit));
+  add(kit.p, toldCard(kit), talkCard(kit), reachCard(kit), exitCard(kit), battleCard(kit), usedCard(kit), optionsCard(kit));
 }

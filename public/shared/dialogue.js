@@ -167,3 +167,13 @@ export function freeWords(scene) {
   const rec = arr(scene.talked).find((r) => r.free);
   return rec && scene.talk && scene.talk.said ? rec.q : '';
 }
+/** A record of what was said (scene.talked) as rows [kind, text] of what the Player did (stage/render.js actionParts):
+ * "asks  “Who are you?” — Old keeper: “I keep the lighthouse.”". `brief`: only who they talked with, and their own words. */
+export function talkRows(r, brief) {
+  if (!r || typeof r !== 'object') return [];
+  if (r.free) return [['says', `to ${r.who}: “${r.q}”`]];
+  if (r.open) return [['does', brief ? `talks with ${r.who}` : `Talk to: ${r.who} — “${r.a}”`]];
+  if (brief) return [];
+  if (r.left) return [['does', `leaves the conversation with ${r.who}`]];
+  return [['asks', `“${r.q}” — ${r.end ? `the conversation with ${r.who} ends` : `${r.who}: “${r.a}”`}`]];
+}

@@ -60,6 +60,7 @@ export function screenRoot(kit) {
       sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&
         opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
+      opt('feather', 'Dialogue trees', `${(S.dialogue || []).length} conversations — lines, answers, own words`, () => enter('dialogue')),
       opt('question', `Ask ${S.names.player}`, 'Choices, a roll, a place, a target…', () => enter('ask')),
       opt('camera', 'Camera', 'Zoom in on something', () => enter('camera')),
       m.points && opt('star', 'Award points', `${d.sheet.points || 0} so far`, () => enter('award')),

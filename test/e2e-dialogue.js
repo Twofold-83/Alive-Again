@@ -1,0 +1,160 @@
+// Dialogue trees: the Director builds one for a being and test-reads it; the Player talks to the being — pre-set
+// answers move on at once, their own words go to the Director, who leads them to a line (changing it first), the
+// conversation goes on, Leave closes it; the told card shows what was said; a saved game keeps the trees.
+// One person playing both sides; then two browsers and a phone.
+const assert = require('assert');
+const { suite } = require('./lib');
+
+suite('E2E-DIALOGUE', 3168, async (t) => {
+  const x = await t.open(),
+    p = x.p;
+  const { side, toPlayer } = x;
+  await x.start({ type: 'adventure', as: 'both' });
+
+  /* ---- the Director: a being, and a conversation for it ---- */
+  await x.add('innkeeper');
+  const keeper = await p.evaluate(() => window.__lastAdded);
+  await p.fill('#thingName', 'Old keeper');
+  await p.click('.thingbtns button:has-text("Dialogue")');
+  await p.click('#dlgNew');
+  await p.waitForSelector('#dlgNodes .dlgnode.open');
+  await p.fill('#dlgLine', 'Welcome, stranger. Mind the steps.');
+  await p.click('#dlgAddAnswer');
+  await p.fill('.dlganswer >> nth=0 >> input', 'Who are you?');
+  await p.selectOption('.dlganswer >> nth=0 >> select', '+'); // leads to a new line, which opens
+  await p.waitForFunction(() => document.querySelectorAll('#dlgNodes .dlgnode').length === 2);
+  await p.fill('#dlgLine', 'I keep the lighthouse. Nobody else would.');
+  await p.click('#dlgAddAnswer');
+  await p.fill('.dlganswer >> nth=0 >> input', 'Tell me more.');
+  await x.shot('dlg-editor');
+  await p.selectOption('.dlganswer >> nth=0 >> select', { index: 1 }); // back to line 1
+  // line 1: a second answer that ends it, and own words allowed
+  await p.click('#dlgNodes .dlgnode >> nth=0 >> [data-open]');
+  await p.click('#dlgAddAnswer');
+  await p.fill('.dlganswer >> nth=1 >> input', 'Goodbye.');
+  await p.click('#dlgFree');
+  await p.waitForSelector('#dlgFree.on');
+  await p.fill('.dlgnode.open .dlgnote', 'He lies about the key.');
+  let s = await x.stateWhere(
+    (st) =>
+      st.dialogue.length === 1 && st.dialogue[0].nodes.length === 2 && st.dialogue[0].nodes[0].note && st.dialogue[0].nodes[0].answers.length === 2,
+    'the tree to be kept',
+  );
+  const tree = s.dialogue[0],
+    [hi, me] = tree.nodes;
+  assert.equal(tree.speaker, keeper);
+  assert.deepEqual(
+    hi.answers.map((a) => [a.text, a.to]),
+    [
+      ['Who are you?', me.id],
+      ['Goodbye.', 'end'],
+    ],
+  );
+  assert.deepEqual([me.answers[0].to, hi.free, tree.start], [hi.id, true, hi.id]);
+  assert.equal(s.camp.dialogue.length, 1, 'kept with the campaign');
+  /* the test-read: the box as the Player will see it */
+  await p.click('#dlgTry');
+  await p.waitForSelector('#talk.try.ready');
+  assert.match(await p.textContent('#talk .dlgline'), /Welcome, stranger/);
+  await x.shot('dlg-tryread');
+  await p.click('#talk [data-answer]:has-text("Who are you?")');
+  await p.waitForFunction(() => /lighthouse/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  await p.click('#talkTryEnd');
+  await p.waitForSelector('#talk', { state: 'detached' });
+  await p.click('.gback');
+  await p.click('.gback');
+  await p.waitForSelector('.gopts');
+  await x.end();
+  await side('Player');
+  await x.cutDone();
+
+  /* ---- the Player walks up to the keeper and talks to it: the box, at once ---- */
+  const [kx, ky] = await x.entPos(keeper);
+  await x.walk(Math.min(0.9, kx + 0.11), ky);
+  await p.locator(`#stage .ent[data-id="${keeper}"]`).click({ force: true });
+  await p.click('.clickmenu button:has-text("Talk to")');
+  await p.waitForSelector('#talk.play.ready');
+  assert.match(await p.textContent('#talk .dlgname'), /Old keeper/i);
+  assert.match(await p.textContent('#talk .dlgline'), /Welcome, stranger/);
+  await x.shot('dlg-player');
+  await p.click('#talk [data-answer]:has-text("Who are you?")');
+  await p.waitForFunction(() => /lighthouse/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  await x.shot('dlg-player-2');
+  await p.keyboard.press('1'); // Tell me more: back to line 1
+  await p.waitForFunction(() => /Welcome/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  assert.equal(await p.evaluate(() => document.querySelector('#banner').textContent.includes('Player')), true, 'still the Player’s turn');
+  /* their own words: the turn goes to the Director */
+  await p.click('#talkFree');
+  await p.fill('#talkSay', 'Can I borrow your boat?');
+  await x.shot('dlg-own');
+  await p.click('#talkSend');
+  await side('Director');
+  await x.cutDone();
+
+  /* ---- the Director's turn opens on their words ---- */
+  await p.waitForSelector('#dlgRoute');
+  assert.match(await p.textContent('#dlgRoute'), /Can I borrow your boat\?/);
+  assert.match(await p.textContent('#dlgRoute .dlglog'), /Who are you\?.*lighthouse/s, 'the conversation so far');
+  await x.shot('dlg-route');
+  // lead it to line 2, and change what they hear first
+  await p.click(`#dlgRoutes [data-route="${me.id}"]`);
+  await p.waitForSelector(`#dlgRoutes [data-route="${me.id}"].on`);
+  await p.fill('#dlgQuick', 'My boat? It sank years ago.');
+  s = await x.stateWhere((st) => st.dialogue[0].nodes[1].line === 'My boat? It sank years ago.', 'the quick edit to be kept');
+  await toPlayer();
+  /* ---- the Player: the box again, on that line ---- */
+  await p.waitForSelector('#talk.play.ready');
+  assert.match(await p.textContent('#talk .dlgline'), /It sank years ago/);
+  s = await x.state();
+  assert.equal(s.scene.talk.node, me.id);
+  // on, and out: Tell me more → line 1 → Goodbye ends it
+  await p.click('#talk [data-answer]:has-text("Tell me more")');
+  await p.waitForFunction(() => /Welcome/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  await p.click('#talk [data-answer]:has-text("Goodbye")');
+  await p.waitForSelector('#talk', { state: 'detached' });
+  assert.equal(await p.locator('#talk .dlgbubble').count(), 0, 'no bubble is left behind');
+  /* talking again, and Leave */
+  await p.locator(`#stage .ent[data-id="${keeper}"]`).click({ force: true });
+  await p.click('.clickmenu button:has-text("Talk to")');
+  await p.waitForSelector('#talk.play.ready');
+  await p.click('#talkLeave');
+  await p.waitForSelector('#talk', { state: 'detached' });
+  await x.end();
+  await side('Director');
+  await x.cutDone();
+  /* the told card: what was said, at once */
+  s = await x.state();
+  assert.deepEqual(
+    s.scene.talked.map((r) => r.q || (r.open ? 'open' : r.left ? 'left' : '')),
+    ['Tell me more.', 'Goodbye.', 'open', 'left'],
+  );
+  assert.match(await p.textContent('#panel .card.told'), /“Goodbye.” — the conversation with Old keeper ends/);
+  await x.shot('dlg-told');
+
+  /* ---- a saved game keeps the trees ---- */
+  await x.opt('Story settings');
+  const save = await p.evaluate(async () => {
+    const r = await fetch(`/api/rooms/${location.hash.slice(1)}/act`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: localStorage.getItem('tf.token'), type: 'saveGame', name: 'Lighthouse' }),
+    });
+    return (await r.json()).save;
+  });
+  assert.equal(save.camp.dialogue[0].nodes[1].line, 'My boat? It sank years ago.');
+  const y = await t.open();
+  await y.p.goto(t.base);
+  const back = await y.p.evaluate(async (g) => {
+    const r = await fetch('/api/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: localStorage.getItem('tf.token'), type: 'adventure', restore: g }),
+    });
+    return r.json();
+  }, save);
+  await y.join(back.code); // the token that restored it holds the Director's seat
+  await y.p.waitForSelector('.gopts');
+  await y.opt('Dialogue trees');
+  await y.p.waitForSelector('#dlgList [data-tree]');
+  assert.match(await y.p.textContent('#dlgList'), /Old keeper/);
+});

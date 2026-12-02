@@ -9,6 +9,7 @@ import { submit } from './turn.js';
 import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
 import { render } from './redraw.js';
+import { openTalk } from './dialogue-ui.js';
 
 /* ---------- the Player's walk: press Walk, click where to go; once per turn ---------- */
 export function stopWalkAnim() {
@@ -140,6 +141,12 @@ function standBelow(x, y) {
 function react(e, verb) {
   const re = e.active && e.active.re && e.active.re[verb];
   if (!re) return false;
+  if (re.dialogue && openTalk(e, re.dialogue)) {
+    closeOverlay('reaction'); // a conversation opens (story/dialogue-ui.js): the box speaks for it
+    audio.sfx('pop');
+    changed();
+    return true;
+  }
   if (re.used) e.used = true;
   if (re.closeup && (app.S.closeups || []).some((x) => x.id === re.closeup)) {
     app.draft.inspect = { id: re.closeup, over: 'black', narr: '' }; // a picture to investigate opens

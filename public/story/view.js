@@ -3,6 +3,7 @@
 import { watchCard } from './battle-ui.js';
 import { renderPrep } from './prep.js';
 import { renderInspect } from './closeup-ui.js';
+import { renderDialogue } from './dialogue-ui.js';
 import { refreshInventory } from './inventory.js';
 import { assetUrl } from '../core/catalog.js';
 import { audio } from '../core/audio.js';
@@ -39,6 +40,7 @@ export function render() {
   renderTitle();
   renderPrep(directing() && !app.S.ended, takeDirty('prep')); // the Director's shelf under the stage
   renderInspect(() => redraw('panel')); // a close-up over the stage
+  renderDialogue(); // a conversation: the dialogue box over the stage
   const scene = shown();
   paint();
   stage.classList.toggle('edit', myTurn() && !app.cut);
