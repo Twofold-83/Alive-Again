@@ -132,6 +132,20 @@ button.chip.add {
 .setupbar + .ghead {
   position: static;
 }
+/* a light's strength: as wide as its words, beside the light or the name it belongs to (D1, D24) */
+select.shine {
+  width: auto;
+  flex: none;
+}
+.shinerow > .grow {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shinerow > button {
+  flex: none;
+  white-space: nowrap;
+}
 .thingbtns {
   display: grid;
   grid-template-columns: 1fr 1fr;

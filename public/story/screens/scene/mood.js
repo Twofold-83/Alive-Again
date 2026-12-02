@@ -151,7 +151,7 @@ export function screenSceneLight(kit) {
     lit.length > 1 &&
       h(
         'div',
-        { class: 'row', id: 'shineAll' },
+        { class: 'row shinerow', id: 'shineAll' },
         h('span', { class: 'grow' }, 'All lights'),
         shineSelect(
           lit.every((e) => (e.shine || 1) === (lit[0].shine || 1)) ? lit[0].shine || 1 : null,
@@ -164,8 +164,13 @@ export function screenSceneLight(kit) {
     lit.map((e) =>
       h(
         'div',
-        { class: 'row' },
-        h('span', { class: 'grow' }, title(e), h('small', { class: 'dim' }, ' — ' + (LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1])),
+        { class: 'row shinerow' },
+        h(
+          'span',
+          { class: 'grow', title: `${title(e)} — ${(LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1]}` },
+          title(e),
+          h('small', { class: 'dim' }, ' — ' + (LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1]),
+        ),
         shineSelect(e.shine || 1, (v) => (e.shine = v), c),
         h('button', { title: 'Put this light out', onclick: edit(() => (e.glow = '')) }, 'Put out'),
       ),

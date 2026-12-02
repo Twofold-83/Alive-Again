@@ -78,8 +78,16 @@ suite('E2E-CLICKABLES', 3135, async (t) => {
   await p.selectOption('#panel select.shine', '2');
   assert.notEqual(await glow(), normal, 'a blazing fire reaches further and colours more');
   assert.equal(await p.inputValue('#panel select.shine'), '2');
+  const [nameW, shineW] = await p.evaluate(() => [...document.querySelector('.shinerow').children].map((el) => el.getBoundingClientRect().width));
+  assert(nameW > 120 && shineW < 160, `a light's row: its name readable beside its strength (${nameW} / ${shineW})`);
   await x.done();
   await x.add('crate');
+  await p.selectOption('#lightRow select:not(.shine)', { index: 2 });
+  const [lightW, strengthW] = await p.evaluate(() =>
+    [...document.querySelectorAll('#lightRow select')].map((el) => el.getBoundingClientRect().width),
+  );
+  assert(lightW > 150 && strengthW < 160, `the chosen light stays readable beside its strength (${lightW} / ${strengthW})`);
+  await p.selectOption('#lightRow select:not(.shine)', { index: 0 });
   await p.click('.thingbtns button:has-text("clickable"), .thingbtns button:has-text("Clickable")');
   await p.click('#nearToggle');
   await p.click('.gdone');
