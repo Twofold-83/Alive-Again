@@ -21,8 +21,9 @@ mount a persistent disk there if stories should survive redeploys.
 
 1. Start a story. With a partner: share the invite link or 5-letter code. On your own:
    **Solo Player / Solo Director** (an AI takes the other seat) or **Play both sides**
-   (you take every turn yourself, handy for trying things out). **Prepare a campaign**
-   opens a stage with no turns, for building ahead of time (see below).
+   (you take every turn yourself, handy for trying things out). **Start with** begins it from a campaign in your
+   library; **Prepare a campaign** opens a stage with no turns, for building ahead of time; **Continue** goes back into
+   a story still open, a game kept by itself, or a saved game (see "Rooms, the map and campaigns").
 2. The Director sets the stage with no time limit, picks a story type, and taps
    **Begin the story**.
 3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings).
@@ -63,7 +64,7 @@ sped up and checks exactly that (bubbles on stage, no overlap, lines readable lo
 enough, playback ending on the real scene).
 
 The story type (Free play or Adventure) is chosen once, on the start screen. The
-Director can give the story a **title screen and instructions** under Story settings:
+Director can give the story a **title screen and instructions** in the Campaign Overview (Title):
 the Player sees them while the stage is being set, the story opens on the title, and
 the instructions stay in the Player's side panel.
 
@@ -86,11 +87,13 @@ choice → narrower choices.
 | Move or animate | Pose a character (head, arms, legs, a feeling), glide, record a path (up to 10 seconds per step), walk to the hero, enter from outside the screen, jump, tremble. Different things move together; one thing's moves follow each other. |
 | Narrate | One narration per step. |
 | Moment and sound | Shake, flash, confetti; sound effects in five groups — click one to hear it. |
-| Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, a surprise scene, story ideas. |
+| Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
 | Draw on the stage | Freehand lines that draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
 | Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, or pick a tile from the floor to paint with. |
-| Save room | Keeps the stage as a room on this device, for any story; brings a saved room back. |
-| Map & campaigns | The scenes kept for this story and the ways between them, see below. |
+| Save / Load | Every save and every load: this stage and its variations, rooms, cast set-ups, places, campaigns, games, files — see below. |
+| Campaign overview | The campaign as a whole: the map, title, hero, settings and locks, ways between scenes, endings, variables, close-ups — see below. |
+| Prepare another stage | While a story is played: change a scene the Player is not in, on a workbench they never see — see below. |
+| Variables | The values the story keeps count of now (when the campaign has variables); a change is part of the turn. |
 | The Player's sheet | Items (any of them can be a **weapon** with its own damage, speed and aim), the six stats, points, a **level up**. |
 | Close-ups | Pictures to investigate (adventures), see below. |
 | Ask the Player | Choices, a skill check, a picture to show, a place to go, a target to pick, a thing to give up. |
@@ -98,7 +101,7 @@ choice → narrower choices.
 | Battle | Pick the enemies and one of six difficulties; the fight then belongs to the Player (see below). |
 | Tell Claude | Describe the step in words; Claude stages it (needs `ANTHROPIC_API_KEY` and `npm install`; see `server/director-ai.js`). |
 | Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them. |
-| Story settings | Layers, how the Player plays, turn time, title screen and instructions, invite link, end the story. |
+| Story settings | Layers, how the Player plays, the line on top, the Player's controls (adventures), turn time, invite link, end the story (on one of the campaign's endings, if it has any). Locked settings show greyed. |
 
 **A thing on the stage.** Clicking anything opens its tools; dragging moves it. Every thing has:
 
@@ -129,117 +132,144 @@ Everything is built on the stage itself; there is no separate building mode.
 
 - **Build this room** lays walls and floor for a theme and shape, and **Paint walls and floor** changes
   single tiles of the 16 × 12 grid. A tile is either floor (the hero can walk on it) or wall.
-- The **Map** (the first tab of the Campaign Overview) holds the scenes of this story. "Add the stage as a scene" keeps what is on stage;
-  on the map scenes are arranged, renamed, duplicated, deleted and **connected** (an exit in both scenes,
-  lockable). "Edit" or a double-click moves the story there; "Save the stage into it" updates a scene.
-  Ready-made places (several furnished, connected rooms) can be dropped in.
-- A **campaign** is the whole map — every scene, where it lies, the ways between them — with its title screen,
-  hero, settings and close-ups, kept on this device and usable in any story.
+- Every story has a **campaign**: its scenes (the **map**) and the ways between them, its title screen, **the hero** a
+  story starts with (how they look, their stats and items), its rules and settings (with the ones it locks in), its
+  endings, variables, close-ups and cast set-ups. The campaign of the story that is open is kept by the server, with
+  the story; named campaigns, rooms, games and the rest are kept in **a library on this device** (see "Saving and
+  loading" below), so a campaign works in any story — also after the story it was made in has expired.
 
-**Save / Load** (SAVE in the top bar, or "Save / Load" in the Director's menu) is the one place for every save and
-every load, in tabs: **This stage** (Save Scene to Campaign; **variations** of the scene — "Hall — after the fire" —
-saved and put back on the stage; the stage copied as a new scene; the campaign's stages to open), **Rooms** (the stage
-as a room for any campaign; a room put back on the stage — the hero stays who they are — or added to the map),
-**Cast** (the people and things on the stage, or only the selected one with what it holds, kept as a cast set-up with
-this campaign or in the library, and put back where they stood; the characters of the character maker and the shelf),
-**Places** (scenes together with the ways between them, added to any map still connected; the ready-made places),
-**Campaigns** (rename, Save, Save as; for each one kept: Prepare, Play, Test, Load here, Add its scenes to the map,
-Export, Forget), **Games** (save the game on this device or as a file; continue a saved one) and **Files** (export
-this campaign, this game, the stage as a room or the map as a place; import any of them, with their pictures, into
-the library). Saving under a name that is taken asks **Replace “X”?** — Replace, or Keep both. During a test nothing
-is written to the library. On the start screen, **Continue** lists the stories still open in this browser (with
-their titles) as well as the saved games.
+#### The Director's three modes
 
-**Prepare a campaign** (on the start screen) is the place to do all of this ahead of time: the Director has
-the stage and every tool, with no turns and no clock. The banner says which mode the Director is in —
-**PREPARATION** or **TEST CAMPAIGN** — and names the campaign and the scene on the stage. In Preparation nothing
+The banner under the top bar always says which mode the Director is in.
+
+**PREPARATION** — preparing a campaign ahead of time (**Prepare a campaign** on the start screen): the Director has the
+stage and every tool, with no turns and no clock. The banner names the campaign and the scene on the stage. Nothing
 waits for a Save: the stage *is* a scene of the campaign, and every change is saved by itself a moment after it is
 made — into the story (so a reload, another tab or another device shows it as it was left) and then into the library
 on this device. The chip in the banner says "✓ Saved", "Saving…", or what went wrong with **Try again**; **Save Scene
 to Campaign** (or Ctrl+S) saves it all at once and says so. Opening another scene — from the map, the list of scenes
-or an exit — shows it exactly as it was saved, with the campaign's hero. The Campaign screen renames the campaign,
-saves a copy under another name (**Save as**: the story works on the copy from then on) or loads another one.
-**Test from here** plays what is on the stage for real — its prepared steps first, as many turns as you like, as both
-sides — and **Test from the start** plays the campaign the way a Player meets it: its title, its first scene, its
-hero. Inside a test every change is kept while it lasts; **End test** (or the PREPARATION switch) puts back
-everything — the stages, the map, close-ups, the title screen, settings, the campaign, and any picture added — and
-the library never sees the test.
+or an exit — shows it exactly as it was saved, with the campaign's hero. Lines, moves and moments put on a stage play
+when the campaign is tested from there; a scene keeps its place and its things.
 
-Campaigns, rooms, saved games, the cast, the shelf and your drawings are kept in **a library on this device** (the
-browser's own database, with room for hundreds of megabytes). A campaign keeps everything of itself — its scenes and
-the ways between them, the title screen, **the hero** (how they look, their stats and items), rules and settings,
-close-ups and every picture of its own — so it works in any story, also after the story it was made in has expired.
-On the start screen, **Start with** picks a campaign for the stories you direct (as Director, Solo Director or both
-sides): the story begins in its first scene, with its hero. **Prepare a campaign** asks first: a new campaign, or
-one from the library to go on with (or one saved as a file). Nothing is dropped to make room, and when the device
-refuses to keep something it says so. What older versions kept on the device is brought into the library once.
+**TEST CAMPAIGN** — **Test from here** plays what is on the stage for real (its prepared steps first, as many turns as
+you like, as both sides), and **Test from the start** plays the campaign the way a Player meets it: its title, its
+first scene, its hero, the starting values of its variables. Inside a test every change is kept while it lasts;
+**End test** (or the PREPARATION side of the switch) puts back everything — the stages, the map, close-ups, the title
+screen, settings, the campaign, the variables, and any picture added — and the library never sees the test.
 
-**Directing** a story with a Player, the banner shows the mode — **DIRECTING** — and the keep switch: **Stages:
-changes kept** (a place keeps what happened in it when the story leaves it: a fridge left open is still open when the
-story comes back) or **Stages: changes undone when left** (the place is as the campaign has it again). New stories
-keep changes unless the campaign says otherwise (or locked it in). What happens in play stays in this game; the
-campaign in the library changes only on purpose: everything done in the Campaign Overview (the map, the ways, the
-title, the hero, settings), **Save Scene to Campaign** in Save / Load (the stage as it is now, into this game's scene
-and the library's — the other scenes changed in play stay as they are there), the campaign's cast set-ups, and a
-close-up's **Save to campaign**. A game whose campaign the library does not have yet asks once for a name to keep it
-under.
+**DIRECTING** — a story played with a Player (or a computer partner, or by one person on both sides). Next to the mode
+the banner has the keep switch: **Stages: changes kept** (a place keeps what happened in it when the story leaves it:
+a fridge left open is still open when the story comes back) or **Stages: changes undone when left** (the place is as
+the campaign has it again). New stories keep changes unless the campaign says otherwise (or locks it in). What
+happens in play stays in this game; the campaign in the library changes only on purpose: everything done in the
+Campaign Overview (the map, the ways, the title, the hero, settings, endings, variables), **Save Scene to Campaign**
+in Save / Load (the stage as it is now, into this game's scene and the library's — the other scenes changed in play
+stay as they are there), the campaign's cast set-ups, a close-up's **Save to campaign**, and the workbench's **Save
+to campaign**. A game whose campaign the library does not have yet asks once for a name to keep it under.
 
-While the Player takes their turn (or on the Director's own), the Director can **prepare another stage**: the
-PREPARATION side of the banner's switch, "Prepare another stage" in the menu or while waiting, or **Prepare it** on a
-scene of the map or in Save / Load's list of stages. That scene goes on a **workbench**: a copy of it, with every
-building tool, saved by itself as it is changed — and the Player sees nothing of it. The banner reads "Preparing
-“Cellar” — Sam is in “Hall”", with a small live picture of the real stage and the Player's clock; the scene the
-Player is in cannot be opened there. When the Player ends their turn — or the Director presses **◀ Back to
+**Preparing another stage while directing — the workbench.** While the Player takes their turn (or on the Director's
+own), the Director can prepare another scene: the PREPARATION side of the banner's switch, "Prepare another stage" in
+the menu or while waiting, or **Prepare it** on a scene of the map or in Save / Load's list of stages. That scene goes
+on a workbench: a copy of it, with the building tools, saved by itself as it is changed — and the Player sees
+nothing of it. The banner reads "Preparing “Cellar” — Sam is in “Hall”", with a small live picture of the real stage
+and the Player's clock; the scene the Player is in cannot be opened there (it is changed on the live stage), and
+neither can any scene during a battle. When the Player ends their turn — or the Director presses **◀ Back to
 Directing** — they are asked first what becomes of the changes: **Save to campaign** (the scene in this game and the
 campaign in the library get them), **Keep for later** (nothing changes now; the map marks the scene EDITED, Save /
 Load lists it under "Kept for later", and opening it again goes on from there; when the story travels into it, the
-Director is asked whether to use them) or **Discard**. Only then does the Player's turn play, and the Director's
+Director is asked whether to use the changes) or **Discard**. Only then does the Player's turn play; the Director's
 clock waits meanwhile. One person playing both sides gets the workbench on the Director's turn; a computer playing
-the hero waits while it is open.
+the hero waits while it is open. The turn the Director was making waits aside, Undo and all.
 
-The **Campaign Overview** (CAMPAIGN in the top bar, or "Campaign overview" in the Director's menu) holds everything
-about the campaign as a whole, in tabs: the **Map** (with a START badge on the scene a story begins in, and "Start
-here" to change it), the **Title** screen, the **Hero** a story starts with (their look — "Change look" opens the
-character maker — their stats and what they carry; while playing, "Use the hero as they are now" makes the hero of
-the game the campaign's), the **Settings** a story started from the campaign takes, each of which can be **Locked
-in** (a story started from the campaign then cannot change it: it shows greyed, "Locked by the campaign"), the **Ways
-between scenes**, the **Endings**, the **Variables** and the **Close-ups**. The campaign's name is changed in the Overview's header. Story settings keeps
-what belongs to the story itself (the layers, the line on top, the clock, the invite) and has a button to the Overview.
+#### The Campaign Overview
 
-**Endings** (Overview → Endings) are the ways a story can end, each a screen of its own: a name, a title, words, a
-picture, a tune and a tint (good: warm, bad: cold, or plain), with **Preview** for the Director. A story ends on one in
-three ways: a step — Mood → **Ending** ("the story ends when this turn has played"); a way out that **leads to** an
-ending instead of a scene (when the Player heads for it and the Director agrees, the turn ends the story); or **End the
-story** in Story settings, which then asks "End with…". Both sides watch the last turn, then the ending fills the
-screen — its picture, its title, its words typed out, its tune — with **Read the story** and **Back to the start
-screen**. The Player is told of an ending only once the story has ended on it. A story that ends without one says "The
-End." as before.
+**CAMPAIGN** in the top bar (or "Campaign overview" in the Director's menu) holds everything about the campaign as a
+whole, in tabs; its name is changed in the header.
 
-**Variables** (Overview → Variables) are what the story keeps count of: a number (gold), a yes / no (the lantern is
-lit) or a word or two (a name), each with a starting value — a story started from the campaign, and a test, begin with
-those — and **Shown to the Player** or not. Their values now are part of the Director's turn: changed in the Overview
-or with **Variables** in the Director's menu, taken back with Undo, sent with the turn. The Player sees the shown ones
-in their side panel ("Gold 12 · Lantern lit: yes") once the turn that changed them has played, and is never told the
-others. A test puts every one of them back when it ends.
+- **Map** — the scenes and the ways between them. "Add the stage as a scene" keeps what is on stage (while preparing:
+  "Copy the stage as a new scene"); scenes are arranged, renamed, duplicated, deleted and **connected** (a way in
+  both directions, lockable); "Room next door" builds a connected room of a chosen kind; ready-made places (several
+  furnished, connected rooms) can be dropped in. A START badge marks the scene a story begins in ("Start here"
+  changes it). "Edit" or a double-click opens a scene (preparing) or moves the story there (directing); "Save the
+  stage into it" updates a scene; "Prepare it" puts it on the workbench.
+- **Title** — the title screen: a title, a few lines for the Player and a picture of your own.
+- **Hero** — the hero a story starts with: their look ("Change look" opens the character maker), their stats and
+  what they carry; while playing, "Use the hero as they are now" makes the game's hero the campaign's.
+- **Settings** — what a story started from the campaign takes (layers, how the Player plays, time per turn, the line
+  on top, the Player's controls in an adventure, changes kept or undone), each of which can be **Locked in**: a story
+  started from the campaign then cannot change it (it shows greyed, "Locked by the campaign"). Story settings keeps
+  what belongs to the story itself and has a button to the Overview.
+- **Ways between scenes**, **Endings**, **Variables** (below) and **Close-ups** (adventures).
 
-A **way between two scenes** has two ends: an exit sign in each scene, kept together. Connecting scenes on the map,
-"Room next door", or choosing where an exit **Leads to** makes both ends at once — with **Way back: Both ways / One
-way** in the exit's screen (one way: the end it comes in by is hidden and locked); **Remove exit** removes the way
-from both scenes. Whatever is saved or undone on a stage, a way never ends up with only one end, and a change made
-on the map shows on the stage at once.
+**Ways between scenes.** A way between two scenes has two ends: an exit sign in each scene, kept together. Connecting
+scenes on the map, "Room next door", or choosing where an exit **Leads to** makes both ends at once — with **Way back:
+Both ways / One way** in the exit's screen (one way: the end it comes in by is hidden and locked); **Remove exit**
+removes the way from both scenes. Whatever is saved or undone on a stage, a way never ends up with only one end, and a
+change made on the map shows on the stage at once. Each end has its own **arrival point**: where whoever comes in
+through it stands. It is beside the sign unless the Director drags its mark ("in from …") somewhere else — in an
+exit's screen (**Arrival point: Beside the sign / Here**) or from the Ways tab, where every way is one row with both
+its ends: sign shown or hidden, open or locked, both ways or one way, and "Show on stage". In Preparation and on the
+workbench the marks are always on the stage; while directing only in an exit's screen, or with **Show arrival
+points** on. The Player never sees them, nor a hidden sign. Scenes from older versions had one "starting point"; it
+became the arrival point of every way in.
 
-Each end has its own **arrival point**: where whoever comes in through it stands. It is beside the sign unless the
-Director drags its mark ("in from …") somewhere else — in an exit's screen (**Arrival point: Beside the sign / Here**)
-or from **Ways between scenes** in the Overview, where every way is one row with both its ends: sign shown or hidden,
-open or locked, both ways or one way, and "Show on stage". In Preparation the marks are always on the stage; while
-directing only in an exit's screen, or with **Show arrival points** on. The Player never sees them, nor a hidden sign.
-Scenes from older versions had one "starting point"; it became the arrival point of every way in.
-
-When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
+**Travelling.** When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
 continues in that scene. The hero arrives **by the door they came through** — beside its sign, or at that way's
 arrival point — and what the hero carries comes along, and so does anything marked **Goes along with the hero** (a
-switch on a thing's screen): it stands beside the hero when they arrive, and is never left twice in a scene. Where a level exists the hero can only stand on floor tiles,
-and the base of a solid thing blocks the way; the server enforces the same rule.
+switch on a thing's screen): it stands beside the hero when they arrive, and is never left twice in a scene. Where a
+level exists the hero can only stand on floor tiles, and the base of a solid thing blocks the way; the server enforces
+the same rule.
+
+**Endings** are the ways a story can end, each a screen of its own: a name, a title, words, a picture, a tune and a
+tint (good: warm, bad: cold, or plain), with **Preview** for the Director. A story ends on one in three ways: a step —
+Mood → **Ending** ("the story ends when this turn has played"); a way out that **leads to** an ending instead of a
+scene (when the Player heads for it and the Director agrees, the turn ends the story); or **End the story** in Story
+settings, which then asks "End with…". Both sides watch the last turn, then the ending fills the screen — its
+picture, its title, its words typed out, its tune — with **Read the story** and **Back to the start screen** ("Look at
+the stage" closes it; the banner brings it back). The Player is told of an ending only once the story has ended on
+it. A story that ends without one says "The End." as before.
+
+**Variables** are what the story keeps count of: a number (gold), a yes / no (the lantern is lit) or a word or two (a
+name), each with a starting value — a story started from the campaign, and a test, begin with those — and **Shown to
+the Player** or not. Their values now are part of the Director's turn: changed in the Overview or with **Variables**
+in the Director's menu, taken back with Undo, sent with the turn. The Player sees the shown ones in their side panel
+("Gold 12 · Lantern lit: yes") once the turn that changed them has played, and is never told the others.
+
+#### Saving and loading
+
+**Save / Load** (SAVE in the top bar, or "Save / Load" in the Director's menu) is the one place for every save and
+every load, in tabs:
+
+- **This stage** — Save Scene to Campaign; **variations** of the scene ("Hall — after the fire") saved and put back on
+  the stage; the stage copied as a new scene or kept as a room; the campaign's stages to open, go to or prepare; the
+  stages **kept for later** on the workbench (open, save to the campaign, or discard).
+- **Rooms** — the stage as a room for any campaign; a room put back on the stage (the hero stays who they are) or
+  added to the map.
+- **Cast** — the people and things on the stage, or only the selected one with what it holds, kept as a cast set-up
+  with this campaign or in the library, and put back where they stood; the characters of the character maker and the
+  shelf.
+- **Places** — scenes together with the ways between them, added to any map still connected; the ready-made places.
+- **Campaigns** — rename, Save, Save as (a copy the story works on from then on); for each one kept: Prepare, Play
+  (two players, both sides or solo), Test, Load here, Add its scenes to the map, Export, Forget.
+- **Games** — save the game on this device or as a file; **Keep this game on this device after every turn** (on unless
+  switched off: the latest ten games are kept by themselves); continue any of them.
+- **Files** — export this campaign, this game, the stage as a room or the map as a place; import any of them, with
+  their pictures, into the library.
+
+Saving under a name that is taken asks **Replace “X”?** — Replace, or Keep both. During a test nothing is written to
+the library. The library — campaigns, rooms, cast set-ups, places, games, the characters of the character maker, the
+shelf and your own drawings — is the browser's own database, with room for hundreds of megabytes; every picture is
+kept once, under its own id, and goes along with whatever uses it. Nothing is dropped to make room, and when the device
+refuses to keep something it says so (and the hub says whether the browser promised to keep it safe — export a file to
+be sure). What older versions kept on the device was brought into the library once.
+
+#### The start screen
+
+- **Start with** (above the Director's starts — as Director, Solo Director, both sides) picks a campaign from the
+  library: the story begins in its first scene, with its hero, its title, settings, endings and variables.
+- **Prepare a campaign** asks first: a new campaign, or one from the library to go on with (or one saved as a file).
+- **Continue** lists the stories still open in this browser (with their titles), the games **kept by themselves** after
+  every turn, the saved games, and "Load a save file…" — each continued as Director with a Player, or on one screen.
 
 ### How the Player plays
 
@@ -363,7 +393,7 @@ as icons, and what the Player did is read out like the log of an old adventure g
 - **Everything is built on the stage.** There is no separate Build scene: "Build this room" lays walls and floor
   in one press, paints tiles by hand on the stage, and saves rooms for every story. Any thing can be made solid
   and has a base point (`baseOf` in `public/shared/scene-model.js`): a strip of floor that decides what it is
-  drawn in front of and where it blocks. The Map is a plain overlay for connecting scenes and saving campaigns.
+  drawn in front of and where it blocks. The map — the Campaign Overview's first tab — connects the scenes.
 - **Four pictures per thing.** Front and side, and each of them after someone used the thing (an open fridge,
   an unmade bed, a lit lamp) — all drawn by hand next to the sprite itself (`views` in `tools/big/*.js`, see
   `tools/make-big.js`; `--dump=<slug>` prints a sprite as text). A View row on each thing switches between them.
@@ -389,19 +419,21 @@ as icons, and what the Player did is read out like the log of an old adventure g
   (`public/story/battle-ui.js`) follow the stage, not the outcome the server already knows.
 - **Invisible things.** Any thing — and any exit sign — can be made invisible to the Player: it is not drawn for
   them, not sent to them, not in their way and nothing to click; the Director sees it faintly.
-- **Starting point.** The hero's panel sets where the hero stands when the story comes into a scene (a green
-  START mark), whichever way they came.
-- **Saved stage-sets** (Story settings): every place of the map keeps what happened in it — a fridge left open is
-  still open when the story comes back.
-- **Save the game** (Story settings): the Director saves a running game, on the device or as a file, and goes on
-  with it another day from the start screen ("Continue a saved game") — as Director with a Player, or on one screen.
+- **Arrival points.** Each way into a scene has its own spot where travellers arrive (a foot-mark "in from …" on the
+  Director's stage); the hero's panel points to them ("Where the hero arrives"). An older scene's single starting
+  point became the arrival point of every way in.
+- **Changes kept or undone** (the banner's keep switch while directing): every place of the map keeps what happened
+  in it — a fridge left open is still open when the story comes back — or is as the campaign has it again.
+- **Save the game** (Save / Load → Games): the Director saves a running game, on the device or as a file — and a game
+  being played is kept on the device after every turn — and goes on with it another day from the start screen
+  (**Continue**), as Director with a Player, or on one screen.
 - **Pictures** the Director shows can lie on black or over the stage, with a narration typed out under them; the
   orange line of what the Player did can be switched off.
-- **Title screens.** A story's title screen (a title, a few lines for the Player and a picture of your own) is
-  set under Story settings. A campaign keeps its own: it is chosen on the Campaign screen while preparing, saved
-  with the campaign (the picture too), and comes back when the campaign is loaded or put on a story's map.
-- **Save room.** "Build this room → Save room" keeps the stage as a room on the device; "My saved rooms" brings
-  it on stage in any story, or puts a copy on the map.
+- **Title screens.** A campaign's title screen (a title, a few lines for the Player and a picture of your own) is
+  set in the Campaign Overview (Title); it travels with the campaign, picture and all, into every story started from
+  it or loaded with it.
+- **Rooms.** Save / Load → Rooms keeps the stage as a room on the device; a saved room comes back on stage in any
+  story, or onto the map.
 - **Rolls at once.** When the Director asks for a roll (with the number to reach), the Player presses Roll,
   sees the die and is told at once whether it was enough; the Director gets the result in words.
 - **Feelings.** A paper-doll character can feel happy, sad, scared, angry, uneasy, curious, doubtful,
@@ -509,7 +541,9 @@ server/                   the server (ES modules; no dependencies except the opt
   rooms.js                stories: who is in them, saving to disk (one write at a time per story)
   redact.js               who may know what: the Director's full view, the Player's view without secrets
   clock.js                the turn clock and handing the turn over
-  turns.js                the Director ending a turn, dice, preparing a campaign, the story's settings
+  turns.js                the Director ending a turn (and the story, on an ending), dice, testing a campaign, settings
+  campaign.js             the campaign of a story: started from one or loaded, pictures with their ids, changes of the
+                          map, Preparation's autosave, the workbench and the copies kept for later
   player-turn.js          the Player ending a turn: answer, hero, action, reactions, traps
   battle-server.js        live battle rounds, pausing, the Director's hand on a fight
   scene.js                the server's side of checking a scene (the rest is the shared schema)
@@ -553,7 +587,11 @@ public/                   the browser
   story/                  a story on screen
     turn.js               receiving the next turn, sending this one
     draft.js, steps.js    my draft (saved, undo); the steps of a turn
-    autosave.js           preparing a campaign: every change saved by itself, in the story and then in the library
+    autosave.js           preparing a campaign: every change saved by itself, in the story and then in the library; the
+                          workbench's copy saved the same way; a game being played kept on the device after every turn
+    library.js            keeping things in the library on this device, with their pictures
+    bench.js              the workbench: another stage prepared while the story is played, and what becomes of it
+    ending.js             the ending screen, when a story ends on one of the campaign's endings
     redraw.js             one place deciding what to redraw: stage, panel, footer, sheet, top bar
     cuts.js               the queue of things played on the stage: one at a time, nothing lost
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
@@ -568,7 +606,7 @@ public/                   the browser
     prep.js, rules-ui.js, stage-opts.js, viewer.js   the shelf; story types; stage options; the story so far
   build/                  full-screen workbenches on one shell (overlay.js): saveload.js (Save / Load: every save and
                           load — this stage, rooms, cast, places, campaigns, games, files), overview.js (the Campaign Overview: title,
-                          hero, settings and locks, ways between scenes, close-ups) with map.js as its Map tab (scenes,
+                          hero, settings and locks, ways between scenes, endings, variables, close-ups) with map.js as its Map tab (scenes,
                           campaigns, ready-made places in scenarios.js), dollmaker.js (characters), spriteed.js (all
                           four pictures of a thing)
   dungeon/                Dungeon mode: screen.js and its parts (see Dungeon mode)
@@ -623,7 +661,8 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload) on shared helpers in `test/lib.js`.
+prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings) on shared helpers
+in `test/lib.js`.
 Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
