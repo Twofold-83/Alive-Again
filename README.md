@@ -141,9 +141,8 @@ on the map shows on the stage at once.
 
 When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
 continues in that scene. The hero arrives **by the door they came through** — beside its sign, or at that way's
-arrival point — and what the hero carries comes along; things that go along with the hero follow and stand beside
-them, and are never left twice in a scene. Where a level exists the hero can only stand on floor tiles, and the base
-of a solid thing blocks the way; the server enforces the same rule.
+arrival point — and what the hero carries comes along. Where a level exists the hero can only stand on floor tiles,
+and the base of a solid thing blocks the way; the server enforces the same rule.
 
 ### How the Player plays
 
