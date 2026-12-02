@@ -30,7 +30,10 @@ with `node tools/sheet-ordinary.js '<file regex>' /tmp/x.png 8`. The plan's word
 ## 2. Ordinary things nobody has looked over yet
 
 A reviewer has looked through the contact sheets of animals, appliances, tools, furniture and modern appliances.
-Not yet looked over as a whole: **objects, luxuries, commodities, decorations, accessories, household machines**.
+Not yet looked over as a whole: **luxuries, commodities, decorations, accessories, household machines**.
+**Objects** has been looked over (all six files): the great iron key, the tinderbox and the hip flask were redrawn.
+Most objects are a hand's size, 5 to 8 pixels, and read as well as that allows; the weakest left are
+`shoe-polish-tin-brush`, `wind-up-mouse-tin`, `dog-lead-leather` and `knitting-on-needles` (objects j and c).
 To review a kind: `node tools/sheet-ordinary.js 'draw-<kind>-[ab]\.' /tmp/<kind>.png 4 520` (a few files at a
 time), look at the sheet, and add whatever is a blob to list 1.
 

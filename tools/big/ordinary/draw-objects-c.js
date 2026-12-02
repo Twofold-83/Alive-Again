@@ -174,11 +174,12 @@ module.exports = (kit, add, H) => {
   /* ---------- keys and things that hang ---------- */
   {
     const i = hex('#4f4f5a'),
-      pal = { i, l: hex('#6e6e7a'), r: hex('#7a4a30'), p: hex('#7a6434'), P: hex('#94803e'), n: hex('#4a3c20'), k: hex('#1c1a22') };
+      pal = { i, l: hex('#7c7c88'), r: hex('#7a4a30'), p: hex('#7a6434'), P: hex('#94803e'), n: hex('#4a3c20'), k: hex('#1c1a22') };
     thing('key-iron-castle-big', pal, {
-      f: ['.l.....', 'i.ilirl', '.i..i.i'],
-      s: ['l', 'i', 'r'],
-      u: ['.PpP.', 'PnpnP', 'plllp', 'lpkpi', 'piiip', 'pnpnp', '.ppp.'],
+      /* a key's three parts, each plain to see: the ring of the bow with its hole, the long shank, the toothed bit */
+      f: ['.ll........', 'l..lllllrll', 'i..i...i.ii', '.ii....i.i.'],
+      s: ['l', 'l', 'i', 'r'],
+      u: ['.PpP.', 'PnpnP', 'plllp', 'plkip', 'plkip', 'piiip', 'pnpnp', '.ppp.'],
       su: ['....P', '....p', '.l..p', 'i.irp', '.i..p', '....p', '....p'],
     });
   }

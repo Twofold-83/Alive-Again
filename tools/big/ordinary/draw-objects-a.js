@@ -129,11 +129,13 @@ module.exports = (kit, add, H) => {
   {
     const p = hex('#868990'),
       pal = { p, l: L(p), d: D(p), D: hex('#4f5158'), c: hex('#a9adb4'), a: hex('#b87a2a') };
+    /* a flask's shape: square shoulders under a small cap, a streak of light down the pewter, the dent a dark
+       hollow in its face; two pixels wider and taller than the first drawing */
     thing('hip-flask-dented', pal, {
-      f: ['.c.', 'lpp', 'lDp', 'ppd'],
-      s: ['c', 'l', 'p', 'd'],
-      u: ['.a..', 'lppc', 'lDp.', 'ppd.'],
-      su: ['a.', 'lc', 'p.', 'd.'],
+      f: ['..cc.', 'lpppd', 'lcppd', 'lcDpd', 'lpDDd', '.ppd.'],
+      s: ['.c', 'lp', 'l.', 'l.', 'lp', '.d'],
+      u: ['..a..c', 'lpppdc', 'lcppd.', 'lcDpd.', 'lpDDd.', '.ppd..'],
+      su: ['.ac', 'lp.', 'l..', 'l..', 'lp.', '.d.'],
     });
   }
 
@@ -275,26 +277,28 @@ module.exports = (kit, add, H) => {
     });
   }
   {
-    const b = hex('#3a3634'),
-      pal = {
-        b,
-        B: hex('#2a2726'),
-        l: hex('#55504c'),
-        s: hex('#7c8088'),
-        S: hex('#9a9ea6'),
-        f: hex('#8a8880'),
-        o: hex('#c8642a'),
-        O: hex('#e0a040'),
-        r: hex('#8a2e1e'),
-      };
+    const pal = {
+      b: hex('#4a4542'), // smoked tin, lifted enough to show against a dark floor
+      B: hex('#322e2c'),
+      l: hex('#625c58'),
+      L: hex('#7e7872'),
+      s: hex('#7c8088'),
+      S: hex('#9a9ea6'),
+      f: hex('#8a8880'),
+      F: hex('#b0aea4'),
+      o: hex('#c8642a'),
+      O: hex('#e0a040'),
+      r: hex('#8a2e1e'),
+    };
     thing('tinderbox-flint-steel', pal, {
-      f: ['Sss.f', 'lbbbb', 'BbbbB'],
-      s: ['sss.', '.lbb', '.BbB'],
+      /* a low drum with a paler lid; on it the steel, a bright C with its ends down, and the flint, a pale wedge */
+      f: ['.SSS..f.', '.S.s.fFf', 'LlllllbB', 'lbbbbbbB', '.BbbbbB.'],
+      s: ['SSs...', '..s...', '.LllbB', '.lbbbB', '..BbB.'],
       u: {
-        a: ['Ss...f', '..s...', '......', 'BoOrB.', 'lbbbb.', 'BbbbB.'],
-        post: (c, y, x) => (c.set(x + 3, y + 1, FL), c.set(x + 4, y + 2, FO), c.set(x + 2, y + 2, FL), c.set(x + 4, y, C.white)),
+        a: ['.SSs....', '...s..Ff', '........', 'LoOOrobB', 'lbbbbbbB', '.BbbbbB.'],
+        post: (c, y, x) => (c.set(x + 4, y + 1, FL), c.set(x + 5, y + 2, FO), c.set(x + 3, y + 2, FL), c.set(x + 5, y, C.white)),
       },
-      su: { a: ['BOoB', 'lbbb', 'BbbB'], top: 2, post: (c, y, x) => (c.set(x + 1, y - 2, FO), c.set(x + 2, y - 3, FL)) },
+      su: { a: ['LOoorB', 'lbbbbB', '.BbbB.'], top: 2, post: (c, y, x) => (c.set(x + 2, y - 2, FO), c.set(x + 3, y - 3, FL)) },
     });
   }
   {
