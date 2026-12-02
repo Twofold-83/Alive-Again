@@ -20,6 +20,7 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await x.opt('Save room'); // in the main menu, not hidden behind building
   await p.fill('#roomName', 'My crypt');
   await p.click('#roomSave');
+  await p.waitForSelector('#roomSaves .myroom'); // kept on the device a moment later
   assert.equal(await p.locator('#roomSaves .myroom').count(), 1);
   await p.click('.gback');
   /* walls and floor are painted by hand on the stage too: pick a tile, drag */
@@ -58,7 +59,7 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.click('#spriteSave');
   await p.waitForSelector('#spriteed', { state: 'hidden' });
   await p.waitForSelector('#stage .ent img[src*="/assets/"]');
-  assert.match(await p.evaluate(() => localStorage.getItem('tf.objects')), /My line.*"used"/s);
+  assert.match(JSON.stringify(await x.kept('objects')), /My line.*"used"/s);
   assert.equal(await p.locator('.ownlist .ownrow').count(), 1, 'the object is listed under my objects');
   // on the stage it has a Used state, like a library thing
   const mineId = await p.evaluate(() => window.__lastAdded);

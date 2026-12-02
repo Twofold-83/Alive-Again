@@ -6,7 +6,7 @@ suite('E2E-PREP', 3136, async (t) => {
   const x = await t.open(),
     p = x.p;
   const banner = () => p.textContent('#banner'),
-    campaigns = () => p.evaluate(() => JSON.parse(localStorage.getItem('tf.campaigns') || '[]')),
+    campaigns = () => x.kept('campaigns'),
     things = () => p.locator('#stage .ent').count();
   await x.start({ type: 'adventure', as: 'prep' });
   assert.match(await banner(), /Preparing a campaign — not saved yet/);
@@ -31,7 +31,7 @@ suite('E2E-PREP', 3136, async (t) => {
   await x.add('barrel');
   await x.done();
   await p.click('#campQuickSave');
-  await p.waitForFunction(() => JSON.parse(localStorage.getItem('tf.campaigns'))[0].scenes[0].scene.entities.length === 3);
+  await x.until(async () => (await campaigns())[0].scenes[0].scene.entities.length === 3, { what: 'the campaign to be saved over' });
   all = await campaigns();
   assert.equal(all.length, 1, 'saved over the campaign being worked on');
   assert.equal(all[0].name, 'Night shift');
@@ -69,8 +69,8 @@ suite('E2E-PREP', 3136, async (t) => {
   await p.waitForFunction(() => /The Night Shift/.test(document.querySelector('#titlePreview').textContent));
   await x.stateWhere((s) => s.info.title === 'The Night Shift' && s.info.text === 'Nobody leaves before dawn.', 'the title screen to be kept');
   await p.click('#campSaveCur');
-  await p.waitForFunction(() => (JSON.parse(localStorage.getItem('tf.campaigns'))[0].title || {}).title === 'The Night Shift');
-  assert.equal((await campaigns())[0].title.text, 'Nobody leaves before dawn.');
+  await x.until(async () => (await campaigns())[0].info.title === 'The Night Shift', { what: 'the title to be saved with the campaign' });
+  assert.equal((await campaigns())[0].info.text, 'Nobody leaves before dawn.');
   await p.click('.gback');
 
   /* Save as a second campaign with a title of its own, then load the first again */
@@ -84,7 +84,7 @@ suite('E2E-PREP', 3136, async (t) => {
   await p.click('#campSaveAs');
   await p.waitForFunction(() => /Day shift/.test(document.querySelector('#banner').textContent));
   assert.equal((await campaigns()).length, 2);
-  assert.equal((await campaigns()).find((c) => c.name === 'Day shift').title.title, 'Day Shift');
+  assert.equal((await campaigns()).find((c) => c.name === 'Day shift').info.title, 'Day Shift');
   assert.equal(await things(), 4);
   await p.click('#campList .myroom:has-text("Night shift") button.grow');
   await p.waitForFunction(() => /Night shift/.test(document.querySelector('#banner').textContent));

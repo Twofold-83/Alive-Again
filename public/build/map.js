@@ -14,7 +14,8 @@
  *   stage()            a copy of what is on the stage now (null when it is not the Director's turn)
  *   use(doc)           move the story to a scene (null when it is not the Director's turn)
  *   sceneId()          the scene the story is in
- *   titleToKeep()      the story's title screen, as a campaign keeps it
+ *   keepCampaign(name, scenes)   keep the campaign of this story, with these scenes, on this device (true when kept)
+ *   titleOf(c)         a kept campaign's title screen: { title, text, onTop, picture }
  *   useTitle(t)        make a campaign's title screen the story's (null when it is not the Director's turn)
  *   hasStoryTitle()    whether the story has a title screen already
  *   here(id)           the stage was kept as this scene: the story is in it now
@@ -207,12 +208,8 @@ function addScenario(sc) {
 async function saveCampaign() {
   if (M.saveT) saveNow();
   const name = (document.querySelector('#campName').value || 'My campaign').trim().slice(0, 40) || 'My campaign';
-  M.c.toast(
-    kept.campaigns.add({ id: rid(), name, at: Date.now(), scenes: clone(library()), title: await M.c.titleToKeep() }, 'name')
-      ? `Campaign “${name}” is saved: ${M.list.length} scenes with their connections`
-      : 'This device has no room left to save it',
-  );
-  draw();
+  if (await M.c.keepCampaign(name, clone(library()))) M.c.toast(`Campaign “${name}” is saved: ${M.list.length} scenes with their connections`); // (a refusal says why)
+  if (M.open) draw();
 }
 /** Scenes from a campaign or a file come onto this map with new ids; the connections between them are kept. */
 function addScenes(scenes, max) {
@@ -564,21 +561,20 @@ function campaignsCard() {
     keptRows(
       kept.campaigns.all(),
       (c) => `${c.scenes.length} scenes`,
-      (c) => {
+      async (c) => {
         if (!addScenes(c.scenes, 60)) return;
         M.c.toast(`“${c.name}” is on the map`);
         /* its title screen too: at once for a story without one, after asking for one that has its own */
-        const t = c.title;
+        const t = await M.c.titleOf(c);
         if (
           M.c.useTitle &&
-          t &&
           (t.title || t.text || t.picture) &&
           (!M.c.hasStoryTitle() || confirm(`Use the title screen of “${c.name}” for this story?`))
         )
           M.c.useTitle(t);
       },
       'Put this campaign on the map',
-      (c) => kept.campaigns.remove(c.id),
+      (c) => kept.campaigns.remove(c.id).then(() => M.open && draw()),
     ),
   );
 }
@@ -594,7 +590,7 @@ function roomsCard() {
           (r) => `${r.scene.entities.length - 1} things`,
           (r) => show(place(uniqueName(r.name), normScene(clone(r.scene)))),
           'Put a copy of this room on the map',
-          (r) => kept.rooms.remove(r.id),
+          (r) => kept.rooms.remove(r.id).then(() => M.open && draw()),
         )
       : h(
           'p',

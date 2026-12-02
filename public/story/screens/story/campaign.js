@@ -46,7 +46,7 @@ export function screenCampaign(kit) {
       h('h3', {}, 'Load a campaign'),
       savedList(all, {
         name: (x) => x.name,
-        sub: (x) => ` ${x.scenes.length} scenes${c.campaign.hasTitle(x.title) ? ' · title screen' : ''}`,
+        sub: (x) => ` ${x.scenes.length} scenes${c.campaign.hasTitle(x) ? ' · title screen' : ''}`,
         on: (x) => cur && cur.id === x.id,
         openTitle: 'Work on this campaign: its scenes become the map',
         open: (x) => {

@@ -13,6 +13,7 @@ import { app } from './core/state.js';
 import { initNet } from './core/net.js';
 import { initOverlays } from './core/overlay.js';
 import { loadPack, loadPixel, loadOwn } from './core/catalog.js';
+import { initKept } from './core/kept.js';
 import { initView } from './story/view.js';
 import { render } from './story/redraw.js';
 import { initDraftSaving } from './story/draft.js';
@@ -54,6 +55,6 @@ initChrome();
 initNet({ state: showState, rpg: dungeonEvent, gone: () => leave('That story no longer exists.'), status: () => renderChrome() });
 initDungeon();
 initDisplay();
-initHome();
-loadOwn();
-Promise.all([loadPack(), loadPixel(), loadDolls()]).then(boot);
+initHome(); // its buttons wait for the library on this device (initKept) before they open a story
+const library = initKept().then(loadOwn); // what this device keeps: read into memory once, before any story uses it
+Promise.all([loadPack(), loadPixel(), loadDolls(), library]).then(boot);

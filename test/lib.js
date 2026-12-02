@@ -167,6 +167,14 @@ function helpers(t, p) {
       if (t.shots) await p.screenshot({ path: path.join(t.shots, n + '.png') });
     },
 
+    /* ---- what this device keeps (core/kept.js): a list of the library, as the page has it ---- */
+    kept: (list) =>
+      p.evaluate(async (l) => {
+        const k = await import('/core/kept.js');
+        await k.initKept();
+        return k.kept[l].all();
+      }, list),
+
     /* ---- what the server knows ---- */
     /** The story as the server sees it right now (what a client is sent). */
     state: () =>

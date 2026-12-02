@@ -29,7 +29,7 @@ async function put(item) {
   rebuild();
 }
 /** Put what is selected on the stage onto the shelf. */
-function prepare() {
+async function prepare() {
   const e = app.draft && app.draft.entities.find((x) => x.id === app.selId);
   if (!e) return toast('Press something on the stage first, then “Keep for later”');
   let asset = e.asset;
@@ -38,9 +38,10 @@ function prepare() {
     if (!o) return toast('Only library things, characters and your own drawings can be kept for later');
     asset = 'own:' + o.id;
   }
-  kept.shelf.add({ asset, ...Object.fromEntries(PREPARED.map((k) => [k, clone(e[k] ?? null)])) }, 'asset');
-  toast('Kept on your shelf');
-  renderPrep(true);
+  const keeping = kept.shelf.add({ asset, ...Object.fromEntries(PREPARED.map((k) => [k, clone(e[k] ?? null)])) }, 'asset');
+  renderPrep(true); // on the shelf at once
+  if (await keeping) toast('Kept on your shelf');
+  renderPrep(true); // (a device that refused has said why, and the shelf shows what it really keeps)
 }
 let shownFor = ''; // what the shelf was last drawn for: the story and what is kept on this device
 /** The shelf under the stage, for the Director (show). It is drawn again only when what is kept changed, or with `force`. */

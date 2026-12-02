@@ -4,7 +4,7 @@ import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
-import { kept } from '../core/kept.js';
+import { kept, initKept, savedGame } from '../core/kept.js';
 import { clearCuts } from '../story/cuts.js';
 import { flushDraft } from '../story/draft.js';
 import { closeStory } from '../story/viewer.js';
@@ -77,6 +77,7 @@ function pickType(b, homeDefault) {
 async function create(role, mode) {
   errEl.textContent = '';
   try {
+    await initKept(); // a story is never shown before the library on this device is read
     enter((await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: storyType })).code);
   } catch (e) {
     errEl.textContent = e.message;
@@ -90,6 +91,7 @@ async function join(c, quiet) {
   }
   errEl.textContent = '';
   try {
+    await initKept();
     await api(`/api/rooms/${c}/join`, { token: app.token, name: myName() });
     enter(c);
   } catch (e) {
@@ -99,16 +101,19 @@ async function join(c, quiet) {
 }
 
 /* ---- a saved game: a new story takes it up where it was left (see server/rooms.js snapshot) ---- */
-async function resume(save, mode) {
+async function resume(game, mode) {
   errEl.textContent = '';
   try {
+    await initKept();
+    const save = typeof game === 'function' ? await game() : game; // a game kept on this device gets its pictures back first
     const type = (save.rules && save.rules.type) || 'free';
     enter((await api('/api/rooms', { token: app.token, name: myName(), role: 'director', mode, type, restore: save })).code);
   } catch (e) {
     errEl.textContent = e.message;
   }
 }
-function savedGames() {
+async function savedGames() {
+  await initKept();
   const box = $('#savedGames'),
     games = kept.games.all();
   const row = (name, at, save, forget) =>
@@ -148,7 +153,14 @@ function savedGames() {
   });
   box.replaceChildren(
     ...(games.length
-      ? games.map((g) => row(g.name, g.at, g.save, () => kept.games.remove(g.id)))
+      ? games.map((g) =>
+          row(
+            g.name,
+            g.at,
+            () => savedGame(g),
+            () => kept.games.remove(g.id),
+          ),
+        )
       : [h('small', { class: 'dim' }, 'No saved games on this device.')]),
     h('button', { onclick: () => file.click() }, 'Load a save file…'),
     file,

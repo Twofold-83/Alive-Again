@@ -207,7 +207,7 @@ async function save(kind) {
     o = { id: 'o' + Date.now().toString(36), name, cat: E.from.cat || 'own', slug: E.from.slug, base: E.base, pics, in: {} };
   } else o = { id: 'o' + Date.now().toString(36), name, cat: kind === 'campaign' ? 'campaign' : E.cat, base: E.base, pics, in: {} };
   OWN.set(o.id, o);
-  if (!keepOwn()) toast('This device has no room left: the drawing is in this story only');
+  if (!(await keepOwn())) toast('This device could not keep the drawing: it is in this story only');
   try {
     const id = await useOwn(o);
     const done = E.o.onSave;

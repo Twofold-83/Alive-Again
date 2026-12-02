@@ -195,8 +195,9 @@ suite(
     assert.equal(await p.locator('.mapboard .node').count(), 2);
     // the whole map is saved as a campaign, and can be put on a map again
     await p.click('#campSave');
+    await p.waitForSelector('#campaigns .myroom'); // kept on the device a moment later
     assert.equal(await p.locator('#campaigns .myroom').count(), 1);
-    assert.match(await p.evaluate(() => localStorage.getItem('tf.campaigns')), /The river crossing/);
+    assert.match(JSON.stringify(await x.kept('campaigns')), /The river crossing/);
     await p.click('.mapboard .node >> nth=0');
     assert.equal(await p.inputValue('#mapName'), 'The river crossing');
     assert.equal(await p.locator('#wsBuild').count(), 0, 'there is no separate Build scene any more');

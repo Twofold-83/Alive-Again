@@ -55,7 +55,7 @@ export async function loadPixel() {
 /** Everything a search can find: the library and my own objects. */
 export const allItems = () => catsWithOwn().flatMap((c) => c.items);
 
-/* ---------- my own objects: drawn in the sprite editor, kept on this device (localStorage tf.objects) ----------
+/* ---------- my own objects: drawn in the sprite editor, kept on this device (core/kept.js, kept.objects) ----------
  * { id, name, cat, slug, base, pics: { '': dataUrl, side, used, sideUsed }, in: { storyCode: assetId } }
  *   cat    'campaign' (an edited copy of a library thing), 'own' (My objects) or a library category id (px-furniture)
  *   slug   set when this drawing permanently stands in for that library thing on this device
@@ -63,16 +63,9 @@ export const allItems = () => catsWithOwn().flatMap((c) => c.items);
 export const OWN = new Map();
 export function loadOwn() {
   OWN.clear();
-  try {
-    for (const o of kept.objects.all()) if (o && o.id && o.pics && o.pics['']) OWN.set(o.id, o);
-    /* drawings from the first sprite editor */
-    for (const d of JSON.parse(localStorage.getItem('tf.own') || '[]'))
-      if (d && d.id && d.dataUrl && !OWN.has(d.id))
-        OWN.set(d.id, { id: d.id, name: d.name, cat: 'own', base: 'front', pics: { '': d.dataUrl }, in: d.in || {} });
-  } catch {
-    /* nothing kept, or not readable: start empty */
-  }
+  for (const o of kept.objects.all()) if (o && o.id && o.pics && o.pics['']) OWN.set(o.id, o); // (drawings of the first sprite editor were brought in with the library)
 }
+/** Keep my objects on this device: true when they are kept. */
 export const keepOwn = () => kept.objects.set([...OWN.values()]);
 const ownItem = (o) => ({ name: (o.name || 'my object').toLowerCase(), asset: 'own:' + o.id, group: 'thing', own: true });
 /** The library's categories with my own objects in them: altered things stand in for the originals, new ones are

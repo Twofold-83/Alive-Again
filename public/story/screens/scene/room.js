@@ -4,7 +4,8 @@ import { PIXEL, pixelInfo } from '../../../core/catalog.js';
 import { tileUrl } from '../../../core/picture.js';
 import { setCell } from '../../../stage/level.js';
 import { LEVEL_W, LEVEL_H, walkable } from '../../../shared/scene-model.js';
-import { kept, keepRoom, enterRoom } from '../../../core/kept.js';
+import { kept, enterRoom } from '../../../core/kept.js';
+import { keepRoom } from '../../library.js';
 import { ROOM_THEMES, ROOM_SHAPES, buildRoom, themeOf, roomArea } from '../../../shared/rooms.js';
 import { G } from '../../guided.js';
 import { roomPicker, envOfTheme } from '../pickers.js';
@@ -75,9 +76,9 @@ export function screenSaveRoom(kit) {
           {
             id: 'roomSave',
             class: 'primary',
-            onclick: () => {
+            onclick: async () => {
               const nm = R.name.trim() || 'A room';
-              toast(keepRoom(nm, d) ? `“${nm}” is saved for every story` : 'This device has no room left to save it');
+              if (await keepRoom(nm, d)) toast(`“${nm}” is saved for every story`); // with its own pictures (a refusal says why)
               c.redraw();
             },
           },
@@ -96,8 +97,7 @@ export function screenSaveRoom(kit) {
         forgetTitle: 'Forget this room',
         forget: (r) => {
           if (!confirm(`Forget “${r.name}”?`)) return;
-          kept.rooms.remove(r.id);
-          c.redraw();
+          kept.rooms.remove(r.id).then(() => c.redraw());
         },
         empty: 'Nothing yet. A saved room stays on this device and can be brought on stage in any story.',
       }),

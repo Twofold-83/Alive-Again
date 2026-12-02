@@ -213,10 +213,11 @@ function draw() {
             'button',
             {
               id: 'dollKeep',
-              onclick: () => {
-                kept.cast.add({ asset: dollAsset(M.parts), pose: [...M.pose] }, 'asset');
-                toast('Kept in your cast');
-                draw();
+              onclick: async () => {
+                const keeping = kept.cast.add({ asset: dollAsset(M.parts), pose: [...M.pose] }, 'asset');
+                draw(); // in the cast at once
+                if (await keeping) toast('Kept in your cast');
+                draw(); // (a device that refused has said why, and the cast shows what it really keeps)
               },
             },
             'Keep in my cast',

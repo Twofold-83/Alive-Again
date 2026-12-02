@@ -4,14 +4,17 @@ import { isDoll } from '../core/dolls.js';
 import { openDollMaker } from '../build/dollmaker.js';
 import { loadImage } from '../build/overlay.js';
 import { normScene, newEntity, freeSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
-import { assetName, assetUrl } from '../core/catalog.js';
+import { assetName } from '../core/catalog.js';
 import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
 import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
-import { pen, mods, hero, directing, app } from '../core/state.js';
+import { pen, mods, hero, directing, app, isPrep } from '../core/state.js';
 import { act, send } from '../core/net.js';
-import { kept, workingOn, workOn } from '../core/kept.js';
+import { kept, workingOn, workOn, titleOf } from '../core/kept.js';
 import { cleanMapScenes } from '../shared/save.js';
+import { campaignOf, heroFrom } from '../shared/campaign.js';
+import { uid } from '../shared/clean.js';
+import { keepCampaign, keepGame } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from './steps.js';
@@ -255,7 +258,8 @@ export function showMap() {
       return send('saveScenes', { scenes });
     },
     use: can ? useScene : null,
-    titleToKeep,
+    keepCampaign: keepMapCampaign,
+    titleOf,
     useTitle: can ? useTitle : null,
     hasStoryTitle: () => !!(app.S.info.title || app.S.info.text || app.S.info.image),
     here: can
@@ -287,26 +291,6 @@ function putScenes(scenes) {
   app.S.scenes = scenes;
   send('saveScenes', { scenes });
 }
-/* A campaign keeps its own title screen. The picture goes along as data, so the campaign can open any story. */
-const blobToDataUrl = (b) =>
-  new Promise((ok, no) => {
-    const r = new FileReader();
-    r.onload = () => ok(r.result);
-    r.onerror = no;
-    r.readAsDataURL(b);
-  });
-/** The story's title screen as a campaign keeps it: { title, text, onTop, picture (a data URL or '') }. */
-async function titleToKeep() {
-  const i = app.S.info || {};
-  let picture = '';
-  if (i.image)
-    try {
-      picture = await blobToDataUrl(await (await fetch(assetUrl(app.code, i.image))).blob());
-    } catch {
-      /* the picture could not be read: the campaign keeps the words */
-    }
-  return { title: i.title || '', text: i.text || '', onTop: !!i.onTop && !!picture, picture };
-}
 /** A campaign's title screen becomes this story's: its picture is sent to the story first. */
 async function useTitle(t) {
   if (!t) return;
@@ -328,36 +312,52 @@ async function saveGame(name, toFile) {
     download(`${save.name.replace(/[^\w -]+/g, '') || 'twofold'}.twofold.json`, save);
     return toast('The save file is downloading — open it from the start screen, under “Continue a saved game”');
   }
-  const ok = kept.games.add({ id: rid(), name: save.name, at: save.at, save }, 'name');
+  const ok = await keepGame(save);
   toast(
     ok
       ? `“${save.name}” is saved on this device — continue it from the start screen`
-      : 'This device has no room left for this game (its pictures are large): save it as a file instead',
+      : 'This device could not keep this game: save it as a file instead',
   );
   return ok;
+}
+/**
+ * The campaign of this story as the library keeps it: everything of it (shared/campaign.js), under this id and name,
+ * with these scenes. Its hero: while preparing, the hero on the stage (they are the campaign's); in a played story,
+ * the hero the campaign starts with.
+ */
+function campaignNow(id, name, scenes) {
+  const hero = isPrep() && app.draft ? heroFrom(app.draft) : app.S.camp && app.S.camp.hero;
+  return campaignOf({ ...app.S, scenes, camp: { ...(app.S.camp || {}), id, name, at: Date.now(), ...(hero ? { hero } : {}) } });
+}
+/** Keep this story's map as a campaign on this device (the map's own "Save campaign"). */
+function keepMapCampaign(name, scenes) {
+  return keepCampaign(campaignNow(uid(), name, scenes), 'name');
 }
 
 const campaign = {
   current: () => workingOn(app.code),
   all: () => kept.campaigns.all(),
-  /** Save over the campaign being worked on; with a name, save as a new one (and work on that from now on). */
+  /** Save over the campaign being worked on; with a name, save as a new one (and work on that from now on). Everything
+   * of the campaign is kept — the map with the stage on it, the title screen, the hero, rules and settings, close-ups —
+   * with every picture of the story's own that it uses. */
   async save(name) {
     const cur = workingOn(app.code);
     if (!name && !cur) return false;
     const scenes = stageOnMap(),
-      c = { id: name ? rid() : cur.id, name: name || cur.name, at: Date.now(), scenes: clone(scenes), title: await titleToKeep() };
+      c = campaignNow(name ? uid() : cur.id, name || cur.name, clone(scenes));
     putScenes(scenes);
     act('keepStage', { scene: finalScene() }, 3).catch(() => {}); // the story remembers the stage too
-    const ok = kept.campaigns.add(c, name ? 'name' : 'id');
-    if (ok) workOn(app.code, c.id);
-    toast(ok ? `Campaign “${c.name}” is saved: ${scenes.length} scene${scenes.length === 1 ? '' : 's'}` : 'This device has no room left to save it');
     saveDraft();
+    const ok = await keepCampaign(c, name ? 'name' : 'id');
+    if (ok) workOn(app.code, c.id);
+    if (ok) toast(`Campaign “${c.name}” is saved: ${scenes.length} scene${scenes.length === 1 ? '' : 's'}`); // (a refusal says why)
     rebuild();
     return ok;
   },
   /** Work on a saved campaign: its scenes become the map, and the stage shows its first scene. */
   async load(c) {
-    if (hasTitle(c.title)) await useTitle(c.title); // its own title screen comes with it
+    const t = await titleOf(c);
+    if (hasTitle(t)) await useTitle(t); // its own title screen comes with it
     const scenes = cleanMapScenes(c.scenes); // as the story will keep them
     putScenes(scenes);
     workOn(app.code, c.id);
@@ -365,7 +365,8 @@ const campaign = {
     else rebuild();
     toast(`Working on “${c.name}”`);
   },
-  hasTitle,
+  /** Whether a kept campaign has a title screen of its own. */
+  hasTitle: (c) => !!(c && c.info && (c.info.title || c.info.text || c.info.image)),
   forget(c) {
     kept.campaigns.remove(c.id);
     rebuild();
