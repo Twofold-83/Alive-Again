@@ -201,7 +201,13 @@ export function renderChrome(force) {
   else if (isTesting())
     content = [
       modeRow(),
-      h('span', { class: 'grow' }, `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`),
+      h(
+        'span',
+        { class: 'grow testsay' },
+        isPhone() // (a phone's banner is narrow: TEST CAMPAIGN beside it says the rest)
+          ? `${turnLabel()} — nothing kept`
+          : `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`,
+      ),
       h(
         'button',
         { id: 'testStop', class: 'primary', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },

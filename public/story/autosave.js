@@ -117,7 +117,14 @@ export function flush() {
   since = 0;
   if (!dirty || !autosaving()) return inOrder(() => app.saveState.now !== 'error');
   dirty = false;
+  showInMap(); // what opens next (the Campaign Overview) shows the stage as it is now, not as it was a moment ago
   return inOrder(save);
+}
+/** The map on this screen shows the stage in its scene now, before the story has it (save() does it again). */
+function showInMap() {
+  if (onBench()) return;
+  const scenes = clone(app.S.scenes || []);
+  if (intoMap(scenes, saveBody().scene)) app.S.scenes = scenes;
 }
 async function save() {
   if (!autosaving()) return true;

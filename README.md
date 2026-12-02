@@ -533,6 +533,9 @@ buttons (drawn with the pixel icons). Held sideways, the stage sits on the left 
 On the Director's turn the menu scrolls on its own between the stage and the turn's button, its options two to a
 row (one sideways), with the steps of the turn — Next step, Preview, Undo — in one row just above the button; the
 shelf and the items share one row under the stage. With one person on both sides, the top bar names whose turn it is.
+The banner still names the mode on a phone: DIRECTING (another stage is prepared from the panel), PREPARATION with the
+campaign and its scene whole, on two lines if need be, and TEST CAMPAIGN with a short "Player's turn — nothing kept".
+The Campaign Overview's map puts its actions on as many rows as they need, and each scene in its list shows its place.
 
 ## Dungeon mode
 

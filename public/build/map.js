@@ -28,7 +28,7 @@
  *   toast(text), closed()   closed(): the map was left (Esc, or the story moved to a scene)
  * The map draws itself into `host`, the Map tab of the Campaign Overview (build/overview.js), which has the way back.
  */
-import { backdropCss, pixelInfo, spriteTitle } from '../core/catalog.js';
+import { pixelInfo, spriteTitle } from '../core/catalog.js';
 import { h, clone, clamp, rid, fill } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { dragOn } from './overlay.js';
@@ -49,6 +49,7 @@ const M = {
   renameT: 0, // a new name is sent when the typing stops: { id, name, t }
   el: null,
   thumbs: new Map(), // a small picture of each scene, kept while the scene stays as it is: id -> { key, el }
+  rows: new Map(), // ...and another, smaller, for its row in the list of scenes (a picture is in one place at a time)
 };
 let held = false; // the Campaign Overview covers the story (on any of its tabs)
 /** Whether the map — or the Campaign Overview it is a part of — covers the story screen. */
@@ -164,8 +165,9 @@ export function closeMap() {
   flushRename();
   M.open = false;
   document.removeEventListener('keydown', keys);
-  for (const t of M.thumbs.values()) dropStage(t.el);
+  for (const t of [...M.thumbs.values(), ...M.rows.values()]) dropStage(t.el);
   M.thumbs.clear();
+  M.rows.clear();
   if (host) host.replaceChildren();
 }
 function close() {
@@ -335,15 +337,21 @@ function drawBar() {
     ),
   );
 }
-/** A small picture of a scene: drawn again only when the scene changed. */
-function thumb(doc) {
+/** A small picture of a scene: drawn again only when the scene changed. `pics`: the board's (M.thumbs, with the START
+ * mark), or the list's (M.rows: the place only — a room built of tiles has no backdrop to show instead). */
+function thumb(doc, pics = M.thumbs) {
   const key = JSON.stringify(doc.scene),
-    had = M.thumbs.get(doc.id);
+    had = pics.get(doc.id),
+    row = pics === M.rows;
   if (had && had.key === key) return had.el;
   if (had) dropStage(had.el);
-  const el = h('div', { class: 'stage thumb' });
-  renderStage(el, { ...doc.scene, narration: '', action: '', ask: null }, { code: M.c.code, names: M.c.names, seeHidden: true, showStart: true });
-  M.thumbs.set(doc.id, { key, el });
+  const el = h('div', { class: row ? 'stage thumb ovthumb' : 'stage thumb' });
+  renderStage(
+    el,
+    { ...doc.scene, narration: '', action: '', ask: null, ...(row ? { exits: [] } : {}) },
+    { code: M.c.code, names: M.c.names, seeHidden: true, showStart: !row },
+  );
+  pics.set(doc.id, { key, el });
   return el;
 }
 function line(a, b) {
@@ -422,11 +430,12 @@ function drawBoard() {
         ),
       ),
   );
-  for (const [id, t] of M.thumbs)
-    if (!M.list.some((d) => d.id === id)) {
-      dropStage(t.el); // a scene that is gone
-      M.thumbs.delete(id);
-    }
+  for (const pics of [M.thumbs, M.rows])
+    for (const [id, t] of pics)
+      if (!M.list.some((d) => d.id === id)) {
+        dropStage(t.el); // a scene that is gone
+        pics.delete(id);
+      }
   const live = M.c.liveId && M.c.liveId(),
     liveDoc = live && M.list.find((d) => d.id === live);
   M.el.hint.textContent = M.linking
@@ -438,7 +447,7 @@ function drawBoard() {
 
 const big = (id, label, sub, fn, cls = '') => h('button', { id, class: 'mapact ' + cls, onclick: fn }, h('b', {}, label), h('small', {}, sub));
 const about = (d) =>
-  `${d.scene.entities.length - 1} things${d.scene.level ? ' · has a level' : ''}${d.scene.exits.length ? ` · ${d.scene.exits.length} exits` : ''}`;
+  `${d.scene.entities.length - 1} thing${d.scene.entities.length === 2 ? '' : 's'}${d.scene.level ? ' · has a level' : ''}${d.scene.exits.length ? ` · ${d.scene.exits.length} exits` : ''}`;
 
 /** The scene a story begins in: the campaign's start, else the first scene. */
 const startOf = () => (M.c.startId && M.c.startId()) || (M.list[0] && M.list[0].id) || '';
@@ -559,7 +568,7 @@ function overviewCard() {
                 draw();
               },
             },
-            h('i', { style: `background:${backdropCss(M.c.code, d.scene.backdrop)}` }),
+            thumb(d, M.rows),
             h('span', {}, h('b', {}, d.name), h('small', {}, about(d))),
           ),
         ),
