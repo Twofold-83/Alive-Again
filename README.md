@@ -700,9 +700,15 @@ helpers in `test/lib.js`. Each runs its own server on its own port;
 ## Solo play
 
 "Solo as Player" and "Solo as Director" on the start screen fill the other seat with
-a built-in bot. The bots are scripted: the Director bot picks one of a few opening
-scenes and reacts to keywords in what the Player says and does; the Player bot
-answers questions, walks up to things and pokes at them. They cost nothing and need
+a built-in bot. The bots are scripted: the Director bot picks one of nine places — each
+laid out as a room of the room builder (the moon has its own sky), everything standing
+on the floor — and reacts to keywords in what the Player says and does. It calls things
+by their names (the Director's own, else the library's: "the brown mushroom"), puts
+what it brings in on free floor, answers a question whatever else the Player did, and
+in a conversation answers the Player's own words with the line that fits them best (or
+ends it politely). The Player bot answers what the Director asks — rolling the die only
+when asked —, holds the conversations a being offers, tries clickable things, answers a
+question by what it asks, walks up to things and pokes at them. They cost nothing and need
 no network. To put a language model behind either seat, export `playerMove(ctx)`
 and/or `directorMove(ctx)` from a module and start with `BOT_PROVIDER=./my-bot.js`
 (the contract is documented at the top of `server/bots.js`).

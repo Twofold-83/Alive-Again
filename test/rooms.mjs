@@ -295,4 +295,58 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   bed.base = { dy: 0.1, d: 0.5 };
   assert.equal(Math.round(baseOf(bed).y * 100), 60, 'a base line of its own');
 }
+/* solo play: the computer Director's places are rooms of the room builder (or a sky with ground under it), every
+   sprite they name exists, and everything stands on the floor — what it brings in later too; it calls things by their
+   names, never by their file names */
+{
+  const { randomPlace, botMove } = await import('../server/bots.js');
+  const { loadSpriteWidths } = await import('../server/sprites.js');
+  loadSpriteWidths();
+  const random = Math.random;
+  Math.random = seeded(3);
+  try {
+    const onFloor = (sc, e) => (sc.level ? walkable({ ...sc, entities: [] }, e.x, e.y) : e.y >= 0.62);
+    const places = new Map();
+    for (let i = 0; i < 300 && places.size < 9; i++) {
+      const p = randomPlace();
+      places.set(p.card, p);
+    }
+    assert.equal(places.size, 9, 'every place comes up');
+    for (const [card, p] of places) {
+      if (p.level) assert.match(p.level.cells, /^[0-9a-z]{192}$/, card);
+      else assert.equal(p.backdrop, 'b:moon', `${card}: a sky of its own`);
+      for (const e of p.entities) {
+        sprite(e.asset.slice(2));
+        assert(onFloor(p, e), `${card}: ${e.asset} stands on the floor`);
+      }
+    }
+    const rules = { type: 'free', player: 'free', modules: { inventory: true, stats: true } },
+      memory = {},
+      words = [
+        ['Who are you?', 'I look around'],
+        ['', 'I open the box'],
+        ['', 'I take it'],
+        ['Hello there', ''],
+        ['', 'I sleep a while'],
+        ['', 'I attack'],
+        ['', 'I walk away'],
+      ];
+    let scene = newScene();
+    for (let turn = 0; turn < 60; turn += 2) {
+      const hero = scene.entities.find((e) => e.id === scene.heroId);
+      if (hero) [hero.say, scene.action] = words[(turn / 2) % words.length];
+      scene = (await botMove({ role: 'director', scene, rules, names: {}, turn, memory, history: [] })).scene;
+      for (const e of scene.entities) {
+        if (e.asset.startsWith('p:')) sprite(e.asset.slice(2));
+        if (e.id !== scene.heroId && !e.id.startsWith('fx-')) assert(onFloor(scene, e), `turn ${turn}: ${e.asset} stands on the floor`);
+        const slug = e.asset.slice(2);
+        if (slug.includes('-'))
+          for (const t of [scene.narration, ...scene.choices, ...scene.entities.map((x) => x.say)])
+            assert(!t.includes(slug), `turn ${turn}: "${t}" calls a thing by its file name`);
+      }
+    }
+  } finally {
+    Math.random = random;
+  }
+}
 console.log(`ROOMS OK (${ROOM_THEMES.length} themes, ${ENVIRONMENTS.length} settings, ${SCENARIOS.length} places, ${MOODS.length - 1} tunes)`);

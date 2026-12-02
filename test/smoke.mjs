@@ -211,6 +211,37 @@ try {
       const h = me.state.scene.entities.find((e) => e.id === 'hero');
       assert(h.say || me.state.scene.action, 'bot player did something');
     }
+    // a being the Director gave a conversation: the computer hero talks to it, as a person would, the first time it can
+    await post(`/api/rooms/${code}/act`, {
+      token: 'solo-human-0002',
+      type: 'dialogue',
+      list: [
+        {
+          id: 'keeper',
+          name: 'The keeper',
+          start: 'hi',
+          nodes: [{ id: 'hi', line: 'Welcome, stranger.', answers: [{ id: 'bye', text: 'Goodbye.', to: 'end' }] }],
+        },
+      ],
+    });
+    {
+      const t = me.state.turn,
+        scene = structuredClone(me.state.scene);
+      scene.choices = [];
+      scene.entities.push({
+        id: 'keeper1',
+        asset: 'p:innkeeper',
+        name: 'Old keeper',
+        x: 0.62,
+        y: 0.8,
+        active: { verbs: ['Talk to'], re: { 'Talk to': { dialogue: 'keeper' } } },
+      });
+      await post(`/api/rooms/${code}/act`, { token: 'solo-human-0002', type: 'submit', turn: t, scene });
+      for (let w = 0; w < 50 && me.state.turn < t + 2; w++) await sleep(40);
+      assert.equal(me.state.turn, t + 2, 'bot player moved');
+      const told = me.state.scene.talked;
+      assert(told.length && told[0].who === 'Old keeper' && told[0].a === 'Welcome, stranger.', 'it talked to Old keeper: ' + JSON.stringify(told));
+    }
     // "Tell Claude": a stand-in AI returns operations; the server applies and sanitises them, commits nothing
     await post(`/api/rooms/${code}/act`, { token: 'solo-human-0002', type: 'settings', rules: { type: 'adventure' } });
     const base2 = structuredClone(me.state.scene);

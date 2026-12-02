@@ -135,6 +135,54 @@ const KEEPER = {
   assert.deepEqual(back.entities[0].active.re['Talk to'], { text: '', used: false, closeup: '', dialogue: 'keeper' });
 }
 
+{
+  /* solo play: the computer Director answers the Player's own words with the line that fits them best, or ends the
+     conversation politely — never the same line again; the computer hero talks as a person would, and rolls only when
+     asked */
+  const { botMove } = await import('../server/bots.js');
+  const { seeded } = await import('./seeded.js');
+  const trees = cleanDialogue([
+    { ...KEEPER, nodes: [...KEEPER.nodes, { id: 'boat', line: 'The boat? It sank with the last keeper.', free: true, answers: [] }] },
+  ]);
+  const at = (node, said, extra = {}) =>
+    cleanScene({
+      heroId: 'hero',
+      entities: [
+        { id: 'hero', asset: 'p:hero' },
+        { id: 'old', asset: 'p:innkeeper', name: 'Old keeper', active: { verbs: ['Talk to'], re: { 'Talk to': { dialogue: 'keeper' } } } },
+      ],
+      talk: node ? { tree: 'keeper', node, with: 'old', said } : null,
+      ...extra,
+    });
+  const move = async (role, scene) =>
+    botMove({ role, scene, rules: { type: 'adventure', modules: {} }, names: {}, turn: 3, memory: { place: 'forest', beat: 1 }, history: [], trees });
+  const random = Math.random;
+  Math.random = seeded(5);
+  try {
+    let sc = (await move('director', at('hi', 'Can I borrow your boat?'))).scene;
+    assert.deepEqual(sc.talk, { tree: 'keeper', node: 'boat', with: 'old', said: '' }, 'their words lead to the line that shares them');
+    sc = (await move('director', at('hi', 'who are you'))).scene;
+    assert.equal(sc.talk.node, 'me', 'an answer on offer, typed: where that answer leads');
+    sc = (await move('director', at('boat', 'Bananas are yellow.'))).scene;
+    assert.equal(sc.talk, null, 'nothing fits and nowhere to go on: the conversation ends');
+    assert(sc.entities.find((e) => e.id === 'old').say, '…with a word of farewell');
+    let talked = 0;
+    for (let i = 0; i < 24; i++) {
+      const scene = at('', '', i === 0 ? { ask: { kind: 'roll', sides: 20, text: 'Roll for it' } } : {}),
+        m = await move('player', scene);
+      assert.deepEqual(m.answer, i === 0 ? { roll: true } : null, 'the computer hero rolls when asked, and only then');
+      assert(!m.roll, 'no roll of its own');
+      if (!m.talked.length) continue;
+      talked++;
+      const r = replayTalk(trees, scene, m.talked);
+      assert.equal(r.told.length, m.talked.length, 'every step it takes is one the box accepts');
+    }
+    assert(talked >= 6, `it talks to someone who would talk (${talked} of 24 turns)`);
+  } finally {
+    Math.random = random;
+  }
+}
+
 /* ---------- the server ---------- */
 const PORT = 3169 + Number(process.env.E2E_PORT_SHIFT || 0),
   base = `http://localhost:${PORT}`;

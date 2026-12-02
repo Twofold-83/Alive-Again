@@ -5,6 +5,7 @@ import { rooms } from './rooms.js';
 import { clone } from './util.js';
 import { fightTime, livingFoes, heroHealth, itemHeals } from '../public/shared/battle.js';
 import { botMove } from './bots.js';
+import { playerDialogue } from './dialogue.js';
 
 let act = null;
 /** How the bot plays: act(room, token, body), the very function every request goes through. */
@@ -49,6 +50,9 @@ export function maybeBot(room) {
         turn,
         memory: room.botMemory,
         history: room.history.slice(-6),
+        // the conversations it may hold: a computer hero knows what a Player is sent, a computer Director all of them
+        trees: clone(room.bot === 'player' ? playerDialogue(room) : (room.camp && room.camp.dialogue) || []),
+        assets: room.assets.map((a) => ({ id: a.id, name: a.name })), // what the story's own pictures are called
       });
       release();
       if (room.turn === turn && !room.ended) await act(room, room.tokens[room.bot], { ...move, type: 'submit', turn });
