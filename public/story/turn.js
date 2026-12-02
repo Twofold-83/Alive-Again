@@ -17,6 +17,7 @@ import { initDraft, dropSavedDraft, saveDraft, flushDraft, settleWalk } from './
 import { finalScene } from './steps.js';
 import { render, invalidate } from './redraw.js';
 import { afterState, flush as flushSave, mirror } from './autosave.js';
+import { refreshOverview } from '../build/overview.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -51,6 +52,7 @@ export function onState(s) {
     queueFight({ before: s.fight.before, events: s.fight.events, mine: prev.you === 'player' || !!prev.hotseat });
   }
   afterState(prev, newTurn); // preparing a campaign: the library follows the story's campaign
+  refreshOverview(); // the Campaign Overview, if it is open, shows what came
   render();
 }
 

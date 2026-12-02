@@ -111,7 +111,7 @@ Everything is built on the stage itself; there is no separate building mode.
   single tiles of the 16 × 12 grid. A tile is either floor (the hero can walk on it) or wall.
 - **Save room** (in the main menu) keeps the stage as a room on this device, for any story; "My saved rooms"
   brings one back.
-- **Map & campaigns** holds the scenes of this story. "Add the stage as a scene" keeps what is on stage;
+- The **Map** (the first tab of the Campaign Overview) holds the scenes of this story. "Add the stage as a scene" keeps what is on stage;
   on the map scenes are arranged, renamed, duplicated, deleted and **connected** (an exit in both scenes,
   lockable). "Edit" or a double-click moves the story there; "Save the stage into it" updates a scene.
   Ready-made places (several furnished, connected rooms) can be dropped in.
@@ -142,15 +142,32 @@ sides): the story begins in its first scene, with its hero. **Prepare a campaign
 one from the library to go on with (or one saved as a file). Nothing is dropped to make room, and when the device
 refuses to keep something it says so. What older versions kept on the device is brought into the library once.
 
+The **Campaign Overview** (CAMPAIGN in the top bar, or "Campaign overview" in the Director's menu) holds everything
+about the campaign as a whole, in tabs: the **Map** (with a START badge on the scene a story begins in, and "Start
+here" to change it), the **Title** screen, the **Hero** a story starts with (their look — "Change look" opens the
+character maker — their stats and what they carry; while playing, "Use the hero as they are now" makes the hero of
+the game the campaign's), the **Settings** a story started from the campaign takes, each of which can be **Locked
+in** (a story started from the campaign then cannot change it: it shows greyed, "Locked by the campaign"), the **Ways
+between scenes** and the **Close-ups**. The campaign's name is changed in the Overview's header. Story settings keeps
+what belongs to the story itself (the layers, the line on top, the clock, the invite) and has a button to the Overview.
+
 A **way between two scenes** has two ends: an exit sign in each scene, kept together. Connecting scenes on the map,
 "Room next door", or choosing where an exit **Leads to** makes both ends at once — with **Way back: Both ways / One
 way** in the exit's screen (one way: the end it comes in by is hidden and locked); **Remove exit** removes the way
 from both scenes. Whatever is saved or undone on a stage, a way never ends up with only one end, and a change made
 on the map shows on the stage at once.
 
+Each end has its own **arrival point**: where whoever comes in through it stands. It is beside the sign unless the
+Director drags its mark ("in from …") somewhere else — in an exit's screen (**Arrival point: Beside the sign / Here**)
+or from **Ways between scenes** in the Overview, where every way is one row with both its ends: sign shown or hidden,
+open or locked, both ways or one way, and "Show on stage". In Preparation the marks are always on the stage; while
+directing only in an exit's screen, or with **Show arrival points** on. The Player never sees them, nor a hidden sign.
+Scenes from older versions had one "starting point"; it became the arrival point of every way in.
+
 When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
 continues in that scene. The hero arrives **by the door they came through** — beside its sign, or at that way's
-arrival point — and what the hero carries comes along. Where a level exists the hero can only stand on floor tiles,
+arrival point — and what the hero carries comes along, and so does anything marked **Goes along with the hero** (a
+switch on a thing's screen): it stands beside the hero when they arrive, and is never left twice in a scene. Where a level exists the hero can only stand on floor tiles,
 and the base of a solid thing blocks the way; the server enforces the same rule.
 
 ### How the Player plays
@@ -458,8 +475,10 @@ public/                   the browser
     screens/              the Director's screens: ui.js (the shared controls), index.js (the registry),
                           thing/, scene/, player/, story/ (by what they are about), add.js, exit.js, closeup.js
     prep.js, rules-ui.js, stage-opts.js, viewer.js   the shelf; story types; stage options; the story so far
-  build/                  full-screen workbenches on one shell (overlay.js): map.js (scenes, campaigns, ready-made
-                          places in scenarios.js), dollmaker.js (characters), spriteed.js (all four pictures of a thing)
+  build/                  full-screen workbenches on one shell (overlay.js): overview.js (the Campaign Overview: title,
+                          hero, settings and locks, ways between scenes, close-ups) with map.js as its Map tab (scenes,
+                          campaigns, ready-made places in scenarios.js), dollmaker.js (characters), spriteed.js (all
+                          four pictures of a thing)
   dungeon/                Dungeon mode: screen.js and its parts (see Dungeon mode)
   shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters),
                           invite.js, modes.js (story or Dungeon mode)
@@ -512,7 +531,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, library, campaign) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+prep, sets, closeup, ordinary, library, campaign, overview) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play

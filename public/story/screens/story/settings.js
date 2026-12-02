@@ -1,99 +1,7 @@
-/* Story settings: the type of story, the title screen, how the story plays, saving the game, the clock, inviting. */
-import { assetUrl } from '../../../core/catalog.js';
+/* Story settings: what belongs to this story — the type and layers, how it plays, saving the game, the clock, inviting,
+ * ending it. What belongs to the campaign as a whole (the title screen, the hero, what is locked in) is in the Campaign
+ * Overview; a setting the campaign locked in is shown here, greyed. */
 import { h, add } from '../../../core/dom.js';
-
-/* ================= the title screen: what the Player sees before the story begins ================= */
-/** A small picture of the title screen as the Player will see it. */
-function titlePreview(code, info) {
-  const has = info.title || info.text || info.image;
-  return h(
-    'div',
-    {
-      class: 'titleprev' + (info.image ? ' pic' : ''),
-      id: 'titlePreview',
-      style: info.image ? `background-image:linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.6)), url("${assetUrl(code, info.image)}")` : '',
-    },
-    has
-      ? [!(info.image && info.onTop) && h('b', {}, info.title || 'A new story'), info.text && h('p', {}, info.text)]
-      : h('small', { class: 'dim' }, 'No title screen: the story opens straight on the stage.'),
-  );
-}
-/**
- * Title, instructions, a picture of your own: for the story, and kept with a campaign when it is saved.
- * What is typed is sent a moment after the typing stops; c.info() has it meanwhile, so a panel drawn again in
- * between shows every letter.
- */
-export function titleCard(kit, heading = 'Title screen and instructions', note = '') {
-  const { c, code, pictureGrid } = kit;
-  const was = c.info(),
-    info = { title: was.title, text: was.text, image: was.image || '', onTop: !!was.onTop };
-  let preview = titlePreview(code, info);
-  const typed = () => {
-    const now = titlePreview(code, info); // the preview follows every letter
-    preview.replaceWith(now);
-    preview = now;
-    c.setInfo({ ...info }, true);
-  };
-  const pick = (image) => {
-    info.image = image;
-    if (!image) info.onTop = false;
-    c.setInfo({ ...info });
-    c.redraw();
-  };
-  return h(
-    'div',
-    { class: 'card', id: 'titleCard' },
-    h('h3', {}, heading),
-    preview,
-    h('input', {
-      id: 'infoTitle',
-      placeholder: 'Title of your story',
-      maxlength: 60,
-      value: info.title,
-      oninput: (ev) => {
-        info.title = ev.target.value;
-        typed();
-      },
-    }),
-    h(
-      'textarea',
-      {
-        id: 'infoText',
-        rows: 4,
-        maxlength: 800,
-        placeholder: 'A few lines for the Player: what the story is about, how to play, what the goal is…',
-        oninput: (ev) => {
-          info.text = ev.target.value;
-          typed();
-        },
-      },
-      info.text,
-    ),
-    h(
-      'p',
-      { class: 'dim small' },
-      note || 'The Player sees this while you set the stage, the story opens on the title, and the instructions stay in their side panel.',
-    ),
-    /* a title card of your own: any picture you upload or draw fills the title screen */
-    h('b', { class: 'actlab' }, 'Title picture'),
-    pictureGrid({ id: 'titlePics', now: info.image, pick, none: { label: 'None' } }),
-    info.image &&
-      h(
-        'label',
-        { class: 'row' },
-        h('input', {
-          type: 'checkbox',
-          checked: info.onTop,
-          onchange: (ev) => {
-            info.onTop = ev.target.checked;
-            c.setInfo({ ...info });
-            c.redraw();
-          },
-        }),
-        h('span', {}, 'The picture already holds the title: do not write it over the picture'),
-      ),
-  );
-}
 
 /* ================= settings ================= */
 const TIMES = [
@@ -115,10 +23,18 @@ export function screenRules(kit) {
     Object.assign(S.settings, patch);
     c.send('settings', patch);
   };
+  const locked = (key) => !S.prep && !!(S.camp && S.camp.locks && S.camp.locks[key]), // the campaign fixed it for the stories it starts
+    lockNote = h('small', { class: 'lockednote' }, 'Locked by the campaign');
   add(
     p,
     c.typeCard(),
-    titleCard(kit),
+    h(
+      'div',
+      { class: 'card', id: 'campCard' },
+      h('h3', {}, 'The campaign'),
+      note('The title screen, the hero, the map and the ways between scenes, what a story started from it keeps fixed — all in one place.'),
+      h('button', { id: 'toOverview', class: 'grow', onclick: () => c.overview('title') }, 'Title screen, hero, settings… → Campaign overview'),
+    ),
     h(
       'div',
       { class: 'card', id: 'playCard' },
@@ -126,20 +42,10 @@ export function screenRules(kit) {
       h(
         'label',
         { class: 'row' },
-        h('input', { type: 'checkbox', id: 'keepSets', checked: !!S.settings.keepSets, onchange: (ev) => setting({ keepSets: ev.target.checked }) }),
-        h(
-          'span',
-          {},
-          h('b', {}, 'Saved stage-sets'),
-          ' — every place keeps what happened in it: a fridge left open is still open when the story comes back',
-        ),
-      ),
-      h(
-        'label',
-        { class: 'row' },
         h('input', {
           type: 'checkbox',
           id: 'actLine',
+          disabled: locked('actLine'),
           checked: S.settings.actLine !== false,
           onchange: (ev) => {
             setting({ actLine: ev.target.checked });
@@ -148,6 +54,7 @@ export function screenRules(kit) {
         }),
         h('span', {}, h('b', {}, 'The orange line on top'), ` — what ${S.names.player} did, written across the top of the stage`),
       ),
+      locked('actLine') && lockNote.cloneNode(true),
     ),
     saveGameCard(kit),
     h(
@@ -156,10 +63,10 @@ export function screenRules(kit) {
       h('h3', {}, 'Time per turn'),
       h(
         'select',
-        { onchange: (ev) => c.send('settings', { turnSeconds: Number(ev.target.value) }) },
+        { disabled: locked('turnSeconds'), onchange: (ev) => c.send('settings', { turnSeconds: Number(ev.target.value) }) },
         TIMES.map(([v, l]) => h('option', { value: v, selected: S.settings.turnSeconds === v }, l)),
       ),
-      note('Applies from the next turn. The clock pauses if either of you drops off.'),
+      locked('turnSeconds') ? lockNote.cloneNode(true) : note('Applies from the next turn. The clock pauses if either of you drops off.'),
     ),
     h(
       'div',

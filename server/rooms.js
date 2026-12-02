@@ -220,7 +220,8 @@ export function loadRooms() {
         room.remaining = Math.max(0, room.deadline - Date.now());
         room.deadline = null;
       }
-      // stories saved by an older version lack newer fields
+      // stories saved by an older version lack newer fields; a scene of the map with a starting point gives it to its hero first
+      for (const d of [...(room.scenes || []), ...((room.test && room.test.snap && room.test.snap.scenes) || [])]) migrateStart(d.scene, true);
       for (const sc of [room.scene, ...room.history.map((h) => h.scene), ...(room.scenes || []).map((d) => d.scene)]) normScene(sc);
       if (room.test)
         for (const sc of room.test.snap ? [room.test.snap.scene, ...(room.test.snap.scenes || []).map((d) => d.scene)] : [room.test.scene])

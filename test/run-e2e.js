@@ -22,6 +22,7 @@ const ALL = [
   'ordinary',
   'library',
   'campaign',
+  'overview',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

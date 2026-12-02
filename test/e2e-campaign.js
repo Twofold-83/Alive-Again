@@ -170,18 +170,19 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await p.click('.gback');
   await p.waitForSelector('.gopts');
 
-  /* ---- bug B1b: the starting point of the scene left does not come along to the next ---- */
-  await p.locator(`#stage .ent[data-id="${s.scene.heroId}"]`).click({ force: true });
-  await p.click('#startToggle');
-  await p.waitForSelector('#stage .startmark');
+  /* ---- bug B1b: what belongs to the scene left (where arrivals stand in it) does not come along to the next ---- */
+  await p.click(`#stage .exit[data-exit="${s.scene.exits[0].id}"]`);
+  await p.click('#exitArrive button:has-text("Here")');
   await x.done();
-  assert((await draft()).start, 'scene A has a starting point');
+  assert((await draft()).exits[0].arrive, 'scene A has an arrival point');
   await x.opt('Map');
   await p.click(`.mapboard .node[data-node="${B.id}"]`);
   await p.click('#mapEdit');
   await p.waitForSelector('#storymap', { state: 'hidden' });
-  let d = await draft();
-  assert.equal(d.sceneId, B.id);
+  let d = await x.until(async () => {
+    const now = await draft();
+    return now.sceneId === B.id && now;
+  });
   assert.deepEqual([d.start, d.exits.filter((e) => e.arrive).length], [null, 0], 'B has no starting point, nor a stray arrival point');
   assert.equal(await p.locator('#stage .startmark').count(), 0);
   await p.click('#campQuickSave');

@@ -49,7 +49,7 @@ export function screenRoot(kit) {
       section('The place'),
       opt('hammer', 'Build this room', 'Walls and floor in one press, paint tiles', () => enter('room')),
       opt('floppy-disk', 'Save room', 'Keep this room for any story, bring a saved one back', () => enter('saveroom')),
-      opt('map', 'Map & campaigns', `${(S.scenes || []).length} scenes — connect, copy, save the lot`, () => c.map()),
+      opt('map', 'Campaign overview', 'Map, title, hero, settings, ways between scenes', () => c.overview('map')),
       section(`For ${S.names.player}`),
       sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&

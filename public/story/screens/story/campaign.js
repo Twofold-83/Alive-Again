@@ -2,7 +2,7 @@
  * Everything of it is saved by itself (story/autosave.js): in the story, and in the library on this device. */
 import { h, add } from '../../../core/dom.js';
 import { short } from '../../guided.js';
-import { titleCard } from './settings.js';
+import { titleCard } from '../../../build/overview.js';
 
 export function screenCampaign(kit) {
   const { p, c, S, head, note, savedList } = kit,
@@ -89,6 +89,6 @@ export function screenCampaign(kit) {
       'Title screen of this campaign',
       'Saved with the campaign. A story that opens with this campaign opens on this title, and the Player keeps the instructions in their side panel.',
     ),
-    note('In a story, “Map & campaigns” puts a saved campaign on the map — and offers its title screen.'),
+    note('In a story, the Campaign overview’s map puts a saved campaign on the map — and offers its title screen.'),
   );
 }

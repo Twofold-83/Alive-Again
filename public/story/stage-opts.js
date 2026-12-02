@@ -2,8 +2,9 @@
  * the stage (recording, drawing, bases), what the Player has aimed at. paint() draws it. */
 import { renderStage } from '../stage/render.js';
 import { facing, livingFoes } from '../shared/battle.js';
-import { guidedTool } from './guided.js';
-import { app, stage, shown, directing, heroTurn, playerMode } from '../core/state.js';
+import { guidedTool, G } from './guided.js';
+import { app, stage, shown, directing, heroTurn, playerMode, isPrep, isTesting } from '../core/state.js';
+import { showArrivals } from '../build/overview.js';
 
 /** The stage tool the Director's open screen needs ('rec', 'draw', 'base', 'paint', 'closeup' or ''). */
 export function stageTool() {
@@ -14,10 +15,18 @@ export const recording = () => stageTool() === 'rec';
 /** Director: dragging draws. */
 export const drawingOn = () => stageTool() === 'draw';
 
+/** Arrival points on the Director's stage: all of them while preparing (or with "Show arrival points" on), else the one
+ * of the exit whose screen is open. */
+function arrivalsShown() {
+  if (!directing()) return null;
+  if ((isPrep() && !isTesting()) || showArrivals()) return true;
+  return G.path[G.path.length - 1] === 'exit' ? G.step.exit || null : null;
+}
 export function stageOpts() {
   const tool = stageTool(),
     d = app.draft,
-    battle = app.S.scene.battle;
+    battle = app.S.scene.battle,
+    showArrive = arrivalsShown();
   return {
     code: app.code,
     names: app.S.names,
@@ -28,6 +37,8 @@ export function stageOpts() {
     noAct: (heroTurn() && playerMode() === 'tell') || !!battle || app.S.settings.actLine === false, // the line of what the Player did can be switched off
     seeHidden: app.S.you === 'director', // invisible things: faint for the Director, not there for the Player
     showStart: directing(),
+    showArrive,
+    sceneNames: showArrive ? Object.fromEntries((app.S.scenes || []).map((x) => [x.id, x.name])) : null,
     facing: battle && app.S.whose === 'player' ? facing(app.S.scene) : null, // in a fight the two sides face each other
     hot: battle && app.ui.battleMenu === 'attack' ? new Set(livingFoes(app.S.scene).map((e) => e.id)) : null, // who can be attacked
     camFrame: directing(),

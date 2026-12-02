@@ -20,32 +20,50 @@ export function setRules(patch) {
   send('settings', { rules }, 3).finally(() => settlePending('rules', rules));
 }
 
-/** The card with the story's type, its layers and how the Player plays. */
+/** The card with the story's type, its layers and how the Player plays. Where the campaign locked them in (a story
+ * started from it), they are shown greyed. */
 export function typeCard() {
-  const r = app.S.rules;
+  const r = app.S.rules,
+    locks = (!app.S.prep && app.S.camp && app.S.camp.locks) || {},
+    fixed = (key) => !!locks[key] && h('small', { class: 'lockednote' }, ' Locked by the campaign');
   return h(
     'div',
     { class: 'card' },
     h('h3', {}, 'Story type'),
     h('p', {}, h('b', {}, TYPES.find((t) => t.id === r.type).label), h('span', { class: 'dim small' }, '  — chosen when the story was created')),
-    h('p', { class: 'dim small' }, 'Layers can be switched on and off at any time:'),
+    h('p', { class: 'dim small' }, 'Layers can be switched on and off at any time:', fixed('modules')),
     h(
       'div',
       { class: 'chips wrap' },
       MODULES.map((m) =>
         h(
           'button',
-          { class: r.modules[m.id] ? 'on' : '', title: m.hint, onclick: () => setRules({ modules: { ...r.modules, [m.id]: !r.modules[m.id] } }) },
+          {
+            class: r.modules[m.id] ? 'on' : '',
+            title: m.hint,
+            disabled: !!locks.modules,
+            onclick: () => setRules({ modules: { ...r.modules, [m.id]: !r.modules[m.id] } }),
+          },
           m.label,
         ),
       ),
     ),
-    h('h3', {}, `How ${app.S.names.player} plays`),
+    h('h3', {}, `How ${app.S.names.player} plays`, fixed('player')),
     h(
       'div',
       { class: 'chips wrap' },
       PLAYER_MODES.map((m) =>
-        h('button', { 'data-pmode': m.id, class: r.player === m.id ? 'on' : '', title: m.hint, onclick: () => setRules({ player: m.id }) }, m.label),
+        h(
+          'button',
+          {
+            'data-pmode': m.id,
+            class: r.player === m.id ? 'on' : '',
+            title: m.hint,
+            disabled: !!locks.player,
+            onclick: () => setRules({ player: m.id }),
+          },
+          m.label,
+        ),
       ),
     ),
     h('p', { class: 'dim small' }, PLAYER_MODES.find((m) => m.id === r.player).hint),

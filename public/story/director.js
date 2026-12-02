@@ -18,15 +18,15 @@ import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
-import { inOrder, settled, flush as flushSave, mirror, saveScene } from './autosave.js';
+import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
 
-import { openMap } from '../build/map.js';
-import { resetGuided, guidedStart, guidedPick } from './guided.js';
+import { openOverview, closeOverview } from '../build/overview.js';
+import { resetGuided, guidedStart, guidedPick, guidedOpen, G } from './guided.js';
 
 const IDEAS = [
   'A stranger arrives who knows the hero’s name.',
@@ -91,6 +91,8 @@ export const guidedCtx = {
   },
   pen,
   map: () => showMap(),
+  /** The Campaign Overview, on a tab: 'map', 'title', 'hero', 'settings', 'ways', 'closeups'. */
+  overview: (tab) => showOverview(tab),
   closeups: () => (app.S.closeups ||= []),
   saveCloseups: () => saveCloseups(),
   label: (asset) => assetName(asset),
@@ -321,11 +323,10 @@ function stageCopy() {
   delete scene.rollWant;
   return normScene(scene);
 }
-export function showMap() {
+/** The map's context (build/map.js): the story's map, its changes, the stage, moving the story to a scene. */
+function mapCtx() {
   const can = directing();
-  flushSave(); // the map shows the stage as it is now
-  $('#panel').replaceChildren();
-  openMap({
+  return {
     code: app.code,
     names: app.S.names,
     scenes: () => app.S.scenes || [],
@@ -334,6 +335,7 @@ export function showMap() {
     toast,
     stage: can ? stageCopy : null,
     sceneId: () => (can ? app.draft.sceneId : app.S.scene.sceneId),
+    startId: () => (app.S.camp && app.S.camp.start) || '',
     prep: preparing(), // the stage is a scene of the campaign: it is opened, copied, never left off the map
     use: can ? (doc) => goTo(doc) : null,
     keepCampaign: keepMapCampaign,
@@ -347,11 +349,121 @@ export function showMap() {
             saveDraft();
           }
         : null,
-    closed: () => {
-      resetGuided();
-      if (directing()) guidedStart(app.draft);
-      redraw('panel');
+  };
+}
+/** The map: the Campaign Overview on its Map tab. */
+export function showMap() {
+  showOverview('map');
+}
+/** A change to the campaign as a whole (its name, hero, locks...): made at once on this screen, then kept by the story. */
+async function setCamp(patch) {
+  try {
+    const r = await act('campaignMeta', patch, 3);
+    app.S.camp = r.camp; // (the new state is on its way)
+    redraw('chrome');
+    return true;
+  } catch (e) {
+    toast(e.message);
+    return false;
+  }
+}
+/** A setting of the story (the campaign's, in a story being prepared): shown at once, then kept. Locked ones are refused. */
+async function setSetting(patch) {
+  Object.assign(app.S.settings, patch);
+  render();
+  const r = await send('settings', patch);
+  if (r && r.locked && r.locked.length) toast('Locked by the campaign: it cannot be changed in this story');
+  return !!r;
+}
+/**
+ * The Campaign Overview (build/overview.js): everything about the campaign as a whole — the map, the title screen, the
+ * hero, settings and locks, the ways between scenes, close-ups. The stage is saved first while preparing.
+ */
+export function showOverview(tab = 'map') {
+  flushSave(); // the Overview shows the stage as it is now
+  $('#panel').replaceChildren();
+  const after = () => {
+    resetGuided();
+    if (directing()) guidedStart(app.draft);
+    redraw('panel');
+  };
+  openOverview(
+    {
+      code: app.code,
+      S: () => app.S,
+      draft: () => (directing() ? app.draft : null),
+      prep: () => preparing(),
+      testing: () => isTesting(),
+      map: mapCtx,
+      info: () => guidedCtx.info(),
+      setInfo: (info, later) => setInfo(info, later),
+      maker: (k, f) => maker(k, f),
+      hero: () => campHero(),
+      heroLook: (then) => changeHeroLook(then),
+      heroSheet: () => {
+        closeOverview();
+        guidedOpen('sheet');
+        redraw('panel');
+      },
+      setHero: (h) => setCamp({ hero: h }),
+      heroFromStage: async () => {
+        const sc = directing() ? app.draft : app.S.scene;
+        if (!hero(sc)) return toast('There is no hero on the stage');
+        if (await setCamp({ hero: heroFrom(sc) })) toast('The campaign’s hero is now the hero as they are in this game');
+      },
+      setting: (patch) => setSetting(patch),
+      rules: async (patch) => {
+        if (directing()) setRules(patch);
+        else await setSetting({ rules: { ...app.S.rules, ...patch } });
+      },
+      lock: (key, on) => setCamp({ locks: { ...app.S.camp.locks, [key]: on } }),
+      rename: (name) => campaign.rename(name),
+      mapOp: (op) => mapOp(op),
+      showWay: async (sceneId, exitId) => {
+        const doc = (app.S.scenes || []).find((d) => d.id === sceneId);
+        closeOverview();
+        if (doc && app.draft && app.draft.sceneId !== sceneId && !(await openScene(doc))) return;
+        if (!directing() || !app.draft.exits.some((x) => x.id === exitId)) return;
+        guidedOpen('exit');
+        G.step.exit = exitId;
+        redraw('panel');
+      },
+      editCloseup: (id) => {
+        closeOverview();
+        guidedOpen('closeup');
+        G.cu = id;
+        redraw('panel');
+      },
+      repaint: () => render(),
+      chip: () => (preparing() ? saveChip() : null),
+      toast,
+      closed: after,
     },
+    tab,
+  );
+}
+/** The campaign's hero gets a new look in the character maker: while preparing, the hero on the stage (every scene shows
+ * them); in a played story the hero a story started from the campaign begins with. */
+function changeHeroLook(then) {
+  if (preparing()) {
+    const me = hero(app.draft);
+    if (!me) return toast('There is no hero on the stage');
+    return showDollMaker(me, then);
+  }
+  const h0 = app.S.camp.hero;
+  openDollMaker({
+    asset: isDoll(h0.asset) ? h0.asset : null,
+    pose: h0.pose,
+    actions: [
+      {
+        label: 'Use this look',
+        primary: true,
+        run: async (asset, pose) => {
+          if (await setCamp({ hero: { ...h0, asset, pose } })) toast('The campaign’s hero has a new look');
+          if (then) then();
+        },
+      },
+    ],
   });
 }
 
@@ -473,7 +585,7 @@ const campaign = {
 };
 
 /** The character maker, for a new person or (given a paper doll already on stage) to change how that one looks. */
-function showDollMaker(edit) {
+function showDollMaker(edit, then) {
   const me = hero(app.draft);
   openDollMaker({
     asset: edit && isDoll(edit.asset) ? edit.asset : null,
@@ -487,6 +599,7 @@ function showDollMaker(edit) {
               edit.asset = asset;
               edit.pose = pose;
               rebuild();
+              if (then) then();
             },
           },
         ]

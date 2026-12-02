@@ -185,7 +185,7 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
 
 /* ---------- an older scene's starting point becomes the arrival point of its ways in ---------- */
 {
-  const sc = migrate(
+  const make = () =>
     scene({
       entities: [newEntity('p:hero', { id: 'hero', x: 0.1, y: 0.9 })],
       exits: [
@@ -193,17 +193,24 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
         { id: 'b', to: 'y', x: 0.1, y: 0.6, arrive: { x: 0.2, y: 0.7 } },
       ],
       start: { x: 0.33, y: 0.81 },
-    }),
-  );
-  const live = JSON.parse(JSON.stringify(sc));
+    });
+  const sc = make(),
+    live = make();
   migrateStart(sc, true);
   assert.equal(sc.start, null, 'the starting point is gone');
   assert.deepEqual(sc.exits[0].arrive, { x: 0.33, y: 0.81 }, 'into the ways in without an arrival point');
   assert.deepEqual(sc.exits[1].arrive, { x: 0.2, y: 0.7 }, 'one with its own keeps it');
   assert.deepEqual([sc.entities[0].x, sc.entities[0].y], [0.33, 0.81], 'and the hero of a scene of the map stands there');
-  migrateStart(live, false);
+  migrate(live); // what every load does
+  assert.equal(live.start, null);
   assert.deepEqual([live.entities[0].x, live.entities[0].y], [0.1, 0.9], 'the hero on a live stage stays where they stand');
   assert.deepEqual(live.exits[0].arrive, { x: 0.33, y: 0.81 });
+  const [doc] = cleanMapScenes([{ id: 'hall', name: 'Hall', scene: make() }]);
+  assert.deepEqual(
+    [doc.scene.start, doc.scene.entities[0].x, doc.scene.exits[0].arrive],
+    [null, 0.33, { x: 0.33, y: 0.81 }],
+    'a scene of the map brought in',
+  );
 }
 
 /* ---------- a campaign kept by the first version: its hero comes back ---------- */

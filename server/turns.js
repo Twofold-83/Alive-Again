@@ -107,12 +107,29 @@ export function actSubmit(room, body, who) {
   advance(room, false);
   return { ok: true };
 }
+/**
+ * The story's settings, rules (layers, how the Player plays — the story type cannot change) and title screen. In a
+ * story started from a campaign, what the campaign locked in stays as it is: the answer says which were refused.
+ */
 export function actSettings(room, body) {
-  room.settings = cleanSettings(body, room.settings);
-  if (body.rules && typeof body.rules === 'object') room.rules = cleanRules({ ...body.rules, type: room.rules.type }); // layers can change, the story type cannot
-  if (body.info && typeof body.info === 'object') room.info = cleanInfo(body.info);
+  const locks = (!room.prep && room.camp && room.camp.locks) || {},
+    refused = [],
+    patch = { ...body };
+  for (const k of ['turnSeconds', 'actLine', 'keepSets', 'actionUi'])
+    if (locks[k] && patch[k] !== undefined && patch[k] !== room.settings[k]) {
+      delete patch[k];
+      refused.push(k);
+    }
+  room.settings = cleanSettings(patch, room.settings);
+  if (patch.rules && typeof patch.rules === 'object') {
+    const r = cleanRules({ ...patch.rules, type: room.rules.type });
+    if (locks.player && r.player !== room.rules.player) refused.push('player');
+    if (locks.modules && JSON.stringify(r.modules) !== JSON.stringify(room.rules.modules)) refused.push('modules');
+    room.rules = cleanRules({ ...r, player: locks.player ? room.rules.player : r.player, modules: locks.modules ? room.rules.modules : r.modules });
+  }
+  if (patch.info && typeof patch.info === 'object') room.info = cleanInfo(patch.info);
   campChanged(room); // the title screen, rules and settings are the campaign's
-  return { ok: true };
+  return { ok: true, ...(refused.length ? { locked: refused } : {}) };
 }
 /** The Director saves the game as it stands, to go on with it another day (see shared/save.js). */
 export function actSaveGame(room, body) {

@@ -428,6 +428,7 @@ export function migrate(sc) {
   }
   for (const k of ['sceneId', 'travel', 'weather', 'burst', 'sfx', 'card', 'narration', 'action', 'ending']) sc[k] ||= '';
   if (!sc.vars || typeof sc.vars !== 'object') sc.vars = {};
+  migrateStart(sc, false); // an older starting point: the arrival point of every way in (a scene of the map moves its hero there first, see cleanMapScenes)
   for (const x of sc.exits) {
     x.pair ||= '';
     x.arrive ||= null;

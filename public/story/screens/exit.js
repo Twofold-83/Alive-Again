@@ -3,7 +3,8 @@
  * the end it comes in by is made, moved or removed with it; its sign, lock and visibility belong to this stage. */
 import { h, add } from '../../core/dom.js';
 import { G } from '../guided.js';
-import { connected } from '../../shared/campaign.js';
+import { connected, besideSign } from '../../shared/campaign.js';
+import { showArrivals, toggleArrivals } from '../../build/overview.js';
 
 /** A new exit on the stage, and its screen. */
 export function newExit(kit) {
@@ -14,7 +15,7 @@ export function newExit(kit) {
 }
 
 export function screenExit(kit) {
-  const { p, c, d, S, setup, home, done, head, doneBtn, edit, field, toggle, label, seg } = kit;
+  const { p, c, d, S, setup, home, done, head, doneBtn, edit, view, field, toggle, label, seg, note } = kit;
   const ex = d.exits.find((x) => x.id === G.step.exit);
   if (!ex) return kit.reroute();
   const scenes = S.scenes || [],
@@ -53,6 +54,33 @@ export function screenExit(kit) {
         edit((v) => leadTo(ex.to, v)),
         { id: 'exitBack', label: 'Way back' },
       ),
+    /* where whoever comes in through this way stands: beside its sign, or where its mark is dragged on the stage */
+    connected(ex) &&
+      seg(
+        [
+          ['beside', 'Beside the sign', { title: 'Whoever comes in through this way stands just inside it' }],
+          ['here', 'Here: drag the mark', { title: 'Drag the mark on the stage (“in from…”) to where they stand' }],
+        ],
+        ex.arrive ? 'here' : 'beside',
+        edit((v) => (ex.arrive = v === 'here' ? ex.arrive || besideSign(ex) : null)),
+        { id: 'exitArrive', label: 'Arrival point' },
+      ),
+    connected(ex) &&
+      note(
+        target
+          ? `Whoever comes into this scene from “${target.name}” arrives at the mark — only when the story travels.`
+          : 'Whoever comes in through this way arrives at the mark — only when the story travels.',
+      ),
+    connected(ex) &&
+      !preparing &&
+      toggle({
+        id: 'showArrive',
+        on: showArrivals(),
+        yes: 'Arrival points of every way shown',
+        no: 'Show the arrival points of every way',
+        title: 'While directing, only this way’s arrival point is shown — unless this is on (it is remembered on this device)',
+        onclick: view(toggleArrivals),
+      }),
     h(
       'div',
       { class: 'row' },
@@ -76,6 +104,10 @@ export function screenExit(kit) {
         title: 'An invisible way out: the Player does not see the sign and cannot use it',
         onclick: edit(() => (ex.hidden = !ex.hidden)),
       }),
+    ),
+    h(
+      'div',
+      { class: 'row' },
       h(
         'button',
         {

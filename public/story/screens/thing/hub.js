@@ -26,7 +26,6 @@ export function screenThing(kit) {
     }),
   );
   const btn = (label, fn, on) => h('button', { class: on ? 'on' : '', onclick: fn }, label);
-  const atStart = d.start && Math.abs(d.start.x - sel.x) < 0.004 && Math.abs(d.start.y - sel.y) < 0.004;
   add(
     p,
     sayInput('What does it say? (optional)'),
@@ -89,20 +88,20 @@ export function screenThing(kit) {
           title: 'Invisible: the Player does not see it, cannot click it and is not stopped by it — you see it faintly',
           onclick: edit(() => (sel.hidden = !sel.hidden)),
         }),
-      isHero &&
+      !isHero &&
         toggle({
-          id: 'startToggle',
-          on: !!d.start,
-          yes: atStart ? 'Starting point ✓' : 'Starting point: move it here',
-          no: 'Starting point on stage',
-          title: 'When the story comes into this scene, the hero stands here — whichever way they came',
-          onclick: edit(() => (d.start = atStart ? null : { x: sel.x, y: sel.y })),
+          id: 'followToggle',
+          on: sel.follow,
+          yes: 'Goes along ✓',
+          no: 'Goes along with the hero',
+          title: 'It travels with the hero from scene to scene and stands beside them when they arrive',
+          onclick: edit(() => (sel.follow = !sel.follow)),
         }),
       isHero &&
-        d.start &&
-        btn(
-          'No starting point',
-          edit(() => (d.start = null)),
+        h(
+          'button',
+          { id: 'startToggle', title: 'Where the hero arrives is set on each way into a scene', onclick: () => c.overview('ways') },
+          'Where the hero arrives →',
         ),
       !isHero &&
         btn(
@@ -128,7 +127,11 @@ export function screenThing(kit) {
     ),
     sel.solid && note('Solid: the Player’s hero cannot walk through it.'),
     sel.hidden && note('Invisible: the Player does not see it and cannot touch it. You see it faintly.'),
-    isHero && d.start && note('When the story comes into this scene, the hero starts at the green START mark.'),
+    isHero &&
+      note(
+        'Where the hero arrives depends on the way they come in: each way into a scene has its own arrival point (Campaign overview → Ways between scenes, or an exit’s screen).',
+      ),
+    !isHero && sel.follow && note('Goes along with the hero: it travels with them from scene to scene and arrives beside them.'),
     doneBtn(''),
   );
 }

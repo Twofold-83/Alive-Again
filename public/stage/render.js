@@ -7,6 +7,7 @@ import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
 import { rollTotal, rollText, attrName } from '../shared/stats.js';
 import { baseOf, nameOf, called, pointText } from '../shared/scene-model.js';
+import { besideSign, connected } from '../shared/campaign.js';
 import {
   UNITS,
   LIGHT_LIFT,
@@ -222,8 +223,9 @@ export function renderStage(root, scene, o = {}) {
   const places = scene.ask && scene.ask.kind === 'place' ? scene.ask.places : [];
   const ptSpot = scene.point && scene.point.id == null ? scene.point : null;
   const exits = scene.exits.filter((x) => o.seeHidden || !x.hidden), // a hidden way out is the Director's alone
-    start = o.showStart && scene.start;
-  const mkey = JSON.stringify([exits, places, scene.exit, o.pickPlace, ptSpot, start, !!o.seeHidden]);
+    start = o.showStart && scene.start,
+    arrive = arrivals(exits, o);
+  const mkey = JSON.stringify([exits, places, scene.exit, o.pickPlace, ptSpot, start, !!o.seeHidden, arrive]);
   if (marks._key !== mkey) {
     marks._key = mkey;
     marks.replaceChildren(
@@ -242,6 +244,7 @@ export function renderStage(root, scene, o = {}) {
       ...(start
         ? [h('div', { class: 'startmark', title: 'Where the Player starts in this scene', style: posStyle(start.x, start.y) }, 'START')]
         : []),
+      ...arrive.flatMap(arriveMark),
       ...(ptSpot ? [h('div', { class: 'pointmark', style: posStyle(ptSpot.x, ptSpot.y) }, '→')] : []),
       ...places.map((pl, i) => {
         const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: posStyle(pl.x, pl.y) }, String(pl.label));
@@ -587,4 +590,36 @@ export function burst(root, kind, later = (ms, fn) => setTimeout(fn, ms)) {
   void root.offsetWidth;
   root.classList.add('b-' + kind);
   later(900, () => root.classList.remove('b-' + kind));
+}
+
+/* ---------- arrival points: where whoever comes in through a way stands (the Director's alone) ---------- */
+/** The arrival points to show: o.showArrive is true (all of them) or the id of one way (its screen is open). */
+function arrivals(exits, o) {
+  if (!o.showArrive) return [];
+  return exits
+    .filter((x) => connected(x) && (o.showArrive === true || o.showArrive === x.id))
+    .map((x) => {
+      const at = x.arrive || besideSign(x);
+      return { id: x.id, x: at.x, y: at.y, sx: x.x, sy: x.y, set: !!x.arrive, from: (o.sceneNames && o.sceneNames[x.to]) || '' };
+    });
+}
+/** A spot on the floor with a dotted line to its sign ("in from the Cellar"); dragged to move it. */
+function arriveMark(a) {
+  const dx = a.sx - a.x,
+    dy = (a.sy - a.y) * 0.75; // the stage is 4:3: a line's length and angle in its own proportions
+  const line = h('i', {
+    class: 'arriveline',
+    style: `${posStyle(a.x, a.y)};width:${Math.hypot(dx, dy) * 100}%;transform:rotate(${Math.atan2(dy, dx)}rad)`,
+  });
+  const mark = h(
+    'div',
+    {
+      class: 'arrivemark' + (a.set ? ' set' : ''),
+      style: posStyle(a.x, a.y),
+      title: 'Whoever comes in through this way stands here — drag it to move it',
+    },
+    h('span', {}, a.from ? `in from ${a.from}` : 'in here'),
+  );
+  Object.assign(mark.dataset, { arrive: a.id, x: a.x, y: a.y });
+  return [line, mark];
 }

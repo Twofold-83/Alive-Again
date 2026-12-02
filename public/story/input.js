@@ -112,11 +112,20 @@ function onPointerDown(ev) {
     drag = { stroke: { id: rid(), c: pen.c, w: pen.w, pts: [r3(p.x), r3(p.y)] } };
     app.draft.drawing.push(drag.stroke);
   } else {
-    const mark = ev.target.closest('.exit, .place'); // exits and marked places can be dragged too
+    const mark = ev.target.closest('.exit, .place, .arrivemark'); // exits, marked places and arrival points can be dragged too
     if (mark) {
-      const obj = mark.dataset.exit ? app.draft.exits.find((x) => x.id === mark.dataset.exit) : app.draft.ask.places[Number(mark.dataset.place)];
+      const way = mark.dataset.arrive && app.draft.exits.find((x) => x.id === mark.dataset.arrive);
+      if (way && !way.arrive) {
+        way.arrive = { x: Number(mark.dataset.x), y: Number(mark.dataset.y) }; // beside the sign until now: from here on, where it is put
+        invalidate('panel');
+      }
+      const obj = way
+        ? way.arrive
+        : mark.dataset.exit
+          ? app.draft.exits.find((x) => x.id === mark.dataset.exit)
+          : app.draft.ask.places[Number(mark.dataset.place)];
       drag = { e: obj, dx: obj.x - p.x, dy: obj.y - p.y, mark: true };
-      if (mark.dataset.exit) guidedMark(mark.dataset.exit); // which opens that exit's tools
+      if (mark.dataset.exit || way) guidedMark(mark.dataset.exit || way.id); // which opens that exit's tools
       capture(stage, ev);
       return render();
     }

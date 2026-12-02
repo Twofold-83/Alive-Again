@@ -110,7 +110,7 @@ body.phone #lookPick {
 /* top bar: names, then icons */
 body.phone #top {
   padding: calc(4px + env(safe-area-inset-top)) 8px 4px;
-  gap: 5px;
+  gap: 4px;
 }
 body.phone #top .who {
   padding: 4px 8px;
@@ -130,9 +130,10 @@ body.phone #top .who + .who {
   margin-right: auto;
 }
 body.phone #top button {
+  flex: none; /* the buttons keep their size: the names give way when the bar is full */
   min-width: 0;
   min-height: 40px;
-  padding: 0 6px;
+  padding: 0 5px;
   font-size: var(--fs-17);
   white-space: nowrap;
 }
@@ -726,7 +727,8 @@ body.phone .dollacts button {
   flex: none;
   white-space: nowrap;
 }
-body.phone #mapClose .wide {
+body.phone #mapClose .wide,
+body.phone #top .wide {
   display: none;
 }
 
@@ -756,4 +758,34 @@ body.phone #prep {
 }
 body.phone .verbgrid {
   grid-template-columns: repeat(3, 1fr);
+}
+
+/* the hubs (hubs.css): one column, tabs that scroll sideways */
+body.phone .ovpage {
+  grid-template-columns: 1fr;
+  padding: 8px 8px calc(14px + env(safe-area-inset-bottom));
+}
+body.phone #ovName {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+body.phone .bench > header .ovtitle {
+  display: none;
+}
+body.phone .ovtabs {
+  padding: 5px 8px;
+}
+body.phone .mapbar .sep {
+  display: none;
+}
+body.phone .ovhero {
+  width: 110px;
+  height: 150px;
+}
+body.phone .ovhero img {
+  height: 130px;
+}
+body.phone .ovhero .doll {
+  font-size: 96px;
 }

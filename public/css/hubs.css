@@ -1,0 +1,237 @@
+/* The two hubs the Director opens from the top bar: the Campaign Overview (CAMPAIGN) and Save / Load (SAVE). Each is a
+ * full-screen bench (build.css .bench): a bar with the way back, a row of tabs, and the tab's cards below. */
+
+/* ---- the bar and the tabs ---- */
+.bench > header .ovtitle {
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+#ovName {
+  width: min(320px, 40vw);
+  font-size: var(--fs-20);
+}
+.ovtabs {
+  display: flex;
+  flex: none;
+  padding: 6px 12px;
+  gap: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.ovtabs button {
+  flex: none;
+  white-space: nowrap;
+  padding: 3px 14px;
+}
+.ovtabs button + button {
+  border-left-width: 0;
+}
+.ovbody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- the Map tab: the map bench (build.css), with its own row of actions ---- */
+.ovmap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mapbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.mapbar b {
+  font-size: var(--fs-20);
+}
+.mapbar .sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 0 4px;
+}
+/* the board fits the room the tab leaves it */
+body:not(.phone) .ovmap .mapmid {
+  container-type: size;
+}
+body:not(.phone) .ovmap .mapboard {
+  width: min(100cqw - 16px, (100cqh - 40px) * 4 / 3);
+}
+.mapboard .node .startbadge {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  font-style: normal;
+  font-size: var(--fs-15);
+  letter-spacing: 0.08em;
+  background: var(--good);
+  color: var(--accent-ink);
+  border: 1px solid var(--good-edge);
+  pointer-events: none;
+}
+
+/* ---- a page of cards: two columns on a computer, one on a phone ---- */
+.ovpage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 560px));
+  justify-content: center;
+  gap: 10px;
+  align-content: start;
+}
+.ovpage > .card {
+  margin: 0;
+}
+
+/* the hero a story starts with */
+.ovherorow {
+  align-items: flex-start;
+  gap: 14px;
+}
+.ovhero {
+  flex: none;
+  width: 140px;
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  background: radial-gradient(ellipse at 50% 92%, #3a3542 0, #19171d 55%, var(--black) 100%);
+  border: 2px solid;
+  border-color: var(--bevel-down);
+}
+.ovhero img {
+  height: 160px;
+  width: auto;
+  image-rendering: pixelated;
+}
+.ovhero .doll {
+  font-size: 118px;
+}
+.ovheroname {
+  font-size: var(--fs-21);
+}
+.ovstats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 10px;
+  margin: 6px 0;
+}
+.ovstats span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px dotted var(--line);
+}
+
+/* settings, with what the campaign locks in: what it is (and its lock) on top, its control under it */
+.ovset {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.ovset > .col {
+  grid-column: 1;
+  grid-row: 1;
+}
+.ovset .ovctl {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.ovset .lockbtn {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 96px;
+}
+.ovset p {
+  margin: 2px 0 0;
+}
+.ovset.fixed b {
+  color: var(--dim);
+}
+.lockednote {
+  color: var(--locked);
+}
+
+/* the ways between scenes: one card per way, a row per end */
+.ovway .ovend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 0 2px;
+  border-top: 1px dotted var(--line);
+}
+.ovway .ovend .row {
+  flex-wrap: wrap;
+}
+.ovarrive {
+  align-self: center;
+}
+
+/* a list of close-ups (or rooms, campaigns...) with a small picture */
+.ovthumb {
+  width: 64px;
+  height: 48px;
+  flex: none;
+  object-fit: cover;
+  image-rendering: pixelated;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+
+/* ---- arrival points on the Director's stage (stage/render.js): a spot on the floor, a dotted line to its sign ---- */
+.stage .arriveline {
+  position: absolute;
+  height: 0;
+  border-top: 2px dotted var(--exit);
+  transform-origin: 0 0;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.stage .arrivemark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 0.24);
+  border: 2px dashed var(--exit);
+  border-radius: 50%;
+  background: rgba(20, 60, 30, 0.4);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.stage .arrivemark.set {
+  border-style: solid;
+  background: rgba(135, 193, 150, 0.4);
+}
+.stage .arrivemark span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  padding: 0 0.3em;
+  white-space: nowrap;
+  font: 600 calc(var(--u) * 0.2)/1.3 var(--font);
+  color: #e2f6e2;
+  background: rgba(10, 30, 15, 0.75);
+  pointer-events: none;
+}

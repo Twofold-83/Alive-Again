@@ -22,13 +22,16 @@
  *   useInfo(info)      make a campaign's title screen the story's (null when it is not the Director's turn)
  *   hasStoryTitle()    whether the story has a title screen already
  *   here(id)           the stage was kept as this scene: the story is in it now
- *   toast(text), closed()
+ *   startId()          the scene a story begins in (shown with a START badge; "Start here" changes it)
+ *   prep               the campaign is being prepared: the stage is one of its scenes, opened and copied, never left out
+ *   toast(text), closed()   closed(): the map was left (Esc, or the story moved to a scene)
+ * The map draws itself into `host`, the Map tab of the Campaign Overview (build/overview.js), which has the way back.
  */
 import { backdropCss, pixelInfo, spriteTitle } from '../core/catalog.js';
 import { h, clone, clamp, rid, fill, download } from '../core/dom.js';
 import { kept } from '../core/kept.js';
 import { renderStage, dropStage } from '../stage/render.js';
-import { overlay, dragOn } from './overlay.js';
+import { dragOn } from './overlay.js';
 import { pct, posStyle, tileSpot } from '../core/geom.js';
 import { normScene, newScene, newEntity } from '../shared/scene-model.js';
 import { MAX_SCENES } from '../shared/limits.js';
@@ -47,9 +50,15 @@ const M = {
   el: null,
   thumbs: new Map(), // a small picture of each scene, kept while the scene stays as it is: id -> { key, el }
 };
-export const mapOpen = () => M.open;
-const ov = overlay('#storymap', draw),
-  root = () => ov.el;
+let held = false; // the Campaign Overview covers the story (on any of its tabs)
+/** Whether the map — or the Campaign Overview it is a part of — covers the story screen. */
+export const mapOpen = () => M.open || held;
+/** The Campaign Overview is open (or closed): the story screen behind it leaves its keys and its panel alone. */
+export function holdStory(on) {
+  held = !!on;
+}
+let host = null;
+const root = () => host;
 
 /* ---------- the scenes, and changing them ---------- */
 const library = () => M.list.map((d) => ({ id: d.id, name: d.name, mx: d.mx, my: d.my, scene: d.scene }));
@@ -92,9 +101,28 @@ function uniqueName(base, also = []) {
   return name;
 }
 const newName = () => uniqueName(`Scene ${M.list.length + 1}`);
-/** A free spot on the map for a new scene. */
+/** A free spot on the map for a new scene: next to `near` (beside it, below, above...) where no scene lies yet. */
 function spot(near) {
-  if (near) return { mx: clamp(near.mx + 0.09, 0.06, 0.94), my: clamp(near.my + 0.11, 0.08, 0.92) };
+  if (near) {
+    const free = (mx, my) => !M.list.some((d) => Math.abs(d.mx - mx) < 0.16 && Math.abs(d.my - my) < 0.21);
+    for (const [dx, dy] of [
+      [0.2, 0],
+      [0, 0.26],
+      [-0.2, 0],
+      [0, -0.26],
+      [0.2, 0.26],
+      [-0.2, 0.26],
+      [0.2, -0.26],
+      [-0.2, -0.26],
+      [0.4, 0],
+      [-0.4, 0],
+    ]) {
+      const mx = clamp(near.mx + dx, 0.06, 0.94),
+        my = clamp(near.my + dy, 0.08, 0.92);
+      if (free(mx, my)) return { mx, my };
+    }
+    return { mx: clamp(near.mx + 0.09, 0.06, 0.94), my: clamp(near.my + 0.11, 0.08, 0.92) };
+  }
   for (let n = 0; n < 24; n++) {
     const mx = ((n % 4) + 0.5) / 4,
       my = ((Math.floor(n / 4) % 4) + 0.5) / 4;
@@ -115,26 +143,34 @@ function show(id, text) {
   if (text) M.c.toast(text);
 }
 
-export function openMap(c) {
+/** Draw the map into `el` (the Overview's Map tab), with what it needs from its caller (`c`, see above). */
+export function openMap(c, el) {
+  if (M.open) closeMap();
+  host = el;
   Object.assign(M, { c, open: true, node: null, linking: false, renameT: 0 });
   refresh();
   M.el = {
-    bar: h('header', {}),
+    bar: h('div', { class: 'mapbar' }),
     board: h('div', { class: 'mapboard' }),
     tools: h('aside', { class: 'benchtools' }),
     hint: h('p', { class: 'dim small', id: 'mapHint' }),
   };
   root().replaceChildren(M.el.bar, h('div', { class: 'benchbody' }, h('div', { class: 'mapmid' }, M.el.board, M.el.hint), M.el.tools));
   document.addEventListener('keydown', keys);
-  ov.open();
+  draw();
 }
-function close() {
+/** The map is put away (another tab of the Overview, or the Overview closed): a name being typed is sent first. */
+export function closeMap() {
+  if (!M.open) return;
   flushRename();
   M.open = false;
   document.removeEventListener('keydown', keys);
   for (const t of M.thumbs.values()) dropStage(t.el);
   M.thumbs.clear();
-  ov.close();
+  if (host) host.replaceChildren();
+}
+function close() {
+  closeMap();
   if (M.c.closed) M.c.closed();
 }
 function keys(ev) {
@@ -301,12 +337,6 @@ function draw() {
 }
 function drawBar() {
   M.el.bar.replaceChildren(
-    h(
-      'button',
-      { id: 'mapClose', class: 'primary', title: 'Back to the story (Esc)', onclick: close },
-      '◀ Back',
-      h('span', { class: 'wide' }, ' to story'),
-    ),
     h('b', {}, `Map (${M.list.length})`),
     h('span', { class: 'sep' }),
     h(
@@ -369,6 +399,7 @@ function nodeOf(d, here) {
       thumb(d),
       h('b', {}, d.name),
       d.id === here && h('small', {}, 'the story is here'),
+      d.id === startOf() && h('i', { class: 'startbadge', title: 'A story started from this campaign begins here' }, 'START'),
     );
   n.dataset.node = d.id;
   n.addEventListener('dblclick', () => goThere(d));
@@ -453,8 +484,11 @@ const keptRows = (items, sub, use, useTitle, forget) =>
     ),
   );
 
+/** The scene a story begins in: the campaign's start, else the first scene. */
+const startOf = () => (M.c.startId && M.c.startId()) || (M.list[0] && M.list[0].id) || '';
 function nodeCard(node) {
-  const turn = 'Possible during your own turn';
+  const turn = 'Possible during your own turn',
+    isStart = node.id === startOf();
   return h(
     'div',
     { class: 'card' },
@@ -494,6 +528,15 @@ function nodeCard(node) {
         },
       },
       ROOM_THEMES.map((t) => h('option', { value: t.id, selected: t.id === M.theme ? '' : null }, 'Next door: ' + t.name)),
+    ),
+    big(
+      'mapStart',
+      isStart ? 'The story begins here ✓' : 'Start here',
+      isStart ? 'A story started from this campaign opens in this scene' : 'Make this the scene a story started from this campaign opens in',
+      () => {
+        if (!isStart && op({ op: 'start', id: node.id })) show(node.id, `A story started from this campaign begins in “${node.name}”`);
+      },
+      isStart ? 'on' : '',
     ),
     big('mapDup', '⧉ Duplicate', 'A copy to change', () => show(duplicate(node))),
     big(

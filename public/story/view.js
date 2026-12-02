@@ -168,7 +168,7 @@ function buildPanel() {
     add(p, h('div', { class: 'card', id: 'howto' }, h('h3', {}, '' + (S.info.title || 'How to play')), h('p', { class: 'pre' }, S.info.text)));
   if (tips) add(p, h('div', { class: 'card' }, h('h3', {}, tips[0]), h('p', { class: 'dim' }, tips[1])));
   if (S.you === 'director')
-    add(p, h('div', { class: 'row' }, h('button', { id: 'mapOpen', class: 'grow', onclick: showMap }, 'Map & campaigns — while you wait')));
+    add(p, h('div', { class: 'row' }, h('button', { id: 'mapOpen', class: 'grow', onclick: showMap }, 'Campaign overview — while you wait')));
   const r = recap(S.scene);
   if (r) add(p, r);
 }

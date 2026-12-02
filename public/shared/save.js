@@ -8,7 +8,7 @@
  */
 import { str, text, num, int, r3, arr, uid, okPic } from './clean.js';
 import { MAX_SCENES, MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './limits.js';
-import { cleanScene, newScene } from './scene-schema.js';
+import { cleanScene, newScene, migrateStart } from './scene-schema.js';
 import { cleanRules } from './rules.js';
 import { cleanCloseups } from './closeups.js';
 import { pairExits, cleanVariants, cleanCamp, cleanLater, newCamp, heroFrom } from './campaign.js';
@@ -45,7 +45,7 @@ export function cleanMapScenes(list) {
         name: str(x.name, 40) || 'Untitled scene',
         mx: r3(num(x.mx, 0, 1, 0.5)),
         my: r3(num(x.my, 0, 1, 0.5)),
-        scene: cleanScene(x.scene, newScene(), true),
+        scene: cleanScene(migrateStart(x.scene, true), newScene(), true), // an older starting point: the arrival points, and the hero's spot
         variants: cleanVariants(x.variants),
       };
     });

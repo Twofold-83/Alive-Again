@@ -1,15 +1,16 @@
 /* Around every game: the top bar, the banner under it, and the turn clock. */
 import { toggleFilterMenu } from './display.js';
-import { h, $, fmt } from '../core/dom.js';
+import { h, $, fmt, fill } from '../core/dom.js';
 import { audio } from '../core/audio.js';
 import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
 import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
-import { retry, saveScene } from '../story/autosave.js';
+import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
 import { guidedOpen } from '../story/guided.js';
+import { showOverview } from '../story/director.js';
 import { redraw } from '../story/redraw.js';
 import { shareLink, copyLink } from './invite.js';
 
@@ -18,6 +19,8 @@ function openScreen(name) {
   guidedOpen(name);
   redraw('panel');
 }
+/** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
+const directorBar = () => !app.S.rpg && (app.S.you === 'director' || isHotseat());
 /** The scene of the map the stage shows (preparing a campaign: the one being worked on). */
 function sceneName() {
   const sc = myTurn() && app.draft ? app.draft : app.S.scene,
@@ -68,7 +71,8 @@ export function renderChrome(force) {
       h('b', {}, app.S.joined[role] ? app.S.names[role] : '…'),
       app.S.bot === role ? h('small', {}, ' cpu') : null,
     );
-  $('#top').replaceChildren(
+  fill(
+    $('#top'),
     who('director'),
     who('player'),
     h('span', { class: 'grow storyname' }, app.S.info.title ? `“${app.S.info.title}”` : ''),
@@ -81,6 +85,18 @@ export function renderChrome(force) {
     app.S.rpg
       ? h('button', { onclick: () => leave(), 'aria-label': 'Leave', title: 'Back to the title screen' }, 'EXIT')
       : h('button', { onclick: openStory, 'aria-label': 'Story so far', title: 'Story so far' }, 'LOG'),
+    directorBar() &&
+      h(
+        'button',
+        {
+          id: 'overviewBtn',
+          onclick: () => showOverview('map'),
+          'aria-label': 'Campaign overview',
+          title: 'Campaign overview: map, title, hero, settings, ways between scenes',
+        },
+        'CAMP',
+        h('span', { class: 'wide' }, 'AIGN'),
+      ),
     h(
       'button',
       {
@@ -185,22 +201,6 @@ function modeRow() {
       (v) => v !== now && testPlay(v === 'prep'),
       { grow: false },
     ),
-  );
-}
-/** Whether every change has reached the story (and the library): ✓ Saved, Saving…, or ! Not saved with Try again. */
-function saveChip() {
-  const st = app.saveState;
-  if (st.now === 'error')
-    return h(
-      'span',
-      { id: 'saveState', class: 'savechip bad', role: 'status', title: st.why },
-      `! Not saved — ${st.why}`,
-      h('button', { id: 'saveRetry', onclick: () => retry() }, 'Try again'),
-    );
-  return h(
-    'span',
-    { id: 'saveState', class: 'savechip' + (st.now === 'saving' ? ' busy' : ''), role: 'status' },
-    st.now === 'saving' ? 'Saving…' : '✓ Saved',
   );
 }
 let lastTick = 0;

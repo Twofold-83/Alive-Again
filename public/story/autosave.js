@@ -14,7 +14,7 @@
  */
 import { app, hero, markPending, settlePending } from '../core/state.js';
 import { act } from '../core/net.js';
-import { clone, toast } from '../core/dom.js';
+import { clone, toast, h } from '../core/dom.js';
 import { kept, workingOn, workOn } from '../core/kept.js';
 import { campaignOf, heroFrom, heroLook, applyMapOp } from '../shared/campaign.js';
 import { keepCampaign } from './library.js';
@@ -44,6 +44,8 @@ function setState(now, why = '') {
   if (was.now === now && was.why === why) return;
   app.saveState = { now, why };
   redraw('chrome');
+  const other = document.querySelector('#overview #saveState'); // the Campaign Overview shows it too
+  if (other) other.replaceWith(saveChip());
 }
 
 /** The stage as the story keeps it while preparing: the scene, with its prepared steps. */
@@ -189,6 +191,23 @@ export async function mirror(force = false) {
   return ok;
 }
 const SHELF = 'Saved in the story; this device could not keep a copy';
+
+/** Whether every change has reached the story (and the library): ✓ Saved, Saving…, or ! Not saved with Try again. */
+export function saveChip() {
+  const st = app.saveState;
+  if (st.now === 'error')
+    return h(
+      'span',
+      { id: 'saveState', class: 'savechip bad', role: 'status', title: st.why },
+      `! Not saved — ${st.why}`,
+      h('button', { id: 'saveRetry', onclick: () => retry() }, 'Try again'),
+    );
+  return h(
+    'span',
+    { id: 'saveState', class: 'savechip' + (st.now === 'saving' ? ' busy' : ''), role: 'status' },
+    st.now === 'saving' ? 'Saving…' : '✓ Saved',
+  );
+}
 
 /* ---------- Save Scene to Campaign ---------- */
 /** Everything is saved now — the stage into its scene, the campaign into the library — and the Director is told so. */

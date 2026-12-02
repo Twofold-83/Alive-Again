@@ -11,11 +11,12 @@ suite('E2E-PLAY', 3123, async (t) => {
   assert(await D.p.isDisabled('#foot button.go'), 'cannot begin before the Player joins');
   assert.equal(await D.p.locator('.stepbar').count(), 0, 'no steps while setting the stage');
   // a title screen with instructions
-  await D.opt('Story settings');
+  await D.p.click('#overviewBtn'); // the Campaign overview: its Title tab
+  await D.p.click('#ovTab-title');
   await D.p.fill('#infoTitle', 'The Dark Forest');
   await D.p.fill('#infoText', 'Find the way out.\nBe kind to wizards.');
   await D.stateWhere((s) => /wizards/.test(s.info.text), 'the title screen to be kept');
-  await D.done();
+  await D.p.click('#mapClose');
   // set the stage
   await D.add('mage');
   await D.p.fill('#panel input', 'Welcome, traveller!');
