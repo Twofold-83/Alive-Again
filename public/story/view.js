@@ -82,7 +82,7 @@ function panelKey() {
     S.assets.length,
     S.settings.turnSeconds,
     JSON.stringify(S.settings.actionUi),
-    S.varsShown && JSON.stringify([S.varsShown, S.scene.vars]), // the Player's card of the variables shown to them
+    S.varsShown && JSON.stringify([S.varsShown, S.scene.vars, myTurn() && app.draft && app.draft.vars]), // the Player's card of the variables shown to them
     JSON.stringify(S.rules),
     stageTool(),
     app.ui.walkMode,
@@ -135,7 +135,7 @@ function renderTitle() {
 function varsCard(S) {
   const defs = S.varsShown || [];
   if (!defs.length || S.you === 'director') return null;
-  const sc = app.cut && S.before ? S.before : S.scene,
+  const sc = app.cut && S.before ? S.before : myTurn() && app.draft ? app.draft : S.scene, // (an answer just chosen may have changed one)
     say = (v) => {
       const x = varValue(sc, v.id, defs);
       return v.kind === 'flag' ? `${v.name}: ${x ? 'yes' : 'no'}` : v.kind === 'text' ? `${v.name}: ${x || '—'}` : `${v.name} ${x ?? 0}`;

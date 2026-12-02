@@ -126,9 +126,13 @@ export function treesOnStage(scene) {
 }
 /** A tree as the Player is sent it: whole (they choose at once), but without the Director's notes — and, where the
  * campaign's variables decide, only the answers on offer now, without what they ask or change (offer(answer)). */
-export const treeForPlayer = (t, offer = () => true) => ({
+export const treeForPlayer = (t, offer = () => true, shows = () => false) => ({
   ...t,
-  nodes: t.nodes.map((n) => ({ ...n, note: '', answers: n.answers.filter(offer).map((a) => ({ id: a.id, text: a.text, to: a.to })) })),
+  nodes: t.nodes.map((n) => ({
+    ...n,
+    note: '',
+    answers: n.answers.filter(offer).map((a) => ({ id: a.id, text: a.text, to: a.to, ...(a.set && shows(a.set.v) ? { set: a.set } : {}) })), // a change of a variable they see
+  })),
 });
 /** Lines that lead to `id`: [{ node, answer }]. */
 export const linksTo = (tree, id) => tree.nodes.flatMap((n) => n.answers.filter((a) => a.to === id).map((a) => ({ node: n, answer: a })));

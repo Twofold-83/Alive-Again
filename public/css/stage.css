@@ -32,6 +32,7 @@
 .stage .world {
   inset: 0;
   transform-origin: 0 0;
+  transition: translate 0.45s ease; /* tilted up while a conversation's box is open (story/dialogue-ui.js) */
 }
 .stage.cut .world {
   transition: transform 0.9s ease-in-out;

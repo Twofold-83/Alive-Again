@@ -274,6 +274,7 @@ try {
       vars: [
         { id: 'gold', name: 'Gold', kind: 'num', value: 2 },
         { id: 'met', name: 'Met', kind: 'flag', value: false },
+        { id: 'coins', name: 'Coins', kind: 'num', value: 3, show: true }, // shown to the Player
       ],
       dialogue: [
         {
@@ -288,6 +289,7 @@ try {
                 { id: 'hi', text: 'Hello.', to: 's', set: { v: 'met', val: true } },
                 { id: 'tip', text: 'Here, a tip.', to: 's', set: { v: 'gold', val: -1 } },
                 { id: 'again', text: 'Hello again.', to: 's', need: { v: 'met', val: true } },
+                { id: 'pay', text: 'A coin for your trouble.', to: 's', set: { v: 'coins', val: -1 } },
               ],
             },
           ],
@@ -313,8 +315,13 @@ try {
     await act2(D2, 'submit', { turn: 0, scene: stage });
     let ps2 = await until(p2, (x) => x.turn === 1, 'the Player’s turn');
     const offer = (st) => st.dialogue[0].nodes[0].answers.map((a) => a.id);
-    assert.deepEqual(offer(ps2), ['hi', 'tip'], 'only the answers on offer now');
+    assert.deepEqual(offer(ps2), ['hi', 'tip', 'pay'], 'only the answers on offer now');
     assert.equal(ps2.dialogue[0].nodes[0].answers[0].set, undefined, 'and nothing of the variables');
+    assert.deepEqual(
+      ps2.dialogue[0].nodes[0].answers.find((a) => a.id === 'pay').set,
+      { v: 'coins', val: -1 },
+      'except what an answer changes in one they are shown (their panel shows it at once)',
+    );
     await act2(P2, 'submit', {
       turn: 1,
       talked: [
@@ -326,14 +333,14 @@ try {
       ],
     });
     const ds2 = await until(d2, (x) => x.turn === 2, 'the Director’s turn');
-    assert.deepEqual(ds2.scene.vars, { gold: 0, met: true }, 'what the answers changed is changed');
+    assert.deepEqual(ds2.scene.vars, { gold: 0, met: true, coins: 3 }, 'what the answers changed is changed');
     assert.deepEqual(
       ds2.scene.talked.map((x) => x.q || 'open'),
       ['open', 'Hello.', 'Here, a tip.', 'Here, a tip.'],
     );
     await act2(D2, 'submit', { turn: 2, scene: ds2.scene });
     ps2 = await until(p2, (x) => x.turn === 3, 'the Player’s turn again');
-    assert.deepEqual(offer(ps2), ['hi', 'tip', 'again'], 'now that they have met');
+    assert.deepEqual(offer(ps2), ['hi', 'tip', 'again', 'pay'], 'now that they have met');
     d2.ctl.abort();
     p2.ctl.abort();
   }

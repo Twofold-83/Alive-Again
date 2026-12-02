@@ -14,8 +14,9 @@ import { send } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { glyphNode } from '../core/picture.js';
 import { isDoll, dollNode } from '../core/dolls.js';
-import { treeOf, nodeOf, stepTalk, speakerOf, freeWords, offered, SAY_LEN } from '../shared/dialogue.js';
-import { varValue } from '../shared/campaign.js';
+import { treeOf, nodeOf, stepTalk, speakerOf, freeWords, offered, changeOf, SAY_LEN } from '../shared/dialogue.js';
+import { varValue, setVar } from '../shared/campaign.js';
+import { isPhone } from '../shell/device.js';
 import { changed } from './draft.js';
 import { toLibrary } from './autosave.js';
 import { submit } from './turn.js';
@@ -180,10 +181,14 @@ function cutAt(line) {
 const bubbleSize = (n) => (n > 100 ? ' xlong' : n > 45 ? ' long' : ''); // as the stage sizes its bubbles
 
 /** Called on every render: puts the box over the stage, keeps it up to date, or takes it away. */
+let cueT = 0;
 export function renderDialogue() {
-  const v = current();
-  if (!v) {
+  const v = current(),
+    cue = !!v && v.mode !== 'try' && !!stage.querySelector('.stinger'); // the "Your turn" cue is on the stage: the box comes after it
+  clearTimeout(cueT);
+  if (!v || cue) {
     if (overlayOpen('talk')) closeOverlay('talk', 'code');
+    if (cue) cueT = setTimeout(renderDialogue, 250);
     return;
   }
   const el = openOverlay('talk', {
@@ -192,7 +197,7 @@ export function renderDialogue() {
     closeOn: ['turn'],
     class: 'talk ' + v.mode,
     onEscape: () => (v.mode === 'wait' ? null : app.ui.talkOwn ? own(false) : leave(v)),
-    onClose: stopTyping,
+    onClose: () => (stopTyping(), tilt(0)),
   });
   const sp = speakerOf(v.scene, v.tree, v.talk),
     key = JSON.stringify([
@@ -241,8 +246,11 @@ function build(el, v, sp) {
     offer = node.answers.filter((a) => a.text && onOffer(a, v)), // an answer not written yet is not offered
     fresh = mode !== 'wait' && v.heard && performance.now() - heardAt < HEARD_MS(v.heard);
   el.classList.remove('ready');
+  /* a press beside the box (not the click a phone sends after the tap that opened it: no press began here) */
+  el.onpointerdown = (ev) => (el._down = ev.target === el);
   el.onclick = (ev) => {
-    if (ev.target === el && mode === 'play') toast('You are talking — choose an answer, or Leave');
+    if (ev.target === el && el._down && mode === 'play') toast('You are talking — choose an answer, or Leave');
+    el._down = false;
   };
   const { them, me, box } = parts(el);
   box.onclick = (ev) => ty.timer && !ev.target.closest('button,input') && finish(el); // a click: the whole line at once
@@ -367,6 +375,10 @@ function choose(v, a) {
     return redraw('panel'); // the editor shows where the reading is
   }
   if (v.mode !== 'play' || !take({ t: v.tree.id, n: v.node.id, a: a.id })) return;
+  /* it changes a variable the Player is shown ("Gold 5"): shown at once (the server makes the same change with the turn) */
+  const defs = app.S.varsShown || [],
+    change = a.set && changeOf(a, defs, (id) => varValue(app.draft, id, defs));
+  if (change) setVar(app.draft, change[0], change[1], defs);
   app.draft.talkHeard = a.text;
   heardAt = performance.now();
   audio.sfx('pop');
@@ -414,7 +426,35 @@ function place(el) {
   el.style.cssText = `left:${st.left - wr.left}px;top:${st.top - wr.top}px;width:${st.width}px;height:${st.height}px;--u:${stage.style.getPropertyValue('--u') || '45px'}`;
   const box = el._parts && el._parts.box,
     floor = Math.min(st.bottom, box ? box.getBoundingClientRect().top : st.bottom) - 4; // bubbles stay above the box
+  if (box && !isPhone() && !el.classList.contains('try')) lift(el, st, floor);
   for (const b of el.querySelectorAll('.dlgbubble')) if (!b.hidden) over(b, st, floor);
+}
+/* On a computer the box lies over the lower part of the stage: the room tilts up (a little, smoothly) so that the two who
+   talk stand above it, and tilts back when the box goes. */
+const world = () => stage.querySelector('.world');
+function tilt(px) {
+  const w = world();
+  if (w) w.style.translate = px ? `0 ${-px}px` : '';
+}
+function lift(el, st, floor) {
+  const w = world();
+  if (!w) return;
+  const now = -parseFloat(String(getComputedStyle(w).translate).split(' ')[1] || 0) || 0, // how far it is tilted at this moment
+    feet = [...el.querySelectorAll('.dlgbubble')]
+      .map((b) => b.dataset.for && stage.querySelector(`.ent[data-id="${CSS.escape(b.dataset.for)}"] > .fxw`))
+      .filter(Boolean)
+      .map((f) => f.getBoundingClientRect().bottom + now),
+    want = feet.length ? Math.round(clamp(Math.max(...feet) - floor, 0, st.height * 0.35)) : 0;
+  if (Math.abs(want - (el._tilt || 0)) < 2) return;
+  el._tilt = want;
+  tilt(want);
+  const until = performance.now() + 520; // the bubbles go along while it tilts
+  const follow = () => {
+    if (!el.isConnected) return;
+    for (const b of el.querySelectorAll('.dlgbubble')) if (!b.hidden) over(b, st, floor);
+    if (performance.now() < until) requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
 }
 /** A bubble over the head of the thing it belongs to — or, where the box hides it, over the box — kept on the stage. */
 function over(b, st, floor) {

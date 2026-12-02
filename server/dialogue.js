@@ -19,8 +19,9 @@ export function actDialogue(room, body) {
 export function playerDialogue(room) {
   const want = treesOnStage(room.scene),
     defs = (room.camp && room.camp.vars) || [],
-    offer = (a) => offered(a, defs, (id) => varValue(room.scene, id, defs)); // as things stand now
-  return ((room.camp && room.camp.dialogue) || []).filter((t) => want.has(t.id)).map((t) => treeForPlayer(t, offer));
+    offer = (a) => offered(a, defs, (id) => varValue(room.scene, id, defs)), // as things stand now
+    shows = (id) => defs.some((v) => v.id === id && v.show); // what an answer changes in a variable they are shown, they see at once
+  return ((room.camp && room.camp.dialogue) || []).filter((t) => want.has(t.id)).map((t) => treeForPlayer(t, offer, shows));
 }
 
 /** The Player ends a turn: the conversation they held is taken again from where it stood (shared/dialogue.js). */
