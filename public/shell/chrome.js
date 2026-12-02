@@ -152,8 +152,7 @@ export function renderChrome(force) {
         'button',
         { id: 'endingShow', class: 'primary', onclick: () => showEnding(app.S.ending, { endTest: isTesting() ? () => testPlay(true) : null }) },
         'The ending',
-      ),
-      h('button', { onclick: openStory }, 'Read the story'),
+      ), // ("Read the story" is the big button with the tools: once on the screen)
       isTesting() &&
         h(
           'button',
@@ -163,8 +162,7 @@ export function renderChrome(force) {
     ].filter(Boolean);
   else if (app.S.ended)
     content = [
-      'The End.',
-      h('button', { onclick: openStory }, 'Read the story'),
+      'The End.', // ("Read the story" is the big button with the tools)
       isTesting() &&
         h(
           'button',

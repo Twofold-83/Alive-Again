@@ -426,7 +426,7 @@ export function buildFoot() {
   if (S.ended)
     kids = [
       h('button', { class: 'go primary', onclick: openStory }, 'Read the story'),
-      h('button', { class: 'link', onclick: () => leave() }, 'Start a new story'),
+      h('button', { class: 'link', onclick: () => leave() }, 'Back to the start screen'), // as the ending screen calls it
     ];
   else if (S.you === 'spectator') kids = [status(`${S.names[S.whose]}'s turn`, turnClock())];
   else if (app.fight && app.fight.mine)

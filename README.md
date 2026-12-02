@@ -288,7 +288,7 @@ The Director chooses one of three modes under Story settings, and can change it 
 - **The Player's controls — ten styles.** Under Story settings, *The Player's controls* lets the Director choose how
   the actions look in an adventure, with a preview that plays like the real thing: **Minimal** (the Actions button,
   as it always was), **Folders** (Look, Take & use, Talk, Move, Fight), **Classic verbs** (verbs in three rows under
-  the stage, a sentence line — "Use brass key with Old chest" — and the things carried beside them), **Classic
+  the stage, a sentence line — "Use brass key on Old chest" — and the things carried beside them), **Classic
   wide** (many verbs across the width), **Verb coin** (press a thing: a ring of action pictures opens around it; hold,
   slide and let go, or tap), **Icon bar** (walk, look, hand, talk, the thing in hand, the bag; a right click turns to
   the next), **Single row**, **Side column**, **Context only** (no bar: click a thing for its actions; a right click
@@ -305,7 +305,8 @@ The Director chooses one of three modes under Story settings, and can change it 
   Director prepared a reaction, the Player sees it at once, as often as they like: it is not the turn's action.
 - **Walking.** The hero finds its own way around walls and solid things; the same walk is replayed for the
   Director. One walk per turn (it can be taken back).
-- **Items.** Select an inventory item, then click something on stage: "uses the key on Old chest".
+- **Items.** Select an inventory item, then click something on stage: "Use brass key on Old chest". Look at an item
+  (Look at, then the item) to see what it is — that is not the turn's action.
 - **The inventory screen** (Inventory button): the hero as they look, the two hands, the six stats, health,
   and everything carried in large slots. An item can be taken in the **left or right hand**: it is drawn in
   that hand and follows it (the Director can drag it to sit right). A weapon in hand counts in a battle.
@@ -329,8 +330,9 @@ The Director chooses one of three modes under Story settings, and can change it 
   the start, the Director's notes stay with the Director, and **▶ Test-read** shows the conversation exactly as
   the Player will see it. When the Player picks **Talk to** on the being (standing close, like any clickable
   thing), a dialogue box opens in the old adventure style — the being's name and face, its line typed out (and
-  over its head as a speech bubble), then the answers, numbered (the number keys choose them). A pre-set answer
-  is said at once and the being answers with the line it leads to, without the turn changing; the Director is
+  over its head as a speech bubble), then the answers, numbered (the number keys choose them). On a computer the box
+  keeps one place at the foot of the stage, and the room tilts up so the two who talk stay in view above it. A
+  pre-set answer is said at once and the being answers with the line it leads to, without the turn changing; the Director is
   told it all with the turn ("asks “Who are you?” — Old keeper: “I keep the lighthouse.”"). **Say something
   else…** lets the Player type their own answer: that is their one action, and the Director's turn opens on it —
   the conversation so far and their words. The Director leads them to any line (changing it first if they
@@ -340,7 +342,7 @@ The Director chooses one of three modes under Story settings, and can change it 
   beings they can meet. Where the campaign has **variables**, an answer can be offered only while one holds ("Only
   if Gold is at least 5") and can change one ("Then Gold changes by −5", "Then Met becomes yes"): what is on offer
   is decided as things stood when the turn began, the changes are made when the turn is sent, and the Player is
-  never told the variables behind it.
+  never told the variables behind it (a variable they are shown, like Gold, changes in their panel as they answer).
 - **A skill check.** The Director writes what the check is for, what number is needed and, if they like, a stat that adds to the roll. The Player's turn
   opens on the card: Roll or Back out. The die tumbles, the result stands for three seconds, and the turn
   goes back to the Director.
