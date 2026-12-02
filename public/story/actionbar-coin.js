@@ -25,7 +25,7 @@ export function fillCoin(el, title, verbs, choose, R, b) {
   el.replaceChildren(
     h('span', { class: 'coinface' }),
     h('b', { class: 'cointitle' }, title),
-    verbs.map((x, i) => {
+    ...verbs.map((x, i) => {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
       return h(
         'button',
@@ -59,7 +59,7 @@ export function showCoin(ev, title, verbs, pick) {
     big = document.body.classList.contains('phone') || matchMedia('(pointer: coarse)').matches,
     btn = big ? 50 : 44,
     R = coinRadius(verbs.length, btn, big ? 62 : 54),
-    room = R + btn / 2 + 10,
+    room = R + btn / 2 + 14,
     cx = Math.min(Math.max(room, at.x), Math.max(room, at.w - room)),
     cy = Math.min(Math.max(room, at.y), Math.max(room, at.h - room));
   coin.style.cssText = `left:${cx}px;top:${cy}px`;
@@ -87,7 +87,7 @@ export function showCoin(ev, title, verbs, pick) {
 export function fillMenu(el, title, verbs, choose, close) {
   el.replaceChildren(
     h('b', {}, title),
-    verbs.map((x) => h('button', { 'data-verb': x.v, onclick: () => choose(x.v) }, x.name)),
+    ...verbs.map((x) => h('button', { 'data-verb': x.v, onclick: () => choose(x.v) }, x.name)),
     h('button', { class: 'link', onclick: close }, 'never mind'),
   );
 }

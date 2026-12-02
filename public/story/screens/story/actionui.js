@@ -38,7 +38,7 @@ const P = { verb: '', use: '', folder: '', done: null, typed: '', menu: null, ho
 
 function preview(code, ui) {
   const box = h('div', { class: 'abprev', id: 'abPreview' });
-  const draw = () => box.replaceChildren(...previewParts(code, ui, draw));
+  const draw = () => box.replaceChildren(...previewParts(code, ui, draw).filter(Boolean));
   draw();
   return box;
 }

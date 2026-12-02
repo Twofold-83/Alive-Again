@@ -11,7 +11,7 @@
  * on; one walk and one action a turn (walk.js oneAction). The server sees no difference.
  */
 import { h, $, toast, keepFocus } from '../core/dom.js';
-import { assetLabel } from '../core/catalog.js';
+import { assetLabel, spriteTitle, pixelInfo } from '../core/catalog.js';
 import { app, myTurn, heroTurn, shown, isAdventure, playerMode, stage } from '../core/state.js';
 import { topModal } from '../core/overlay.js';
 import { nameOf } from '../shared/scene-model.js';
@@ -145,14 +145,16 @@ const on = {
 };
 
 /* ---------- typed commands ---------- */
+/** Every way a thing may be called in a command: its name, its picture's short and long names. */
+const namesOf = (name, asset) => [name, assetLabel(asset, ''), spriteTitle(asset), pixelInfo(asset).name].filter(Boolean);
 function command(text) {
   if (!canAim()) return;
   const d = app.draft,
     ui = actionUi();
   const things = d.entities
       .filter((e) => e.id !== d.heroId && !e.hidden)
-      .map((e) => ({ id: e.id, e, names: [nameOf(e), assetLabel(e.asset)].filter(Boolean) })),
-    items = d.sheet.inv.map((it) => ({ id: it.id, names: [it.name, assetLabel(it.asset, '')].filter(Boolean) })),
+      .map((e) => ({ id: e.id, e, names: namesOf(nameOf(e), e.asset) })),
+    items = d.sheet.inv.map((it) => ({ id: it.id, names: namesOf(it.name, it.asset) })),
     r = parse(text, { verbs: offeredVerbs(ui), things, items }),
     at = (e) => ({ x: e.x, y: e.y });
   if (r.kind === 'none') {
@@ -222,6 +224,20 @@ export function footActions(minimal) {
   if (ui.place !== 'panel' || !drawsBar(ui)) return null;
   return h('div', { id: 'actionFoot' }, buildBar(model(ui), on));
 }
+
+/** For the Player's tip (story/view.js): how to act, in the style the Director chose. */
+const TIPS = {
+  minimal: 'For your action, pick one under “Actions” and click what it is about — or write a Free Action instead.',
+  folders: 'For your action, open a folder in the bar, pick one and click what it is about — or write a Free Action instead.',
+  classic: 'For your action, pick a verb in the bar (or press its underlined letter) and click what it is about — or write a Free Action instead.',
+  icons:
+    'For your action, pick a picture in the bar (a right click on the stage turns to the next one) and click what it is about — or write a Free Action instead.',
+  coin: 'For your action, press a thing on the stage: a ring of actions opens around it. Or write a Free Action instead.',
+  context:
+    'For your action, click a thing on the stage to see what can be done with it; a right click (on a phone, a long press) looks at it. Or write a Free Action instead.',
+  parser: 'For your action, type it in the bar — “use key on chest” — or build it from the chips.',
+};
+export const actionTip = () => TIPS[actionUi().style] || TIPS.classic;
 
 /* ---------- on the stage ---------- */
 let press = null; // a long press under way: { timer, hit, p, ev }

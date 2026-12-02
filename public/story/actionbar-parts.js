@@ -73,7 +73,7 @@ function slots(m, on, n = 0, bag = true) {
   return h(
     'div',
     { class: 'abinv' },
-    list,
+    h('div', { class: 'abslots' }, list),
     bag &&
       h(
         'button',

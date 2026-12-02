@@ -200,16 +200,19 @@ export function cleanActionUi(o, prev = ACTION_UI) {
   };
 }
 
-/** The actions offered, in order: [{ v, name, folder, icon, key }] — `key` a letter that picks it on a keyboard. */
+/** The actions offered, in order: [{ v, name, folder, icon, key }] — `key` a letter that picks it on a keyboard: its
+ * first letter where no action before it has that one, else the first free letter of its name. */
 export function offeredVerbs(ui) {
   const taken = new Set(),
-    list = (ui && ui.verbs) || ACTION_UI.verbs;
-  return list.map(({ v, name }) => {
-    const word = name || v,
-      key = [...word.toLowerCase()].find((ch) => /[a-z]/.test(ch) && !taken.has(ch)) || '';
-    if (key) taken.add(key);
-    return { v, name: word, key, ...INFO[v] };
-  });
+    list = ((ui && ui.verbs) || ACTION_UI.verbs).map(({ v, name }) => ({ v, name: name || v, key: '', ...INFO[v] })),
+    letters = (x) => [...x.name.toLowerCase()].filter((ch) => /[a-z]/.test(ch));
+  for (const x of list) {
+    const first = letters(x)[0];
+    if (first && !taken.has(first)) taken.add((x.key = first));
+  }
+  for (const x of list) if (!x.key) taken.add((x.key = letters(x).find((ch) => !taken.has(ch)) || ''));
+  taken.delete('');
+  return list;
 }
 /** What the Player reads for an action: the Director's name for it, or the word itself. */
 export function verbName(ui, v) {
