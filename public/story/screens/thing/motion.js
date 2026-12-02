@@ -3,10 +3,11 @@ import { isDoll, poseEditor } from '../../../core/dolls.js';
 import { h, clamp, add } from '../../../core/dom.js';
 import { EMOTES } from '../../../shared/options.js';
 import { G, short } from '../../guided.js';
+import { assetLabel } from '../../../core/catalog.js';
 
 /** A paper-doll character: turn its head, arms and legs. Within a step the figure swings from the old pose into the new one. */
 export function screenPose(kit) {
-  const { p, c, sel, lab, head, doneBtn } = kit;
+  const { p, c, sel, lab, Lab, head, doneBtn } = kit;
   if (!sel || !isDoll(sel.asset)) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(`What ${lab(sel)} does`, 'Choose a feeling and something to do, or drag the limbs. It happens as the step plays.');
   add(
@@ -26,28 +27,28 @@ export function screenPose(kit) {
         },
       },
     ),
-    doneBtn(() => (sel.feel ? `${lab(sel)} is ${sel.feel}` : `${lab(sel)} strikes a pose`)),
+    doneBtn(() => (sel.feel ? `${Lab(sel)} is ${sel.feel}` : `${Lab(sel)} strikes a pose`)),
   );
 }
 
 export function screenSwap(kit) {
-  const { p, c, sel, lab, setup, head, searchGrid } = kit;
+  const { p, c, sel, lab, Lab, setup, head, searchGrid } = kit;
   if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(`Turn ${lab(sel)} into…`, 'It keeps its place and size.');
   add(
     p,
     ...searchGrid((i) => {
-      const was = lab(sel);
+      const was = Lab(sel);
       sel.asset = i.asset;
       G.path.pop();
-      if (!setup) G.log.push(`${was} turns into ${lab(sel)}`);
+      if (!setup) G.log.push(`${was} turns into ${assetLabel(i.asset)}`);
       c.rebuild();
     }, 'Search: frog, statue, skeleton…'),
   );
 }
 
 export function screenSpeak(kit) {
-  const { p, sel, lab, head, doneBtn, picker, sayInput, edit, label, chipRow } = kit;
+  const { p, sel, lab, Lab, head, doneBtn, picker, sayInput, edit, label, chipRow } = kit;
   if (!sel) return picker('Who speaks?');
   head(`What does ${lab(sel)} say?`);
   add(
@@ -59,12 +60,12 @@ export function screenSpeak(kit) {
       sel.emote,
       edit((e) => (sel.emote = sel.emote === e ? '' : e)),
     ),
-    doneBtn(() => (sel.say ? `${lab(sel)} says “${short(sel.say)}”` : `${lab(sel)} falls silent`)),
+    doneBtn(() => (sel.say ? `${Lab(sel)} says “${short(sel.say)}”` : `${Lab(sel)} falls silent`)),
   );
 }
 
 export function screenMove(kit) {
-  const { p, c, sel, me, lab, enter, done, head, opt, picker, walk, comeIn, edit } = kit;
+  const { p, c, sel, me, lab, Lab, enter, done, head, opt, picker, walk, comeIn, edit } = kit;
   if (!sel) return picker('Who or what moves?');
   head(
     `How does ${lab(sel)} move?`,
@@ -74,7 +75,7 @@ export function screenMove(kit) {
     edge = sel.x < 0.5 ? 0 : 1,
     moving = c.trackEnd(sel.id);
   const track = (steps, label) => {
-    if (c.autoTrack(sel, steps)) done(`${lab(sel)} ${label}`);
+    if (c.autoTrack(sel, steps)) done(`${Lab(sel)} ${label}`);
   };
   add(
     p,
@@ -90,10 +91,10 @@ export function screenMove(kit) {
       opt('runner', 'Cross the stage', '', () => walk('crosses the stage', far, sel.y)),
       opt('door', 'Walk off to the side', '', () => walk('walks off', edge, sel.y)),
       opt('arrow-right', 'Enter from the left', 'Comes in from outside the screen', () => {
-        if (comeIn(-0.18)) done(`${lab(sel)} enters from the left`);
+        if (comeIn(-0.18)) done(`${Lab(sel)} enters from the left`);
       }),
       opt('arrow-left', 'Enter from the right', 'Comes in from outside the screen', () => {
-        if (comeIn(1.18)) done(`${lab(sel)} enters from the right`);
+        if (comeIn(1.18)) done(`${Lab(sel)} enters from the right`);
       }),
       opt('curved-arrow', 'Jump', '', () =>
         track(
@@ -124,17 +125,17 @@ export function screenMove(kit) {
 }
 
 export function screenMoveDrag(kit) {
-  const { p, sel, lab, head, doneBtn } = kit;
+  const { p, sel, lab, Lab, head, doneBtn } = kit;
   if (!sel) return kit.reroute(['move']);
   head(`Drag ${lab(sel)} to its new place`, 'It glides there from where it stands when the step plays. Drag again to change where it goes.');
   add(
     p,
-    doneBtn(() => `${lab(sel)} moves`),
+    doneBtn(() => `${Lab(sel)} moves`),
   );
 }
 
 export function screenMoveRec(kit) {
-  const { p, c, sel, lab, head, doneBtn, edit, label } = kit;
+  const { p, c, sel, lab, Lab, head, doneBtn, edit, label } = kit;
   if (!sel) return kit.reroute(['move']);
   const used = c.trackEnd(sel.id);
   head(`Recording ${lab(sel)}`, 'Drag it across the stage now. Release to stop; drag again to continue.');
@@ -146,7 +147,7 @@ export function screenMoveRec(kit) {
       'div',
       { class: 'row' },
       h('button', { class: 'grow', onclick: edit(() => c.dropTrack(sel.id)) }, 'x Start over'),
-      doneBtn(() => `${lab(sel)} moves along a path`),
+      doneBtn(() => `${Lab(sel)} moves along a path`),
     ),
   );
 }

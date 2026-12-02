@@ -23,7 +23,7 @@
  *   view(fn)    a change to what the panel shows only (a tab, a filter, a pen)
  * A screen only draws: it changes nothing while it is being drawn.
  */
-import { allItems, assetLabel } from '../core/catalog.js';
+import { allItems, assetLabel, plainName } from '../core/catalog.js';
 import { inStory } from '../build/spriteed.js';
 import { h, clamp, add } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
@@ -178,6 +178,8 @@ export function guidedMark(exitId) {
     G.step.exit = exitId;
   }
 }
+/** The first letter in capitals: a name at the start of a sentence. */
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export function short(s, n = 28) {
   return s.length > n ? s.slice(0, n) + '…' : s;
 }
@@ -267,7 +269,11 @@ export function buildGuided(p, c) {
     top = G.path[G.path.length - 1] || '';
   const sel = d.entities.find((e) => e.id === G.sel);
   const me = d.entities.find((e) => e.id === d.heroId);
-  const lab = (e) => assetLabel(e.asset);
+  /* what a thing is called: its name once it has one — in a sentence "the hospital cot", at its start "The hospital
+     cot", as a heading "Hospital cot" */
+  const lab = (e) => e.name || assetLabel(e.asset),
+    Lab = (e) => cap(lab(e)),
+    title = (e) => e.name || plainName(e.asset) || cap(assetLabel(e.asset));
   const setup = S.turn === 0 || !!(c.bench && c.bench()), // before the story begins (and on the workbench) the Director only sets a stage: nothing is logged or played
     stepNo = d.steps.length + 1;
   if (p._gpath !== G.path.join('>') + G.sel) {
@@ -457,7 +463,7 @@ export function buildGuided(p, c) {
   const walk = (label, x, y) => {
     // an automatic move, timed by distance
     const ms = clamp(Math.hypot(x - sel.x, y - sel.y) * 3200, 500, 3000);
-    if (c.autoTrack(sel, [[ms, x, y]])) done(`${lab(sel)} ${label}`);
+    if (c.autoTrack(sel, [[ms, x, y]])) done(`${Lab(sel)} ${label}`);
   };
   /** Enter: start outside the screen and walk to where the thing stands now. */
   const comeIn = (fromX) => {
@@ -475,9 +481,9 @@ export function buildGuided(p, c) {
     const e = c.addEntity(asset);
     if (e) {
       /* stay in the list: put out as many things as you like, drag them into place; pressing one on the stage opens its settings */
-      if (!setup) G.log.push(`${lab(e)} appears`);
+      if (!setup) G.log.push(`${Lab(e)} appears`);
       c.select(e.id);
-      c.toast(`${lab(e)} is on the stage — drag it into place, press it for its settings`);
+      c.toast(`${title(e)} is on the stage — drag it into place, or press it for its tools`);
       c.rebuild();
     }
   };
@@ -522,6 +528,8 @@ export function buildGuided(p, c) {
     sel,
     me,
     lab,
+    Lab,
+    title,
     setup,
     stepNo,
     home,

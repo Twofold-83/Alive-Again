@@ -54,9 +54,9 @@ export function weaponEditor(w, changed, thing = {}) {
 }
 
 export function screenFight(kit) {
-  const { p, c, sel, lab, head, doneBtn, edit } = kit;
+  const { p, c, sel, title, head, doneBtn, edit } = kit;
   if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
-  head(`${lab(sel)} in a fight`, 'What it does when the Player fights with it — or against it.');
+  head(`${title(sel)} in a fight`, 'What it does when the Player fights with it — or against it.');
   const redo = () => c.rebuild();
   const stat = (k, by) => edit(() => (sel.stats[k] = Math.min(ATTR_MAX, Math.max(ATTR_MIN, sel.stats[k] + by))));
   add(
@@ -105,6 +105,6 @@ export function screenFight(kit) {
           ),
         note('Strength: its blows hurt more. Physique: the hero’s blows hurt it less. Speed: faster than the hero, it strikes first.'),
       ),
-    doneBtn(''),
+    doneBtn('', { back: true }), // back to its tools, like every screen of a thing
   );
 }

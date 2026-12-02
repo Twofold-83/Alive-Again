@@ -113,7 +113,7 @@ export function shineSelect(now, set, c) {
   );
 }
 export function screenSceneLight(kit) {
-  const { p, c, d, head, lab, doneBtn, edit, seg, label } = kit;
+  const { p, c, d, head, title, doneBtn, edit, seg, label } = kit;
   head('Light and dark', 'Darken the place, then put light sources into it. Any thing can shine: press it on the stage and choose its light.');
   const lit = d.entities.filter((e) => e.glow);
   add(
@@ -165,7 +165,7 @@ export function screenSceneLight(kit) {
       h(
         'div',
         { class: 'row' },
-        h('span', { class: 'grow' }, lab(e), h('small', { class: 'dim' }, ' — ' + (LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1])),
+        h('span', { class: 'grow' }, title(e), h('small', { class: 'dim' }, ' — ' + (LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1])),
         shineSelect(e.shine || 1, (v) => (e.shine = v), c),
         h('button', { title: 'Put this light out', onclick: edit(() => (e.glow = '')) }, 'Put out'),
       ),

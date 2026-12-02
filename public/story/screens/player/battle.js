@@ -116,7 +116,7 @@ function battleSetup(kit, { hpStat, heroHp, armed }) {
 
 /** The battle is paused (or about to begin): it is the Director's turn. */
 function battlePaused(kit, { heroHp, armed }) {
-  const { p, d, S, me, lab, done, head, doneBtn, edit, label } = kit;
+  const { p, d, S, me, title, done, head, doneBtn, edit, label } = kit;
   const foes = d.entities.filter((e) => e.hp != null && e.hp > 0 && e.id !== d.heroId);
   head(
     d.battle.paused ? 'The battle is paused' : 'The battle is about to begin',
@@ -129,7 +129,7 @@ function battlePaused(kit, { heroHp, armed }) {
       { class: 'card' },
       h('b', {}, `${levelName(d.battle.level)} — round ${d.battle.round}`),
       h('div', { class: 'row statrow' }, h('span', { class: 'grow' }, S.names.player), h('b', {}, `${heroHp()} health`)),
-      foes.map((e) => h('div', { class: 'row statrow' }, h('span', { class: 'grow' }, lab(e)), h('b', {}, `${e.hp} / ${e.maxHp}`))),
+      foes.map((e) => h('div', { class: 'row statrow' }, h('span', { class: 'grow' }, title(e)), h('b', {}, `${e.hp} / ${e.maxHp}`))),
       d.battle.log.length > 0 &&
         h(
           'div',

@@ -32,7 +32,7 @@ import {
 const TALK = 'Talk to';
 const short = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 /** What a being is called: its name, or what it is ("Innkeeper"). */
-const nameOf = (e) => e.name || (assetName(e.asset).split(' ')[0] || 'stranger').replace(/^./, (c) => c.toUpperCase());
+const nameOf = (e) => e.name || assetName(e.asset) || 'Stranger';
 
 export function screenDialogue(kit) {
   const list = (kit.S.dialogue ||= []),
