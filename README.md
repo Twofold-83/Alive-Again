@@ -398,7 +398,9 @@ bundled in `public/fonts`, SIL Open Font License), hard edges, bone-white on nea
 amber for what matters, faint scan lines, and a stage whose edges fall into shadow. There
 are no emoji anywhere: the stage uses the pixel-art library only, menus use sprites from it
 as icons, and what the Player did is read out like the log of an old adventure game
-(`SAYS`, `DOES`, `GOES`, `ROLLS`), with a `> command line` on the stage during the replay.
+(`SAYS`, `DOES`, `GOES`, `ROLLS`), with a `> command line` on the stage during the replay. A question the game
+asks — go back a step, delete a dialogue tree, end the story, a new stat's name — comes in a small card of its own
+(`core/ask.js`; Escape or No says no), not in the browser's grey box.
 
 - **Rooms in one press.** "Build this room" has 81 themes — old-house rooms, institutions (asylum, morgue,
   hospital, school, prison, station, factory), modern homes and streets, and bleak outdoors (dead wood, marsh,
@@ -510,6 +512,9 @@ notch and the home bar, and while you type the stage shrinks to leave room for t
 keyboard. Named things show their names without hovering. The Map and the makers
 stack their picture above the tools. Dungeon mode gets a thumb pad and sword, potion and bomb
 buttons (drawn with the pixel icons). Held sideways, the stage sits on the left and the tools on the right.
+On the Director's turn the menu scrolls on its own between the stage and the turn's button, its options two to a
+row (one sideways), with the steps of the turn — Next step, Preview, Undo — in one row just above the button; the
+shelf and the items share one row under the stage. With one person on both sides, the top bar names whose turn it is.
 
 ## Dungeon mode
 
