@@ -54,6 +54,7 @@ const stepState = () => ({
 });
 const keepState = () => ({
   env: '', // Add something > Environment: the setting
+  envKind: '', // ...and, in a setting with kinds (Ordinary), which kind
   paint: null, // Paint walls and floor: { tool, size, cat, asset }
   room: { theme: '', shape: '', env: '', name: '' }, // Build this room / Save room
   level: 'medium', // Battle: how hard

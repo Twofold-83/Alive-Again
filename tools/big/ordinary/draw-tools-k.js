@@ -3,8 +3,8 @@
  * a cobbler's last and a pasting table. The big ones are built from shapes, the small ones and whatever is soft
  * (baskets, sacks, a boot, cement, wallpaper) are pixel art in text. "Used" shows the thing at work. */
 module.exports = (kit, add, H) => {
-  const { C, K, hex, mix, blend } = kit;
-  const { P, D, L, art, dots, board, face, hollow, glow, tyreEnd } = H;
+  const { C, K, hex, mix } = kit;
+  const { P, D, L, art, dots, board, face, tyreEnd } = H;
   const STEEL = C.steel,
     STEELL = hex('#b4b7bd'),
     STEELD = hex('#5a5b66'),

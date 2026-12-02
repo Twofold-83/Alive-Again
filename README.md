@@ -67,7 +67,7 @@ choice → narrower choices.
 
 | Choice | What it does |
 | --- | --- |
-| Add something | The library by **Environment** (hospital, school, attic, street …), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
+| Add something | The library by **Environment** (hospital, school, attic, street … and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
 | Someone speaks | A line for any character. |
 | Move or animate | Pose a character (head, arms, legs, a feeling), glide, record a path (up to 10 seconds per step), walk to the hero, enter from outside the screen, jump, tremble. Different things move together; one thing's moves follow each other. |
 | Narrate | One narration per step. |
@@ -484,7 +484,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+prep, sets, closeup, ordinary) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play
@@ -497,10 +497,24 @@ no network. To put a language model behind either seat, export `playerMove(ctx)`
 and/or `directorMove(ctx)` from a module and start with `BOT_PROVIDER=./my-bot.js`
 (the contract is documented at the top of `server/bots.js`).
 
+## The Ordinary things
+
+A thousand everyday things in eleven kinds — animals, objects, appliances, luxuries, commodities, decorations,
+accessories, furniture, household machines, modern appliances and tools — each with the library's four pictures
+(front, side, used, used from the side; an animal's "used" is the animal roused). They are found under the
+**Ordinary** setting, one kind at a time, by search, and under every setting they fit (a mint fridge under
+Suburban, a sheepdog among the beings of Rural).
+
+They are made in two steps, both in `tools/big/ordinary/`: the **plan** (`plan-<kind>.js`: name, size, what each
+picture shows, where it fits — checked by `node tools/check-ordinary.js`) and the **drawing** (`draw-<kind>-*.js`:
+small and living things as pixel art written in text, boxy things from shapes; `FABLE.md` is the brief).
+`node tools/sheet-ordinary.js <files> <out.png>` makes a contact sheet of work in progress, `node tools/make-big.js`
+builds the PNGs, and `node tools/big/ordinary/fits.js` writes where each thing belongs.
+
 ## Art: placeholders now, real art later
 
 Scenes only store asset **ids** (`p:knight`, `s:wizard-mage`, `b:forest`, `c:<id>`),
-never pixels. The main library is 3,369 pixel-art sprites in `public/px/` (including 412 level tiles
+never pixels. The main library is over 7,000 pixel-art sprites in `public/px/` (including 412 level tiles
 with joining edge and corner pieces) (ids `p:…`),
 drawn by code in `tools/make-sprites.js`; behind it sits the older emoji library
 (ids `s:…`), and every backdrop is a CSS gradient. Two hooks raise the quality without touching the game:

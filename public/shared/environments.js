@@ -7,6 +7,7 @@
  *   beings   the same for characters: { category: true | /words/ } — the category be-<id>, the creatures drawn for
  *            this setting, always belongs to it and need not be named
  *   rooms    room themes (public/shared/rooms.js) in this setting
+ *   plain    true for a setting without people or creatures of its own (Ordinary)
  *
  * A thing may show up in more than one environment. What fits none is found under Objects; people, animals and
  * creatures are all under Beings.
@@ -264,6 +265,27 @@ export const ENVIRONMENTS = [
     cats: ['env-surreal'],
     beings: { apparitions: /legs|tentacle|eyes|hands|mannequin|faceless|masked|twins/, cast: /ringmaster|acrobat|juggler|strongman/ },
     rooms: ['surreal', 'dreamscape', 'weird', 'theatre', 'carnival'],
+  },
+  /* the everyday: a thousand ordinary things that belong to no setting in particular (each also shows under the
+     settings it fits, see ordinary-fits.js). plain: it has no people or rooms of its own. */
+  {
+    id: 'ordinary',
+    name: 'Ordinary',
+    plain: true,
+    cats: [
+      'ord-objects',
+      'ord-appliances',
+      'ord-luxuries',
+      'ord-commodities',
+      'ord-decorations',
+      'ord-accessories',
+      'ord-furniture',
+      'ord-machines',
+      'ord-modern',
+      'ord-tools',
+    ],
+    beings: { 'ord-animals': true },
+    rooms: ['modern', 'kitchen', 'apartment'],
   },
 ];
 /** Categories of things that belong to no setting in particular. */

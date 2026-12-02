@@ -79,7 +79,7 @@ for (const skin of ['pale', 'fair', 'tan', 'brown', 'ashen', 'rotten', 'drowned'
 }
 for (const x of parts) assert(!x.theme || x.theme === 'basic' || ENVIRONMENTS.some((e) => e.id === x.theme), `${x.id}: theme ${x.theme}`);
 /* every setting can dress a whole person of its own */
-for (const env of ENVIRONMENTS)
+for (const env of ENVIRONMENTS.filter((e) => !e.plain))
   for (const k of ['heads', 'torsos', 'arms', 'legs']) assert(dolls[k].filter((x) => x.theme === env.id).length >= 4, `${env.id} has ${k}`);
 assert(parts.length >= 1500, 'a thousand new parts');
 for (const hd of dolls.heads) assert(fs.existsSync(`public/doll/f-${hd.id}.png`), 'feelings for ' + hd.id);

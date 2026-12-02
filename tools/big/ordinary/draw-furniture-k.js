@@ -4,7 +4,7 @@
  * pixel art. */
 module.exports = (kit, add, H) => {
   const { C, K, hex, mix } = kit;
-  const { P, D, L, art, dots, board, face, drawer, cabSide, hollow, flame } = H;
+  const { P, D, L, art, dots, board, drawer, cabSide, hollow, flame } = H;
   const BR = C.brass,
     PAPER = C.paper,
     WHITE = hex('#d9d4c2');
@@ -199,11 +199,11 @@ module.exports = (kit, add, H) => {
           1,
           4,
           [
-            'GGGGg...bGgdgggggd',
-            'gGGGGg.bbkGgdggggd',
-            '.GgGgGg.GGGgdgdgd.',
-            '.G.gGgGGGGggdg.d..',
-            '...g.gGGrGgd.d....',
+            'GgGgg...bbgdgggggd',
+            'gggGgg.bbkGgdggggd',
+            '.gdgdgg.GGGgdgdgd.',
+            '.g.gdgGGGGggdg.d..',
+            '...g.dGGrGgd.d....',
             '......GGGGd.......',
             '......gGGgd.......',
             '.......GGd........',

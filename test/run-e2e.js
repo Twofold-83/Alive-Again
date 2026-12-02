@@ -5,7 +5,22 @@
 const { spawn } = require('child_process');
 const path = require('path');
 
-const ALL = ['play', 'steps', 'adventure', 'rpg', 'rpg-api', 'phone', 'dolls', 'battle', 'drama', 'clickables', 'prep', 'sets', 'closeup'];
+const ALL = [
+  'play',
+  'steps',
+  'adventure',
+  'rpg',
+  'rpg-api',
+  'phone',
+  'dolls',
+  'battle',
+  'drama',
+  'clickables',
+  'prep',
+  'sets',
+  'closeup',
+  'ordinary',
+];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');
 const jobs = Math.max(1, Number(j >= 0 ? args.splice(j, 2)[1] : process.env.E2E_JOBS) || 1);

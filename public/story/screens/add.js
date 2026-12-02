@@ -65,18 +65,39 @@ export function screenAddChar(kit) {
 export function screenAddEnv(kit) {
   const { p, head, place, itemGrid, view, chipRow } = kit;
   const env = ENVIRONMENTS.find((e) => e.id === G.keep.env) || ENVIRONMENTS[0],
-    cats = catsWithOwn(),
-    things = environmentItems(env, cats, 'things'),
-    beings = environmentItems(env, cats, 'beings');
+    cats = catsWithOwn();
   head('Environment', 'Pick a setting, then put its things on the stage.');
+  const envChips = chipRow(
+    ENVIRONMENTS.map((e) => [e.id, e.name]),
+    env.id,
+    view((id) => (G.keep.env = id)),
+    { attr: 'data-env', extra: 'envchips' },
+  );
+  if (env.plain) {
+    /* a setting too large for one list (Ordinary): its kinds of things, one at a time */
+    const kinds = [...Object.keys(env.beings || {}), ...env.cats],
+      kind = kinds.includes(G.keep.envKind) ? G.keep.envKind : env.cats[0],
+      cat = cats.find((c) => c.id.replace(/^px-/, '') === kind),
+      labelOf = (id) => ((cats.find((c) => c.id.replace(/^px-/, '') === id) || {}).label || id).replace(/^[^:]*:\s*/, '');
+    add(
+      p,
+      envChips,
+      chipRow(
+        kinds.map((id) => [id, labelOf(id)]),
+        kind,
+        view((id) => (G.keep.envKind = id)),
+        { attr: 'data-kind', extra: 'envkinds' },
+      ),
+      h('b', { class: 'actlab' }, `${env.name} — ${labelOf(kind)}: ${cat ? cat.items.length : 0}`),
+      itemGrid(cat ? cat.items : [], (i) => place(i.asset)),
+    );
+    return;
+  }
+  const things = environmentItems(env, cats, 'things'),
+    beings = environmentItems(env, cats, 'beings');
   add(
     p,
-    chipRow(
-      ENVIRONMENTS.map((e) => [e.id, e.name]),
-      env.id,
-      view((id) => (G.keep.env = id)),
-      { attr: 'data-env', extra: 'envchips' },
-    ),
+    envChips,
     h('b', { class: 'actlab' }, `${env.name}: ${things.length} things`),
     itemGrid(things, (i) => place(i.asset)),
     beings.length > 0 && h('b', { class: 'actlab' }, 'Beings you meet here'),
