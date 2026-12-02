@@ -145,12 +145,12 @@ function onPointerDown(ev) {
       capture(stage, ev);
       return render();
     }
-    const sel = app.selId && app.draft.entities.find((e) => e.id === app.selId);
-    if (hit && G.path[G.path.length - 1] === 'tie' && sel && sel.tie && sel.tie.to === hit.id && !inHand(hit, sel)) {
-      tieAt(hit, sel, p); // tying: a click on the carrier says where it holds the thing
+    const tying = G.path[G.path.length - 1] === 'tie' && app.draft.entities.find((e) => e.id === G.sel && e.tie);
+    if (hit && tying && tying.tie.to === hit.id && !inHand(hit, tying)) {
+      tieAt(hit, tying, p); // tying: a click on the carrier says where it holds the thing
       return rebuild();
     }
-    if (hit && guidedAnswers()) {
+    if (hit && guidedAnswers() && hit !== tying) {
       guidedPick(hit.id); // the tap is the answer: what is being set up stays selected, and the tapped thing stays put
       return rebuild();
     }

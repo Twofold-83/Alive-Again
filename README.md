@@ -43,6 +43,20 @@ slide away with a "Your turn" cue. A click skips it. A Director's turn opens on 
 was for a good two seconds — the room is still dark before the light comes on — and what the Player did is
 typed out for the Director line by line, with what clickable things answered.
 
+**Talk belongs to the film.** Once a turn has played, or was skipped with a click, no speech bubble, narration,
+"what the Player did" line or battle message is left on the stage: during their own turn each side sees only what
+they are writing themselves (the Player's line as they type it, the Director's lines of the step being made), and
+whoever waits sees a quiet stage. What was said stays where it can be read again: the recap beside the stage, the
+Director's "last turn" card, the story so far (`stage/talk.js`). A clickable thing's answer closes when it is
+clicked, when the hero walks or does something else, or by itself once there was time to read it.
+
+**Only a chosen move travels.** A thing is seen moving across the stage only when the Director chose a move for it
+under Move or animate (put it somewhere, record a path, walk, cross, enter, jump, tremble), when it is the Player's
+walk, or in a battle. Anything else — a thing simply dragged, nudged, sized, turned or mirrored, a new scene, the
+turn passing to the other side — stands in its new place at once, at the start of the step in which it changed (the
+first step of a Director's turn right when its opening look at the old scene ends). A chosen move starts from where
+the thing stands at that moment.
+
 Speech bubbles are always placed fully on the stage, clear of the narration and of
 each other; long lines are set smaller and wider. `npm run sim` plays random turns
 sped up and checks exactly that (bubbles on stage, no overlap, lines readable long
@@ -97,7 +111,13 @@ choice → narrower choices.
 - **clickable**: the actions the Player is offered on it, and for each a **reaction** the Player sees at once
   ("If the Player looks at it, show this text", optionally switching the thing to its used picture) — and a
   **trap**: if the hero walks close, "Something happened!" and the turn goes straight to the Director;
-- **tie** (a sword to a hand, a candle to a table), copy, turn into something else, give to the Player, remove;
+- **tie** (a sword to a hand, a candle to a table), copy, turn into something else, give to the Player, remove.
+  A thing in a paper doll's hand is drawn inside the hand, so it moves with it exactly — a pose and its swing, a
+  walk, a blow in a battle, the camera, a mirrored figure. The tie screen offers ways of holding it (upright, forward
+  like a sword, hanging down like a lantern, over the shoulder, two-handed), nudges, turns, size, mirror, in front or
+  behind, and Reset; it can be dragged in the hand on the stage, and for anything that is not a paper doll a click
+  on the carrier says where it holds it. A weapon taken in hand from the inventory is held as its kind wants
+  (a blade forward, an axe over the shoulder, a staff upright);
 - for paper-doll characters: **Act** — a feeling that shows on the face, and a pose.
 
 The **shelf** under the stage is the Director's alone: the cast from the character maker and anything put
@@ -415,6 +435,7 @@ public/                   the browser
     audio.js, kept.js, legacy-sprites.js   tunes and sounds; what this device keeps; the first emoji library
   stage/                  drawing and playing
     render.js             draws a scene (patches what changed, keeps speech bubbles)
+    talk.js               what talk the stage shows outside a played turn (only what is being written now)
     timeline.js           one clock for every animation: playback, battles, effects; it follows the speed and skips cleanly
     playback.js, fight.js a turn played back; a battle round played blow by blow
     closeup.js, level.js  a close-up picture; tiles and finding a way
@@ -425,6 +446,7 @@ public/                   the browser
     cuts.js               the queue of things played on the stage: one at a time, nothing lost
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
     input.js, walk.js, tracks.js   mouse, touch and keys; walking and acting; recorded moves
+    hold.js               how a tied thing sits on what carries it: dragged, clicked, ways of holding, nudges
     dice.js, battle-ui.js, inventory.js, closeup-ui.js   skill check, battle panels, inventory, close-ups
     guided.js, director.js        the Director's menu and what it can do to the turn
     screens/              the Director's screens: ui.js (the shared controls), index.js (the registry),
