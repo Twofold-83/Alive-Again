@@ -422,20 +422,33 @@ module.exports = (kit, add, H) => {
   {
     const BLUE = hex('#3f5a78'), // blue hammer paint under the oil
       vp = { B: BLUE, A: hex('#5a789c'), a: hex('#2c4058') };
-    const front = ['.SSSSSSSz.', '.ABBBBBBa.', 'S..ABBa...', '.ssABBa...', '...sSSs...', '...ABBass.', '..aBBBBa.z', 'zABBBBBBaz'];
+    /* from the front: the two hardened jaws with the dark gap between them, the casting narrowing to the boss of
+       the screw, the tommy bar through it with a ball at each end (slid over to one side), the swivel base */
+    const front = [
+      '.zSSSSSSSSz.',
+      '.iiiiiiiiii.',
+      '.SSSSSSSSSz.',
+      '.ABBBBBBBBa.',
+      '..ABBBBBBa..',
+      '...ABSSBa...',
+      '..SsSSSzsssS',
+      '...ABzzBa...',
+      '..AABBBBaa..',
+      'zABBBsBBBBaz',
+    ];
     const side = ['..AS...SBa..', '..AS...SBBa.', '..AB...ABBa.', 'S.ABBBBBBBa.', 'ssssBBBBBBa.', 'z...aBBBa...', '....aBBa....', '..zABBBBBaz.'];
     add('engineers-swivel-vice', {
-      /* jaws, a screw and its tommy bar, a swivel and a base: a column and a row more than planned each way */
+      /* two columns and two rows more than the first drawing, so that the front says "vice" */
       f(c, used) {
         if (used) {
-          put(c, 1, 1, ['........vw', '......zzw.', '....zzz...', '..zzSs....', '....Ss..S.', '....Ss....'], vp); // a rod in the jaws, a file across it
-          return put(c, 1, 7, [...front.slice(0, 7), 'zABSBBBSaz'], vp); // filings on the base
+          put(c, 2, 1, ['.........vw', '.......zzw.', '.....zzz...', '...zzSs....', '.....Ss..S.', '.....Ss....', '.....Ss....'], vp); // a rod in the jaws, a file across it
+          return put(c, 1, 7, [...front.slice(0, 9), 'zABSBsBBSBaz'], vp); // filings on the base
         }
         put(c, 1, 1, front, vp);
       },
-      w: 12,
-      h: 10,
-      us: [12, 16],
+      w: 14,
+      h: 12,
+      us: [14, 18],
       s(c, used) {
         if (used) {
           put(c, 2, 1, ['........vw', '......zzw.', '....zzz...', '..zzs.....', '....s...S.'], vp);
@@ -444,6 +457,7 @@ module.exports = (kit, add, H) => {
         put(c, 1, 1, side, vp);
       },
       sw: 14,
+      sh: 10,
       sus: [14, 15],
     });
   }
@@ -452,6 +466,8 @@ module.exports = (kit, add, H) => {
   {
     const tp = { h: mix(RED, 0.36), y: hex('#b08a3a') };
     add('cantilever-toolbox-steel', {
+      /* opened: the box low in the middle with its dark mouth, a tray lifted out to either side on a slanting
+         steel arm, and one tool standing in each — nothing else */
       f(c, used) {
         if (used)
           return put(
@@ -459,33 +475,44 @@ module.exports = (kit, add, H) => {
             1,
             1,
             [
-              '..y.............W.s.',
-              '.sy.wS........S.w.s.',
-              'RRRRRR........RRRRRR',
-              'MNNNNM........MNNNNM',
-              '....ss..wJI...ss....',
-              '.....hhhwhhhhhh.....',
-              '.....NNNNbbNNsM.....',
+              '.y.............sS...',
+              '.y.............w....',
+              'RRRRRzS......SzRRRRR',
+              'NNNNNNM......NNNNNNM',
+              '...zs..........sz...',
+              '....zs........sz....',
+              '.....RhhhhhhhhR.....',
+              '.....NNNNbbNNNM.....',
               '.....MMMMMMMMMM.....',
             ],
             tp,
           );
         put(c, 1, 1, ['...SSSS...', 'RRRzRRzRRR', 'NNNNbbNNNN', 'NsNNNNNNsN', 'NNNsNNNNNM', 'MMMMMMMMMM'], tp);
       },
-      us: [22, 10],
+      us: [22, 11],
       s(c, used) {
         if (used)
           return put(
             c,
             1,
             1,
-            ['..y.......s.', '.sy.S..S..s.', 'RRRR....RRRR', 'MNNM....MNNM', '...s.wJ.s...', '...hhwhhh...', '...NsNNsM...', '...MMMMMM...'],
+            [
+              '.y........s.',
+              '.y........s.',
+              'RRRR....RRRR',
+              'NNNM....NNNM',
+              '..zs....sz..',
+              '...zs..sz...',
+              '...RhhhhR...',
+              '...NsNNsM...',
+              '...MMMMMM...',
+            ],
             tp,
           );
         put(c, 1, 1, ['..SS..', 'RRRRRR', 'NsNNsN', 'NNssNM', 'NsNNsM', 'MMMMMM'], tp);
       },
       sw: 8,
-      sus: [14, 10],
+      sus: [14, 11],
     });
   }
   {
@@ -577,28 +604,32 @@ module.exports = (kit, add, H) => {
   });
   {
     const bp = { L: hex('#86593c'), l: P.LEATHER, e: P.LEATHERD, t: hex('#a88a5c'), h: hex('#4a3526') };
+    /* an upside-down Y of iron with a flat sole plate across each of its three ends: the working one level on top,
+       the two it stands on slanting, a smaller and a larger */
+    const stand = ['...JJIIi...', 'S.JJI.IIi.J', 'JSJI...IIJi', '.JS.....JI.', '..JS...JI..'],
+      standT = ['.JJIi.', '.JJIi.', 'SJJIIi', 'SSJIIi', '.SJIi.'];
     add('cobblers-iron-last', {
-      /* three feet of iron: a column and two rows more than planned */
+      /* four columns and four rows more than planned: three feet of iron need them */
       f(c, used) {
         if (used)
           return put(
             c,
             1,
             1,
-            ['......hh', 'tStStShh', 'LLllllle', '.LLlllle', '....Llle', '....Llle', '....JIi.', '...JIIi.', '..JI.JIi', '..JI..Ii'],
+            ['........hh.', '.tStStSthh.', '.LLlllllle.', '..LLllllle.', '....JLllle.', '....JLllle.', '....JIi....', ...stand],
             bp,
           );
-        put(c, 1, 1, ['SSJJJI.', '.iJIIIi', '...JI..', '...JI..', '..JIIi.', '.JI.JIi', 'JI...Ii', 'JI...Ii'], bp);
+        put(c, 1, 1, ['SSSSSSSSJI.', '...iJIIIIi.', '....JIi....', '....JIi....', '....JIi....', ...stand], bp);
       },
-      w: 9,
-      h: 10,
-      us: [10, 12],
+      w: 13,
+      h: 12,
+      us: [13, 14],
       s(c, used) {
-        if (used) return put(c, 1, 1, ['.hh.', 'tSSt', 'LlLe', 'Llle', 'Llle', 'Llle', '.JI.', 'JIIi', 'J..i', 'J..i'], bp);
-        put(c, 1, 1, ['.SJi', '.JIi', '.JI.', '.JI.', '.JI.', 'JIIi', 'J..i', 'J..i'], bp);
+        if (used) return put(c, 1, 1, ['..hh..', '.tSSt.', '.LlLe.', '.Llle.', '.Llle.', '.Llle.', '..JI..', ...standT], bp);
+        put(c, 1, 1, ['.SSJi.', '.iJIi.', '..JI..', '..JI..', '..JI..', ...standT], bp);
       },
-      sw: 6,
-      sus: [6, 12],
+      sw: 8,
+      sus: [8, 14],
     });
   }
   {

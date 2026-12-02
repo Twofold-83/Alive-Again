@@ -183,7 +183,7 @@ module.exports = (kit, add, H) => {
       SILVER = hex('#a9adb4'),
       WAX = hex('#cfc6a4'),
       sp = { S: hex('#cfd2d4'), s: SILVER, z: hex('#74777e'), w: WAX };
-    const gp = { G: hex('#c9a848'), g: hex('#a8863a'), d: hex('#7a5e26'), r: hex('#8a3a2c'), b: hex('#d8c06a'), k: K };
+    const gp = { G: hex('#c9a848'), g: hex('#a8863a'), d: hex('#7a5e26'), r: hex('#8a3a2c'), b: hex('#d8c06a'), y: hex('#ecdc98'), k: K };
     const slab = (c, x1) => {
       c.rect(1, 1, x1, 2, MARBLE);
       c.row(1, 1, x1, L(MARBLE));
@@ -192,6 +192,7 @@ module.exports = (kit, add, H) => {
       for (let x = 2; x < x1; x++) c.set(x, 3, x % 2 ? gp.G : gp.g); // the beaded frieze
     };
     add('console-table-gilt-marble', {
+      h: 18, // two rows more than planned: the eagle wants its legs
       f(c, used) {
         slab(c, 18);
         art(
@@ -199,20 +200,22 @@ module.exports = (kit, add, H) => {
           1,
           4,
           [
-            'GgGgg...bbgdgggggd',
-            'gggGgg.bbkGgdggggd',
-            '.gdgdgg.GGGgdgdgd.',
-            '.g.gdgGGGGggdg.d..',
-            '...g.dGGrGgd.d....',
-            '......GGGGd.......',
-            '......gGGgd.......',
-            '.......GGd........',
-            '......gG.gd.......',
-            '....GgGGggGgdd....',
-            '...GGgGrgggrgddd..',
+            'GGGGg...GbG..gGGGd',
+            'GgGGg.yyGkG..GgGGd',
+            'GdGgGg.dGGG.gGgGdd',
+            'GdGdGgG.GGG.GgGdGd',
+            'GdGdGdGgGGGgGdGdGd',
+            'GdGdGd.GGbGG.dGdGd',
+            'GdGd...gGbGd...dGd',
+            'gd.....gGGGd....gd',
+            '.......gGGGd......',
+            '......gGGdGGd.....',
+            '......gGd.gGd.....',
+            '.....yGGd.GGGd....',
+            '...GgGGrggGrgGdd..',
           ],
           gp,
-        ); // the eagle, wings spread under the slab, on its rock
+        ); // the eagle: its head turned, a hooked beak, the wings up under the slab, legs apart on the rock
         if (!used) return;
         art(c, 2, -9, ['w.....w', 'w..w..w', 'S..w..S', 'sS.S.Sz', '.sSSSz.', '...S...', '...s...', '...S...', '..sSz..', '.sSSSz.'], sp); // a candelabra, lit
         flame(c, 2, -10);
@@ -227,9 +230,23 @@ module.exports = (kit, add, H) => {
           c,
           1,
           4,
-          ['GGg.....', 'gGGg.GG.', '.gGGgGkb', '.gGGGGg.', '..gGGGd.', '..gGGrd.', '...gGd..', '...gGd..', '...g.d..', '.GgGGgd.', 'GGrgggdd'],
+          [
+            '..GbG.GG',
+            'yyGkG.GG',
+            'd.GGGgGd',
+            '..GGGGdG',
+            '.gGGGdGd',
+            '.gGbGdGd',
+            '.gGGGdGd',
+            '..gGGdGd',
+            '..gGGd.d',
+            '..gGd...',
+            '..Gd.d..',
+            '.yGGGd..',
+            'GGrgggdd',
+          ],
           gp,
-        ); // the eagle in profile, a wing swept back
+        ); // the eagle in profile, beak forward, a wing swept back and up to the slab
         if (!used) return;
         art(c, 2, -9, ['.w.', '.w.', '.S.', '.S.', 'sSz', '.S.', '.s.', '.S.', '.S.', 'sSz'], sp);
         flame(c, 3, -10);

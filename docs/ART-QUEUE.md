@@ -22,10 +22,10 @@ with `node tools/sheet-ordinary.js '<file regex>' /tmp/x.png 8`. The plan's word
 - [x] `treadle-fretsaw` (draw-machines-k.js) — front: the stand fills in dark under the table
 - [x] `self-checkout-kiosk` (draw-modern-k.js) — side: the profile looks like a bottle
 - [x] `delivery-drone-parcel` (draw-modern-k.js) — front: a flat craft with a box, the rotors too small
-- [ ] `console-table-gilt-marble` (draw-furniture-k.js) — the eagle is a gilt winged shape, not clearly an eagle
-- [ ] `engineers-swivel-vice` (draw-tools-k.js) — front: small and abstract
-- [ ] `cobblers-iron-last` (draw-tools-k.js) — front: small and abstract
-- [ ] `cantilever-toolbox-steel` (draw-tools-k.js) — used: busy
+- [x] `console-table-gilt-marble` (draw-furniture-k.js) — the eagle is a gilt winged shape, not clearly an eagle
+- [x] `engineers-swivel-vice` (draw-tools-k.js) — front: small and abstract
+- [x] `cobblers-iron-last` (draw-tools-k.js) — front: small and abstract
+- [x] `cantilever-toolbox-steel` (draw-tools-k.js) — used: busy
 
 ## 2. Ordinary things nobody has looked over yet
 
