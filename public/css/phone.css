@@ -965,6 +965,34 @@ body.phone .verbcoin .coincap {
 body.phone #verbs.ctxmenu button {
   min-height: 42px;
 }
+/* Classic verbs and the single row on a phone: two rows of verbs and a slimmer bar, so that Say and Free Action keep a
+   place in the tools */
+body.phone .abar.ab-grid,
+body.phone .abar.ab-row {
+  --ab-tap: 34px;
+  --ab-slot: 38px;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+body.phone .abar.ab-grid .abverbs.ab3 {
+  grid-template-rows: repeat(2, auto);
+}
+/* the single row wraps on a phone: nothing on the bar scrolls sideways */
+body.phone .abar .abverbs.abrow {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  justify-content: center;
+}
+/* the looks share the width of the tools: all eight are seen, none is cut at the edge */
+body.phone #foot .emotes {
+  overflow: visible;
+}
+body.phone #foot .emotes button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 22px;
+}
 /* the workbench on a phone: one row — what is prepared, the chip, the way back; the live picture is left out */
 body.phone #banner.benching {
   flex-wrap: nowrap;

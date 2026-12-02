@@ -1565,9 +1565,12 @@
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
-.closeup .cumenu {
+/* the actions on what was clicked in the picture: beside it (story/closeup-ui.js), or a sheet along the foot */
+#inspect .cumenu {
   position: absolute;
-  z-index: 3000;
+  left: 8px;
+  top: 8px;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1575,10 +1578,25 @@
   min-width: 160px;
   background: var(--panel);
   border: 1px solid var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
 }
-.closeup .cumenu b {
+#inspect .cumenu b {
   color: var(--accent);
   font-weight: normal;
+}
+#inspect .cumenu.sheet {
+  top: auto;
+  right: 8px;
+  bottom: 8px;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+#inspect .cumenu.sheet b {
+  flex: 1 1 100%;
+}
+#inspect .cumenu.sheet button {
+  flex: 1 1 30%;
+  min-height: 40px;
 }
 #inspect .cubar {
   display: flex;

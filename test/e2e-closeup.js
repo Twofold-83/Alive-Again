@@ -64,6 +64,10 @@ suite('E2E-CLOSEUP', 3138, async (t) => {
   // pick it up: one action, and the Director answers
   await x.shot('cu-player');
   await p.locator('#inspect .cuthing.named').click();
+  {
+    const [mb, tb] = [await p.locator('#inspect .cumenu').boundingBox(), await p.locator('#inspect .cuthing.named img').boundingBox()];
+    assert(mb.x >= tb.x + tb.width || mb.x + mb.width <= tb.x, 'the actions open beside the thing, not over it or its name');
+  }
   await x.shot('cu-menu');
   await p.click('#inspect .cumenu button:has-text("Pick up")');
   await side('Director');
@@ -105,6 +109,7 @@ suite('E2E-CLOSEUP', 3138, async (t) => {
   assert.equal(s.scene.sheet.inv.length, 1, 'the ketchup is in the inventory');
   await p.waitForSelector('#inspect.black .closeup');
   assert.equal(await p.locator('#inspect .cuthing').count(), 0, 'and not in the fridge');
+  assert.equal(await p.locator('#inspect .cumenu').count(), 0, 'the actions chosen last turn are not still open');
   await p.click('#cuExit');
   await p.waitForSelector('#inspect', { state: 'detached' });
 
@@ -136,6 +141,7 @@ suite('E2E-CLOSEUP', 3138, async (t) => {
   await toPlayer();
   await p.waitForSelector('#check .need');
   assert.match(await p.textContent('#check .need'), /\+2 for your Strength \(14\)/);
+  assert.equal(await p.textContent('#check .tray .die.unrolled'), '?', 'no number on the die before it is thrown');
   await p.click('#checkRoll');
   await p.waitForSelector('#check .tumble.landed .die');
   await side('Director');

@@ -315,6 +315,7 @@
 .abar .abfolders button {
   flex: 0 1 auto;
   min-width: max-content;
+  padding: 0 6px; /* five tabs in one row, even with the tools */
   clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px);
   border-bottom-width: 0;
 }
@@ -663,9 +664,14 @@
   animation: coinIn 0.16s ease-out backwards;
   animation-delay: var(--d);
 }
+/* the pictures sit on a pale face, so that dark ones (a gear, a door) read at a glance */
+.verbcoin .coinbtn:not(:hover) {
+  background: #cdbf9c;
+  border-color: #efe6cc #6f6450 #6f6450 #efe6cc;
+}
 .verbcoin .coinbtn .abpx {
-  width: 78%;
-  height: 78%;
+  width: 88%;
+  height: 88%;
   image-rendering: pixelated;
   object-fit: contain;
   pointer-events: none;

@@ -57,7 +57,7 @@ export function showCoin(ev, title, verbs, pick) {
   const coin = openOverlay('verbs', { parent: 'stage', class: 'verbcoin', closeOn: ['turn'], onEscape: hideVerbs }),
     at = spot(ev),
     big = document.body.classList.contains('phone') || matchMedia('(pointer: coarse)').matches,
-    btn = big ? 50 : 44,
+    btn = big ? 56 : 50,
     R = coinRadius(verbs.length, btn, big ? 62 : 54),
     room = R + btn / 2 + 14,
     cx = Math.min(Math.max(room, at.x), Math.max(room, at.w - room)),

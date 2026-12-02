@@ -470,6 +470,28 @@ button.foe.on {
   font-size: 2em;
   font-weight: normal;
 }
+/* not thrown yet: a question mark, the die rocking a little in the tray */
+.die.d6.unrolled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.die.unrolled b {
+  font-size: 2em;
+  font-weight: normal;
+  color: #0b0a10;
+}
+.die.d20.unrolled b {
+  color: #e4dfd0;
+}
+.die.unrolled {
+  animation: dieidle 1.6s ease-in-out infinite;
+}
+@keyframes dieidle {
+  50% {
+    transform: rotate(-7deg) translateY(-2px);
+  }
+}
 .tumble {
   animation: dietumble 1.05s cubic-bezier(0.3, 0.6, 0.5, 1) both;
 }
