@@ -437,18 +437,9 @@
 .stage.edit .ent {
   cursor: grab;
 }
+/* in a played turn things come and go softly; where they stand, how big and how turned changes at once (only a move the
+   Director chose takes a thing across the stage, frame by frame: stage/playback.js) */
 .stage.cut .ent {
-  transition:
-    left 0.85s ease-in-out,
-    top 0.85s ease-in-out,
-    font-size 0.85s ease-in-out,
-    opacity 0.45s;
-}
-/* a thing turns smoothly; it faces the other way at once */
-.stage.cut .ent .glyph {
-  transition: rotate 0.85s ease-in-out;
-}
-.stage.cut .ent.tracked {
   transition: opacity 0.45s;
 }
 .ent.fresh,

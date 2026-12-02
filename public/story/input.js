@@ -18,6 +18,31 @@ import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity } from './director.js';
 
 let drag = null;
+/** "Put it somewhere" (Move or animate): the glide being set, from where the thing stood when it began { id, off, x, y, end }.
+ * Dragging again on that screen sets the same glide anew; any other drag puts a thing in its new place at once. */
+let glide = null;
+const gliding = () => G.path[G.path.length - 1] === 'move:drag';
+/** Keep a glide from where the thing stood to where it was let go, timed by the distance (as the ready-made walks are). */
+function storeGlide(e) {
+  const g = glide,
+    t = app.draft.tracks.find((x) => x.id === e.id);
+  if (t) {
+    let n = 0;
+    while (n < t.pts.length && t.pts[n] <= g.off) n += 3; // what came before this glide stays
+    t.pts.length = n;
+    if (n < 6) dropTrack(e.id);
+  }
+  const dist = Math.hypot(e.x - g.x, e.y - g.y);
+  if (dist < 0.004) return; // let go where it stood: no glide
+  const ms = Math.round(clamp(dist * 3200, 500, 3000));
+  if (g.off + ms > STEP_MS) {
+    toast('This one already moves for the full 10 seconds of the step');
+    Object.assign(e, { x: g.x, y: g.y });
+    return;
+  }
+  storeTrack(e.id, g.off, [g.off, g.x, g.y, g.off + ms, r3(e.x), r3(e.y)]);
+  g.end = g.off + ms;
+}
 function stagePos(ev) {
   const r = stage.firstElementChild.getBoundingClientRect(); // the world layer: correct even while the camera is zoomed in
   return { x: clamp((ev.clientX - r.left) / r.width, 0, 1), y: clamp((ev.clientY - r.top) / r.height, 0, 1) };
@@ -135,6 +160,10 @@ function onPointerDown(ev) {
           toast('This one already moves for the full 10 seconds of the step');
           drag = null;
         } else drag.take = { t0: performance.now(), off, last: off, pts: [off, r3(hit.x), r3(hit.y)] };
+      } else if (gliding() && !hit.tie) {
+        if (!glide || glide.id !== hit.id || trackEnd(hit.id) !== glide.end)
+          glide = { id: hit.id, off: trackEnd(hit.id), x: r3(hit.x), y: r3(hit.y), end: -1 };
+        drag.glide = true;
       }
     }
   }
@@ -164,6 +193,7 @@ function onPointerMove(ev) {
   }
   drag.e.x = clamp(p.x + drag.dx, 0, 1);
   drag.e.y = clamp(p.y + drag.dy, 0.08, 1);
+  drag.moved = true;
   if (drag.mark) return paint();
   const tk = drag.take;
   if (tk) {
@@ -173,9 +203,9 @@ function onPointerMove(ev) {
       tk.pts.push(t, r3(drag.e.x), r3(drag.e.y));
       tk.last = t;
     }
-  } else if (app.S.you === 'director' && !drag.dropped) {
+  } else if (app.S.you === 'director' && !drag.dropped && !drag.glide) {
     drag.dropped = true;
-    dropTrack(drag.e.id);
+    dropTrack(drag.e.id); // put somewhere by hand: it stands there at once when the step plays, it does not walk
   }
   paint();
 }
@@ -190,6 +220,10 @@ function endDrag() {
     tk.pts.push(Math.max(t, tk.last + 1), r3(d.e.x), r3(d.e.y));
     storeTrack(d.e.id, tk.off, tk.pts);
     invalidate('panel'); // the step's moves are listed there
+  }
+  if (d.glide && d.moved) {
+    storeGlide(d.e);
+    invalidate('panel');
   }
   if (d.paint) invalidate('panel');
   if (d.stroke) {

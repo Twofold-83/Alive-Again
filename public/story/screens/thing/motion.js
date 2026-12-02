@@ -68,7 +68,7 @@ export function screenMove(kit) {
   if (!sel) return picker('Who or what moves?');
   head(
     `How does ${lab(sel)} move?`,
-    'Different things move at the same time; one thing’s moves follow each other. A character swings into a new pose as the step plays.',
+    'Only a move chosen here is seen travelling across the stage. A thing you simply drag stands in its new place at once when the step plays. Different things move at the same time; one thing’s moves follow each other.',
   );
   const far = sel.x < 0.5 ? 0.92 : 0.08,
     edge = sel.x < 0.5 ? 0 : 1,
@@ -82,7 +82,7 @@ export function screenMove(kit) {
       'div',
       { class: 'gopts' },
       isDoll(sel.asset) && opt('doll', 'Pose it', 'Turn the head, arms and legs; pick a feeling', () => enter('pose')),
-      opt('waving-hand', 'Put it somewhere', 'Drag it; it glides there', () => enter('move:drag')),
+      opt('waving-hand', 'Put it somewhere', 'Drag it; it glides there as the step plays', () => enter('move:drag')),
       opt('button-pressed', 'Record a path', 'Drag it, your timing is kept', () => enter('move:rec')),
       me &&
         sel !== me &&
@@ -126,7 +126,7 @@ export function screenMove(kit) {
 export function screenMoveDrag(kit) {
   const { p, sel, lab, head, doneBtn } = kit;
   if (!sel) return kit.reroute(['move']);
-  head(`Drag ${lab(sel)} to its new place`, 'It glides there when the step plays.');
+  head(`Drag ${lab(sel)} to its new place`, 'It glides there from where it stands when the step plays. Drag again to change where it goes.');
   add(
     p,
     doneBtn(() => `${lab(sel)} moves`),
