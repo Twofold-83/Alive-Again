@@ -141,11 +141,14 @@ function standBelow(x, y) {
 function react(e, verb) {
   const re = e.active && e.active.re && e.active.re[verb];
   if (!re) return false;
-  if (re.dialogue && openTalk(e, re.dialogue)) {
-    closeOverlay('reaction'); // a conversation opens (story/dialogue-ui.js): the box speaks for it
-    audio.sfx('pop');
-    changed();
-    return true;
+  if (re.dialogue) {
+    if (openTalk(e, re.dialogue)) {
+      closeOverlay('reaction'); // a conversation opens (story/dialogue-ui.js): the box speaks for it
+      audio.sfx('pop');
+      changed();
+      return true;
+    }
+    if (!re.text && !re.used && !re.closeup) return false; // its conversation is gone: the action goes to the Director
   }
   if (re.used) e.used = true;
   if (re.closeup && (app.S.closeups || []).some((x) => x.id === re.closeup)) {
