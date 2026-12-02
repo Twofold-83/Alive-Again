@@ -38,6 +38,16 @@ export const THROW_FROM = 0.12,
 /** a speech bubble keeps this gap above the head, in units of --u */
 export const BUBBLE_GAP = 0.12;
 
+/** Where the hands of a figure that is not a paper doll are, in its own picture: a third of its width out from the
+ * middle, and 40% of its height above its feet (a standing figure's hands hang by its hips). Fractions of its picture. */
+export const HAND_BOX = { x: 0.34, y: 0.6 };
+/** That hand on the stage: { x, y } (hand 'l' is on the left of the picture, 'r' on the right, unless it is mirrored). */
+export function plainHand(par, hand, mirrored) {
+  const w = pixelInfo(par.asset).w,
+    wide = ((w ? w * DOLL_PX_EM : 1) * SPRITE * (par.scale || 1)) / UNITS,
+    side = (hand === 'l' ? -1 : 1) * (mirrored ? -1 : 1);
+  return { x: par.x + side * HAND_BOX.x * wide, y: par.y - ((1 - HAND_BOX.y) * tallU(par)) / UNITS_TALL };
+}
 /** How tall a thing stands, in em of its own font size. */
 export function tallEm(asset) {
   if (typeof asset === 'string' && asset.startsWith('d:')) return 1.5; // a paper doll (core/dolls.js)

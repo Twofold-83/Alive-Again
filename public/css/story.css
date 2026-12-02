@@ -230,6 +230,20 @@ button.chip.add {
 #foot .go.alt {
   font-size: var(--fs-17);
 }
+/* on a computer the Player's tools never push End turn off the screen: they scroll inside, the turn's button stays */
+body:not(.phone) #foot {
+  max-height: 74%;
+  overflow-y: auto;
+}
+body:not(.phone) #foot .endrow {
+  position: sticky;
+  bottom: -10px; /* over the foot's own padding too: nothing scrolls past under it */
+  z-index: 1;
+  margin-bottom: -10px;
+  padding-bottom: 10px;
+  background: var(--panel);
+  box-shadow: 0 -6px 6px var(--panel);
+}
 #foot .status {
   text-align: center;
   padding: 8px;
@@ -803,7 +817,7 @@ button.foe.on {
   flex-direction: column;
   gap: 8px;
   padding: 14px 18px;
-  background: rgba(8, 7, 12, 0.97);
+  background: #08070c; /* opaque: nothing of the page behind reads through */
 }
 .invscreen h4 {
   margin: 4px 0;

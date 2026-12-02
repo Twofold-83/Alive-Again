@@ -771,8 +771,14 @@ body.phone .roomlist {
   grid-template-columns: 1fr;
 }
 body.phone .invbody {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* both halves fit the screen, whatever they hold */
   grid-template-rows: auto 1fr;
+}
+body.phone .invgrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body.phone .invslot .invpic {
+  font-size: 28px;
 }
 body.phone .invhero {
   display: none;

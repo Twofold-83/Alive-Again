@@ -123,6 +123,19 @@ suite('E2E-CLOSEUP', 3138, async (t) => {
   assert.equal(await p.locator('#invScreen .invslot.hand[data-hand=r] img').count(), 1);
   await p.click('#invExit');
   await p.waitForSelector('#stage .ent[data-id$="-hand-r"]');
+  {
+    /* the hero every story starts with is not a paper doll: what it takes in hand is drawn at that hand */
+    const [hb, kb] = [
+      await p.locator('#stage .ent.hero > .fxw > .glyph').boundingBox(),
+      await p.locator('#stage .ent[data-id$="-hand-r"] .glyph').boundingBox(),
+    ];
+    const ky = (kb.y + kb.height / 2 - hb.y) / hb.height;
+    assert(
+      ky > 0.4 && ky < 0.8 && kb.x + kb.width / 2 > hb.x + hb.width / 2,
+      `the ketchup is in the hero’s right hand, not at its feet (${ky.toFixed(2)})`,
+    );
+    assert.equal(await p.locator('#stage .ent[data-id$="-hand-r"].named').count(), 0, 'and has no name label of its own: it is the hero’s');
+  }
   await x.shot('cu-held');
   await toDirector();
   s = await x.state();

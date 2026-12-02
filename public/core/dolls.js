@@ -175,12 +175,34 @@ export function poseDoll(el, pose) {
   const a = Array.isArray(pose) && pose.length === 5 ? pose : REST,
     key = a.join();
   if (el._pose === key) return; // the stage asks on every frame; most of the time nothing moved
+  /* the joints swing into the new pose (stage.css .dpart, 0.45 s): what follows a hand — a light — follows the swing */
+  if (el._pose) el._swing = { from: swingPose(el) || el._pose.split(',').map(Number), to: [...a], t0: performance.now() };
   el._pose = key;
   el._joints ||= JOINTS.map((k) => el.querySelector('.dpart.' + k + ':not(.x):not(.sock)'));
   el._joints.forEach((part, i) => {
     if (part) part.style.transform = `rotate(${a[i] || 0}deg)`;
   });
   for (const [k, sock] of Object.entries(el._socks || {})) sock.style.transform = `rotate(${a[k[0] === 'l' ? 1 : 2] || 0}deg)`;
+}
+
+/** How long a joint takes to swing into a new pose (stage.css .dpart and .sock). */
+export const SWING_MS = 450;
+/** CSS's "ease", cubic-bezier(0.25, 0.1, 0.25, 1), at time k of 0…1: how far a joint has swung. */
+function ease(k) {
+  const bx = (t) => 3 * (1 - t) ** 2 * t * 0.25 + 3 * (1 - t) * t * t * 0.25 + t ** 3,
+    dbx = (t) => 3 * (1 - t) ** 2 * 0.25 + 3 * t * t * 0.75;
+  let t = k;
+  for (let i = 0; i < 8; i++) t = Math.min(1, Math.max(0, t - (bx(t) - k) / (dbx(t) || 1)));
+  return 3 * (1 - t) ** 2 * t * 0.1 + 3 * (1 - t) * t * t + t ** 3;
+}
+/** The pose a figure on the stage shows right now while it swings into a new one, or null once it stands still. */
+export function swingPose(el) {
+  const s = el && el._swing;
+  if (!s) return null;
+  const k = (performance.now() - s.t0) / SWING_MS;
+  if (k >= 1) return (el._swing = null);
+  const e = ease(k);
+  return s.from.map((v, i) => v + (s.to[i] - v) * e);
 }
 
 /*
@@ -304,6 +326,7 @@ export function poseEditor(asset, pose, onChange, o = {}) {
       ),
     );
   drawFeels();
+  if (o.hold) o.hold(figure); // what the figure holds, in its hands
   return h(
     'div',
     { class: 'poser' },

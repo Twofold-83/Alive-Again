@@ -1,6 +1,6 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
-import { isDoll, poseDoll, feelDoll, dollSocket, heldAt, heldPlace } from '../core/dolls.js';
+import { isDoll, poseDoll, feelDoll, dollSocket, heldAt, heldPlace, swingPose } from '../core/dolls.js';
 import { assetLabel, backdropCss } from '../core/catalog.js';
 import { glyphNode, spriteUrl } from '../core/picture.js';
 import { h, clamp } from '../core/dom.js';
@@ -12,6 +12,9 @@ import {
   UNITS,
   UNITS_TALL,
   LIGHT_LIFT,
+  HELD_DROP,
+  HAND_BOX,
+  plainHand,
   BUBBLE_GAP,
   headY,
   tallU,
@@ -283,6 +286,7 @@ export function renderStage(root, scene, o = {}) {
   }
 
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
+  const heroHolds = (at) => !!at.held && at.held.id === scene.heroId;
   const faces = (e) => e.flip !== (e.face || (o.facing && o.facing.get(e.id)) || 0) < 0; // mirrored: flipped by the Director, walking to the left right now, or facing an opponent
   /** Where a thing is on the stage. A tied thing follows whatever it is tied to: it is drawn inside it (see the end of
    * the loop below), so it moves with it exactly; this says where that is, for its light, its name and its line. */
@@ -292,6 +296,11 @@ export function renderStage(root, scene, o = {}) {
     const dy = (e.base && e.base.dy) || 0; // layered by its base line, not by where the picture happens to end
     if (!p || p === e || p.tie) return { x: e.x, y: e.y, z: Math.round((e.y + dy) * 1000) + 1 + (e.base ? 1 : 0) + lift };
     if (e.tie.hand && isDoll(p.asset)) return { ...heldAt(p, e, faces(p)), held: p, hand: true }; // in a hand: it turns with the arm
+    if (e.tie.hand) {
+      /* in the hand of a figure that is not a paper doll: at its hand, left or right (core/geom.js plainHand) */
+      const hp = plainHand(p, e.tie.hand, faces(p));
+      return { x: hp.x + e.tie.dx * p.scale * (faces(p) ? -1 : 1), y: hp.y + e.tie.dy * p.scale + HELD_DROP * e.scale, held: p, palm: true };
+    }
     return { x: p.x + e.tie.dx * p.scale * (faces(p) ? -1 : 1), y: p.y + e.tie.dy * p.scale, held: p };
   };
   const live = new Set(),
@@ -341,7 +350,8 @@ export function renderStage(root, scene, o = {}) {
         (at.held && (at.held.gone || at.held.fresh) ? ' gone' : '') +
         (o.showKinds && e.solid ? ' solid' : '') +
         (e.active ? ' active' : '') +
-        (nameOf(e) ? ' named' : '') +
+        (nameOf(e) && !heroHolds(at) ? ' named' : '') + // what the hero holds is the hero's: no name of its own
+        (at.palm ? ' palm' : '') +
         (o.hot && o.hot.has(e.id) ? ' hot' : '') +
         (o.speaker === e.id ? ' speaking' : '') +
         (e.walk && !e.fx ? ' walk' : '') +
@@ -352,7 +362,7 @@ export function renderStage(root, scene, o = {}) {
     setClass(fxw, 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : ''));
     put(fxw.firstChild, 'rotate', `${e.rot || 0}deg`); // in a hand, the arm turns it as well
     put(fxw.firstChild, 'scale', faces(e) !== !!(at.held && !at.hand && faces(at.held)) ? '-1 1' : ''); // mirrored at once: nobody is seen turning round (a hand mirrors what it holds)
-    if (name) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
+    if (name && !heroHolds(at)) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
     setText(emote, e.emote || '');
     put(hp, 'display', e.hp == null ? 'none' : 'block');
     if (e.hp != null) put(hp.firstChild, 'width', clamp((e.hp / (e.maxHp || 1)) * 100, 0, 100) + '%');
@@ -370,9 +380,17 @@ export function renderStage(root, scene, o = {}) {
       put(el, 'top', pl.top + '%');
       put(el, 'zIndex', '');
     } else if (at.held) {
-      /* carried: placed from the carrier's foot, in front of it or behind it */
-      put(el, 'left', `calc(50% + var(--u) * ${e.tie.dx * at.held.scale * (faces(at.held) ? -1 : 1) * UNITS})`);
-      put(el, 'top', `calc(100% + var(--u) * ${e.tie.dy * at.held.scale * UNITS_TALL})`);
+      /* carried: placed from the carrier's foot — or its hand — in front of it or behind it */
+      const m = faces(at.held) ? -1 : 1,
+        hand = at.palm ? (e.tie.hand === 'l' ? -1 : 1) * m * HAND_BOX.x * 100 : 0;
+      put(el, 'left', `calc(${50 + hand}% + var(--u) * ${e.tie.dx * at.held.scale * m * UNITS})`);
+      put(
+        el,
+        'top',
+        at.palm
+          ? `calc(${HAND_BOX.y * 100}% + var(--u) * ${(e.tie.dy * at.held.scale + HELD_DROP * e.scale) * UNITS_TALL})`
+          : `calc(100% + var(--u) * ${e.tie.dy * at.held.scale * UNITS_TALL})`,
+      );
       put(el, 'zIndex', e.tie.front ? '1' : '-1');
     } else {
       put(el, 'left', pct(at.x));
@@ -388,46 +406,8 @@ export function renderStage(root, scene, o = {}) {
   showNames(root, st.names);
 
   /* light and dark: the dark lies over the room, every light source cuts a soft hole in it and adds its colour */
-  const lights = scene.entities
-    .filter((e) => e.glow && !e.gone)
-    .map((e) => {
-      const L = LIGHT.get(e.glow),
-        at = spot(e); // where it is drawn: a light that is carried goes along
-      const shine = e.shine || 1; // a stronger light reaches further and colours more
-      return (
-        L && {
-          x: at.x * 100,
-          y: aboveFeet(at.y, e.scale, LIGHT_LIFT) * 100,
-          col: L[2],
-          r: L[3] * Math.max(0.6, e.scale) * Math.sqrt(shine),
-          a: Math.min(1, 0.4 * shine),
-          flick: L[4],
-        }
-      );
-    })
-    .filter(Boolean);
-  const sig =
-    (scene.dark || 0) + '|' + lights.map((l) => `${l.x.toFixed(1)},${l.y.toFixed(1)},${l.col},${l.r.toFixed(2)},${l.a.toFixed(2)}`).join(';');
-  if (root._light !== sig) {
-    root._light = sig;
-    const dark = [0, 0.45, 0.72, 0.93][scene.dark || 0];
-    const darkEl = st.dark,
-      glowEl = st.glow;
-    darkEl.style.background = dark ? `rgba(4, 4, 12, ${dark})` : '';
-    const holes = lights
-      .map((l) => `radial-gradient(circle calc(var(--u) * ${l.r}) at ${l.x}% ${l.y}%, transparent 0, transparent 30%, #000 100%)`)
-      .join(',');
-    darkEl.style.maskImage = darkEl.style.webkitMaskImage = dark && holes ? holes : '';
-    darkEl.style.maskComposite = 'intersect';
-    darkEl.style.webkitMaskComposite = 'source-in';
-    glowEl.style.background = lights
-      .map(
-        (l) =>
-          `radial-gradient(circle calc(var(--u) * ${l.r * 0.9}) at ${l.x}% ${l.y}%, ${l.col}${hex2(l.a)} 0, ${l.col}${hex2(l.a / 3)} 45%, transparent 100%)`,
-      )
-      .join(',');
-    glowEl.className = 'glowov' + (lights.some((l) => l.flick) ? ' flicker' : '');
-  }
+  root._relight = () => drawLights(root, st, scene, spot, faces);
+  root._relight();
 
   /* the base of the thing whose base is being set (and, with showKinds, of every solid thing) */
   const based = scene.entities.filter((e) => !e.gone && (e.id === o.showBase || (o.showBases && e.solid && e.id !== scene.heroId)));
@@ -553,6 +533,64 @@ export function renderStage(root, scene, o = {}) {
 /** A stage that is no longer shown (a thumbnail thrown away): stop watching its size. */
 export function dropStage(root) {
   if (root._st && root._st.ro) root._st.ro.disconnect();
+}
+
+/**
+ * The dark over the room and the lights that cut through it, where they are now. A light in the hand of a paper doll
+ * follows the arm as it swings into a new pose: drawn again on every frame of the swing (core/dolls.js swingPose).
+ */
+function drawLights(root, st, scene, spot, faces) {
+  let swinging = false;
+  const lights = scene.entities
+    .filter((e) => e.glow && !e.gone)
+    .map((e) => {
+      const L = LIGHT.get(e.glow);
+      let at = spot(e); // where it is drawn: a light that is carried goes along
+      if (at.hand) {
+        const doll = root._els.get(at.held.id)?.firstChild?.firstChild,
+          now = swingPose(doll);
+        if (now) [at, swinging] = [heldAt({ ...at.held, pose: now }, e, faces(at.held)), true];
+      }
+      const shine = e.shine || 1; // a stronger light reaches further and colours more
+      return (
+        L && {
+          x: at.x * 100,
+          y: aboveFeet(at.y, e.scale, LIGHT_LIFT) * 100,
+          col: L[2],
+          r: L[3] * Math.max(0.6, e.scale) * Math.sqrt(shine),
+          a: Math.min(1, 0.4 * shine),
+          flick: L[4],
+        }
+      );
+    })
+    .filter(Boolean);
+  const sig =
+    (scene.dark || 0) + '|' + lights.map((l) => `${l.x.toFixed(1)},${l.y.toFixed(1)},${l.col},${l.r.toFixed(2)},${l.a.toFixed(2)}`).join(';');
+  if (root._light !== sig) {
+    root._light = sig;
+    const dark = [0, 0.45, 0.72, 0.93][scene.dark || 0];
+    const darkEl = st.dark,
+      glowEl = st.glow;
+    darkEl.style.background = dark ? `rgba(4, 4, 12, ${dark})` : '';
+    const holes = lights
+      .map((l) => `radial-gradient(circle calc(var(--u) * ${l.r}) at ${l.x}% ${l.y}%, transparent 0, transparent 30%, #000 100%)`)
+      .join(',');
+    darkEl.style.maskImage = darkEl.style.webkitMaskImage = dark && holes ? holes : '';
+    darkEl.style.maskComposite = 'intersect';
+    darkEl.style.webkitMaskComposite = 'source-in';
+    glowEl.style.background = lights
+      .map(
+        (l) =>
+          `radial-gradient(circle calc(var(--u) * ${l.r * 0.9}) at ${l.x}% ${l.y}%, ${l.col}${hex2(l.a)} 0, ${l.col}${hex2(l.a / 3)} 45%, transparent 100%)`,
+      )
+      .join(',');
+    glowEl.className = 'glowov' + (lights.some((l) => l.flick) ? ' flicker' : '');
+  }
+  if (swinging && !root._lightRaf)
+    root._lightRaf = requestAnimationFrame(() => {
+      root._lightRaf = 0;
+      if (root._relight) root._relight();
+    });
 }
 
 /** Place speech bubbles: always fully on the stage, clear of the narration, and not on top of each other. */

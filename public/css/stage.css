@@ -413,7 +413,8 @@
   pointer-events: none;
   transition: transform 0.45s ease;
 }
-.doll > .sock > .ent > .fxw > .glyph {
+.doll > .sock > .ent > .fxw > .glyph,
+.ent.palm > .fxw > .glyph {
   transform-origin: 50% 87%;
 }
 .ent .glyph {
@@ -1025,10 +1026,14 @@
 .doll > .dpart > img.flip {
   transform: scaleX(-1);
 }
-.doll.live .dpart {
+.doll.live .dpart,
+.doll.live > .sock {
   transition: none;
   cursor: grab;
   touch-action: none;
+}
+.doll.live > .sock .ent {
+  pointer-events: none; /* a thing held in the hand: the arm is what is dragged */
 }
 .doll.live .dpart.t {
   cursor: default;

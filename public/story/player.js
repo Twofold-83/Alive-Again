@@ -4,7 +4,7 @@
  * free action, pick an action and aim it at the stage, walk, strike a pose, answer what the Director asked, roll.
  * Which of these are offered depends on the story's rules (rules.player: 'free', 'limited' or 'tell').
  */
-import { isDoll, poseEditor } from '../core/dolls.js';
+import { isDoll, poseEditor, heldPlace, dollSocket } from '../core/dolls.js';
 import { assetUrl } from '../core/catalog.js';
 import { h, $ } from '../core/dom.js';
 import { openCheck, checkOpen } from './dice.js';
@@ -326,7 +326,23 @@ function poser(me) {
     me[k] = v;
     changedQuiet();
   };
-  return poseEditor(me.asset, me.pose, set('pose'), { feel: me.feel, onFeel: set('feel') });
+  return poseEditor(me.asset, me.pose, set('pose'), { feel: me.feel, onFeel: set('feel'), hold: (fig) => holdIn(fig, me) });
+}
+/** What the hero holds, in the hands of the big figure as on the stage (story/hold.js): it turns with the arm. */
+function holdIn(fig, me) {
+  for (const e of app.draft.entities) {
+    if (!(e.tie && e.tie.to === me.id && e.tie.hand)) continue;
+    const pl = heldPlace(me, e),
+      pic = glyphNode(app.code, e.asset, 'glyph', e.view, e.used);
+    Object.assign(pic.style, { rotate: `${e.rot || 0}deg`, scale: e.flip ? '-1 1' : '' });
+    dollSocket(fig, e.tie.hand, e.tie.front).append(
+      h(
+        'div',
+        { class: 'ent', style: `left:${pl.left}%;top:${pl.top}%;font-size:${(e.scale / (me.scale || 1)).toFixed(3)}em` },
+        h('div', { class: 'fxw' }, pic),
+      ),
+    );
+  }
 }
 /* ---------- the footer ---------- */
 const turnClock = () => h('span', { id: 'tlabel' });
@@ -384,7 +400,7 @@ function playerFoot() {
     must = mode === 'limited' && !ask.answered, // limited will: first do what was asked
     choices = app.draft.choices.length > 0;
   const end = (off) =>
-    h('div', { class: 'row' }, h('button', { class: 'go primary grow', disabled: !!off, onclick: submit }, endLabel(), turnClock()));
+    h('div', { class: 'row endrow' }, h('button', { class: 'go primary grow', disabled: !!off, onclick: submit }, endLabel(), turnClock()));
   const walk = me && walkButton(),
     doll = me && [dollRow(me), poser(me)],
     aim = isAdventure() && footActions(actionBar); // the action bar, in the style the Director chose
