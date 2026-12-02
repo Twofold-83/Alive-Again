@@ -18,6 +18,7 @@ suite('E2E-ORDINARY', 3146, async (t) => {
   await x.opt('Add something');
   await x.opt('Environment');
   await p.click('[data-env=ordinary]');
+  assert((await p.locator('.envchips').boundingBox()).height < 100, 'the 33 settings take a small box that scrolls, not the panel');
   assert.deepEqual(await p.locator('.envkinds button').allTextContents(), [
     'Animals',
     'Objects',

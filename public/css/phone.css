@@ -413,6 +413,9 @@ body.phone .gdone {
 body.phone .chips {
   gap: 6px;
 }
+body.phone .chips.chipbox {
+  max-height: 92px;
+}
 body.phone .chips button {
   min-height: 40px;
   padding: 4px 13px;

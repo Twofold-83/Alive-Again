@@ -132,6 +132,15 @@ button.chip.add {
 .setupbar + .ghead {
   position: static;
 }
+/* a long row of tabs (the settings, the kinds of beings): a box about two rows high that scrolls (screens/add.js) */
+.chips.chipbox {
+  position: relative;
+  max-height: 74px;
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
 /* a light's strength: as wide as its words, beside the light or the name it belongs to (D1, D24) */
 select.shine {
   width: auto;
