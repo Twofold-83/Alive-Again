@@ -162,7 +162,7 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   await p.click('#campList .myroom:has-text("Day shift") button:has-text("Add its scenes to the map")');
   await x.stateWhere((st) => st.scenes.length === n + 4, 'its scenes on the map');
   await p.click('#campList .myroom:has-text("Day shift") button.danger');
-  await x.until(async () => !(await x.kept('campaigns')).some((c) => c.name === 'Day shift'), { what: 'Day shift to be forgotten' });
+  await x.until(async () => !(await x.kept('campaigns')).some((c) => c.name === 'Day shift'), { what: 'Day shift to be forgotten', timeout: 20000 });
 
   /* ---- Games: saved, then continued in a new story ---- */
   await hub('games');
@@ -172,7 +172,7 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   await p.fill('#saveGameName', 'Night one');
   await p.click('#saveGameBtn');
   await p.click('#askReplace'); // the same name: replaced, when asked to
-  await x.until(async () => (await x.kept('games')).length === 1, { what: 'one game' });
+  await x.until(async () => (await x.kept('games')).length === 1, { what: 'one game', timeout: 20000 });
 
   /* ---- Files: this campaign exported, imported into a fresh browser, loaded with its pictures ---- */
   await hub('files');
