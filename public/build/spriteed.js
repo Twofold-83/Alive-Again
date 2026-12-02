@@ -14,6 +14,7 @@
  */
 import { h, toast } from '../core/dom.js';
 import { ask } from '../core/ask.js';
+import { topModal } from '../core/overlay.js';
 import { act } from '../core/net.js';
 import { app } from '../core/state.js';
 import { OWN, keepOwn, PIXEL } from '../core/catalog.js';
@@ -85,7 +86,7 @@ const E = {
   pics: {},
   tab: '',
   base: 'front',
-  col: PALETTE[0],
+  col: '#e4dfd0', // bone white: it shows on the dark checkerboard (the last colour picked stays for next time)
   tool: 'pen',
   size: 1, // the brush: 1 to 4 pixels square
   undo: [],
@@ -102,20 +103,35 @@ const ov = overlay('#spriteed', draw, { make: true }),
     ov.close();
     document.removeEventListener('keydown', keys, true);
   };
-let warnedAt = 0;
-/** Escape closes the editor, like Close — a drawing not kept yet is asked about first (Escape again leaves it). In a
- * field, Escape only leaves the field. Nothing behind the editor hears the key. */
+/** Close, or Escape: a drawing that is not kept yet is asked about first — nothing drawn is lost without a word. */
+async function leave() {
+  if (
+    E.undo.length &&
+    !(await ask('Leave the sprite editor? Your drawing is not saved yet.', { yes: 'Leave without it', no: 'Go on drawing', danger: true }))
+  )
+    return;
+  close();
+}
+/** Escape leaves the editor, like Close (a field only loses the focus); Ctrl+Z (⌘Z) takes back the last change.
+ * Nothing behind the editor hears these keys; a question open over it answers Escape itself. */
 function keys(ev) {
-  if (ev.key !== 'Escape' || root().hidden) return;
+  if (root().hidden || topModal() || ev.defaultPrevented) return; // (an Escape that just answered the question card)
+  const a = document.activeElement,
+    typing = a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'z' && !typing) {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (E.undo.length) {
+      undo();
+      draw();
+    }
+    return;
+  }
+  if (ev.key !== 'Escape') return;
   ev.preventDefault();
   ev.stopImmediatePropagation();
-  const a = document.activeElement;
-  if (a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return void a.blur();
-  if (E.undo.length && Date.now() - warnedAt > 3000) {
-    warnedAt = Date.now();
-    return void toast('The drawing is not kept yet — press Escape again to leave without it');
-  }
-  close();
+  if (typing) return void a.blur();
+  leave();
 }
 const blank = (w = 16, hh = 16) => ({ w, h: hh, px: new Array(w * hh).fill(null) });
 const cur = () => E.pics[E.tab];
@@ -206,6 +222,43 @@ const snap = () => {
   E.undo.push({ tab: E.tab, ...cur(), px: [...cur().px] });
   if (E.undo.length > 40) E.undo.shift();
 };
+/** Take back the last change (on whichever picture it was made). */
+function undo() {
+  const u = E.undo.pop();
+  if (!u) return;
+  E.tab = u.tab;
+  E.pics[u.tab] = { w: u.w, h: u.h, px: u.px };
+}
+/** What a tab says: which picture, and a small copy of it (or that it is still empty). */
+const tabLabel = (k) => [tabName(k), E.pics[k].px.some(Boolean) ? h('img', { src: tabThumb(k), alt: '' }) : h('small', { class: 'dim' }, ' empty')];
+/** A stroke is done: Undo can take it back at once, and the tab shows the picture as it is now. */
+function afterStroke() {
+  const el = root(),
+    u = el.querySelector('#spriteUndo'),
+    tab = el.querySelector(`[data-pic="${E.tab || 'main'}"]`);
+  if (u) u.disabled = !E.undo.length;
+  if (tab) tab.replaceChildren(...tabLabel(E.tab));
+}
+/** Every pixel on the straight line from (x0, y0) to (x1, y1): a quick stroke leaves no gaps. */
+function line(x0, y0, x1, y1, put) {
+  const dx = Math.abs(x1 - x0),
+    dy = -Math.abs(y1 - y0),
+    sx = x0 < x1 ? 1 : -1,
+    sy = y0 < y1 ? 1 : -1;
+  for (let err = dx + dy; ;) {
+    put(x0, y0);
+    if (x0 === x1 && y0 === y1) return;
+    const e2 = 2 * err;
+    if (e2 >= dy) {
+      err += dy;
+      x0 += sx;
+    }
+    if (e2 <= dx) {
+      err += dx;
+      y0 += sy;
+    }
+  }
+}
 
 /** Keep what is drawn: on this device, and in this story. kind: 'campaign' | 'alter' | 'new' | 'same' */
 async function save(kind) {
@@ -316,11 +369,17 @@ function draw() {
   dragOn(cv, {
     down(ev) {
       if (E.tool !== 'pick') snap(); // picking a colour changes no pixel: nothing to undo
-      const it = { paint: E.tool === 'pen' || E.tool === 'erase' };
-      apply(...at(ev));
+      const it = { paint: E.tool === 'pen' || E.tool === 'erase', last: at(ev) };
+      apply(...it.last);
       return it;
     },
-    move: (ev, it) => it.paint && apply(...at(ev)),
+    move(ev, it) {
+      if (!it.paint) return;
+      const [x, y] = at(ev);
+      line(...it.last, x, y, apply); // the pen joins the points of a drag, however fast it goes
+      it.last = [x, y];
+    },
+    up: afterStroke,
   });
   const btn = (label, fn, o = {}) => actBtn(label, fn, o, draw);
   const tool = (id, label) => actBtn(label, () => (E.tool = id), { 'data-tool': id, class: E.tool === id ? 'on' : '' }, syncTools);
@@ -369,7 +428,7 @@ function draw() {
           E.from ? `Editing “${E.from.name}”` : E.edit ? `Editing “${E.edit.name}”` : 'A new object — up to 3 × 2 tiles (a car, a wagon)',
         ),
         h('span', { class: 'grow' }),
-        h('button', { id: 'spriteClose', onclick: close }, 'Close'),
+        h('button', { id: 'spriteClose', onclick: leave }, 'Close'),
       ),
       h(
         'div',
@@ -380,13 +439,7 @@ function draw() {
           h(
             'div',
             { class: 'tabs spritetabs' },
-            VIEWS.map((k) =>
-              btn(
-                [tabName(k), E.pics[k].px.some(Boolean) ? h('img', { src: tabThumb(k), alt: '' }) : h('small', { class: 'dim' }, ' empty')],
-                () => (E.tab = k),
-                { 'data-pic': k || 'main', class: E.tab === k ? 'on' : '' },
-              ),
-            ),
+            VIEWS.map((k) => btn(tabLabel(k), () => (E.tab = k), { 'data-pic': k || 'main', class: E.tab === k ? 'on' : '' })),
           ),
           cv,
         ),
@@ -465,15 +518,7 @@ function draw() {
           h(
             'div',
             { class: 'row' },
-            btn(
-              '↶ Undo',
-              () => {
-                const u = E.undo.pop();
-                E.tab = u.tab;
-                E.pics[u.tab] = { w: u.w, h: u.h, px: u.px };
-              },
-              { disabled: !E.undo.length },
-            ),
+            btn('↶ Undo', undo, { id: 'spriteUndo', disabled: !E.undo.length, title: 'Take back the last change (Ctrl+Z)' }),
             btn('Mirror', () => {
               snap();
               const px = [];

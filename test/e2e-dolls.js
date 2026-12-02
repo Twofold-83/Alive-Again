@@ -49,6 +49,37 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.mouse.down();
   await p.mouse.move(cvb.x + cvb.width * 0.7, cvb.y + cvb.height * 0.5, { steps: 5 });
   await p.mouse.up();
+  // what was drawn shows on its tab at once and can be taken back at once: the button, or Ctrl+Z
+  assert.equal(await p.isDisabled('#spriteUndo'), false, 'Undo is ready after the first stroke');
+  assert.equal(await p.locator('[data-pic=main] img').count(), 1, 'the tab shows the drawing at once');
+  const diagonal = () =>
+    p.evaluate(() => {
+      const cv = document.querySelector('#spriteCanvas'),
+        g = cv.getContext('2d'),
+        c = cv.width / 16;
+      let n = 0;
+      for (let i = 0; i < 16; i++) {
+        const d = g.getImageData(i * c + c / 2, i * c + c / 2, 1, 1).data;
+        if (d[0] + d[1] + d[2] > 300) n++; // the pen starts bone white, bright on the dark squares
+      }
+      return n;
+    });
+  await p.mouse.move(cvb.x + cvb.width * 0.03, cvb.y + cvb.height * 0.03);
+  await p.mouse.down();
+  await p.mouse.move(cvb.x + cvb.width * 0.97, cvb.y + cvb.height * 0.97, { steps: 2 }); // a quick stroke
+  await p.mouse.up();
+  assert.equal(await diagonal(), 16, 'a quick stroke is one unbroken line');
+  await p.keyboard.press('Control+z');
+  assert((await diagonal()) < 3, 'Ctrl+Z takes it back');
+  // Close (or Escape) asks before a drawing that is not saved is lost
+  await p.click('#spriteClose');
+  assert.match(await p.textContent('#askCard'), /not saved/);
+  await p.click('#askNo');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#askCard');
+  await p.keyboard.press('Escape'); // answers the question: no
+  await p.waitForSelector('#askCard', { state: 'detached' });
+  assert(await p.isVisible('#spriteCanvas'), 'still drawing');
   // its used picture: a second line, on the "used" tab
   await p.click('[data-pic=used]');
   await p.mouse.move(cvb.x + cvb.width * 0.3, cvb.y + cvb.height * 0.2);

@@ -393,6 +393,9 @@
   image-rendering: pixelated;
   height: 24px;
 }
+.spritetabs small {
+  line-height: 24px; /* as tall as the picture that takes its place: the canvas below never jumps */
+}
 .spritetools .card {
   display: flex;
   flex-direction: column;
