@@ -862,6 +862,7 @@ function placesTab() {
               id: 'placeSave',
               class: 'primary',
               disabled: !scenes.length,
+              title: scenes.length ? 'The scenes picked above, with the ways among them' : 'The map of this campaign has no scenes yet',
               onclick: () => {
                 const chosen = placeOf([...SL.picked]);
                 if (!chosen.length) return SL.c.toast('Pick the scenes first');
@@ -877,6 +878,7 @@ function placesTab() {
           ),
         ),
       ),
+      !scenes.length && note('The map of this campaign has no scenes yet: keep the stage as a scene first (This stage → As a new scene on the map).'),
       askCard(),
     ),
     h(
@@ -987,6 +989,20 @@ function campaignsTab() {
             onclick: () => SL.c.campaign.save().then(drawBody),
           },
           `Save “${camp.name}”`,
+        ),
+      !prep &&
+        !testing &&
+        !inLib &&
+        S.mode === 'direct' &&
+        h(
+          'button',
+          {
+            id: 'campKeep',
+            class: 'primary',
+            title: 'This game’s campaign as it is now, under its name — what you change of the campaign while playing goes there too',
+            onclick: () => SL.c.campaign.keep().then(drawBody),
+          },
+          'Keep it in my library',
         ),
       h('div', { class: 'row' }, asName, lockedInTest(btn('Save as', saveAs, { id: 'campSaveAs' }))),
       note(

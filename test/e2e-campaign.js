@@ -466,6 +466,19 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     'the library has it when the word says so',
   );
   await p.click('#slClose');
+  /* another: Keep it in my library, plainly; an empty map says why no place can be saved */
+  await x.start({ type: 'adventure', as: 'both' });
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-places');
+  assert(await p.isDisabled('#placeSave'));
+  assert.match(await p.getAttribute('#placeSave', 'title'), /no scenes yet/);
+  await p.click('#slTab-campaigns');
+  const had = (await x.kept('campaigns')).length;
+  await p.click('#campKeep');
+  await p.waitForFunction(() => /is in your library/.test(document.querySelector('#toast').textContent));
+  assert.equal((await x.kept('campaigns')).length, had + 1, 'kept in the library');
+  await p.waitForSelector('#campKeep', { state: 'detached' });
+  await p.click('#slClose');
   /* a test: Ctrl+S says a test changes nothing */
   await x.start({ type: 'adventure', as: 'prep' });
   await p.click('#testStart');

@@ -376,6 +376,12 @@ export function toLibrary(change, name = '') {
   return run;
 }
 let libChain = Promise.resolve();
+/** "Keep it in my library" (Save / Load → Campaigns): this game's campaign goes into the library now, under `name` —
+ * also after "Not now" was the answer to the question. True when kept. */
+export function keepInLibrary(name) {
+  if (declined === app.code) declined = '';
+  return toLibrary(() => {}, name);
+}
 /** The campaign of this game is not in the library, and its Director has not said no to keeping it there. */
 export const libraryWants = () => !!app.S && !!app.S.camp && !kept.campaigns.get(app.S.camp.id) && declined !== app.code;
 async function patchLibrary(camp, change, game, given) {

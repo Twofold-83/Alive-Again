@@ -33,7 +33,19 @@ import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
-import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary, libraryWants, loadedFrom } from './autosave.js';
+import {
+  inOrder,
+  settled,
+  flush as flushSave,
+  mirror,
+  saveScene,
+  saveChip,
+  campaignNow,
+  toLibrary,
+  libraryWants,
+  keepInLibrary,
+  loadedFrom,
+} from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
@@ -850,6 +862,14 @@ const campaign = {
     const ok = preparing() ? await mirror(true, { over: true }) : await keepCampaign(campaignNow(), 'id');
     if (ok) toast(`Saved as “${name}” — this story works on it from now on`);
     rebuild();
+    return ok;
+  },
+  /** Keep it in my library — a game whose campaign the library does not have: under its name, as this game has it; what
+   * is changed of the campaign while playing goes there too from then on. */
+  async keep() {
+    const name = app.S.camp.name,
+      ok = await keepInLibrary(name);
+    if (ok) toast(`“${name}” is in your library — what you change of the campaign while playing goes there too`);
     return ok;
   },
   /** A new name for the campaign of this story (and its copy in the library). */
