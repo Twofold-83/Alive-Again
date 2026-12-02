@@ -20,6 +20,8 @@ const ALL = [
   'sets',
   'closeup',
   'ordinary',
+  'stage',
+  'actionbar',
   'library',
   'campaign',
   'overview',

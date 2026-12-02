@@ -156,8 +156,8 @@
   white-space: nowrap;
 }
 /* what is pointed at or chosen: a slight dark shadow, no more */
-.ent.active:hover .glyph,
-.ent.target .glyph {
+.ent.active:hover > .fxw > .glyph,
+.ent.target > .fxw > .glyph {
   filter: drop-shadow(0 0 0.05em rgba(0, 0, 0, 0.95)) drop-shadow(0 0 0.12em rgba(0, 0, 0, 0.7));
 }
 /* one-shot animations, played once as the step plays */
@@ -401,7 +401,19 @@
 }
 .ent .fxw {
   display: block;
+  position: relative;
+  isolation: isolate; /* a thing carried behind it stays behind its picture, inside it */
   transform-origin: 50% 60%;
+}
+/* a thing held in a hand: in the hand's socket (core/dolls.js), an empty copy of the arm that turns with it at the same
+   moment, at the same pace, and swings with it in a walk; the thing turns about its grip */
+.doll > .sock {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 0.45s ease;
+}
+.doll > .sock > .ent > .fxw > .glyph {
+  transform-origin: 50% 87%;
 }
 .ent .glyph {
   display: block;
@@ -437,18 +449,9 @@
 .stage.edit .ent {
   cursor: grab;
 }
+/* in a played turn things come and go softly; where they stand, how big and how turned changes at once (only a move the
+   Director chose takes a thing across the stage, frame by frame: stage/playback.js) */
 .stage.cut .ent {
-  transition:
-    left 0.85s ease-in-out,
-    top 0.85s ease-in-out,
-    font-size 0.85s ease-in-out,
-    opacity 0.45s;
-}
-/* a thing turns smoothly; it faces the other way at once */
-.stage.cut .ent .glyph {
-  transition: rotate 0.85s ease-in-out;
-}
-.stage.cut .ent.tracked {
   transition: opacity 0.45s;
 }
 .ent.fresh,
@@ -889,7 +892,7 @@
 .bubble.old {
   opacity: 0.35;
 }
-.ent.speaking .fxw {
+.ent.speaking > .fxw {
   animation: speak 0.42s ease-in-out infinite;
 }
 @keyframes speak {
@@ -897,7 +900,7 @@
     transform: translateY(-5%) scale(1.04, 0.97);
   }
 }
-.ent.walk .fxw {
+.ent.walk > .fxw {
   animation: walkbob 0.3s ease-in-out infinite;
 }
 @keyframes walkbob {
@@ -905,7 +908,7 @@
     transform: translateY(-7%) rotate(2.5deg);
   }
 }
-.ent.popin .fxw {
+.ent.popin > .fxw {
   animation: popin 0.45s cubic-bezier(0.2, 1.7, 0.4, 1);
 }
 @keyframes popin {
@@ -913,7 +916,7 @@
     transform: scale(0.1) translateY(30%);
   }
 }
-.stage.cut .ent.gone .fxw {
+.stage.cut .ent.gone > .fxw {
   transform: scale(0.3) translateY(20%);
   transition: transform 0.45s ease-in;
 }
@@ -1011,14 +1014,14 @@
   transition: transform 0.45s ease;
 }
 /* a part's picture fills its part wherever the doll stands, whatever the rules for pictures there (grids, chips, tabs) say */
-.doll .dpart img {
+.doll > .dpart > img {
   width: 100% !important;
   height: 100% !important;
   display: block;
   image-rendering: pixelated;
   pointer-events: none;
 }
-.doll .dpart img.flip {
+.doll > .dpart > img.flip {
   transform: scaleX(-1);
 }
 .doll.live .dpart {
@@ -1032,12 +1035,14 @@
 .doll.dragging .dpart {
   cursor: grabbing;
 }
-.ent.walk .doll .ll,
-.ent.walk .doll .ar {
+.ent.walk > .fxw > .doll > .ll,
+.ent.walk > .fxw > .doll > .ar,
+.ent.walk > .fxw > .doll > .sr {
   animation: dswing 0.42s steps(3) infinite alternate;
 }
-.ent.walk .doll .lr,
-.ent.walk .doll .al {
+.ent.walk > .fxw > .doll > .lr,
+.ent.walk > .fxw > .doll > .al,
+.ent.walk > .fxw > .doll > .sl {
   animation: dswing 0.42s steps(3) infinite alternate-reverse;
 }
 @keyframes dswing {
@@ -1066,7 +1071,7 @@
 .doll.big {
   font-size: 150px;
 }
-.doll .dpart .face {
+.doll > .dpart > .face {
   position: absolute;
   inset: 0;
   image-rendering: pixelated;
@@ -1185,7 +1190,8 @@
     left 0.65s linear,
     top 0.65s linear;
 }
-.stage.fight .dpart {
+.stage.fight .dpart,
+.stage.fight .doll > .sock {
   transition: transform 0.13s ease-out;
 }
 .stage.fight .ent .glyph {
@@ -1298,7 +1304,7 @@
   cursor: crosshair;
 }
 /* in a fight: who can be attacked */
-.ent.hot .glyph {
+.ent.hot > .fxw > .glyph {
   filter: drop-shadow(0 0 0.06em var(--gold)) drop-shadow(0 0 0.14em rgba(255, 224, 138, 0.6));
 }
 /* a small picture of the title screen, where it is chosen */

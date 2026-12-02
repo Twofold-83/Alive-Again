@@ -25,6 +25,7 @@
  */
 
 import { HERO_ASSET, newEntity, newScene, migrate, stepFields, playerFields } from './scene-schema.js';
+import { weaponKind } from './stats.js';
 
 export { HERO_ASSET, newEntity, newScene, stepFields, playerFields };
 export { newAsk, endStep } from './scene-schema.js';
@@ -96,6 +97,44 @@ export function pointText(scene, label = () => 'this') {
  * An item in a hand is a thing on the stage, tied to that hand (it follows the arm); an item is in one hand at most.
  * Things already held stay as they are, so the Director's adjustment of how they sit in the hand is kept.
  */
+/*
+ * Ways of holding a thing in a paper doll's hand: [id, name, for example]. holdTie() gives the tie offsets (from the hand,
+ * in the arm's own frame: see core/dolls.js) and the thing's turn about its grip. A figure faces to the right of the
+ * picture unless mirrored; the left hand ('l') is the one on the left of the picture. "Hanging down" depends on how
+ * tall the thing is, so the stage works it out (story/hold.js); here it is held at the hand.
+ */
+export const HOLDS = [
+  ['upright', 'Upright', 'a torch, a staff'],
+  ['forward', 'Forward', 'a sword, a gun'],
+  ['hang', 'Hanging down', 'a lantern, a bag'],
+  ['shoulder', 'Over the shoulder', 'an axe, a rifle'],
+  ['both', 'Two-handed', 'a great sword'],
+];
+const HOLD_TIE = {
+  upright: { dx: 0, dy: 0, rot: 0 },
+  forward: { dx: 0.004, dy: 0, rot: 80 },
+  hang: { dx: 0, dy: 0, rot: 0 },
+  shoulder: { dx: 0.004, dy: -0.036, rot: -40 }, // up by the shoulder, leaning back
+  both: { dx: -0.021, dy: -0.006, rot: 30, toBody: true }, // between the two hands, in front of the body
+};
+/** { dx, dy, rot, front } for holding a thing `how` in `hand`. */
+export function holdTie(how, hand) {
+  const t = HOLD_TIE[how] || HOLD_TIE.upright,
+    side = t.toBody && hand === 'l' ? -1 : 1; // towards the middle of the body from either hand
+  return { dx: t.dx * side, dy: t.dy, rot: t.rot, front: true };
+}
+/** How a weapon is held when it is taken in hand, by its kind (shared/stats.js); anything else is held upright. */
+export const KIND_HOLD = {
+  blade: 'forward',
+  heavy: 'shoulder',
+  pole: 'upright',
+  dagger: 'forward',
+  ranged: 'forward',
+  magic: 'upright',
+  fist: 'upright',
+};
+export const holdOf = (item) => (item && item.weapon ? KIND_HOLD[weaponKind(item)] || 'upright' : 'upright');
+
 export function equipHands(scene, want) {
   const hero = scene.entities.find((e) => e.id === scene.heroId);
   if (!hero || !want || typeof want !== 'object') return;
@@ -107,6 +146,7 @@ export function equipHands(scene, want) {
     const it = pick[hand];
     scene.entities = scene.entities.filter((e) => !inHand(e, hand) || (it && e.item === it.id));
     if (!it || scene.entities.some((e) => inHand(e, hand))) continue;
+    const held = holdTie(holdOf(it), hand); // a sword is held forward, a staff upright…
     scene.entities.push(
       newEntity(it.asset, {
         id: `${hero.id}-hand-${hand}`.slice(-24),
@@ -114,9 +154,10 @@ export function equipHands(scene, want) {
         name: it.name || '',
         weapon: it.weapon || null,
         scale: 0.8,
+        rot: held.rot,
         x: hero.x,
         y: hero.y,
-        tie: { to: hero.id, dx: 0, dy: 0, front: true, hand },
+        tie: { to: hero.id, dx: held.dx, dy: held.dy, front: held.front, hand },
       }),
     );
   }

@@ -43,6 +43,20 @@ slide away with a "Your turn" cue. A click skips it. A Director's turn opens on 
 was for a good two seconds — the room is still dark before the light comes on — and what the Player did is
 typed out for the Director line by line, with what clickable things answered.
 
+**Talk belongs to the film.** Once a turn has played, or was skipped with a click, no speech bubble, narration,
+"what the Player did" line or battle message is left on the stage: during their own turn each side sees only what
+they are writing themselves (the Player's line as they type it, the Director's lines of the step being made), and
+whoever waits sees a quiet stage. What was said stays where it can be read again: the recap beside the stage, the
+Director's "last turn" card, the story so far (`stage/talk.js`). A clickable thing's answer closes when it is
+clicked, when the hero walks or does something else, or by itself once there was time to read it.
+
+**Only a chosen move travels.** A thing is seen moving across the stage only when the Director chose a move for it
+under Move or animate (put it somewhere, record a path, walk, cross, enter, jump, tremble), when it is the Player's
+walk, or in a battle. Anything else — a thing simply dragged, nudged, sized, turned or mirrored, a new scene, the
+turn passing to the other side — stands in its new place at once, at the start of the step in which it changed (the
+first step of a Director's turn right when its opening look at the old scene ends). A chosen move starts from where
+the thing stands at that moment.
+
 Speech bubbles are always placed fully on the stage, clear of the narration and of
 each other; long lines are set smaller and wider. `npm run sim` plays random turns
 sped up and checks exactly that (bubbles on stage, no overlap, lines readable long
@@ -97,7 +111,13 @@ choice → narrower choices.
 - **clickable**: the actions the Player is offered on it, and for each a **reaction** the Player sees at once
   ("If the Player looks at it, show this text", optionally switching the thing to its used picture) — and a
   **trap**: if the hero walks close, "Something happened!" and the turn goes straight to the Director;
-- **tie** (a sword to a hand, a candle to a table), copy, turn into something else, give to the Player, remove;
+- **tie** (a sword to a hand, a candle to a table), copy, turn into something else, give to the Player, remove.
+  A thing in a paper doll's hand is drawn inside the hand, so it moves with it exactly — a pose and its swing, a
+  walk, a blow in a battle, the camera, a mirrored figure. The tie screen offers ways of holding it (upright, forward
+  like a sword, hanging down like a lantern, over the shoulder, two-handed), nudges, turns, size, mirror, in front or
+  behind, and Reset; it can be dragged in the hand on the stage, and for anything that is not a paper doll a click
+  on the carrier says where it holds it. A weapon taken in hand from the inventory is held as its kind wants
+  (a blade forward, an axe over the shoulder, a staff upright);
 - for paper-doll characters: **Act** — a feeling that shows on the face, and a pose.
 
 The **shelf** under the stage is the Director's alone: the cast from the character maker and anything put
@@ -206,6 +226,21 @@ The Director chooses one of three modes under Story settings, and can change it 
   there. For the action, pick one of ten **Actions** (walk, look at, push, pull, open, use, pick up, give,
   talk to, attack) and click what it is about — a thing ("Open old chest") or a spot ("Push here") — or write
   a **Free Action** instead; whichever came last counts.
+- **The Player's controls — ten styles.** Under Story settings, *The Player's controls* lets the Director choose how
+  the actions look in an adventure, with a preview that plays like the real thing: **Minimal** (the Actions button,
+  as it always was), **Folders** (Look, Take & use, Talk, Move, Fight), **Classic verbs** (verbs in three rows under
+  the stage, a sentence line — "Use brass key with Old chest" — and the things carried beside them), **Classic
+  wide** (many verbs across the width), **Verb coin** (press a thing: a ring of action pictures opens around it; hold,
+  slide and let go, or tap), **Icon bar** (walk, look, hand, talk, the thing in hand, the bag; a right click turns to
+  the next), **Single row**, **Side column**, **Context only** (no bar: click a thing for its actions; a right click
+  or a long press looks) and **Typed commands** ("use key on chest", with the actions and the things in view as
+  chips). The Director also picks which actions are offered and in what order (eighteen to choose from: close,
+  read, turn on, unlock…), renames them for the Player ("Take" for "Pick up" — the action keeps its own word for the
+  Director and for what clickable things answer to), where the bar sits (under, over or beside the stage, or with
+  the tools), its size, whether the sentence line and the things carried show in it, and one of six colour themes.
+  The classic styles take the underlined letter of a verb as a key, and I for the bag. Every style does the same
+  actions the same way (one walk and one action a turn), on a phone too. It is part of the story's settings, so a
+  saved game keeps it.
 - **Clickable things** show the actions the Director offers on them. The hero has to stand close (about a tile
   and a half; the Director can let a thing answer from anywhere) — otherwise "It's too far away." If the
   Director prepared a reaction, the Player sees it at once, as often as they like: it is not the turn's action.
@@ -467,6 +502,7 @@ public/                   the browser
     closeups.js           close-ups (pictures to investigate)
     rooms.js, environments.js, backdrops.js   rooms in one press; the library by setting; the built-in backdrops
     options.js, sounds.js, rules.js   effects, lights, weather, feelings; tunes and sounds; story types and layers
+    actionui.js           the Player's controls in an adventure: the styles, the actions offered, their cleaner
     dungeon-rules.js      all rules of Dungeon mode (no drawing, no network)
   core/                   the foundations
     state.js              one `app` object (server's last word, my draft, declared UI state) and the mode helpers
@@ -481,6 +517,7 @@ public/                   the browser
     audio.js, kept.js, legacy-sprites.js   tunes and sounds; what this device keeps; the first emoji library
   stage/                  drawing and playing
     render.js             draws a scene (patches what changed, keeps speech bubbles)
+    talk.js               what talk the stage shows outside a played turn (only what is being written now)
     timeline.js           one clock for every animation: playback, battles, effects; it follows the speed and skips cleanly
     playback.js, fight.js a turn played back; a battle round played blow by blow
     closeup.js, level.js  a close-up picture; tiles and finding a way
@@ -491,7 +528,10 @@ public/                   the browser
     redraw.js             one place deciding what to redraw: stage, panel, footer, sheet, top bar
     cuts.js               the queue of things played on the stage: one at a time, nothing lost
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
+    actionbar*.js         the Player's action bar in the style the Director chose: the bar, its parts, the verb coin
+                          and context menu, typed commands
     input.js, walk.js, tracks.js   mouse, touch and keys; walking and acting; recorded moves
+    hold.js               how a tied thing sits on what carries it: dragged, clicked, ways of holding, nudges
     dice.js, battle-ui.js, inventory.js, closeup-ui.js   skill check, battle panels, inventory, close-ups
     guided.js, director.js        the Director's menu and what it can do to the turn
     screens/              the Director's screens: ui.js (the shared controls), index.js (the registry),
@@ -554,7 +594,8 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, library, campaign, overview, saveload) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload) on shared helpers in `test/lib.js`.
+Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play

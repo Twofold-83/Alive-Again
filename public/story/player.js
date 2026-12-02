@@ -23,6 +23,7 @@ import { walkHero, undoWalk, setReply, oneAction } from './walk.js';
 import { render, redraw } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
+import { footActions } from './actionbar.js';
 
 /* ---------- what the Director asked for ---------- */
 /** A picture the Director shows: over the whole stage; a click closes it — and, if the Director said so, ends the turn. */
@@ -77,8 +78,6 @@ function check(ask) {
   });
 }
 
-/** What the hero can do to the things of an adventure. */
-const VERBS = ['Walk', 'Look at', 'Push', 'Pull', 'Open', 'Use', 'Pick up', 'Give', 'Talk to', 'Attack'];
 const ASK_TITLES = {
   roll: () => 'Roll the die.',
   image: () => 'A picture',
@@ -255,8 +254,12 @@ function emoteChips(me) {
     ),
   );
 }
-/** Point and click: pick an action, then click what it is about — a thing ("Open old chest") or a spot ("Push here"). */
-function actionBar() {
+/**
+ * Point and click: pick an action, then click what it is about — a thing ("Open old chest") or a spot ("Push here").
+ * The Minimal style of the action bar (story/actionbar.js has the others): verbs are the actions the Director offers,
+ * `name` what each is called.
+ */
+function actionBar(verbs, name) {
   const open = app.ui.actionsOpen || app.ui.verb;
   return h(
     'div',
@@ -266,7 +269,11 @@ function actionBar() {
       { class: 'row' },
       uiToggle(
         { id: 'actionsBtn', class: 'grow' + (open ? ' on' : '') },
-        app.ui.verb ? `${app.ui.verb} — now click on the stage…` : app.draft.point ? pointText(app.draft) : 'Actions',
+        app.ui.verb
+          ? `${name(app.ui.verb)} — now click on the stage…`
+          : app.draft.point
+            ? pointText({ ...app.draft, point: { ...app.draft.point, verb: name(app.draft.point.verb) } })
+            : 'Actions',
         () => {
           app.ui.actionsOpen = !app.ui.actionsOpen;
           app.ui.verb = '';
@@ -278,8 +285,8 @@ function actionBar() {
       h(
         'div',
         { class: 'verbgrid' },
-        VERBS.map((v) =>
-          uiToggle({ 'data-verb': v, class: app.ui.verb === v ? 'on' : '', disabled: v === 'Walk' && app.draft.walked }, v, () => {
+        verbs.map(({ v, name: label }) =>
+          uiToggle({ 'data-verb': v, class: app.ui.verb === v ? 'on' : '', disabled: v === 'Walk' && app.draft.walked }, label, () => {
             app.ui.verb = app.ui.verb === v ? '' : v;
             app.ui.walkMode = false;
           }),
@@ -379,7 +386,7 @@ function playerFoot() {
     h('div', { class: 'row' }, h('button', { class: 'go primary grow', disabled: !!off, onclick: submit }, endLabel(), turnClock()));
   const walk = me && walkButton(),
     doll = me && [dollRow(me), poser(me)],
-    aim = isAdventure() && actionBar();
+    aim = isAdventure() && footActions(actionBar); // the action bar, in the style the Director chose
   if (mode === 'tell') return [tellBox(), end()];
   if (mode === 'limited' && choices)
     return [

@@ -12,6 +12,7 @@ import { cleanScene, newScene, migrateStart } from './scene-schema.js';
 import { cleanRules } from './rules.js';
 import { cleanCloseups } from './closeups.js';
 import { pairExits, cleanVariants, cleanCamp, cleanLater, newCamp, heroFrom } from './campaign.js';
+import { cleanActionUi } from './actionui.js';
 
 /** The title of a story and the words it opens with (they may run over several lines); image: its own title picture. */
 export function cleanInfo(i) {
@@ -27,6 +28,7 @@ export function cleanSettings(st, prev = SETTINGS) {
     turnSeconds: int(o.turnSeconds, 0, 600, prev.turnSeconds),
     keepSets: typeof o.keepSets === 'boolean' ? o.keepSets : prev.keepSets,
     actLine: typeof o.actLine === 'boolean' ? o.actLine : prev.actLine,
+    actionUi: cleanActionUi(o.actionUi, prev.actionUi), // the Player's controls in an adventure (shared/actionui.js)
   };
 }
 /** The Director's prepared scenes, for the map: each a place without the telling of a turn (no steps), at a spot on

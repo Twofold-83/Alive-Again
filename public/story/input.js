@@ -1,7 +1,6 @@
 /* Pointer and keyboard on the stage during a story: selecting, dragging, recording moves, drawing (Director);
  * walking, pointing, choosing (Player). */
 import { paintAt } from './screens/scene/room.js';
-import { isDoll, handPoint } from '../core/dolls.js';
 import { battleCmd } from './battle-ui.js';
 import { clamp, clone, rid, r3, toast, capture } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app, isAdventure, playerMode } from '../core/state.js';
@@ -16,8 +15,35 @@ import { topModal } from '../core/overlay.js';
 import { skipCut } from './cuts.js';
 import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity } from './director.js';
+import { tiedAt, tieAt, inHand } from './hold.js';
+import { stageDown, thingClick } from './actionbar.js';
 
 let drag = null;
+/** "Put it somewhere" (Move or animate): the glide being set, from where the thing stood when it began { id, off, x, y, end }.
+ * Dragging again on that screen sets the same glide anew; any other drag puts a thing in its new place at once. */
+let glide = null;
+const gliding = () => G.path[G.path.length - 1] === 'move:drag';
+/** Keep a glide from where the thing stood to where it was let go, timed by the distance (as the ready-made walks are). */
+function storeGlide(e) {
+  const g = glide,
+    t = app.draft.tracks.find((x) => x.id === e.id);
+  if (t) {
+    let n = 0;
+    while (n < t.pts.length && t.pts[n] <= g.off) n += 3; // what came before this glide stays
+    t.pts.length = n;
+    if (n < 6) dropTrack(e.id);
+  }
+  const dist = Math.hypot(e.x - g.x, e.y - g.y);
+  if (dist < 0.004) return; // let go where it stood: no glide
+  const ms = Math.round(clamp(dist * 3200, 500, 3000));
+  if (g.off + ms > STEP_MS) {
+    toast('This one already moves for the full 10 seconds of the step');
+    Object.assign(e, { x: g.x, y: g.y });
+    return;
+  }
+  storeTrack(e.id, g.off, [g.off, g.x, g.y, g.off + ms, r3(e.x), r3(e.y)]);
+  g.end = g.off + ms;
+}
 function stagePos(ev) {
   const r = stage.firstElementChild.getBoundingClientRect(); // the world layer: correct even while the camera is zoomed in
   return { x: clamp((ev.clientX - r.left) / r.width, 0, 1), y: clamp((ev.clientY - r.top) / r.height, 0, 1) };
@@ -42,6 +68,7 @@ function onPointerDown(ev) {
         .find((n) => n && n.dataset.id !== me.id);
       hit = (behind && app.draft.entities.find((x) => x.id === behind.dataset.id)) || hit;
     }
+    if (stageDown(ev, hit && hit !== me ? hit : null, p)) return; // the action bar's own: a right click, a long press
     if (app.ui.verb) {
       // an action was picked: this click says what it is about
       const verb = app.ui.verb;
@@ -86,6 +113,7 @@ function onPointerDown(ev) {
         rebuild();
       };
       if (app.draft.use) return reach(); // use the chosen item ON this
+      if (thingClick(hit, p, ev)) return; // the action bar's style asks on the stage (verb coin, context menu)
       if (hit.active && hit.active.verbs.length) return showThingMenu(hit, p, ev); // a clickable thing: what to do with it?
       if (isAdventure()) return toast('Pick an action under “Actions” first, then click what it is about');
       if (mods().inventory && playerMode() === 'free') return reach(); // reach for it
@@ -129,7 +157,12 @@ function onPointerDown(ev) {
       capture(stage, ev);
       return render();
     }
-    if (hit && guidedAnswers()) {
+    const tying = G.path[G.path.length - 1] === 'tie' && app.draft.entities.find((e) => e.id === G.sel && e.tie);
+    if (hit && tying && tying.tie.to === hit.id && !inHand(hit, tying)) {
+      tieAt(hit, tying, p); // tying: a click on the carrier says where it holds the thing
+      return rebuild();
+    }
+    if (hit && guidedAnswers() && hit !== tying) {
       guidedPick(hit.id); // the tap is the answer: what is being set up stays selected, and the tapped thing stays put
       return rebuild();
     }
@@ -137,13 +170,19 @@ function onPointerDown(ev) {
     app.selInv = null;
     if (hit) guidedPick(hit.id); // answers "which one?", or opens that thing's tools (the panel follows by itself)
     if (hit) {
-      drag = { e: hit, dx: hit.x - p.x, dy: hit.y - p.y };
+      const carrier = hit.tie && app.draft.entities.find((x) => x.id === hit.tie.to && !x.tie),
+        at = carrier ? tiedAt(carrier, hit) : hit; // a tied thing is grabbed where it is drawn
+      drag = { e: hit, dx: at.x - p.x, dy: at.y - p.y, carrier };
       if (recording()) {
         const off = trackEnd(hit.id); // a thing's moves follow each other; different things move together
         if (off >= STEP_MS) {
           toast('This one already moves for the full 10 seconds of the step');
           drag = null;
         } else drag.take = { t0: performance.now(), off, last: off, pts: [off, r3(hit.x), r3(hit.y)] };
+      } else if (gliding() && !hit.tie) {
+        if (!glide || glide.id !== hit.id || trackEnd(hit.id) !== glide.end)
+          glide = { id: hit.id, off: trackEnd(hit.id), x: r3(hit.x), y: r3(hit.y), end: -1 };
+        drag.glide = true;
       }
     }
   }
@@ -163,16 +202,13 @@ function onPointerMove(ev) {
     if (n < 400 && Math.hypot(p.x - s[n - 2], p.y - s[n - 1]) > 0.006) s.push(r3(p.x), r3(p.y));
     return paint();
   }
-  const par = drag.e.tie && app.draft.entities.find((x) => x.id === drag.e.tie.to);
-  if (par) {
-    // a tied thing: dragging changes how it is held — in a hand, how it sits in that hand
-    const from = drag.e.tie.hand && isDoll(par.asset) ? handPoint(par, drag.e.tie.hand, par.flip) : { x: par.x, y: par.y - 0.04 };
-    drag.e.tie.dx = r3(clamp(((p.x - from.x) / par.scale) * (par.flip ? -1 : 1), -1, 1));
-    drag.e.tie.dy = r3(clamp((p.y - from.y - (drag.e.tie.hand ? 0.02 * drag.e.scale : 0)) / par.scale, -1, 1));
+  if (drag.carrier && drag.e.tie) {
+    tieAt(drag.carrier, drag.e, { x: p.x + drag.dx, y: p.y + drag.dy }); // a tied thing: dragging changes how it is held — in a hand, how it sits in it
     return paint();
   }
   drag.e.x = clamp(p.x + drag.dx, 0, 1);
   drag.e.y = clamp(p.y + drag.dy, 0.08, 1);
+  drag.moved = true;
   if (drag.mark) return paint();
   const tk = drag.take;
   if (tk) {
@@ -182,9 +218,9 @@ function onPointerMove(ev) {
       tk.pts.push(t, r3(drag.e.x), r3(drag.e.y));
       tk.last = t;
     }
-  } else if (app.S.you === 'director' && !drag.dropped) {
+  } else if (app.S.you === 'director' && !drag.dropped && !drag.glide) {
     drag.dropped = true;
-    dropTrack(drag.e.id);
+    dropTrack(drag.e.id); // put somewhere by hand: it stands there at once when the step plays, it does not walk
   }
   paint();
 }
@@ -199,6 +235,10 @@ function endDrag() {
     tk.pts.push(Math.max(t, tk.last + 1), r3(d.e.x), r3(d.e.y));
     storeTrack(d.e.id, tk.off, tk.pts);
     invalidate('panel'); // the step's moves are listed there
+  }
+  if (d.glide && d.moved) {
+    storeGlide(d.e);
+    invalidate('panel');
   }
   if (d.paint) invalidate('panel');
   if (d.stroke) {

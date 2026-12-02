@@ -829,3 +829,138 @@ body.phone .keptacts {
   justify-content: flex-start;
   width: 100%;
 }
+/* ---- the Player's action bar (css/actionbar.css): under the stage, the full width, thumb-sized ---- */
+body.phone .abar {
+  --ab-fs: 19px;
+  --ab-tap: 40px;
+  --ab-slot: 44px;
+  padding: 4px 8px 6px;
+  gap: 4px;
+}
+body.phone .abar[data-size='s'] {
+  --ab-fs: 17px;
+  --ab-tap: 36px;
+  --ab-slot: 40px;
+}
+body.phone .abar[data-size='l'] {
+  --ab-fs: 22px;
+  --ab-tap: 44px;
+  --ab-slot: 50px;
+}
+body.phone .abar u {
+  border-bottom: 0;
+}
+body.phone .abar .abverbs.ab3 {
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  flex: 1;
+}
+body.phone .abar .ab3 button {
+  padding: 0 4px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.phone .abar.ab-wide .abverbs {
+  font-size: 0.88em;
+}
+body.phone .abar.ab-grid .abbody,
+body.phone .abar.ab-row .abbody {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+body.phone .abar.ab-grid .abinv {
+  padding: 4px 0 0;
+  border-left: 0;
+  border-top: 2px solid var(--ab-lo);
+  box-shadow: 0 -2px 0 var(--ab-hi);
+}
+body.phone .abar.ab-grid .abslots {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--ab-slot);
+  max-height: none;
+  overflow: auto hidden;
+}
+body.phone .abar .abinv {
+  justify-content: flex-start;
+}
+body.phone .abar .abslots {
+  flex: 0 1 auto;
+}
+body.phone .abar .abicons {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: safe center;
+}
+body.phone .abar .abicons > button {
+  flex: 1 1 0;
+  min-width: 44px;
+  width: auto;
+  max-width: calc(var(--ab-tap) * 1.6);
+  height: calc(var(--ab-tap) * 1.4);
+}
+body.phone .abar .abicons .abheld {
+  margin-left: 4px;
+}
+/* beside the stage there is no room on a phone: the column lies down under it */
+body.phone #left.ab-left,
+body.phone #left.ab-right {
+  display: flex;
+  flex-direction: column;
+}
+body.phone #actionDock .abar.ab-side {
+  width: auto;
+  height: auto;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--ab-hi);
+}
+body.phone .abar.ab-side .abline {
+  min-height: calc(var(--ab-fs) * 1.25);
+}
+body.phone .abar .abverbs.abcol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body.phone .abar .abcol button {
+  text-align: center;
+}
+body.phone .abar.ab-side .abslots {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--ab-slot);
+  overflow-x: auto;
+}
+body.phone .abar.ab-side .abinv {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+body.phone .abar .abchips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+body.phone .abar .abchip {
+  flex: none;
+  min-height: 36px;
+}
+/* the coin, a little bigger for a thumb; names under the pictures */
+body.phone .verbcoin .coincap {
+  display: block;
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-hi);
+  text-shadow:
+    1px 1px 0 #000,
+    -1px -1px 0 #000;
+  pointer-events: none;
+}
+body.phone #verbs.ctxmenu button {
+  min-height: 42px;
+}

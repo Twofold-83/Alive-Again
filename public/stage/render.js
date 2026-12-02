@@ -1,6 +1,6 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
-import { isDoll, poseDoll, feelDoll, handPoint } from '../core/dolls.js';
+import { isDoll, poseDoll, feelDoll, dollSocket, heldAt, heldPlace } from '../core/dolls.js';
 import { assetLabel, backdropCss } from '../core/catalog.js';
 import { glyphNode, spriteUrl } from '../core/picture.js';
 import { h, clamp } from '../core/dom.js';
@@ -10,8 +10,8 @@ import { baseOf, nameOf, called, pointText } from '../shared/scene-model.js';
 import { besideSign, connected } from '../shared/campaign.js';
 import {
   UNITS,
+  UNITS_TALL,
   LIGHT_LIFT,
-  HELD_DROP,
   BUBBLE_GAP,
   headY,
   tallU,
@@ -275,32 +275,18 @@ export function renderStage(root, scene, o = {}) {
 
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
   const faces = (e) => e.flip !== (e.face || (o.facing && o.facing.get(e.id)) || 0) < 0; // mirrored: flipped by the Director, walking to the left right now, or facing an opponent
-  /** Where a thing is drawn: a tied thing follows whatever it is tied to, in front of or behind it. */
+  /** Where a thing is on the stage. A tied thing follows whatever it is tied to: it is drawn inside it (see the end of
+   * the loop below), so it moves with it exactly; this says where that is, for its light, its name and its line. */
   const spot = (e) => {
     const p = e.tie && byId.get(e.tie.to);
     const lift = (e.layer || 0) * 3000; // sent to the back / brought to the front by the Director
     const dy = (e.base && e.base.dy) || 0; // layered by its base line, not by where the picture happens to end
     if (!p || p === e || p.tie) return { x: e.x, y: e.y, z: Math.round((e.y + dy) * 1000) + 1 + (e.base ? 1 : 0) + lift };
-    if (e.tie.hand && isDoll(p.asset)) {
-      /* held in a hand: it goes where the hand goes, and turns with the arm */
-      const m = faces(p) ? -1 : 1,
-        hp = handPoint(p, e.tie.hand, m < 0);
-      return {
-        x: hp.x + e.tie.dx * p.scale * m,
-        y: hp.y + HELD_DROP * e.scale + e.tie.dy * p.scale,
-        z: Math.round(p.y * 1000) + 1 + (p.layer || 0) * 3000 + (e.tie.front ? 2 : -1),
-        held: p,
-        rot: hp.a,
-      };
-    }
-    return {
-      x: p.x + e.tie.dx * p.scale * (faces(p) ? -1 : 1),
-      y: p.y + e.tie.dy * p.scale,
-      z: Math.round(p.y * 1000) + 1 + (p.layer || 0) * 3000 + (e.tie.front ? 1 : -1),
-      held: p,
-    };
+    if (e.tie.hand && isDoll(p.asset)) return { ...heldAt(p, e, faces(p)), held: p, hand: true }; // in a hand: it turns with the arm
+    return { x: p.x + e.tie.dx * p.scale * (faces(p) ? -1 : 1), y: p.y + e.tie.dy * p.scale, held: p };
   };
   const live = new Set(),
+    inside = new Map(), // tied things: drawn inside what carries them { held, hand, front }
     floatOf = new Map(),
     named = new Map(); // where the name of each named thing goes
   for (const f of o.floats || []) if (!floatOf.has(f.id)) floatOf.set(f.id, f);
@@ -355,8 +341,8 @@ export function renderStage(root, scene, o = {}) {
     );
     if (el.dataset.name !== name) el.dataset.name = name; // shown when the pointer is over it — only once the Director has named it
     setClass(fxw, 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : ''));
-    put(fxw.firstChild, 'rotate', `${(e.rot || 0) + (at.rot || 0)}deg`);
-    put(fxw.firstChild, 'scale', faces(e) !== !!(at.held && faces(at.held)) ? '-1 1' : ''); // mirrored at once: nobody is seen turning round
+    put(fxw.firstChild, 'rotate', `${e.rot || 0}deg`); // in a hand, the arm turns it as well
+    put(fxw.firstChild, 'scale', faces(e) !== !!(at.held && !at.hand && faces(at.held)) ? '-1 1' : ''); // mirrored at once: nobody is seen turning round (a hand mirrors what it holds)
     if (name) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
     setText(emote, e.emote || '');
     put(hp, 'display', e.hp == null ? 'none' : 'block');
@@ -368,10 +354,24 @@ export function renderStage(root, scene, o = {}) {
       fl.style.color = f ? f.c : '';
       fl.className = f && f.big ? 'float big' : 'float'; // a critical or heavy blow, with Dramatic Battle Effects
     }
-    put(el, 'left', pct(at.x));
-    put(el, 'top', pct(at.y));
+    if (at.hand) {
+      /* in a hand: placed in the hand's socket (core/dolls.js) */
+      const pl = heldPlace(at.held, e);
+      put(el, 'left', pl.left + '%');
+      put(el, 'top', pl.top + '%');
+      put(el, 'zIndex', '');
+    } else if (at.held) {
+      /* carried: placed from the carrier's foot, in front of it or behind it */
+      put(el, 'left', `calc(50% + var(--u) * ${e.tie.dx * at.held.scale * (faces(at.held) ? -1 : 1) * UNITS})`);
+      put(el, 'top', `calc(100% + var(--u) * ${e.tie.dy * at.held.scale * UNITS_TALL})`);
+      put(el, 'zIndex', e.tie.front ? '1' : '-1');
+    } else {
+      put(el, 'left', pct(at.x));
+      put(el, 'top', pct(at.y));
+      put(el, 'zIndex', at.z);
+    }
     put(el, 'fontSize', spriteFont(e.scale));
-    put(el, 'zIndex', at.z);
+    if (at.held) inside.set(e.id, { held: at.held.id, hand: at.hand && e.tie.hand, front: e.tie.front });
   }
   /* names: of whatever the pointer is over, and of everything the Player may choose from */
   root._named = named;
@@ -436,6 +436,19 @@ export function renderStage(root, scene, o = {}) {
       el.remove();
       root._els.delete(id);
     }
+  /* a tied thing lives inside what carries it — a hand's socket, or the carrier itself — so it moves with it exactly,
+     whatever moves it (a pose and its swing, a walk, a blow, a move, the camera); everything else stands on the floor */
+  for (const [id, el] of root._els) {
+    const t = inside.get(id),
+      carrier = t && root._els.get(t.held);
+    let box = ents;
+    if (carrier) {
+      const fxw = carrier.firstChild,
+        doll = fxw.firstChild;
+      box = t.hand && doll && doll.classList.contains('doll') ? dollSocket(doll, t.hand, t.front) : fxw;
+    }
+    if (el.parentNode !== box) box.append(el);
+  }
 
   const size = (n) => (n > 100 ? ' xlong' : n > 45 ? ' long' : ''); // longer text is set smaller and wider, so it never fills the stage
   const speakers = scene.entities.filter((e) => e.say && !e.gone).sort((a, b) => (b.id === o.speaker) - (a.id === o.speaker)); // whoever speaks now gets the best spot

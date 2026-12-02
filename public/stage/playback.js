@@ -9,9 +9,18 @@ import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
 import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_LINE_MS, levelupMs, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
 const ENCOUNTER_MS = 1000; // a dramatic battle's opening swirl, before its card shows
 
-/** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it. */
-const LOOKS = ['scale', 'rot', 'flip', 'fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
+/** Where a thing stands, how big it is, how it is turned and mirrored. Nothing slides across the stage unless the Director
+ * chose a move for it (a track: walk, glide, a recorded path, entering, the Player's walk): any other change of these
+ * happens at once, when the step begins — the first step of a Director's turn right when its opening look at the old
+ * scene ends. A thing with a move in the step stands where that move begins. */
+const PLACE = ['x', 'y', 'scale', 'rot', 'flip'];
+/** How a thing looks, as far as a step can change it: shown as before until the step plays, then as the step left it
+ * (a paper doll swings into its new pose: that is the "Pose it" of Move or animate). */
+const LOOKS = ['fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
 const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
+
+/** A moment as it stands once it has played: a Player's turn tells no narration (it was the Director's, heard before). */
+const settled = (sc, o) => (o.by === 'player' && sc.narration ? { ...sc, narration: '' } : sc);
 
 /**
  * Present the step from scene `before` to scene `after`: things glide, recorded
@@ -21,7 +30,7 @@ const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
 export function playCut(root, before, after, o, done) {
   const { skip, total } = cut(root, before, after, o, () => {
     root.classList.remove('cut', 'fade', 'encounter');
-    renderStage(root, after, o);
+    renderStage(root, settled(after, o), o);
     if (done) done();
   });
   return { skip, total };
@@ -36,16 +45,16 @@ function cut(root, before, after, o, end) {
   const tracks = after.tracks,
     tracked = new Set(tracks.map((t) => t.id));
   const trackEnd = Math.max(0, ...tracks.map((t) => t.pts[t.pts.length - 3]));
-  let moved = false;
+  const trackOf = new Map(tracks.map((t) => [t.id, t.pts]));
+  let moved = false; // something comes or goes: the step takes a moment for it
   for (const e of frame.entities) {
     const p = prev.get(e.id);
     if (!p || p.say !== e.say) e.say = ''; // unchanged lines simply stay up; new ones appear in turn
     e.emote = p ? p.emote : '';
     e.once = '';
-    if (p) {
-      if (p.x !== e.x || p.y !== e.y || p.scale !== e.scale || p.rot !== e.rot) moved = true;
-      Object.assign(e, { x: p.x, y: p.y }, pick(p, LOOKS)); // it starts as it was, and changes when the step plays
-    } else if (before) {
+    if (p)
+      Object.assign(e, pick(p, PLACE), pick(p, LOOKS)); // it starts as it was, and changes when the step plays
+    else if (before) {
       e.fresh = true;
       moved = true;
     }
@@ -57,7 +66,8 @@ function cut(root, before, after, o, end) {
       moved = true;
     }
   const byId = new Map(frame.entities.map((e) => [e.id, e]));
-  const sameNarr = !!before && before.narration === after.narration;
+  const told = o.by !== 'player', // a Player's turn plays no narration: what the Director narrated was heard in their own turn
+    sameNarr = told && !!before && before.narration === after.narration;
   Object.assign(frame, playerFields(), {
     roll: null,
     narration: sameNarr ? after.narration : '',
@@ -80,10 +90,21 @@ function cut(root, before, after, o, end) {
   /* a Director's turn opens on the scene as the Player left it, for a moment: then it is clear what changes */
   const lead = o.by === 'director' && before && !(o.frameNo > 1) && !o.noLead ? LEAD_MS : 0;
   let t = lead;
+  /** Where things stand, at once: as the step left them, or where their chosen move begins. */
+  const place = () => {
+    for (const e of frame.entities) {
+      const f = fin.get(e.id),
+        tr = trackOf.get(e.id);
+      if (!f) continue;
+      Object.assign(e, pick(f, PLACE));
+      if (tr) Object.assign(e, { x: tr[1], y: tr[2] });
+    }
+  };
   const swap = () => {
     frame.backdrop = after.backdrop;
     frame.level = after.level;
     frame.exits = after.exits;
+    place();
   };
   if (after.travel) {
     // "Traveling to ..." between two places
@@ -106,7 +127,8 @@ function cut(root, before, after, o, end) {
     at(lead + 380, swap);
     at(lead + 760, () => root.classList.remove('fade'));
     t = lead + 760;
-  } else swap();
+  } else if (lead) at(lead, swap);
+  else swap(); // before anything is drawn: the step begins with things where they are
   if (after.card && after.battle && after.battle.dramatic && !(before && before.battle)) {
     /* a battle begins with Dramatic Battle Effects: the world swirls away into black, then the card (same time as a card) */
     const t0 = t;
@@ -161,16 +183,9 @@ function cut(root, before, after, o, end) {
           }
         } // newcomers pop in
         e.fresh = false;
-        if (e.tracked || f.x !== e.x || f.y !== e.y) {
-          e.walk = true;
-          e.face = Math.sign(f.x - e.x);
-        } // on the move: bob along, face the way it goes
+        if (e.tracked) e.walk = true; // on its chosen way: it bobs along, facing the way it goes (see the track below)
         Object.assign(e, { once: f.once, hp: f.hp, maxHp: f.maxHp, tie: f.tie }, pick(f, LOOKS)); // a paper doll swings into its new pose
         if (!f.say) e.emote = f.emote;
-        if (!e.tracked) {
-          e.x = f.x;
-          e.y = f.y;
-        }
       }
       if (after.burst) burst(root, after.burst, tl.later);
       if (after.sfx && o.sfx) o.sfx(after.sfx);
@@ -307,7 +322,7 @@ function cut(root, before, after, o, end) {
       frame.roll = after.roll;
     });
   }
-  if (after.narration && !sameNarr) {
+  if (told && after.narration && !sameNarr) {
     frame.narrLen = after.narration.length;
     types.push({ t0: t, id: null, text: after.narration, n: 0 });
     t += Math.min(8000, after.narration.length * 22 + Math.max(1300, 700 + 26 * after.narration.length));
@@ -396,12 +411,13 @@ export function playTurn(root, before, after, o, done) {
         cur = null;
         root.classList.remove('cut', 'fade', 'encounter');
         if (stopped) return; // skipped: the turn draws its own end
-        renderStage(root, frame, fo);
+        renderStage(root, settled(frame, fo), fo);
         wait = setTimeout(next, 220 / (o.speed || 1));
       })),
     );
   };
   renderStage(root, before || frames[0], o); // make sure the stage exists before the bars are labelled
+  void root.offsetWidth; // the stage stands as the turn began, at once: nothing glides into the film from what was shown before
   root.classList.add('cine');
   if (bars()[0]) bars()[0].textContent = o.who ? `${o.who}${frames.length > 1 ? `  ·  ${frames.length} moments` : ''}  ·  click to skip` : '';
   next();
@@ -412,7 +428,7 @@ export function playTurn(root, before, after, o, done) {
       clearTimeout(wait);
       if (cur) cur.skip();
       for (const c of played) c.flush();
-      renderStage(root, after, o); // straight to how the turn ends, drawn once
+      renderStage(root, settled(after, o), o); // straight to how the turn ends, drawn once
       end();
     },
   };

@@ -1,7 +1,8 @@
 /*
  * Every screen of the Director's question tree, by the name used in G.path — the one place to look them up.
  *
- *   story/      the step's menu (root) and the questions the Player's turn left, story settings, Claude
+ *   story/      the step's menu (root) and the questions the Player's turn left, story settings (and the Player's
+ *               controls in an adventure: actionui), Claude
  *   thing/      one character or thing: its tools (hub), moving and speaking (motion), fighting (fight),
  *               being clicked, tied, standing somewhere (behaviour)
  *   add.js      "Add something"            exit.js   a way out to another scene
@@ -12,6 +13,7 @@
  */
 import { screenRoot } from './story/root.js';
 import { screenRules } from './story/settings.js';
+import { screenActionUi } from './story/actionui.js';
 import { screenClaude } from './story/claude.js';
 import { screenThing } from './thing/hub.js';
 import { screenFight } from './thing/fight.js';
@@ -39,6 +41,7 @@ export const SCREENS = {
   root: screenRoot,
   /* the story */
   rules: screenRules,
+  actionui: screenActionUi, // the Player's controls in an adventure
   claude: screenClaude,
   /* one thing */
   thing: screenThing,

@@ -376,6 +376,7 @@ try {
       turnSeconds: 90,
       keepSets: true,
       actLine: false,
+      actionUi: { style: 'grid', place: 'nowhere', verbs: [{ v: 'Pick up', name: 'Take' }, { v: 'Use' }, { v: 'Dance' }], theme: 'amber' }, // the Player's controls
       rules: { modules: { inventory: true, dice: true }, player: 'limited' },
       info: { title: 'The Long Night', text: 'Line one.\nLine two.\n\nLine four.', image: 'c:' + svg.asset.id, onTop: true },
     });
@@ -428,7 +429,23 @@ try {
     assert.deepEqual(ids(s.scene.entities), ['hero', 'k']);
     assert.equal(s.scene.sheet.stats[0].value, 4);
     assert.equal(s.scene.sheet.inv[0].name, 'Key');
-    assert.deepEqual(s.settings, { turnSeconds: 90, keepSets: true, actLine: false });
+    assert.deepEqual(s.settings, {
+      turnSeconds: 90,
+      keepSets: true,
+      actLine: false,
+      actionUi: {
+        style: 'grid',
+        place: 'below', // a place the style does not have: its own
+        verbs: [
+          { v: 'Pick up', name: 'Take' },
+          { v: 'Use', name: 'Use' },
+        ], // an action there is none of: dropped
+        size: 'm',
+        inv: true,
+        line: true,
+        theme: 'amber',
+      },
+    });
     assert.equal(s.rules.player, 'limited');
     assert.equal(s.rules.modules.dice, true);
     assert.equal(s.info.title, 'The Long Night');
