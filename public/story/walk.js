@@ -17,6 +17,7 @@ export function stopWalkAnim() {
 }
 /** Send the hero to (x,y). It finds its own way around walls and solid things and walks there at an easy pace. */
 export function walkHero(x, y) {
+  closeNote(); // walking on: what a thing answered has been read
   const me = hero(app.draft),
     st = heroStart() || me;
   const track = findWalk(app.draft, st.x, st.y, x, clamp(y, 0.08, 1));
@@ -148,18 +149,23 @@ function react(e, verb) {
   }
   app.draft.reacted = [...(app.draft.reacted || []).filter((r) => !(r.id === e.id && r.verb === verb)), { id: e.id, verb }].slice(-8);
   if (re.text) note(`${verb}: ${called(e)}`, re.text);
-  else closeOverlay('reaction');
+  else closeNote();
   audio.sfx('pop');
   changed();
   return true;
 }
-/** A note over the stage that the Player clicks away: what a thing answered, or why nothing happened. */
+/** A note over the stage: what a thing answered, or why nothing happened. It goes when the Player clicks it, walks or
+ * does something else, and by itself once there was time to read it. */
+let noteTimer = 0;
 function note(title, text) {
-  closeOverlay('reaction');
-  const close = () => closeOverlay('reaction');
-  const box = openOverlay('reaction', { parent: 'stage', closeOn: ['turn'], onEscape: close });
-  box.onclick = close;
+  closeNote();
+  const box = openOverlay('reaction', { parent: 'stage', closeOn: ['turn'], onEscape: closeNote, onClose: () => clearTimeout(noteTimer) });
+  box.onclick = closeNote;
   box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, 'click to close'));
+  noteTimer = setTimeout(closeNote, Math.min(14000, 3500 + 55 * (title.length + text.length)));
+}
+export function closeNote() {
+  closeOverlay('reaction');
 }
 /**
  * In an adventure a turn holds one walk and one action. The action is whichever came last: something aimed at the
@@ -180,6 +186,7 @@ export function oneAction(kind) {
  * this action on this thing, it shows at once too. Anything else is told to the Director with the turn (draft.point).
  */
 export function intend(verb, what, p) {
+  closeNote(); // doing something else: the last answer goes (a new one may come)
   if (verb === 'Walk') {
     if (app.draft.walked) return toast('You have already walked this turn — take the walk back to go somewhere else');
     const y = standBelow(p.x, p.y);

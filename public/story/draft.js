@@ -18,8 +18,8 @@ export function freshDraft() {
     endStep(d, { narration: true, choices: true, steps: true, ask: true, lines: 'all', once: true, temp: true });
     if (d.roll && d.roll.by === 'director') d.roll = null;
   } else {
-    const me = hero(d);
-    if (me) me.say = '';
+    for (const e of d.entities) e.say = ''; // the Director's lines were heard as the turn played (the recap keeps them)
+    d.narration = '';
     Object.assign(d, playerFields(), { heroTrack: null, walked: false, reply: null, act: null, equip: null, openInspect: '', leftInspect: false });
     if (d.roll && d.roll.by === 'player') d.roll = null;
   }

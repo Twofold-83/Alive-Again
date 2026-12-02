@@ -120,8 +120,11 @@ function renderTitle() {
 }
 
 /* ---------- panel ---------- */
+/** What was said and narrated last: kept here once the stage has let it go (stage/talk.js). */
 function recap(scene) {
   const lines = [];
+  if (scene.roll && scene.roll.by === 'director')
+    lines.push(h('div', { class: 'dim' }, `${app.S.names.director} rolled ${scene.roll.value} (d${scene.roll.sides})`));
   if (scene.narration) lines.push(h('div', {}, h('i', {}, scene.narration)));
   for (const e of scene.entities) if (e.say) lines.push(h('div', {}, glyphNode(app.code, e.asset, 'mini'), ' “' + e.say + '”'));
   return lines.length ? h('div', { class: 'card recap' }, lines) : null;

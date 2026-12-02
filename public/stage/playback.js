@@ -13,6 +13,9 @@ const ENCOUNTER_MS = 1000; // a dramatic battle's opening swirl, before its card
 const LOOKS = ['scale', 'rot', 'flip', 'fx', 'pose', 'feel', 'view', 'used', 'glow', 'shine'];
 const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
 
+/** A moment as it stands once it has played: a Player's turn tells no narration (it was the Director's, heard before). */
+const settled = (sc, o) => (o.by === 'player' && sc.narration ? { ...sc, narration: '' } : sc);
+
 /**
  * Present the step from scene `before` to scene `after`: things glide, recorded
  * moves play, new drawing draws itself, lines appear one after another.
@@ -21,7 +24,7 @@ const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
 export function playCut(root, before, after, o, done) {
   const { skip, total } = cut(root, before, after, o, () => {
     root.classList.remove('cut', 'fade', 'encounter');
-    renderStage(root, after, o);
+    renderStage(root, settled(after, o), o);
     if (done) done();
   });
   return { skip, total };
@@ -57,7 +60,8 @@ function cut(root, before, after, o, end) {
       moved = true;
     }
   const byId = new Map(frame.entities.map((e) => [e.id, e]));
-  const sameNarr = !!before && before.narration === after.narration;
+  const told = o.by !== 'player', // a Player's turn plays no narration: what the Director narrated was heard in their own turn
+    sameNarr = told && !!before && before.narration === after.narration;
   Object.assign(frame, playerFields(), {
     roll: null,
     narration: sameNarr ? after.narration : '',
@@ -307,7 +311,7 @@ function cut(root, before, after, o, end) {
       frame.roll = after.roll;
     });
   }
-  if (after.narration && !sameNarr) {
+  if (told && after.narration && !sameNarr) {
     frame.narrLen = after.narration.length;
     types.push({ t0: t, id: null, text: after.narration, n: 0 });
     t += Math.min(8000, after.narration.length * 22 + Math.max(1300, 700 + 26 * after.narration.length));
@@ -396,7 +400,7 @@ export function playTurn(root, before, after, o, done) {
         cur = null;
         root.classList.remove('cut', 'fade', 'encounter');
         if (stopped) return; // skipped: the turn draws its own end
-        renderStage(root, frame, fo);
+        renderStage(root, settled(frame, fo), fo);
         wait = setTimeout(next, 220 / (o.speed || 1));
       })),
     );
@@ -412,7 +416,7 @@ export function playTurn(root, before, after, o, done) {
       clearTimeout(wait);
       if (cur) cur.skip();
       for (const c of played) c.flush();
-      renderStage(root, after, o); // straight to how the turn ends, drawn once
+      renderStage(root, settled(after, o), o); // straight to how the turn ends, drawn once
       end();
     },
   };

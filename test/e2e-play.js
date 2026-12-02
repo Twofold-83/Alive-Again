@@ -49,7 +49,8 @@ suite('E2E-PLAY', 3123, async (t) => {
   assert.equal(await P.p.locator('#stage .ent').count(), 2);
   assert(await P.p.evaluate(() => window.__title), 'the story opened on its title');
   assert(await P.p.isHidden('#titleScreen'));
-  assert.match(await P.p.textContent('.strip.narr'), /dark forest/);
+  assert.equal(await P.p.textContent('#stage .strip.narr'), '', 'the narration went with the playback…');
+  assert.match(await P.p.textContent('#panel .recap'), /dark forest/, '…and stays in the recap beside the stage');
   const [hx] = await P.heroPos();
   await P.p.mouse.click(600, 400);
   assert.equal((await P.heroPos())[0], hx, 'clicking the stage alone does not move the hero');
@@ -74,7 +75,7 @@ suite('E2E-PLAY', 3123, async (t) => {
     const t = sc.tracks[0].pts;
     assert(t[t.length - 3] > 1000, 'at walking pace: ' + t[t.length - 3] + ' ms');
   }
-  assert.match(await D.p.textContent('.strip.act'), /Who are you\?.*draws a sword/s);
+  assert.equal(await D.p.textContent('#stage .strip.act'), '', 'what the Player did is told in the panel, not left on the stage');
   assert.equal(await D.p.textContent('#stage .bubbles'), '', 'no speech bubble left on stage at the start of the Director’s turn');
   // step 1: a line, a shake and a boom together
   await D.opt('Someone speaks');

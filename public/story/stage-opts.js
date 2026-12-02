@@ -1,6 +1,7 @@
 /* How the main stage is drawn for whoever is looking: what is selected, what the Director's open screen needs on
  * the stage (recording, drawing, bases), what the Player has aimed at. paint() draws it. */
 import { renderStage } from '../stage/render.js';
+import { quietStage } from '../stage/talk.js';
 import { facing, livingFoes } from '../shared/battle.js';
 import { guidedTool } from './guided.js';
 import { app, stage, shown, directing, heroTurn, playerMode } from '../core/state.js';
@@ -36,7 +37,11 @@ export function stageOpts() {
     dest: heroTurn() && d.walked && d.heroTrack ? { x: d.heroTrack[d.heroTrack.length - 2], y: d.heroTrack[d.heroTrack.length - 1] } : null,
   };
 }
-/** Draw the stage as it stands (not while a cut plays on it). */
+/** Draw the stage as it stands (not while a cut plays on it). No talk is left over from a turn that has played: only
+ * what whoever's turn it is writes right now is on it (stage/talk.js). */
 export function paint() {
-  if (!app.cut && app.S) renderStage(stage, shown(), stageOpts());
+  if (app.cut || !app.S) return;
+  const writer = heroTurn() ? 'hero' : directing() ? 'director' : '',
+    o = stageOpts();
+  renderStage(stage, quietStage(shown(), writer), writer === 'hero' ? o : { ...o, noAct: true }); // what the Player did: told in the Director's panel
 }
