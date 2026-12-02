@@ -14,7 +14,7 @@ import { send } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { glyphNode } from '../core/picture.js';
 import { isDoll, dollNode } from '../core/dolls.js';
-import { treeOf, nodeOf, stepTalk, speakerOf, SAY_LEN } from '../shared/dialogue.js';
+import { treeOf, nodeOf, stepTalk, speakerOf, freeWords, SAY_LEN } from '../shared/dialogue.js';
 import { changed } from './draft.js';
 import { submit } from './turn.js';
 import { oneAction } from './walk.js';
@@ -82,8 +82,9 @@ function current() {
   const S = app.S;
   if (!S || S.ended || app.cut || app.fight || S.scene.battle) return null;
   if (S.you === 'director') {
+    if (G.step.dlgTry && G.path[G.path.length - 1] !== 'dialogue') G.step.dlgTry = null; // the test-read belongs to the editor
     const t = directing() && G.step.dlgTry;
-    if (!t || G.path[G.path.length - 1] !== 'dialogue') return null; // the test-read belongs to the editor
+    if (!t) return null;
     const tree = treeOf(trees(), t.tree),
       node = nodeOf(tree, t.node);
     return (
@@ -98,7 +99,8 @@ function current() {
     node = nodeOf(tree, talk && talk.node);
   if (!node) return null;
   if (mine && !app.submitting) return { tree, node, talk, scene, mode: 'play', heard: scene.talkHeard || '' };
-  return talk.said ? { tree, node, talk, scene, mode: 'wait', heard: talk.said } : null; // waiting: only while their own words are with the Director
+  const waiting = mine ? !!talk.said : !!freeWords(scene); // only while their own words are with the Director
+  return waiting ? { tree, node, talk, scene, mode: 'wait', heard: talk.said } : null;
 }
 
 /* the line is typed out once per line shown; the answers come when it is done (a click finishes it) */
@@ -257,18 +259,20 @@ function build(el, v, sp) {
         : h(
             'ol',
             { class: 'dlganswers' },
-            node.answers.map((a, i) =>
-              h(
-                'li',
-                {},
+            node.answers
+              .filter((a) => a.text) // an answer not written yet is not offered
+              .map((a, i) =>
                 h(
-                  'button',
-                  { 'data-answer': a.id, class: asked.has(a.id) ? 'asked' : '', onclick: () => choose(v, a) },
-                  h('span', { class: 'dlgno' }, `${i + 1}.`),
-                  h('span', {}, a.text || '…'),
+                  'li',
+                  {},
+                  h(
+                    'button',
+                    { 'data-answer': a.id, class: asked.has(a.id) ? 'asked' : '', onclick: () => choose(v, a) },
+                    h('span', { class: 'dlgno' }, `${i + 1}.`),
+                    h('span', {}, a.text || '…'),
+                  ),
                 ),
               ),
-            ),
             node.free &&
               h(
                 'li',
@@ -276,7 +280,7 @@ function build(el, v, sp) {
                 h(
                   'button',
                   { id: 'talkFree', class: 'dlgfree', disabled: mode === 'try', onclick: () => own(true) },
-                  h('span', { class: 'dlgno' }, `${node.answers.length + 1}.`),
+                  h('span', { class: 'dlgno' }, `${node.answers.filter((a) => a.text).length + 1}.`),
                   h('span', {}, mode === 'try' ? 'Say something else… (the Player types it, and you answer)' : 'Say something else…'),
                 ),
               ),

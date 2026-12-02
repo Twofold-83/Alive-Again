@@ -245,7 +245,7 @@ function oneTree(kit, list, tree) {
       '＋ Line',
     ),
     note(
-      `${S.names.player} sees the lines and answers, never your notes. A line without answers ends the conversation after it is said — unless own words are allowed there.`,
+      `${S.names.player} sees the lines and answers, never your notes. After a line without answers they can only leave — or, where you allow it, answer in their own words.`,
     ),
     h(
       'div',

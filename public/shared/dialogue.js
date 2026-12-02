@@ -94,6 +94,8 @@ export function treeOfThing(e, verb) {
   for (const r of Object.values(re)) if (r && r.dialogue) return r.dialogue;
   return '';
 }
+/** Does this thing open that tree (by any of its reactions)? */
+export const opensTree = (e, id) => !!(e && e.active && e.active.re && Object.values(e.active.re).some((r) => r && r.dialogue === id));
 /** The trees the Player may meet on this stage: those its visible things open, and the conversation going on. */
 export function treesOnStage(scene) {
   const want = new Set();
@@ -123,7 +125,7 @@ export function stepTalk(trees, scene, talk, s) {
   if (s.open) {
     const e = scene.entities.find((x) => x.id === s.open && x.id !== scene.heroId && !x.hidden),
       first = nodeOf(tree, tree.start);
-    if (!e || !first || treeOfThing(e) !== tree.id) return null;
+    if (!e || !first || !opensTree(e, tree.id)) return null;
     return {
       talk: { tree: tree.id, node: first.id, with: e.id, said: '' },
       rec: { t: tree.id, who: e.name || tree.name, open: true, a: first.line },
