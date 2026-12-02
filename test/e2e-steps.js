@@ -62,7 +62,8 @@ suite(
     // reset step: only step 3 is undone
     await p.click('#resetStep');
     assert.equal(await p.textContent('#stage .bubbles'), '');
-    assert.match(await p.textContent('.strip.narr'), /old man looks up/);
+    assert.equal(await p.textContent('.strip.narr'), '', 'a narration belongs to its own step: step 3 starts without one');
+    assert.equal(await p.locator('.stepchip').count(), 3, 'the two steps before it are kept (and this one)');
     assert.match(await p.textContent('.gtitle'), /Step 3/);
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');

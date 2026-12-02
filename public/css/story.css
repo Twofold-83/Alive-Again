@@ -899,6 +899,9 @@ button.foe.on {
   color: var(--dim);
   text-align: right;
 }
+.invface {
+  display: none; /* the phone's (css/phone.css): on a computer the hero stands large in the middle */
+}
 .invhero {
   display: flex;
   align-items: flex-end;

@@ -91,6 +91,12 @@ function draw() {
     h(
       'div',
       { class: 'invbar' },
+      me &&
+        h(
+          'span',
+          { class: 'invface' },
+          isDoll(me.asset) ? dollNode(me.asset, 'invdoll', me.pose, me.feel) : glyphNode(app.code, me.asset, 'invdoll'),
+        ),
       h('b', {}, `${app.S.names.player}`),
       h(
         'span',

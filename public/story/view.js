@@ -148,9 +148,11 @@ function recap(scene) {
   const lines = [];
   if (scene.roll && scene.roll.by === 'director')
     lines.push(h('div', { class: 'dim' }, `${app.S.names.director} rolled ${scene.roll.value} (d${scene.roll.sides})`));
+  let told = ''; // (an older story carried a step's narration into the steps after it: listed once)
   for (const f of [...(scene.steps || []), scene]) {
     if (f.card) lines.push(h('div', { class: 'dim' }, '— ' + f.card + ' —'));
-    if (f.narration) lines.push(h('div', {}, h('i', {}, f.narration)));
+    if (f.narration && f.narration !== told) lines.push(h('div', {}, h('i', {}, f.narration)));
+    told = f.narration || '';
     for (const e of f.entities) if (e.say) lines.push(h('div', {}, glyphNode(app.code, e.asset, 'mini'), ' “' + e.say + '”'));
   }
   return lines.length ? h('div', { class: 'card recap' }, lines) : null;

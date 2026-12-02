@@ -17,19 +17,7 @@ export function renderSheet() {
     play = heroTurn(),
     items = m.inventory && !barHoldsItems(); // (the Player's action bar may hold the things carried instead)
   /* drawn again only when something on it changed */
-  const key = JSON.stringify([
-    app.code,
-    app.S.assets.length,
-    m.stats,
-    m.points,
-    items,
-    sc.sheet,
-    sc.use,
-    edit,
-    play,
-    edit && app.selInv,
-    app.ui.verb,
-  ]);
+  const key = JSON.stringify([app.code, app.S.assets.length, m.stats, m.points, items, sc.sheet, sc.use, edit, play, edit && app.selInv]);
   if (key === lastKey) return;
   lastKey = key;
   const kids = [];

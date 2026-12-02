@@ -783,6 +783,49 @@ body.phone .invslot .invpic {
 body.phone .invhero {
   display: none;
 }
+body.phone .invface {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 44px;
+  margin: -4px 0;
+  overflow: hidden;
+}
+body.phone .invface .doll {
+  font-size: 42px;
+}
+body.phone .invface img.invdoll {
+  height: 40px;
+  width: auto;
+  image-rendering: pixelated;
+}
+/* the bar and the stats fit the width: a long name of a stat gives way, never the numbers */
+body.phone .invbar {
+  gap: 10px;
+  padding: 4px 8px;
+}
+body.phone .invbar .invhp {
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+body.phone .invbar > .grow {
+  display: none;
+}
+body.phone .invbar > .dim {
+  white-space: nowrap;
+}
+body.phone .invstat {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 3px 6px;
+}
+body.phone .invstat span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 body.phone .invscreen {
   padding: 8px;
 }
