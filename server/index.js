@@ -144,10 +144,16 @@ async function handle(req, res) {
   }
   if (what === 'summary' && req.method === 'GET') {
     /* "Continue" on the start screen: a story of this browser, in one line (nothing of what happens in it) */
-    const you = roleOf(room, url.searchParams.get('token'));
+    const you = roleOf(room, url.searchParams.get('token')),
+      other = you === 'player' ? 'director' : 'player';
     return json(res, 200, {
       code: room.code,
       title: (room.info && room.info.title) || (room.camp && room.camp.name) || '',
+      story: (room.info && room.info.title) || '', // its title screen
+      name: (room.camp && room.camp.name) || '', // its campaign
+      kind: room.rules.type,
+      how: room.hotseat ? 'both' : room.bot ? 'solo' : 'pair',
+      other: room.tokens[other] ? room.names[other] : '', // who plays the other side
       turn: room.turn,
       whose: room.whose,
       you,

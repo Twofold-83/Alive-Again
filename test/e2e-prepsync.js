@@ -158,5 +158,20 @@ suite('E2E-PREPSYNC', 3177, async (t) => {
   await x.until(async () => (await lib()).filter((c) => /^Lighthouse/.test(c.name)).length === 3, { what: 'three of them' });
   const ids = (await lib()).filter((c) => /^Lighthouse/.test(c.name)).map((c) => c.id);
   assert.equal(new Set(ids).size, 3, 'each with an id of its own');
+
+  /* ---- a file of another kind is said about in the list it was opened from (not under the menu) ---- */
+  const room = path.join(dir, 'Cellar.twofold-room.json');
+  fs.writeFileSync(room, JSON.stringify({ twofoldRoom: 1, name: 'Cellar', scene: { entities: [] } }));
+  await p.goto(t.base);
+  await p.click('#prepCampaign');
+  const [fr] = await Promise.all([p.waitForEvent('filechooser'), p.click('#prepChoose button:has-text("Open a file")')]);
+  await fr.setFiles(room);
+  await p.waitForSelector('#prepChoose .err:has-text("That file is a room, not a campaign")');
   fs.rmSync(dir, { recursive: true, force: true });
+
+  /* ---- the invite screen does not offer a kind of story (the story has one) ---- */
+  const z = await t.open();
+  await z.p.goto(`${t.base}/#${s1}`);
+  await z.p.waitForSelector('#invite:not([hidden])');
+  assert(await z.p.isHidden('#typePick'), 'no kind of story to pick when joining');
 });

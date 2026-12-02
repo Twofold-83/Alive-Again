@@ -213,13 +213,13 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   );
   await ctx.close();
 
-  /* ---- Continue on the start screen: the stories still open, with their titles ---- */
+  /* ---- Continue on the start screen: the stories still open — a preparation by the name of its campaign ---- */
   await close();
   await act('settings', { info: { title: 'The long night', text: '' } });
   await p.goto(t.base);
   await p.click('#continueGame');
   await p.waitForSelector(`#savedGames .row[data-code="${code}"]`);
-  assert.match(await p.textContent(`#savedGames .row[data-code="${code}"]`), /The long night/);
+  assert.match(await p.textContent(`#savedGames .row[data-code="${code}"]`), /“Night shift”.*preparing a campaign/);
   await p.click(`#savedGames .row[data-code="${code}"] button:has-text("Continue")`);
   await p.waitForSelector('.gopts');
   assert.equal(await p.evaluate(() => location.hash.slice(1)), code, 'back in the story');

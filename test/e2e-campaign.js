@@ -92,11 +92,22 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
 
   /* ---- (1) a new two-player story, started with it ---- */
   await p.goto(t.base);
+  /* the whole menu can be reached on a 1366×768 screen: its top is not above the window */
+  assert((await p.locator('#devicePick').boundingBox()).y >= 0, 'the top of the start menu is on the screen');
   await p.click('#typeFree');
   await p.waitForSelector('#startRow:not([hidden])');
   await p.selectOption('#startWith', kept.id);
   assert.match(await p.getAttribute('#typeAdventure', 'class'), /\bon\b/, 'the kind of story follows the campaign');
   assert.match(await p.textContent('#startNote'), /Idol hunt/);
+  /* the Player's starts never take the campaign, and say so */
+  assert.match(await p.textContent('#soloPlayer small'), /on an empty stage/);
+  assert.match(await p.textContent('#newPlayer small'), /on an empty stage/);
+  /* another kind of story, chosen by hand, lets go of the campaign */
+  await p.click('#typeFree');
+  assert.equal(await p.inputValue('#startWith'), '', 'Free play: no Adventure campaign picked');
+  assert.doesNotMatch(await p.textContent('#soloPlayer small'), /empty stage/);
+  await p.selectOption('#startWith', kept.id);
+  assert.match(await p.getAttribute('#typeAdventure', 'class'), /\bon\b/);
   await p.click('#newDirector');
   await p.waitForSelector('.gopts');
   let s = await same('a story started with it');

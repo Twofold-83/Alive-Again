@@ -19,6 +19,14 @@ import { closeOverview } from '../build/overview.js';
 const nameEl = $('#name'),
   codeEl = $('#joinCode'),
   errEl = $('#homeErr');
+/** Something went wrong on the start screen: said in the list that is open (where the person is looking), or under
+ * the menu, brought into view. */
+function homeError(msg) {
+  const box = [$('#prepChoose'), $('#savedGames')].find((b) => !b.hidden);
+  if (box) return sayIn(box, msg);
+  errEl.textContent = msg;
+  if (msg) errEl.scrollIntoView({ block: 'nearest' });
+}
 function myName() {
   const n = nameEl.value.trim();
   localStorage.setItem('tf.name', n);
@@ -56,7 +64,7 @@ export function leave(msg) {
   $('#game').hidden = true;
   $('#home').hidden = false;
   $('#invite').hidden = true;
-  $('#newBtns').hidden = false;
+  $('#newBtns').hidden = $('#typePick').hidden = false;
   $('#prepChoose').hidden = true;
   codeEl.value = '';
   errEl.textContent = msg || '';
@@ -74,9 +82,12 @@ const HOME_LABELS = {
     hotseat: ['Play both sides', 'Keyboard for the hero, mouse for the Overlord'],
   },
 };
-/** Pick the kind of story: the start buttons change their words to match. */
+/** Pick the kind of story: the start buttons change their words to match. A campaign picked under "Start with" is
+ * played as the kind it was prepared as: another kind chosen by hand lets go of it. */
 function pickType(b, homeDefault) {
   storyType = b.dataset.type;
+  const c = kept.campaigns.get($('#startWith').value);
+  if (c && c.type && c.type !== storyType) $('#startWith').value = '';
   for (const o of document.querySelectorAll('#typePick button')) o.classList.toggle('on', o === b);
   $('#prepCampaign').hidden = storyType === 'rpg'; // a castle is built in Dungeon mode itself
   if (storyType === 'rpg') $('#prepChoose').hidden = true;
@@ -86,6 +97,7 @@ function pickType(b, homeDefault) {
     if (l) o.replaceChildren(l[0], h('small', {}, l[1]));
     else o.innerHTML = homeDefault[o.id];
   }
+  startNote();
 }
 /** A new story. `from`: a campaign kept on this device it begins from (its pictures go along), or null. o.type: the kind
  * of story (the one picked on the start screen otherwise); o.test: a story preparing it, tested from the start. */
@@ -101,7 +113,7 @@ async function create(role, mode, from, o = {}) {
     if (o.test) await api(`/api/rooms/${code}/act`, { token: app.token, type: 'test', from: 'start' });
     enter(code);
   } catch (e) {
-    errEl.textContent = e.message;
+    homeError(e.message);
   }
 }
 /** Preparing a campaign that a story still open here prepares already: back into that story — it takes the library's
@@ -149,6 +161,14 @@ function startNote() {
   $('#startNote').textContent = c
     ? `Starting as Director, Solo Director or both sides begins with “${c.name}”: ${aboutCampaign(c)}.`
     : 'Or pick a campaign you prepared: its scenes, hero and title screen come along.';
+  /* the Player's starts never take a campaign (it is begun by its Director): with one picked, they say so */
+  for (const id of ['newPlayer', 'soloPlayer']) {
+    const small = document.querySelector(`#${id} small`);
+    if (!small) continue;
+    small.dataset.was ||= small.textContent;
+    small.textContent = c ? `${small.dataset.was}, on an empty stage` : small.dataset.was;
+    $('#' + id).title = c ? `“${c.name}” is begun as Director, Solo Director or both sides; this starts on an empty stage` : '';
+  }
 }
 /** A campaign read from a file goes into the library before it is prepared. One the library has already (its id, or a
  * campaign of its name) is asked about: replaced by the file's, or both kept. The library's entry, or null. */
@@ -166,6 +186,66 @@ async function campaignFromFile(c) {
   if (!entry) throw new Error('this device could not keep it');
   return entry;
 }
+/* ---- the lists that open under a start button (Prepare a campaign, Continue) ---- */
+/** A list opened under its button comes into view. */
+function showBox(box) {
+  box.hidden = false;
+  box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+/** Rows of a list: in a box of their own that scrolls when they are many, under a filter by name. */
+function homeList(rows, what) {
+  const list = h('div', { class: 'homelist' }, ...rows);
+  if (rows.length <= 8) return [list];
+  const filter = h('input', {
+    type: 'search',
+    class: 'homefilter',
+    placeholder: `Find ${what} by name`,
+    'aria-label': `Find ${what} by name`,
+    oninput: () => {
+      const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
+      for (const r of rows) r.hidden = !words.every((w) => r.textContent.toLowerCase().includes(w));
+    },
+  });
+  return [filter, list];
+}
+/** What a file of Twofold's is, in a few words (null: none of its files). */
+function fileKind(j) {
+  if (!j || typeof j !== 'object') return null;
+  if (j.twofoldSave) return 'a saved game';
+  if (j.twofoldCampaign || j.twofoldScenes || (Array.isArray(j.scenes) && !j.twofoldPlace)) return 'a campaign';
+  if (j.twofoldRoom) return 'a room';
+  if (j.twofoldCast) return 'a cast set-up';
+  if (j.twofoldPlace) return 'a place';
+  return null;
+}
+/** A file chosen in a list could not be used: said in the list itself, in plain words. */
+function fileTrouble(box, kind, want) {
+  const where = { 'a saved game': 'open it under Continue, “Load a save file…”', 'a campaign': 'open it under Prepare a campaign, “Open a file…”' };
+  sayIn(
+    box,
+    !kind
+      ? 'That file is not one of Twofold’s — choose a file this game saved (it ends in .json)'
+      : kind === want
+        ? `That file is ${kind}, but it could not be read — it may be damaged`
+        : `That file is ${kind}, not ${want}` + (where[kind] ? ` — ${where[kind]}` : ' — add it in Save / Load, Files, inside a story'),
+  );
+}
+/** A word in an opened list, where the person is looking (not at the foot of the page). */
+function sayIn(box, msg) {
+  let el = box.querySelector(':scope > .err');
+  if (!el) box.append((el = h('p', { class: 'err', role: 'alert' })));
+  el.textContent = msg;
+  el.scrollIntoView({ block: 'nearest' });
+}
+/** Read a chosen file as JSON (null when it is not). */
+async function readJson(input) {
+  try {
+    return JSON.parse(await input.files[0].text());
+  } catch {
+    return null;
+  }
+}
+
 /** Prepare a campaign: a new one, or one kept on this device (or in a file) to go on with. */
 async function prepChooser() {
   await initKept();
@@ -176,19 +256,32 @@ async function prepChooser() {
     accept: '.json,application/json',
     hidden: true,
     onchange: async () => {
+      const j = await readJson(file),
+        kind = fileKind(j);
+      file.value = '';
+      /* a campaign file (or a map file of the first version): it is checked on the way in, and kept in the library */
+      const c = kind === 'a campaign' && cleanCampaign(j.twofoldScenes ? { twofoldCampaign: 2, name: 'From a file', scenes: j.scenes } : j);
+      if (!c) return fileTrouble(box, kind, 'a campaign');
       try {
-        const j = JSON.parse(await file.files[0].text());
-        /* a campaign file (or a map file of the first version): it is checked on the way in, and kept in the library */
-        const c = cleanCampaign(j && j.twofoldScenes ? { twofoldCampaign: 2, name: file.files[0].name.replace(/\..*$/, ''), scenes: j.scenes } : j);
-        if (!c) throw new Error('That is not a campaign');
         const entry = await campaignFromFile(c);
         if (entry) create('director', 'prep', entry);
       } catch (e) {
-        errEl.textContent = 'Could not read that file: ' + e.message;
+        sayIn(box, `That campaign could not be kept on this device: ${e.message}`);
       }
-      file.value = '';
     },
   });
+  const rows = all.map((c) =>
+    h(
+      'div',
+      { class: 'row myroom' },
+      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, true))),
+      h(
+        'button',
+        { title: `Prepare “${c.name}”: its scenes, hero and title screen, as you left them`, onclick: () => create('director', 'prep', c) },
+        'Prepare',
+      ),
+    ),
+  );
   box.replaceChildren(
     h(
       'button',
@@ -196,27 +289,16 @@ async function prepChooser() {
       '＋ New campaign',
     ),
     h('h4', {}, all.length ? 'Go on preparing' : 'No campaigns on this device yet'),
-    ...all.map((c) =>
-      h(
-        'div',
-        { class: 'row myroom' },
-        h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, true))),
-        h(
-          'button',
-          { title: `Prepare “${c.name}”: its scenes, hero and title screen, as you left them`, onclick: () => create('director', 'prep', c) },
-          'Prepare',
-        ),
-      ),
-    ),
+    ...homeList(rows, 'a campaign'),
     h('button', { title: 'Prepare a campaign saved as a file', onclick: () => file.click() }, 'Open a file…'),
     file,
   );
-  box.hidden = false;
+  showBox(box);
 }
 async function join(c, quiet) {
   c = (c || '').trim().toUpperCase();
   if (!/^[A-Z]{5}$/.test(c)) {
-    errEl.textContent = 'Enter the 5-letter story code';
+    homeError('Enter the 5-letter story code');
     return;
   }
   errEl.textContent = '';
@@ -225,8 +307,9 @@ async function join(c, quiet) {
     await api(`/api/rooms/${c}/join`, { token: app.token, name: myName() });
     enter(c);
   } catch (e) {
-    errEl.textContent = e.status === 404 ? 'No story with that code' : e.message;
-    if (quiet) leave(errEl.textContent);
+    const msg = e.status === 404 ? 'No story with that code' : e.message;
+    if (quiet) leave(msg);
+    else homeError(msg);
   }
 }
 
@@ -251,7 +334,7 @@ async function resume(game, mode) {
     const type = (save.rules && save.rules.type) || 'free';
     enter((await api('/api/rooms', { token: app.token, name: myName(), role: 'director', mode, type, restore: save })).code);
   } catch (e) {
-    errEl.textContent = e.message;
+    homeError(e.message);
   }
 }
 const MODE_NAMES = { prep: 'preparing a campaign', test: 'a campaign being tested', direct: 'a story', rpg: 'Dungeon' };
@@ -266,6 +349,24 @@ async function openStories() {
   );
   return got.filter((x) => x && x.you !== 'spectator').sort((a, b) => b.updatedAt - a.updatedAt);
 }
+const KIND_NAMES = { free: 'Free play', adventure: 'Adventure', rpg: 'Dungeon' },
+  AUTO_NAME = /^New campaign, \d{1,2} [A-Z][a-z]{2}$/; // the name a campaign gets until it is given one (shared/campaign.js campName)
+/** How a story still open is called in the list: a preparation by its campaign; a story by its title screen, else the
+ * campaign it was started from, else what kind of story it is and who plays it. */
+function storyName(x) {
+  if (x.mode === 'prep' || x.mode === 'test') return `“${x.name || x.title}”`;
+  if (x.story || x.name === undefined) return x.story || x.title || 'A story without a title';
+  if (x.name && !AUTO_NAME.test(x.name)) return x.name;
+  const who =
+    x.how === 'both'
+      ? ' — both sides'
+      : x.how === 'solo'
+        ? ' — on your own'
+        : x.other
+          ? ` with ${x.other}`
+          : ` — no ${x.you === 'player' ? 'Director' : 'Player'} yet`;
+  return (KIND_NAMES[x.kind] || 'A story') + who;
+}
 /** Continue: the stories still open, the games saved on this device, a save file. */
 async function savedGames() {
   await initKept();
@@ -278,17 +379,18 @@ async function savedGames() {
     h(
       'div',
       { class: 'row' },
-      h('b', { title: name }, name, h('small', { class: 'dim' }, at ? '  ' + new Date(at).toLocaleDateString() : '')),
+      h('b', { title: name }, name, h('small', { class: 'dim' }, at ? '  ' + day(at) : '')),
       h('button', { title: 'Your Player joins with the link', onclick: () => resume(save, 'pair') }, 'As Director'),
       h('button', { title: 'You take every turn yourself', onclick: () => resume(save, 'hotseat') }, 'Both sides'),
       forget &&
         h(
           'button',
           {
+            class: 'danger',
             title: 'Forget this saved game',
-            onclick: () => {
-              if (!confirm(`Forget “${name}”?`)) return;
-              forget();
+            onclick: async () => {
+              if (!(await ask(`Forget “${name}”? It is deleted from this device.`, { yes: 'Forget it', danger: true }))) return;
+              await forget();
               savedGames();
             },
           },
@@ -300,13 +402,11 @@ async function savedGames() {
     accept: '.json,application/json',
     hidden: true,
     onchange: async () => {
-      try {
-        const save = JSON.parse(await file.files[0].text());
-        if (!save || save.twofoldSave !== 1) throw new Error('That is not a saved game');
-        box.replaceChildren(row(save.name || 'Saved game', save.at, save), h('small', { class: 'dim' }, 'How do you want to go on?'));
-      } catch (e) {
-        errEl.textContent = 'Could not read that file: ' + e.message;
-      }
+      const save = await readJson(file),
+        kind = fileKind(save);
+      file.value = '';
+      if (!save || save.twofoldSave !== 1) return fileTrouble(box, kind, 'a saved game');
+      box.replaceChildren(row(save.name || 'Saved game', save.at, save), h('small', { class: 'dim' }, 'How do you want to go on?'));
     },
   });
   const story = (x) =>
@@ -315,8 +415,8 @@ async function savedGames() {
       { class: 'row', 'data-code': x.code },
       h(
         'b',
-        { title: x.title || x.code },
-        x.title || 'A story without a title',
+        { title: storyName(x) },
+        storyName(x),
         h(
           'small',
           { class: 'dim' },
@@ -330,25 +430,27 @@ async function savedGames() {
     );
   const forgetIt = (g) => () => kept.games.remove(g.id);
   box.replaceChildren(
-    ...(open.length ? [h('h4', {}, 'Stories still open'), ...open.map(story)] : []),
+    ...(open.length ? [h('h4', {}, 'Stories still open'), ...homeList(open.map(story), 'a story')] : []),
     ...(auto.length
-      ? [h('h4', {}, 'Kept by themselves'), ...auto.map((g) => row(`${g.name} — turn ${g.turn || 0}`, g.at, () => savedGame(g), forgetIt(g)))]
+      ? [
+          h('h4', {}, 'Kept by themselves'),
+          ...homeList(
+            auto.map((g) => row(`${g.name} — turn ${g.turn || 0}`, g.at, () => savedGame(g), forgetIt(g))),
+            'a game',
+          ),
+        ]
       : []),
     ...(open.length || auto.length ? [h('h4', {}, 'Saved games')] : []),
     ...(games.length
-      ? games.map((g) =>
-          row(
-            g.name,
-            g.at,
-            () => savedGame(g),
-            () => kept.games.remove(g.id),
-          ),
+      ? homeList(
+          games.map((g) => row(g.name, g.at, () => savedGame(g), forgetIt(g))),
+          'a saved game',
         )
       : [h('small', { class: 'dim' }, 'No saved games on this device.')]),
     h('button', { onclick: () => file.click() }, 'Load a save file…'),
     file,
   );
-  box.hidden = false;
+  showBox(box);
 }
 
 export function boot() {
@@ -357,7 +459,7 @@ export function boot() {
   if (c === app.code) return;
   if (known().includes(c)) return void join(c, true); // returning to my own story: straight back in
   codeEl.value = c;
-  $('#newBtns').hidden = true;
+  $('#newBtns').hidden = $('#typePick').hidden = true; // (the story has its kind already)
   const inv = $('#invite');
   inv.hidden = false;
   inv.textContent = `You've been invited to story ${c}. Enter your name and tap Join.`;
