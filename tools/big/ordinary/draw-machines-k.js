@@ -598,25 +598,27 @@ module.exports = (kit, add, H) => {
   {
     const GILT = hex('#a88c42'),
       FRET = hex('#c8a878');
-    const pal = { ...BASE, I: hex('#3c3a44'), l: hex('#5c5a66'), G: GILT, r: C.steel, k: hex('#56545e'), f: FRET, F: hex('#a08454') };
+    const pal = { ...BASE, I: hex('#474550'), l: hex('#6a6876'), G: GILT, r: C.steel, k: hex('#5c5a66'), f: FRET, F: hex('#a08454') };
+    /* an open stand: two legs, one gilt cross-bar and the treadle, with the floor showing between them; the
+       flywheel a spoked ring beside the right leg */
     thing('treadle-fretsaw', pal, {
       f: [
-        '....GI.......',
-        '....II.......',
-        '....H........',
-        '....H........',
-        '....H........',
-        'PPPPHPPPP....',
-        '.qqqqqqq.....',
-        '.l.....I.....',
-        '.lG...GI.lII.',
-        '.l..I..IlninI',
-        '.lIIIIIIIiSiI',
-        '.l..r..IInInI',
-        '.l..r..I.III.',
-        '.l..r..I.....',
-        'll.kkkkkII...',
-        'l........I...',
+        '....GI.........',
+        '....II.........',
+        '....H..........',
+        '....H..........',
+        '....H..........',
+        'PPPPHPPPP......',
+        '.qqqqqqq.......',
+        '.l.....I.......',
+        '.l.....I..lll..',
+        '.l.....I.l.k.I.',
+        '.lGIIIGIl..k..I',
+        '.l.....IlkkSkkI',
+        '.l.....Il..k..I',
+        'l......I.I.k.I.',
+        'l.kkkkk.I.III..',
+        'l.......I......',
       ],
       s: [
         '..GIIIIIIIII.',
@@ -628,37 +630,37 @@ module.exports = (kit, add, H) => {
         '.qqqqqqq...I.',
         '..IIIIIIIIII.',
         '..l....I.l...',
-        '..lG..GI.I...',
-        '..lIIIIIII...',
-        '..l..r.I.I...',
-        '..l..r.I.I...',
-        '..l..r.I.....',
-        '.ll.kkkkII...',
-        '.l.......I...',
+        '..l....I.l...',
+        '..l....IIl...',
+        '..l....I.I...',
+        '..l....I.I...',
+        '.l.....I.I...',
+        '.l.kkkk.I....',
+        '.l......I....',
       ],
       u: {
         a: [
-          '....GI.......',
-          '....II.......',
-          '....H........',
-          '....H........',
-          '.fF.H.ff.....',
-          'PPPPHPPPP....',
-          '.qqqqqqq.....',
-          '.l.....I.....',
-          '.lG...GI.lII.',
-          '.l..I..IlxyxI',
-          '.lIIIIIIIySyI',
-          '.l..r..IIxyxI',
-          '.l..r..I.III.',
-          '.l..r..I.....',
-          'll..r...II...',
-          'l..kkkkk.I...',
+          '....GI.........',
+          '....II.........',
+          '....H..........',
+          '....H..........',
+          '.fF.H.ff.......',
+          'PPPPHPPPP......',
+          '.qqqqqqq.......',
+          '.l.....I.......',
+          '.l.....I..lll..',
+          '.l.....I.lxyxI.',
+          '.lGIIIGIlyxyxyI',
+          '.l.....IlxySyxI',
+          '.l.....IlyxyxyI',
+          'l......I.IxyxI.',
+          'l.......I.III..',
+          'l.kkkkk.I......',
         ],
         post: (c, y, x) => {
-          dots(c, BLUR, [x + 3, y + 2], [x + 5, y + 3], [x + 3, y + 3], [x + 5, y + 1]);
-          dots(c, FRET, [x + 6, y + 3], [x + 7, y + 2], [x + 2, y + 2]);
-          dots(c, BLUR, [x + 13, y + 8], [x + 13, y + 12], [x + 2, y + 16]);
+          over(c, BLUR, [x + 3, y + 2], [x + 5, y + 3], [x + 3, y + 4]);
+          dots(c, FRET, [x + 6, y + 2], [x + 7, y + 1], [x + 2, y + 2]);
+          dots(c, BLUR, [x + 15, y + 9], [x + 15, y + 13], [x + 9, y + 15]);
         },
       },
       su: {
@@ -672,18 +674,18 @@ module.exports = (kit, add, H) => {
           '.qqqqqqq...I.',
           '..IIIIIIIIII.',
           '..l....I.y...',
-          '..lG..GI.x...',
-          '..lIIIIIIy...',
-          '..l..r.I.x...',
-          '..l..r.I.y...',
-          '..l..r.I.....',
-          '.ll..r..II...',
-          '.l..kkkk.I...',
+          '..l....I.x...',
+          '..l....IIy...',
+          '..l....I.x...',
+          '..l....I.y...',
+          '.l.....I.x...',
+          '.l......I....',
+          '.l.kkkk.I....',
         ],
         post: (c, y, x) => {
-          dots(c, BLUR, [x + 1, y + 2], [x + 3, y + 3], [x + 1, y + 3], [x + 3, y + 1]);
-          dots(c, FRET, [x + 5, y + 3], [x + 6, y + 2]);
-          dots(c, BLUR, [x + 10, y + 9], [x + 10, y + 11]);
+          over(c, BLUR, [x + 1, y + 2], [x + 3, y + 3]);
+          dots(c, FRET, [x + 5, y + 2], [x + 6, y + 1]);
+          dots(c, BLUR, [x + 11, y + 9], [x + 11, y + 12]);
         },
       },
     });

@@ -98,46 +98,46 @@ module.exports = (kit, add, H) => {
         return false;
       },
       us: [18, 25],
+      /* in profile: a low deep cabinet, the scanner bed sticking out in front of it, the screen a slab leaning
+         back on the bed, and the thin light pole standing tall at the back — nothing in the middle but air */
       s(c, used) {
         const g = at(c, used ? 2 : 0, used ? 3 : 0);
-        g.col(6, 3, 5, GREY); // the light pole
-        g.rect(6, 1, 7, 2, used ? RED : LAMP);
-        g.set(6, 1, used ? hex('#f0b0a0') : L(LAMP));
-        g.poly(
-          [
-            [3, 11],
-            [5, 6],
-            [8, 6],
-            [8, 11],
-          ],
-          GREY,
-        ); // the head, its screen leaning back
-        g.row(6, 5, 8, L(GREY));
-        g.col(8, 7, 11, GREYD);
-        g.dots(used ? PALE : P.SCREEN, [3, 10, 3, 9, 4, 8, 4, 7]);
-        g.rect(1, 12, 8, 13, GREYD); // the scanner bed sticking out
-        g.row(12, 1, 8, GREY);
-        g.set(1, 12, used ? RED : hex('#2c3a40'));
-        g.box(3, 14, 8, 20, GREY); // the cabinet in profile
-        g.rect(5, 16, 6, 19, GREYD);
-        g.row(20, 3, 8, SEAM);
-        g.row(14, 9, 11, P.CHROME); // the bagging shelf sticking out behind
-        g.rect(9, 15, 11, 20, GREYD);
-        g.row(20, 9, 11, SEAM);
-        g.col(11, 8, 13, P.CHROME); // the bag rack
-        g.set(10, 8, P.CHROME);
-        g.rect(10, 9, 10, 12, BAG);
-        g.set(10, 12, D(BAG));
+        g.col(11, 3, 11, GREY); // the light pole, at the back
+        g.rect(11, 1, 12, 2, used ? RED : LAMP);
+        g.set(11, 1, used ? hex('#f0b0a0') : L(LAMP));
+        for (let y = 5; y <= 11; y++) {
+          const x = 3 + ((12 - y) >> 1); // the screen, leaning back: its face to the left
+          g.row(y, x, x + 2, GREY);
+          g.set(x + 2, y, GREYD);
+          g.set(x, y, used ? PALE : y === 6 ? hex('#4c5c62') : P.SCREEN);
+        }
+        g.row(5, 7, 8, L(GREY));
+        g.set(6, 5, GREY);
+        g.rect(1, 12, 11, 13, GREYD); // the scanner bed sticking out in front
+        g.row(12, 1, 11, L(GREY));
+        g.row(12, 1, 3, used ? RED : GLASS);
+        g.box(3, 14, 11, 20, GREY); // the cabinet in profile
+        g.rect(5, 16, 9, 19, GREYD); // its door
+        g.col(5, 16, 19, SEAM);
+        g.rect(2, 15, 2, 16, BLK); // the card reader on its front
+        g.row(20, 3, 11, SEAM);
+        g.row(15, 12, 14, P.CHROME); // the bagging shelf sticking out behind
+        g.rect(12, 16, 14, 20, GREYD);
+        g.row(20, 12, 14, SEAM);
+        g.col(14, 9, 14, P.CHROME); // the bag rack
+        g.set(13, 9, P.CHROME);
+        g.rect(13, 10, 13, 13, BAG);
+        g.set(13, 13, D(BAG));
         if (!used) return;
-        g.rect(9, 12, 9, 13, CARTON);
+        g.rect(12, 13, 12, 14, CARTON);
         fin(c);
-        g.air(REDA, [4, 0, 9, 0, 5, -1, 8, -1, 6, -2, 4, 2, 9, 2, 3, 1, 10, 1, 7, -2]);
-        g.air(RED, [5, 1, 8, 1, 5, 2, 8, 2, 6, 0, 7, 0]);
-        g.air(AIR, [1, 9, 2, 7, 0, 8, 1, 10, 2, 6]);
+        g.air(REDA, [9, 0, 14, 0, 10, -1, 13, -1, 11, -2, 9, 2, 14, 2, 8, 1, 15, 1, 12, -2]);
+        g.air(RED, [10, 1, 13, 1, 10, 2, 13, 2, 11, 0, 12, 0]);
+        g.air(AIR, [2, 9, 3, 7, 1, 8, 2, 10, 4, 5, 0, 10]);
         return false;
       },
-      sw: 13,
-      sus: [16, 25],
+      sw: 16,
+      sus: [19, 25],
     });
   }
 
@@ -410,85 +410,94 @@ module.exports = (kit, add, H) => {
       y: hex('#8e8e98'),
     };
     const LINE = hex('#8a8a84');
+    /* from the front a wide U: the body low in the middle, a boom to either side, and at each end a tall mast with
+       a broad rotor on it (three in a row behind each other, as the side shows); the parcel on its line below */
     thing('delivery-drone-parcel', pal, {
       f: {
         a: [
-          'sms.sms.sms.sms',
-          '.m...m...m...m.',
-          '.rggggggggggge.',
-          '....lgGGGdl....',
-          '....lGkKGdl....',
-          '...l.......l...',
-          '...............',
-          '.....PPPPP.....',
-          '.....PtPPp.....',
-          '.....PPPpp.....',
+          'ssmss.........ssmss',
+          '..m.............m..',
+          '..m.....gGG.....m..',
+          '..m....gGGGGd...m..',
+          '..rggggGGkKGGggge..',
+          '.......gGGGGd......',
+          '......l.ddd.l......',
+          '.....l.......l.....',
+          '...................',
+          '.......PPPPP.......',
+          '.......PtPPp.......',
+          '.......PPPpp.......',
         ],
-        post: (c, y, x) => over(c, LINE, [x + 7, y + 5], [x + 7, y + 6]),
+        post: (c, y, x) => over(c, LINE, [x + 9, y + 7], [x + 9, y + 8]),
       },
       s: {
-        a: ['sm.sms.ms', '.m..m..m.', '.rgggggd.', '..lgGGdl.', '..lKkGdl.', '.l.....l.', '.........', '..PPPPp..', '..PtPPp..', '..PPPpp..'],
-        post: (c, y, x) => over(c, LINE, [x + 4, y + 5], [x + 4, y + 6]),
+        a: [
+          'sms..sms..sms',
+          '.m....m....m.',
+          '.m....m....m.',
+          '.rgggggggggd.',
+          '...gGGGGGd...',
+          '...KkGGGGd...',
+          '..l.ddddd.l..',
+          '.l.........l.',
+          '.............',
+          '....PPPPp....',
+          '....PtPPp....',
+          '....PPPpp....',
+        ],
+        post: (c, y, x) => over(c, LINE, [x + 6, y + 7], [x + 6, y + 8]),
       },
       u: {
         a: [
-          'yxy.yxy.yxy.yxy',
-          '.m...m...m...m.',
-          '.RgggggggggggE.',
-          '....lgGGGdl....',
-          '....lGkKGdl....',
-          '...l.......l...',
-          '...............',
-          '...............',
-          '.......PPPPP...',
-          '.......PtPPp...',
-          '.......PPPpp...',
+          'yxyxy.........yxyxy',
+          '..m.............m..',
+          '..m.....gGG.....m..',
+          '..m....gGGGGd...m..',
+          '..RggggGGkKGGgggE..',
+          '.......gGGGGd......',
+          '......l.ddd.l......',
+          '.....l.......l.....',
+          '...................',
+          '...................',
+          '.........PPPPP.....',
+          '.........PtPPp.....',
+          '.........PPPpp.....',
         ],
         top: 1,
         post: (c, y, x) => {
-          dots(
-            c,
-            pal.x,
-            [x, y - 1],
-            [x + 2, y - 1],
-            [x + 4, y - 1],
-            [x + 6, y - 1],
-            [x + 8, y - 1],
-            [x + 10, y - 1],
-            [x + 12, y - 1],
-            [x + 14, y - 1],
-            [x - 1, y],
-            [x + 15, y],
-          );
-          over(c, LINE, [x + 7, y + 5], [x + 8, y + 6], [x + 9, y + 7]);
-          dots(c, REDA, [x, y + 3], [x - 1, y + 2], [x + 1, y + 4]);
-          dots(c, GRNA, [x + 14, y + 3], [x + 15, y + 2], [x + 13, y + 4]);
-          dots(c, BLUR, [x + 5, y + 9], [x + 4, y + 10], [x + 13, y + 9]);
+          dots(c, pal.x, [x, y - 1], [x + 2, y - 1], [x + 4, y - 1], [x + 14, y - 1], [x + 16, y - 1], [x + 18, y - 1]);
+          dots(c, pal.x, [x - 1, y], [x + 5, y], [x + 13, y], [x + 19, y]);
+          over(c, LINE, [x + 9, y + 7], [x + 10, y + 8], [x + 11, y + 9]);
+          dots(c, REDA, [x, y + 4], [x + 1, y + 6], [x, y + 6]);
+          dots(c, GRNA, [x + 18, y + 4], [x + 17, y + 6], [x + 18, y + 6]);
+          dots(c, BLUR, [x + 7, y + 11], [x + 6, y + 12], [x + 15, y + 11]);
         },
       },
       su: {
         a: [
-          'yx.yxy.xy',
-          '.m..m..m.',
-          '.RgggggE.',
-          '..lgGGdl.',
-          '..lKkGdl.',
-          '.l.....l.',
-          '.........',
-          '.........',
-          '.........',
-          '.........',
-          '..PPPPp..',
-          '..PtPPp..',
-          '..PPPpp..',
+          'yxy..yxy..yxy',
+          '.m....m....m.',
+          '.m....m....m.',
+          '.RgggggggggE.',
+          '...gGGGGGd...',
+          '...KkGGGGd...',
+          '..l.ddddd.l..',
+          '.l.........l.',
+          '.............',
+          '.............',
+          '.............',
+          '.............',
+          '....PPPPp....',
+          '....PtPPp....',
+          '....PPPpp....',
         ],
         top: 1,
         post: (c, y, x) => {
-          dots(c, pal.x, [x, y - 1], [x + 3, y - 1], [x + 5, y - 1], [x + 8, y - 1], [x - 1, y], [x + 9, y]);
-          over(c, LINE, [x + 4, y + 5], [x + 4, y + 6], [x + 4, y + 7], [x + 4, y + 8], [x + 4, y + 9]);
-          dots(c, REDA, [x, y + 3], [x - 1, y + 2]);
-          dots(c, GRNA, [x + 8, y + 3], [x + 9, y + 2]);
-          dots(c, BLUR, [x + 1, y + 12], [x + 7, y + 12]);
+          dots(c, pal.x, [x, y - 1], [x + 2, y - 1], [x + 5, y - 1], [x + 7, y - 1], [x + 10, y - 1], [x + 12, y - 1], [x - 1, y], [x + 13, y]);
+          over(c, LINE, [x + 6, y + 7], [x + 6, y + 8], [x + 6, y + 9], [x + 6, y + 10], [x + 6, y + 11]);
+          dots(c, REDA, [x - 1, y + 3], [x, y + 5]);
+          dots(c, GRNA, [x + 13, y + 3], [x + 12, y + 5]);
+          dots(c, BLUR, [x + 2, y + 14], [x + 10, y + 14]);
         },
       },
     });

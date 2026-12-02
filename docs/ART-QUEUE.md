@@ -13,15 +13,15 @@ one `add(...)`/`thing(...)` in the file named; redraw it in place, keeping the s
 with `node tools/sheet-ordinary.js '<file regex>' /tmp/x.png 8`. The plan's words for each picture are in
 `tools/big/ordinary/plan-<kind>.js`; the brief is `tools/big/ordinary/FABLE.md`.
 
-- [ ] `advent-wreath-candles` (draw-decorations-k.js) — the outline fills the gaps between the candles: space them
-- [ ] `may-garland-hoop` (draw-decorations-k.js) — heavy black inside the hoops: the hoops need open middles
-- [ ] `souvenir-spoons-rack` (draw-decorations-k.js) — spoons are 3-pixel columns; the missing one does not show
-- [ ] `paper-chains-christmas` (draw-decorations-k.js) — the side picture is lumpy
-- [ ] `jacks-and-ball` (draw-objects-k.js) — the jacks are single light pixels in dark crosses
-- [ ] `dummy-on-ribbon` (draw-objects-k.js) — too small to read
-- [ ] `treadle-fretsaw` (draw-machines-k.js) — front: the stand fills in dark under the table
-- [ ] `self-checkout-kiosk` (draw-modern-k.js) — side: the profile looks like a bottle
-- [ ] `delivery-drone-parcel` (draw-modern-k.js) — front: a flat craft with a box, the rotors too small
+- [x] `advent-wreath-candles` (draw-decorations-k.js) — the outline fills the gaps between the candles: space them
+- [x] `may-garland-hoop` (draw-decorations-k.js) — heavy black inside the hoops: the hoops need open middles
+- [x] `souvenir-spoons-rack` (draw-decorations-k.js) — spoons are 3-pixel columns; the missing one does not show
+- [x] `paper-chains-christmas` (draw-decorations-k.js) — the side picture is lumpy
+- [x] `jacks-and-ball` (draw-objects-k.js) — the jacks are single light pixels in dark crosses
+- [x] `dummy-on-ribbon` (draw-objects-k.js) — too small to read
+- [x] `treadle-fretsaw` (draw-machines-k.js) — front: the stand fills in dark under the table
+- [x] `self-checkout-kiosk` (draw-modern-k.js) — side: the profile looks like a bottle
+- [x] `delivery-drone-parcel` (draw-modern-k.js) — front: a flat craft with a box, the rotors too small
 - [ ] `console-table-gilt-marble` (draw-furniture-k.js) — the eagle is a gilt winged shape, not clearly an eagle
 - [ ] `engineers-swivel-vice` (draw-tools-k.js) — front: small and abstract
 - [ ] `cobblers-iron-last` (draw-tools-k.js) — front: small and abstract
