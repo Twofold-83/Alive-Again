@@ -23,7 +23,10 @@ mount a persistent disk there if stories should survive redeploys.
    **Solo Player / Solo Director** (an AI takes the other seat) or **Play both sides**
    (you take every turn yourself, handy for trying things out). **Start with** begins it from a campaign in your
    library; **Prepare a campaign** opens a stage with no turns, for building ahead of time; **Continue** goes back into
-   a story still open, a game kept by itself, or a saved game (see "Rooms, the map and campaigns").
+   a story still open, a game kept by itself, or a saved game (see "Rooms, the map and campaigns"). Whoever opens the
+   link of a story with no side left to take — one person playing both, a computer partner, a campaign being
+   prepared — watches it: the invite and the banner say so, and there is nothing to press that would be refused (a
+   preparation offers no invite link at all).
 2. The Director sets the stage with no time limit, picks a story type, and taps
    **Begin the story**.
 3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings; one person playing both
@@ -153,6 +156,16 @@ to Campaign** (or Ctrl+S) saves it all at once and says so. Opening another scen
 or an exit — shows it exactly as it was saved, with the campaign's hero. Lines, moves and moments put on a stage play
 when the campaign is tested from there; a scene keeps its place and its things.
 
+**The library never loses newer work.** "✓ Saved" means the library on this device has the campaign too: it is written
+there right after every save, and a page closed in a hurry puts the last change aside for the next page to finish. The
+device remembers which version of the library's copy each preparation last matched: a preparation opened again after
+its campaign was changed elsewhere (another preparation of it, a game, a file) takes the library's newer campaign and
+stays on its scene; when both had changed, the story's work is kept beside the other as a copy ("Ghost ship 2").
+**Prepare** on a campaign whose preparation is still open goes back into that story. Two windows of one preparation
+follow each other — a window that did nothing shows the other's newest stage — and a save made from an outdated stage
+is refused with a word instead of written over the newer one. A campaign file opened under **Prepare** goes into the
+library first (asked first, Replace or Keep both, when the library has it already).
+
 **TEST CAMPAIGN** — **Test from here** plays what is on the stage for real (its prepared steps first, as many turns as
 you like, as both sides), and **Test from the start** plays the campaign the way a Player meets it: its title, its
 first scene, its hero, the starting values of its variables. Inside a test every change is kept while it lasts;
@@ -167,7 +180,10 @@ happens in play stays in this game; the campaign in the library changes only on 
 Campaign Overview (the map, the ways, the title, the hero, settings, endings, variables), **Save Scene to Campaign**
 in Save / Load (the stage as it is now, into this game's scene and the library's — the other scenes changed in play
 stay as they are there), the campaign's cast set-ups, a close-up's **Save to campaign**, and the workbench's **Save
-to campaign**. A game whose campaign the library does not have yet asks once for a name to keep it under.
+to campaign**. A game whose campaign the library does not have yet asks once for a name to keep it under (Save Scene
+to Campaign asks it in the same question as the name of a new scene; with its box unticked the change stays in this
+game, and Save / Load → Campaigns has **Keep it in my library** for later). Ctrl+S never saves the web page: preparing,
+it is Save Scene to Campaign; directing, it opens Save / Load; in a test it says that a test changes nothing.
 
 **Preparing another stage while directing — the workbench.** While the Player takes their turn (or on the Director's
 own), the Director can prepare another scene: the PREPARATION side of the banner's switch, "Prepare another stage" in

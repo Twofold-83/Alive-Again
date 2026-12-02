@@ -197,6 +197,21 @@
   white-space: pre-line;
   line-height: 1.25;
 }
+.askfields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.askfields label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.askfields label.askcheck {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
 
 /* the kind-of-story picker (start screen and story settings) */
 .typepick {

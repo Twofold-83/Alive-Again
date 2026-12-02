@@ -163,6 +163,8 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   await p.click('#campList .myroom:has-text("Day shift") button:has-text("Add its scenes to the map")');
   await x.stateWhere((st) => st.scenes.length === n + 4, 'its scenes on the map');
   await p.click('#campList .myroom:has-text("Day shift") button.danger');
+  assert.match(await p.textContent('.askcard'), /Forget “Day shift”\? It is deleted from this device/); // asked with the game's own card
+  await p.click('#askYes');
   await x.until(async () => !(await x.kept('campaigns')).some((c) => c.name === 'Day shift'), { what: 'Day shift to be forgotten', timeout: 20000 });
 
   /* ---- Games: saved, then continued in a new story ---- */

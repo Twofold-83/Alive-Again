@@ -26,12 +26,13 @@
 import { app, hero, markPending, settlePending } from '../core/state.js';
 import { act, TAB } from '../core/net.js';
 import { clone, toast, h, rid } from '../core/dom.js';
+import { askText } from '../core/ask.js';
 import { kept, workingOn, workOn, hasPicture, syncedWith, syncWith, freeName, keepWith, campaignEntry, initKept } from '../core/kept.js';
 import { campaignOf, heroFrom, heroLook, applyMapOp } from '../shared/campaign.js';
 import { uid } from '../shared/clean.js';
 import { keepCampaign, keepGame } from './library.js';
 import { restartDraft, selectNone } from './draft.js';
-import { loadCampaign } from './director.js';
+import { loadCampaign, showSaveLoad } from './director.js';
 import { redraw } from './redraw.js';
 import { testPlay } from './turn.js';
 
@@ -360,28 +361,40 @@ let declined = ''; // the story whose Director chose not to keep its campaign in
  * While a story is being played, a change made to the campaign itself — in the Campaign Overview, Save Scene to
  * Campaign, the cast set-ups of the campaign, a close-up's "Save to campaign" — is made to the campaign in the library
  * too: `change(entry)` makes it to the library's copy (it may throw: the copy is then left as it is). What happens in
- * play never reaches it. A game whose campaign the library does not have yet asks once, for a name. True when kept.
+ * play never reaches it. A game whose campaign the library does not have yet asks once, for a name (`name`: it was
+ * asked already, with the question that led here — false: the answer was "not in the library"). True when the library
+ * has the change.
  */
-export function toLibrary(change) {
+export function toLibrary(change, name = '') {
   const S = app.S;
   if (!S || S.mode !== 'direct' || !S.camp || S.rpg || (S.you !== 'director' && !S.hotseat)) return Promise.resolve(true);
   const code = app.code,
     camp = { ...S.camp },
     game = () => campaignOf(S); // this game's campaign, for a library that has none yet
-  const run = libChain.then(() => (app.code === code ? patchLibrary(camp, change, game) : true)); // one after the other: each sees the last
+  const run = libChain.then(() => (app.code === code ? patchLibrary(camp, change, game, name) : true)); // one after the other: each sees the last
   libChain = run.catch(() => {});
   return run;
 }
 let libChain = Promise.resolve();
-async function patchLibrary(camp, change, game) {
+/** The campaign of this game is not in the library, and its Director has not said no to keeping it there. */
+export const libraryWants = () => !!app.S && !!app.S.camp && !kept.campaigns.get(app.S.camp.id) && declined !== app.code;
+async function patchLibrary(camp, change, game, given) {
   let entry = kept.campaigns.get(camp.id);
   if (entry) entry = clone(entry);
   else {
-    if (declined === app.code) return true;
-    const name = prompt(`“${camp.name}” is not in your library yet. Keep it there, with this change? Its name:`, camp.name);
+    if (given === false) declined = app.code;
+    if (declined === app.code) return false;
+    const name =
+      given ||
+      (await askText(`“${camp.name}” is not in your library yet. Keep it there, with this change? Its name:`, {
+        value: camp.name,
+        maxlength: 40,
+        yes: 'Keep it',
+        no: 'Not now',
+      }));
     if (!name || !name.trim()) {
       declined = app.code;
-      return true;
+      return false;
     }
     entry = game(); // (the change is in it already)
     entry.name = name.trim().slice(0, 40);
@@ -601,7 +614,8 @@ export async function catchUp() {
 function cameBack() {
   if (preparing() && seenCode === app.code && !dirty && !timer && !flyingV && !mirrorTimer && !taking) meet();
 }
-/** Pages being hidden or closed send what is not saved; Ctrl+S is Save Scene to Campaign while preparing. */
+/** Pages being hidden or closed send what is not saved; Ctrl+S is Save Scene to Campaign while preparing (and says where
+ * saving is everywhere else in a story). */
 export function initAutosave() {
   /* the page is going (closed, reloaded, another address typed): the story gets what it has not got yet, and the
      library is tried too (a page being closed may not finish it: then the story is brought together with it later) */
@@ -616,10 +630,22 @@ export function initAutosave() {
   addEventListener('pagehide', going);
   document.addEventListener('visibilitychange', () => (document.hidden ? going() : cameBack()));
   document.addEventListener('keydown', (ev) => {
-    if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 's' || ev.shiftKey || ev.altKey || !autosaving()) return;
-    ev.preventDefault();
+    if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 's' || ev.shiftKey || ev.altKey) return;
+    if (!app.S || !app.code || document.querySelector('#game').hidden || app.S.rpg) return; // (the start screen, the dungeon)
+    ev.preventDefault(); // in a story, never the browser's "Save page as…"
     if (onBench())
       flush().then((ok) => ok && toast('Saved on the workbench — the story gets it when you save it to the campaign (◀ Back to Directing)'));
-    else saveScene();
+    else if (preparing()) saveScene();
+    else whereSaving();
   });
+}
+/** Ctrl+S where nothing waits to be saved: Directing, Save / Load opens (Save Scene to Campaign is its first button); a
+ * test, the Player and someone watching are told why there is nothing to save. */
+function whereSaving() {
+  const S = app.S;
+  if (S.you === 'spectator') toast('You are watching: there is nothing to save here');
+  else if (S.testing) toast('A test changes nothing — End test, and you are back to preparing, where everything is saved by itself');
+  else if (S.mode === 'direct' && (S.you === 'director' || S.hotseat)) {
+    if (!document.querySelector('#slClose')) showSaveLoad('stage'); // (open already: that is where saving is)
+  } else toast('Nothing to save: the story is kept as it is played');
 }

@@ -435,4 +435,41 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   );
   await p.click('#mapClose');
   assert.equal((await P.state()).camp, undefined, 'the Player is told nothing of it');
+
+  /* ================= a story of one's own: Ctrl+S, and Save Scene to Campaign asking once for both names ================= */
+  const ctrlS = async () => {
+    await p.evaluate(() => {
+      window.__prevented = null;
+      if (!window.__seesKeys) window.addEventListener('keydown', (e) => e.key === 's' && (window.__prevented = e.defaultPrevented));
+      window.__seesKeys = true;
+    });
+    await p.keyboard.press('Control+s');
+    assert.equal(await p.evaluate(() => window.__prevented), true, 'never the browser’s own “Save page as”');
+  };
+  await x.start({ type: 'adventure', as: 'both' });
+  await x.add('crate');
+  await x.done();
+  await ctrlS(); // Directing: Save / Load opens, where saving is
+  await p.waitForSelector('#slTab-stage');
+  await p.click('#saveScene');
+  await p.waitForSelector('.askcard #askInput');
+  assert.equal(await p.locator('.askcard input').count(), 3, 'one question: the name on the map, the library, the name there');
+  await p.fill('#askInput', 'Cellar');
+  await p.fill('#askInput3', 'Cold cellar');
+  await p.click('#askYes');
+  await p.waitForFunction(() =>
+    /“Cellar” is a scene of “.+” now — in this game, and in your library/.test(document.querySelector('#toast').textContent),
+  );
+  const cold = (await x.kept('campaigns')).find((c) => c.name === 'Cold cellar');
+  assert(
+    cold && cold.scenes.some((sc) => sc.name === 'Cellar' && sc.scene.entities.some((e) => /crate/.test(e.asset))),
+    'the library has it when the word says so',
+  );
+  await p.click('#slClose');
+  /* a test: Ctrl+S says a test changes nothing */
+  await x.start({ type: 'adventure', as: 'prep' });
+  await p.click('#testStart');
+  await p.waitForSelector('#testStop');
+  await ctrlS();
+  await p.waitForFunction(() => /A test changes nothing/.test(document.querySelector('#toast').textContent));
 });

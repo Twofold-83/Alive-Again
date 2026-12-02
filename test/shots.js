@@ -139,8 +139,6 @@ const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
     /* ---- campaigns: preparing one, the Campaign Overview, Save / Load, the workbench, an ending ---- */
     const k = await open(),
       kp = k.p;
-    kp.removeAllListeners('dialog');
-    kp.on('dialog', (dl) => dl.accept(dl.type() === 'prompt' ? 'Night shift' : undefined)); // the library asks for the campaign's name
     await k.start({ type: 'adventure', as: 'prep' });
     await kp.waitForSelector('#saveState:has-text("Saved")');
     await shot(k, 'prep');

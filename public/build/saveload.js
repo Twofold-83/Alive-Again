@@ -206,9 +206,9 @@ const typedName = (id, or = '') => {
 const forget = (list, item, what = item.name) =>
   btn(
     '✕',
-    () => {
-      if (!confirm(`Forget “${what}”? It is deleted from this device.`)) return;
-      kept[list].remove(item.id).then(drawBody);
+    async () => {
+      if (await ask(`Forget “${what}”? It is deleted from this device.`, { yes: 'Forget it', no: 'Keep it', danger: true }))
+        kept[list].remove(item.id).then(drawBody);
     },
     { class: 'danger', title: 'Forget it' },
   );
@@ -344,11 +344,11 @@ function stageTab() {
                 id: 'variantSave',
                 disabled: !d,
                 title: d ? 'The stage as it is now, kept as a variation of this scene' : 'Possible during your own turn',
-                onclick: () => {
+                onclick: async () => {
                   const n = typedName('variantName', `${doc.name} — ${variants.length + 1}`);
                   if (
                     variants.length >= MAX_VARIANTS &&
-                    !confirm(`“${doc.name}” has ${MAX_VARIANTS} variations. Replace the oldest, “${variants[0].name}”?`)
+                    !(await ask(`“${doc.name}” has ${MAX_VARIANTS} variations. Replace the oldest, “${variants[0].name}”?`, { yes: 'Replace it' }))
                   )
                     return;
                   if (SL.c.mapOp({ op: 'variant', id: doc.id, variant: { id: rid(), name: n, at: Date.now(), scene: SL.c.stage() } })) {
@@ -376,8 +376,12 @@ function stageTab() {
               lockedInTest(
                 btn(
                   '✕',
-                  () => {
-                    if (confirm(`Forget the variation “${v.name}”?`) && SL.c.mapOp({ op: 'variantDrop', id: doc.id, variantId: v.id })) drawBody();
+                  async () => {
+                    if (
+                      (await ask(`Forget the variation “${v.name}”?`, { yes: 'Forget it', no: 'Keep it', danger: true })) &&
+                      SL.c.mapOp({ op: 'variantDrop', id: doc.id, variantId: v.id })
+                    )
+                      drawBody();
                   },
                   { class: 'danger', title: 'Forget it' },
                 ),
@@ -503,8 +507,9 @@ function laterCard(S, later) {
           }),
           btn(
             'Discard',
-            () => {
-              if (confirm(`Discard the changes to “${nameOf(id)}” kept for later?`)) SL.c.useLater(id, 'discard').then(drawBody);
+            async () => {
+              if (await ask(`Discard the changes to “${nameOf(id)}” kept for later?`, { yes: 'Discard them', no: 'Keep them', danger: true }))
+                SL.c.useLater(id, 'discard').then(drawBody);
             },
             { class: 'danger laterDrop', title: 'Forget these changes' },
           ),
@@ -621,13 +626,13 @@ function castTab() {
       if (SL.c.addThings(things)) SL.c.toast(`${what} ${things.length === 1 ? 'is' : 'are'} on the stage`);
     };
   const name = nameField('castName', 'Name of the cast set-up');
-  const save = () => {
+  const save = async () => {
     const things = castOfStage();
     if (!things.length) return SL.c.toast(SL.castOne ? 'Select a thing on the stage first' : 'There is nobody on the stage but the hero');
     const n = typedName('castName', 'Cast');
     if (SL.castWhere === 'camp') {
       const keep = mine.filter((x) => x.name !== n);
-      if (keep.length < mine.length && !confirm(`Replace “${n}” of this campaign?`)) return;
+      if (keep.length < mine.length && !(await ask(`Replace “${n}” of this campaign?`, { yes: 'Replace it' }))) return;
       SL.c.setCamp({ cast: [...keep, { id: rid(), name: n, at: Date.now(), things }] }).then((ok) => {
         if (ok) SL.c.toast(`“${n}” is kept with this campaign: ${plural(things.length, 'thing')}`);
         drawBody();
@@ -711,8 +716,9 @@ function castTab() {
                 lockedInTest(
                   btn(
                     '✕',
-                    () => {
-                      if (confirm(`Forget “${x.name}” of this campaign?`)) SL.c.setCamp({ cast: mine.filter((y) => y !== x) }).then(drawBody);
+                    async () => {
+                      if (await ask(`Forget “${x.name}” of this campaign?`, { yes: 'Forget it', no: 'Keep it', danger: true }))
+                        SL.c.setCamp({ cast: mine.filter((y) => y !== x) }).then(drawBody);
                     },
                     { class: 'danger', title: 'Forget it' },
                   ),

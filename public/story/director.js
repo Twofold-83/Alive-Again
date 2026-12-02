@@ -10,7 +10,7 @@ import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
 import { act, send } from '../core/net.js';
-import { ask, askText } from '../core/ask.js';
+import { ask, askFields } from '../core/ask.js';
 import { kept, getPictures, enterRoom } from '../core/kept.js';
 import {
   heroFrom,
@@ -33,7 +33,7 @@ import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
-import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary, loadedFrom } from './autosave.js';
+import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary, libraryWants, loadedFrom } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
@@ -238,8 +238,8 @@ function mapOp(op, o = {}) {
     .catch((e) => toast(e.message))
     .finally(() => settlePending('scenes', scenes));
   /* while playing, a change of the map is a change of the campaign — in the library too — unless it is play itself (a
-     place kept as the story left it) */
-  if (!o.play && app.S.mode === 'direct') toLibrary((e) => applyMapOp(e.scenes, op, { camp: e, at: Date.now() }));
+     place kept as the story left it). o.kept: when the library has it (o.libName: its name there, if it is new to it) */
+  if (!o.play && app.S.mode === 'direct') o.kept = toLibrary((e) => applyMapOp(e.scenes, op, { camp: e, at: Date.now() }), o.libName);
   return true;
 }
 
@@ -466,33 +466,52 @@ function libSoon(key, change) {
 /**
  * Save Scene to Campaign while playing: the live stage — the Director's draft on their turn, the stage as it is on the
  * Player's — into this game's scene and the campaign in the library (without whoever goes along with the hero: they
- * belong to the hero). A place that is no scene of the campaign yet becomes a new one, under a name asked for.
+ * belong to the hero). A place that is no scene of the campaign yet becomes a new one, under a name asked for; a
+ * campaign the library does not have yet is asked about in the same question. It says what was done once it is done.
  */
 async function sceneSave() {
   const live = directing() ? app.draft : app.S.scene,
     scene = stageCopy(live),
     without = travellers(live).map((e) => e.id),
     doc = (app.S.scenes || []).find((d) => d.id === live.sceneId),
-    camp = app.S.camp;
+    camp = app.S.camp,
+    wants = libraryWants(),
+    o = {};
+  let name = doc ? doc.name : '';
+  if (!doc || wants) {
+    const next = `Scene ${(app.S.scenes || []).length + 1}`,
+      got = await askFields(
+        doc ? `Save “${doc.name}” in the campaign` : 'This place is no scene of the campaign yet.',
+        [
+          ...(doc ? [] : [{ key: 'scene', label: 'Its name on the map', value: next, maxlength: 40 }]),
+          ...(wants
+            ? [
+                { key: 'keep', check: true, value: true, label: `Keep “${camp.name}” in your library too — this change with it` },
+                { key: 'camp', label: 'Its name in your library', value: camp.name, maxlength: 40 },
+              ]
+            : []),
+        ],
+        { yes: 'Save' },
+      );
+    if (!got || !app.S) return false;
+    if (!doc) name = (got.scene || next).slice(0, 40);
+    if (wants) o.libName = got.keep && got.camp ? got.camp.slice(0, 40) : false;
+  }
   if (doc) {
-    if (!mapOp({ op: 'stageInto', id: doc.id, scene, without })) return false;
-    toast(`“${doc.name}” is saved in “${camp.name}” — in this game, and in your library`);
-    return true;
+    if (!mapOp({ op: 'stageInto', id: doc.id, scene, without }, o)) return false;
+  } else {
+    scene.entities = scene.entities.filter((e) => !without.includes(e.id));
+    const add = { id: rid(), name, mx: 0.5, my: 0.5, scene };
+    if (!mapOp({ op: 'add', doc: add }, o)) return false;
+    if (directing() && app.draft === live) {
+      app.draft.sceneId = add.id; // the stage is that scene from now on
+      saveDraft();
+    }
   }
-  const name = await askText('This place is no scene of the campaign yet. Its name on the map:', {
-    value: `Scene ${(app.S.scenes || []).length + 1}`,
-    maxlength: 40,
-    yes: 'Save',
-  });
-  if (!name) return false;
-  scene.entities = scene.entities.filter((e) => !without.includes(e.id));
-  const add = { id: rid(), name: name.trim().slice(0, 40), mx: 0.5, my: 0.5, scene };
-  if (!mapOp({ op: 'add', doc: add })) return false;
-  if (directing() && app.draft === live) {
-    app.draft.sceneId = add.id; // the stage is that scene from now on
-    saveDraft();
-  }
-  toast(`“${add.name}” is a scene of “${camp.name}” now — in this game, and in your library`);
+  const inLibrary = await o.kept;
+  toast(
+    `“${name}” ${doc ? 'is saved in' : 'is a scene of'} “${camp.name}”${doc ? '' : ' now'} — in this game${inLibrary ? ', and in your library' : ''}`,
+  );
   return true;
 }
 /** A close-up of this game goes into the campaign in the library as it is now. */
