@@ -5,6 +5,9 @@ import { G, short } from '../../guided.js';
 import { section } from '../scene/mood.js';
 import { pendingCards } from './pending.js';
 
+/** "1 picture", "3 pictures". */
+const count = (list, one) => `${(list || []).length} ${(list || []).length === 1 ? one : one + 's'}`;
+
 export function screenRoot(kit) {
   const { p, c, d, S, setup, stepNo, enter, opt, note } = kit;
   const prep = S.prep && !S.testing, // a campaign is being prepared: no turns, nothing is played
@@ -67,8 +70,11 @@ export function screenRoot(kit) {
       section(`For ${S.names.player}`),
       step && sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&
-        opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
-      opt('feather', 'Dialogue trees', `${(S.dialogue || []).length} conversations — lines, answers, own words`, () => enter('dialogue')),
+        opt('magnifier', 'Close-ups', `${count(S.closeups, 'picture')} to investigate — hot spots, things, actions`, () => enter('closeup')),
+      opt('feather', 'Dialogue trees', `${count(S.dialogue, 'conversation')} — lines, answers, own words`, () => {
+        G.step.dlg = ''; // from the menu: the list of them all (a being's tools open its own)
+        enter('dialogue');
+      }),
       step && opt('question', `Ask ${S.names.player}`, 'Choices, a roll, a place, a target…', () => enter('ask')),
       step && opt('camera', 'Camera', 'Zoom in on something', () => enter('camera')),
       step &&

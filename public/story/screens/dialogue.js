@@ -515,6 +515,9 @@ function routeCard(kit, tree) {
     if (r.free) lines.push(h('p', { class: 'hero own' }, h('b', {}, `${S.names.player}, in their own words: `), `“${r.q}”`));
   }
   if (!told.length && at) lines.push(h('p', {}, h('b', {}, `${who}: `), `“${at.line}”`));
+  /* a conversation going on from an earlier turn: it starts with the line the Player heard when their turn began */
+  const was = S.before && S.before.talk && S.before.talk.tree === tree.id && nodeOf(tree, S.before.talk.node);
+  if (told.length && !told[0].open && was && was.line) lines.unshift(h('p', {}, h('b', {}, `${who}: `), `“${was.line}”`));
   const routes = h(
     'div',
     { class: 'dlgroutes', id: 'dlgRoutes' },
@@ -526,8 +529,19 @@ function routeCard(kit, tree) {
       ),
     ),
   );
-  const newLine = h('textarea', { id: 'dlgNewLine', rows: 2, maxlength: LINE_LEN, placeholder: `What ${who} says to that…` }),
-    keep = h('input', { type: 'checkbox', id: 'dlgKeep', checked: true });
+  /* what is typed here, and the tick, are kept with the screen: drawn again (a drag on the stage, Undo), they stay */
+  const newLine = h(
+      'textarea',
+      {
+        id: 'dlgNewLine',
+        rows: 2,
+        maxlength: LINE_LEN,
+        placeholder: `What ${who} says to that…`,
+        oninput: (ev) => (G.step.dlgNewLine = ev.target.value),
+      },
+      G.step.dlgNewLine || '',
+    ),
+    keep = h('input', { type: 'checkbox', id: 'dlgKeep', checked: G.step.dlgKeep !== false, onchange: (ev) => (G.step.dlgKeep = ev.target.checked) });
   const useNew = () => {
     const line = newLine.value.trim().replace(/\n/g, ' ');
     if (!line) return c.toast(`Write what ${who} says first`);
@@ -538,6 +552,7 @@ function routeCard(kit, tree) {
     if (keep.checked && own && from && from.answers.length < MAX_ANSWERS)
       from.answers.push(newAnswer({ text: own.q.slice(0, ANSWER_LEN), to: n.id }));
     saveTrees();
+    G.step.dlgNewLine = '';
     lead(n.id, `${who} answers`)();
   };
   return h(
