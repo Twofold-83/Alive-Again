@@ -19,6 +19,7 @@ import {
   treeOf,
   nodeOf,
   treeOfThing,
+  opensTree,
   speakerOf,
   END,
   MAX_TREES,
@@ -104,7 +105,7 @@ function allTrees(kit, list) {
     if (e) link(e, t.id);
     open(t);
   };
-  const mine = being ? list.filter((t) => t.speaker === being.id || treeOfThing(being) === t.id) : list;
+  const mine = being ? list.filter((t) => t.speaker === being.id || opensTree(being, t.id)) : list;
   head(
     being ? `${nameOf(being)}: dialogue` : 'Dialogue trees',
     being ? 'What it says, and the answers to choose from.' : 'What beings say, and the answers to choose from. Every change stays.',

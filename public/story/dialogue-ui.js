@@ -72,7 +72,6 @@ export function tryTree(treeId, nodeId) {
   if (!tree) return;
   G.step.dlgTry = { tree: tree.id, node: nodeId || tree.start, heard: '' };
 }
-export const trying = () => !!G.step.dlgTry;
 export function stopTry() {
   G.step.dlgTry = null;
 }
@@ -230,6 +229,7 @@ function build(el, v, sp) {
     line = node.line || '…',
     asked = new Set((mode === 'play' ? app.draft.talkLog || [] : []).filter((s) => s.a).map((s) => s.a)),
     owning = mode === 'play' && app.ui.talkOwn,
+    offer = node.answers.filter((a) => a.text && onOffer(a, v)), // an answer not written yet is not offered
     fresh = mode !== 'wait' && v.heard && performance.now() - heardAt < HEARD_MS(v.heard);
   el.classList.remove('ready');
   el.onclick = (ev) => {
@@ -260,20 +260,18 @@ function build(el, v, sp) {
         : h(
             'ol',
             { class: 'dlganswers' },
-            node.answers
-              .filter((a) => a.text && onOffer(a, v)) // an answer not written yet is not offered
-              .map((a, i) =>
+            offer.map((a, i) =>
+              h(
+                'li',
+                {},
                 h(
-                  'li',
-                  {},
-                  h(
-                    'button',
-                    { 'data-answer': a.id, class: asked.has(a.id) ? 'asked' : '', onclick: () => choose(v, a) },
-                    h('span', { class: 'dlgno' }, `${i + 1}.`),
-                    h('span', {}, a.text || '…'),
-                  ),
+                  'button',
+                  { 'data-answer': a.id, class: asked.has(a.id) ? 'asked' : '', onclick: () => choose(v, a) },
+                  h('span', { class: 'dlgno' }, `${i + 1}.`),
+                  h('span', {}, a.text || '…'),
                 ),
               ),
+            ),
             node.free &&
               h(
                 'li',
@@ -281,7 +279,7 @@ function build(el, v, sp) {
                 h(
                   'button',
                   { id: 'talkFree', class: 'dlgfree', disabled: mode === 'try', onclick: () => own(true) },
-                  h('span', { class: 'dlgno' }, `${node.answers.filter((a) => a.text).length + 1}.`),
+                  h('span', { class: 'dlgno' }, `${offer.length + 1}.`),
                   h('span', {}, mode === 'try' ? 'Say something else… (the Player types it, and you answer)' : 'Say something else…'),
                 ),
               ),
@@ -437,7 +435,10 @@ document.addEventListener('keydown', (ev) => {
     b.click();
   }
 });
-window.addEventListener('resize', () => {
+/* the stage changes size (the window, a phone's keyboard): the box and its bubbles follow */
+const follow = () => {
   const el = document.getElementById('talk');
   if (el) place(el);
-});
+};
+window.addEventListener('resize', follow);
+if (typeof ResizeObserver === 'function' && stage) new ResizeObserver(follow).observe(stage);

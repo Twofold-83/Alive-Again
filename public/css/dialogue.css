@@ -208,6 +208,21 @@
 }
 
 /* ---- the Director's editor ---- */
+.mapdoc i.dlgicon {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--black);
+  font-style: normal;
+}
+.mapdoc i.dlgicon img {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+.mapdoc i.dlgicon .doll {
+  font-size: 21px;
+}
 .dlgtrees {
   display: flex;
   flex-direction: column;
