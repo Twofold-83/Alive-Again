@@ -9,7 +9,8 @@ import { mod } from '../public/shared/stats.js';
 import { advance, syncClock } from './clock.js';
 import { startBattle } from './battle-server.js';
 import { submitPlayer } from './player-turn.js';
-import { stageWays, stageAtStart, campChanged } from './campaign.js';
+import { stageWays, stageAtStart, campChanged, benchToLater } from './campaign.js';
+import { varOfKind, startVars } from '../public/shared/campaign.js';
 
 /* ---------- actions: what a client may ask for. Each takes (room, body, who) with who = { role, token }; who may ask,
  * whether the moment has passed, and telling both sides are settled for all of them in actions.js. ---------- */
@@ -31,13 +32,26 @@ export function modeOf(room) {
   return room.test ? 'test' : room.prep ? 'prep' : 'direct';
 }
 
-/** The Director ends a turn: the whole scene they staged, steps included. */
+/**
+ * The Director ends a turn: the whole scene they staged, steps included. The campaign's variables keep only the ones it
+ * defines, each as its kind holds it. Returns the ending the turn ends the story on (a step's, or the scene's), if the
+ * campaign has it — '' otherwise.
+ */
 function submitDirector(room, body) {
   if (!room.tokens.player) throw fail(409, 'Waiting for the Player to join');
+  if (room.bench) throw fail(409, 'A stage is open on the workbench: go back to Directing first');
   room.scene = stageWays(room, cleanScene(body.scene || {}, room.scene)); // its ways are the map's
+  const defs = new Map(((room.camp && room.camp.vars) || []).map((v) => [v.id, v]));
+  room.scene.vars = Object.fromEntries(
+    Object.entries(room.scene.vars || {})
+      .filter(([k]) => defs.has(k))
+      .map(([k, v]) => [k, varOfKind(defs.get(k).kind, v)]),
+  );
   const roll = rollDie(body.roll);
   if (roll) room.scene.roll = { by: 'director', ...roll };
   startBattle(room.scene); // a battle belongs to the Player from here on: it starts, or goes on after a pause
+  const ends = new Set(((room.camp && room.camp.endings) || []).map((e) => e.id));
+  return [...(room.scene.steps || []), room.scene].map((sc) => sc.ending).find((id) => id && ends.has(id)) || '';
 }
 /* What a test of a campaign puts back when it ends: the whole campaign and the stage, as they were when it began. */
 const TESTED = ['scene', 'scenes', 'info', 'settings', 'rules', 'closeups', 'camp', 'later'];
@@ -78,6 +92,7 @@ export function actTest(room, body, who) {
   if (room.test || room.turn !== 0) return { ok: true, stale: true };
   const stage = body.scene ? cleanScene(body.scene, room.scene) : room.scene; // none sent: the stage as the story has it
   stage.sceneId ||= room.scene.sceneId || ''; // preparing, the stage is always a scene of the campaign
+  if (room.camp) stage.vars = startVars(room.camp); // a test begins with the campaign's starting values
   room.scene = stageWays(room, stage);
   room.test = {
     snap: clone(Object.fromEntries(TESTED.filter((k) => room[k] !== undefined).map((k) => [k, room[k]]))),
@@ -102,10 +117,18 @@ export function actRoll(room) {
   return { ok: true, rolled: ask.rolled, dc: ask.dc };
 }
 export function actSubmit(room, body, who) {
-  if (who.role === 'director') submitDirector(room, body);
-  else submitPlayer(room, body);
+  const ending = who.role === 'director' ? submitDirector(room, body) : (submitPlayer(room, body), '');
   advance(room, false);
+  if (ending) endOn(room, ending); // both sides watch the turn, then the ending
   return { ok: true };
+}
+/** The story ends — on one of the campaign's endings (its id), or plainly ('') — when the turn that is being watched has
+ * played. A stage open on the workbench is kept for later. */
+function endOn(room, ending) {
+  benchToLater(room);
+  room.ended = true;
+  room.ending = ending;
+  syncClock(room);
 }
 /**
  * The story's settings, rules (layers, how the Player plays — the story type cannot change) and title screen. In a
@@ -136,8 +159,9 @@ export function actSaveGame(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
   return { ok: true, save: snapshotOf(room, body.name) };
 }
-export function actEnd(room) {
-  room.ended = true;
-  syncClock(room);
+/** The Director ends the story now: { ending } — one of the campaign's endings, or none ("The End."). */
+export function actEnd(room, body = {}) {
+  const ending = ((room.camp && room.camp.endings) || []).some((e) => e.id === body.ending) ? body.ending : '';
+  endOn(room, ending);
   return { ok: true };
 }

@@ -245,7 +245,7 @@ export function buildGuided(p, c) {
   const sel = d.entities.find((e) => e.id === G.sel);
   const me = d.entities.find((e) => e.id === d.heroId);
   const lab = (e) => assetLabel(e.asset);
-  const setup = S.turn === 0, // before the story begins the Director only sets the stage: nothing is logged or played
+  const setup = S.turn === 0 || !!(c.bench && c.bench()), // before the story begins (and on the workbench) the Director only sets a stage: nothing is logged or played
     stepNo = d.steps.length + 1;
   if (p._gpath !== G.path.join('>') + G.sel) {
     p._gpath = G.path.join('>') + G.sel;

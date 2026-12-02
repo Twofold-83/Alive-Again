@@ -756,6 +756,90 @@ try {
     assert.equal(ps.scene.exits.find((x) => x.id === 'door').pair, undefined, 'the Player is not told how ways pair up');
     P.close();
   }
+  /* ---------- the workbench: another stage prepared while the story is played, unseen by the Player ---------- */
+  {
+    const D = 'bench-director-01',
+      Pl = 'bench-player-0001',
+      P = await pair(D, Pl),
+      act = (type, data, who = D) => P.act(who, type, data),
+      op = (o) => act('mapOp', { op: o });
+    await op({ op: 'add', doc: { id: 'hall', name: 'Hall', mx: 0.3, my: 0.5, scene: { backdrop: 'b:hall' } } });
+    await op({ op: 'add', doc: { id: 'cellar', name: 'Cellar', mx: 0.7, my: 0.5, scene: { backdrop: 'b:cellar' } } });
+    await op({ op: 'connect', a: 'hall', b: 'cellar', ends: { a: { id: 'down' }, b: { id: 'up' } } });
+    const stage = { sceneId: 'hall', heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero' }], exits: [] };
+    assert.equal((await act('benchOpen', { sceneId: 'cellar' }, Pl)).status, 403, 'not the Player');
+    assert.equal((await act('benchOpen', { sceneId: 'nowhere' })).status, 404);
+    /* on the Director's own turn: their clock waits while the workbench is open, and no turn is sent from it */
+    let r = await act('benchOpen', { sceneId: 'cellar' });
+    assert.deepEqual([r.ok, r.bench.sceneId, r.bench.scene.backdrop], [true, 'cellar', 'b:cellar']);
+    assert.equal((await act('submit', { turn: 0, scene: stage })).status, 409, 'no turn is sent from the workbench');
+    assert.equal((await act('benchClose', { how: 'close' })).ok, true);
+    assert.equal((await act('submit', { turn: 0, scene: stage })).ok, true);
+    let ds = await until(P.d, (x) => x.turn === 1, 'the Player’s turn');
+    assert.equal((await act('benchOpen', { sceneId: 'hall' })).status, 409, 'not the scene the Player is in');
+    r = await act('benchOpen', { sceneId: 'cellar' });
+    assert.equal(r.ok, true);
+    assert.equal((await act('benchOpen', { sceneId: 'hall' })).status, 409, 'one stage at a time');
+    const skull = { id: 'skull1', asset: 'p:skull', x: 0.4, y: 0.8 };
+    r = await act('benchSave', { sceneId: 'cellar', scene: { ...r.bench.scene, entities: [...r.bench.scene.entities, skull] } });
+    assert.equal(r.ok, true);
+    /* a change of the map reaches the copy: no copy ever shows half a way */
+    await op({ op: 'unlink', id: 'cellar', exitId: 'up' });
+    ds = await until(P.d, (x) => x.bench && x.bench.sceneId === 'cellar' && !x.bench.scene.exits.length, 'the way gone from the copy too');
+    assert.ok(
+      ds.bench.scene.entities.some((e) => e.id === 'skull1'),
+      'the copy keeps what was put on it',
+    );
+    assert.ok(!ds.scenes.find((x) => x.id === 'cellar').scene.entities.some((e) => e.id === 'skull1'), 'the map does not have it yet');
+    const ps = await until(P.p, (x) => x.camp === undefined && x.turn === 1, 'the Player’s view');
+    assert.equal(ps.bench, undefined, 'the Player is never told of the workbench');
+    assert.equal(ps.later, undefined);
+    /* the Player ends their turn: the Director's clock waits until the workbench is put away */
+    await act('submit', { turn: 1, x: 0.5, y: 0.8, say: 'Hm.' }, Pl);
+    ds = await until(P.d, (x) => x.turn === 2, 'the Director’s turn');
+    assert.equal(ds.paused, true, 'the Director’s clock waits');
+    assert.equal((await act('benchClose', { how: 'save' })).ok, true);
+    ds = await until(P.d, (x) => !x.bench, 'the workbench put away');
+    assert.ok(
+      ds.scenes.find((x) => x.id === 'cellar').scene.entities.some((e) => e.id === 'skull1'),
+      'saved: the scene has it',
+    );
+    assert.equal(ds.paused, false, 'and the clock runs');
+    assert.deepEqual(ds.later, {});
+    /* keep for later; a saved game keeps a copy that is open; the end of the story keeps it for later */
+    await act('submit', { turn: 2, scene: stage });
+    await until(P.d, (x) => x.turn === 3, 'the Player’s turn again');
+    r = await act('benchOpen', { sceneId: 'cellar' });
+    const candle = { id: 'candle1', asset: 'p:candle', x: 0.6, y: 0.8 };
+    await act('benchClose', { how: 'later', scene: { ...r.bench.scene, entities: [...r.bench.scene.entities, candle] } });
+    ds = await until(P.d, (x) => !x.bench && x.later.cellar, 'kept for later');
+    assert.ok(ds.later.cellar.scene.entities.some((e) => e.id === 'candle1'));
+    assert.ok(!ds.scenes.find((x) => x.id === 'cellar').scene.entities.some((e) => e.id === 'candle1'), 'applied nowhere');
+    r = await act('benchOpen', { sceneId: 'cellar' });
+    assert.ok(
+      r.bench.scene.entities.some((e) => e.id === 'candle1'),
+      'opened again, it goes on from the copy kept for later',
+    );
+    const saved = (await act('saveGame', { name: 'With a bench' })).save;
+    assert.ok(
+      saved.later.cellar.scene.entities.some((e) => e.id === 'candle1'),
+      'a saved game keeps the copy',
+    );
+    assert.equal((await act('laterUse', { sceneId: 'cellar', how: 'save' })).status, 409, 'not while it is on the workbench');
+    await act('benchClose', { how: 'close' });
+    assert.equal((await act('laterUse', { sceneId: 'cellar', how: 'discard' })).ok, true);
+    ds = await until(P.d, (x) => !x.later.cellar, 'discarded');
+    r = await act('benchOpen', { sceneId: 'cellar' });
+    await act('benchSave', { sceneId: 'cellar', scene: { ...r.bench.scene, entities: [...r.bench.scene.entities, candle] } });
+    await act('end', {});
+    ds = await until(P.d, (x) => x.ended, 'the end');
+    assert.deepEqual([ds.bench, ds.later.cellar && ds.later.cellar.scene.entities.some((e) => e.id === 'candle1')], [null, true], 'kept for later');
+    P.close();
+    /* not in a story preparing a campaign (every stage is prepared there), nor in a test */
+    const prep = await post('/api/rooms', { token: 'bench-preparer-1', name: 'Mia', mode: 'prep', type: 'free' });
+    const pr = await post(`/api/rooms/${prep.code}/act`, { token: 'bench-preparer-1', type: 'benchOpen', sceneId: 'x' });
+    assert.equal(pr.status, 400);
+  }
   console.log('PROTOCOL OK');
 } finally {
   srv.kill();

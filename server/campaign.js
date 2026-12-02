@@ -1,8 +1,10 @@
 /* The campaign of a story on the server (the model is public/shared/campaign.js): a story started from a campaign, a
  * campaign loaded into a story, and the pictures a campaign brings along — under their own ids, so every 'c:<id>' in
  * its scenes, close-ups, title and inventories works as it is. */
-import { fail } from './util.js';
+import { fail, clone } from './util.js';
 import { cleanScene } from './scene.js';
+import { syncClock } from './clock.js';
+import { maybeBot } from './bot-runner.js';
 import { MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './config.js';
 import { str, uid } from '../public/shared/clean.js';
 import {
@@ -19,6 +21,7 @@ import {
   cleanHero,
 } from '../public/shared/campaign.js';
 import { cleanMapScenes } from '../public/shared/save.js';
+import { newScene } from '../public/shared/scene-model.js';
 
 const VIEWS = ['side', 'used', 'sideUsed'];
 /** A picture with its data, as a story keeps it — or null if it is none a story could have stored itself. */
@@ -113,10 +116,12 @@ export function actCampaignLoad(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
   if (room.test) throw fail(400, 'Not during a test — a test changes nothing');
   if (!room.prep && (room.whose !== 'director' || room.ended)) throw fail(409, 'A campaign can be loaded on your own turn');
+  if (room.bench) throw fail(409, BENCH_OPEN);
   const c = campaignFrom(body.campaign);
   addAssets(room, c.assets);
   applyCampaign(room, c, room.rules.type);
   stageAtStart(room);
+  keepLaterOnMap(room);
   const { scene, scenes, info, rules, settings, closeups, camp } = room;
   return { ok: true, scene, scenes, info, rules, settings, closeups, camp }; // the Director's screen follows at once
 }
@@ -135,13 +140,17 @@ export function actAssetsPut(room, body) {
 export function actMapOp(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
   room.scenes ||= [];
+  /* the stage, the copy on the workbench and the copies kept for later all show scenes of the map: a change of the ways
+     of their scene is made on them too */
+  const stages = [room.scene, room.bench && room.bench.scene, ...Object.values(room.later || {}).map((l) => l.scene)];
   try {
-    applyMapOp(room.scenes, body.op, { camp: room.camp, stages: [room.scene], at: Date.now() });
+    applyMapOp(room.scenes, body.op, { camp: room.camp, stages, at: Date.now() });
   } catch (e) {
     throw fail(400, e.message);
   }
   room.scenes = cleanMapScenes(room.scenes);
   if (room.camp) Object.assign(room.camp, { mapRev: room.camp.mapRev + 1, rev: room.camp.rev + 1, at: Date.now() });
+  keepLaterOnMap(room);
   return { ok: true };
 }
 
@@ -190,4 +199,101 @@ export function stageWays(room, scene) {
   const doc = scene && scene.sceneId && (room.scenes || []).find((d) => d.id === scene.sceneId);
   if (doc) scene.exits = reconcileExits(scene.exits, doc.scene.exits);
   return scene;
+}
+
+/* ---------- the workbench: another stage prepared while the story is played (DESIGN-C 3.8) ---------- */
+const BENCH_OPEN = 'A stage is open on the workbench: go back to Directing first';
+/** Copies on the workbench and kept for later are of scenes of the map: a copy whose scene is gone goes with it (and
+ * the workbench closes). */
+function keepLaterOnMap(room) {
+  const on = new Set((room.scenes || []).map((d) => d.id));
+  for (const id of Object.keys(room.later || {})) if (!on.has(id)) delete room.later[id];
+  if (room.bench && !on.has(room.bench.sceneId)) shutBench(room);
+}
+/** The workbench is put away: the Director's clock and the computer partner go on (both wait while it is open). */
+function shutBench(room) {
+  room.bench = null;
+  syncClock(room);
+  maybeBot(room);
+}
+/** A copy of a stage, as the workbench keeps it: a scene of the map, with what was put on it (no turn inside it). */
+const benchScene = (raw, id, prev) => Object.assign(cleanScene(raw, prev || newScene(), true), { sceneId: id });
+/** The copy becomes the scene, in this game: its ways stay as the map has them (shared/campaign.js stageInto); a copy
+ * of it kept for later is no longer needed. */
+function benchInto(room, id, scene) {
+  if (!(room.scenes || []).some((d) => d.id === id)) throw fail(409, 'That scene is not on the map any more');
+  applyMapOp(room.scenes, { op: 'stageInto', id, scene }, { camp: room.camp, stages: [room.scene] });
+  room.scenes = cleanMapScenes(room.scenes);
+  if (room.later) delete room.later[id];
+  Object.assign(room.camp, { mapRev: room.camp.mapRev + 1 });
+  campChanged(room);
+}
+/**
+ * Prepare another stage: { sceneId }. The workbench holds a copy of that scene — the one kept for later, if there is
+ * one, else the scene as the map has it, with the campaign's hero — and nothing of it reaches the stage, the campaign or
+ * the Player until the Director says so (benchClose). Not for the scene the story is in, not while a battle is fought,
+ * and not where every stage is prepared anyway (a story preparing a campaign, a test).
+ */
+export function actBenchOpen(room, body) {
+  if (room.rpg || !room.camp) throw fail(400, 'Dungeon mode keeps its own game');
+  if (room.prep)
+    throw fail(
+      400,
+      room.test ? 'Not during a test — the test moves freely between scenes' : 'Preparing a campaign, every stage is prepared on the stage',
+    );
+  if (room.ended) throw fail(409, 'The story has ended');
+  if (room.scene.battle) throw fail(409, 'Not during a battle — it is fought on the live stage');
+  const id = typeof body.sceneId === 'string' ? body.sceneId : '',
+    doc = (room.scenes || []).find((d) => d.id === id);
+  if (!doc) throw fail(404, 'That scene is not on the map any more');
+  if (id === room.scene.sceneId) throw fail(409, 'The Player is in that scene: change it on the live stage, on your turn');
+  if (room.bench && room.bench.sceneId !== id) throw fail(409, BENCH_OPEN);
+  if (!room.bench) {
+    const later = room.later && room.later[id];
+    room.bench = { sceneId: id, scene: benchScene(later ? clone(later.scene) : sceneForStage(doc, room.camp), id), at: Date.now() };
+    syncClock(room); // on the Director's turn their clock waits while the workbench is open
+  }
+  return { ok: true, bench: room.bench };
+}
+/** The workbench saves itself as the Director works on it: { sceneId, scene }. With `into`, the copy also becomes the
+ * scene in this game (Save Scene to Campaign on the workbench), and the workbench stays open. */
+export function actBenchSave(room, body) {
+  if (!room.bench || body.sceneId !== room.bench.sceneId) throw fail(409, 'The workbench is closed');
+  room.bench.scene = benchScene(body.scene, room.bench.sceneId, room.bench.scene);
+  room.bench.at = Date.now();
+  if (body.into) benchInto(room, room.bench.sceneId, room.bench.scene);
+  return { ok: true, at: room.bench.at, ...(body.into ? { scenes: room.scenes } : {}) };
+}
+/**
+ * The workbench is put away: { how, scene } — 'save': the copy becomes the scene in this game (the browser makes the same
+ * change to the campaign in the library); 'later': the copy is kept for later (room.later), applied nowhere; 'discard':
+ * the copy, and any kept for later of that scene, are forgotten; 'close': nothing was changed. Then the live stage is
+ * the Director's again, their clock goes on and a computer partner takes its turn.
+ */
+export function actBenchClose(room, body) {
+  const b = room.bench;
+  if (!b) return { ok: true, closed: true }; // put away already (another tab, the scene deleted)
+  const scene = body.scene && typeof body.scene === 'object' ? benchScene(body.scene, b.sceneId, b.scene) : b.scene;
+  if (body.how === 'save') benchInto(room, b.sceneId, scene);
+  else if (body.how === 'later') room.later = { ...(room.later || {}), [b.sceneId]: { scene, at: Date.now() } };
+  else if (body.how === 'discard' && room.later) delete room.later[b.sceneId];
+  shutBench(room);
+  return { ok: true };
+}
+/** A copy kept for later: { sceneId, how } — 'save': it becomes the scene in this game; 'discard': it is forgotten. */
+export function actLaterUse(room, body) {
+  const id = typeof body.sceneId === 'string' ? body.sceneId : '',
+    later = room.later && room.later[id];
+  if (!later) throw fail(409, 'There are no changes kept for later of that scene');
+  if (room.bench && room.bench.sceneId === id) throw fail(409, 'That scene is open on the workbench');
+  if (body.how === 'save') benchInto(room, id, later.scene);
+  else delete room.later[id];
+  return { ok: true };
+}
+/** A story that ends, or a turn that is sent, puts the workbench away keeping the copy for later: nothing is lost. */
+export function benchToLater(room) {
+  const b = room.bench;
+  if (!b) return;
+  room.later = { ...(room.later || {}), [b.sceneId]: { scene: b.scene, at: Date.now() } };
+  room.bench = null;
 }

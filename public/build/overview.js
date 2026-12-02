@@ -12,8 +12,8 @@
  *   info(), setInfo(info, later), maker(kind, onAsset)     the title screen and making a picture for it
  *   hero()             the campaign's hero: { asset, pose, ..., sheet }
  *   heroLook(after), heroSheet(), setHero(hero), heroFromStage()
- *   setting(patch), rules(patch), lock(key, on), rename(name)
- *   mapOp(op), showWay(sceneId, exitId), editCloseup(id), chip()
+ *   setting(patch), rules(patch), lock(key, on), rename(name), actionUi()  (the Player's controls: Story settings)
+ *   mapOp(op), showWay(sceneId, exitId), benchable(sceneId), editCloseup(id), chip()
  *   toast(text), closed()
  */
 import { h, $, rid, fill } from '../core/dom.js';
@@ -24,6 +24,7 @@ import { openMap, closeMap, holdStory } from './map.js';
 import { connected, LOCK_KEYS } from '../shared/campaign.js';
 import { LAYERS, STORY_TYPES, PLAYER_MODES } from '../shared/rules.js';
 import { ATTRS, ATTR_MIN, ATTR_MAX } from '../shared/stats.js';
+import { STYLE, STYLES, cleanActionUi } from '../shared/actionui.js';
 
 const O = { open: false, c: null, tab: 'map', sheetOpen: false, el: null };
 export const overviewOpen = () => O.open;
@@ -505,6 +506,21 @@ function settingsTab() {
           ),
         `What ${S.names.player} did, written across the top of the stage.`,
       ),
+      r.type === 'adventure' &&
+        row(
+          'actionUi',
+          `${S.names.player}’s controls`,
+          (fixed) =>
+            h(
+              'div',
+              { class: 'row' },
+              h('span', {}, h('b', {}, (STYLE[cleanActionUi(st.actionUi).style] || STYLES[0]).name)),
+              O.c.draft()
+                ? h('button', { id: 'ovActionUi', disabled: !!fixed, onclick: () => O.c.actionUi() }, 'Choose how the actions look ▶')
+                : h('small', { class: 'dim' }, ' — changed on your turn, in Story settings'),
+            ),
+          'How the actions look in this adventure: one “Actions” button, the classic verbs, a verb coin, typed commands…',
+        ),
       row(
         'keepSets',
         'Changes on stages: kept',
@@ -592,10 +608,16 @@ function waysTab() {
               'Arrival: set ✕',
             )
           : h('span', { class: 'dim small ovarrive' }, 'Arrival: beside the sign'),
-        (prep || onStage(sc.id)) &&
+        (prep || onStage(sc.id) || O.c.benchable(sc.id)) &&
           h(
             'button',
-            { title: 'The scene on the stage, with this exit’s screen: drag its arrival mark there', onclick: () => O.c.showWay(sc.id, x.id) },
+            {
+              title:
+                prep || onStage(sc.id)
+                  ? 'The scene on the stage, with this exit’s screen: drag its arrival mark there'
+                  : `On the workbench, with this exit’s screen — ${S.names.player} sees nothing of it until you save it`,
+              onclick: () => O.c.showWay(sc.id, x.id),
+            },
             'Show on stage',
           ),
       ),

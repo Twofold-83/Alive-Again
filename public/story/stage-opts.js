@@ -16,11 +16,11 @@ export const recording = () => stageTool() === 'rec';
 /** Director: dragging draws. */
 export const drawingOn = () => stageTool() === 'draw';
 
-/** Arrival points on the Director's stage: all of them while preparing (or with "Show arrival points" on), else the one
- * of the exit whose screen is open. */
+/** Arrival points on the Director's stage: all of them while preparing — a campaign, or another stage on the workbench —
+ * (or with "Show arrival points" on), else the one of the exit whose screen is open. */
 function arrivalsShown() {
   if (!directing()) return null;
-  if ((isPrep() && !isTesting()) || showArrivals()) return true;
+  if ((isPrep() && !isTesting()) || app.bench || showArrivals()) return true;
   return G.path[G.path.length - 1] === 'exit' ? G.step.exit || null : null;
 }
 export function stageOpts() {

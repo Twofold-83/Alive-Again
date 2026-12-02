@@ -14,7 +14,17 @@ import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest } 
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
-import { actCampaignLoad, actAssetsPut, actMapOp, actPrepSave, actCampaignMeta } from './campaign.js';
+import {
+  actCampaignLoad,
+  actAssetsPut,
+  actMapOp,
+  actPrepSave,
+  actCampaignMeta,
+  actBenchOpen,
+  actBenchSave,
+  actBenchClose,
+  actLaterUse,
+} from './campaign.js';
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
@@ -38,6 +48,11 @@ const ACTIONS = {
   assetsPut: { fn: actAssetsPut, who: 'director', effect: 'broadcast' },
   campaignLoad: { fn: actCampaignLoad, who: 'director', effect: 'broadcast' },
   campaignMeta: { fn: actCampaignMeta, who: 'director', effect: 'broadcast' }, // the campaign's name, start, hero, locks...
+  /* the workbench: another stage prepared while the story is played, unseen by the Player until it is saved */
+  benchOpen: { fn: actBenchOpen, who: 'director', effect: 'broadcast' },
+  benchSave: { fn: actBenchSave, who: 'director', effect: 'touch' }, // it saves itself as it is changed
+  benchClose: { fn: actBenchClose, who: 'director', effect: 'broadcast' }, // save to campaign, keep for later, discard
+  laterUse: { fn: actLaterUse, who: 'director', effect: 'broadcast' }, // a copy kept for later: into the campaign, or forgotten
   generate: { fn: actGenerate, who: 'director', effect: 'broadcast' },
   /* dungeon mode keeps its own rules about who does what (the Overlord, the browser running the game); live
      commands and snapshots go straight to the other side's browser, and a snapshot is kept only now and then */

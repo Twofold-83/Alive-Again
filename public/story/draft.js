@@ -82,7 +82,7 @@ export function flushDraft() {
   saveTimer = 0;
   if (!unsaved) return;
   unsaved = false;
-  if (!app.S || !app.draft || !myTurn()) return; // only my own turn's draft is mine to keep
+  if (!app.S || !app.draft || !myTurn() || app.bench) return; // only my own turn's draft is mine to keep (not a copy on the workbench)
   const d = app.walkAnim ? walkedTo(clone(app.draft)) : app.draft; // a walk being shown is kept as walked
   try {
     sessionStorage.setItem('tf.draft', JSON.stringify({ code: app.code, turn: app.S.turn, you: app.S.you, draft: d }));
@@ -126,6 +126,18 @@ function noteChange() {
 }
 export function canUndo() {
   return history.canUndo;
+}
+/** Undo as it stands, to be put back later (the workbench puts the turn being made aside, story/bench.js). */
+export function stashUndo() {
+  return { past: [...history.past], future: [...history.future] };
+}
+/** Undo put back as it was — or, with nothing, started over from the draft as it is now. */
+export function restoreUndo(st) {
+  if (st) Object.assign(history, { past: st.past, future: st.future });
+  else {
+    history.reset();
+    noteChange();
+  }
 }
 export function undo() {
   const earlier = history.undo();

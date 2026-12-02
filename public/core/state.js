@@ -27,6 +27,7 @@ export const app = {
   draft: null, // my own, uncommitted copy of the scene (only meaningful on my turn)
   pending: {}, // my own writes to the story the server has not confirmed yet (see holdPending)
   saveState: { now: 'saved', why: '' }, // preparing a campaign: whether every change has reached the story (story/autosave.js)
+  bench: null, // Director, while a story is played: another stage open on the workbench (story/bench.js) { sceneId, base, live }
 
   /* my turn */
   selId: null, // Director: the selected character or thing
@@ -85,6 +86,7 @@ export function resetSession() {
     uiKey: '',
     fight: null,
     saveState: { now: 'saved', why: '' },
+    bench: null,
   });
   forgetPending();
 }
@@ -142,8 +144,9 @@ export function roleName(role) {
 export function other() {
   return app.S.you === 'director' ? 'player' : 'director';
 }
+/** The scene on the stage: my own draft on my turn — and the copy on the workbench while it is open (story/bench.js). */
 export function shown() {
-  return myTurn() ? app.draft : app.S.scene;
+  return myTurn() || app.bench ? app.draft : app.S.scene;
 }
 export function hero(scene) {
   return scene.entities.find((e) => e.id === scene.heroId);
@@ -151,8 +154,9 @@ export function hero(scene) {
 export function mods() {
   return app.S.rules.modules;
 }
+/** The Director's tools are in their hands: on their turn — and on the workbench, at any time (story/bench.js). */
 export function directing() {
-  return myTurn() && app.S.you === 'director' && !app.submitting;
+  return (myTurn() && app.S.you === 'director' && !app.submitting) || !!app.bench;
 }
 
 export const stage = $('#stage');

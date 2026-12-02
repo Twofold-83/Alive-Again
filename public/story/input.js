@@ -51,7 +51,7 @@ function stagePos(ev) {
 
 function onPointerDown(ev) {
   if (app.cut) return void skipCut();
-  if (!myTurn() || app.submitting) return;
+  if ((!myTurn() && !app.bench) || app.submitting) return; // (the workbench is the Director's at any time)
   ev.preventDefault();
   if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur();
   const p = stagePos(ev);
@@ -245,7 +245,7 @@ function endDrag() {
     if (d.stroke.pts.length < 4) d.stroke.pts.push(d.stroke.pts[0], d.stroke.pts[1]);
     invalidate('panel');
   }
-  if (myTurn()) changed();
+  if (myTurn() || app.bench) changed();
 }
 
 /* ---------- keyboard (computers) ---------- */

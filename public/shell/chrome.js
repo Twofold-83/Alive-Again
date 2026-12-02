@@ -9,7 +9,8 @@ import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
 import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
-import { showOverview, showSaveLoad, setKeepSets } from '../story/director.js';
+import { showOverview, showSaveLoad, setKeepSets, pickStage } from '../story/director.js';
+import { benchOffered, benchName, liveName, liveThumb, leaveBench } from '../story/bench.js';
 import { shareLink, copyLink } from './invite.js';
 
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
@@ -45,6 +46,7 @@ function chromeKey() {
     S.camp && S.camp.name,
     S.prep && sceneName(),
     app.saveState,
+    app.bench && [app.bench.sceneId, benchName(), liveName(), S.turn], // the workbench, and the live stage it shows in small
     isPhone(),
     audio.icon,
   ]);
@@ -175,6 +177,29 @@ export function renderChrome(force) {
         'Save Scene to Campaign',
       ),
     ];
+  } else if (app.bench && directorBar()) {
+    /* the workbench: another stage being prepared while the story is played (story/bench.js) */
+    content = [
+      directRow(),
+      h('span', { class: 'grow benchname' }, `Preparing “${benchName()}” — ${app.S.names.player} is in “${liveName()}”`),
+      h(
+        'span',
+        { id: 'benchLive', class: 'benchlive', title: 'The live stage, as it is now' },
+        liveThumb(),
+        h('span', { id: 'benchClock' }, benchClock()),
+      ),
+      saveChip(),
+      h(
+        'button',
+        {
+          id: 'benchBack',
+          class: 'primary',
+          title: 'The live stage again — you are asked first what becomes of the changes made here',
+          onclick: () => leaveBench('back'),
+        },
+        '◀ Back to Directing',
+      ),
+    ];
   } else {
     /* a story being played: the one message there is (if any), after the Director's mode and keep switch */
     let msg = null;
@@ -186,20 +211,60 @@ export function renderChrome(force) {
     content = directorBar() ? [directRow(), keepSwitch(), ...(msg || [])] : msg;
   }
   b.classList.toggle('directing', !!content && content.some((c) => c && c.id === 'keepMode'));
+  b.classList.toggle('benching', !!app.bench);
   b.hidden = !content;
   if (content) b.replaceChildren(...content.map((c) => (typeof c === 'string' ? h('span', {}, c) : c)));
 }
-/** The Director's mode while a story is played: DIRECTING (the Player plays the hero). */
+/** The Director's mode while a story is played: DIRECTING (the Player plays the hero), or PREPARATION of another stage
+ * on the workbench (one the Player is not in: they see nothing of it until it is saved). */
 function directRow() {
+  const bench = !!app.bench,
+    can = benchOffered() && !app.S.scene.battle,
+    player = app.S.names.player;
   return h(
     'span',
     { class: 'modes', role: 'group', 'aria-label': 'Mode' },
-    h(
-      'button',
-      { id: 'modeDirect', class: 'on', 'aria-pressed': 'true', title: 'Directing: you stage the world, your Player plays the hero' },
-      'DIRECTING',
+    ...segButtons(
+      [
+        [
+          'direct',
+          'DIRECTING',
+          {
+            id: 'modeDirect',
+            'aria-pressed': String(!bench),
+            title: bench ? 'Back to the live stage' : `Directing: you stage the world, ${player} plays the hero`,
+          },
+        ],
+        [
+          'prep',
+          'PREPARATION',
+          {
+            id: 'modePrep',
+            'aria-pressed': String(bench),
+            disabled: !bench && !can,
+            title: bench
+              ? 'Preparing another stage — press to pick another'
+              : can
+                ? `Prepare another stage — one ${player} is not in. They see nothing of it until you save it`
+                : app.S.scene.battle
+                  ? 'Not during a battle'
+                  : 'On the Director’s turn',
+          },
+        ],
+      ],
+      bench ? 'prep' : 'direct',
+      (v) => (v === 'direct' ? bench && leaveBench('back') : pickStage()),
+      { grow: false },
     ),
   );
+}
+/** The workbench's live picture: whose turn it is, and the clock. */
+function benchClock() {
+  const S = app.S;
+  if (S.whose === 'director') return 'your turn';
+  if (S.remainingMs == null) return `${S.names.player}’s turn`;
+  const r = S.paused ? S.remainingMs : Math.max(0, app.localDeadline - performance.now());
+  return `${S.names.player} ${fmt(r)}`;
 }
 /** Whether a stage keeps what happened on it when the story leaves it ("changes kept"), or is as the campaign has it
  * again the next time ("changes undone when left"). Greyed when the campaign locked it in. */
@@ -249,6 +314,8 @@ function modeRow() {
 let lastTick = 0;
 export function tick() {
   if (!app.S || !app.code) return;
+  const bc = app.bench && $('#benchClock');
+  if (bc) bc.textContent = benchClock();
   const bar = $('#clock i'),
     lab = $('#tlabel');
   if (app.S.remainingMs == null || app.S.ended) {

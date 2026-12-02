@@ -156,11 +156,12 @@ body.phone #banner:has(.modes) {
 body.phone #banner .modes button {
   padding: 2px 7px;
 }
-/* directing on a phone: one row — the keep switch, short, then the message (cut if it must be); the mode is plain */
+/* directing on a phone: one row — the keep switch, short, then the message (cut if it must be); the mode is plain (another
+   stage is prepared from the panel: "Prepare another stage") */
 body.phone #banner.directing:has(.modes) {
   flex-wrap: nowrap;
 }
-body.phone #banner.directing #modeDirect,
+body.phone #banner.directing .modes,
 body.phone #banner .keepmode .long {
   display: none;
 }
@@ -963,4 +964,15 @@ body.phone .verbcoin .coincap {
 }
 body.phone #verbs.ctxmenu button {
   min-height: 42px;
+}
+/* the workbench on a phone: one row — what is prepared, the chip, the way back; the live picture is left out */
+body.phone #banner.benching {
+  flex-wrap: nowrap;
+}
+body.phone #banner.benching .modes,
+body.phone #banner.benching .benchlive {
+  display: none;
+}
+body.phone #banner.benching .savechip.busy {
+  display: none;
 }

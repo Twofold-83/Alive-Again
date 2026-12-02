@@ -19,6 +19,7 @@ import { render, invalidate } from './redraw.js';
 import { afterState, flush as flushSave, mirror } from './autosave.js';
 import { refreshOverview } from '../build/overview.js';
 import { refreshSaveLoad } from '../build/saveload.js';
+import { benchAtTurnEnd, benchGone, syncBench } from './bench.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -31,14 +32,21 @@ export function onState(s) {
   app.localDeadline = s.remainingMs != null ? performance.now() + s.remainingMs : 0;
   const newTurn = !prev || prev.turn !== s.turn || prev.you !== s.you || prev.ended !== s.ended;
   const fought = !!prev && !!s.fight && s.fight.n > ((prev.fight && prev.fight.n) || 0); // new events of a battle came with this state
+  /* the Player ended their turn while the Director works on another stage: the copy stays on the stage until the
+     Director has said what becomes of it (story/bench.js), and only then does the turn play */
+  const benchWaits = newTurn && !!app.bench && !!prev && !s.ended && prev.whose === 'player' && s.whose === 'director';
   if (newTurn) {
     clearCuts(); // what was still playing (or waiting to) belongs to the turn that is over
     app.submitting = false;
     resetTurnUi();
     closeAll('turn'); // menus, notes and cards of the turn that is over
     resetGuided();
-    initDraft();
+    if (!benchWaits) {
+      benchGone(); // (a story that ended put the workbench away: its copy is kept for later)
+      initDraft();
+    }
     if (directing()) guidedStart(app.draft);
+    if (benchWaits) benchAtTurnEnd();
     if (prev && s.lastTimeout && prev.turn !== s.turn && prev.you === prev.whose && !isHotseat())
       toast('Time ran out — your turn was sent as it was');
     if (prev && !prev.ended && s.ended) audio.sfx('theend');
@@ -52,6 +60,7 @@ export function onState(s) {
     }
     queueFight({ before: s.fight.before, events: s.fight.events, mine: prev.you === 'player' || !!prev.hotseat });
   }
+  syncBench(s); // the workbench as the story has it (opened or put away elsewhere: a reload, another tab)
   afterState(prev, newTurn); // preparing a campaign: the library follows the story's campaign
   refreshOverview(); // the Campaign Overview, if it is open, shows what came
   refreshSaveLoad(); // and so does Save / Load
@@ -116,7 +125,7 @@ function queueFight(f) {
 }
 
 export async function submit() {
-  if (app.submitting || !myTurn()) return;
+  if (app.submitting || !myTurn() || app.bench) return; // (from the workbench, the way back to the live stage comes first)
   skipCut(true);
   settleWalk();
   saveDraft(); // the Player's order of doing things is brought up to date with the rest

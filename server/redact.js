@@ -27,6 +27,13 @@ export function redactFor(room, role) {
     closeups: all ? room.closeups || [] : playerCloseups(room),
     scenes: all ? room.scenes || [] : undefined, // the map is the Director's
     camp: all ? room.camp || null : undefined, // so is the campaign as a whole
+    bench: all ? room.bench || null : undefined, // and the stage on the workbench, and the copies kept for later
+    later: all ? room.later || {} : undefined,
+    /* the variables the Player is shown: what they are called, and their starting values (their values now are in the
+       scene); the Director has them all in the campaign */
+    varsShown: all
+      ? undefined
+      : ((room.camp && room.camp.vars) || []).filter((v) => v.show).map(({ id, name, kind, value }) => ({ id, name, kind, value })),
     rpg: !room.rpg || all || room.rpg.phase !== 'build' ? room.rpg || null : { ...room.rpg, def: null }, // the hero sees the castle when the gates open
     history: () => (all ? room.history : room.history.map((h) => ({ ...h, scene: view(h.scene) }))),
   };

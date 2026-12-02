@@ -17,7 +17,8 @@ import { renderChrome, tick } from '../shell/chrome.js';
 import { buildFoot } from './player.js';
 import { setRenderer, redraw, takeDirty } from './redraw.js';
 import { onCutsIdle } from './cuts.js';
-import { guidedCtx, showMap } from './director.js';
+import { guidedCtx, showMap, pickStage } from './director.js';
+import { benchOffered } from './bench.js';
 import { renderDock, actionTip } from './actionbar.js';
 
 /** The story screen draws itself from here on; after every cut too. */
@@ -42,7 +43,7 @@ export function render() {
   renderInspect(() => redraw('panel')); // a close-up over the stage
   const scene = shown();
   paint();
-  stage.classList.toggle('edit', myTurn() && !app.cut);
+  stage.classList.toggle('edit', (myTurn() || !!app.bench) && !app.cut);
   stage.classList.toggle('drawing', drawingOn());
   stage.classList.toggle('walking', heroTurn() && app.ui.walkMode);
   audio.setMood(scene.mood);
@@ -62,9 +63,10 @@ export function render() {
 /** Everything the tool column and the footer are built from: when this changes, they are built again. */
 function panelKey() {
   const S = app.S,
-    d = myTurn() && app.draft;
+    d = (myTurn() || app.bench) && app.draft;
   return [
     S.you,
+    app.bench && app.bench.sceneId, // another stage on the workbench (story/bench.js)
     S.turn,
     S.whose,
     S.ended,
@@ -155,6 +157,7 @@ function buildPanel() {
     );
   /* a round of a battle is playing — the last one, perhaps, with the turn already the Director's: the Director watches
      it to the end before the tools (and the outcome) come up */
+  if (app.bench) return buildGuided(p, guidedCtx); // another stage on the workbench: the Director's menu works on it
   if (app.fight && S.you === 'director') return void add(p, watchCard());
   if (myTurn() && S.you === 'director') return buildGuided(p, guidedCtx); // the Director's turn: their menu
   const tips =
@@ -174,7 +177,26 @@ function buildPanel() {
     add(p, h('div', { class: 'card', id: 'howto' }, h('h3', {}, '' + (S.info.title || 'How to play')), h('p', { class: 'pre' }, S.info.text)));
   if (tips) add(p, h('div', { class: 'card' }, h('h3', {}, tips[0]), h('p', { class: 'dim' }, tips[1])));
   if (S.you === 'director')
-    add(p, h('div', { class: 'row' }, h('button', { id: 'mapOpen', class: 'grow', onclick: showMap }, 'Campaign overview — while you wait')));
+    add(
+      p,
+      h(
+        'div',
+        { class: 'row' },
+        benchOffered() &&
+          !S.scene.battle &&
+          h(
+            'button',
+            {
+              id: 'benchPick',
+              class: 'grow',
+              title: `Change a scene ${S.names.player} is not in — they see nothing of it until you save it`,
+              onclick: pickStage,
+            },
+            'Prepare another stage',
+          ),
+        h('button', { id: 'mapOpen', class: 'grow', onclick: showMap }, 'Campaign overview — while you wait'),
+      ),
+    );
   const r = recap(S.scene);
   if (r) add(p, r);
 }

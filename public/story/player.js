@@ -24,6 +24,7 @@ import { render, redraw } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
 import { footActions } from './actionbar.js';
+import { benchFoot } from './bench.js';
 
 /* ---------- what the Director asked for ---------- */
 /** A picture the Director shows: over the whole stage; a click closes it — and, if the Director said so, ends the turn. */
@@ -416,6 +417,8 @@ export function buildFoot() {
     [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // a round of my battle is playing (the last one, too, when the turn has already moved on)
   else if (app.fight)
     kids = [status('The battle…')]; // watching a round: nothing to press until it has been played
+  else if (app.bench)
+    [kids, tight] = [benchFoot(), true]; // another stage on the workbench: the way back to the live one
   else if (!myTurn()) kids = [status(`Waiting for ${S.joined[other()] ? S.names[other()] : 'your partner'}`, turnClock())];
   else if (app.submitting) kids = [status('Sending…')];
   else if (S.you === 'player' && S.scene.battle)

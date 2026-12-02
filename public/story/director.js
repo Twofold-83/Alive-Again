@@ -42,6 +42,7 @@ import { openSaveLoad, closeSaveLoad } from '../build/saveload.js';
 import { scenarioDocs } from '../build/map.js';
 import { putKept } from './prep.js';
 import { resetGuided, guidedStart, guidedPick, guidedOpen, G } from './guided.js';
+import { prepareStage, leaveBench, benchIntoCampaign, benchWhyNot, benchOffered, benchName, useLater } from './bench.js';
 
 const IDEAS = [
   'A stranger arrives who knows the hero’s name.',
@@ -126,6 +127,14 @@ export const guidedCtx = {
   travelTo: (id, via) => travelTo(id, via),
   /** One change of the map (shared/campaign.js applyMapOp): false, with a word why, when it cannot be made. */
   mapOp: (op) => mapOp(op),
+  /** Another stage on the workbench (story/bench.js): what is open there ({ sceneId } or null), its name, picking one,
+   * and the way back to the live stage. */
+  bench: () => app.bench,
+  benchName: () => benchName(),
+  pickStage: () => pickStage(),
+  leaveBench: () => leaveBench('back'),
+  /** A copy kept for later: into the campaign ('save'), or forgotten ('discard'). */
+  useLater: (id, how) => useLater(id, how),
   rid,
   select(id) {
     app.selId = id || null;
@@ -200,9 +209,10 @@ export const mapSent = () => settled();
 function mapOp(op, o = {}) {
   const scenes = clone(app.S.scenes || []),
     d = directing() && app.draft ? app.draft : null,
+    aside = app.bench && app.bench.live ? app.bench.live.draft : null, // the Director's turn, put aside while the workbench is open
     before = d && JSON.stringify(d.exits);
   try {
-    applyMapOp(scenes, op, { camp: app.S.camp, stages: d ? [d] : [] });
+    applyMapOp(scenes, op, { camp: app.S.camp, stages: [d, aside].filter(Boolean) });
   } catch (e) {
     toast(e.message);
     return false;
@@ -226,6 +236,7 @@ function mapOp(op, o = {}) {
 /** Go to a scene of the map: while preparing it opens exactly as it was saved (openScene); otherwise the story moves
  * there, as part of the step being made (useScene, a transition). */
 function goTo(doc) {
+  if (app.bench) return void prepareStage(doc.id); // on the workbench: that scene goes on it instead
   if (preparing()) {
     openScene(doc);
     return;
@@ -322,6 +333,10 @@ function travelTo(sceneId, via) {
     openScene(doc); // preparing, the scene behind it opens as it was saved
     return doc;
   }
+  if (app.bench) {
+    prepareStage(doc.id); // on the workbench: the scene behind it goes on the workbench
+    return doc;
+  }
   useScene(doc, { via });
   app.draft.travel = doc.name;
   app.draft.exit = null;
@@ -339,7 +354,8 @@ function stageCopy(sc = app.draft) {
 }
 /** The map's context (build/map.js): the story's map, its changes, the stage, moving the story to a scene. */
 function mapCtx() {
-  const can = directing();
+  const can = directing(),
+    bench = !!app.bench;
   return {
     code: app.code,
     names: app.S.names,
@@ -350,10 +366,17 @@ function mapCtx() {
     stage: can ? stageCopy : null,
     sceneId: () => (can ? app.draft.sceneId : app.S.scene.sceneId),
     startId: () => (app.S.camp && app.S.camp.start) || '',
-    prep: preparing(), // the stage is a scene of the campaign: it is opened, copied, never left off the map
+    prep: preparing() || bench, // the stage is a scene of the campaign: it is opened, copied, never left off the map
     use: can ? (doc) => goTo(doc) : null,
+    /* while a story is played: another stage on the workbench, where the Player is, which scenes have changes kept for later */
+    bench,
+    prepare: benchOffered() ? (id) => prepareStage(id) : null,
+    benchWhyNot: (id) => benchWhyNot(id),
+    liveId: () => (app.S.mode === 'direct' ? app.S.scene.sceneId : ''),
+    later: () => app.S.later || {},
+    player: app.S.names.player,
     here:
-      can && !preparing()
+      can && !preparing() && !bench
         ? (id) => {
             app.draft.sceneId = id;
             saveDraft();
@@ -364,6 +387,11 @@ function mapCtx() {
 /** The map: the Campaign Overview on its Map tab. */
 export function showMap() {
   showOverview('map');
+}
+/** Prepare another stage: the map, to pick the scene (its card has "Prepare it"). */
+export function pickStage() {
+  if (!benchOffered() || app.S.scene.battle) return toast(benchWhyNot(''));
+  showOverview('map', { pick: true });
 }
 /** A change to the campaign as a whole (its name, hero, locks...): made at once on this screen, then kept by the story. */
 async function setCamp(patch) {
@@ -436,7 +464,7 @@ async function setSetting(patch) {
  * The Campaign Overview (build/overview.js): everything about the campaign as a whole — the map, the title screen, the
  * hero, settings and locks, the ways between scenes, close-ups. The stage is saved first while preparing.
  */
-export function showOverview(tab = 'map') {
+export function showOverview(tab = 'map', o = {}) {
   flushSave(); // the Overview shows the stage as it is now
   closeSaveLoad(); // one bench at a time
   $('#panel').replaceChildren();
@@ -452,7 +480,7 @@ export function showOverview(tab = 'map') {
       draft: () => (directing() ? app.draft : null),
       prep: () => preparing(),
       testing: () => isTesting(),
-      map: mapCtx,
+      map: () => ({ ...mapCtx(), pick: !!o.pick }),
       info: () => guidedCtx.info(),
       setInfo: (info, later) => {
         setInfo(info, later);
@@ -468,7 +496,7 @@ export function showOverview(tab = 'map') {
       },
       setHero: (h) => setCamp({ hero: h }),
       heroFromStage: async () => {
-        const sc = directing() ? app.draft : app.S.scene;
+        const sc = app.bench ? (app.bench.live ? app.bench.live.draft : app.S.scene) : directing() ? app.draft : app.S.scene; // the hero of the game (not the copy on the workbench)
         if (!hero(sc)) return toast('There is no hero on the stage');
         if (await setCamp({ hero: heroFrom(sc) })) toast('The campaign’s hero is now the hero as they are in this game');
       },
@@ -481,18 +509,26 @@ export function showOverview(tab = 'map') {
         toLibrary((e) => Object.assign(e.rules, clone(patch)));
       },
       lock: (key, on) => setCamp({ locks: { ...app.S.camp.locks, [key]: on } }),
+      actionUi: () => {
+        closeOverview();
+        guidedOpen('actionui'); // Story settings → The Player’s controls
+        redraw('panel');
+      },
       rename: (name) => campaign.rename(name),
       mapOp: (op) => mapOp(op),
       showWay: async (sceneId, exitId) => {
         const doc = (app.S.scenes || []).find((d) => d.id === sceneId);
         closeOverview();
-        if (doc && app.draft && app.draft.sceneId !== sceneId && !(await openScene(doc))) return;
+        if (!(directing() && app.draft.sceneId === sceneId)) {
+          if (preparing() ? !(doc && (await openScene(doc))) : !(await prepareStage(sceneId))) return; // while playing: on the workbench
+        }
         if (!directing() || !app.draft.exits.some((x) => x.id === exitId)) return;
         guidedOpen('exit');
         G.step.exit = exitId;
         redraw('panel');
       },
       closeupToCampaign: (cu) => closeupToCampaign(cu),
+      benchable: (id) => !preparing() && !benchWhyNot(id),
       editCloseup: (id) => {
         closeOverview();
         guidedOpen('closeup');
@@ -500,7 +536,7 @@ export function showOverview(tab = 'map') {
         redraw('panel');
       },
       repaint: () => render(),
-      chip: () => (preparing() ? saveChip() : null),
+      chip: () => (preparing() || app.bench ? saveChip() : null),
       toast,
       closed: after,
     },
@@ -557,7 +593,11 @@ export function showSaveLoad(tab = 'stage') {
       selected: () => app.selId,
       stage: () => stageCopy(),
       saveScene: () => saveScene(),
-      sceneSave: app.S.mode === 'direct' ? () => sceneSave() : null,
+      sceneSave: app.S.mode === 'direct' ? () => (app.bench ? benchIntoCampaign() : sceneSave()) : null,
+      bench: () => app.bench,
+      prepare: (id) => prepareStage(id),
+      benchWhyNot: (id) => benchWhyNot(id),
+      useLater: (id, how) => useLater(id, how),
       putPlace: (scene, same) => putOnStage(scene, same),
       addThings: (things) => addThings(things),
       putKept: (item) => putKept(item),
@@ -581,7 +621,7 @@ export function showSaveLoad(tab = 'stage') {
       start: (entry, how) => mayLeave() && startCampaign(entry, how, app.S.rules.type),
       resume: (save, mode) => mayLeave() && continueSave(save, mode),
       campaignFile: (entry) => campaignFile(entry),
-      chip: () => (preparing() ? saveChip() : null),
+      chip: () => (preparing() || app.bench ? saveChip() : null),
       toast,
       closed: () => {
         resetGuided();
@@ -602,7 +642,7 @@ function putOnStage(scene, same) {
   const keep = { sceneId: app.draft.sceneId, exits: app.draft.exits },
     onMap = (app.S.scenes || []).some((d) => d.id === keep.sceneId);
   enterRoom(app.draft, { scene });
-  if (onMap && (preparing() || same)) Object.assign(app.draft, keep);
+  if (onMap && (preparing() || same || app.bench)) Object.assign(app.draft, keep); // (the workbench's copy stays its scene)
   app.selId = null;
   rebuild();
   return true;

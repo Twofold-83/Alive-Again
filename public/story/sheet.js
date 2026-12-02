@@ -10,9 +10,9 @@ import { render } from './redraw.js';
 let lastKey = '';
 export function renderSheet() {
   const el = $('#sheet'),
-    sc = shown(),
+    sc = app.bench ? app.S.scene : shown(), // on the workbench: the hero of the live game, as they are
     m = mods(),
-    edit = directing(),
+    edit = directing() && !app.bench,
     play = heroTurn();
   /* drawn again only when something on it changed */
   const key = JSON.stringify([app.code, app.S.assets.length, m.stats, m.points, m.inventory, sc.sheet, sc.use, edit, play, edit && app.selInv]);

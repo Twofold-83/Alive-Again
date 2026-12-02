@@ -143,6 +143,7 @@ function view(room, role) {
     turn: room.turn,
     whose: room.whose,
     ended: room.ended,
+    ending: (room.ended && room.ending && ((room.camp && room.camp.endings) || []).find((e) => e.id === room.ending)) || null, // the ending the story ended on: everyone's, once it has
     remainingMs: room.deadline != null ? Math.max(0, room.deadline - Date.now()) : room.remaining,
     paused: timed && room.deadline == null,
     scene: r.scene,
@@ -156,6 +157,9 @@ function view(room, role) {
     testing: !!room.test, // ...and tried out right now: all of it is undone when the test ends
     mode: modeOf(room), // the Director's mode: prep (preparation), test (test campaign), direct (directing)
     camp: r.camp, // the campaign as a whole: the Director's (see shared/campaign.js)
+    bench: r.bench, // the stage the Director prepares while the story is played: { sceneId, scene, at } (server/campaign.js)
+    later: r.later, // copies of scenes changed on the workbench and kept for later: { [scene id]: { scene, at } }
+    varsShown: r.varsShown, // the Player's: the variables shown to them [{ id, name, kind, value }]
     claude: directorAI.available(),
     scenes: r.scenes,
     closeups: r.closeups,

@@ -11,6 +11,9 @@
  *
  * Requests that change the campaign go to the story one after the other, in the order they were made (inOrder): a map
  * change and a save of the stage can never overtake each other.
+ *
+ * The workbench (story/bench.js: another stage prepared while a story is played) saves itself the same way, as a copy
+ * the story keeps aside (benchSave): nothing of it reaches the map or the library until the Director saves it.
  */
 import { app, hero, markPending, settlePending } from '../core/state.js';
 import { act } from '../core/net.js';
@@ -26,8 +29,11 @@ const QUIET_MS = 700, // after the last change
   MIRROR_MS = 2000,
   KEEPALIVE_MAX = 60000; // a page being closed can still send this much
 
-/** Saving by itself: a campaign being prepared, by whoever prepares it (not while it is tested, not someone watching). */
-const autosaving = () => !!app.S && app.S.mode === 'prep' && app.S.you === 'director' && !!app.draft && !app.S.ended;
+/** Saving by itself: a campaign being prepared, by whoever prepares it (not while it is tested, not someone watching) —
+ * or a copy on the workbench. */
+const preparing = () => !!app.S && app.S.mode === 'prep' && app.S.you === 'director' && !!app.draft && !app.S.ended;
+const onBench = () => !!app.S && !!app.bench && !!app.draft && !app.S.ended;
+const autosaving = () => preparing() || onBench();
 
 let chain = Promise.resolve();
 /** Run `fn` after every request already queued has been answered; resolves (or fails) as `fn` does. */
@@ -56,10 +62,11 @@ function stageNow() {
   delete sc.heroTrack;
   return sc;
 }
-/** What is sent: the stage, and the campaign's hero (how they look and their starting sheet). */
+/** What is sent: the stage, and the campaign's hero (how they look and their starting sheet). On the workbench: the copy. */
 function saveBody() {
   const scene = stageNow(),
     me = hero(scene);
+  if (onBench()) return { sceneId: app.bench.sceneId, scene };
   return { sceneId: scene.sceneId, scene, ...(me ? { hero: heroLook(me), sheet: clone(scene.sheet) } : {}) };
 }
 /** The map on this screen shows the stage in its scene at once (the server does the same with it). */
@@ -102,14 +109,22 @@ async function save() {
     if (!dirty) setState('saved');
     return true;
   }
-  const scenes = clone(app.S.scenes || []),
-    shown = intoMap(scenes, body.scene);
+  const bench = onBench(),
+    scenes = clone(app.S.scenes || []),
+    shown = !bench && intoMap(scenes, body.scene);
   if (shown) {
     app.S.scenes = scenes;
     markPending('scenes', scenes); // a state already on its way must not take it back
   }
   setState('saving');
   try {
+    if (bench) {
+      await act('benchSave', body, 3); // the copy on the workbench: kept aside by the story, nothing else changes
+      fails = 0;
+      lastSent = json;
+      if (!dirty) setState('saved');
+      return true;
+    }
     const r = await act('prepSave', body, 3);
     fails = 0;
     lastSent = json;
@@ -130,6 +145,21 @@ async function save() {
     if (shown) settlePending('scenes', scenes);
   }
 }
+/** The workbench was opened: the story has the copy as it is now (nothing to save until it changes). */
+export function benchSaved() {
+  forgetSave();
+  lastSent = JSON.stringify(saveBody());
+}
+/** The workbench is put away: nothing more of its copy is saved by itself (what closes it is its last word). */
+export function forgetSave() {
+  clearTimeout(timer);
+  timer = 0;
+  since = 0;
+  dirty = false;
+  fails = 0;
+  lastSent = '';
+  setState('saved');
+}
 /** "Try again" on the chip. */
 export function retry() {
   fails = 0;
@@ -144,7 +174,7 @@ export function sendNow() {
   timer = 0;
   if (!dirty || !autosaving()) return;
   dirty = false;
-  const body = JSON.stringify({ token: app.token, type: 'prepSave', ...saveBody() });
+  const body = JSON.stringify({ token: app.token, type: onBench() ? 'benchSave' : 'prepSave', ...saveBody() });
   fetch(`/api/rooms/${app.code}/act`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -255,7 +285,7 @@ async function patchLibrary(camp, change, game) {
 /* ---------- Save Scene to Campaign ---------- */
 /** Everything is saved now — the stage into its scene, the campaign into the library — and the Director is told so. */
 export async function saveScene() {
-  if (!autosaving()) return false;
+  if (!preparing()) return false;
   dirty = true;
   const ok = (await flush()) && (await mirror(true));
   if (!ok || !app.S) return false;
@@ -315,6 +345,8 @@ export function initAutosave() {
   document.addEventListener('keydown', (ev) => {
     if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 's' || ev.shiftKey || ev.altKey || !autosaving()) return;
     ev.preventDefault();
-    saveScene();
+    if (onBench())
+      flush().then((ok) => ok && toast('Saved on the workbench — the story gets it when you save it to the campaign (◀ Back to Directing)'));
+    else saveScene();
   });
 }

@@ -26,6 +26,7 @@ const ALL = [
   'campaign',
   'overview',
   'saveload',
+  'bench',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

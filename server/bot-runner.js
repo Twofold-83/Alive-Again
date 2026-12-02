@@ -18,6 +18,7 @@ const botBusy = new Map(); // code -> the lock of the bot move being thought out
 export function maybeBot(room) {
   if (room.rpg) return; // in dungeon mode the computer side lives in the host's browser
   if (!room.bot || room.ended || room.whose !== room.bot || botBusy.has(room.code)) return;
+  if (room.bench && room.bot === 'player') return; // the Director is working on another stage: the turn waits for them (benchClose goes on)
   const lock = {},
     release = () => botBusy.get(room.code) === lock && botBusy.delete(room.code); // a newer move may hold the lock by now
   botBusy.set(room.code, lock);
@@ -28,6 +29,7 @@ export function maybeBot(room) {
   setTimeout(async () => {
     try {
       if (room.turn !== turn || room.ended || rooms.get(room.code) !== room) return;
+      if (room.bench && room.bot === 'player') return; // the workbench was opened meanwhile: the turn waits for it
       if (fighting) {
         release();
         const b = room.scene.battle,

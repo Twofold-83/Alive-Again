@@ -71,7 +71,7 @@ export function snapshotOf(room, name) {
     scenes: r.scenes || [],
     closeups: r.closeups || [],
     camp: r.camp || null,
-    later: r.later || {},
+    later: room.bench && !room.test ? { ...(r.later || {}), [room.bench.sceneId]: { scene: room.bench.scene, at: room.bench.at } } : r.later || {}, // (a stage open on the workbench too)
     assets: room.test && room.test.assetIds ? room.assets.filter((a) => room.test.assetIds.includes(a.id)) : room.assets,
   };
 }

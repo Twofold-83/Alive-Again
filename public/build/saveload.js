@@ -14,6 +14,8 @@
  *   addScenes(scenes, what)    scenes with the ways among them onto the map (as many as fit)
  *   mapOp(op), open(doc), bringPictures(ids), setCamp(patch), campaign, saveGame(name), gameSave(name),
  *   start(entry, how), resume(save, mode), campaignFile(), chip(), toast(text), closed()
+ *   bench(), prepare(id), benchWhyNot(id), useLater(id, how)   the workbench (story/bench.js): what is open there, putting
+ *                              a scene on it, why one cannot go there, a copy kept for later into the campaign or forgotten
  */
 import { h, $, rid, download, day, fill } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
@@ -280,14 +282,21 @@ function stageTab() {
     doc = scenes.find((x) => x.id === sc.sceneId),
     camp = S.camp || { name: '' },
     prep = SL.c.prep(),
-    playing = !prep && !SL.c.testing();
+    playing = !prep && !SL.c.testing(),
+    bench = playing && !!SL.c.bench(), // another stage on the workbench: "this stage" is its copy
+    live = playing ? S.scene.sceneId : '', // the scene the Player is in
+    later = playing ? S.later || {} : {};
   const name = nameField('variantName', doc ? `${doc.name} — after the fire` : 'Name of the variation');
   const variants = (doc && doc.variants) || [];
   return [
     h(
       'div',
       { class: 'card', id: 'slStage' },
-      h('h3', {}, doc ? `This stage — “${doc.name}” of “${camp.name}”` : 'This stage — not a scene of the campaign yet'),
+      h(
+        'h3',
+        {},
+        doc ? `${bench ? 'On the workbench' : 'This stage'} — “${doc.name}” of “${camp.name}”` : 'This stage — not a scene of the campaign yet',
+      ),
       (prep || (playing && SL.c.sceneSave)) &&
         h(
           'button',
@@ -304,11 +313,13 @@ function stageTab() {
       note(
         prep
           ? 'The stage is a scene of the campaign: every change is saved by itself, in the story and in your library.'
-          : playing
-            ? SL.c.sceneSave
-              ? 'Into this game’s scene and the campaign in your library — what play changed elsewhere stays in this game.'
-              : 'The scene as this game has it: “changes kept” keeps it when the story leaves it.'
-            : 'A test changes nothing: everything is back when it ends.',
+          : bench
+            ? `A copy of the scene, saved as you go. This game and the campaign in your library get it when you save it here — or when you go back to Directing. ${S.names.player} sees nothing of it until then.`
+            : playing
+              ? SL.c.sceneSave
+                ? 'Into this game’s scene and the campaign in your library — what play changed elsewhere stays in this game.'
+                : 'The scene as this game has it: “changes kept” keeps it when the story leaves it.'
+              : 'A test changes nothing: everything is back when it ends.',
       ),
     ),
     doc &&
@@ -406,13 +417,18 @@ function stageTab() {
         'div',
         { class: 'card', id: 'slStages' },
         h('h3', {}, `Stages of this campaign (${scenes.length})`),
-        ...scenes.map((x) =>
-          keptRow({
+        ...scenes.map((x) => {
+          const why = playing ? SL.c.benchWhyNot(x.id) : '';
+          return keptRow({
             thumb: sceneThumb(x.scene),
-            name: x.name + (x.id === sc.sceneId ? ' (here)' : ''),
+            name:
+              x.name +
+              (x.id === sc.sceneId ? (bench ? ' (on the workbench)' : ' (here)') : x.id === live && bench ? ` (${S.names.player} is here)` : '') +
+              (later[x.id] ? ' · edited' : ''),
             sub: `${plural(x.scene.entities.length - 1, 'thing')} · ${plural(x.scene.exits.length, 'way')} out`,
             actions: [
               x.id !== sc.sceneId &&
+                !bench &&
                 btn(
                   prep ? 'Open' : 'Go there',
                   () => {
@@ -428,11 +444,69 @@ function stageTab() {
                       : 'Possible during your own turn',
                   },
                 ),
+              playing &&
+                x.id !== sc.sceneId &&
+                x.id !== live &&
+                btn(
+                  'Prepare it',
+                  () => {
+                    closeSaveLoad();
+                    SL.c.prepare(x.id);
+                  },
+                  { class: 'benchit', disabled: !!why, title: why || `On the workbench — ${S.names.player} sees nothing of it until you save it` },
+                ),
             ],
-          }),
-        ),
+          });
+        }),
       ),
+    playing && laterCard(S, later),
   ];
+}
+/** Copies of scenes changed on the workbench and kept for later: go on with one, put it into the campaign, or forget it. */
+function laterCard(S, later) {
+  const ids = Object.keys(later).filter((id) => (S.scenes || []).some((x) => x.id === id));
+  if (!ids.length) return null;
+  const nameOf = (id) => (S.scenes.find((x) => x.id === id) || { name: 'A scene' }).name,
+    at = (t) => {
+      const d = new Date(t);
+      return `${day(t)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+  return h(
+    'div',
+    { class: 'card', id: 'slLater' },
+    h('h3', {}, `Kept for later (${ids.length})`),
+    note('Stages changed on the workbench and kept aside: nothing of them is in the story yet.'),
+    ...ids.map((id) => {
+      const why = SL.c.benchWhyNot(id);
+      return keptRow({
+        thumb: sceneThumb(later[id].scene),
+        name: nameOf(id),
+        sub: `changed ${at(later[id].at)}`,
+        attrs: { class: 'laterrow', 'data-later': id },
+        actions: [
+          btn(
+            'Open in Preparation',
+            () => {
+              closeSaveLoad();
+              SL.c.prepare(id);
+            },
+            { class: 'primary', disabled: !!why, title: why || 'On the workbench, with these changes' },
+          ),
+          btn('Save to campaign', () => SL.c.useLater(id, 'save').then(drawBody), {
+            class: 'laterSave',
+            title: `“${nameOf(id)}” with these changes — in this game, and in the campaign in your library`,
+          }),
+          btn(
+            'Discard',
+            () => {
+              if (confirm(`Discard the changes to “${nameOf(id)}” kept for later?`)) SL.c.useLater(id, 'discard').then(drawBody);
+            },
+            { class: 'danger laterDrop', title: 'Forget these changes' },
+          ),
+        ],
+      });
+    }),
+  );
 }
 
 /* ================= Rooms ================= */

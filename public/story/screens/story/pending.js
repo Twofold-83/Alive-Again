@@ -44,11 +44,13 @@ function reachCard(kit) {
   );
 }
 
-/** They head for an exit: do they go through? */
+/** They head for an exit: do they go through? Into a scene with changes kept for later (the workbench), the Director
+ * also says whether the story finds those changes there. */
 function exitCard(kit) {
   const { c, d, S, done, edit, askCard } = kit;
   const ex = d.exit && d.exits.find((x) => x.id === d.exit);
   if (!ex) return null;
+  if ((S.later || {})[ex.to]) return laterCard(kit, ex);
   return askCard(
     `${S.names.player} heads for “${ex.label}” — do they go through?`,
     {
@@ -63,6 +65,32 @@ function exitCard(kit) {
   );
 }
 
+/** Travelling into a scene changed on the workbench and kept for later: use those changes there, or not now. */
+function laterCard({ c, d, S, done, edit }, ex) {
+  const go = (useThem) => async () => {
+    if (useThem && !(await c.useLater(ex.to, 'save'))) return; // the changes become the scene first: the story arrives in it
+    const doc = c.travelTo(ex.to, ex);
+    if (doc) done(`Traveling to “${doc.name}”`);
+  };
+  const doc = (S.scenes || []).find((x) => x.id === ex.to);
+  return h(
+    'div',
+    { class: 'card ask', id: 'laterAsk' },
+    h('b', {}, `${S.names.player} heads for “${ex.label}” — do they go through?`),
+    h('small', { class: 'dim' }, `You kept changes to “${doc ? doc.name : ex.label}” for later. Use the changes kept for later?`),
+    h(
+      'div',
+      { class: 'col' },
+      h(
+        'button',
+        { class: 'primary', id: 'travelLater', title: 'They become the scene, in this game and in your library', onclick: go(true) },
+        'Yes, with the changes kept for later',
+      ),
+      h('button', { id: 'travelYes', title: 'The changes stay kept for later', onclick: go(false) }, 'Yes, as the scene is now'),
+      h('button', { onclick: edit(() => (d.exit = null)) }, 'Not now'),
+    ),
+  );
+}
 /** A battle is on (paused, or about to begin). */
 function battleCard({ d, enter, label }) {
   if (!d.battle) return null;

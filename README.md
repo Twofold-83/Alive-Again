@@ -184,6 +184,19 @@ and the library's — the other scenes changed in play stay as they are there), 
 close-up's **Save to campaign**. A game whose campaign the library does not have yet asks once for a name to keep it
 under.
 
+While the Player takes their turn (or on the Director's own), the Director can **prepare another stage**: the
+PREPARATION side of the banner's switch, "Prepare another stage" in the menu or while waiting, or **Prepare it** on a
+scene of the map or in Save / Load's list of stages. That scene goes on a **workbench**: a copy of it, with every
+building tool, saved by itself as it is changed — and the Player sees nothing of it. The banner reads "Preparing
+“Cellar” — Sam is in “Hall”", with a small live picture of the real stage and the Player's clock; the scene the
+Player is in cannot be opened there. When the Player ends their turn — or the Director presses **◀ Back to
+Directing** — they are asked first what becomes of the changes: **Save to campaign** (the scene in this game and the
+campaign in the library get them), **Keep for later** (nothing changes now; the map marks the scene EDITED, Save /
+Load lists it under "Kept for later", and opening it again goes on from there; when the story travels into it, the
+Director is asked whether to use them) or **Discard**. Only then does the Player's turn play, and the Director's
+clock waits meanwhile. One person playing both sides gets the workbench on the Director's turn; a computer playing
+the hero waits while it is open.
+
 The **Campaign Overview** (CAMPAIGN in the top bar, or "Campaign overview" in the Director's menu) holds everything
 about the campaign as a whole, in tabs: the **Map** (with a START badge on the scene a story begins in, and "Start
 here" to change it), the **Title** screen, the **Hero** a story starts with (their look — "Change look" opens the

@@ -20,6 +20,11 @@
  *   here(id)           the stage was kept as this scene: the story is in it now
  *   startId()          the scene a story begins in (shown with a START badge; "Start here" changes it)
  *   prep               the campaign is being prepared: the stage is one of its scenes, opened and copied, never left out
+ *   bench, prepare(id), benchWhyNot(id), liveId(), later(), player, pick
+ *                      while a story is played: a stage is open on the workbench (it is the stage here); put a scene on the
+ *                      workbench (null when that is not possible) and why a scene cannot go there; the scene the Player is
+ *                      in; copies of scenes kept for later (their scenes show "EDITED"); the Player's name; `pick`: the map
+ *                      was opened to pick the stage to prepare
  *   toast(text), closed()   closed(): the map was left (Esc, or the story moved to a scene)
  * The map draws itself into `host`, the Map tab of the Campaign Overview (build/overview.js), which has the way back.
  */
@@ -353,17 +358,21 @@ function line(a, b) {
 /** A scene on the board: drag it to arrange, click to select (or, while connecting, to connect), double-click to go there. */
 function nodeOf(d, here) {
   const board = M.el.board,
+    live = M.c.bench && M.c.liveId ? M.c.liveId() : '', // on the workbench: the stage here is the copy; the Player is elsewhere
+    edited = M.c.later && !!M.c.later()[d.id],
     n = h(
       'button',
       {
-        class: 'node' + (M.node === d.id ? ' on' : '') + (d.id === here ? ' here' : ''),
+        class: 'node' + (M.node === d.id ? ' on' : '') + (d.id === here ? ' here' : '') + (d.id === live ? ' live' : ''),
         style: posStyle(d.mx, d.my),
-        title: d.id === here ? 'The story is here now' : '',
+        title: d.id === here ? (M.c.bench ? 'On the workbench now' : 'The story is here now') : d.id === live ? `${M.c.player} is here` : '',
       },
       thumb(d),
       h('b', {}, d.name),
-      d.id === here && h('small', {}, 'the story is here'),
+      d.id === here && h('small', {}, M.c.bench ? 'on the workbench' : 'the story is here'),
+      d.id === live && h('small', {}, `${M.c.player} is here`),
       d.id === startOf() && h('i', { class: 'startbadge', title: 'A story started from this campaign begins here' }, 'START'),
+      edited && h('i', { class: 'editedbadge', title: 'Changes kept for later: “Prepare it” goes on with them' }, 'EDITED'),
     );
   n.dataset.node = d.id;
   n.addEventListener('dblclick', () => goThere(d));
@@ -418,9 +427,13 @@ function drawBoard() {
       dropStage(t.el); // a scene that is gone
       M.thumbs.delete(id);
     }
+  const live = M.c.liveId && M.c.liveId(),
+    liveDoc = live && M.list.find((d) => d.id === live);
   M.el.hint.textContent = M.linking
     ? 'Now click the scene to connect it to.'
-    : 'Click a scene to select it, double-click to go there, drag to arrange.';
+    : M.c.pick && !M.node
+      ? `Pick the stage to prepare, then “Prepare it” in its card.${liveDoc ? ` ${M.c.player} is in “${liveDoc.name}”: that one changes on the live stage.` : ''}`
+      : 'Click a scene to select it, double-click to go there, drag to arrange.';
 }
 
 const big = (id, label, sub, fn, cls = '') => h('button', { id, class: 'mapact ' + cls, onclick: fn }, h('b', {}, label), h('small', {}, sub));
@@ -429,6 +442,30 @@ const about = (d) =>
 
 /** The scene a story begins in: the campaign's start, else the first scene. */
 const startOf = () => (M.c.startId && M.c.startId()) || (M.list[0] && M.list[0].id) || '';
+/** "Prepare it": the scene on the workbench, while the story is played (not the one the Player is in). */
+function benchAct(node) {
+  if (!M.c.prepare) return null;
+  const here = M.c.bench && M.c.sceneId() === node.id,
+    why = here ? '' : M.c.benchWhyNot(node.id);
+  return big(
+    'mapBench',
+    here ? 'On the workbench now ✓' : 'Prepare it',
+    here
+      ? 'Change it on the stage — ◀ Back to Directing when you are done'
+      : why ||
+          (M.c.later()[node.id]
+            ? 'On the workbench, with the changes kept for later'
+            : `On the workbench — ${M.c.player} sees nothing of it until you save it`),
+    () => {
+      if (here || why) return why && M.c.toast(why);
+      flushRename();
+      closeMap();
+      M.c.prepare(node.id);
+      if (M.c.closed) M.c.closed();
+    },
+    here ? 'on' : why ? 'off' : 'primary',
+  );
+}
 function nodeCard(node) {
   const turn = 'Possible during your own turn',
     isStart = node.id === startOf();
@@ -448,7 +485,8 @@ function nodeCard(node) {
       },
     }),
     h('small', { class: 'dim' }, about(node)),
-    big('mapEdit', 'Edit', M.c.use ? 'Go there and change it on the stage' : turn, () => goThere(node), M.c.use ? '' : 'off'),
+    !M.c.bench && big('mapEdit', 'Edit', M.c.use ? 'Go there and change it on the stage' : turn, () => goThere(node), M.c.use ? '' : 'off'),
+    benchAct(node),
     big(
       'mapSave',
       'Save the stage into it',
@@ -492,7 +530,8 @@ function nodeCard(node) {
       },
       M.linking ? 'on' : '',
     ),
-    big('mapUse', '▶ Go there in the story now', M.c.use ? 'In the step you are making' : turn, () => goThere(node), M.c.use ? 'primary' : 'off'),
+    !M.c.bench &&
+      big('mapUse', '▶ Go there in the story now', M.c.use ? 'In the step you are making' : turn, () => goThere(node), M.c.use ? 'primary' : 'off'),
     big('mapDel', 'Delete', 'Remove it from the map', () => remove(node), 'danger'),
   );
 }

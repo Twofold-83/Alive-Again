@@ -297,3 +297,93 @@ body:not(.phone) .ovmap .mapboard {
 #slFound {
   margin-top: 8px;
 }
+
+/* ---- the workbench: another stage prepared while the story is played (story/bench.js) ---- */
+/* the question when it is put away: over everything, like the dice card */
+.benchask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-check);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.78);
+  padding: 16px;
+}
+.benchcard {
+  width: min(440px, 100%);
+}
+.benchcard h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 1.45em;
+  color: var(--accent);
+}
+.benchcard p {
+  margin: 0;
+  font-size: var(--fs-21);
+}
+.benchcard .col {
+  gap: 2px;
+  text-align: left;
+}
+.benchcard .mapact.danger b {
+  color: var(--bad-hi);
+}
+.benchcard .link {
+  align-self: center;
+}
+/* the banner: what is being prepared, and a small live picture of the real stage with its clock */
+#banner.benching {
+  background: #2a2433;
+  box-shadow: inset 0 -2px 0 var(--lord);
+}
+#banner .benchname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#banner .benchlive {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+#game #banner .benchthumb {
+  width: 64px;
+  border: 1px solid var(--black);
+  box-shadow: 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+#game #banner .benchthumb * {
+  pointer-events: none;
+}
+#game #banner .benchthumb .exit {
+  display: none;
+}
+/* the map: where the Player is while a stage is on the workbench, and scenes with changes kept for later */
+.mapboard .node.live {
+  box-shadow: 0 0 0 3px var(--lord);
+}
+.mapboard .node.live small {
+  color: var(--lord-ink);
+}
+.mapboard .node .editedbadge {
+  position: absolute;
+  bottom: -9px;
+  right: -6px;
+  padding: 0 5px;
+  font-style: normal;
+  font-size: var(--fs-15);
+  letter-spacing: 0.08em;
+  background: var(--lord);
+  color: var(--title);
+  border: 1px solid var(--lord-ink);
+  pointer-events: none;
+}
+.keptrow .benchit:not(:disabled) {
+  color: var(--lord-ink);
+}

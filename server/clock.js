@@ -6,7 +6,9 @@ import { cutEstimate } from './scene.js';
 import { endStep } from '../public/shared/scene-model.js';
 import { maybeBot } from './bot-runner.js';
 
-/* The clock only runs while BOTH players are connected, and stands still while the Director holds a battle. */
+/* The clock only runs while BOTH players are connected, and stands still while the Director holds a battle — or works on
+ * another stage (the workbench) when the turn is theirs: answering what to do with it, and watching the Player's turn
+ * play, cost them no time. */
 export function syncClock(room) {
   const timed = room.deadline != null || room.remaining != null;
   if (!timed || room.ended) {
@@ -15,7 +17,7 @@ export function syncClock(room) {
     room.remaining = null;
     return;
   }
-  const held = room.whose === 'player' && room.scene.battle && room.scene.battle.paused,
+  const held = (room.whose === 'player' && room.scene.battle && room.scene.battle.paused) || (room.whose === 'director' && !!room.bench),
     both = online(room, 'director') && online(room, 'player') && !held;
   if (both && room.deadline == null) {
     room.deadline = Date.now() + room.remaining;
