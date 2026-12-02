@@ -10,6 +10,7 @@ import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
 import { act, send } from '../core/net.js';
+import { ask, askText } from '../core/ask.js';
 import { kept, getPictures, enterRoom } from '../core/kept.js';
 import {
   heroFrom,
@@ -185,9 +186,10 @@ export const guidedCtx = {
   shareLink: () => shareLink(),
   openStory: () => openStory(),
   /** Back to the start screen — asked first when the last changes could not be saved. */
-  leave: () => {
+  leave: async () => {
     const st = app.saveState;
-    if (st.now === 'error' && !confirm(`Some changes are not saved in the story (${st.why}). Leave anyway?`)) return;
+    if (st.now === 'error' && !(await ask(`Some changes are not saved in the story (${st.why}). Leave anyway?`, { yes: 'Leave', danger: true })))
+      return;
     leave();
   },
   idea: () => toast('' + IDEAS[Math.floor(Math.random() * IDEAS.length)]),
@@ -477,8 +479,12 @@ async function sceneSave() {
     toast(`“${doc.name}” is saved in “${camp.name}” — in this game, and in your library`);
     return true;
   }
-  const name = prompt('This place is no scene of the campaign yet. Its name on the map:', `Scene ${(app.S.scenes || []).length + 1}`);
-  if (!name || !name.trim()) return false;
+  const name = await askText('This place is no scene of the campaign yet. Its name on the map:', {
+    value: `Scene ${(app.S.scenes || []).length + 1}`,
+    maxlength: 40,
+    yes: 'Save',
+  });
+  if (!name) return false;
   scene.entities = scene.entities.filter((e) => !without.includes(e.id));
   const add = { id: rid(), name: name.trim().slice(0, 40), mx: 0.5, my: 0.5, scene };
   if (!mapOp({ op: 'add', doc: add })) return false;
@@ -622,11 +628,11 @@ function changeHeroLook(then) {
 
 /* ---------- Save / Load: every save and every load ---------- */
 /** Leaving a game being played for another story is asked first (a campaign being prepared is saved already). */
-const mayLeave = () =>
+const mayLeave = async () =>
   preparing() ||
   isTesting() ||
   app.S.turn === 0 ||
-  confirm('Leave this game for another story? You can come back to it from the start screen (Continue).');
+  ask('Leave this game for another story? You can come back to it from the start screen (Continue).', { yes: 'Leave', no: 'Stay' });
 /**
  * Save / Load (build/saveload.js): every save and every load — this stage and its variations, rooms, cast set-ups,
  * places, campaigns, games, files. The stage is saved first while preparing.
@@ -670,8 +676,8 @@ export function showSaveLoad(tab = 'stage') {
       setCamp: (patch) => setCamp(patch),
       campaign,
       saveGame: (name, toFile) => saveGame(name, toFile),
-      start: (entry, how) => mayLeave() && startCampaign(entry, how, app.S.rules.type),
-      resume: (save, mode) => mayLeave() && continueSave(save, mode),
+      start: async (entry, how) => (await mayLeave()) && startCampaign(entry, how, app.S.rules.type),
+      resume: async (save, mode) => (await mayLeave()) && continueSave(save, mode),
       campaignFile: (entry) => campaignFile(entry),
       chip: () => (preparing() || app.bench ? saveChip() : null),
       toast,

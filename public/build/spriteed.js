@@ -13,6 +13,7 @@
  *   a new object          saved into "My objects" or into any category of the library
  */
 import { h, toast } from '../core/dom.js';
+import { ask } from '../core/ask.js';
 import { act } from '../core/net.js';
 import { app } from '../core/state.js';
 import { OWN, keepOwn, PIXEL } from '../core/catalog.js';
@@ -217,10 +218,19 @@ async function save(kind) {
   else if (kind === 'alter') {
     /* asked twice: this replaces the thing wherever it is offered on this device */
     if (
-      !confirm(`Permanently alter “${E.from.name}”?\n\nFrom now on your drawing is what you get wherever “${E.from.name}” is offered on this device.`)
+      !(await ask(
+        `Permanently alter “${E.from.name}”?\n\nFrom now on your drawing is what you get wherever “${E.from.name}” is offered on this device.`,
+        { yes: 'Alter it', danger: true },
+      ))
     )
       return;
-    if (!confirm('Are you sure? The original picture will no longer be offered here (you can undo this under “Something of your own”).')) return;
+    if (
+      !(await ask('Are you sure? The original picture will no longer be offered here (you can undo this under “Something of your own”).', {
+        yes: 'Yes, alter it',
+        danger: true,
+      }))
+    )
+      return;
     for (const x of [...OWN.values()]) if (x.slug === E.from.slug) OWN.delete(x.id);
     o = { id: 'o' + Date.now().toString(36), name, cat: E.from.cat || 'own', slug: E.from.slug, base: E.base, pics, in: {} };
   } else o = { id: 'o' + Date.now().toString(36), name, cat: kind === 'campaign' ? 'campaign' : E.cat, base: E.base, pics, in: {} };

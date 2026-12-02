@@ -6,6 +6,7 @@
  * Trees are kept with the campaign, not with the turn: a change is saved at once (saveTrees). The conversation going
  * on (scene.talk) is part of the turn. Data: shared/dialogue.js; the box: story/dialogue-ui.js. */
 import { h, add } from '../../core/dom.js';
+import { ask } from '../../core/ask.js';
 import { glyphNode } from '../../core/picture.js';
 import { plainName } from '../../core/catalog.js';
 import { uid } from '../../shared/clean.js';
@@ -267,8 +268,8 @@ function oneTree(kit, list, tree) {
         {
           class: 'danger',
           id: 'dlgDelete',
-          onclick: () => {
-            if (!confirm(`Delete “${tree.name}”? Every line and answer in it goes.`)) return;
+          onclick: async () => {
+            if (!(await ask(`Delete “${tree.name}”? Every line and answer in it goes.`, { yes: 'Delete', danger: true }))) return;
             list.splice(list.indexOf(tree), 1);
             saveTrees(true);
             edit(() => {

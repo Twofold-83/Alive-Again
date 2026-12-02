@@ -68,13 +68,19 @@ suite(
     await p.click('#panel .grid button:not(.heroopt)');
     await p.fill('#panel .line', 'Follow the river.');
     await x.done();
-    // go back to step 1: later steps are dropped
+    // go back to step 1: later steps are dropped (asked first, in the game's own card — No keeps them)
     await p.click('.stepchip >> nth=0');
+    assert.match(await p.textContent('.askcard'), /Go back to step 1\?/);
+    await p.click('#askNo');
+    await p.waitForSelector('.askcard', { state: 'detached' });
+    assert.equal(await p.locator('.stepchip').count(), 3, 'No: nothing changes');
+    await p.click('.stepchip >> nth=0');
+    await p.click('#askYes');
     assert.match(await p.textContent('.gtitle'), /Step 1/);
     assert.match(await p.textContent('.strip.narr'), /begins to rain/);
     assert.equal(await p.locator('.stepchip').count(), 1);
     // clear steps: the turn starts over
-    await p.click('#clearSteps');
+    await p.click('#clearSteps'); // (no earlier step: nothing to ask)
     assert.equal(await p.textContent('.strip.narr'), '');
     assert.equal(await p.evaluate(() => document.querySelector('#stage .weather').className), 'weather');
     assert(await p.textContent('.card.told'), 'the Player’s request is still shown');

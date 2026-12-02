@@ -31,6 +31,7 @@ import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
 import { guidedCtx } from './director.js';
 import { app } from '../core/state.js';
+import { ask } from '../core/ask.js';
 import { isPhone } from '../shell/device.js';
 
 /**
@@ -241,8 +242,8 @@ function stepBar(c, d, stepNo) {
           {
             class: 'stepchip',
             title: 'Go back to this step (later steps are removed)',
-            onclick: () => {
-              if (confirm(`Go back to step ${i + 1}? Steps after it will be removed.`)) c.gotoStep(i);
+            onclick: async () => {
+              if (await ask(`Go back to step ${i + 1}? The steps after it are removed.`, { yes: 'Go back' })) c.gotoStep(i);
             },
           },
           String(i + 1),
@@ -280,8 +281,9 @@ function stepBar(c, d, stepNo) {
           class: 'grow',
           id: 'clearSteps',
           title: 'Start the whole turn over',
-          onclick: () => {
-            if (d.steps.length === 0 || confirm('Remove every step of this turn and start over?')) c.clearSteps();
+          onclick: async () => {
+            if (d.steps.length === 0 || (await ask('Remove every step of this turn and start over?', { yes: 'Start over', danger: true })))
+              c.clearSteps();
           },
         },
         'Clear',

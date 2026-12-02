@@ -1,6 +1,7 @@
 /* "Add something": the pixel-art library by branch, by setting, by search, and my own things. */
 import { PIXEL, catsWithOwn, OWN } from '../../core/catalog.js';
 import { h, add } from '../../core/dom.js';
+import { ask } from '../../core/ask.js';
 import { ENVIRONMENTS, OBJECT_CATS, environmentItems } from '../../shared/environments.js';
 import { G } from '../guided.js';
 import { glyphNode } from '../../core/picture.js';
@@ -159,8 +160,13 @@ export function screenAddOwn(kit) {
                 'button',
                 {
                   title: o.slug ? 'Give the original back' : 'Forget this object',
-                  onclick: () => {
-                    if (!confirm(o.slug ? `Give back the original “${o.slug.replace(/-/g, ' ')}”?` : `Forget “${o.name}”?`)) return;
+                  onclick: async () => {
+                    if (
+                      !(await ask(o.slug ? `Give back the original “${o.slug.replace(/-/g, ' ')}”?` : `Forget “${o.name}”?`, {
+                        yes: o.slug ? 'Give it back' : 'Forget it',
+                      }))
+                    )
+                      return;
                     forgetOwn(o.id);
                     c.rebuild();
                   },

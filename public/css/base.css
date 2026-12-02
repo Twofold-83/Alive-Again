@@ -127,6 +127,7 @@
   --z-check: 330;
   /* and over all of it: menus, the toast, the glass of the old monitor */
   --z-menu: 400;
+  --z-ask: 450; /* the game's own question card (core/ask.js) */
   --z-toast: 500;
   --z-vhs: 999;
   --z-crt: 1000;
