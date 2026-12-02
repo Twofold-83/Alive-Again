@@ -10,9 +10,10 @@ import { freshDraft, rebuild, selectNone } from './draft.js';
 export const ONE_STEP = stepFields(); // belongs to the step that made it
 export const PLAYERS = { ...playerFields(), roll: null }; // the Player's last turn: shown while editing, never sent back
 
-/** What a new step inherits from the one before: speech and one-off animations are over, short-lived effects are gone. */
+/** What a new step inherits from the one before: speech, narration (one per step) and one-off animations are over,
+ * short-lived effects are gone. */
 function carry(d) {
-  return endStep(d, { lines: 'all', once: true, temp: true });
+  return endStep(d, { lines: 'all', narration: true, once: true, temp: true });
 }
 /** A step as it is kept and sent: without what the Player did last turn and the turn's own bookkeeping. */
 function asFrame(d) {

@@ -284,7 +284,7 @@ function cut(root, before, after, o, end) {
       const e = fin.get(r.id),
         re = e && e.active && e.active.re && e.active.re[r.verb];
       if (!e) continue;
-      lines.push(`${r.verb}: ${called(e)}`); // a clickable thing that answered by itself: the Player read this
+      lines.push(`${r.verb} ${called(e)}`); // a clickable thing that answered by itself: the Player read this
       if (re && re.text) lines.push(`“${re.text}”`);
     }
     lines.push(...actionParts({ ...after, said: '', roll: null, reacted: [] }).map(([, text]) => text[0].toUpperCase() + text.slice(1)));

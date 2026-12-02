@@ -209,12 +209,19 @@ export const ENTITY = [
   { key: 'follow', def: false, clean: bool }, // goes along with the hero from scene to scene (see shared/campaign.js arrival)
 ];
 
-/** Older stories kept a thing's name with its actions, and its used look as a view. */
+/** Older stories kept a thing's name with its actions, and its used look as a view; their clickable things offered
+ * "Take", which is the action bar's "Pick up" (one name for one action). */
 function migrateEntity(e) {
   if (e.active && typeof e.active === 'object' && e.active.name !== undefined) {
     e.active = { ...e.active };
     if (!str(e.name, 40)) e.name = e.active.name;
     delete e.active.name;
+  }
+  if (e.active && typeof e.active === 'object' && Array.isArray(e.active.verbs) && e.active.verbs.includes('Take')) {
+    const re = { ...(e.active.re || {}) };
+    if (re.Take && !re['Pick up']) re['Pick up'] = re.Take;
+    delete re.Take;
+    e.active = { ...e.active, verbs: [...new Set(e.active.verbs.map((v) => (v === 'Take' ? 'Pick up' : v)))], re };
   }
   if (e.view === 'used') Object.assign(e, { view: '', used: true });
   return e;

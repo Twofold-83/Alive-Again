@@ -10,6 +10,12 @@ import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
 import { render } from './redraw.js';
 import { openTalk } from './dialogue-ui.js';
+import { isPhone } from '../shell/device.js';
+import { actionUi } from './actionbar.js';
+import { verbName } from '../shared/actionui.js';
+
+/** An action as the Player reads it: by the Director's name for it ("Take" for Pick up), if it has one. */
+const say = (v) => verbName(actionUi(), v);
 
 /* ---------- the Player's walk: press Walk, click where to go; once per turn ---------- */
 export function stopWalkAnim() {
@@ -94,6 +100,7 @@ function spring(me, thing) {
 export function undoWalk() {
   const me = hero(app.draft),
     st = heroStart();
+  closeNote(); // the hero is somewhere else now: what was answered there has gone
   stopWalkAnim();
   if (app.ui.trapTimer || app.draft.tripped) {
     /* taken back before the trap could go off: nothing happened after all */
@@ -158,7 +165,7 @@ function react(e, verb) {
     app.draft.leftInspect = false;
   }
   app.draft.reacted = [...(app.draft.reacted || []).filter((r) => !(r.id === e.id && r.verb === verb)), { id: e.id, verb }].slice(-8);
-  if (re.text) note(`${verb}: ${called(e)}`, re.text);
+  if (re.text) note(`${say(verb)} ${called(e)}`, re.text);
   else closeNote();
   audio.sfx('pop');
   changed();
@@ -167,11 +174,15 @@ function react(e, verb) {
 /** A note over the stage: what a thing answered, or why nothing happened. It goes when the Player clicks it, walks or
  * does something else, and by itself once there was time to read it. */
 let noteTimer = 0;
-function note(title, text) {
+export function note(title, text) {
   closeNote();
   const box = openOverlay('reaction', { parent: 'stage', closeOn: ['turn'], onEscape: closeNote, onClose: () => clearTimeout(noteTimer) });
-  box.onclick = closeNote;
-  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, 'click to close'));
+  /* closed by a press that starts on it: the click a phone sends after the tap that opened it lands here too, and is not one */
+  let pressed = false;
+  box.onpointerdown = () => (pressed = true);
+  box.onclick = () => pressed && closeNote();
+  const touch = isPhone() || matchMedia('(pointer: coarse)').matches;
+  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, touch ? 'tap to close' : 'click to close'));
   noteTimer = setTimeout(closeNote, Math.min(14000, 3500 + 55 * (title.length + text.length)));
 }
 export function closeNote() {
@@ -205,7 +216,7 @@ export function intend(verb, what, p) {
   }
   if (what && what.active && !withinReach(app.draft, what)) {
     audio.sfx('fail');
-    return note(`${verb}: ${called(what)}`, 'It’s too far away.');
+    return note(`${say(verb)} ${called(what)}`, 'It’s too far away.');
   }
   if (!(what && react(what, verb))) {
     app.draft.point = what ? { verb, id: what.id } : { verb, x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000 };
@@ -232,7 +243,7 @@ export function showThingMenu(what, p, ev) {
             intend(v, what, p);
           },
         },
-        v,
+        say(v),
       ),
     ),
     h('button', { class: 'link', onclick: hideVerbs }, 'never mind'),

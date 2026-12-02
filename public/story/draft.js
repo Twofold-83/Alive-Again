@@ -21,6 +21,11 @@ export function freshDraft() {
   } else {
     for (const e of d.entities) e.say = ''; // the Director's lines were heard as the turn played (the recap keeps them)
     d.narration = '';
+    const me = hero(d);
+    if (me && app.S.rules.player !== 'tell') me.emote = ''; // like a line, a look belongs to the turn it was made in
+    /* a conversation goes on where the Director led their own words: those words stand above the answer, as after a pre-set one */
+    const was = app.S.before && app.S.before.talk;
+    d.talkHeard = d.talk && was && was.said && was.tree === d.talk.tree ? was.said : '';
     Object.assign(d, playerFields(), { heroTrack: null, walked: false, reply: null, act: null, equip: null, openInspect: '', leftInspect: false });
     if (d.roll && d.roll.by === 'player') d.roll = null;
   }

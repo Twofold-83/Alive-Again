@@ -9,8 +9,9 @@ import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 import { rollTotal, rollText, mod, signed, attrName } from '../shared/stats.js';
 
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-/** A die showing `value`: pips for a d6, the number on a twenty-sider. */
+/** A die showing `value`: pips for a d6, the number on a twenty-sider; not rolled yet (no value): a question mark. */
 export function dieFace(sides, value) {
+  if (!value) return h('div', { class: `die d${sides === 6 ? 6 : 20} unrolled` }, h('b', {}, '?'));
   if (sides === 6)
     return h(
       'div',
@@ -85,7 +86,7 @@ export function openCheck(ask, done) {
     };
     later(spin, 85);
   };
-  tray.append(dieFace(ask.sides, ask.sides === 6 ? 6 : 20));
+  tray.append(dieFace(ask.sides, 0)); // nothing thrown yet
   buttons.append(
     h('button', { class: 'primary grow', id: 'checkRoll', onclick: roll }, `Roll the d${ask.sides}`),
     h('button', { class: 'grow', id: 'checkBack', onclick: () => leave({ backedOut: true }) }, 'Back out'),

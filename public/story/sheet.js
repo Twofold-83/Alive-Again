@@ -6,6 +6,7 @@ import { app, shown, mods, directing, heroTurn } from '../core/state.js';
 import { changed, changedQuiet } from './draft.js';
 import { oneAction } from './walk.js';
 import { render } from './redraw.js';
+import { barHoldsItems, pickItem } from './actionbar.js';
 
 let lastKey = '';
 export function renderSheet() {
@@ -13,9 +14,10 @@ export function renderSheet() {
     sc = app.bench ? app.S.scene : shown(), // on the workbench: the hero of the live game, as they are
     m = mods(),
     edit = directing() && !app.bench,
-    play = heroTurn();
+    play = heroTurn(),
+    items = m.inventory && !barHoldsItems(); // (the Player's action bar may hold the things carried instead)
   /* drawn again only when something on it changed */
-  const key = JSON.stringify([app.code, app.S.assets.length, m.stats, m.points, m.inventory, sc.sheet, sc.use, edit, play, edit && app.selInv]);
+  const key = JSON.stringify([app.code, app.S.assets.length, m.stats, m.points, items, sc.sheet, sc.use, edit, play, edit && app.selInv]);
   if (key === lastKey) return;
   lastKey = key;
   const kids = [];
@@ -68,7 +70,7 @@ export function renderSheet() {
       );
   }
   if (m.points) kids.push(h('span', { class: 'chip stat', id: 'points' }, h('b', {}, '* Points'), ` ${sc.sheet.points || 0}`));
-  if (m.inventory) {
+  if (items) {
     kids.push(h('span', { class: 'chip label' }, 'ITEMS'));
     for (const it of sc.sheet.inv) {
       kids.push(
@@ -83,7 +85,9 @@ export function renderSheet() {
                 app.selInv = app.selInv === it.id ? null : it.id;
                 app.selId = null;
                 render();
-              } else {
+              } else if (app.ui.verb)
+                pickItem(it.id); // an action chosen first: "Look at" an item, "Give" it…
+              else {
                 app.draft.use = app.draft.use === it.id ? null : it.id;
                 if (app.draft.use) oneAction('item'); // in an adventure this is the turn's one action
                 changed();

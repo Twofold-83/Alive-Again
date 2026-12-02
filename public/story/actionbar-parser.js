@@ -88,7 +88,7 @@ export function parse(text, ctx) {
   const item = best(a, ctx.items),
     thing = best(a, ctx.things),
     itemFirst = item && (!thing || score(a, item.names[0]) >= score(a, thing.names[0]));
-  if (itemFirst && (b || v === 'Use' || v === 'Give')) {
+  if (itemFirst && (b || ['Use', 'Give', 'Look at', 'Read', 'Search', 'Smell'].includes(v))) {
     const on = b ? best(b, ctx.things) : null;
     if (b && !on) return { kind: 'none', why: `There is no “${b}” here.` };
     return { kind: 'item', v, item, what: on };

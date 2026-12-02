@@ -7,7 +7,7 @@ import { HOLDS, holdOf } from '../../../shared/scene-model.js';
 import { inHand, tiedAt, nudgeTie, holdAs, resetTie } from '../../hold.js';
 
 /* ================= clickable: the Player's actions on it, and what they are shown at once ================= */
-const VERBS = ['Look at', 'Use', 'Open', 'Talk to', 'Take', 'Push', 'Read', 'Attack'];
+const VERBS = ['Look at', 'Use', 'Open', 'Talk to', 'Pick up', 'Push', 'Read', 'Attack']; // the action bar's own words
 
 export function screenActive(kit) {
   const { p, c, S, sel, lab, head, doneBtn, edit, field, toggle, chipRow, label } = kit;

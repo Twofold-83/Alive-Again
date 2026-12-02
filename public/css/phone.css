@@ -771,11 +771,60 @@ body.phone .roomlist {
   grid-template-columns: 1fr;
 }
 body.phone .invbody {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* both halves fit the screen, whatever they hold */
   grid-template-rows: auto 1fr;
+}
+body.phone .invgrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body.phone .invslot .invpic {
+  font-size: 28px;
 }
 body.phone .invhero {
   display: none;
+}
+body.phone .invface {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 44px;
+  margin: -4px 0;
+  overflow: hidden;
+}
+body.phone .invface .doll {
+  font-size: 42px;
+}
+body.phone .invface img.invdoll {
+  height: 40px;
+  width: auto;
+  image-rendering: pixelated;
+}
+/* the bar and the stats fit the width: a long name of a stat gives way, never the numbers */
+body.phone .invbar {
+  gap: 10px;
+  padding: 4px 8px;
+}
+body.phone .invbar .invhp {
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+body.phone .invbar > .grow {
+  display: none;
+}
+body.phone .invbar > .dim {
+  white-space: nowrap;
+}
+body.phone .invstat {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 3px 6px;
+}
+body.phone .invstat span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 body.phone .invscreen {
   padding: 8px;
@@ -964,6 +1013,34 @@ body.phone .verbcoin .coincap {
 }
 body.phone #verbs.ctxmenu button {
   min-height: 42px;
+}
+/* Classic verbs and the single row on a phone: two rows of verbs and a slimmer bar, so that Say and Free Action keep a
+   place in the tools */
+body.phone .abar.ab-grid,
+body.phone .abar.ab-row {
+  --ab-tap: 34px;
+  --ab-slot: 38px;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+body.phone .abar.ab-grid .abverbs.ab3 {
+  grid-template-rows: repeat(2, auto);
+}
+/* the single row wraps on a phone: nothing on the bar scrolls sideways */
+body.phone .abar .abverbs.abrow {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  justify-content: center;
+}
+/* the looks share the width of the tools: all eight are seen, none is cut at the edge */
+body.phone #foot .emotes {
+  overflow: visible;
+}
+body.phone #foot .emotes button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 22px;
 }
 /* the workbench on a phone: one row — what is prepared, the chip, the way back; the live picture is left out */
 body.phone #banner.benching {

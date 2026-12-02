@@ -4,7 +4,7 @@
  * open: the same picture, where things and hot spots are dragged into place and hot spots sized by their corner.
  * Data: shared/closeups.js; drawing: stage/closeup.js; the Director's tools: screens/closeup.js.
  */
-import { h, clamp, toast, capture } from '../core/dom.js';
+import { h, clamp, toast, capture, fill } from '../core/dom.js';
 import { app, directing, myTurn, shown, markPending, settlePending } from '../core/state.js';
 import { renderCloseup } from '../stage/closeup.js';
 import { G, guidedTool } from './guided.js';
@@ -13,6 +13,7 @@ import { send } from '../core/net.js';
 import { submit } from './turn.js';
 import { changed } from './draft.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
+import { isPhone } from '../shell/device.js';
 
 let saveT = 0;
 /** The Director's close-ups changed: keep them with the story (a moment later, so dragging does not flood). */
@@ -42,7 +43,13 @@ export function renderInspect(rebuild) {
   const editing = directing() && guidedTool() === 'closeup' && list.find((c) => c.id === G.cu),
     sc = shown(),
     seeing =
-      !editing && S.you === 'player' && sc.inspect && !(myTurn() && app.draft.leftInspect) && !app.cut && list.find((c) => c.id === sc.inspect.id);
+      !editing &&
+      S.you === 'player' &&
+      !S.ended && // the story is over: its ending is shown, not a picture left open
+      sc.inspect &&
+      !(myTurn() && app.draft.leftInspect) &&
+      !app.cut &&
+      list.find((c) => c.id === sc.inspect.id);
   if (!editing && !seeing) return closeOverlay('inspect', 'code');
   const cu = editing || seeing,
     over = editing || (sc.inspect && sc.inspect.over === 'stage');
@@ -52,14 +59,32 @@ export function renderInspect(rebuild) {
 }
 
 /* ---------- the Player ---------- */
+/** The actions offered on what was clicked in the picture: beside it, never over it or its name, and inside the screen;
+ * where there is no room beside it (a phone), as a sheet along the foot of the screen. */
+function placeMenu(menu, thing, box) {
+  const m = menu.getBoundingClientRect(),
+    gap = 8,
+    right = thing.right - box.left + gap,
+    left = thing.left - box.left - m.width - gap,
+    x = right + m.width <= box.width - gap ? right : left >= gap ? left : null;
+  if (isPhone() || x == null || m.height > box.height - 2 * gap) return menu.classList.add('sheet');
+  menu.style.left = x + 'px';
+  menu.style.top = clamp(thing.top - box.top + thing.height / 2 - m.height / 2, gap, box.height - m.height - gap) + 'px';
+}
+let menuKey = '';
 function drawPlayer(el, cu, sc, rebuild) {
   const mine = myTurn() && !app.submitting,
     verbs = cu.verbs.length ? cu.verbs : ['Look at'],
     narr = (sc.inspect && sc.inspect.narr) || '';
   const frame = (frames.player ||= h('div', { class: 'cuframe' }));
   renderCloseup(frame, app.code, cu, { mark: sc.point && sc.point.cu === cu.id ? sc.point.id : '' });
+  const closeMenu = () => el.querySelector('.cumenu')?.remove();
+  /* a menu belongs to the turn, and the picture, it was opened in */
+  const key = [cu.id, app.S.turn, mine].join('|');
+  if (key !== menuKey) [menuKey] = [key, closeMenu()];
   const act = (verb, id) => {
     if (!mine) return toast('Wait for your turn');
+    closeMenu();
     app.draft.point = { verb, cu: cu.id, id };
     app.ui.inspectVerb = '';
     audio.sfx('pop');
@@ -67,27 +92,25 @@ function drawPlayer(el, cu, sc, rebuild) {
   };
   frame.onclick = (ev) => {
     const t = ev.target.closest('[data-cu]');
-    const menu = el.querySelector('.cumenu');
-    if (menu) menu.remove();
+    closeMenu();
     if (!t || !mine) return;
     const isSpot = t.classList.contains('cuspot'),
       thing = !isSpot && cu.things.find((x) => x.id === t.dataset.cu);
     if (!isSpot && !(thing && thing.name)) return; // an unnamed thing is part of the picture
     if (app.ui.inspectVerb) return act(app.ui.inspectVerb, t.dataset.cu);
-    const r = frame.getBoundingClientRect();
-    frame.append(
-      h(
-        'div',
-        {
-          class: 'cumenu',
-          style: `left:${Math.min(ev.clientX - r.left, r.width - 170)}px;top:${Math.min(ev.clientY - r.top, r.height - 40 * verbs.length)}px`,
-        },
-        h('b', {}, t.dataset.name || 'this'),
-        verbs.map((v) => h('button', { onclick: (e2) => (e2.stopPropagation(), act(v, t.dataset.cu)) }, v)),
-      ),
+    const menu = h(
+      'div',
+      { class: 'cumenu' },
+      h('b', {}, t.dataset.name || 'this'),
+      verbs.map((v) => h('button', { 'data-verb': v, onclick: () => act(v, t.dataset.cu) }, v)),
+      h('button', { class: 'link', onclick: closeMenu }, 'never mind'),
     );
+    el.append(menu);
+    placeMenu(menu, (t.querySelector('img') || t).getBoundingClientRect(), el.getBoundingClientRect());
   };
-  el.replaceChildren(
+  const menu = el.querySelector('.cumenu');
+  fill(
+    el,
     h('div', { class: 'cutitle' }, h('b', {}, cu.name)),
     frame,
     narr && h('p', { class: 'cunarr' }, narr),
@@ -132,6 +155,7 @@ function drawPlayer(el, cu, sc, rebuild) {
         { class: 'dim cuhint' },
         app.ui.inspectVerb ? `${app.ui.inspectVerb} — now click what it is about` : 'Click a hot spot or a named thing — or pick an action first.',
       ),
+    menu, // (an open menu stays open while the close-up is drawn again)
   );
 }
 

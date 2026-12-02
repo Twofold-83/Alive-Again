@@ -261,7 +261,7 @@ export function scenarioDocs(sc, blankHero, taken = []) {
           ...tileSpot(cx, cy),
           solid: !!pixelInfo(asset).solid,
           name: title || spriteTitle(asset),
-          active: { verbs: verbs || ['Look at', 'Use', 'Take'] },
+          active: { verbs: verbs || ['Look at', 'Use', 'Pick up'] },
         }),
       );
     }

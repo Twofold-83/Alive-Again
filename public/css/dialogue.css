@@ -30,6 +30,18 @@
   font-size: var(--fs-18);
   animation: dlgin 0.18s ease-out;
 }
+/* on a computer the box keeps one place and one size whatever is said: nothing moves while the Player reads (the room
+   tilts up above it, story/dialogue-ui.js) */
+body:not(.phone) #talk:not(.try) .dlgbox {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: 42%; /* the same size for what is usually said; more than that, and it grows (then scrolls) */
+  max-height: 75%;
+}
+#talk .dlgbox > * {
+  flex: none; /* a box too small for all of it scrolls; nothing in it is squeezed */
+}
 @keyframes dlgin {
   from {
     opacity: 0;

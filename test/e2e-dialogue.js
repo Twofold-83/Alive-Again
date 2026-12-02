@@ -77,8 +77,11 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   assert.match(await p.textContent('#talk .dlgname'), /Old keeper/i);
   assert.match(await p.textContent('#talk .dlgline'), /Welcome, stranger/);
   await x.shot('dlg-player');
+  const boxTop = () => p.evaluate(() => Math.round(document.querySelector('#talk .dlgbox').getBoundingClientRect().top));
+  const top1 = await boxTop();
   await p.click('#talk [data-answer]:has-text("Who are you?")');
   await p.waitForFunction(() => /lighthouse/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  assert(Math.abs((await boxTop()) - top1) <= 1, 'the box stays where it was, whatever is said in it');
   await x.shot('dlg-player-2');
   await p.keyboard.press('1'); // Tell me more: back to line 1
   await p.waitForFunction(() => /Welcome/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
@@ -105,6 +108,8 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   /* ---- the Player: the box again, on that line ---- */
   await p.waitForSelector('#talk.play.ready');
   assert.match(await p.textContent('#talk .dlgline'), /It sank years ago/);
+  assert.match(await p.textContent('#talk .dlgheard'), /Can I borrow your boat\?/, 'their own words stand above the answer');
+  assert.equal(await p.locator('#stage .stinger').count(), 0, 'the box opens once the turn’s cue has gone');
   s = await x.state();
   assert.equal(s.scene.talk.node, me.id);
   // on, and out: Tell me more → line 1 → Goodbye ends it
@@ -239,6 +244,7 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await ph.cutDone();
   await P.waitForSelector('#talk.play.ready');
   assert.match(await P.textContent('#talk .dlgline'), /Under the floor/);
+  assert.match(await P.textContent('#talk .dlgheard'), /Where is your ring\?/, 'on a phone too');
   await P.tap('#talkLeave');
   await P.waitForSelector('#talk', { state: 'detached' });
   ps = await ph.state();
