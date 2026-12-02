@@ -353,6 +353,7 @@ button.foe.on {
   color: #fff;
 }
 .toldrow.none p {
+  grid-column: 1 / -1; /* no kind to name: the line takes the whole row */
   color: var(--dim);
 }
 #foot .doll.big {

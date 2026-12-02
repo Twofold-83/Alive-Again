@@ -174,6 +174,7 @@ suite('E2E-STAGE', 3157, async (t) => {
   await drag(p, `#stage .ent[data-id="${mage}"]`, 0.75, 0.8);
   await x.toPlayer();
   await x.toDirector();
+  assert.match(await p.textContent('.card.told'), /waited — nothing done or said/, 'a Player’s turn of waiting is told as such');
 
   /* a plain drag happens at once when the step plays; a chosen move walks */
   const hero = await p.evaluate(() => document.querySelector('#stage .ent.hero').dataset.id);

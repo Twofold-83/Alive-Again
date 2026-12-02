@@ -141,6 +141,7 @@ suite(
     await p.click('#foot .choices button:has-text("Go back")');
     await p.fill('#foot input', 'No thanks.');
     await toDirector();
+    assert.match(await p.textContent('.card.told'), /walks (up to|a few steps|across the room)/, 'the Player’s walk is told');
     sc = await x.last();
     assert.equal(sc.action, 'Go back');
     assert(Math.abs(sc.entities.find((e) => e.id === sc.heroId).x - 0.7) < 0.02);
