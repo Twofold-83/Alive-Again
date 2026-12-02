@@ -81,13 +81,15 @@ function pickType(b, homeDefault) {
     else o.innerHTML = homeDefault[o.id];
   }
 }
-/** A new story. `from`: a campaign kept on this device it begins from (its pictures go along), or null. */
-async function create(role, mode, from) {
+/** A new story. `from`: a campaign kept on this device it begins from (its pictures go along), or null. o.type: the kind
+ * of story (the one picked on the start screen otherwise); o.test: a story preparing it, tested from the start. */
+async function create(role, mode, from, o = {}) {
   errEl.textContent = '';
   try {
     await initKept(); // a story is never shown before the library on this device is read
     const campaign = from ? await campaignToSend(from) : undefined,
-      { code } = await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: storyType, campaign });
+      { code } = await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: o.type || storyType, campaign });
+    if (o.test) await api(`/api/rooms/${code}/act`, { token: app.token, type: 'test', from: 'start' });
     enter(code);
   } catch (e) {
     errEl.textContent = e.message;
@@ -190,6 +192,18 @@ async function join(c, quiet) {
   }
 }
 
+/**
+ * A new story from a campaign kept on this device (Save / Load, in a story): 'prep' (prepare it), 'test' (prepare it,
+ * tested from the start), 'pair' / 'hotseat' / 'bot' (play it: with a Player, both sides here, the computer as the hero).
+ * `type`: the kind of story when the campaign does not say.
+ */
+export function startCampaign(entry, how, type) {
+  const prep = how === 'prep' || how === 'test';
+  return create('director', prep ? 'prep' : how, entry, { type: entry.type || type, test: how === 'test' });
+}
+/** A saved game goes on in a new story (Save / Load, in a story). */
+export const continueSave = (save, mode) => resume(save, mode);
+
 /* ---- a saved game: a new story takes it up where it was left (see server/rooms.js snapshot) ---- */
 async function resume(game, mode) {
   errEl.textContent = '';
@@ -202,10 +216,24 @@ async function resume(game, mode) {
     errEl.textContent = e.message;
   }
 }
+const MODE_NAMES = { prep: 'preparing a campaign', test: 'a campaign being tested', direct: 'a story', rpg: 'Dungeon' };
+/** The stories of this browser still open on the server (the ones it is in), newest first. Gone ones are forgotten. */
+async function openStories() {
+  const got = await Promise.all(
+    known().map((c) =>
+      fetch(`/api/rooms/${c}/summary?token=${encodeURIComponent(app.token)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ),
+  );
+  return got.filter((x) => x && x.you !== 'spectator').sort((a, b) => b.updatedAt - a.updatedAt);
+}
+/** Continue: the stories still open, the games saved on this device, a save file. */
 async function savedGames() {
   await initKept();
   const box = $('#savedGames'),
-    games = kept.games.all();
+    games = kept.games.all(),
+    open = await openStories();
   const row = (name, at, save, forget) =>
     h(
       'div',
@@ -241,7 +269,27 @@ async function savedGames() {
       }
     },
   });
+  const story = (x) =>
+    h(
+      'div',
+      { class: 'row', 'data-code': x.code },
+      h(
+        'b',
+        { title: x.title || x.code },
+        x.title || 'A story without a title',
+        h(
+          'small',
+          { class: 'dim' },
+          '  ' +
+            [x.code, MODE_NAMES[x.mode], x.ended ? 'the end' : x.mode === 'direct' && x.turn ? `turn ${x.turn}` : '', day(x.updatedAt)]
+              .filter(Boolean)
+              .join(' · '),
+        ),
+      ),
+      h('button', { class: 'primary', title: 'Back into this story', onclick: () => join(x.code) }, 'Continue'),
+    );
   box.replaceChildren(
+    ...(open.length ? [h('h4', {}, 'Stories still open'), ...open.map(story), h('h4', {}, 'Saved games')] : []),
     ...(games.length
       ? games.map((g) =>
           row(

@@ -150,7 +150,8 @@ suite('E2E-SETS', 3137, async (t) => {
   await P.end();
   await D.p.waitForSelector('.gopts');
   await D.cutDone();
-  await D.opt('Story settings');
+  await D.p.click('#saveLoadBtn');
+  await D.p.click('#slTab-games');
   await D.p.fill('#saveGameName', 'Ash Lane, night two');
   await D.p.click('#saveGameBtn');
   await D.until(async () => ((await D.kept('games'))[0] || {}).name === 'Ash Lane, night two', { what: 'the game to be kept' });

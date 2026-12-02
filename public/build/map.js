@@ -3,8 +3,8 @@
  *
  * Rooms are built on the stage itself; the map is where they are kept. Here the Director arranges them, renames,
  * duplicates and deletes them, connects them (a connection puts an exit in both scenes), drops in a ready-made
- * place, and moves the story to one of them. The scenes are stored with the story; a whole map can also be kept
- * on this device as a campaign, or saved to a file, to be used in another story.
+ * place, and moves the story to one of them. The scenes are stored with the story (and are the campaign's); keeping
+ * them in the library or in a file is done in Save / Load (build/saveload.js).
  *
  * Every change made here is one operation (shared/campaign.js applyMapOp), made to the story's map at once and sent
  * to the story; the map is drawn again from the story's map after each one, so it never keeps a copy of its own.
@@ -17,10 +17,6 @@
  *   stage()            a copy of what is on the stage now (null when it is not the Director's turn)
  *   use(doc)           move the story to a scene (null when it is not the Director's turn)
  *   sceneId()          the scene the story is in
- *   keepCampaign(name, scenes)   keep the campaign of this story, with these scenes, on this device (true when kept)
- *   bringPictures(ids) pictures kept on this device come into the story under their own ids
- *   useInfo(info)      make a campaign's title screen the story's (null when it is not the Director's turn)
- *   hasStoryTitle()    whether the story has a title screen already
  *   here(id)           the stage was kept as this scene: the story is in it now
  *   startId()          the scene a story begins in (shown with a START badge; "Start here" changes it)
  *   prep               the campaign is being prepared: the stage is one of its scenes, opened and copied, never left out
@@ -28,14 +24,13 @@
  * The map draws itself into `host`, the Map tab of the Campaign Overview (build/overview.js), which has the way back.
  */
 import { backdropCss, pixelInfo, spriteTitle } from '../core/catalog.js';
-import { h, clone, clamp, rid, fill, download } from '../core/dom.js';
-import { kept } from '../core/kept.js';
+import { h, clone, clamp, rid, fill } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { dragOn } from './overlay.js';
 import { pct, posStyle, tileSpot } from '../core/geom.js';
 import { normScene, newScene, newEntity } from '../shared/scene-model.js';
 import { MAX_SCENES } from '../shared/limits.js';
-import { endsFacing, connected } from '../shared/campaign.js';
+import { endsFacing, connected, freshScenes } from '../shared/campaign.js';
 import { ROOM_THEMES, themeOf, roomScene } from '../shared/rooms.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -61,7 +56,6 @@ let host = null;
 const root = () => host;
 
 /* ---------- the scenes, and changing them ---------- */
-const library = () => M.list.map((d) => ({ id: d.id, name: d.name, mx: d.mx, my: d.my, scene: d.scene }));
 const docOf = (id) => M.list.find((d) => d.id === id) || null;
 /** The map as the story has it now. Scenes without a spot of their own are spread out (until one is dragged). */
 function refresh() {
@@ -240,12 +234,20 @@ function nextDoor(from) {
   connect(docOf(from.id), docOf(id));
   show(id, `“${name}” is next to “${from.name}”`);
 }
-/** Put a whole ready-made place on the map: its rooms, their furniture, the ways between them. */
-function addScenario(sc) {
+/**
+ * The rooms of a ready-made place (build/scenarios.js), furnished and connected, as scenes for a map: new ids, names that
+ * none of `taken` has, `blankHero()` in each. { docs, first } (the id of its first room).
+ */
+export function scenarioDocs(sc, blankHero, taken = []) {
   const made = {},
-    docs = [];
+    docs = [],
+    unique = (base) => {
+      let name = base;
+      for (let n = 2; [...taken, ...docs.map((d) => d.name)].includes(name); n++) name = `${base} ${n}`;
+      return name;
+    };
   for (const [key, name, theme, shape, at, props] of sc.rooms) {
-    const scene = roomOf(theme, shape);
+    const scene = roomScene(normScene({ ...newScene(), entities: [blankHero()] }), theme, shape);
     for (const [slug, cx, cy, title, verbs] of props) {
       const asset = 'p:' + slug;
       scene.entities.push(
@@ -258,7 +260,7 @@ function addScenario(sc) {
         }),
       );
     }
-    docs.push((made[key] = { id: rid(), name: uniqueName(name, docs), mx: at[0], my: at[1], scene: Object.assign(scene, { exits: [] }) }));
+    docs.push((made[key] = { id: rid(), name: unique(name), mx: at[0], my: at[1], scene: Object.assign(scene, { exits: [] }) }));
   }
   for (const [a, b, locked] of sc.links) {
     const A = made[a],
@@ -267,36 +269,25 @@ function addScenario(sc) {
     A.scene.exits.push({ ...ends.a, to: B.id, pair: ends.b.id });
     B.scene.exits.push({ ...ends.b, to: A.id, pair: ends.a.id });
   }
+  return { docs, first: made[sc.rooms[0][0]].id };
+}
+/** Put a whole ready-made place on the map: its rooms, their furniture, the ways between them. */
+function addScenario(sc) {
+  const { docs, first } = scenarioDocs(
+    sc,
+    M.c.blankHero,
+    M.list.map((d) => d.name),
+  );
   const n = putOnMap(docs, sc.name, true); // (when not all of it fits, that is what it says)
-  if (n) show(made[sc.rooms[0][0]].id, n === docs.length ? `“${sc.name}” is on the map: ${n} rooms` : '');
+  if (n) show(first, n === docs.length ? `“${sc.name}” is on the map: ${n} rooms` : '');
 }
 
-/* ---------- campaigns and files: a whole map, to use again ---------- */
-async function saveCampaign() {
-  flushRename();
-  const name = (document.querySelector('#campName').value || 'My campaign').trim().slice(0, 40) || 'My campaign';
-  if (await M.c.keepCampaign(name, clone(library()))) M.c.toast(`Campaign “${name}” is saved: ${M.list.length} scenes with their connections`); // (a refusal says why)
-  if (M.open) draw();
-}
-/** Scenes from a campaign or a file, with new ids for them and their ways out: the ways among them stay as they were
- * (both ends, paired), the ways to scenes not among them go. */
-function withNewIds(scenes) {
-  const ok = scenes.filter((s) => s && s.scene && Array.isArray(s.scene.entities)).map((s, i) => (s.id ? s : { ...s, id: `scene-${i}` })),
-    ids = new Map(ok.map((s) => [s.id, rid()])),
-    ends = new Map(ok.flatMap((s) => (s.scene.exits || []).map((x) => [`${s.id} ${x.id}`, rid()])));
-  return ok.map((s) => {
-    const scene = normScene(clone(s.scene));
-    scene.exits = scene.exits
-      .filter((x) => ids.has(x.to) && x.to !== s.id)
-      .map((x) => ({ ...x, id: ends.get(`${s.id} ${x.id}`), to: ids.get(x.to), pair: ends.get(`${x.to} ${x.pair}`) || '' }));
-    return { id: ids.get(s.id), name: s.name, mx: s.mx, my: s.my, scene, variants: s.variants || [] };
-  });
-}
+/* ---------- scenes brought onto the map ---------- */
 /** Scenes of a campaign, a file or a ready-made place go on the map, as many as there is room for (a word says when not
  * all fit). `fresh`: their ids are new already. How many went on. */
 function putOnMap(scenes, what, fresh) {
   const room = MAX_SCENES - M.list.length,
-    all = fresh ? scenes : withNewIds(scenes);
+    all = fresh ? scenes : freshScenes(scenes);
   if (room <= 0) {
     M.c.toast(`The map is full: it holds ${MAX_SCENES} scenes`);
     return 0;
@@ -308,27 +299,6 @@ function putOnMap(scenes, what, fresh) {
     M.c.toast(n < all.length ? `Only ${n} of the ${all.length} scenes fit on the map (it holds ${MAX_SCENES})` : `“${what}” is on the map`);
   return n;
 }
-function saveFile() {
-  download('twofold-scenes.json', { twofoldScenes: 1, scenes: library() });
-}
-function loadFile() {
-  const file = h('input', {
-    type: 'file',
-    accept: '.json,application/json',
-    onchange: async () => {
-      try {
-        const j = JSON.parse(await file.files[0].text()),
-          got = Array.isArray(j) ? j : j.scenes;
-        if (!Array.isArray(got) || !got.length) throw new Error('No scenes in that file');
-        putOnMap(got, 'The scenes of that file');
-      } catch (e) {
-        M.c.toast('Could not read that file: ' + e.message);
-      }
-    },
-  });
-  file.click();
-}
-
 /* ---------- drawing ---------- */
 function draw() {
   drawBar();
@@ -357,12 +327,6 @@ function drawBar() {
         },
         M.c.prep ? '＋ Copy the stage as a new scene' : '＋ Add the stage as a scene',
       ),
-      h(
-        'button',
-        { disabled: !M.list.length, title: 'Save every scene on the map to a file, to use in another story', onclick: saveFile },
-        'Save to file',
-      ),
-      h('button', { title: 'Add the scenes from a file to this map', onclick: loadFile }, 'Load from file'),
     ),
   );
 }
@@ -462,27 +426,6 @@ function drawBoard() {
 const big = (id, label, sub, fn, cls = '') => h('button', { id, class: 'mapact ' + cls, onclick: fn }, h('b', {}, label), h('small', {}, sub));
 const about = (d) =>
   `${d.scene.entities.length - 1} things${d.scene.level ? ' · has a level' : ''}${d.scene.exits.length ? ` · ${d.scene.exits.length} exits` : ''}`;
-/** A list kept on this device: one row each, to use or to forget. */
-const keptRows = (items, sub, use, useTitle, forget) =>
-  items.map((it) =>
-    h(
-      'div',
-      { class: 'row myroom' },
-      h('button', { class: 'grow', title: useTitle, onclick: () => use(it) }, h('b', {}, it.name), h('small', { class: 'dim' }, ' ' + sub(it))),
-      h(
-        'button',
-        {
-          title: 'Forget it',
-          onclick: () => {
-            if (!confirm(`Forget “${it.name}”?`)) return;
-            forget(it);
-            draw();
-          },
-        },
-        '✕',
-      ),
-    ),
-  );
 
 /** The scene a story begins in: the campaign's start, else the first scene. */
 const startOf = () => (M.c.startId && M.c.startId()) || (M.list[0] && M.list[0].id) || '';
@@ -632,68 +575,11 @@ function connectionsCard() {
       : h('p', { class: 'dim small' }, 'No connections yet.'),
   );
 }
-function campaignsCard() {
-  return h(
-    'div',
-    { class: 'card', id: 'campaigns' },
-    h('h3', {}, 'Campaigns'),
-    h(
-      'p',
-      { class: 'dim small' },
-      'A campaign is this whole map: every scene, where it lies, and the ways between them. Save it to prepare large sets of levels and use them in any story.',
-    ),
-    h(
-      'div',
-      { class: 'row' },
-      h('input', { id: 'campName', class: 'grow', placeholder: 'Name of the campaign', maxlength: 40 }),
-      h('button', { id: 'campSave', class: 'primary', disabled: !M.list.length, onclick: saveCampaign }, 'Save campaign'),
-    ),
-    keptRows(
-      kept.campaigns.all(),
-      (c) => `${c.scenes.length} scenes`,
-      async (c) => {
-        try {
-          await M.c.bringPictures(c.pics || []); // its pictures come into this story under their own ids
-        } catch (e) {
-          return M.c.toast(e.message);
-        }
-        if (!putOnMap(c.scenes, c.name)) return;
-        /* its title screen too: at once for a story without one, after asking for one that has its own */
-        const t = c.info || {};
-        if (M.c.useInfo && (t.title || t.text || t.image) && (!M.c.hasStoryTitle() || confirm(`Use the title screen of “${c.name}” for this story?`)))
-          M.c.useInfo(t);
-      },
-      'Put this campaign on the map',
-      (c) => kept.campaigns.remove(c.id).then(() => M.open && draw()),
-    ),
-  );
-}
-function roomsCard() {
-  const rooms = kept.rooms.all();
-  return h(
-    'div',
-    { class: 'card', id: 'myRooms' },
-    h('h3', {}, 'My saved rooms'),
-    rooms.length
-      ? keptRows(
-          rooms,
-          (r) => `${r.scene.entities.length - 1} things`,
-          (r) => show(place(uniqueName(r.name), normScene(clone(r.scene)), spot())),
-          'Put a copy of this room on the map',
-          (r) => kept.rooms.remove(r.id).then(() => M.open && draw()),
-        )
-      : h(
-          'p',
-          { class: 'dim small' },
-          'Nothing yet. Build a room on the stage and press “Save room”: it stays on this device and can be used in any story.',
-        ),
-  );
-}
 function drawTools() {
   const node = M.list.find((x) => x.id === M.node);
   M.el.tools.replaceChildren(
     ...(node
-      ? [nodeCard(node), connectionsCard(), campaignsCard()]
+      ? [nodeCard(node), connectionsCard()]
       : [
           overviewCard(),
           connectionsCard(),
@@ -708,8 +594,6 @@ function drawTools() {
             ),
             SCENARIOS.map((sc) => big('scn-' + sc.id, sc.name, `${sc.rooms.length} rooms — ${sc.blurb}`, () => addScenario(sc))),
           ),
-          campaignsCard(),
-          roomsCard(),
         ]),
   );
 }

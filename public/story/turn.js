@@ -18,6 +18,7 @@ import { finalScene } from './steps.js';
 import { render, invalidate } from './redraw.js';
 import { afterState, flush as flushSave, mirror } from './autosave.js';
 import { refreshOverview } from '../build/overview.js';
+import { refreshSaveLoad } from '../build/saveload.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -53,6 +54,7 @@ export function onState(s) {
   }
   afterState(prev, newTurn); // preparing a campaign: the library follows the story's campaign
   refreshOverview(); // the Campaign Overview, if it is open, shows what came
+  refreshSaveLoad(); // and so does Save / Load
   render();
 }
 

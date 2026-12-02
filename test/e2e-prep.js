@@ -38,14 +38,15 @@ suite('E2E-PREP', 3136, async (t) => {
   );
   const campId = all[0].id;
   assert.equal((await x.state()).scenes[0].scene.entities.length, 2, 'the scene of the map has the crate');
-  /* a name of its own */
-  await x.opt('Campaign');
+  /* a name of its own (Save / Load, Campaigns) */
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
   await p.fill('#campRenameName', 'Night shift');
   await p.click('#campRename');
   await p.waitForFunction(() => /“Night shift” — Scene 1/.test(document.querySelector('#banner').textContent));
   await x.until(async () => (await campaigns()).some((c) => c.id === campId && c.name === 'Night shift'), { what: 'the new name in the library' });
   assert.equal((await campaigns()).length, 1, 'renamed, not copied');
-  await p.click('.gback');
+  await p.click('#slClose');
 
   /* ---- bug B1: everything made on a stage is there when the scene is opened again ---- */
   await p.evaluate(async () => {
@@ -175,8 +176,9 @@ suite('E2E-PREP', 3136, async (t) => {
   );
   assert.equal((await campaigns()).find((c) => c.id === campId).info.title, '', 'the library never saw the test');
 
-  /* ---- every campaign has a title screen of its own: chosen here, in the library by itself, back when it is loaded ---- */
-  await x.opt('Campaign');
+  /* ---- every campaign has a title screen of its own (the Campaign overview): in the library by itself, back when it is loaded ---- */
+  await p.click('#overviewBtn');
+  await p.click('#ovTab-title');
   assert.match(await p.textContent('#titleCard'), /Title screen of this campaign/);
   await p.fill('#infoTitle', 'The Night Shift');
   await p.fill('#infoText', 'Nobody leaves before dawn.');
@@ -185,17 +187,24 @@ suite('E2E-PREP', 3136, async (t) => {
   await x.until(async () => (await campaigns()).find((c) => c.id === campId).info.title === 'The Night Shift', {
     what: 'the title to be in the library',
   });
+  await p.click('#mapClose');
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
   await p.click('#campSaveCur');
   await p.waitForFunction(() => /is saved in “Night shift”/.test(document.querySelector('#toast').textContent));
-  await p.click('.gback');
+  await p.click('#slClose');
 
   /* Save as a second campaign with a title of its own, then load the first again */
   await x.add('lantern');
   await x.done();
-  await x.opt('Campaign');
+  await p.click('#overviewBtn');
+  await p.click('#ovTab-title');
   await p.fill('#infoTitle', 'Day Shift');
   await p.fill('#infoText', '');
   await x.stateWhere((st) => st.info.title === 'Day Shift' && st.info.text === '', 'the title screen to be kept');
+  await p.click('#mapClose');
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
   await p.fill('#campAsName', 'Day shift');
   await p.click('#campSaveAs');
   await p.waitForFunction(() => /“Day shift”/.test(document.querySelector('#banner').textContent));
@@ -204,13 +213,15 @@ suite('E2E-PREP', 3136, async (t) => {
   assert.equal(all.find((c) => c.name === 'Day shift').info.title, 'Day Shift');
   assert.equal(all.find((c) => c.name === 'Day shift').scenes.find((sc) => sc.id === A.sceneId).scene.entities.length, 4, 'the copy has the lantern');
   assert.equal(await things(), 4);
-  await p.click('#campList .myroom:has-text("Night shift") button.grow');
+  await p.click('#campList .myroom:has-text("Night shift") button:has-text("Load here")');
   await p.waitForFunction(() => /“Night shift”/.test(document.querySelector('#banner').textContent));
   assert.equal((await x.state()).camp.id, campId, 'the story works on it again');
   await x.until(async () => (await things()) === 3, { what: 'the stage to show the loaded campaign' });
-  await p.waitForFunction(() => document.querySelector('#infoTitle').value === 'The Night Shift');
   await x.stateWhere((st) => st.info.title === 'The Night Shift' && st.info.text === 'Nobody leaves before dawn.', 'its title screen to come back');
-  await p.click('.gback');
+  await p.click('#overviewBtn');
+  await p.click('#ovTab-title');
+  await p.waitForFunction(() => document.querySelector('#infoTitle').value === 'The Night Shift');
+  await p.click('#mapClose');
 
   /* opening a scene through an exit while preparing opens it as it was saved (no "Traveling to" card) */
   const door = (await draft()).exits.find((e) => e.to);

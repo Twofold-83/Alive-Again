@@ -1,0 +1,1215 @@
+/*
+ * Save / Load: every save and every load, in one place (opened by the top bar's SAVE, the Director's menu and
+ * openSaveLoad(c, tab)). Tabs: This stage (Save Scene to Campaign, its variations, the campaign's stages), Rooms, Cast
+ * (set-ups of the campaign and of the library, characters, the shelf), Places (scenes with the ways between them),
+ * Campaigns, Games, Files (export and import). The library is the device's (core/kept.js); nothing is replaced without
+ * asking ("Replace “X”? Replace / Keep both"), and during a test nothing is written to it.
+ *
+ * openSaveLoad(c, tab) gets everything it needs from its caller (story/director.js showSaveLoad):
+ *   code, S(), draft() (null unless it is the Director's turn), prep(), testing(), selected()
+ *   stage()                    the stage as a place (no steps)
+ *   saveScene()                Save Scene to Campaign
+ *   putPlace(scene)            a saved place (a room, a variation) on the stage: the hero stays
+ *   addThings(things)          things on the stage (new ids, ties kept, at their places)
+ *   addScenes(scenes, what)    scenes with the ways among them onto the map (as many as fit)
+ *   mapOp(op), open(doc), bringPictures(ids), setCamp(patch), campaign, saveGame(name), gameSave(name),
+ *   start(entry, how), resume(save, mode), campaignFile(), chip(), toast(text), closed()
+ */
+import { h, $, rid, download, day } from '../core/dom.js';
+import { renderStage, dropStage } from '../stage/render.js';
+import { glyphNode } from '../core/picture.js';
+import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignEntry } from '../core/kept.js';
+import { keepRoom, keepCast, keepPlace, keepGame, keepFromFile, filePictures } from '../story/library.js';
+import { segButtons, note, toggle } from '../story/screens/ui.js';
+import { keptRow } from './overlay.js';
+import { cleanCampaign, cleanCastSets, picsOf, connected } from '../shared/campaign.js';
+import { cleanMapScenes, cleanAssets } from '../shared/save.js';
+import { newScene } from '../shared/scene-model.js';
+import { cleanScene } from '../shared/scene-schema.js';
+import { MAX_VARIANTS } from '../shared/limits.js';
+import { SCENARIOS } from './scenarios.js';
+
+const SL = {
+  open: false,
+  c: null,
+  tab: 'stage',
+  ask: null,
+  typed: {}, // names being typed, kept while the page is drawn again
+  castOne: false,
+  castWhere: 'camp',
+  play: '',
+  picked: null,
+  file: null,
+  el: null,
+};
+export const saveLoadOpen = () => SL.open;
+const TABS = [
+  ['stage', 'This stage'],
+  ['rooms', 'Rooms'],
+  ['cast', 'Cast'],
+  ['places', 'Places'],
+  ['campaigns', 'Campaigns'],
+  ['games', 'Games'],
+  ['files', 'Files'],
+];
+const NOT_IN_TEST = 'Not during a test — a test changes nothing';
+const root = () => {
+  let el = $('#saveload');
+  if (!el) document.body.append((el = h('div', { id: 'saveload', class: 'bench', hidden: true })));
+  return el;
+};
+
+/** Open Save / Load on a tab ('stage', 'rooms', 'cast', 'places', 'campaigns', 'games', 'files'). */
+export function openSaveLoad(c, tab = 'stage') {
+  Object.assign(SL, { c, open: true, ask: null, typed: {}, play: '', picked: null, file: null });
+  SL.tab = TABS.some(([id]) => id === tab) ? tab : 'stage';
+  const el = root();
+  SL.el = { head: h('header', {}), tabs: h('nav', { class: 'ovtabs', role: 'tablist' }), body: h('div', { class: 'ovbody' }) };
+  el.replaceChildren(SL.el.head, SL.el.tabs, SL.el.body);
+  el.hidden = false;
+  document.addEventListener('keydown', keys);
+  draw();
+  const first = $(`#slTab-${SL.tab}`);
+  if (first) first.focus({ preventScroll: true });
+}
+export function closeSaveLoad() {
+  if (!SL.open) return;
+  SL.open = false;
+  document.removeEventListener('keydown', keys);
+  const el = root();
+  el.hidden = true;
+  el.replaceChildren();
+  dropThumbs();
+  if (SL.c.closed) SL.c.closed();
+}
+/** A new state of the story arrived: the tab shows it, unless something is being typed in it. */
+export function refreshSaveLoad() {
+  if (!SL.open) return;
+  const a = document.activeElement;
+  if (a && SL.el.body.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  drawHead();
+  drawBody();
+}
+function keys(ev) {
+  if (ev.key === 'Escape' && !document.querySelector('#dollmaker:not([hidden])')) closeSaveLoad();
+}
+
+/* ---------- drawing ---------- */
+function draw() {
+  drawHead();
+  drawTabs();
+  drawBody();
+}
+function drawHead() {
+  const safe = h('span', { class: 'dim small', id: 'slSafe' }, '');
+  SL.el.head.replaceChildren(
+    h(
+      'button',
+      { id: 'slClose', class: 'primary', title: 'Back to the story (Esc)', onclick: closeSaveLoad },
+      '◀ Back',
+      h('span', { class: 'wide' }, ' to the story'),
+    ),
+    h('b', { class: 'ovtitle' }, 'SAVE / LOAD'),
+    h('span', { class: 'grow' }),
+    safe,
+    SL.c.testing() ? null : SL.c.chip(),
+  );
+  /* how safely this device keeps the library, and how much it holds */
+  Promise.all([keptSpace(), keptSafe()]).then(([space, sure]) => {
+    const mb = space.used ? ` · ${(space.used / 1048576).toFixed(1)} MB used` : '';
+    safe.textContent =
+      keptWhere() === 'local'
+        ? 'This browser keeps very little: export files'
+        : sure
+          ? `Kept safely on this device${mb}`
+          : `This browser may clear it if space runs low — export a file to be safe${mb}`;
+  });
+}
+function drawTabs() {
+  SL.el.tabs.replaceChildren(
+    ...segButtons(
+      TABS.map(([id, label]) => [id, label, { id: 'slTab-' + id, role: 'tab', 'aria-selected': String(id === SL.tab) }]),
+      SL.tab,
+      (id) => tabTo(id),
+      { grow: false },
+    ),
+  );
+}
+function tabTo(id) {
+  SL.tab = id;
+  SL.ask = null;
+  SL.play = '';
+  drawTabs();
+  drawBody();
+}
+function drawBody() {
+  const page = { stage: stageTab, rooms: roomsTab, cast: castTab, places: placesTab, campaigns: campaignsTab, games: gamesTab, files: filesTab }[
+    SL.tab
+  ];
+  const top = SL.el.body.firstElementChild,
+    keep = top ? top.scrollTop : 0;
+  const el = h('div', { class: 'ovpage', id: 'slPage-' + SL.tab }, page());
+  SL.el.body.replaceChildren(el);
+  el.scrollTop = keep;
+}
+const when = (at) => (at ? day(at) : '');
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+/** A small picture of a scene, drawn as the map draws its scenes (kept while the scene stays as it is). */
+const thumbs = new Map();
+function sceneThumb(scene) {
+  if (!scene) return h('i', { class: 'ovthumb' });
+  const key = JSON.stringify([scene.backdrop, scene.level, scene.entities, scene.drawing, scene.dark, scene.weather]),
+    had = thumbs.get(key);
+  if (had) return had;
+  const el = h('div', { class: 'stage thumb ovthumb' });
+  renderStage(el, { ...scene, narration: '', action: '', ask: null, exits: [] }, { code: SL.c.code, names: SL.c.S().names, seeHidden: true });
+  thumbs.set(key, el);
+  return el;
+}
+function dropThumbs() {
+  for (const el of thumbs.values()) dropStage(el);
+  thumbs.clear();
+}
+/** A few of a cast's things, side by side. */
+const castThumb = (things) => h('span', { class: 'ovthumb castthumb' }, ...things.slice(0, 3).map((e) => glyphNode(SL.c.code, e.asset, 'mini')));
+const fileName = (name, kind) =>
+  `${
+    String(name || 'twofold')
+      .replace(/[^\w -]+/g, '')
+      .trim() || 'twofold'
+  }.${kind}.json`;
+/** Library writes are refused during a test (nothing of a test is kept). */
+const lockedInTest = (btn) => {
+  if (SL.c.testing()) Object.assign(btn, { disabled: true, title: NOT_IN_TEST });
+  return btn;
+};
+const btn = (label, onclick, props = {}) => h('button', { ...props, onclick }, label);
+/** A name being typed: it stays when the page is drawn again (another choice was made meanwhile). */
+const nameField = (id, placeholder, value = '') =>
+  h('input', { id, class: 'grow', maxlength: 40, placeholder, value: SL.typed[id] ?? value, oninput: (ev) => (SL.typed[id] = ev.target.value) });
+/** What was typed in a name field (cut to size); the field starts empty again after a save. */
+const typedName = (id, or = '') => {
+  const v =
+    String(SL.typed[id] || '')
+      .trim()
+      .slice(0, 40) || or;
+  delete SL.typed[id];
+  return v;
+};
+/** Forget something kept, after asking. */
+const forget = (list, item, what = item.name) =>
+  btn(
+    '✕',
+    () => {
+      if (!confirm(`Forget “${what}”? It is deleted from this device.`)) return;
+      kept[list].remove(item.id).then(drawBody);
+    },
+    { class: 'danger', title: 'Forget it' },
+  );
+/**
+ * Saving under a name another one has: asked first — Replace “X”? [Replace] [Keep both]. `go(name, existing)` saves
+ * (existing: the one to replace, or null).
+ */
+function named(list, name, go) {
+  const same = kept[list].all().find((x) => x.name === name);
+  if (!same) return go(name, null);
+  SL.ask = { list, name, go, same };
+  drawBody();
+}
+/** The question "Replace “X”?", where the save was asked for. */
+function askCard() {
+  const a = SL.ask;
+  if (!a) return null;
+  let n = 2;
+  while (kept[a.list].all().some((x) => x.name === `${a.name} ${n}`)) n++;
+  const both = `${a.name} ${n}`;
+  return h(
+    'div',
+    { class: 'card askname', id: 'nameAsk' },
+    h('b', {}, `Replace “${a.name}”?`),
+    note(`There is one of that name already. Keep both, and the new one is called “${both}”.`),
+    h(
+      'div',
+      { class: 'row' },
+      h(
+        'button',
+        {
+          id: 'askReplace',
+          class: 'danger grow',
+          onclick: () => {
+            SL.ask = null;
+            a.go(a.name, a.same);
+          },
+        },
+        'Replace',
+      ),
+      h(
+        'button',
+        {
+          id: 'askBoth',
+          class: 'primary grow',
+          onclick: () => {
+            SL.ask = null;
+            a.go(both, null);
+          },
+        },
+        'Keep both',
+      ),
+      h(
+        'button',
+        {
+          class: 'grow',
+          onclick: () => {
+            SL.ask = null;
+            drawBody();
+          },
+        },
+        'Cancel',
+      ),
+    ),
+  );
+}
+
+/* ================= This stage ================= */
+function stageTab() {
+  const S = SL.c.S(),
+    d = SL.c.draft(),
+    sc = d || S.scene,
+    scenes = S.scenes || [],
+    doc = scenes.find((x) => x.id === sc.sceneId),
+    camp = S.camp || { name: '' },
+    prep = SL.c.prep(),
+    playing = !prep && !SL.c.testing();
+  const name = nameField('variantName', doc ? `${doc.name} — after the fire` : 'Name of the variation');
+  const variants = (doc && doc.variants) || [];
+  return [
+    h(
+      'div',
+      { class: 'card', id: 'slStage' },
+      h('h3', {}, doc ? `This stage — “${doc.name}” of “${camp.name}”` : 'This stage — not a scene of the campaign yet'),
+      (prep || (playing && SL.c.sceneSave)) &&
+        h(
+          'button',
+          {
+            id: 'saveScene',
+            class: 'primary',
+            disabled: playing && !SL.c.sceneSave(true),
+            title: prep
+              ? 'Everything is saved by itself; this saves it now, and says so'
+              : 'This stage, as it is now, into this game’s scene and the campaign',
+            onclick: () => (prep ? SL.c.saveScene() : SL.c.sceneSave()).then(drawBody),
+          },
+          'Save Scene to Campaign',
+        ),
+      note(
+        prep
+          ? 'The stage is a scene of the campaign: every change is saved by itself, in the story and in your library.'
+          : playing
+            ? SL.c.sceneSave
+              ? 'Into this game’s scene and the campaign in your library — what play changed elsewhere stays in this game.'
+              : 'The scene as this game has it: “changes kept” keeps it when the story leaves it.'
+            : 'A test changes nothing: everything is back when it ends.',
+      ),
+    ),
+    doc &&
+      h(
+        'div',
+        { class: 'card', id: 'slVariants' },
+        h('h3', {}, `Variations of “${doc.name}” (${variants.length})`),
+        note('Saved versions of this scene — “after the fire” — to put on the stage when the story needs them.'),
+        h(
+          'div',
+          { class: 'row' },
+          name,
+          lockedInTest(
+            h(
+              'button',
+              {
+                id: 'variantSave',
+                disabled: !d,
+                title: d ? 'The stage as it is now, kept as a variation of this scene' : 'Possible during your own turn',
+                onclick: () => {
+                  const n = typedName('variantName', `${doc.name} — ${variants.length + 1}`);
+                  if (
+                    variants.length >= MAX_VARIANTS &&
+                    !confirm(`“${doc.name}” has ${MAX_VARIANTS} variations. Replace the oldest, “${variants[0].name}”?`)
+                  )
+                    return;
+                  if (SL.c.mapOp({ op: 'variant', id: doc.id, variant: { id: rid(), name: n, at: Date.now(), scene: SL.c.stage() } })) {
+                    SL.c.toast(`“${n}” is kept with “${doc.name}”`);
+                    drawBody();
+                  }
+                },
+              },
+              'Save as a variation',
+            ),
+          ),
+        ),
+        ...[...variants].reverse().map((v) =>
+          keptRow({
+            thumb: sceneThumb(v.scene),
+            name: v.name,
+            sub: `${plural(v.scene.entities.length - 1, 'thing')} · ${when(v.at)}`,
+            attrs: { class: 'variant', 'data-variant': v.id },
+            actions: [
+              btn('Put on the stage', () => SL.c.putPlace(v.scene, true) && SL.c.toast(`“${v.name}” is on the stage`), {
+                disabled: !d,
+                class: 'primary',
+              }),
+              btn('Export', () => download(fileName(v.name, 'twofold-room'), roomFile(v.name, v.scene))),
+              lockedInTest(
+                btn(
+                  '✕',
+                  () => {
+                    if (confirm(`Forget the variation “${v.name}”?`) && SL.c.mapOp({ op: 'variantDrop', id: doc.id, variantId: v.id })) drawBody();
+                  },
+                  { class: 'danger', title: 'Forget it' },
+                ),
+              ),
+            ],
+          }),
+        ),
+      ),
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', {}, 'Save it elsewhere'),
+      h(
+        'div',
+        { class: 'row' },
+        btn(
+          'As a room for any campaign…',
+          () => {
+            SL.typed.roomName = doc ? doc.name : '';
+            tabTo('rooms');
+          },
+          { class: 'grow' },
+        ),
+        lockedInTest(
+          btn(
+            'As a new scene on the map',
+            () => {
+              const n = `${doc ? doc.name : 'The stage'} (copy)`,
+                scene = SL.c.stage();
+              scene.exits = scene.exits.filter((x) => !connected(x)); // a copy is unconnected
+              const at = doc ? { mx: Math.min(0.94, doc.mx + 0.2), my: doc.my } : { mx: 0.5, my: 0.5 };
+              if (SL.c.mapOp({ op: 'add', doc: { id: rid(), name: n, ...at, scene } })) SL.c.toast(`“${n}” is on the map`);
+              drawBody();
+            },
+            { id: 'saveAsScene', class: 'grow', disabled: !d },
+          ),
+        ),
+      ),
+    ),
+    scenes.length > 0 &&
+      h(
+        'div',
+        { class: 'card', id: 'slStages' },
+        h('h3', {}, `Stages of this campaign (${scenes.length})`),
+        ...scenes.map((x) =>
+          keptRow({
+            thumb: sceneThumb(x.scene),
+            name: x.name + (x.id === sc.sceneId ? ' (here)' : ''),
+            sub: `${plural(x.scene.entities.length - 1, 'thing')} · ${plural(x.scene.exits.length, 'way')} out`,
+            actions: [
+              x.id !== sc.sceneId &&
+                btn(
+                  prep ? 'Open' : 'Go there',
+                  () => {
+                    closeSaveLoad();
+                    SL.c.open(x);
+                  },
+                  {
+                    disabled: !d,
+                    title: d
+                      ? prep
+                        ? 'Open it, as it was saved'
+                        : 'The story goes there, in the step you are making'
+                      : 'Possible during your own turn',
+                  },
+                ),
+            ],
+          }),
+        ),
+      ),
+  ];
+}
+
+/* ================= Rooms ================= */
+const roomFile = (name, scene) => ({ twofoldRoom: 1, name, scene });
+function roomsTab() {
+  const rooms = kept.rooms.all(),
+    d = SL.c.draft();
+  const name = nameField('roomName', 'Name of the room');
+  return [
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', {}, 'Save the stage as a room'),
+      note('A room is a place for any campaign: the place and its things, without its ways out and without the story’s lines.'),
+      h(
+        'div',
+        { class: 'row' },
+        name,
+        lockedInTest(
+          h(
+            'button',
+            {
+              id: 'roomSave',
+              class: 'primary',
+              onclick: () =>
+                named('rooms', typedName('roomName', 'A room'), async (nm, same) => {
+                  if (same) await kept.rooms.remove(same.id);
+                  if (await keepRoom(nm, SL.c.stage())) SL.c.toast(`“${nm}” is saved for every story`); // with its own pictures (a refusal says why)
+                  drawBody();
+                }),
+            },
+            'Save room',
+          ),
+        ),
+      ),
+      askCard(),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'roomSaves' },
+      h('h3', {}, `My rooms (${rooms.length})`),
+      rooms.length
+        ? rooms.map((r) =>
+            keptRow({
+              thumb: sceneThumb(r.scene),
+              name: r.name,
+              sub: `${plural(r.scene.entities.length - 1, 'thing')} · ${when(r.at)}`,
+              actions: [
+                btn(
+                  'Put on the stage',
+                  async () => {
+                    await SL.c.bringPictures(r.pics || []);
+                    if (SL.c.putPlace(r.scene)) SL.c.toast(`“${r.name}” is on the stage`);
+                  },
+                  {
+                    class: 'primary',
+                    disabled: !d,
+                    title: d ? 'The room comes on the stage; the hero stays who they are' : 'Possible during your own turn',
+                  },
+                ),
+                lockedInTest(
+                  btn('Add to the map', async () => {
+                    await SL.c.bringPictures(r.pics || []);
+                    SL.c.addScenes([{ id: 'room', name: r.name, mx: 0.5, my: 0.5, scene: r.scene }], r.name);
+                  }),
+                ),
+                btn('Export', async () =>
+                  download(fileName(r.name, 'twofold-room'), { ...roomFile(r.name, r.scene), assets: await getPictures(r.pics || []) }),
+                ),
+                forget('rooms', r),
+              ],
+            }),
+          )
+        : note('Nothing yet. A saved room stays on this device and can be brought on stage in any story.'),
+    ),
+  ];
+}
+
+/* ================= Cast ================= */
+/** The things on the stage to keep as a cast set-up: all but the hero and what the hero holds — or only the selected
+ * one, with what is tied to it. */
+function castOfStage() {
+  const d = SL.c.draft(),
+    sel = SL.c.selected();
+  if (!d) return [];
+  const heroIds = new Set([d.heroId]),
+    tiedTo = (e, ids) => e.tie && ids.has(e.tie.to);
+  for (const e of d.entities) if (tiedTo(e, heroIds)) heroIds.add(e.id);
+  if (SL.castOne && sel && !heroIds.has(sel)) {
+    const ids = new Set([sel]);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const e of d.entities) if (!ids.has(e.id) && tiedTo(e, ids)) grew = !!ids.add(e.id);
+    }
+    return d.entities.filter((e) => ids.has(e.id)).map((e) => ({ ...e, say: '' }));
+  }
+  return d.entities.filter((e) => !heroIds.has(e.id)).map((e) => ({ ...e, say: '' }));
+}
+function castTab() {
+  const S = SL.c.S(),
+    d = SL.c.draft(),
+    mine = (S.camp && S.camp.cast) || [],
+    lib = kept.casts.all(),
+    people = kept.cast.all(),
+    shelf = kept.shelf.all(),
+    put = (things, what) => {
+      if (SL.c.addThings(things)) SL.c.toast(`${what} ${things.length === 1 ? 'is' : 'are'} on the stage`);
+    };
+  const name = nameField('castName', 'Name of the cast set-up');
+  const save = () => {
+    const things = castOfStage();
+    if (!things.length) return SL.c.toast(SL.castOne ? 'Select a thing on the stage first' : 'There is nobody on the stage but the hero');
+    const n = typedName('castName', 'Cast');
+    if (SL.castWhere === 'camp') {
+      const keep = mine.filter((x) => x.name !== n);
+      if (keep.length < mine.length && !confirm(`Replace “${n}” of this campaign?`)) return;
+      SL.c.setCamp({ cast: [...keep, { id: rid(), name: n, at: Date.now(), things }] }).then((ok) => {
+        if (ok) SL.c.toast(`“${n}” is kept with this campaign: ${plural(things.length, 'thing')}`);
+        drawBody();
+      });
+      return;
+    }
+    named('casts', n, async (nm, same) => {
+      if (same) await kept.casts.remove(same.id);
+      if (await keepCast({ id: rid(), name: nm, at: Date.now(), things }))
+        SL.c.toast(`“${nm}” is in your library: ${plural(things.length, 'thing')}`);
+      drawBody();
+    });
+  };
+  return [
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', {}, 'Save a cast set-up'),
+      note('Everyone and everything on the stage but the hero, with all you prepared about them and where they stand.'),
+      h(
+        'div',
+        { class: 'row' },
+        name,
+        lockedInTest(
+          h(
+            'button',
+            { id: 'castSave', class: 'primary', disabled: !d, title: d ? '' : 'Possible during your own turn', onclick: save },
+            'Save the cast on the stage',
+          ),
+        ),
+      ),
+      toggle({
+        id: 'castOnlySel',
+        on: SL.castOne,
+        yes: 'Only the selected one (and what it holds) ✓',
+        no: 'Only the selected one',
+        onclick: () => {
+          SL.castOne = !SL.castOne;
+          drawBody();
+        },
+      }),
+      h(
+        'div',
+        { class: 'row', id: 'castWhere' },
+        h('span', { class: 'dim small' }, 'Keep it with'),
+        ...segButtons(
+          [
+            ['camp', 'This campaign', { title: 'It travels with the campaign: in its file, in every story started from it' }],
+            ['lib', 'My library', { title: 'For any campaign' }],
+          ],
+          SL.castWhere,
+          (v) => {
+            SL.castWhere = v;
+            drawBody();
+          },
+        ),
+      ),
+      askCard(),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'campCast' },
+      h('h3', {}, `This campaign’s cast (${mine.length})`),
+      mine.length
+        ? mine.map((x) =>
+            keptRow({
+              thumb: castThumb(x.things),
+              name: x.name,
+              sub: `${plural(x.things.length, 'thing')} · ${when(x.at)}`,
+              actions: [
+                btn('Put on the stage', () => put(x.things, `“${x.name}”`), { class: 'primary', disabled: !d }),
+                lockedInTest(
+                  btn('Copy to my library', () =>
+                    named('casts', x.name, async (nm, same) => {
+                      if (same) await kept.casts.remove(same.id);
+                      if (await keepCast({ ...x, id: rid(), name: nm })) SL.c.toast(`“${nm}” is in your library`);
+                      drawBody();
+                    }),
+                  ),
+                ),
+                lockedInTest(
+                  btn(
+                    '✕',
+                    () => {
+                      if (confirm(`Forget “${x.name}” of this campaign?`)) SL.c.setCamp({ cast: mine.filter((y) => y !== x) }).then(drawBody);
+                    },
+                    { class: 'danger', title: 'Forget it' },
+                  ),
+                ),
+              ],
+            }),
+          )
+        : note('None yet.'),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'libCast' },
+      h('h3', {}, `My cast set-ups (${lib.length})`),
+      lib.length
+        ? lib.map((x) =>
+            keptRow({
+              thumb: castThumb(x.things),
+              name: x.name,
+              sub: `${plural(x.things.length, 'thing')} · ${when(x.at)}`,
+              actions: [
+                btn(
+                  'Put on the stage',
+                  async () => {
+                    await SL.c.bringPictures(x.pics || []);
+                    put(x.things, `“${x.name}”`);
+                  },
+                  { class: 'primary', disabled: !d },
+                ),
+                lockedInTest(
+                  btn('Copy to this campaign', async () => {
+                    await SL.c.bringPictures(x.pics || []);
+                    const ok = await SL.c.setCamp({
+                      cast: [...mine.filter((y) => y.name !== x.name), { id: rid(), name: x.name, at: Date.now(), things: x.things }],
+                    });
+                    if (ok) SL.c.toast(`“${x.name}” is kept with this campaign`);
+                    drawBody();
+                  }),
+                ),
+                btn('Export', async () =>
+                  download(fileName(x.name, 'twofold-cast'), {
+                    twofoldCast: 1,
+                    name: x.name,
+                    things: x.things,
+                    assets: await getPictures(x.pics || []),
+                  }),
+                ),
+                forget('casts', x),
+              ],
+            }),
+          )
+        : note('None yet.'),
+    ),
+    people.length > 0 &&
+      h(
+        'div',
+        { class: 'card', id: 'slPeople' },
+        h('h3', {}, `Characters (${people.length})`),
+        note('From the character maker.'),
+        h(
+          'div',
+          { class: 'grid' },
+          people.map((x) =>
+            h(
+              'button',
+              { title: d ? 'Put on the stage' : 'Possible during your own turn', disabled: !d, onclick: () => SL.c.putKept(x) },
+              glyphNode(SL.c.code, x.asset),
+            ),
+          ),
+        ),
+      ),
+    shelf.length > 0 &&
+      h(
+        'div',
+        { class: 'card', id: 'slShelf' },
+        h('h3', {}, `Kept for later (${shelf.length})`),
+        note('The shelf under the stage.'),
+        h(
+          'div',
+          { class: 'grid' },
+          shelf.map((x) =>
+            h(
+              'button',
+              { title: (x.name || 'It') + ' — put on the stage', disabled: !d, onclick: () => SL.c.putKept(x) },
+              glyphNode(SL.c.code, x.asset),
+            ),
+          ),
+        ),
+      ),
+  ];
+}
+
+/* ================= Places ================= */
+/** Scenes of the map with only the ways among them. */
+function placeOf(ids) {
+  const S = SL.c.S(),
+    pick = new Set(ids);
+  return (S.scenes || [])
+    .filter((d) => pick.has(d.id))
+    .map((d) => ({ id: d.id, name: d.name, mx: d.mx, my: d.my, scene: { ...d.scene, exits: d.scene.exits.filter((x) => pick.has(x.to)) } }));
+}
+const waysIn = (scenes) => scenes.reduce((n, d) => n + d.scene.exits.filter((x) => x.pair).length, 0) / 2;
+function placesTab() {
+  const S = SL.c.S(),
+    scenes = S.scenes || [],
+    places = kept.places.all();
+  SL.picked ||= new Set(scenes.map((d) => d.id));
+  const name = nameField('placeName', 'Name of the place');
+  return [
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', {}, 'Save scenes with the ways between them'),
+      note('A place: these scenes and the ways among them, to add to any map as they are.'),
+      h(
+        'div',
+        { class: 'chips wrap', id: 'placePick' },
+        scenes.map((d) =>
+          h(
+            'button',
+            {
+              class: SL.picked.has(d.id) ? 'on' : '',
+              'data-scene': d.id,
+              onclick: () => {
+                if (SL.picked.has(d.id)) SL.picked.delete(d.id);
+                else SL.picked.add(d.id);
+                drawBody();
+              },
+            },
+            (SL.picked.has(d.id) ? '✓ ' : '') + d.name,
+          ),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'row' },
+        name,
+        lockedInTest(
+          h(
+            'button',
+            {
+              id: 'placeSave',
+              class: 'primary',
+              disabled: !scenes.length,
+              onclick: () => {
+                const chosen = placeOf([...SL.picked]);
+                if (!chosen.length) return SL.c.toast('Pick the scenes first');
+                named('places', typedName('placeName', 'A place'), async (nm, same) => {
+                  if (same) await kept.places.remove(same.id);
+                  if (await keepPlace({ id: rid(), name: nm, at: Date.now(), scenes: chosen }))
+                    SL.c.toast(`“${nm}” is saved: ${plural(chosen.length, 'scene')}, ${plural(waysIn(chosen), 'way')}`);
+                  drawBody();
+                });
+              },
+            },
+            'Save place',
+          ),
+        ),
+      ),
+      askCard(),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'placeList' },
+      h('h3', {}, `My places (${places.length})`),
+      places.length
+        ? places.map((x) =>
+            keptRow({
+              thumb: sceneThumb(x.scenes[0] && x.scenes[0].scene),
+              name: x.name,
+              sub: `${plural(x.scenes.length, 'room')} · ${plural(waysIn(x.scenes), 'way')} · ${when(x.at)}`,
+              actions: [
+                lockedInTest(
+                  btn(
+                    'Add to the map',
+                    async () => {
+                      await SL.c.bringPictures(x.pics || []);
+                      SL.c.addScenes(x.scenes, x.name);
+                      drawBody();
+                    },
+                    { class: 'primary' },
+                  ),
+                ),
+                btn('Export', async () =>
+                  download(fileName(x.name, 'twofold-place'), {
+                    twofoldPlace: 1,
+                    name: x.name,
+                    scenes: x.scenes,
+                    assets: await getPictures(x.pics || []),
+                  }),
+                ),
+                forget('places', x),
+              ],
+            }),
+          )
+        : note('None yet.'),
+    ),
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', {}, 'Ready-made places'),
+      note('A few connected, furnished rooms with things to click — open the map and drop one in, or add it here.'),
+      ...SCENARIOS.map((sc) =>
+        keptRow({
+          name: sc.name,
+          sub: `${plural(sc.rooms.length, 'room')} — ${sc.blurb}`,
+          actions: [lockedInTest(btn('Add to the map', () => SL.c.scenario(sc), { 'data-scn': sc.id }))],
+        }),
+      ),
+    ),
+  ];
+}
+
+/* ================= Campaigns ================= */
+const TYPE_NAMES = { free: 'Free play', adventure: 'Adventure' };
+function aboutCampaign(c) {
+  const title = c.info && (c.info.title || c.info.text || c.info.image);
+  return [plural((c.scenes || []).length, 'scene'), title && 'title screen', TYPE_NAMES[c.type], c.at && day(c.at)].filter(Boolean).join(' · ');
+}
+function campaignsTab() {
+  const S = SL.c.S(),
+    camp = S.camp || { name: '', id: '' },
+    prep = SL.c.prep(),
+    testing = SL.c.testing(),
+    all = kept.campaigns.all(),
+    inLib = kept.campaigns.get(camp.id);
+  const rename = h('input', { id: 'campRenameName', class: 'grow', maxlength: 40, value: camp.name, placeholder: 'Name of this campaign' }),
+    asName = nameField('campAsName', 'Name for a copy');
+  const saveAs = () => {
+    const n = typedName('campAsName');
+    if (!n) return SL.c.toast('Type a name for the copy first');
+    if (n === camp.name && prep) return SL.c.campaign.save().then(drawBody);
+    named('campaigns', n, (nm, same) => SL.c.campaign.save(nm, same).then(drawBody));
+  };
+  return [
+    h(
+      'div',
+      { class: 'card', id: 'slCampaign' },
+      h('h3', {}, `This story’s campaign: “${camp.name}”`),
+      note(
+        `${plural((S.scenes || []).length, 'scene')}${inLib ? ` · in your library, saved ${day(inLib.at)}` : ' · not in your library yet'}` +
+          (prep ? ' · saved by itself while you prepare' : ''),
+      ),
+      h(
+        'div',
+        { class: 'row' },
+        rename,
+        lockedInTest(
+          btn(
+            'Rename',
+            () => {
+              const n = rename.value.trim().slice(0, 40);
+              if (!n) return SL.c.toast('Type a name for the campaign first');
+              if (n !== camp.name) SL.c.campaign.rename(n).then(drawBody);
+            },
+            { id: 'campRename' },
+          ),
+        ),
+      ),
+      prep &&
+        h(
+          'button',
+          {
+            id: 'campSaveCur',
+            class: 'primary',
+            title: 'It is saved by itself; this saves it now, and says so',
+            onclick: () => SL.c.campaign.save().then(drawBody),
+          },
+          `Save “${camp.name}”`,
+        ),
+      h('div', { class: 'row' }, asName, lockedInTest(btn('Save as', saveAs, { id: 'campSaveAs' }))),
+      note(
+        prep
+          ? 'Save as: a copy under another name — this story works on the copy from then on.'
+          : testing
+            ? NOT_IN_TEST
+            : 'Save as: the campaign as this game has left it, under a name of its own in your library.',
+      ),
+      askCard(),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'campList' },
+      h('h3', {}, `My campaigns (${all.length})`),
+      all.length
+        ? all.map((c) =>
+            h(
+              'div',
+              { class: 'campentry' },
+              keptRow({
+                thumb: sceneThumb(c.scenes && c.scenes[0] && c.scenes[0].scene),
+                name: c.name + (c.id === camp.id ? ' (this story)' : ''),
+                sub: aboutCampaign(c),
+                attrs: { 'data-campaign': c.id },
+                actions: [
+                  btn('Prepare', () => SL.c.start(c, 'prep'), { title: 'A new story to prepare it in' }),
+                  btn(
+                    'Play',
+                    () => {
+                      SL.play = SL.play === c.id ? '' : c.id;
+                      drawBody();
+                    },
+                    { class: SL.play === c.id ? 'on' : '', title: 'A new story from it' },
+                  ),
+                  btn('Test', () => SL.c.start(c, 'test'), { title: 'A new story to prepare it in, tested from the start' }),
+                  lockedInTest(
+                    btn(
+                      'Load here',
+                      () => {
+                        if (
+                          !prep &&
+                          !confirm(`Load “${c.name}” into this story? This replaces the world of this game. The story so far stays in the log.`)
+                        )
+                          return;
+                        if (
+                          prep &&
+                          (S.scenes || []).length &&
+                          c.id !== camp.id &&
+                          !confirm(`Load “${c.name}”? The campaign of this story is replaced by it (it stays in your library).`)
+                        )
+                          return;
+                        closeSaveLoad();
+                        SL.c.campaign.load(c);
+                      },
+                      { class: 'primary', title: 'This story works on it from now on: its map, title, hero and settings' },
+                    ),
+                  ),
+                  lockedInTest(
+                    btn('Add its scenes to the map', async () => {
+                      await SL.c.bringPictures(c.pics || []);
+                      SL.c.addScenes(c.scenes, c.name);
+                    }),
+                  ),
+                  btn('Export', () => SL.c.campaignFile(c)),
+                  c.id === camp.id ? null : forget('campaigns', c),
+                ],
+              }),
+              SL.play === c.id &&
+                h(
+                  'div',
+                  { class: 'row playhow' },
+                  h('span', { class: 'dim small' }, 'Play it:'),
+                  btn('Two players', () => SL.c.start(c, 'pair'), { title: 'You direct; send your Player the invite' }),
+                  btn('Both sides on this screen', () => SL.c.start(c, 'hotseat')),
+                  btn('Solo, the computer plays the hero', () => SL.c.start(c, 'bot')),
+                ),
+            ),
+          )
+        : note('No campaigns on this device yet.'),
+    ),
+  ];
+}
+
+/* ================= Games ================= */
+function gamesTab() {
+  const S = SL.c.S(),
+    games = kept.games.all(),
+    playing = !SL.c.prep() && !SL.c.testing();
+  const name = nameField('saveGameName', S.info.title || 'Name of the save', S.info.title || '');
+  const go = (toFile) => {
+    const n = typedName('saveGameName', S.info.title || 'Saved game');
+    if (toFile) return SL.c.saveGame(n, true).catch((e) => SL.c.toast(e.message));
+    named('games', n, async (nm, same) => {
+      if (same) await kept.games.remove(same.id);
+      await SL.c.saveGame(nm, false).catch((e) => SL.c.toast(e.message));
+      drawBody();
+    });
+  };
+  return [
+    h(
+      'div',
+      { class: 'card', id: 'saveGameCard' },
+      h('h3', {}, 'Save the game'),
+      note(
+        playing
+          ? 'The game as it stands — the stage, the map, the sheet, the title, every picture of its own — to go on with another day.'
+          : SL.c.testing()
+            ? 'During a test a save holds the campaign as it was before the test.'
+            : 'The story as it is now, to go on with another day.',
+      ),
+      h(
+        'div',
+        { class: 'col' },
+        name,
+        h(
+          'div',
+          { class: 'row' },
+          btn('Save on this device', () => go(false), { id: 'saveGameBtn', class: 'primary grow' }),
+          btn('Save as a file', () => go(true), { id: 'saveGameFile', class: 'grow' }),
+        ),
+      ),
+      askCard(),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'gameList' },
+      h('h3', {}, `My saved games (${games.length})`),
+      games.length
+        ? games.map((g) =>
+            keptRow({
+              thumb: sceneThumb(g.save && g.save.scene),
+              name: g.name,
+              sub: [`turn ${g.turn || 0}`, g.save && g.save.camp && g.save.camp.name, when(g.at)].filter(Boolean).join(' · '),
+              actions: [
+                btn('As Director', () => SL.c.resume(() => savedGame(g), 'pair'), {
+                  title: 'A new story at that turn; your Player joins with the link',
+                }),
+                btn('Both sides', () => SL.c.resume(() => savedGame(g), 'hotseat'), {
+                  title: 'A new story at that turn; you take every turn yourself',
+                }),
+                btn('Export', async () => download(fileName(g.name, 'twofold'), await savedGame(g))),
+                forget('games', g),
+              ],
+            }),
+          )
+        : note('No saved games on this device yet.'),
+    ),
+  ];
+}
+
+/* ================= Files ================= */
+/** What a file holds, read and checked: { kind, list, name, about, item, assets, campaign }. */
+function readFile(j, fname) {
+  const base = fname.replace(/\..*$/, '') || 'From a file',
+    assets = cleanAssets(j && j.assets);
+  if (
+    j &&
+    (j.twofoldCampaign === 2 ||
+      (!j.twofoldSave && !j.twofoldScenes && !j.twofoldRoom && !j.twofoldCast && !j.twofoldPlace && Array.isArray(j.scenes)))
+  ) {
+    const c = cleanCampaign(j);
+    if (!c) return null;
+    return {
+      kind: 'a campaign',
+      list: 'campaigns',
+      name: c.name,
+      about: plural(c.scenes.length, 'scene'),
+      item: campaignEntry(c, c.assets),
+      assets: c.assets,
+      campaign: c,
+    };
+  }
+  if (j && j.twofoldSave === 1) return { kind: 'a saved game', list: 'games', name: j.name || base, about: `turn ${j.turn || 0}`, save: j };
+  if (j && j.twofoldRoom === 1) {
+    const scene = cleanScene(j.scene, newScene(), true);
+    return {
+      kind: 'a room',
+      list: 'rooms',
+      name: j.name || base,
+      about: plural(scene.entities.length - 1, 'thing'),
+      item: { id: rid(), name: j.name || base, at: Date.now(), scene, pics: picsOf(scene) },
+      assets,
+    };
+  }
+  if (j && j.twofoldCast === 1) {
+    const [set] = cleanCastSets([{ id: rid(), name: j.name || base, at: Date.now(), things: j.things }]);
+    return (
+      set && {
+        kind: 'a cast set-up',
+        list: 'casts',
+        name: set.name,
+        about: plural(set.things.length, 'thing'),
+        item: { ...set, pics: picsOf(set.things) },
+        assets,
+      }
+    );
+  }
+  if (j && (j.twofoldPlace === 1 || j.twofoldScenes === 1)) {
+    const scenes = cleanMapScenes(j.scenes),
+      nm = j.name || base;
+    return (
+      scenes.length && {
+        kind: 'a place',
+        list: 'places',
+        name: nm,
+        about: plural(scenes.length, 'scene'),
+        item: { id: rid(), name: nm, at: Date.now(), scenes, pics: picsOf(scenes) },
+        assets,
+      }
+    );
+  }
+  return null;
+}
+function filesTab() {
+  const S = SL.c.S(),
+    d = SL.c.draft(),
+    camp = S.camp || { name: 'campaign' },
+    f = SL.file;
+  const input = h('input', {
+    type: 'file',
+    id: 'slFile',
+    accept: '.json,application/json',
+    hidden: true,
+    onchange: async () => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        const got = readFile(JSON.parse(await file.text()), file.name);
+        if (!got) throw new Error('That is no file of Twofold’s');
+        SL.file = got;
+      } catch (e) {
+        SL.c.toast('Could not read that file: ' + e.message);
+      }
+      drawBody();
+    },
+  });
+  const add = async (andLoad) => {
+    const g = SL.file;
+    const keep = () => (g.list === 'games' ? keepGame(g.save) : keepFromFile(g.list, g.item, g.assets));
+    named(g.list, g.name, async (nm, same) => {
+      if (same && g.list !== 'campaigns') await kept[g.list].remove(same.id);
+      if (g.item) g.item = { ...g.item, name: nm, ...(same && g.list === 'campaigns' ? { id: same.id } : {}) };
+      if (await keep()) SL.c.toast(`“${nm}” is in your library`);
+      SL.file = null;
+      if (andLoad && g.campaign) {
+        closeSaveLoad();
+        SL.c.campaign.load(kept.campaigns.get(g.item.id) || g.item);
+      } else drawBody();
+    });
+  };
+  return [
+    h(
+      'div',
+      { class: 'card', id: 'slExport' },
+      h('h3', {}, 'Export'),
+      note('A file to keep safe, or to take to another device: it holds every picture of its own.'),
+      h(
+        'div',
+        { class: 'col' },
+        btn('This campaign', () => SL.c.campaignFile(null), { id: 'expCampaign' }),
+        btn('This game', () => SL.c.saveGame(camp.name, true).catch((e) => SL.c.toast(e.message)), { id: 'expGame' }),
+        btn(
+          'This stage as a room',
+          async () => {
+            const scene = SL.c.stage();
+            download(fileName(camp.name + ' room', 'twofold-room'), {
+              ...roomFile(camp.name, scene),
+              assets: await filePictures(picsOf(scene, S.assets)),
+            });
+          },
+          { id: 'expRoom', disabled: !d },
+        ),
+        btn(
+          'The map as a place',
+          async () => {
+            const scenes = placeOf((S.scenes || []).map((x) => x.id));
+            download(fileName(camp.name + ' map', 'twofold-place'), {
+              twofoldPlace: 1,
+              name: camp.name,
+              scenes,
+              assets: await filePictures(picsOf(scenes, S.assets)),
+            });
+          },
+          { id: 'expPlace', disabled: !(S.scenes || []).length },
+        ),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'card', id: 'slImport' },
+      h('h3', {}, 'Import'),
+      note('A campaign, a game, a room, a cast set-up or a place saved as a file — into your library.'),
+      lockedInTest(btn('Open a file…', () => input.click(), { id: 'slOpen' })),
+      input,
+      f &&
+        h(
+          'div',
+          { class: 'card', id: 'slFound' },
+          h('b', {}, `“${f.name}” — ${f.kind}, ${f.about}`),
+          h(
+            'div',
+            { class: 'row' },
+            lockedInTest(btn('Add to my library', () => add(false), { id: 'slAdd', class: 'primary grow' })),
+            f.campaign && lockedInTest(btn('… and load it here', () => add(true), { id: 'slAddLoad', class: 'grow' })),
+          ),
+          askCard(),
+        ),
+    ),
+  ];
+}

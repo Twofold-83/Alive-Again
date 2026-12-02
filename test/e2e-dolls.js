@@ -17,12 +17,13 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.click('[data-room=horror]');
   assert.equal(await p.locator('#stage .level i').count(), 192, 'walls and floor are laid on the live stage');
   await p.click('.gback');
-  await x.opt('Save room'); // in the main menu, not hidden behind building
+  await p.click('#saveLoadBtn'); // Save / Load, in the top bar
+  await p.click('#slTab-rooms');
   await p.fill('#roomName', 'My crypt');
   await p.click('#roomSave');
   await p.waitForSelector('#roomSaves .myroom'); // kept on the device a moment later
   assert.equal(await p.locator('#roomSaves .myroom').count(), 1);
-  await p.click('.gback');
+  await p.click('#slClose');
   /* walls and floor are painted by hand on the stage too: pick a tile, drag */
   await x.opt('Build this room');
   await p.click('#roomPaint');

@@ -728,6 +728,7 @@ body.phone .dollacts button {
   white-space: nowrap;
 }
 body.phone #mapClose .wide,
+body.phone #slClose .wide,
 body.phone #top .wide {
   display: none;
 }
@@ -788,4 +789,11 @@ body.phone .ovhero img {
 }
 body.phone .ovhero .doll {
   font-size: 96px;
+}
+body.phone #slSafe {
+  display: none;
+}
+body.phone .keptacts {
+  justify-content: flex-start;
+  width: 100%;
 }

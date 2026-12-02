@@ -196,6 +196,9 @@ body:not(.phone) .ovmap .mapboard {
   background: var(--field);
   border: 1px solid var(--line);
 }
+.stage.ovthumb * {
+  pointer-events: none;
+}
 
 /* ---- arrival points on the Director's stage (stage/render.js): a spot on the floor, a dotted line to its sign ---- */
 .stage .arriveline {
@@ -234,4 +237,59 @@ body:not(.phone) .ovmap .mapboard {
   color: #e2f6e2;
   background: rgba(10, 30, 15, 0.75);
   pointer-events: none;
+}
+
+/* ---- Save / Load: rows of things kept (build/overlay.js keptRow) ---- */
+.keptrow {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 7px 0;
+  border-top: 1px dotted var(--line);
+  margin: 0;
+}
+.keptrow .keptname {
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+}
+.keptrow .keptname small {
+  margin-top: 1px;
+}
+.keptacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.keptacts button {
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.castthumb {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+.castthumb img.mini {
+  height: 30px;
+}
+.campentry .playhow {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 0 0 8px;
+}
+#nameAsk {
+  border-color: var(--accent);
+  margin-top: 8px;
+}
+#slSafe {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#slFound {
+  margin-top: 8px;
 }

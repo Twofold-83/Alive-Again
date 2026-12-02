@@ -1,11 +1,9 @@
 /* The room itself: walls and floor in one press, painted by hand, and rooms kept on this device for every story. */
-import { h, add, toast } from '../../../core/dom.js';
+import { h, add } from '../../../core/dom.js';
 import { PIXEL, pixelInfo } from '../../../core/catalog.js';
 import { tileUrl } from '../../../core/picture.js';
 import { setCell } from '../../../stage/level.js';
 import { LEVEL_W, LEVEL_H, walkable } from '../../../shared/scene-model.js';
-import { kept, enterRoom } from '../../../core/kept.js';
-import { keepRoom } from '../../library.js';
 import { ROOM_THEMES, ROOM_SHAPES, buildRoom, themeOf, roomArea } from '../../../shared/rooms.js';
 import { G } from '../../guided.js';
 import { roomPicker, envOfTheme } from '../pickers.js';
@@ -44,63 +42,6 @@ export function screenRoom(kit) {
         { attr: 'data-shape' },
       ),
       h('div', { class: 'row' }, h('button', { class: 'grow', id: 'roomPaint', onclick: () => kit.enter('paint') }, 'Paint walls and floor by hand')),
-    ),
-  );
-}
-
-/* ================= save room: keep what is on the stage for any story, bring a saved room back ================= */
-export function screenSaveRoom(kit) {
-  const { p, c, d, head, done, savedList } = kit;
-  const R = G.keep.room;
-  head('Save room', 'Keeps everything on the stage — walls, floor, things, light — on this device, for any story.');
-  const name = h('input', {
-    id: 'roomName',
-    class: 'grow',
-    placeholder: 'Name of this room',
-    maxlength: 40,
-    value: R.name,
-    oninput: () => (R.name = name.value),
-  });
-  add(
-    p,
-    h(
-      'div',
-      { class: 'card', id: 'roomSaves' },
-      h('h3', {}, 'Save room'),
-      h(
-        'div',
-        { class: 'row' },
-        name,
-        h(
-          'button',
-          {
-            id: 'roomSave',
-            class: 'primary',
-            onclick: async () => {
-              const nm = R.name.trim() || 'A room';
-              if (await keepRoom(nm, d)) toast(`“${nm}” is saved for every story`); // with its own pictures (a refusal says why)
-              c.redraw();
-            },
-          },
-          'Save room',
-        ),
-      ),
-      h('b', { class: 'actlab' }, 'My saved rooms'),
-      savedList(kept.rooms.all(), {
-        name: (r) => r.name,
-        sub: (r) => ` ${r.scene.entities.length - 1} things`,
-        openTitle: 'Bring this room on stage',
-        open: (r) => {
-          enterRoom(d, r);
-          done(`The scene changes to ${r.name}`);
-        },
-        forgetTitle: 'Forget this room',
-        forget: (r) => {
-          if (!confirm(`Forget “${r.name}”?`)) return;
-          kept.rooms.remove(r.id).then(() => c.redraw());
-        },
-        empty: 'Nothing yet. A saved room stays on this device and can be brought on stage in any story.',
-      }),
     ),
   );
 }

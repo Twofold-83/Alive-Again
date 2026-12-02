@@ -14,7 +14,8 @@ import { inStory } from '../build/spriteed.js';
 /** What the shelf remembers of a thing, so that it comes back the way it was prepared. */
 const PREPARED = ['name', 'pose', 'feel', 'scale', 'flip', 'solid', 'active', 'near', 'view', 'used', 'glow', 'shine', 'base', 'hp', 'maxHp'];
 
-async function put(item) {
+/** A character or a thing kept on this device comes on the stage, as it was prepared. */
+export async function putKept(item) {
   let asset;
   try {
     asset = await inStory(item.asset);
@@ -64,7 +65,7 @@ export function renderPrep(show, force) {
         {
           class: 'pick',
           title: (item.name || (isDoll(item.asset) ? 'A character of your cast' : spriteTitle(item.asset))) + ' — put on the stage',
-          onclick: () => put(item),
+          onclick: () => putKept(item),
         },
         isDoll(item.asset) ? dollNode(item.asset, '', item.pose) : glyphNode(app.code, item.asset),
       ),

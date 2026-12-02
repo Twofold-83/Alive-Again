@@ -109,14 +109,26 @@ Everything is built on the stage itself; there is no separate building mode.
 
 - **Build this room** lays walls and floor for a theme and shape, and **Paint walls and floor** changes
   single tiles of the 16 × 12 grid. A tile is either floor (the hero can walk on it) or wall.
-- **Save room** (in the main menu) keeps the stage as a room on this device, for any story; "My saved rooms"
-  brings one back.
 - The **Map** (the first tab of the Campaign Overview) holds the scenes of this story. "Add the stage as a scene" keeps what is on stage;
   on the map scenes are arranged, renamed, duplicated, deleted and **connected** (an exit in both scenes,
   lockable). "Edit" or a double-click moves the story there; "Save the stage into it" updates a scene.
   Ready-made places (several furnished, connected rooms) can be dropped in.
-- A **campaign** is the whole map — every scene, where it lies, the ways between them — kept on this device
-  and usable in any story. The map can also be saved to a file and loaded elsewhere.
+- A **campaign** is the whole map — every scene, where it lies, the ways between them — with its title screen,
+  hero, settings and close-ups, kept on this device and usable in any story.
+
+**Save / Load** (SAVE in the top bar, or "Save / Load" in the Director's menu) is the one place for every save and
+every load, in tabs: **This stage** (Save Scene to Campaign; **variations** of the scene — "Hall — after the fire" —
+saved and put back on the stage; the stage copied as a new scene; the campaign's stages to open), **Rooms** (the stage
+as a room for any campaign; a room put back on the stage — the hero stays who they are — or added to the map),
+**Cast** (the people and things on the stage, or only the selected one with what it holds, kept as a cast set-up with
+this campaign or in the library, and put back where they stood; the characters of the character maker and the shelf),
+**Places** (scenes together with the ways between them, added to any map still connected; the ready-made places),
+**Campaigns** (rename, Save, Save as; for each one kept: Prepare, Play, Test, Load here, Add its scenes to the map,
+Export, Forget), **Games** (save the game on this device or as a file; continue a saved one) and **Files** (export
+this campaign, this game, the stage as a room or the map as a place; import any of them, with their pictures, into
+the library). Saving under a name that is taken asks **Replace “X”?** — Replace, or Keep both. During a test nothing
+is written to the library. On the start screen, **Continue** lists the stories still open in this browser (with
+their titles) as well as the saved games.
 
 **Prepare a campaign** (on the start screen) is the place to do all of this ahead of time: the Director has
 the stage and every tool, with no turns and no clock. The banner says which mode the Director is in —
@@ -475,7 +487,8 @@ public/                   the browser
     screens/              the Director's screens: ui.js (the shared controls), index.js (the registry),
                           thing/, scene/, player/, story/ (by what they are about), add.js, exit.js, closeup.js
     prep.js, rules-ui.js, stage-opts.js, viewer.js   the shelf; story types; stage options; the story so far
-  build/                  full-screen workbenches on one shell (overlay.js): overview.js (the Campaign Overview: title,
+  build/                  full-screen workbenches on one shell (overlay.js): saveload.js (Save / Load: every save and
+                          load — this stage, rooms, cast, places, campaigns, games, files), overview.js (the Campaign Overview: title,
                           hero, settings and locks, ways between scenes, close-ups) with map.js as its Map tab (scenes,
                           campaigns, ready-made places in scenarios.js), dollmaker.js (characters), spriteed.js (all
                           four pictures of a thing)
@@ -531,7 +544,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, library, campaign, overview) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+prep, sets, closeup, ordinary, library, campaign, overview, saveload) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play

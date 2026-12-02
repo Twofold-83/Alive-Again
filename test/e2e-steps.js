@@ -193,16 +193,20 @@ suite(
     await p.fill('#mapName', 'The river crossing');
     await p.click('#mapDup');
     assert.equal(await p.locator('.mapboard .node').count(), 2);
-    // the whole map is saved as a campaign, and can be put on a map again
-    await p.click('#campSave');
-    await p.waitForSelector('#campaigns .myroom'); // kept on the device a moment later
-    assert.equal(await p.locator('#campaigns .myroom').count(), 1);
-    assert.match(JSON.stringify(await x.kept('campaigns')), /The river crossing/);
     await p.click('.mapboard .node >> nth=0');
     assert.equal(await p.inputValue('#mapName'), 'The river crossing');
     assert.equal(await p.locator('#wsBuild').count(), 0, 'there is no separate Build scene any more');
     await p.click('#mapClose');
     await p.waitForSelector('#storymap', { state: 'hidden' });
+    // the whole campaign — the map with it — is saved in Save / Load, and can be put on a map again
+    await p.click('#saveLoadBtn');
+    await p.click('#slTab-campaigns');
+    await p.fill('#campAsName', 'River');
+    await p.click('#campSaveAs');
+    await p.waitForSelector('#campList .myroom'); // kept on the device a moment later
+    assert.equal(await p.locator('#campList .myroom').count(), 1);
+    assert.match(JSON.stringify(await x.kept('campaigns')), /The river crossing/);
+    await p.click('#slClose');
     assert.equal(await p.locator('#stage .level i').count(), 192);
     const saved = (await x.stateWhere((st) => st.scenes.length === 2 && st.scenes[0].name === 'The river crossing', 'the map to be kept')).scenes; // the map's changes reach the story one after another
     assert(saved[0].scene.level && saved[0].scene.entities.some((e) => e.solid));

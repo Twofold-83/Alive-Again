@@ -534,6 +534,25 @@ export function endsFacing(a, b) {
 const refuse = (why) => {
   throw new Error(why);
 };
+/**
+ * Scenes from a campaign, a place or a file, with new ids for them and their ways out: the ways among them stay as they
+ * were (both ends, paired), the ways to scenes not among them go. (Scenes without ids get some first.)
+ */
+export function freshScenes(scenes) {
+  const ok = arr(scenes)
+      .filter((s) => s && s.scene && Array.isArray(s.scene.entities))
+      .map((s, i) => (s.id ? s : { ...s, id: `scene-${i}` })),
+    ids = new Map(ok.map((s) => [s.id, uid()])),
+    ends = new Map(ok.flatMap((s) => (s.scene.exits || []).map((x) => [`${s.id} ${x.id}`, uid()])));
+  return ok.map((s) => {
+    const scene = migrate(clone(s.scene));
+    scene.exits = scene.exits
+      .filter((x) => ids.has(x.to) && x.to !== s.id)
+      .map((x) => ({ ...x, id: ends.get(`${s.id} ${x.id}`), to: ids.get(x.to), pair: ends.get(`${x.to} ${x.pair}`) || '' }));
+    return { id: ids.get(s.id), name: s.name, mx: s.mx, my: s.my, scene, variants: s.variants || [] };
+  });
+}
+
 /** An id for something new comes with the change (the browser makes it), so the map comes out the same everywhere. */
 const newId = (v) => (okId(v) ? v : refuse('That change of the map is incomplete'));
 /** One end of a way, as a scene keeps it. */

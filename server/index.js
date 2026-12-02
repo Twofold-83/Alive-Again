@@ -14,6 +14,7 @@ import { streams, broadcast, heartbeat, rooms, createRoom, joinRoom, loadRooms, 
 import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js';
 import { loadSpriteWidths } from './sprites.js';
 import { redactFor } from './redact.js';
+import { modeOf } from './turns.js';
 
 function readBody(req, max = MAX_BODY, size = {}) {
   return new Promise((resolve, reject) => {
@@ -121,7 +122,7 @@ async function handle(req, res) {
     return json(res, 200, { code: room.code, role });
   }
 
-  const m = /^\/api\/rooms\/([A-Za-z]{5})\/(join|events|act|history|assets)(?:\/([a-f0-9]{12}))?$/.exec(p);
+  const m = /^\/api\/rooms\/([A-Za-z]{5})\/(join|events|act|history|assets|summary)(?:\/([a-f0-9]{12}))?$/.exec(p);
   if (!m) throw fail(404, 'Not found');
   const room = rooms.get(m[1].toUpperCase());
   const what = m[2];
@@ -140,6 +141,20 @@ async function handle(req, res) {
       body = await readBody(req, MAX_RESTORE, size); // a campaign and its pictures may be large; nothing else may
     if (size.n > MAX_BODY && !BIG_ACTIONS.has(body.type)) throw fail(413, 'Request too large');
     return json(res, 200, await act(room, body.token, body));
+  }
+  if (what === 'summary' && req.method === 'GET') {
+    /* "Continue" on the start screen: a story of this browser, in one line (nothing of what happens in it) */
+    const you = roleOf(room, url.searchParams.get('token'));
+    return json(res, 200, {
+      code: room.code,
+      title: (room.info && room.info.title) || (room.camp && room.camp.name) || '',
+      turn: room.turn,
+      whose: room.whose,
+      you,
+      mode: room.rpg ? 'rpg' : modeOf(room),
+      updatedAt: room.updatedAt,
+      ended: !!room.ended,
+    });
   }
   if (what === 'history' && req.method === 'GET') {
     return json(res, 200, {

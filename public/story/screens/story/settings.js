@@ -1,5 +1,5 @@
-/* Story settings: what belongs to this story — the type and layers, how it plays, saving the game, the clock, inviting,
- * ending it. What belongs to the campaign as a whole (the title screen, the hero, what is locked in) is in the Campaign
+/* Story settings: what belongs to this story — the type and layers, how it plays, the clock, inviting, ending it.
+ * (Saving the game is in Save / Load.) What belongs to the campaign as a whole (the title screen, the hero, what is locked in) is in the Campaign
  * Overview; a setting the campaign locked in is shown here, greyed. */
 import { h, add } from '../../../core/dom.js';
 
@@ -56,7 +56,6 @@ export function screenRules(kit) {
       ),
       locked('actLine') && lockNote.cloneNode(true),
     ),
-    saveGameCard(kit),
     h(
       'div',
       { class: 'card' },
@@ -95,36 +94,5 @@ export function screenRules(kit) {
       h('button', { class: 'grow', onclick: c.leave }, 'Leave to the start screen'),
     ),
     doneBtn(''),
-  );
-}
-
-/** A running game saved to be gone on with another day: on this device, or as a file. */
-function saveGameCard({ c, S, note }) {
-  const name = h('input', {
-    id: 'saveGameName',
-    class: 'grow',
-    maxlength: 40,
-    placeholder: S.info.title || 'Name of the save',
-    value: S.info.title || '',
-  });
-  const go = (toFile) => c.saveGame(name.value.trim() || S.info.title || 'Saved game', toFile).catch((e) => c.toast(e.message));
-  return h(
-    'div',
-    { class: 'card', id: 'saveGameCard' },
-    h('h3', {}, 'Save the game'),
-    note(
-      'Taking a break? Save the game as it stands — the stage, the map, the sheet, the title, every picture of your own — and go on with it another day from the start screen. (This is not the same as saving a prepared campaign.)',
-    ),
-    h(
-      'div',
-      { class: 'col' },
-      name,
-      h(
-        'div',
-        { class: 'row' },
-        h('button', { id: 'saveGameBtn', class: 'primary grow', onclick: () => go(false) }, 'Save on this device'),
-        h('button', { id: 'saveGameFile', class: 'grow', onclick: () => go(true) }, 'Save as a file'),
-      ),
-    ),
   );
 }

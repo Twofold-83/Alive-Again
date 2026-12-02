@@ -10,22 +10,37 @@ import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
 import { act, send } from '../core/net.js';
-import { kept, getPictures } from '../core/kept.js';
-import { campaignOf, heroFrom, heroLook, applyMapOp, arrival, nearestStandable, travellers, putPlace, sceneForStage } from '../shared/campaign.js';
+import { kept, getPictures, enterRoom } from '../core/kept.js';
+import {
+  heroFrom,
+  heroLook,
+  applyMapOp,
+  arrival,
+  nearestStandable,
+  travellers,
+  putPlace,
+  sceneForStage,
+  freshScenes,
+  picsOf,
+} from '../shared/campaign.js';
+import { MAX_SCENES } from '../shared/limits.js';
 import { uid } from '../shared/clean.js';
-import { keepCampaign, keepGame } from './library.js';
+import { keepCampaign, keepGame, filePictures } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
-import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip } from './autosave.js';
+import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
 import { openStory } from './viewer.js';
-import { leave } from '../shell/home.js';
+import { leave, startCampaign, continueSave } from '../shell/home.js';
 
 import { openOverview, closeOverview } from '../build/overview.js';
+import { openSaveLoad, closeSaveLoad } from '../build/saveload.js';
+import { scenarioDocs } from '../build/map.js';
+import { putKept } from './prep.js';
 import { resetGuided, guidedStart, guidedPick, guidedOpen, G } from './guided.js';
 
 const IDEAS = [
@@ -91,6 +106,8 @@ export const guidedCtx = {
   },
   pen,
   map: () => showMap(),
+  /** Save / Load, on a tab: 'stage', 'rooms', 'cast', 'places', 'campaigns', 'games', 'files'. */
+  saveLoad: (tab) => showSaveLoad(tab),
   /** The Campaign Overview, on a tab: 'map', 'title', 'hero', 'settings', 'ways', 'closeups'. */
   overview: (tab) => showOverview(tab),
   closeups: () => (app.S.closeups ||= []),
@@ -338,10 +355,6 @@ function mapCtx() {
     startId: () => (app.S.camp && app.S.camp.start) || '',
     prep: preparing(), // the stage is a scene of the campaign: it is opened, copied, never left off the map
     use: can ? (doc) => goTo(doc) : null,
-    keepCampaign: keepMapCampaign,
-    bringPictures,
-    useInfo: can ? (info) => guidedCtx.setInfo({ ...info }) : null,
-    hasStoryTitle: () => !!(app.S.info.title || app.S.info.text || app.S.info.image),
     here:
       can && !preparing()
         ? (id) => {
@@ -381,6 +394,7 @@ async function setSetting(patch) {
  */
 export function showOverview(tab = 'map') {
   flushSave(); // the Overview shows the stage as it is now
+  closeSaveLoad(); // one bench at a time
   $('#panel').replaceChildren();
   const after = () => {
     resetGuided();
@@ -467,6 +481,127 @@ function changeHeroLook(then) {
   });
 }
 
+/* ---------- Save / Load: every save and every load ---------- */
+/** Leaving a game being played for another story is asked first (a campaign being prepared is saved already). */
+const mayLeave = () =>
+  preparing() ||
+  isTesting() ||
+  app.S.turn === 0 ||
+  confirm('Leave this game for another story? You can come back to it from the start screen (Continue).');
+/**
+ * Save / Load (build/saveload.js): every save and every load — this stage and its variations, rooms, cast set-ups,
+ * places, campaigns, games, files. The stage is saved first while preparing.
+ */
+export function showSaveLoad(tab = 'stage') {
+  flushSave();
+  closeOverview(); // one bench at a time
+  $('#panel').replaceChildren();
+  openSaveLoad(
+    {
+      code: app.code,
+      S: () => app.S,
+      draft: () => (directing() ? app.draft : null),
+      prep: () => preparing(),
+      testing: () => isTesting(),
+      selected: () => app.selId,
+      stage: () => stageCopy(),
+      saveScene: () => saveScene(),
+      putPlace: (scene, same) => putOnStage(scene, same),
+      addThings: (things) => addThings(things),
+      putKept: (item) => putKept(item),
+      addScenes: (scenes, what, fresh) => addScenes(scenes, what, fresh),
+      scenario: (sc) =>
+        addScenes(
+          scenarioDocs(
+            sc,
+            blankHero,
+            (app.S.scenes || []).map((d) => d.name),
+          ).docs,
+          sc.name,
+          true,
+        ),
+      mapOp: (op) => mapOp(op),
+      open: (doc) => goTo(doc),
+      bringPictures: (ids) => bringPictures(ids).catch((e) => toast(e.message)),
+      setCamp: (patch) => setCamp(patch),
+      campaign,
+      saveGame: (name, toFile) => saveGame(name, toFile),
+      start: (entry, how) => mayLeave() && startCampaign(entry, how, app.S.rules.type),
+      resume: (save, mode) => mayLeave() && continueSave(save, mode),
+      campaignFile: (entry) => campaignFile(entry),
+      chip: () => (preparing() ? saveChip() : null),
+      toast,
+      closed: () => {
+        resetGuided();
+        if (directing()) guidedStart(app.draft);
+        redraw('panel');
+      },
+    },
+    tab,
+  );
+}
+/**
+ * A saved place (a room, a variation of this scene: `same`) comes on the stage: its place and things; the hero stays who
+ * they are, with what they carry, and stands where its hero stood. While preparing — and for a variation — the stage
+ * stays the scene it is, with its ways; a room put on the stage while playing is a place of its own.
+ */
+function putOnStage(scene, same) {
+  if (!directing()) return false;
+  const keep = { sceneId: app.draft.sceneId, exits: app.draft.exits },
+    onMap = (app.S.scenes || []).some((d) => d.id === keep.sceneId);
+  enterRoom(app.draft, { scene });
+  if (onMap && (preparing() || same)) Object.assign(app.draft, keep);
+  app.selId = null;
+  rebuild();
+  return true;
+}
+/** Things of a cast set-up on the stage, at their saved places: new ids, and whatever was tied stays tied. */
+function addThings(things) {
+  if (!directing()) return false;
+  if (app.draft.entities.length + things.length > MAX_ENTITIES) return void toast('The stage is full');
+  const ids = new Map(things.map((e) => [e.id, rid()]));
+  app.draft.entities.push(...withNewIds(clone(things), ids).map((e) => ({ ...e, say: '' })));
+  app.selId = null;
+  rebuild();
+  return true;
+}
+/** Scenes of a campaign, a place or a file go on the map with the ways among them, as many as fit (said when not all
+ * do). `fresh`: their ids are new already. How many went on. */
+function addScenes(scenes, what, fresh) {
+  const room = MAX_SCENES - (app.S.scenes || []).length,
+    all = fresh ? scenes : freshScenes(scenes),
+    n = Math.max(0, Math.min(room, all.length));
+  if (!n) return void toast(room <= 0 ? `The map is full: it holds ${MAX_SCENES} scenes` : 'There is nothing to add');
+  if (!mapOp({ op: 'addScenes', scenes: all.slice(0, n) })) return 0;
+  toast(n < all.length ? `Only ${n} of the ${all.length} scenes fit on the map (it holds ${MAX_SCENES})` : `“${what}” is on the map`);
+  return n;
+}
+/** A campaign as a file, with every picture of its own: one kept in the library, or (no entry) this story's. */
+async function campaignFile(entry) {
+  try {
+    let c;
+    if (entry) {
+      c = { ...entry, twofoldCampaign: 2, assets: await getPictures(entry.pics || []) };
+      delete c.pics;
+    } else {
+      if (preparing()) await flushSave();
+      c = campaignNow();
+      c.assets = await filePictures(picsOf(c, app.S.assets || []));
+    }
+    download(
+      `${
+        String(c.name)
+          .replace(/[^\w -]+/g, '')
+          .trim() || 'campaign'
+      }.twofold-campaign.json`,
+      c,
+    );
+    toast(`“${c.name}” is downloading — open it in Save / Load, Files, on any device`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
 /* ---------- campaigns: into this story from the library, and out of it ---------- */
 /** Pictures kept on this device come into this story under their own ids (only those it does not have yet), a few at a
  * time so that no request is large. */
@@ -526,19 +661,6 @@ async function saveGame(name, toFile) {
   );
   return ok;
 }
-/**
- * The campaign of this story as the library keeps it: everything of it (shared/campaign.js), under this id and name,
- * with these scenes. Its hero: while preparing, the hero on the stage (they are the campaign's); in a played story,
- * the hero the campaign starts with.
- */
-function campaignAs(id, name, scenes) {
-  return campaignOf({ ...app.S, scenes, camp: { ...(app.S.camp || {}), id, name, at: Date.now(), hero: campHero() } });
-}
-/** Keep this story's map as a campaign on this device (the map's own "Save campaign"). */
-function keepMapCampaign(name, scenes) {
-  return keepCampaign(campaignAs(uid(), name, scenes), 'name');
-}
-
 const campaign = {
   /** The campaign of this story: { id, name, ... } (room.camp). */
   current: () => app.S.camp,
@@ -547,16 +669,11 @@ const campaign = {
    * Save as: a copy of the campaign under that name, which this story works on from now on (`over`: the library's
    * campaign of that name is replaced by it). */
   async save(name, over) {
-    if (!name) return saveScene();
-    if (!(await flushSave())) return false;
-    try {
-      const r = await act('campaignMeta', { id: over ? over.id : uid(), name }, 3);
-      app.S.camp = r.camp; // (the new state is on its way)
-    } catch (e) {
-      toast(e.message);
-      return false;
-    }
-    const ok = await mirror(true);
+    if (!name) return preparing() ? saveScene() : false;
+    if (preparing() && !(await flushSave())) return false;
+    if (!(await setCamp({ id: over ? over.id : uid(), name }))) return false;
+    /* while preparing the library follows by itself; a game being played keeps its campaign as the game has it */
+    const ok = preparing() ? await mirror(true) : await keepCampaign(campaignNow(), 'id');
     if (ok) toast(`Saved as “${name}” — this story works on it from now on`);
     rebuild();
     return ok;

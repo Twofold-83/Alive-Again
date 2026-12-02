@@ -76,7 +76,7 @@ export function actTest(room, body, who) {
   }
   if (who.role !== 'director') throw fail(403, 'Only the Director can do that');
   if (room.test || room.turn !== 0) return { ok: true, stale: true };
-  const stage = cleanScene(body.scene || {}, room.scene);
+  const stage = body.scene ? cleanScene(body.scene, room.scene) : room.scene; // none sent: the stage as the story has it
   stage.sceneId ||= room.scene.sceneId || ''; // preparing, the stage is always a scene of the campaign
   room.scene = stageWays(room, stage);
   room.test = {

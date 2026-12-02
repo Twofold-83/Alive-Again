@@ -55,6 +55,38 @@ export async function keepRoom(name, scene) {
   return keepWith('rooms', room, await storyPictures(room.pics), 'name');
 }
 
+/** Keep a cast set-up ({ id, name, at, things }) in the library, with the pictures of its own its things use. Saved
+ * over one of the same name. */
+export async function keepCast(set) {
+  const item = { ...set, pics: picsOf(set.things, app.S.assets || []) };
+  return keepWith('casts', item, await storyPictures(item.pics), 'name');
+}
+
+/** Keep a place — scenes with the ways between them ({ id, name, at, scenes }) — in the library. Saved over one of the
+ * same name. */
+export async function keepPlace(place) {
+  const item = { ...place, pics: picsOf(place.scenes, app.S.assets || []) };
+  return keepWith('places', item, await storyPictures(item.pics), 'name');
+}
+
+/** What a file brings (a campaign, a room, a cast set-up, a place, a saved game: `item` for the list `l`, with its
+ * pictures `assets`) goes into the library; saved over one of the same name. */
+export async function keepFromFile(l, item, assets = []) {
+  const recs = assets.filter((a) => a && a.id && a.data && !hasPicture(a.id)).map((a) => ({ ...a, at: a.at || Date.now() }));
+  return keepWith(l, { ...item, pics: [...new Set([...(item.pics || []), ...assets.map((a) => a.id)])] }, recs, 'name');
+}
+
+/** Pictures of this story, with their data, to go into a file. */
+export async function filePictures(ids) {
+  const have = new Set(ids),
+    recs = await Promise.all([...have].map((id) => storyPicture(id).catch(() => null)));
+  return recs.filter(Boolean).map((r) => {
+    const out = { ...r };
+    delete out.at;
+    return out;
+  });
+}
+
 /** Keep a saved game (shared/save.js) in the library: its pictures go with the library's pictures. */
 export async function keepGame(save) {
   const assets = (save.assets || []).filter((a) => a && a.id && a.data),

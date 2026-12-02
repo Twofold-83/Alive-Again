@@ -1,7 +1,7 @@
 /*
  * Every screen of the Director's question tree, by the name used in G.path — the one place to look them up.
  *
- *   story/      the step's menu (root) and the questions the Player's turn left, story settings, a campaign, Claude
+ *   story/      the step's menu (root) and the questions the Player's turn left, story settings, Claude
  *   thing/      one character or thing: its tools (hub), moving and speaking (motion), fighting (fight),
  *               being clicked, tied, standing somewhere (behaviour)
  *   add.js      "Add something"            exit.js   a way out to another scene
@@ -12,7 +12,6 @@
  */
 import { screenRoot } from './story/root.js';
 import { screenRules } from './story/settings.js';
-import { screenCampaign } from './story/campaign.js';
 import { screenClaude } from './story/claude.js';
 import { screenThing } from './thing/hub.js';
 import { screenFight } from './thing/fight.js';
@@ -29,7 +28,7 @@ import {
   screenSceneCard,
   screenMoment,
 } from './scene/mood.js';
-import { screenRoom, screenSaveRoom, screenPaint } from './scene/room.js';
+import { screenRoom, screenPaint } from './scene/room.js';
 import { screenCamera, screenNarrate, screenDraw } from './scene/stage.js';
 import { screenAsk } from './player/ask.js';
 import { screenSheet, screenAward, screenGive, pickGive } from './player/sheet.js';
@@ -40,7 +39,6 @@ export const SCREENS = {
   root: screenRoot,
   /* the story */
   rules: screenRules,
-  campaign: screenCampaign,
   claude: screenClaude,
   /* one thing */
   thing: screenThing,
@@ -73,7 +71,6 @@ export const SCREENS = {
   'scene:card': screenSceneCard,
   moment: screenMoment,
   room: screenRoom,
-  saveroom: screenSaveRoom,
   paint: screenPaint,
   camera: screenCamera,
   narrate: screenNarrate,

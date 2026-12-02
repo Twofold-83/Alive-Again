@@ -9,6 +9,8 @@
  *   dragOn(el, { down, move, up })   a drag that starts on el: down(ev) returns what the drag is about (nothing: no
  *                                    drag), move(ev, it) and up(ev, it) follow it; the pointer is held by el meanwhile
  *   loadImage(src)                   a promise of the loaded picture (null if it cannot be loaded)
+ *   keptRow({ thumb, name, sub, actions })   one thing kept (a room, a campaign, a game...) in a list: a small picture,
+ *                                    its name, a line about it, its buttons (class myroom)
  */
 import { h, capture } from '../core/dom.js';
 
@@ -78,3 +80,13 @@ export function loadImage(src) {
     im.src = src;
   });
 }
+
+/** One thing kept (a room, a campaign, a game…) in a list: a small picture, its name, a line about it, its buttons. */
+export const keptRow = ({ thumb, name, sub, actions = [], attrs = {} }) =>
+  h(
+    'div',
+    { ...attrs, class: 'row myroom keptrow' + (attrs.class ? ' ' + attrs.class : '') },
+    thumb || null,
+    h('span', { class: 'grow keptname' }, h('b', {}, name), sub ? h('small', { class: 'dim' }, sub) : null),
+    h('span', { class: 'keptacts' }, ...actions.filter(Boolean)),
+  );

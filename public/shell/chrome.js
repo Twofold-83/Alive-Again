@@ -9,16 +9,9 @@ import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
 import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
-import { guidedOpen } from '../story/guided.js';
-import { showOverview } from '../story/director.js';
-import { redraw } from '../story/redraw.js';
+import { showOverview, showSaveLoad } from '../story/director.js';
 import { shareLink, copyLink } from './invite.js';
 
-/** Open one of the Director's screens from the banner. */
-function openScreen(name) {
-  guidedOpen(name);
-  redraw('panel');
-}
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
 const directorBar = () => !app.S.rpg && (app.S.you === 'director' || isHotseat());
 /** The scene of the map the stage shows (preparing a campaign: the one being worked on). */
@@ -85,6 +78,17 @@ export function renderChrome(force) {
     app.S.rpg
       ? h('button', { onclick: () => leave(), 'aria-label': 'Leave', title: 'Back to the title screen' }, 'EXIT')
       : h('button', { onclick: openStory, 'aria-label': 'Story so far', title: 'Story so far' }, 'LOG'),
+    directorBar() &&
+      h(
+        'button',
+        {
+          id: 'saveLoadBtn',
+          onclick: () => showSaveLoad('stage'),
+          'aria-label': 'Save / Load',
+          title: 'Save / Load: stages, rooms, cast, places, campaigns, games',
+        },
+        'SAVE',
+      ),
     directorBar() &&
       h(
         'button',
@@ -167,11 +171,6 @@ export function renderChrome(force) {
           onclick: () => saveScene(),
         },
         'Save Scene to Campaign',
-      ),
-      h(
-        'button',
-        { id: 'campOpen', title: 'Save the campaign under another name, or work on another one', onclick: () => openScreen('campaign') },
-        'Save as / Load',
       ),
     ];
   } else if (isHotseat()) content = [`You play both sides — now you are the ${roleName(app.S.whose)}`];

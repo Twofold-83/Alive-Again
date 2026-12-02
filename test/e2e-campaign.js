@@ -48,10 +48,12 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     await p.click('#campQuickSave');
     await p.waitForFunction((n) => document.querySelector('#toast').textContent.includes(`is saved in “${n}”`), name);
   };
-  await p.click('#campOpen');
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
   await p.fill('#campRenameName', 'Idol hunt');
   await p.click('#campRename');
   await p.waitForFunction(() => /Idol hunt/.test(document.querySelector('#banner').textContent));
+  await p.click('#slClose');
   await saidSaved('Idol hunt');
   const [kept] = await x.kept('campaigns');
   const picOf = (asset) => asset.slice(2);
@@ -108,8 +110,12 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await p.click('#prepNew');
   await p.waitForSelector('.gopts');
   assert.match(heroOf(await x.state()).asset, /^p:hero$/, 'a new campaign has the generic hero');
-  await p.click('#campOpen');
-  await p.click('#campList .myroom:has-text("Idol hunt") button.grow');
+  const loadHere = async (name) => {
+    await p.click('#saveLoadBtn');
+    await p.click('#slTab-campaigns');
+    await p.click(`#campList .myroom:has-text("${name}") button:has-text("Load here")`);
+  };
+  await loadHere('Idol hunt');
   await p.waitForFunction(() => /Idol hunt/.test(document.querySelector('#banner').textContent));
   s = await same('loaded while preparing');
   const pictures = s.assets.length;
@@ -121,7 +127,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   assert.equal(again.hero.sheet.attrs.str, 13);
   assert.equal((await x.kept('campaigns')).length, 1);
   /* loading it again adds no copies of its pictures */
-  await p.click('#campList .myroom:has-text("Idol hunt") button.grow');
+  await loadHere('Idol hunt');
   await x.stateWhere((st) => st.camp.id === kept.id && st.scene.sheet.attrs.str === 13, 'loaded again');
   assert.equal((await x.state()).assets.length, pictures, 'the same pictures, not new copies');
 
@@ -151,10 +157,12 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await p.click('#mapClose');
   await p.waitForSelector('.gopts');
   assert.equal(await p.locator('#stage .exit').count(), 1, 'the way next door is on the stage at once');
-  await p.click('#campOpen');
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
   await p.fill('#campAsName', 'Ways');
   await p.click('#campSaveAs');
   await p.waitForFunction(() => /Ways/.test(document.querySelector('#banner').textContent));
+  await p.click('#slClose');
   const whole = (scenes, what) => {
     const a = scenes.find((d) => d.id === A),
       b = scenes.find((d) => d.id !== A);
@@ -167,7 +175,6 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   const B = whole(s.scenes, 'in the story');
   let lib = (await x.kept('campaigns')).find((c) => c.name === 'Ways');
   whole(lib.scenes, 'in the library');
-  await p.click('.gback');
   await p.waitForSelector('.gopts');
 
   /* ---- bug B1b: what belongs to the scene left (where arrivals stand in it) does not come along to the next ---- */

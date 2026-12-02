@@ -7,7 +7,6 @@ import { pendingCards } from './pending.js';
 export function screenRoot(kit) {
   const { p, c, d, S, setup, stepNo, enter, opt, note } = kit;
   const prep = S.prep && !S.testing, // a campaign is being prepared: no turns, nothing is played
-    cur = prep ? c.campaign.current() : null,
     here = prep && (S.scenes || []).find((x) => x.id === d.sceneId);
   if (!setup) pendingCards(kit);
   add(
@@ -34,7 +33,6 @@ export function screenRoot(kit) {
     h(
       'div',
       { class: 'gopts' },
-      prep && opt('book-red', 'Campaign', `“${short(cur.name, 20)}” — rename, save as, load another`, () => enter('campaign')),
       section('On the stage'),
       opt('plus', 'Add something', 'A character, a thing, an effect', () => enter('add')),
       opt('speech-bubble', 'Someone speaks', 'Give a character a line', () => enter('speak')),
@@ -48,8 +46,6 @@ export function screenRoot(kit) {
       opt('pencil', 'Draw on the stage', 'Freehand, in colour', () => enter('draw')),
       section('The place'),
       opt('hammer', 'Build this room', 'Walls and floor in one press, paint tiles', () => enter('room')),
-      opt('floppy-disk', 'Save room', 'Keep this room for any story, bring a saved one back', () => enter('saveroom')),
-      opt('map', 'Campaign overview', 'Map, title, hero, settings, ways between scenes', () => c.overview('map')),
       section(`For ${S.names.player}`),
       sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&
@@ -59,6 +55,9 @@ export function screenRoot(kit) {
       m.points && opt('star', 'Award points', `${d.sheet.points || 0} so far`, () => enter('award')),
       adventure &&
         opt('sword', 'Battle', d.battle ? `Paused in round ${d.battle.round}` : 'Pick the enemies and how hard it is', () => enter('battle')),
+      section('Campaign'),
+      opt('floppy-disk', 'Save / Load', 'Stages, rooms, cast, places, campaigns, games', () => c.saveLoad('stage')),
+      opt('map', 'Campaign overview', 'Map, title, hero, settings, ways between scenes', () => c.overview('map')),
       section('Makers and settings'),
       opt('robot', 'Tell Claude', 'Describe it, Claude stages it', () => enter('claude')),
       opt('doll', 'Character maker', 'Build a person: head, body, arms, legs', () => c.dollMaker()),
