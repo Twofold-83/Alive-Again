@@ -216,15 +216,7 @@ module.exports = (kit, add, H) => {
     thing('pizza-box-greasy', pal, {
       f: ['CCCCrrrCCCC', 'cgccccccgcd'],
       s: ['CCCCCCCcccc', 'ccgccccdddg'],
-      u: [
-        '.CCCCCCCCC......',
-        'CLLLLLLgLLc.....',
-        'CLgLLLLLLLc.....',
-        'CLLLLLLLLLc.....',
-        'CLLLLgLLLLc.....',
-        'CnnnyYrnnnc.....',
-        'cgccccccgcd.Kk.k',
-      ],
+      u: ['.CCCCCCCCC......', 'CLLLLLLgLLc.....', 'CLgLLLLLLLc.....', 'CLLLLLLLLLc.....', 'CLLLLgLLLLc.....', 'CnnnyYrnnnc.....', 'cgccccccgcd.Kk.k'],
       su: ['......CCCCCC', '.....CLLLLLc', '....CLLgLLc.', '...CLgLLLc..', '..CLLLLLc...', 'CCnyYnnCccc.', 'ccgccccdddg.'],
     });
   }
@@ -261,7 +253,19 @@ module.exports = (kit, add, H) => {
     thing('glow-stick-snapped', pal, {
       f: ['.cc.', 'c..c', '.cc.', '.tt.', '.Gg.', '.Gg.', '.Gg.', '.Gg.', '.gd.'],
       u: {
-        a: ['....cc....', '...c..c...', '....cc....', '....tt....', '....Yy....', '....Yy....', '....Yy....', '....Yy....', '....ye....', '..........', '..........'],
+        a: [
+          '....cc....',
+          '...c..c...',
+          '....cc....',
+          '....tt....',
+          '....Yy....',
+          '....Yy....',
+          '....Yy....',
+          '....Yy....',
+          '....ye....',
+          '..........',
+          '..........',
+        ],
         post: (c, y, x) => {
           H.glow(c, x + 1, y + 2, x + 8, y + 10, HALO);
           H.glow(c, x - 1, y + 9, x + 10, y + 11, DIM);

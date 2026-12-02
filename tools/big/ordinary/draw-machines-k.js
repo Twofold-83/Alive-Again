@@ -289,7 +289,24 @@ module.exports = (kit, add, H) => {
         '..ChCCe..',
         '..CCCee..',
       ],
-      s: ['tttt.', 'TTTD.', '.tDc.', '.DD..', '.tD..', '.DD..', '.tD..', '.DDc.', 'TTTD.', '.T...', 'hCCCe', '.CCe.', 'CCCCe', 'ChCCe', 'ChCCe', 'CCCee'],
+      s: [
+        'tttt.',
+        'TTTD.',
+        '.tDc.',
+        '.DD..',
+        '.tD..',
+        '.DD..',
+        '.tD..',
+        '.DDc.',
+        'TTTD.',
+        '.T...',
+        'hCCCe',
+        '.CCe.',
+        'CCCCe',
+        'ChCCe',
+        'ChCCe',
+        'CCCee',
+      ],
       u: {
         a: [
           'tMMMMMMMt....',
@@ -451,7 +468,17 @@ module.exports = (kit, add, H) => {
   {
     const SHAV = hex('#c9cfa0'),
       SHAVD = hex('#9aa878');
-    const pal = { ...BASE, o: hex('#8c8456'), O: hex('#a8a070'), E: hex('#c8b080'), e: hex('#a89060'), z: hex('#b8a888'), k: hex('#7a6a48'), v: SHAVD, V: SHAV };
+    const pal = {
+      ...BASE,
+      o: hex('#8c8456'),
+      O: hex('#a8a070'),
+      E: hex('#c8b080'),
+      e: hex('#a89060'),
+      z: hex('#b8a888'),
+      k: hex('#7a6a48'),
+      v: SHAVD,
+      V: SHAV,
+    };
     thing('treadle-lathe-pole', pal, {
       f: {
         a: [
