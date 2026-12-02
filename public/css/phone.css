@@ -747,6 +747,18 @@ body.phone #rpgPad {
   body.phone #game .stage {
     width: min(100cqw, 100cqh * 4 / 3);
   }
+  /* the Player's bar docked at the stage: the stage keeps the row that grows (the second one when the bar is over it,
+     the first of the column when the bar lies under it), and a bar too tall for what is left scrolls in it */
+  body.phone #left.ab-above {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  body.phone #left:is(.ab-left, .ab-right) > #stageWrap {
+    flex: 1 1 0;
+  }
+  body.phone #actionDock {
+    max-height: 45dvh;
+    overflow-y: auto;
+  }
   body.phone #right {
     flex: 1;
   }
