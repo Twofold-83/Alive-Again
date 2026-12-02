@@ -546,6 +546,14 @@ body.phone .mapboard .node small {
 }
 body.phone .mapboard .node b {
   font-size: var(--fs-15);
+  /* a narrow card: the name on up to two lines rather than cut after a few letters */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1;
 }
 body.phone .grid.tiles {
   grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
@@ -1002,6 +1010,9 @@ body.phone .ovhero img {
 }
 body.phone .ovhero .doll {
   font-size: 96px;
+}
+body.phone .ovstats {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* six stats in two columns beside the picture */
 }
 body.phone #slSafe {
   display: none;

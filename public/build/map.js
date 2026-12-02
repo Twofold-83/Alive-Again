@@ -244,6 +244,11 @@ function duplicate(doc) {
   const id = rid();
   return op({ op: 'dup', id: doc.id, newId: id, ...spot(doc) }) ? id : null;
 }
+/** The Player by name — or "the Player" ("The Player" to begin a sentence) while they have none. */
+function who(start = false) {
+  const w = M.c.player || 'the Player';
+  return start ? w[0].toUpperCase() + w.slice(1) : w;
+}
 /** Why scene `doc` cannot be deleted now ('' when it can): the scene on the stage (or the workbench), the one the story
  * is in, the one the Player is in. */
 function whyKeep(doc) {
@@ -254,7 +259,7 @@ function whyKeep(doc) {
       : M.c.prep
         ? `“${doc.name}” is on the stage: open another scene first, then delete it`
         : `The story is in “${doc.name}”: travel elsewhere first, then delete it`;
-  if (live === doc.id) return `${M.c.player} is in “${doc.name}”: the story must travel elsewhere first`;
+  if (live === doc.id) return `${who(true)} is in “${doc.name}”: the story must travel elsewhere first`;
   return '';
 }
 /** Delete a scene, asked first — and for a while after, "↶ Undo" brings it back, with the ways it had. */
@@ -479,12 +484,12 @@ function nodeOf(d, here) {
       {
         class: 'node' + (M.node === d.id ? ' on' : '') + (d.id === here ? ' here' : '') + (d.id === live ? ' live' : ''),
         style: posStyle(d.mx, d.my),
-        title: d.id === here ? hereWords(true) : d.id === live ? `${M.c.player} is here` : '',
+        title: d.id === here ? hereWords(true) : d.id === live ? `${who(true)} is here` : '',
       },
       thumb(d),
       h('b', {}, d.name),
       d.id === here && h('small', {}, hereWords()),
-      d.id === live && h('small', {}, `${M.c.player} is here`),
+      d.id === live && h('small', {}, `${who()} is here`),
       d.id === startOf() && h('i', { class: 'startbadge', title: 'A story started from this campaign begins here' }, 'START'),
       edited && h('i', { class: 'editedbadge', title: 'Changes kept for later: “Prepare it” goes on with them' }, 'EDITED'),
     );
@@ -546,7 +551,7 @@ function drawBoard() {
   M.el.hint.textContent = M.linking
     ? 'Now click the scene to connect it to.'
     : M.c.pick && !M.node
-      ? `Pick the stage to prepare, then “Prepare it” in its card.${liveDoc ? ` ${M.c.player} is in “${liveDoc.name}”: that one changes on the live stage.` : ''}`
+      ? `Pick the stage to prepare, then “Prepare it” in its card.${liveDoc ? ` ${who(true)} is in “${liveDoc.name}”: that one changes on the live stage.` : ''}`
       : 'Click a scene to select it, double-click to go there, drag to arrange.';
 }
 
@@ -588,7 +593,7 @@ function goAct(node) {
           () => goThere(node),
           M.c.use ? '' : 'off',
         );
-  if (here) return big('mapUse', 'The story is here ✓', M.c.use ? 'Back to the stage to change it' : `${M.c.player} is here`, back, 'on');
+  if (here) return big('mapUse', 'The story is here ✓', M.c.use ? 'Back to the stage to change it' : `${who(true)} is here`, back, 'on');
   return big(
     'mapUse',
     '▶ Go there in the story now',
@@ -613,7 +618,7 @@ function benchAct(node) {
       : why ||
           (M.c.later()[node.id]
             ? 'On the workbench, with the changes kept for later'
-            : `On the workbench — ${M.c.player} sees nothing of it until you save it`),
+            : `On the workbench — ${who()} sees nothing of it until you save it`),
     () => {
       if (here || why) return why && M.c.toast(why);
       flushRename();

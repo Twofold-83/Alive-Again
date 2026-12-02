@@ -134,6 +134,9 @@ body:not(.phone) .ovmap .mapboard {
   align-items: flex-start;
   gap: 14px;
 }
+.ovherorow > .col {
+  min-width: 0; /* the stats beside the picture fit the card, however narrow */
+}
 .ovhero {
   flex: none;
   width: 140px;
