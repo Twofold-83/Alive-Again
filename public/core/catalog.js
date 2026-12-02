@@ -202,26 +202,13 @@ export function spriteTitle(asset) {
   const words = asset.replace(/^[a-z]:/, '').replace(/-/g, ' ');
   return words ? words[0].toUpperCase() + words.slice(1) : 'Thing';
 }
-/* words that never end a name */
-const SMALL_WORDS = new Set(['a', 'an', 'the', 'of', 'with', 'in', 'on', 'and', 'at', 'to', 'into', 'for', 'from', 'by', 'one', 'two', 'three']);
-/** What an item given to the Player is called when the Director gave it no name: the thing as a person would call it —
- * "Ornate brass key", "Stack of gold coins", "Wooden treasure chest" (the Ordinary things come named). Its library
- * description is a list of words to search by, so it is read up to the last of its first five words that its id
- * shares (the id says what it is), four words at most. (The same reading as the Director's names for things.) */
+/** What an item given to the Player is called when the Director gave it no name: the thing as a person would call it,
+ * the same reading as the Director's names for things ("Ornate brass key", "Stack of gold coins"); a thing of the
+ * first library by its first two words. */
 export function assetName(asset) {
   const it = libItem(asset);
   if (!it || !it.name) return '';
-  if (it.glyph) return it.name.split(' ').slice(0, 2).join(' '); // the first library
-  if (/^[A-Z]/.test(it.name)) return it.name;
-  const words = it.name.split(/\s+/),
-    id = asset.slice(2).split('-'),
-    shares = (w) => id.some((x) => w === x || (x.length > 2 && w.startsWith(x) && w.length - x.length <= 2)); // (lockers: locker)
-  let end = 0;
-  for (let i = 0; i < Math.min(5, words.length); i++) if (shares(words[i])) end = i;
-  const out = words.slice(0, Math.min(end, 3) + 1);
-  while (out.length > 1 && SMALL_WORDS.has(out[out.length - 1])) out.pop();
-  const name = out.join(' ');
-  return name[0].toUpperCase() + name.slice(1);
+  return it.glyph ? it.name.split(' ').slice(0, 2).join(' ') : plainName(asset);
 }
 
 export function backdropCss(code, id) {
