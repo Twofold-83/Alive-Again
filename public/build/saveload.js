@@ -160,9 +160,10 @@ const when = (at) => (at ? day(at) : '');
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 /** A small picture of a scene, drawn as the map draws its scenes (kept while the scene stays as it is). */
 const thumbs = new Map();
-function sceneThumb(scene) {
+function sceneThumb(scene, row = '') {
   if (!scene) return h('i', { class: 'ovthumb' });
-  const key = JSON.stringify([scene.backdrop, scene.level, scene.entities, scene.drawing, scene.dark, scene.weather]),
+  /* (`row`: which row it is for — two rows showing the same place each get a picture of their own) */
+  const key = JSON.stringify([row, scene.backdrop, scene.level, scene.entities, scene.drawing, scene.dark, scene.weather]),
     had = thumbs.get(key);
   if (had) return had;
   const el = h('div', { class: 'stage thumb ovthumb' });
@@ -359,7 +360,7 @@ function stageTab() {
         ),
         ...[...variants].reverse().map((v) =>
           keptRow({
-            thumb: sceneThumb(v.scene),
+            thumb: sceneThumb(v.scene, 'v' + v.id),
             name: v.name,
             sub: `${plural(v.scene.entities.length - 1, 'thing')} · ${when(v.at)}`,
             attrs: { class: 'variant', 'data-variant': v.id },
@@ -421,7 +422,7 @@ function stageTab() {
         ...scenes.map((x) => {
           const why = playing ? SL.c.benchWhyNot(x.id) : '';
           return keptRow({
-            thumb: sceneThumb(x.scene),
+            thumb: sceneThumb(x.scene, 's' + x.id),
             name:
               x.name +
               (x.id === sc.sceneId ? (bench ? ' (on the workbench)' : ' (here)') : x.id === live && bench ? ` (${S.names.player} is here)` : '') +
@@ -480,7 +481,7 @@ function laterCard(S, later) {
     ...ids.map((id) => {
       const why = SL.c.benchWhyNot(id);
       return keptRow({
-        thumb: sceneThumb(later[id].scene),
+        thumb: sceneThumb(later[id].scene, 'l' + id),
         name: nameOf(id),
         sub: `changed ${at(later[id].at)}`,
         attrs: { class: 'laterrow', 'data-later': id },
@@ -552,7 +553,7 @@ function roomsTab() {
       rooms.length
         ? rooms.map((r) =>
             keptRow({
-              thumb: sceneThumb(r.scene),
+              thumb: sceneThumb(r.scene, 'r' + r.id),
               name: r.name,
               sub: `${plural(r.scene.entities.length - 1, 'thing')} · ${when(r.at)}`,
               actions: [
@@ -876,7 +877,7 @@ function placesTab() {
       places.length
         ? places.map((x) =>
             keptRow({
-              thumb: sceneThumb(x.scenes[0] && x.scenes[0].scene),
+              thumb: sceneThumb(x.scenes[0] && x.scenes[0].scene, 'p' + x.id),
               name: x.name,
               sub: `${plural(x.scenes.length, 'room')} · ${plural(waysIn(x.scenes), 'way')} · ${when(x.at)}`,
               actions: [
@@ -998,7 +999,7 @@ function campaignsTab() {
               'div',
               { class: 'campentry' },
               keptRow({
-                thumb: sceneThumb(c.scenes && c.scenes[0] && c.scenes[0].scene),
+                thumb: sceneThumb(c.scenes && c.scenes[0] && c.scenes[0].scene, 'c' + c.id),
                 name: c.name + (c.id === camp.id ? ' (this story)' : ''),
                 sub: aboutCampaign(c),
                 attrs: { 'data-campaign': c.id },
@@ -1133,7 +1134,7 @@ function gamesTab() {
         note('Games being played, kept after every turn: go on with one if its story is gone.'),
         ...auto.map((g) =>
           keptRow({
-            thumb: sceneThumb(g.save && g.save.scene),
+            thumb: sceneThumb(g.save && g.save.scene, 'g' + g.id),
             name: `Kept by itself — ${g.name}`,
             sub: `turn ${g.turn || 0} · ${clock(g.at)}`,
             attrs: { class: 'autorow', 'data-auto': g.auto },
@@ -1148,7 +1149,7 @@ function gamesTab() {
       games.length
         ? games.map((g) =>
             keptRow({
-              thumb: sceneThumb(g.save && g.save.scene),
+              thumb: sceneThumb(g.save && g.save.scene, 'g' + g.id),
               name: g.name,
               sub: [`turn ${g.turn || 0}`, g.save && g.save.camp && g.save.camp.name, when(g.at)].filter(Boolean).join(' · '),
               actions: [...goOn(g), btn('Export', async () => download(fileName(g.name, 'twofold'), await savedGame(g))), forget('games', g)],

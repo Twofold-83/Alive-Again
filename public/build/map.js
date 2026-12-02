@@ -463,7 +463,7 @@ function benchAct(node) {
       M.c.prepare(node.id);
       if (M.c.closed) M.c.closed();
     },
-    here ? 'on' : why ? 'off' : 'primary',
+    here ? 'on' : why ? 'off' : M.c.pick ? 'primary' : '', // (opened to pick the stage to prepare: the main thing to do)
   );
 }
 function nodeCard(node) {

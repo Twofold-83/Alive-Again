@@ -182,6 +182,11 @@ body:not(.phone) .ovmap .mapboard {
 .ovway .ovend .row {
   flex-wrap: wrap;
 }
+/* the end's name keeps a readable width; its switches go under it when the card is narrow */
+.ovway .ovend > .col {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
 .ovarrive {
   align-self: center;
 }

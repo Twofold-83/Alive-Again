@@ -57,10 +57,12 @@ export const benchName = () => {
   const d = app.bench && docOf(app.bench.sceneId);
   return d ? d.name : 'the stage';
 };
-/** Where the Player is: the scene of the map the live stage shows. */
+/** Where the Player is: the scene of the map the live stage shows (on the Director's turn, the one their turn is
+ * in), or '' for a place that is no scene of the map. */
 export const liveName = () => {
-  const d = app.S && docOf(app.S.scene.sceneId);
-  return d ? d.name : 'a place that is not on the map';
+  const live = app.bench && app.bench.live ? app.bench.live.draft : app.S && app.S.scene,
+    d = live && docOf(live.sceneId);
+  return d ? d.name : '';
 };
 /** Whether there are unsaved changes on the workbench. */
 export const benchChanged = () => !!app.bench && !!app.draft && keyOf(app.draft) !== app.bench.base;

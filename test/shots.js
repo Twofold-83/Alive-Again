@@ -136,6 +136,53 @@ const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
     await shot(d, 'dungeon-play');
     await dp.context().close();
 
+    /* ---- campaigns: preparing one, the Campaign Overview, Save / Load, the workbench, an ending ---- */
+    const k = await open(),
+      kp = k.p;
+    kp.removeAllListeners('dialog');
+    kp.on('dialog', (dl) => dl.accept(dl.type() === 'prompt' ? 'Night shift' : undefined)); // the library asks for the campaign's name
+    await k.start({ type: 'adventure', as: 'prep' });
+    await kp.waitForSelector('#saveState:has-text("Saved")');
+    await shot(k, 'prep');
+    await k.start({ type: 'adventure', as: 'both' });
+    await kp.click('#overviewBtn');
+    await kp.waitForSelector('#overview .mapboard');
+    await kp.click('#mapNew');
+    await k.stateWhere((st) => st.scenes.length === 1, 'the stage on the map');
+    await kp.click('.mapact:has-text("Room next door")');
+    const two = await k.stateWhere((st) => st.scenes.length === 2, 'a room next door');
+    await shot(k, 'overview-map');
+    await kp.click('#ovTab-ways');
+    await shot(k, 'overview-ways');
+    await kp.click('#ovTab-endings');
+    await kp.click('#endNew');
+    await kp.fill('#endName', 'Escaped');
+    await kp.fill('#endTitle', 'You made it out');
+    await kp.fill('#endText', 'The night is over.');
+    await kp.click('#endKind [data-kind=good]');
+    await k.stateWhere((st) => st.camp.endings[0] && st.camp.endings[0].kind === 'good' && st.camp.endings[0].text, 'the ending');
+    await shot(k, 'overview-endings');
+    await kp.click('#ovTab-vars');
+    await kp.click('#varNew');
+    await k.stateWhere((st) => st.camp.vars.length === 1, 'a variable');
+    await shot(k, 'overview-vars');
+    await kp.click('#mapClose');
+    await kp.click('#saveLoadBtn');
+    await kp.waitForSelector('#slStages');
+    await shot(k, 'save-load');
+    await kp.click(`#slStages .myroom:has-text("${two.scenes[1].name}") button:has-text("Prepare it")`);
+    await kp.waitForSelector('#banner.benching');
+    await shot(k, 'workbench', ['#benchClock']);
+    await kp.click('#benchBack');
+    await kp.waitForSelector('#banner:not(.benching)');
+    await k.opt('Story settings');
+    await kp.click('#endStory');
+    await kp.click('#endWith [data-ending]');
+    await kp.waitForSelector('#ending.good');
+    await kp.waitForFunction(() => /night is over/.test(document.querySelector('#ending .endwords').textContent));
+    await shot(k, 'ending');
+    await kp.context().close();
+
     /* ---- a phone ---- */
     const f = await open(PHONE),
       fp = f.p;
@@ -149,6 +196,14 @@ const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
     await f.side('Player');
     await f.cutDone();
     await shot(f, 'phone-player');
+    await fp.tap('#overviewBtn');
+    await fp.waitForSelector('#overview .mapboard');
+    await shot(f, 'phone-overview');
+    await fp.tap('#mapClose');
+    await fp.tap('#saveLoadBtn');
+    await fp.waitForSelector('#slPage-stage');
+    await shot(f, 'phone-save-load');
+    await fp.tap('#slClose');
     await fp.goto(t.base);
     await fp.tap('#typeRpg');
     await fp.tap('#soloPlayer');

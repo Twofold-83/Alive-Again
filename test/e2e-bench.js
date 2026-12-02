@@ -231,11 +231,11 @@ suite(
     await pick(far);
     await p.click('#mapBench');
     await p.waitForSelector('#banner.benching');
-    await new Promise((r) => setTimeout(r, 5000));
+    await new Promise((r) => setTimeout(r, 9000)); // (it would have played by now)
     s = await x.state();
     assert.deepEqual([s.turn, s.whose], [1, 'player'], 'the computer waits while the workbench is open');
     await p.click('#benchBack');
-    await x.stateWhere((st) => st.turn === 2, 'then it plays its turn');
+    await x.until(async () => (await x.state()).turn === 2, { timeout: 20000, what: 'then it plays its turn' });
   },
-  { BOT_DELAY_MS: '3500' },
+  { BOT_DELAY_MS: '7000' }, // the computer thinks for 7 seconds: time enough to open the workbench while it does
 );

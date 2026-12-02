@@ -209,7 +209,11 @@ export function renderChrome(force) {
     /* the workbench: another stage being prepared while the story is played (story/bench.js) */
     content = [
       directRow(),
-      h('span', { class: 'grow benchname' }, `Preparing “${benchName()}” — ${app.S.names.player} is in “${liveName()}”`),
+      h(
+        'span',
+        { class: 'grow benchname' },
+        `Preparing “${benchName()}” — ${app.S.names.player} is ${liveName() ? `in “${liveName()}”` : 'elsewhere'}`,
+      ),
       h(
         'span',
         { id: 'benchLive', class: 'benchlive', title: 'The live stage, as it is now' },
