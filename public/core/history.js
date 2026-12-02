@@ -26,6 +26,16 @@ export class History {
   get canRedo() {
     return this.future.length > 0;
   }
+  /** The value as it is now stands for the last one remembered (a change that came with it, not a step of its own). */
+  amend(value) {
+    if (this.past.length) this.past[this.past.length - 1] = JSON.stringify(value);
+  }
+  /** Every value remembered goes through fn(value) -> value (a change that reaches them all). */
+  amendAll(fn) {
+    const fix = (j) => JSON.stringify(fn(JSON.parse(j)));
+    this.past = this.past.map(fix);
+    this.future = this.future.map(fix);
+  }
   /** Step back. Returns the earlier value (a fresh copy), or null if there is nothing to undo. */
   undo() {
     if (!this.canUndo) return null;

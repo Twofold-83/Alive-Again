@@ -11,14 +11,15 @@ import { h, add, fill, $, keepFocus } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
 import { mapOpen } from '../build/map.js';
 import { guidedKey, buildGuided } from './guided.js';
-import { myTurn, shown, directing, stage, heroTurn, mods, app, isAdventure, playerMode, isHotseat } from '../core/state.js';
+import { myTurn, shown, directing, stage, heroTurn, mods, app, isAdventure, playerMode, isHotseat, playerWord } from '../core/state.js';
 import { paint, stageTool, drawingOn } from './stage-opts.js';
 import { renderSheet } from './sheet.js';
 import { renderChrome, tick } from '../shell/chrome.js';
 import { buildFoot } from './player.js';
 import { setRenderer, redraw, takeDirty } from './redraw.js';
 import { onCutsIdle } from './cuts.js';
-import { guidedCtx, showMap, pickStage } from './director.js';
+import { onUndo } from './draft.js';
+import { guidedCtx, showMap, pickStage, waysAfterUndo } from './director.js';
 import { benchOffered } from './bench.js';
 import { endingMood } from './ending.js';
 import { renderDock, actionTip } from './actionbar.js';
@@ -31,6 +32,7 @@ export function initView() {
     renderSheet();
   });
   onCutsIdle(render);
+  onUndo(waysAfterUndo); // an Undo that takes a way out back takes it back on the map too, both its ends
 }
 
 /* ---------- main render ---------- */
@@ -168,10 +170,18 @@ function playerTip() {
     return `One walk and one action a turn. Click the floor to walk there. ${actionTip()} Things with a name can be clicked when you stand close: they answer at once, as often as you like. You can speak and strike a pose too.`;
   return `Press “Walk” and click where your hero should go (once per turn).${mods().inventory ? ' Click a thing to reach for it, or an item to use it.' : ''} Clickable things show what you can do with them. Then say something, do something — or both — and end your turn.`;
 }
+/** The variables the Player is shown, in a place of their own just above their controls — on a phone, where the controls
+ * come first, above those (under the tools they would be out of sight). */
+function renderVars(S) {
+  let el = $('#pvars');
+  if (!el) $('#right').insertBefore((el = h('div', { id: 'pvars' })), $('#foot'));
+  fill(el, !S.ended && varsCard(S));
+}
 function buildPanel() {
   const p = $('#panel'),
     S = app.S;
   p.replaceChildren();
+  renderVars(S);
   if (S.ended)
     return void add(
       p,
@@ -198,7 +208,6 @@ function buildPanel() {
   if ((S.scene.battle || app.fight) && S.whose === 'player' && (S.you === 'director' || isHotseat())) add(p, watchCard());
   if (S.info.text && S.you !== 'director')
     add(p, h('div', { class: 'card', id: 'howto' }, h('h3', {}, '' + (S.info.title || 'How to play')), h('p', { class: 'pre' }, S.info.text)));
-  add(p, varsCard(S));
   if (tips) add(p, h('div', { class: 'card' }, h('h3', {}, tips[0]), h('p', { class: 'dim' }, tips[1])));
   if (S.you === 'director')
     add(
@@ -213,7 +222,7 @@ function buildPanel() {
             {
               id: 'benchPick',
               class: 'grow',
-              title: `Change a scene ${S.names.player} is not in — they see nothing of it until you save it`,
+              title: `Change a scene ${playerWord()} is not in — they see nothing of it until you save it`,
               onclick: pickStage,
             },
             'Prepare another stage',

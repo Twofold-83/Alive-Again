@@ -24,6 +24,12 @@ const saved =
     c.rebuild();
   };
 
+/** A new close-up, empty, with the usual verbs (in `list`, which it joins). */
+export function newCloseup(list, rid) {
+  const x = { id: rid(), name: `Close-up ${list.length + 1}`, image: '', verbs: [...CLOSEUP_VERBS], things: [], spots: [] };
+  list.push(x);
+  return x;
+}
 function allCloseups(kit, list) {
   const { p, c, d, code, head, note } = kit;
   const open = (id) => {
@@ -33,19 +39,7 @@ function allCloseups(kit, list) {
   head('Close-ups', 'Pictures the Player can investigate: a picture, things on it, hot spots to click. Every change stays.');
   add(
     p,
-    h(
-      'button',
-      {
-        id: 'cuNew',
-        class: 'primary',
-        onclick: saved(c, () => {
-          const x = { id: c.rid(), name: `Close-up ${list.length + 1}`, image: '', verbs: [...CLOSEUP_VERBS], things: [], spots: [] };
-          list.push(x);
-          open(x.id);
-        }),
-      },
-      '+ New close-up',
-    ),
+    h('button', { id: 'cuNew', class: 'primary', onclick: saved(c, () => open(newCloseup(list, c.rid).id)) }, '+ New close-up'),
     list.length
       ? h(
           'div',

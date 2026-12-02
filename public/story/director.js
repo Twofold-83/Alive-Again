@@ -8,14 +8,16 @@ import { assetName } from '../core/catalog.js';
 import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
 import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
-import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
+import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending, playerWord } from '../core/state.js';
 import { act, send } from '../core/net.js';
 import { ask, askText } from '../core/ask.js';
 import { kept, getPictures, enterRoom } from '../core/kept.js';
 import {
   heroFrom,
   heroLook,
+  applyHero,
   applyMapOp,
+  connected,
   arrival,
   varValue,
   setVar,
@@ -30,7 +32,8 @@ import { MAX_SCENES } from '../shared/limits.js';
 import { uid } from '../shared/clean.js';
 import { keepCampaign, keepGame, filePictures } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
-import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
+import { newCloseup } from './screens/closeup.js';
+import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, carryIntoUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
 import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary } from './autosave.js';
@@ -132,7 +135,7 @@ export const guidedCtx = {
   /** The story travels to a scene through an exit (`via`, an exit of the stage). */
   travelTo: (id, via) => travelTo(id, via),
   /** One change of the map (shared/campaign.js applyMapOp): false, with a word why, when it cannot be made. */
-  mapOp: (op) => mapOp(op),
+  mapOp: (op, o) => mapOp(op, o),
   /** Another stage on the workbench (story/bench.js): what is open there ({ sceneId } or null), its name, picking one,
    * and the way back to the live stage. */
   bench: () => app.bench,
@@ -213,26 +216,32 @@ const preparing = () => isPrep() && !isTesting();
 export const mapSent = () => settled();
 /**
  * One change of the map (shared/campaign.js applyMapOp): made at once on this screen — the story's map, and the stage
- * being made when the change reaches the ways of its scene (Undo then starts over: it must not bring back a way the map
- * no longer has) — and sent to the story, one change after the other. False, with a word why, when it cannot be made.
+ * being made when the change reaches the ways of its scene — and sent to the story, one change after the other. False,
+ * with a word why, when it cannot be made.
+ * What it does to the ways of the stage is a step of Undo when it was made on the stage itself (`o.step`: an exit's
+ * screen): Undo takes it back, the other end too (waysAfterUndo). Made elsewhere (the map, the Ways tab), it reaches
+ * every stage Undo remembers, so Undo neither takes it back nor brings back half a way. (`o.undone`: Undo's own.)
  */
 function mapOp(op, o = {}) {
   const scenes = clone(app.S.scenes || []),
     d = directing() && app.draft ? app.draft : null,
     aside = app.bench && app.bench.live ? app.bench.live.draft : null, // the Director's turn, put aside while the workbench is open
-    before = d && JSON.stringify(d.exits);
+    before = d && clone(d.exits);
   try {
-    applyMapOp(scenes, op, { camp: app.S.camp, stages: [d, aside].filter(Boolean) });
+    applyMapOp(scenes, op, { camp: app.S.camp, stages: [o.keepStage ? null : d, aside].filter(Boolean) });
   } catch (e) {
     toast(e.message);
     return false;
   }
   app.S.scenes = scenes;
   markPending('scenes', scenes); // shown at once; a state already on its way must not take it back
-  if (d && JSON.stringify(d.exits) !== before) {
-    restartUndo();
-    saveDraft();
-    render(); // the stage shows the ways its scene has now
+  if (d && JSON.stringify(d.exits) !== JSON.stringify(before)) {
+    if (o.step) changed();
+    else {
+      if (!o.undone) carryWays(d.sceneId, before, d.exits);
+      saveDraft();
+      render(); // the stage shows the ways its scene has now
+    }
   }
   inOrder(() => act('mapOp', { op }, 3))
     .catch((e) => toast(e.message))
@@ -243,6 +252,45 @@ function mapOp(op, o = {}) {
   return true;
 }
 
+/** A change of the map changed the ways out of the stage (`was` -> `now`), and is no step of the stage's own: every stage
+ * Undo remembers of that scene gets the same change — ends gone, ends made, what changed of an end. */
+function carryWays(sceneId, was, now) {
+  const before = new Map(was.map((x) => [x.id, x])),
+    after = new Map(now.map((x) => [x.id, x])),
+    fields = new Map();
+  for (const [id, x] of after) {
+    const y = before.get(id),
+      f = {};
+    if (y) for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) f[k] = clone(x[k]);
+    if (y && Object.keys(f).length) fields.set(id, f);
+  }
+  carryIntoUndo(sceneId, (exits) => [
+    ...exits.filter((x) => after.has(x.id) || !before.has(x.id)).map((x) => (fields.has(x.id) ? { ...x, ...fields.get(x.id) } : x)),
+    ...now.filter((x) => !before.has(x.id) && !exits.some((y) => y.id === x.id)).map((x) => clone(x)),
+  ]);
+}
+/**
+ * Undo took the stage back: a way out it took away (or brought back) goes (or comes back) on the map too, with its
+ * other end — a way never has only one end. A way back to a scene that is gone does not come back.
+ */
+export function waysAfterUndo(d) {
+  const doc = directing() && d.sceneId && (app.S.scenes || []).find((x) => x.id === d.sceneId);
+  if (!doc) return;
+  const onMap = new Map((doc.scene.exits || []).filter(connected).map((x) => [x.id, x])),
+    onStage = d.exits.filter(connected);
+  for (const x of onMap.values())
+    if (!onStage.some((y) => y.id === x.id && y.to === x.to)) mapOp({ op: 'unlink', id: doc.id, exitId: x.id }, { undone: true, keepStage: true });
+  for (const x of onStage) {
+    const had = onMap.get(x.id);
+    if (had && had.to === x.to) continue;
+    if (
+      !(app.S.scenes || []).some((s) => s.id === x.to) ||
+      !mapOp({ op: 'link', from: doc.id, exit: { ...x }, to: x.to, back: 'both', far: rid() }, { undone: true })
+    )
+      d.exits = d.exits.filter((y) => y !== x); // (it cannot come back whole)
+  }
+}
+
 /** Go to a scene of the map: while preparing it opens exactly as it was saved (openScene); otherwise the story moves
  * there, as part of the step being made (useScene, a transition). */
 function goTo(doc) {
@@ -251,12 +299,12 @@ function goTo(doc) {
     openScene(doc);
     return;
   }
-  useScene(doc);
+  useScene(doc, { travel: true }); // the same "Travelling to" moment as through a door
 }
 /**
  * Preparing a campaign: open a scene of the map exactly as it was saved — the place, its things, the hero where the
  * scene has them, with the campaign's hero (look and starting sheet) and the starting values of its variables; no
- * arrival point, no "Traveling to" card. The scene being left is saved first (and if it cannot be, nothing moves: no
+ * arrival point, no "Travelling to" card. The scene being left is saved first (and if it cannot be, nothing moves: no
  * change is ever dropped). Undo starts over, as for a new turn.
  */
 async function openScene(doc) {
@@ -300,17 +348,20 @@ function useScene(doc, o = {}) {
   if (me) {
     const spot = arrival(src, from, o.via);
     Object.assign(me, { x: spot.x, y: spot.y });
-    /* whoever goes along stands beside the hero, a little behind (what anyone carries goes with them) */
+    /* whoever goes along stands beside the hero, a little behind — the first on the side of the room's middle, clear of
+       the hero (what anyone carries goes with them) */
     let n = 0;
+    const inward = spot.x > 0.5 ? -1 : 1;
     for (const e of going)
       if (!e.tie || !(e.tie.to === me.id || coming.has(e.tie.to))) {
         const k = ++n,
-          side = k % 2 ? -1 : 1,
+          side = k % 2 ? inward : -inward,
           step = Math.ceil(k / 2);
-        Object.assign(e, nearestStandable(src, { x: clamp(spot.x + side * 0.06 * step, 0.03, 0.97), y: clamp(spot.y - 0.03 * step, 0.1, 0.98) }));
+        Object.assign(e, nearestStandable(src, { x: clamp(spot.x + side * 0.11 * step, 0.03, 0.97), y: clamp(spot.y - 0.03 * step, 0.1, 0.98) }));
       }
     app.draft.entities.push(me, ...going);
   }
+  if (o.travel) Object.assign(app.draft, { travel: doc.name, exit: null }); // "Travelling to …" plays between the two places
   app.selId = null;
   rebuild();
 }
@@ -332,7 +383,7 @@ function keepPlace(nextId) {
   mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft).map((e) => e.id) }, { play: true });
 }
 /** The Player goes through an exit (`via`, of the scene the story is in): the scene behind it comes in with a
- * "Traveling to" moment, and the hero arrives by the way they come in. */
+ * "Travelling to" moment, and the hero arrives by the way they come in. */
 function travelTo(sceneId, via) {
   if (/^end:/.test(sceneId)) {
     /* a way out to one of the campaign's endings: the story ends on it once this turn has played */
@@ -356,10 +407,7 @@ function travelTo(sceneId, via) {
     prepareStage(doc.id); // on the workbench: the scene behind it goes on the workbench
     return doc;
   }
-  useScene(doc, { via });
-  app.draft.travel = doc.name;
-  app.draft.exit = null;
-  rebuild();
+  useScene(doc, { via, travel: true });
   return doc;
 }
 /** A copy of what is on stage (the draft, or `sc`), to keep on the map: the place and its things, without this turn's
@@ -393,7 +441,7 @@ function mapCtx() {
     benchWhyNot: (id) => benchWhyNot(id),
     liveId: () => (app.S.mode === 'direct' ? app.S.scene.sceneId : ''),
     later: () => app.S.later || {},
-    player: app.S.names.player,
+    player: playerWord(),
     here:
       can && !preparing() && !bench
         ? (id) => {
@@ -405,15 +453,19 @@ function mapCtx() {
 }
 /* ---------- the clock holds while the Director works on the campaign, aside from the turn ---------- */
 const EDITORS = ['#overview', '#saveload', '#spriteed', '#dollmaker']; // full-screen: the Overview, Save / Load, the makers
+/** Whether a full-screen screen covers the story (the Campaign Overview, Save / Load, a maker): nothing played on the
+ * stage now would be seen. */
+export const storyCovered = () =>
+  EDITORS.some((sel) => {
+    const el = document.querySelector(sel);
+    return !!el && !el.hidden;
+  });
 /** On their turn, the Director works on the campaign rather than the turn: a dialogue tree, a close-up, the Campaign
  * Overview, Save / Load, a drawing, a character. (Another stage on the workbench holds the clock by itself.) */
 function workingAside() {
   if (!directing() || app.bench) return false;
   if (G.path.includes('dialogue') || G.path.includes('closeup')) return true;
-  return EDITORS.some((sel) => {
-    const el = document.querySelector(sel);
-    return !!el && !el.hidden;
-  });
+  return storyCovered();
 }
 let asideAsked = null;
 /** Four times a second (shell/chrome.js): the server hears when that starts and when it stops — the turn's clock holds
@@ -543,6 +595,13 @@ export function showOverview(tab = 'map', o = {}) {
         redraw('panel');
       },
       setHero: (h) => setCamp({ hero: h }),
+      /* the starting sheet: preparing, the sheet of the hero on the stage (every scene shows that hero) */
+      setSheet: (sheet) => {
+        if (!preparing()) return setCamp({ hero: { ...app.S.camp.hero, sheet } });
+        if (!app.draft) return;
+        applyHero(app.draft, { ...campHero(), sheet }, true);
+        changed();
+      },
       heroFromStage: async () => {
         const sc = app.bench ? (app.bench.live ? app.bench.live.draft : app.S.scene) : directing() ? app.draft : app.S.scene; // the hero of the game (not the copy on the workbench)
         if (!hero(sc)) return toast('There is no hero on the stage');
@@ -563,7 +622,7 @@ export function showOverview(tab = 'map', o = {}) {
         redraw('panel');
       },
       rename: (name) => campaign.rename(name),
-      mapOp: (op) => mapOp(op),
+      mapOp: (op, o) => mapOp(op, o),
       showWay: async (sceneId, exitId) => {
         const doc = (app.S.scenes || []).find((d) => d.id === sceneId);
         closeOverview();
@@ -577,6 +636,7 @@ export function showOverview(tab = 'map', o = {}) {
       },
       closeupToCampaign: (cu) => closeupToCampaign(cu),
       benchable: (id) => !preparing() && !benchWhyNot(id),
+      benchWhy: (id) => (preparing() ? '' : benchWhyNot(id)),
       camp: (patch) => setCamp(patch),
       /* the variables' values now: the game's (the turn being made on the Director's turn) */
       liveVar: (id) => varValue(directing() && !app.bench ? app.draft : app.S.scene, id, app.S.camp.vars),
@@ -593,6 +653,16 @@ export function showOverview(tab = 'map', o = {}) {
         G.cu = id;
         redraw('panel');
       },
+      newCloseup: () => {
+        if (!directing()) return;
+        closeOverview();
+        guidedOpen('closeup');
+        G.cu = newCloseup(guidedCtx.closeups(), rid).id;
+        G.cuSel = '';
+        saveCloseups();
+        redraw('panel');
+      },
+      who: (start) => playerWord(start),
       repaint: () => render(),
       chip: () => (preparing() || app.bench ? saveChip() : null),
       toast,
@@ -670,7 +740,7 @@ export function showSaveLoad(tab = 'stage') {
           sc.name,
           true,
         ),
-      mapOp: (op) => mapOp(op),
+      mapOp: (op, o) => mapOp(op, o),
       open: (doc) => goTo(doc),
       bringPictures: (ids) => bringPictures(ids).catch((e) => toast(e.message)),
       setCamp: (patch) => setCamp(patch),

@@ -107,7 +107,7 @@ function cut(root, before, after, o, end) {
     place();
   };
   if (after.travel) {
-    // "Traveling to ..." between two places
+    // "Travelling to ..." between two places
     at(lead, () => {
       root.classList.add('fade');
       if (o.sfx) o.sfx('whoosh');

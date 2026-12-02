@@ -246,7 +246,7 @@ export function renderStage(root, scene, o = {}) {
           'div',
           {
             class: 'exit' + (x.locked ? ' locked' : '') + (x.hidden ? ' unseen' : '') + (scene.exit === x.id ? ' on' : ''),
-            style: posStyle(x.x, x.y),
+            style: signStyle(x.x, x.y),
           },
           String(x.label),
         );
@@ -259,7 +259,7 @@ export function renderStage(root, scene, o = {}) {
       ...arrive.flatMap(arriveMark),
       ...(ptSpot ? [h('div', { class: 'pointmark', style: posStyle(ptSpot.x, ptSpot.y) }, '→')] : []),
       ...places.map((pl, i) => {
-        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: posStyle(pl.x, pl.y) }, String(pl.label));
+        const d = h('div', { class: 'place' + (o.pickPlace === i ? ' on' : ''), style: signStyle(pl.x, pl.y) }, String(pl.label));
         d.dataset.place = i;
         return d;
       }),
@@ -482,7 +482,7 @@ export function renderStage(root, scene, o = {}) {
     layoutBubbles(root, st.bubbles, st.narr);
   }
   setText(st.act, o.noAct ? '' : actionText(scene, o.names || { player: 'Player' }, o.pendingRoll, o.say));
-  const card = o.travel ? 'Traveling to\n' + o.travel : o.card || '';
+  const card = o.travel ? 'Travelling to\n' + o.travel : o.card || '';
   setText(st.card, card);
   st.card.classList.toggle('travel', !!o.travel);
   const dice = o.dice ? (o.dice.rolling ? '' : String(o.dice.value)) : '';
@@ -652,12 +652,16 @@ export function burst(root, kind, later = (ms, fn) => setTimeout(fn, ms)) {
   later(900, () => root.classList.remove('b-' + kind));
 }
 
+/** Where a sign (or a marked place) stands: its box is held by the same share of its width as its spot is of the stage's
+ * width (and height), so a sign by the wall is whole on the stage, however long its words (CSS: .exit, .place). */
+const signStyle = (x, y) => `${posStyle(x, y)};--ax:${Math.min(1, Math.max(0, x))};--ay:${Math.min(1, Math.max(0, y))}`;
+
 /* ---------- arrival points: where whoever comes in through a way stands (the Director's alone) ---------- */
 /** The arrival points to show: o.showArrive is true (all of them) or the id of one way (its screen is open). */
 function arrivals(exits, o) {
   if (!o.showArrive) return [];
   return exits
-    .filter((x) => connected(x) && (o.showArrive === true || o.showArrive === x.id))
+    .filter((x) => connected(x) && (o.showArrive === true || o.showArrive === x.id) && !(o.oneWay && o.oneWay.has(x.id)))
     .map((x) => {
       const at = x.arrive || besideSign(x);
       return {
@@ -684,7 +688,7 @@ function arriveMark(a) {
     'div',
     {
       class: 'arrivemark' + (a.set ? ' set' : '') + (a.live ? ' live' : ''), // only the mark of the way whose screen is open is dragged
-      style: posStyle(a.x, a.y),
+      style: signStyle(a.x, a.y), // (its words, under it, stay on the stage as a sign does)
       title: 'Whoever comes in through this way stands here — drag it to move it',
     },
     h('span', {}, a.from ? `in from ${a.from}` : 'in here'),

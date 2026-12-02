@@ -85,7 +85,10 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
   assert(Math.hypot(back.x - beside.x, back.y - beside.y) < 0.2, 'near the back door');
   near(arrival(hall, 'yard', null), { x: 0.45, y: 0.85 }, 'no exit taken: the way back to where they came from');
   const cel = arrival(hall, 'cellar', { id: 'c9', pair: '' });
-  assert(walkable(hall, cel.x, cel.y) && cel.x < 0.3, 'an older end without a pair: the way back, beside its sign');
+  assert(walkable(hall, cel.x, cel.y) && cel.x < 0.4, 'an older end without a pair: the way back, beside its sign');
+  /* beside a sign is clear of it: a step past the inner edge of its box (by a side wall), above it (at the front) */
+  assert(beside.x < 0.9 - 0.9 * (0.06 + 0.019 * 'Back door'.length) && beside.x > 0.55, 'beside the back door, not under its sign');
+  assert(besideSign({ x: 0.5, y: 0.95, label: 'Out' }).y < 0.88, 'above a sign at the front');
   near(arrival(hall, 'nowhere', null), { x: 0.4, y: 0.75 }, 'no way in: where the scene’s own hero stands');
   /* never on a wall */
   hall.exits[0].arrive = { x: 0.5, y: 0.05 };

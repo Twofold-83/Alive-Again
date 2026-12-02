@@ -81,6 +81,12 @@
   background: radial-gradient(circle at 50% 50%, #24232b, #121215);
   border: 1px solid var(--line);
 }
+/* the middles of the scenes stand in the board's field: a scene by the edge of the map is still whole on it (and its
+   START or EDITED badge too); build/map.js room() measures how far apart they stand */
+.mapboard .mapfield {
+  position: absolute;
+  inset: 76px 66px;
+}
 .mapboard svg {
   position: absolute;
   inset: 0;
@@ -125,6 +131,9 @@
 }
 .mapboard .node.on {
   outline: 3px solid #ffffff;
+}
+.mapboard .node.on small {
+  color: inherit; /* selected (amber): the words in its own dark ink */
 }
 .mapboard .node.here {
   box-shadow: 0 0 0 3px #69aa84;

@@ -25,6 +25,17 @@ function arrivalsShown() {
   if ((isPrep() && !isTesting()) || app.bench || showArrivals()) return true;
   return G.path[G.path.length - 1] === 'exit' ? G.step.exit || null : null;
 }
+/** The ways out of the stage nobody comes in by ("One way": their end in the other scene is hidden and locked) — they
+ * have no arrival point to show. */
+function oneWays(d) {
+  const out = new Set();
+  for (const x of d.exits || []) {
+    const far = x.pair && (app.S.scenes || []).find((s) => s.id === x.to),
+      y = far && (far.scene.exits || []).find((e) => e.id === x.pair);
+    if (y && y.hidden && y.locked) out.add(x.id);
+  }
+  return out;
+}
 export function stageOpts() {
   const tool = stageTool(),
     d = app.draft,
@@ -44,6 +55,7 @@ export function stageOpts() {
     showArrive,
     dragArrive: directing() && G.path[G.path.length - 1] === 'exit' ? G.step.exit || null : null, // its screen is open: its mark can be dragged
     sceneNames: showArrive ? Object.fromEntries((app.S.scenes || []).map((x) => [x.id, x.name])) : null,
+    oneWay: showArrive ? oneWays(d) : null,
     facing: battle && app.S.whose === 'player' ? facing(app.S.scene) : null, // in a fight the two sides face each other
     hot: battle && app.ui.battleMenu === 'attack' ? new Set(livingFoes(app.S.scene).map((e) => e.id)) : null, // who can be attacked
     camFrame: directing(),

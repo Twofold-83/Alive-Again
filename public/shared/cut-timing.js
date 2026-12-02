@@ -6,7 +6,7 @@
 export const LEAD_MS = 2200; // a Director's turn opens on the scene as it was, for a moment: then it is clear what changes
 export const CARD_MS = 1900; // a title card is shown...
 export const CARD_GAP_MS = 200; // ...and a short pause after it
-export const TRAVEL_MS = 2600; // "Traveling to ..." between two places
+export const TRAVEL_MS = 2600; // "Travelling to ..." between two places
 export const LEVELUP_MS = 2600; // a stat goes up: a fanfare and a banner
 export const LEVELUP_LINE_MS = 650; // every further stat in the same banner comes in a moment later
 /** How long the level ups of a step take: one banner for all of them. */

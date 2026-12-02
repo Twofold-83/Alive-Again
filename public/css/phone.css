@@ -245,6 +245,10 @@ body.phone #right.pl #foot {
   border-bottom: 1px solid var(--line);
   padding-bottom: 0;
 }
+body.phone #right.pl #pvars {
+  order: -2;
+  padding: 8px 10px 0;
+}
 body.phone #right.pl #foot > :last-child {
   position: sticky;
   bottom: 0;
@@ -514,6 +518,10 @@ body.phone .mapmid {
 }
 body.phone .mapboard {
   width: 100%;
+  aspect-ratio: 6 / 5; /* a little taller than on a computer: three rows of scenes, the card still under it */
+}
+body.phone .mapboard .mapfield {
+  inset: 44px 36px;
 }
 body.phone #mapHint {
   display: none;
@@ -529,9 +537,12 @@ body.phone .benchtools .row button {
   padding: 4px 6px;
 }
 body.phone .mapboard .node {
-  width: 84px;
-  padding: 4px;
+  width: 60px;
+  padding: 3px;
   min-height: 0;
+}
+body.phone .mapboard .node small {
+  display: none; /* where the story or the Player is: its outline says it (and its card, once chosen) */
 }
 body.phone .mapboard .node b {
   font-size: var(--fs-15);
@@ -803,6 +814,7 @@ body.phone #rpgPad {
   }
   body.phone .mapboard {
     width: min(100%, calc((100dvh - 70px) * 4 / 3));
+    aspect-ratio: 4 / 3;
   }
 }
 body.phone .gtitle small {
@@ -874,6 +886,7 @@ body.phone .dollacts button {
   white-space: nowrap;
 }
 body.phone #mapClose .wide,
+body.phone .mapbar .wide,
 body.phone #slClose .wide,
 body.phone #top .wide {
   display: none;
@@ -958,7 +971,7 @@ body.phone .verbgrid {
 
 /* the hubs (hubs.css): one column, tabs that scroll sideways */
 body.phone .ovpage {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the screen: what is inside a card wraps */
   padding: 8px 8px calc(14px + env(safe-area-inset-bottom));
 }
 body.phone #ovName {
@@ -968,6 +981,11 @@ body.phone #ovName {
 }
 body.phone .bench > header .ovtitle {
   display: none;
+}
+/* the Player's turn waits behind the Overview: on a row of its own */
+body.phone .bench > header .ovturn {
+  order: 5;
+  flex: 1 1 100%;
 }
 body.phone .ovtabs {
   padding: 5px 8px;
@@ -1155,13 +1173,27 @@ body.phone #foot .emotes button {
   padding: 0 2px;
   font-size: 22px;
 }
-/* the workbench on a phone: one row — what is prepared, the chip, the way back; the live picture is left out */
+/* the workbench on a phone: what is prepared, the chip, the way back — and under them, on a line of their own, where
+   the Player is and their clock (the live picture is left out) */
 body.phone #banner.benching {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 body.phone #banner.benching .modes,
-body.phone #banner.benching .benchlive {
+body.phone #banner.benching .benchlive,
+body.phone #banner.benching .benchwhere {
   display: none;
+}
+body.phone #banner.benching .benchline {
+  display: block;
+  order: 9;
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: var(--fs-15);
 }
 body.phone #banner.benching .savechip.busy {
   display: none;

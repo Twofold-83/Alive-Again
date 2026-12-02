@@ -8,7 +8,7 @@ export const SCENARIOS = [
   {
     id: 'house',
     name: 'The old house',
-    blurb: 'Six rooms. Something is wrong with the cellar.',
+    blurb: 'Eight rooms. Something is wrong with the cellar.',
     rooms: [
       [
         'hall',

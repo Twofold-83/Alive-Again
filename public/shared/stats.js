@@ -18,8 +18,8 @@ export const ATTRS = [
   ['str', 'Strength', 'more damage in a fight'],
   ['phy', 'Physique', 'takes less damage in a fight'],
   ['spd', 'Speed', 'strikes before slower foes'],
-  ['int', 'Intelligence', ''],
-  ['cha', 'Charisma', ''],
+  ['int', 'Intelligence', 'for rolls that need wits'],
+  ['cha', 'Charisma', 'for rolls that need charm'],
   ['luk', 'Luck', 'criticals in a dramatic battle'],
 ];
 export const FIGHT_ATTRS = ATTRS.slice(0, 3);

@@ -141,6 +141,12 @@ export function myTurn() {
 export function roleName(role) {
   return app.S && app.S.rpg ? (role === 'director' ? 'Overlord' : 'Hero') : role === 'director' ? 'Director' : 'Player';
 }
+/** The Player as a sentence names them: their name — or, until they have given one, "the Player" ("The Player" at
+ * the start of a sentence: `start`). */
+export function playerWord(start = false) {
+  const n = (app.S && app.S.names && app.S.names.player) || roleName('player');
+  return n === roleName('player') ? `${start ? 'The' : 'the'} ${n}` : n;
+}
 export function other() {
   return app.S.you === 'director' ? 'player' : 'director';
 }

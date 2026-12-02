@@ -117,7 +117,7 @@ suite('E2E-ENDINGS', 3166, async (t) => {
   await x.shot('exit-ending');
   await x.done();
   const door = (await draft()).exits.find((e) => e.to === `end:${escaped}`);
-  assert.equal(door.label, 'Escaped');
+  assert.equal(door.label, 'Way out', 'the sign does not give the ending away (its name is the Director’s)');
   await x.end();
   await P.stateWhere((st) => st.turn === 3, 'the Player’s turn');
   await P.cutDone();

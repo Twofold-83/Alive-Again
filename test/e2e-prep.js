@@ -228,7 +228,7 @@ suite('E2E-PREP', 3136, async (t) => {
   await p.waitForFunction(() => document.querySelector('#infoTitle').value === 'The Night Shift');
   await p.click('#mapClose');
 
-  /* opening a scene through an exit while preparing opens it as it was saved (no "Traveling to" card) */
+  /* opening a scene through an exit while preparing opens it as it was saved (no "Travelling to" card) */
   const door = (await draft()).exits.find((e) => e.to);
   await p.click(`#stage .exit[data-exit="${door.id}"]`);
   await p.waitForSelector('#panel button:has-text("Open that scene")');

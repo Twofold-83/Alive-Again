@@ -92,9 +92,41 @@ body:not(.phone) .ovmap .mapboard {
   justify-content: center;
   gap: 10px;
   align-content: start;
+  align-items: start; /* each card as tall as its own content */
 }
 .ovpage > .card {
   margin: 0;
+}
+/* a card that says what the page is about: across the page, above the cards it is about */
+.ovpage > .ovwide {
+  grid-column: 1 / -1;
+}
+/* "↶ Undo" in the head, for a while after a deletion (build/overview.js offerUndo) */
+.ovundo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* the Player has ended their turn: it plays when the Director is back on the stage (build/overview.js turnWaits) */
+.ovturn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--lord);
+  background: #2a2433;
+  color: var(--lord-ink);
+  white-space: nowrap;
+}
+.ovturn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ovundo:empty {
+  display: none;
 }
 
 /* the hero a story starts with */
@@ -238,7 +270,7 @@ body:not(.phone) .ovmap .mapboard {
   position: absolute;
   top: 100%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--ax, 0.5) * -100%)); /* whole on the stage, as a sign is */
   margin-top: 2px;
   padding: 0 0.3em;
   white-space: nowrap;
@@ -338,6 +370,13 @@ body:not(.phone) .ovmap .mapboard {
 .benchcard .link {
   align-self: center;
 }
+/* the story has ended on an ending: its title on one line, cut if it is long (the ending screen shows it whole) */
+#banner .endtitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* the banner: what is being prepared, and a small live picture of the real stage with its clock */
 #banner.benching {
   background: #2a2433;
@@ -348,6 +387,9 @@ body:not(.phone) .ovmap .mapboard {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+#banner .benchline {
+  display: none;
 }
 #banner .benchlive {
   flex: none;
@@ -526,6 +568,14 @@ input.varval[type='number'] {
 }
 .varrow .varstep {
   gap: 4px;
+}
+/* the variables the Player is shown: above their controls (story/view.js renderVars) */
+#pvars {
+  flex: none;
+  padding: 8px 12px 0;
+}
+#pvars:empty {
+  display: none;
 }
 #varsShown .varsline {
   margin: 0;

@@ -215,7 +215,7 @@ workbench the marks are always on the stage; while directing only in an exit's s
 points** on. The Player never sees them, nor a hidden sign. Scenes from older versions had one "starting point"; it
 became the arrival point of every way in.
 
-**Travelling.** When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
+**Travelling.** When the Player walks to an exit and the Director agrees, a "Travelling to…" card plays and the story
 continues in that scene. The hero arrives **by the door they came through** — beside its sign, or at that way's
 arrival point — and what the hero carries comes along, and so does anything marked **Goes along with the hero** (a
 switch on a thing's screen): it stands beside the hero when they arrive, and is never left twice in a scene. Where a

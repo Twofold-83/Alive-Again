@@ -60,7 +60,7 @@
 .exit,
 .place {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(var(--ax, 0.5) * -100%), calc(var(--ay, 0.5) * -100%)); /* whole on the stage (render.js signStyle) */
   padding: 0.2em 0.55em;
   font: 600 calc(var(--u) * 0.307)/1.2 var(--font);
   white-space: nowrap;

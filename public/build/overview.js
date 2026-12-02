@@ -13,15 +13,16 @@
  *   hero()             the campaign's hero: { asset, pose, ..., sheet }
  *   heroLook(after), heroSheet(), setHero(hero), heroFromStage()
  *   setting(patch), rules(patch), lock(key, on), rename(name), actionUi()  (the Player's controls: Story settings)
- *   mapOp(op), showWay(sceneId, exitId), benchable(sceneId), editCloseup(id), chip()
+ *   mapOp(op), showWay(sceneId, exitId), benchable(sceneId), benchWhy(sceneId), editCloseup(id), chip()
  *   camp(patch)        a change of the campaign as a whole (campaignMeta: its endings, its variables...)
  *   liveVar(id), setVar(id, value, typing), varsNow()   a variable's value now (in the game being played or tested),
  *                      changed on the Director's turn as part of it (varsNow: whether it can be now; typing: not yet a
  *                      step of Undo)
  *   previewEnding(e)   the ending screen, for the Director only
+ *   who(start)         the Player as a sentence names them: their name, or "the Player" ("The Player": at its start)
  *   toast(text), closed()
  */
-import { h, $, rid, fill, clone } from '../core/dom.js';
+import { h, $, rid, fill, clone, dropToast } from '../core/dom.js';
 import { assetUrl } from '../core/catalog.js';
 import { glyphNode } from '../core/picture.js';
 import { segButtons, toggle, note, stepper, makeUi } from '../story/screens/ui.js';
@@ -33,8 +34,9 @@ import { STYLE, STYLES, cleanActionUi } from '../shared/actionui.js';
 import { MOODS } from '../core/audio.js';
 import { ENDING_KINDS, varOfKind } from '../shared/campaign.js';
 import { MAX_ENDINGS, MAX_VARS } from '../shared/limits.js';
+import { ask } from '../core/ask.js';
 
-const O = { open: false, c: null, tab: 'map', sheetOpen: false, el: null };
+const O = { open: false, c: null, tab: 'map', sheetOpen: false, el: null, waits: false };
 export const overviewOpen = () => O.open;
 const tabs = () => [
   ['map', 'Map'],
@@ -58,7 +60,12 @@ export function openOverview(c, tab = 'map') {
   O.tab = tabs().some(([id]) => id === tab) ? tab : 'map';
   holdStory(true);
   const el = root();
-  O.el = { head: h('header', {}), tabs: h('nav', { class: 'ovtabs', role: 'tablist' }), body: h('div', { class: 'ovbody' }) };
+  O.el = {
+    head: h('header', {}),
+    undo: h('span', { class: 'ovundo', role: 'status' }), // "↶ Undo" after a deletion, for a while (offerUndo)
+    tabs: h('nav', { class: 'ovtabs', role: 'tablist' }),
+    body: h('div', { class: 'ovbody' }),
+  };
   el.replaceChildren(O.el.head, O.el.tabs, O.el.body);
   el.hidden = false;
   document.addEventListener('keydown', keys);
@@ -66,11 +73,18 @@ export function openOverview(c, tab = 'map') {
   const first = $(`#ovTab-${O.tab}`);
   if (first) first.focus({ preventScroll: true });
 }
+/** The Player has ended their turn while the Overview covers the story (story/turn.js): the turn waits to be played
+ * until the Director is back on the stage, and the head says so (`on`), whichever tab is open. */
+export function turnWaits(on) {
+  O.waits = !!on;
+  if (O.open) drawHead();
+}
 /** Back to the story. */
 export function closeOverview() {
   if (!O.open) return;
   flushLists();
   closeMap();
+  dropUndo();
   O.open = false;
   holdStory(false);
   document.removeEventListener('keydown', keys);
@@ -90,9 +104,41 @@ export function refreshOverview() {
 }
 function keys(ev) {
   if (ev.key !== 'Escape' || O.tab === 'map') return; // the map closes everything itself
-  if (document.querySelector('#dollmaker:not([hidden])')) return;
+  if (document.querySelector('#dollmaker:not([hidden])') || document.querySelector('.askov')) return; // (a question answers its own Escape)
   closeOverview();
 }
+
+/* ---------- "↶ Undo": a deletion made here can be taken back for a while ---------- */
+let undo = null; // { back, t }
+/** A deletion was made (`what` says which): for a while, "↶ Undo" in the head takes it back (`back()`). */
+function offerUndo(what, back) {
+  clearTimeout(undo && undo.t);
+  undo = { back, t: setTimeout(dropUndo, 15000) };
+  fill(
+    O.el.undo,
+    h('span', { class: 'dim small' }, what),
+    h(
+      'button',
+      {
+        id: 'ovUndo',
+        title: 'Take it back',
+        onclick: () => {
+          const u = undo;
+          dropUndo();
+          if (u) u.back();
+        },
+      },
+      '↶ Undo',
+    ),
+  );
+}
+function dropUndo() {
+  if (undo) clearTimeout(undo.t);
+  undo = null;
+  if (O.el) O.el.undo.replaceChildren();
+}
+/** The Player as a sentence names them (`start`: at its start). */
+const who = (start) => (O.c.who ? O.c.who(start) : O.c.S().names.player);
 
 /* ---------- drawing ---------- */
 function draw() {
@@ -119,12 +165,25 @@ function drawHead() {
     O.el.head,
     h(
       'button',
-      { id: 'mapClose', class: 'primary', title: 'Back to the story (Esc)', onclick: closeOverview },
+      { id: 'mapClose', class: 'primary', title: O.c.prep() ? 'Back to the stage (Esc)' : 'Back to the story (Esc)', onclick: closeOverview },
       '◀ Back',
-      h('span', { class: 'wide' }, ' to the story'),
+      h('span', { class: 'wide' }, O.c.prep() ? ' to the stage' : ' to the story'), // (preparing, there is no story yet: the stage)
     ),
     h('b', { class: 'ovtitle' }, 'CAMPAIGN'),
     name,
+    O.el.undo,
+    O.waits &&
+      !O.c.prep() &&
+      h(
+        'span',
+        { id: 'ovTurn', class: 'ovturn', role: 'status' },
+        h('span', {}, `${who(true)} has ended their turn`),
+        h(
+          'button',
+          { id: 'ovWatch', class: 'primary', title: 'Their turn plays on the stage — your clock waits meanwhile', onclick: closeOverview },
+          '◀ Watch it',
+        ),
+      ),
     h('span', { class: 'grow' }),
     O.c.testing() ? h('span', { class: 'dim small' }, 'A test changes nothing: all of this is back when it ends') : O.c.chip(),
   );
@@ -138,6 +197,7 @@ function drawTabs() {
         if (id === O.tab) return;
         if (O.tab === 'map') closeMap();
         flushLists();
+        dropToast(); // a note belongs to the tab it was made on
         O.tab = id;
         O.sheetOpen = false;
         drawTabs();
@@ -151,7 +211,7 @@ function drawBody() {
   if (O.tab === 'map') {
     const at = h('div', { id: 'storymap', class: 'ovmap' });
     O.el.body.replaceChildren(at);
-    openMap({ ...O.c.map(), closed: closeOverview }, at);
+    openMap({ ...O.c.map(), closed: closeOverview, undoable: offerUndo }, at);
     return;
   }
   const page = { title: titleTab, hero: heroTab, settings: settingsTab, ways: waysTab, endings: endingsTab, vars: varsTab, closeups: closeupsTab }[
@@ -281,8 +341,7 @@ export function titleCard(kit, heading = 'Title screen and instructions', text =
 
 /* ---------- Hero ---------- */
 function heroTab() {
-  const S = O.c.S(),
-    hero = O.c.hero(),
+  const hero = O.c.hero(),
     prep = O.c.prep(),
     playing = !prep && !O.c.testing(),
     sheet = hero.sheet,
@@ -291,7 +350,7 @@ function heroTab() {
   const about = h(
     'div',
     { class: 'col grow' },
-    h('b', { class: 'ovheroname' }, hero.name || `${S.names.player}’s hero`),
+    h('b', { class: 'ovheroname' }, hero.name || `${who(true)}’s hero`),
     h(
       'div',
       { class: 'ovstats' },
@@ -325,7 +384,6 @@ function heroTab() {
             id: 'heroSheet',
             class: 'grow' + (O.sheetOpen ? ' on' : ''),
             onclick: () => {
-              if (prep) return O.c.heroSheet();
               O.sheetOpen = !O.sheetOpen;
               drawBody();
             },
@@ -344,13 +402,14 @@ function heroTab() {
           'Use the hero as they are now',
         ),
     ),
-    !prep && O.sheetOpen && sheetCard(hero),
+    O.sheetOpen && sheetCard(hero),
   ];
 }
-/** The starting sheet, changed here while a story is played (in Preparation it is the sheet screen of the stage). */
+/** The starting sheet: the stats and items a story started from this campaign begins with (preparing, the sheet of the
+ * hero on the stage: every scene shows that hero). */
 function sheetCard(hero) {
   const sheet = hero.sheet,
-    set = (next) => O.c.setHero({ ...hero, sheet: { ...sheet, ...next } }).then(drawBody);
+    set = (next) => Promise.resolve(O.c.setSheet({ ...sheet, ...next })).then(() => O.open && drawBody());
   return h(
     'div',
     { class: 'card', id: 'heroSheetCard' },
@@ -378,7 +437,11 @@ function sheetCard(hero) {
             h('button', { title: 'Not in the starting items', onclick: () => set({ inv: sheet.inv.filter((x) => x !== it) }) }, '✕'),
           ),
         )
-      : note('No items. Give the hero something on the stage, then “Use the hero as they are now”.'),
+      : note(
+          O.c.prep()
+            ? 'No items. Give the hero something on the stage (a thing’s tools: Give to the hero).'
+            : 'No items. Give the hero something on the stage, then “Use the hero as they are now”.',
+        ),
   );
 }
 
@@ -416,7 +479,7 @@ function settingsTab() {
       id: 'lock-' + key,
       on: !!locks[key],
       yes: 'Locked in',
-      no: 'Free',
+      no: 'Not locked',
       title: prep ? 'Locked in: a story started from this campaign keeps this setting as it is here' : 'Locks are set where the campaign is prepared',
       onclick: () => O.c.lock(key, !locks[key]).then(drawBody),
     });
@@ -467,7 +530,7 @@ function settingsTab() {
       ),
       row(
         'player',
-        `How ${S.names.player} plays`,
+        `How ${who()} plays`,
         (fixed) =>
           off(
             h(
@@ -518,12 +581,12 @@ function settingsTab() {
             ),
             fixed,
           ),
-        `What ${S.names.player} did, written across the top of the stage.`,
+        `What ${who()} did, written across the top of the stage.`,
       ),
       r.type === 'adventure' &&
         row(
           'actionUi',
-          `${S.names.player}’s controls`,
+          `${who(true)}’s controls`,
           (fixed) =>
             h(
               'div',
@@ -582,7 +645,12 @@ function waysTab() {
         ways.push([a, x, b, y]);
       } else loose.push([a, x, b]);
     }
-  const onStage = (sceneId) => can && O.c.draft().sceneId === sceneId;
+  const onStage = (sceneId) => can && O.c.draft().sceneId === sceneId,
+    /* the scene of an end can be shown with its exit's screen: preparing, any scene (it opens on the stage); while a
+       story is played, the one on the stage — and any other on the workbench (not the one the Player is in) */
+    showable = (sceneId) => prep || onStage(sceneId) || O.c.benchable(sceneId),
+    /* why it cannot now (the Player is there, a battle is fought...): said on the button, which stays in sight */
+    whyNot = (sceneId) => (showable(sceneId) ? '' : (O.c.benchWhy && O.c.benchWhy(sceneId)) || '');
   /** One end of a way: its sign, its lock, where whoever comes in through it stands. */
   const end = (sc, x, from) =>
     h(
@@ -607,8 +675,8 @@ function waysTab() {
         toggle({
           on: x.locked,
           yes: 'Locked',
-          no: 'Open',
-          title: 'A locked way refuses the Player',
+          no: 'Unlocked',
+          title: x.locked ? 'A locked way refuses the Player — press to unlock it' : 'Press to lock it: a locked way refuses the Player',
           onclick: () => edit(sc, x, { locked: !x.locked }),
         }),
         x.arrive
@@ -622,14 +690,16 @@ function waysTab() {
               'Arrival: set ✕',
             )
           : h('span', { class: 'dim small ovarrive' }, 'Arrival: beside the sign'),
-        (prep || onStage(sc.id) || O.c.benchable(sc.id)) &&
+        (showable(sc.id) || whyNot(sc.id)) &&
           h(
             'button',
             {
-              title:
-                prep || onStage(sc.id)
+              disabled: !showable(sc.id),
+              title: !showable(sc.id)
+                ? whyNot(sc.id)
+                : prep || onStage(sc.id)
                   ? 'The scene on the stage, with this exit’s screen: drag its arrival mark there'
-                  : `On the workbench, with this exit’s screen — ${S.names.player} sees nothing of it until you save it`,
+                  : `On the workbench, with this exit’s screen — ${who()} sees nothing of it until you save it`,
               onclick: () => O.c.showWay(sc.id, x.id),
             },
             'Show on stage',
@@ -642,7 +712,7 @@ function waysTab() {
   return [
     h(
       'div',
-      { class: 'card', id: 'ovWays' },
+      { class: 'card ovwide', id: 'ovWays' }, // (across the page, above the ways: not stretched beside the first)
       h('h3', {}, `Ways between scenes (${ways.length})`),
       note(
         'Each way has an end in both scenes: a sign the Player can see or not, a lock, and the spot where whoever comes in through it arrives. Arrival points count only when the story travels.',
@@ -668,7 +738,11 @@ function waysTab() {
         h(
           'div',
           { class: 'row' },
-          h('b', { class: 'grow' }, `${a.name} ⇄ ${b.name}`),
+          h(
+            'b',
+            { class: 'grow', title: one ? `One way: from “${a.name}” to “${b.name}”, no way back` : 'A way in both directions' },
+            `${a.name} ${one ? '→' : '⇄'} ${b.name}`,
+          ),
           ...segButtons(
             [
               ['both', 'Both ways', { title: `A way back from “${b.name}” too` }],
@@ -685,8 +759,22 @@ function waysTab() {
             {
               class: 'danger',
               title: 'Remove this way: its end in both scenes',
-              onclick: () => {
-                if (confirm(`Remove the way between “${a.name}” and “${b.name}”?`) && O.c.mapOp({ op: 'unlink', id: a.id, exitId: x.id })) drawBody();
+              onclick: async () => {
+                if (
+                  !(await ask(`Remove the way between “${a.name}” and “${b.name}”? Its sign goes from both scenes.`, {
+                    yes: 'Remove',
+                    no: 'Keep it',
+                    danger: true,
+                  }))
+                )
+                  return;
+                const ends = [
+                  { id: a.id, exit: clone(x) },
+                  { id: b.id, exit: clone(y) },
+                ];
+                if (!O.c.mapOp({ op: 'unlink', id: a.id, exitId: x.id })) return;
+                offerUndo(`The way between “${a.name}” and “${b.name}” is removed`, () => O.c.mapOp({ op: 'restore', ends }) && O.open && drawBody());
+                if (O.open) drawBody();
               },
             },
             'Remove',
@@ -764,8 +852,7 @@ function flushLists() {
 /* ---------- Endings ---------- */
 const KIND_NAMES = { good: 'Good', bad: 'Bad', plain: 'Plain' };
 function endingsTab() {
-  const S = O.c.S(),
-    list = listOf('endings'),
+  const list = listOf('endings'),
     sel = list.find((e) => e.id === O.endSel) || null,
     full = list.length >= MAX_ENDINGS;
   const change = (fn, later) => {
@@ -804,7 +891,7 @@ function endingsTab() {
         ),
       ),
       note(
-        `How the story can end: a screen of its own — a picture, a title, words, a tune. A step ends the story on one (Mood → Ending), so does a way out that leads to it (an exit’s “Leads to”), or End the story in Story settings. ${S.names.player} sees an ending only once the story has ended on it.`,
+        `How the story can end: a screen of its own — a picture, a title, words, a tune. A step ends the story on one (Mood → Ending), so does a way out that leads to it (an exit’s “Leads to”), or End the story in Story settings. ${who(true)} sees an ending only once the story has ended on it.`,
       ),
       ...list.map((e) =>
         h(
@@ -908,13 +995,31 @@ function endingCard(e, change) {
         {
           id: 'endDelete',
           class: 'danger',
-          onclick: () => {
-            if (!confirm(`Delete the ending “${e.name}”? A way out that leads to it leads nowhere then.`)) return;
+          onclick: async () => {
+            if (
+              !(await ask(`Delete the ending “${e.name}”? A way out that leads to it leads nowhere then.`, {
+                yes: 'Delete',
+                no: 'Keep it',
+                danger: true,
+              }))
+            )
+              return;
+            const all = listOf('endings'),
+              at = all.findIndex((x) => x.id === e.id),
+              was = all[at];
+            if (!was) return;
             O.endSel = '';
             setList(
               'endings',
-              listOf('endings').filter((x) => x.id !== e.id),
+              all.filter((x) => x.id !== e.id),
             );
+            offerUndo(`The ending “${e.name}” is deleted`, () => {
+              const now = listOf('endings');
+              if (now.some((x) => x.id === was.id) || now.length >= MAX_ENDINGS) return;
+              now.splice(Math.min(at, now.length), 0, was);
+              O.endSel = was.id;
+              setList('endings', now);
+            });
           },
         },
         'Delete',
@@ -930,8 +1035,7 @@ const KINDS = [
   ['text', 'Text'],
 ];
 function varsTab() {
-  const S = O.c.S(),
-    list = listOf('vars'),
+  const list = listOf('vars'),
     prep = O.c.prep(),
     full = list.length >= MAX_VARS,
     can = O.c.varsNow(); // the values now: changed on the Director's turn, as part of it
@@ -980,7 +1084,7 @@ function varsTab() {
         ),
       ),
       note(
-        `What the story keeps count of — gold, a key found, a name — for you, for dialogues, and (if shown) for ${S.names.player}, who sees those under the instructions. A story started from the campaign begins with the starting values.`,
+        `What the story keeps count of — gold, a key found, a name — for you, for dialogues, and (if shown) for ${who()}, who sees those under the instructions. A story started from the campaign begins with the starting values.`,
       ),
       !list.length && note('None yet.'),
     ),
@@ -1015,12 +1119,23 @@ function varsTab() {
             {
               class: 'danger',
               title: 'Delete it',
-              onclick: () =>
-                confirm(`Delete the variable “${v.name}”?`) &&
+              onclick: async () => {
+                if (!(await ask(`Delete the variable “${v.name}”?`, { yes: 'Delete', no: 'Keep it', danger: true }))) return;
+                const all = listOf('vars'),
+                  at = all.findIndex((x) => x.id === v.id),
+                  was = all[at];
+                if (!was) return;
                 setList(
                   'vars',
-                  listOf('vars').filter((x) => x.id !== v.id),
-                ),
+                  all.filter((x) => x.id !== v.id),
+                );
+                offerUndo(`The variable “${v.name}” is deleted`, () => {
+                  const now = listOf('vars');
+                  if (now.some((x) => x.id === was.id) || now.length >= MAX_VARS) return;
+                  now.splice(Math.min(at, now.length), 0, was);
+                  setList('vars', now);
+                });
+              },
             },
             '✕',
           ),
@@ -1047,8 +1162,8 @@ function varsTab() {
           toggle({
             id: `var-${v.id}-show`,
             on: v.show,
-            yes: `Shown to ${S.names.player}`,
-            no: `Not shown to ${S.names.player}`,
+            yes: `Shown to ${who()}`,
+            no: `Not shown to ${who()}`,
             onclick: () => change(v.id, (x) => (x.show = !x.show)),
           }),
         ),
@@ -1066,8 +1181,23 @@ function closeupsTab() {
     h(
       'div',
       { class: 'card', id: 'ovCloseups' },
-      h('h3', {}, `Close-ups (${list.length})`),
-      note('Pictures to investigate: a thing on a stage opens one, and the Player looks closer at what is in it.'),
+      h(
+        'div',
+        { class: 'row' },
+        h('h3', { class: 'grow' }, `Close-ups (${list.length})`),
+        h(
+          'button',
+          {
+            id: 'cuOvNew',
+            class: 'primary',
+            disabled: !can,
+            title: can ? 'A new close-up, in the close-up maker' : 'Possible during your own turn',
+            onclick: () => O.c.newCloseup(),
+          },
+          '＋ Close-up',
+        ),
+      ),
+      note(`Pictures to investigate: a thing on a stage opens one, and ${who()} looks closer at what is in it.`),
       list.length
         ? list.map((cu) =>
             h(
@@ -1094,7 +1224,7 @@ function closeupsTab() {
                 ),
             ),
           )
-        : note('None yet. Make one in the Director’s menu: Close-ups.'),
+        : note(can ? 'None yet: “＋ Close-up” makes one.' : 'None yet: make one on your turn, with “＋ Close-up”.'),
     ),
   ];
 }

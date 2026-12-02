@@ -7,6 +7,9 @@ import { G } from '../guided.js';
 import { connected, besideSign } from '../../shared/campaign.js';
 import { showArrivals, toggleArrivals } from '../../build/overview.js';
 
+/** The sign of a way out to an ending, until the Director names it: the ending's name is theirs alone. */
+const WAY_OUT = 'Way out';
+
 /** A new exit on the stage, and its screen. */
 export function newExit(kit) {
   const x = { id: kit.c.rid(), to: '', label: 'Exit', ...signSpot(kit.d), locked: false };
@@ -53,9 +56,12 @@ export function screenExit(kit) {
   const leadTo = (to, how) => {
     const sc = scenes.find((x) => x.id === to),
       end = endings.find((e) => 'end:' + e.id === to),
-      named = !ex.label || ex.label === 'Exit' || (target && ex.label === target.name) || (ending && ex.label === ending.name);
-    if ((sc || end) && named) ex.label = (sc || end).name;
-    if (mine) c.mapOp({ op: 'link', from: mine.id, exit: { ...ex }, to, back: how, far: c.rid() });
+      named =
+        !ex.label || ex.label === 'Exit' || ex.label === WAY_OUT || (target && ex.label === target.name) || (ending && ex.label === ending.name);
+    /* the sign is named after the scene it leads to — but not after an ending: the Player would learn it in advance */
+    if (named && (sc || end)) ex.label = sc ? sc.name : WAY_OUT;
+    if (mine)
+      c.mapOp({ op: 'link', from: mine.id, exit: { ...ex }, to, back: how, far: c.rid() }, { step: true }); // (Undo takes it back, both ends)
     else ex.to = to;
   };
   head('Exit', 'Drag it on the stage to where the way out is.');
@@ -94,8 +100,13 @@ export function screenExit(kit) {
         edit((v) => leadTo(ex.to, v)),
         { id: 'exitBack', label: 'Way back' },
       ),
-    /* where whoever comes in through this way stands: beside its sign, or where its mark is dragged on the stage */
+    /* where whoever comes in through this way stands: beside its sign, or where its mark is dragged on the stage — not
+       for one way: nobody comes in by it */
     connected(ex) &&
+      back === 'one' &&
+      note(`One way: nobody comes into this scene from “${target ? target.name : 'there'}” by it, so it has no arrival point.`),
+    connected(ex) &&
+      back !== 'one' &&
       seg(
         [
           ['beside', 'Beside the sign', { title: 'Whoever comes in through this way stands just inside it' }],
@@ -106,12 +117,14 @@ export function screenExit(kit) {
         { id: 'exitArrive', label: 'Arrival point' },
       ),
     connected(ex) &&
+      back !== 'one' &&
       note(
         target
           ? `Whoever comes into this scene from “${target.name}” arrives at the mark — only when the story travels.`
           : 'Whoever comes in through this way arrives at the mark — only when the story travels.',
       ),
     connected(ex) &&
+      back !== 'one' &&
       !preparing &&
       toggle({
         id: 'showArrive',
@@ -171,7 +184,7 @@ export function screenExit(kit) {
                 : 'The story goes through it now: the hero arrives by the end it comes in by',
               onclick: () => {
                 const doc = c.travelTo(ex.to, ex); // through this exit: the hero arrives by the end it comes in by
-                if (doc) done(preparing ? `“${doc.name}” is on the stage` : `Traveling to “${doc.name}”`);
+                if (doc) done(preparing ? `“${doc.name}” is on the stage` : `Travelling to “${doc.name}”`);
               },
             },
             preparing ? 'Open that scene' : 'Travel there now',
@@ -182,7 +195,8 @@ export function screenExit(kit) {
           class: 'danger',
           onclick: edit(() => {
             /* a way between two scenes goes as a whole (both its ends); a sign of this stage alone, from the stage */
-            if (mine && connected(ex) && (mine.scene.exits || []).some((x) => x.id === ex.id)) c.mapOp({ op: 'unlink', id: mine.id, exitId: ex.id });
+            if (mine && connected(ex) && (mine.scene.exits || []).some((x) => x.id === ex.id))
+              c.mapOp({ op: 'unlink', id: mine.id, exitId: ex.id }, { step: true });
             else d.exits = d.exits.filter((x) => x !== ex);
             home();
           }),

@@ -290,7 +290,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     arrived,
     'on the stage that was sent',
   );
-  assert.equal(sc.travel, s.scenes.find((e) => e.id === B2).name, 'after the “Traveling to” card');
+  assert.equal(sc.travel, s.scenes.find((e) => e.id === B2).name, 'after the “Travelling to” card');
 
   /* ================= directing: changes on stages kept or undone; the library's campaign changes only on purpose ================= */
   /* a campaign of two connected rooms, a fridge in the first */

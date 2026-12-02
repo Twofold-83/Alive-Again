@@ -144,11 +144,26 @@ export function restoreUndo(st) {
     noteChange();
   }
 }
+let undoAlso = null;
+/** What else an Undo takes back with the stage: fn(stage) (story/view.js gives story/director.js waysAfterUndo: the ways
+ * between scenes stay whole on the map). */
+export function onUndo(fn) {
+  undoAlso = fn;
+}
+/** A change of the map reached the ways out of scene `sceneId`, and is no step of the stage: every stage Undo remembers
+ * of that scene gets it too (fn(exits) -> exits), so Undo never takes it back, nor brings back half a way. */
+export function carryIntoUndo(sceneId, fn) {
+  history.amendAll((st) => (st && st.sceneId === sceneId ? { ...st, exits: fn(st.exits || []) } : st));
+}
 export function undo() {
   const earlier = history.undo();
   if (!earlier) return;
   const sameStep = earlier.steps.length === app.draft.steps.length;
   app.draft = earlier;
+  if (undoAlso) {
+    undoAlso(app.draft);
+    history.amend(app.draft); // (what came with it belongs to the stage Undo went back to)
+  }
   if (!sameStep || !screenStays(earlier)) selectNone(); // the open screen stays while what it is about is still there
   invalidate('panel');
   saveDraft();
