@@ -20,8 +20,11 @@ export function hostStep(dt) {
       tryWant('attack');
       tryWant('potion');
       tryWant('bomb');
-      const d = held[held.length - 1];
-      if (d) R.heroAct(st, { k: 'move', dir: d });
+      const d = held[held.length - 1],
+        tap = D.tap;
+      if (d) {
+        if (R.heroAct(st, { k: 'move', dir: d }) && tap && tap.dir === d) D.tap = null; // held long enough to have stepped
+      } else if (tap && tap.until > now && R.heroAct(st, { k: 'move', dir: tap.dir })) D.tap = null; // let go before a frame saw it
     } else if ((acc.hero += dt) > 0.19) {
       acc.hero = 0;
       const a = R.autoHero(st);
