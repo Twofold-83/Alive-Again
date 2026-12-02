@@ -17,8 +17,8 @@ suite(
     };
     const narrate = async (text) => {
       await x.opt('Narrate');
-      assert.equal(await p.inputValue('#panel input'), '');
-      await p.fill('#panel input', text);
+      assert.equal(await p.inputValue('#panel .line'), '');
+      await p.fill('#panel .line', text);
       await x.done();
     };
     const stage = () => p.locator('#stage').boundingBox();
@@ -54,7 +54,7 @@ suite(
     await p.click('#nextStep');
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');
-    await p.fill('#panel input', 'Follow the river.');
+    await p.fill('#panel .line', 'Follow the river.');
     await x.done(); // step 3
     await x.opt('Moment and sound');
     await p.click('[data-mark="burst=shake"]');
@@ -67,15 +67,21 @@ suite(
     assert.match(await p.textContent('.gtitle'), /Step 3/);
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');
-    await p.fill('#panel input', 'Follow the river.');
+    await p.fill('#panel .line', 'Follow the river.');
     await x.done();
-    // go back to step 1: later steps are dropped
+    // go back to step 1: later steps are dropped (asked first, in the game's own card — No keeps them)
     await p.click('.stepchip >> nth=0');
+    assert.match(await p.textContent('.askcard'), /Go back to step 1\?/);
+    await p.click('#askNo');
+    await p.waitForSelector('.askcard', { state: 'detached' });
+    assert.equal(await p.locator('.stepchip').count(), 3, 'No: nothing changes');
+    await p.click('.stepchip >> nth=0');
+    await p.click('#askYes');
     assert.match(await p.textContent('.gtitle'), /Step 1/);
     assert.match(await p.textContent('.strip.narr'), /begins to rain/);
     assert.equal(await p.locator('.stepchip').count(), 1);
     // clear steps: the turn starts over
-    await p.click('#clearSteps');
+    await p.click('#clearSteps'); // (no earlier step: nothing to ask)
     assert.equal(await p.textContent('.strip.narr'), '');
     assert.equal(await p.evaluate(() => document.querySelector('#stage .weather').className), 'weather');
     assert(await p.textContent('.card.told'), 'the Player’s request is still shown');
@@ -94,7 +100,7 @@ suite(
     }
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');
-    await p.fill('#panel input', 'Nine.');
+    await p.fill('#panel .line', 'Nine.');
     await x.done();
     assert.equal(await p.locator('.stepchip').count(), 9);
     await x.shot('s-1-nine-steps');
@@ -142,6 +148,7 @@ suite(
     await p.click('#foot .choices button:has-text("Go back")');
     await p.fill('#foot input', 'No thanks.');
     await toDirector();
+    assert.match(await p.textContent('.card.told'), /walks (up to|a few steps|across the room)/, 'the Player’s walk is told');
     sc = await x.last();
     assert.equal(sc.action, 'Go back');
     assert(Math.abs(sc.entities.find((e) => e.id === sc.heroId).x - 0.7) < 0.02);

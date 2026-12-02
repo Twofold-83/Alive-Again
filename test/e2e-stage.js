@@ -121,10 +121,10 @@ suite('E2E-STAGE', 3157, async (t) => {
     await D.done();
     await D.opt('Someone speaks');
     await D.p.click('#panel .grid button:not(.heroopt)');
-    await D.p.fill('#panel input', 'Welcome to the house on Ash Lane.');
+    await D.p.fill('#panel .line', 'Welcome to the house on Ash Lane.');
     await D.done();
     await D.opt('Narrate');
-    await D.p.fill('#panel input', 'Rain drums on the roof.');
+    await D.p.fill('#panel .line', 'Rain drums on the roof.');
     await D.done();
     await D.end();
     await P.p.waitForSelector('#foot button.go');
@@ -145,12 +145,12 @@ suite('E2E-STAGE', 3157, async (t) => {
     // two steps of lines, and the Player skips the film with a click
     await D.opt('Someone speaks');
     await D.p.click('#panel .grid button:not(.heroopt)');
-    await D.p.fill('#panel input', 'First: listen to me.');
+    await D.p.fill('#panel .line', 'First: listen to me.');
     await D.done();
     await D.p.click('#nextStep');
     await D.opt('Someone speaks');
     await D.p.click('#panel .grid button:not(.heroopt)');
-    await D.p.fill('#panel input', 'Second: the door is locked.');
+    await D.p.fill('#panel .line', 'Second: the door is locked.');
     await D.done();
     await D.end();
     await P.p.waitForFunction(() => /First/.test(document.querySelector('#stage .bubbles').textContent));
@@ -174,6 +174,35 @@ suite('E2E-STAGE', 3157, async (t) => {
   await drag(p, `#stage .ent[data-id="${mage}"]`, 0.75, 0.8);
   await x.toPlayer();
   await x.toDirector();
+  assert.match(await p.textContent('.card.told'), /waited — nothing done or said/, 'a Player’s turn of waiting is told as such');
+
+  /* keys on a picked thing: with Ctrl a key is the browser's; Undo takes one change back and keeps its tools open; a copy
+     stands beside it, on the stage */
+  const look = (id) =>
+    p.evaluate(async (i) => {
+      const e = (await import('/core/state.js')).app.draft.entities.find((x) => x.id === i);
+      return e && { x: e.x, y: e.y, scale: e.scale, rot: e.rot, flip: !!e.flip };
+    }, id);
+  const picked = () => p.evaluate(async () => (await import('/core/state.js')).app.selId);
+  await p.locator(`#stage .ent[data-id="${mage}"]`).click({ force: true });
+  await p.waitForSelector('.thingbtns');
+  await p.mouse.move(2, 2);
+  const m0 = await look(mage);
+  for (const k of ['Control+f', 'Control+-', 'Control+=', 'Alt+r']) await p.keyboard.press(k);
+  assert.deepEqual(await look(mage), m0, 'Ctrl/Alt and a letter: the browser’s shortcut, the thing is left alone');
+  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('+');
+  await p.keyboard.press('Control+z');
+  const m1 = await look(mage);
+  assert(m1.x > m0.x && m1.scale === m0.scale, 'Undo took back the last change only');
+  assert.equal(await picked(), mage, 'Undo keeps the thing picked');
+  await p.waitForSelector('.thingbtns'); // ...and its tools open
+  await p.click('.thingbtns button:has-text("Copy")');
+  const copy = await picked(),
+    c1 = await look(copy);
+  assert(copy !== mage && c1.x > 0.04 && c1.x < 0.96 && Math.abs(c1.x - m1.x) > 0.05, `the copy stands beside it, on the stage (${c1.x})`);
+  await p.keyboard.press('Control+z');
+  assert.equal(await look(copy), undefined, 'Undo takes the copy away again');
 
   /* a plain drag happens at once when the step plays; a chosen move walks */
   const hero = await p.evaluate(() => document.querySelector('#stage .ent.hero').dataset.id);
@@ -206,6 +235,22 @@ suite('E2E-STAGE', 3157, async (t) => {
     'it glides from where it stood: ' + JSON.stringify(tr),
   );
   await x.done();
+
+  /* the camera is the film's: it leans in as the turn plays; the Player's turn, and the Director's next, see the whole stage */
+  await x.opt('Camera');
+  await p.click('[data-zoom="2"]');
+  await x.done();
+  await p.evaluate(() => {
+    window.__zoomed = false;
+    window.__zw = setInterval(() => {
+      if (/scale\(2\)/.test(document.querySelector('#stage .world').style.transform)) window.__zoomed = true;
+    }, 40);
+  });
+  await x.toPlayer();
+  assert(await p.evaluate(() => (clearInterval(window.__zw), window.__zoomed)), 'the camera leans in as the turn plays');
+  await p.waitForFunction(() => !/scale/.test(document.querySelector('#stage .world').style.transform)); // the Player's turn: whole
+  await x.toDirector();
+  assert.equal(await p.evaluate(async () => (await import('/core/state.js')).app.draft.cam), null, 'the next turn starts without the old camera');
 
   /* a figure holds a sword; in the next step it raises the arm: the sword stays in the hand on every frame */
   await stageIt(x, (d, newEntity, holdAs) => {

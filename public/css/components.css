@@ -167,6 +167,35 @@
   text-align: center;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   border: 1px solid var(--line);
+  pointer-events: none; /* a note, never in the way of a press */
+}
+
+/* the game's own question (core/ask.js): a small card over everything, the rest dimmed behind it */
+.askov {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ask);
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.askcard {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 2px solid;
+  border-color: var(--bevel-up);
+  box-shadow: 4px 4px 0 var(--black);
+}
+.askcard p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.25;
 }
 
 /* the kind-of-story picker (start screen and story settings) */

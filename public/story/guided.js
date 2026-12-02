@@ -23,13 +23,16 @@
  *   view(fn)    a change to what the panel shows only (a tab, a filter, a pen)
  * A screen only draws: it changes nothing while it is being drawn.
  */
-import { allItems, assetLabel } from '../core/catalog.js';
+import { allItems, assetLabel, plainName } from '../core/catalog.js';
 import { inStory } from '../build/spriteed.js';
 import { h, clamp, add } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
 import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
 import { guidedCtx } from './director.js';
+import { app } from '../core/state.js';
+import { ask } from '../core/ask.js';
+import { isPhone } from '../shell/device.js';
 
 /**
  * Where the Director is in the menu, and what the open screens remember.
@@ -90,6 +93,11 @@ export const G = {
   },
 };
 /** A new step (or Undo, or a new turn): the menu starts over; the Director's own choices stay. */
+/** After Undo: can the open screen stay? Yes while the thing it is about (and the one picked on the stage) is still there. */
+export function screenStays(d) {
+  const there = (id) => !id || d.entities.some((e) => e.id === id);
+  return there(G.sel) && there(app.selId);
+}
 export function resetGuided() {
   Object.assign(G, { path: [], sel: null, log: [], step: stepState() });
   returnGifts();
@@ -178,6 +186,43 @@ export function guidedMark(exitId) {
     G.step.exit = exitId;
   }
 }
+/** In a box for one line of words (said, narrated), Enter finishes it rather than starting a new line. */
+export function endOnEnter(ev) {
+  if (ev.key !== 'Enter') return;
+  ev.preventDefault();
+  ev.target.blur();
+}
+/** The first letter in capitals: a name at the start of a sentence. */
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+/** The library things a search finds: every word typed, in any order and with any spaces between (a plural finds the
+ * thing too), the best first — all the words found before some of them, a word in what it is (its id) before one only
+ * in its description. At most 150. */
+export function findItems(typed) {
+  const words = (typed || '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+  if (!words.length) return [];
+  const scored = [],
+    has = (list, w) => list.some((x) => x.startsWith(w)); // a word as it begins: "chair" finds chairs, "old" not golden
+  for (const i of allItems()) {
+    const desc = i.name.toLowerCase().split(/[\s,]+/),
+      id = i.asset.slice(2).split('-');
+    let found = 0,
+      named = 0;
+    for (const w of words)
+      if (has(desc, w)) {
+        found++;
+        if (has(id, w)) named++;
+      }
+    if (found) scored.push([found * 10 + named * 15, i]); // what it is counts most: "big door" finds doors first
+  }
+  return scored
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 150)
+    .map(([, i]) => i);
+}
 export function short(s, n = 28) {
   return s.length > n ? s.slice(0, n) + '…' : s;
 }
@@ -197,8 +242,8 @@ function stepBar(c, d, stepNo) {
           {
             class: 'stepchip',
             title: 'Go back to this step (later steps are removed)',
-            onclick: () => {
-              if (confirm(`Go back to step ${i + 1}? Steps after it will be removed.`)) c.gotoStep(i);
+            onclick: async () => {
+              if (await ask(`Go back to step ${i + 1}? The steps after it are removed.`, { yes: 'Go back' })) c.gotoStep(i);
             },
           },
           String(i + 1),
@@ -214,26 +259,50 @@ function stepBar(c, d, stepNo) {
     h(
       'div',
       { class: 'row' },
-      h('button', { class: 'grow', id: 'previewBtn', onclick: c.preview }, c.cutting() ? '■ Stop' : '▶ Preview turn'),
+      h(
+        'button',
+        { class: 'grow', id: 'previewBtn', onclick: c.preview },
+        c.cutting() ? '■ Stop' : ['▶ Preview', h('span', { class: 'long' }, ' turn')],
+      ),
       h(
         'button',
         { class: 'grow', id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
         '↶ Undo',
       ),
-      h('button', { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() }, '⟲ Reset step'),
+      h(
+        'button',
+        { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() },
+        '⟲ Reset',
+        h('span', { class: 'long' }, ' step'),
+      ),
       h(
         'button',
         {
           class: 'grow',
           id: 'clearSteps',
           title: 'Start the whole turn over',
-          onclick: () => {
-            if (d.steps.length === 0 || confirm('Remove every step of this turn and start over?')) c.clearSteps();
+          onclick: async () => {
+            if (d.steps.length === 0 || (await ask('Remove every step of this turn and start over?', { yes: 'Start over', danger: true })))
+              c.clearSteps();
           },
         },
-        'Clear steps',
+        'Clear',
+        h('span', { class: 'long' }, ' steps'),
       ),
     ),
+  );
+}
+
+/** Setting a stage (before the story begins, preparing a campaign, on the workbench): nothing is played, so no steps —
+ * but Undo, on every screen. */
+function setupBar(c, S) {
+  const what =
+    S.prep && !S.testing ? 'Preparing — saved as you go' : c.bench && c.bench() ? 'Another stage — unseen until saved' : 'Setting the stage';
+  return h(
+    'div',
+    { class: 'setupbar' },
+    h('small', { class: 'dim' }, what),
+    h('button', { id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo'),
   );
 }
 
@@ -244,7 +313,11 @@ export function buildGuided(p, c) {
     top = G.path[G.path.length - 1] || '';
   const sel = d.entities.find((e) => e.id === G.sel);
   const me = d.entities.find((e) => e.id === d.heroId);
-  const lab = (e) => assetLabel(e.asset);
+  /* what a thing is called: its name once it has one — in a sentence "the hospital cot", at its start "The hospital
+     cot", as a heading "Hospital cot" */
+  const lab = (e) => e.name || assetLabel(e.asset),
+    Lab = (e) => cap(lab(e)),
+    title = (e) => e.name || plainName(e.asset) || cap(assetLabel(e.asset));
   const setup = S.turn === 0 || !!(c.bench && c.bench()), // before the story begins (and on the workbench) the Director only sets a stage: nothing is logged or played
     stepNo = d.steps.length + 1;
   if (p._gpath !== G.path.join('>') + G.sel) {
@@ -311,7 +384,7 @@ export function buildGuided(p, c) {
       c.redraw();
     };
 
-  if (!setup) add(p, stepBar(c, d, stepNo));
+  add(p, setup ? setupBar(c, S) : stepBar(c, d, stepNo));
 
   /* ---------- building blocks ---------- */
   const head = (title, sub) =>
@@ -417,7 +490,13 @@ export function buildGuided(p, c) {
       }),
     );
   };
-  const sayInput = (ph) => h('input', { placeholder: ph, maxlength: 160, value: sel.say, enterkeyhint: 'done', ...typed((v) => (sel.say = v)) });
+  /** A line someone says: two lines high, so all of it can be read back while typing (Enter finishes it). */
+  const sayInput = (ph) =>
+    h(
+      'textarea',
+      { class: 'line', rows: 2, placeholder: ph, maxlength: 160, enterkeyhint: 'done', onkeydown: endOnEnter, ...typed((v) => (sel.say = v)) },
+      sel.say || '',
+    );
   const pickSel = (list, key, title) =>
     h(
       'select',
@@ -434,7 +513,7 @@ export function buildGuided(p, c) {
   const walk = (label, x, y) => {
     // an automatic move, timed by distance
     const ms = clamp(Math.hypot(x - sel.x, y - sel.y) * 3200, 500, 3000);
-    if (c.autoTrack(sel, [[ms, x, y]])) done(`${lab(sel)} ${label}`);
+    if (c.autoTrack(sel, [[ms, x, y]])) done(`${Lab(sel)} ${label}`);
   };
   /** Enter: start outside the screen and walk to where the thing stands now. */
   const comeIn = (fromX) => {
@@ -452,9 +531,9 @@ export function buildGuided(p, c) {
     const e = c.addEntity(asset);
     if (e) {
       /* stay in the list: put out as many things as you like, drag them into place; pressing one on the stage opens its settings */
-      if (!setup) G.log.push(`${lab(e)} appears`);
+      if (!setup) G.log.push(`${Lab(e)} appears`);
       c.select(e.id);
-      c.toast(`${lab(e)} is on the stage — drag it into place, press it for its settings`);
+      c.toast(`${title(e)} is on the stage — drag it into place, or press it for its tools`);
       c.rebuild();
     }
   };
@@ -463,14 +542,15 @@ export function buildGuided(p, c) {
   const itemGrid = (items, onPick) => h('div', { class: 'grid' }, itemButtons(items, onPick));
   const searchGrid = (onPick, ph) => {
     const grid = h('div', { class: 'grid' });
+    /* after a pick the box keeps the typing (on a computer: a phone would bring its keyboard back over the stage) */
+    const pick = (i) => {
+      onPick(i);
+      if (!isPhone()) setTimeout(() => (p.querySelector('input[type=search]') || { focus() {} }).focus());
+    };
     const fill = () => {
-      const q = G.step.q.trim().toLowerCase();
-      const items = q
-        ? allItems()
-            .filter((i) => i.name.includes(q))
-            .slice(0, 150)
-        : [];
-      grid.replaceChildren(...itemButtons(items, onPick));
+      const items = findItems(G.step.q);
+      grid.replaceChildren(...itemButtons(items, pick));
+      const q = G.step.q.trim();
       if (q && !items.length) grid.append(h('p', { class: 'dim', style: 'grid-column:1/-1;margin:4px' }, 'Nothing found.'));
     };
     fill();
@@ -499,6 +579,8 @@ export function buildGuided(p, c) {
     sel,
     me,
     lab,
+    Lab,
+    title,
     setup,
     stepNo,
     home,

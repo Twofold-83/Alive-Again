@@ -312,6 +312,16 @@
 #spriteed {
   z-index: calc(var(--z-bench) + 2);
 }
+#spriteed header {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 12px; /* the title, then what is being drawn: words apart */
+}
+#sizePresets button {
+  flex: none;
+  white-space: nowrap; /* "1 × 1" on one line */
+  padding: 2px 10px;
+}
 .spritebody {
   display: flex;
   flex-wrap: wrap;

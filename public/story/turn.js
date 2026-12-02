@@ -22,6 +22,9 @@ import { refreshOverview } from '../build/overview.js';
 import { refreshSaveLoad } from '../build/saveload.js';
 import { benchAtTurnEnd, benchGone, syncBench } from './bench.js';
 import { showEnding, endingGone } from './ending.js';
+import { flushTrees } from './dialogue-ui.js';
+import { flushCloseups } from './closeup-ui.js';
+import { flushInfo } from './director.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -42,6 +45,7 @@ export function onState(s) {
     app.submitting = false;
     resetTurnUi();
     closeAll('turn'); // menus, notes and cards of the turn that is over
+    document.querySelector('#toast').hidden = true; // and a note about it ("drag it into place…"): the moment has passed
     resetGuided();
     if (!benchWaits) {
       benchGone(); // (a story that ended put the workbench away: its copy is kept for later)
@@ -136,6 +140,10 @@ function queueFight(f) {
   );
 }
 
+/** Changes of the campaign still waiting for the typing to stop (a dialogue tree, a close-up, the title screen) go
+ * before the turn does: one person playing both sides hands the Director's seat over with it, and a test starts from them. */
+const sendWaiting = () => Promise.all([flushTrees(), flushCloseups(), flushInfo()]);
+
 export async function submit() {
   if (app.submitting || !myTurn() || app.bench) return; // (from the workbench, the way back to the live stage comes first)
   skipCut(true);
@@ -145,8 +153,10 @@ export async function submit() {
   app.submitting = true;
   render();
   audio.sfx('send');
+  const turn = app.S.turn;
+  await sendWaiting();
+  if (!app.submitting || !app.S || app.S.turn !== turn) return; // the clock handed the turn over meanwhile
   const d = app.draft,
-    turn = app.S.turn,
     me = hero(d),
     roll = d.rollWant || 0;
   const body =
@@ -197,6 +207,7 @@ export async function testPlay(stop, from = 'here') {
     if (app.submitting || !directing()) return;
     app.submitting = true;
     render();
+    await sendWaiting();
     const saved = await flushSave();
     if (saved) await mirror();
     if (!saved) {

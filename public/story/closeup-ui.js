@@ -34,6 +34,8 @@ export function saveCloseups(now) {
     push();
   }, 500);
 }
+/** A change of the close-ups still waiting goes now (the turn is about to be handed over). */
+export const flushCloseups = () => (saveT ? saveCloseups(true) : null);
 
 const frames = { player: null, editor: null }; // each picture frame is made once; the editor's has its drag wired in
 /** Called on every render: puts the right close-up over the stage, or takes it away. */

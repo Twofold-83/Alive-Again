@@ -8,6 +8,7 @@
  * the frame being animated and the line of the message window), not the outcome the server already knows.
  */
 import { h } from '../core/dom.js';
+import { ask } from '../core/ask.js';
 import { send } from '../core/net.js';
 import { app, isHotseat } from '../core/state.js';
 import { glyphNode } from '../core/picture.js';
@@ -250,8 +251,9 @@ export function watchCard() {
             {
               id: 'liveOff',
               class: 'danger',
-              onclick: () => {
-                if (confirm('Call the battle off? Nobody wins; the turn comes to you.')) direct('stop');
+              onclick: async () => {
+                if (await ask('Call the battle off? Nobody wins; the turn comes to you.', { yes: 'Call it off', no: 'Fight on', danger: true }))
+                  direct('stop');
               },
             },
             'Call it off',

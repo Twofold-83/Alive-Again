@@ -2,6 +2,7 @@
  * changes them on their turn; the Player picks an item to use. */
 import { h, clamp, rid, $ } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
+import { askText } from '../core/ask.js';
 import { app, shown, mods, directing, heroTurn } from '../core/state.js';
 import { changed, changedQuiet } from './draft.js';
 import { oneAction } from './walk.js';
@@ -57,10 +58,10 @@ export function renderSheet() {
           'button',
           {
             class: 'chip add',
-            onclick: () => {
-              const name = (prompt('Name of the stat, e.g. “Armor”') || '').trim().slice(0, 20);
+            onclick: async () => {
+              const name = ((await askText('Name of the new stat:', { placeholder: 'e.g. Armor', maxlength: 20 })) || '').slice(0, 20);
               if (!name) return;
-              const max = parseInt(prompt('Maximum value? Leave empty for no maximum.') || '', 10);
+              const max = parseInt((await askText(`Highest “${name}” can go? Leave it empty for no maximum.`, { type: 'number' })) || '', 10);
               sc.sheet.stats.push({ id: rid(), name, value: Number.isFinite(max) ? max : 0, max: Number.isFinite(max) ? max : null });
               changedQuiet();
             },
@@ -98,7 +99,8 @@ export function renderSheet() {
         ),
       );
     }
-    if (!sc.sheet.inv.length) kids.push(h('span', { class: 'dim small' }, edit ? 'empty — select something on stage and tap “Give”' : 'empty'));
+    if (!sc.sheet.inv.length)
+      kids.push(h('span', { class: 'dim small' }, 'empty', edit && h('span', { class: 'hint' }, ' — select something on stage and tap “Give”')));
   }
   el.hidden = !kids.length;
   el.replaceChildren(...kids.filter(Boolean));

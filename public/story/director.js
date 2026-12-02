@@ -3,13 +3,14 @@
 import { isDoll } from '../core/dolls.js';
 import { openDollMaker } from '../build/dollmaker.js';
 import { loadImage } from '../build/overlay.js';
-import { normScene, newEntity, freeSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
+import { normScene, newEntity, freeSpot, besideSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
 import { assetName } from '../core/catalog.js';
 import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
 import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
 import { act, send } from '../core/net.js';
+import { ask, askText } from '../core/ask.js';
 import { kept, getPictures, enterRoom } from '../core/kept.js';
 import {
   heroFrom,
@@ -88,9 +89,11 @@ function setInfo(info, later) {
     send('settings', { info }).finally(() => {
       if (infoNow === info) infoNow = null;
     });
-  if (later) infoWait = setTimeout(go, 500);
-  else go();
+  infoWait = later ? setTimeout(() => ((infoWait = 0), go()), 500) : 0;
+  if (!later) return go();
 }
+/** The title screen still waiting for the typing to stop goes now (the turn is about to be handed over). */
+export const flushInfo = () => (infoWait ? setInfo(infoNow) : null);
 export function removeEntity(e) {
   app.draft.entities = app.draft.entities.filter((x) => x !== e);
   dropTrack(e.id);
@@ -167,6 +170,7 @@ export const guidedCtx = {
   changed: () => changed(),
   changedQuiet: () => changedQuiet(),
   addEntity: (a) => addEntity(a),
+  copy: (e) => copyEntity(e),
   removeEntity: (e) => removeEntity(e),
   giveItem: (x) => giveItem(x),
   giveToPlayer: (e) => giveToPlayer(e),
@@ -182,9 +186,10 @@ export const guidedCtx = {
   shareLink: () => shareLink(),
   openStory: () => openStory(),
   /** Back to the start screen — asked first when the last changes could not be saved. */
-  leave: () => {
+  leave: async () => {
     const st = app.saveState;
-    if (st.now === 'error' && !confirm(`Some changes are not saved in the story (${st.why}). Leave anyway?`)) return;
+    if (st.now === 'error' && !(await ask(`Some changes are not saved in the story (${st.why}). Leave anyway?`, { yes: 'Leave', danger: true })))
+      return;
     leave();
   },
   idea: () => toast('' + IDEAS[Math.floor(Math.random() * IDEAS.length)]),
@@ -398,6 +403,31 @@ function mapCtx() {
         : null,
   };
 }
+/* ---------- the clock holds while the Director works on the campaign, aside from the turn ---------- */
+const EDITORS = ['#overview', '#saveload', '#spriteed', '#dollmaker']; // full-screen: the Overview, Save / Load, the makers
+/** On their turn, the Director works on the campaign rather than the turn: a dialogue tree, a close-up, the Campaign
+ * Overview, Save / Load, a drawing, a character. (Another stage on the workbench holds the clock by itself.) */
+function workingAside() {
+  if (!directing() || app.bench) return false;
+  if (G.path.includes('dialogue') || G.path.includes('closeup')) return true;
+  return EDITORS.some((sel) => {
+    const el = document.querySelector(sel);
+    return !!el && !el.hidden;
+  });
+}
+let asideAsked = null;
+/** Four times a second (shell/chrome.js): the server hears when that starts and when it stops — the turn's clock holds
+ * meanwhile (server/clock.js), as both sides see by "(paused)". */
+export function syncAside() {
+  const S = app.S;
+  if (!S || S.ended || S.rpg || S.you !== 'director') return;
+  const want = S.remainingMs != null && workingAside(); // (no clock: nothing to hold)
+  if (want === !!S.aside) return void (asideAsked = null);
+  if (asideAsked === want) return; // asked already: the answer comes with the next state
+  asideAsked = want;
+  send('aside', { on: want }).finally(() => (asideAsked = null));
+}
+
 /** The map: the Campaign Overview on its Map tab. */
 export function showMap() {
   showOverview('map');
@@ -449,8 +479,12 @@ async function sceneSave() {
     toast(`“${doc.name}” is saved in “${camp.name}” — in this game, and in your library`);
     return true;
   }
-  const name = prompt('This place is no scene of the campaign yet. Its name on the map:', `Scene ${(app.S.scenes || []).length + 1}`);
-  if (!name || !name.trim()) return false;
+  const name = await askText('This place is no scene of the campaign yet. Its name on the map:', {
+    value: `Scene ${(app.S.scenes || []).length + 1}`,
+    maxlength: 40,
+    yes: 'Save',
+  });
+  if (!name) return false;
   scene.entities = scene.entities.filter((e) => !without.includes(e.id));
   const add = { id: rid(), name: name.trim().slice(0, 40), mx: 0.5, my: 0.5, scene };
   if (!mapOp({ op: 'add', doc: add })) return false;
@@ -594,11 +628,11 @@ function changeHeroLook(then) {
 
 /* ---------- Save / Load: every save and every load ---------- */
 /** Leaving a game being played for another story is asked first (a campaign being prepared is saved already). */
-const mayLeave = () =>
+const mayLeave = async () =>
   preparing() ||
   isTesting() ||
   app.S.turn === 0 ||
-  confirm('Leave this game for another story? You can come back to it from the start screen (Continue).');
+  ask('Leave this game for another story? You can come back to it from the start screen (Continue).', { yes: 'Leave', no: 'Stay' });
 /**
  * Save / Load (build/saveload.js): every save and every load — this stage and its variations, rooms, cast set-ups,
  * places, campaigns, games, files. The stage is saved first while preparing.
@@ -642,8 +676,8 @@ export function showSaveLoad(tab = 'stage') {
       setCamp: (patch) => setCamp(patch),
       campaign,
       saveGame: (name, toFile) => saveGame(name, toFile),
-      start: (entry, how) => mayLeave() && startCampaign(entry, how, app.S.rules.type),
-      resume: (save, mode) => mayLeave() && continueSave(save, mode),
+      start: async (entry, how) => (await mayLeave()) && startCampaign(entry, how, app.S.rules.type),
+      resume: async (save, mode) => (await mayLeave()) && continueSave(save, mode),
       campaignFile: (entry) => campaignFile(entry),
       chip: () => (preparing() || app.bench ? saveChip() : null),
       toast,
@@ -859,6 +893,14 @@ function showDollMaker(edit, then) {
           },
         ].filter(Boolean),
   });
+}
+/** A copy of a thing (Copy in its tools, Ctrl+D): beside it on free ground, picked, without its line. */
+export function copyEntity(src) {
+  if (app.draft.entities.length >= MAX_ENTITIES) return void toast('The stage is full');
+  const k = { ...clone(src), id: rid(), ...besideSpot(app.draft, src), say: '' };
+  app.draft.entities.push(k);
+  app.selId = k.id;
+  return k;
 }
 function addEntity(asset) {
   if (app.draft.entities.length >= MAX_ENTITIES) return void toast('The stage is full');

@@ -5,6 +5,9 @@ import { G, short } from '../../guided.js';
 import { section } from '../scene/mood.js';
 import { pendingCards } from './pending.js';
 
+/** "1 picture", "3 pictures". */
+const count = (list, one) => `${(list || []).length} ${(list || []).length === 1 ? one : one + 's'}`;
+
 export function screenRoot(kit) {
   const { p, c, d, S, setup, stepNo, enter, opt, note } = kit;
   const prep = S.prep && !S.testing, // a campaign is being prepared: no turns, nothing is played
@@ -41,8 +44,6 @@ export function screenRoot(kit) {
         ),
     ),
   );
-  if (setup)
-    add(p, h('div', { class: 'row' }, h('button', { class: 'grow', id: 'undoBtn', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo')));
   const m = c.mods(),
     adventure = S.rules.type === 'adventure',
     sheet = m.inventory || m.stats || m.dice || adventure;
@@ -69,8 +70,11 @@ export function screenRoot(kit) {
       section(`For ${S.names.player}`),
       step && sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&
-        opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
-      opt('feather', 'Dialogue trees', `${(S.dialogue || []).length} conversations — lines, answers, own words`, () => enter('dialogue')),
+        opt('magnifier', 'Close-ups', `${count(S.closeups, 'picture')} to investigate — hot spots, things, actions`, () => enter('closeup')),
+      opt('feather', 'Dialogue trees', `${count(S.dialogue, 'conversation')} — lines, answers, own words`, () => {
+        G.step.dlg = ''; // from the menu: the list of them all (a being's tools open its own)
+        enter('dialogue');
+      }),
       step && opt('question', `Ask ${S.names.player}`, 'Choices, a roll, a place, a target…', () => enter('ask')),
       step && opt('camera', 'Camera', 'Zoom in on something', () => enter('camera')),
       step &&
@@ -93,7 +97,7 @@ export function screenRoot(kit) {
           () => c.pickStage(),
         ),
       section('Makers and settings'),
-      step && opt('robot', 'Tell Claude', 'Describe it, Claude stages it', () => enter('claude')),
+      step && S.claude && opt('robot', 'Tell Claude', 'Describe it, Claude stages it', () => enter('claude')), // only where the game is connected to Claude
       opt('doll', 'Character maker', 'Build a person: head, body, arms, legs', () => c.dollMaker()),
       opt('paint-can', 'Sprite editor', 'Draw your own things, pixel by pixel', () => enter('add:own')),
       opt('cog', 'Story settings', 'Type, rules, time, invite', () => enter('rules')),

@@ -9,11 +9,13 @@ import { inHand, tiedAt, nudgeTie, holdAs, resetTie } from '../../hold.js';
 /* ================= clickable: the Player's actions on it, and what they are shown at once ================= */
 const VERBS = ['Look at', 'Use', 'Open', 'Talk to', 'Pick up', 'Push', 'Read', 'Attack']; // the action bar's own words
 
+const MAX_VERBS = 6, // as many actions as a thing may offer (shared/scene-schema.js keeps no more)
+  FULL = 'At most six actions — switch one off to offer another';
 export function screenActive(kit) {
-  const { p, c, S, sel, lab, head, doneBtn, edit, field, toggle, chipRow, label } = kit;
+  const { p, c, S, sel, Lab, title, head, doneBtn, edit, field, toggle, chipRow, label } = kit;
   if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   head(
-    `${lab(sel)}: can the Player click it?`,
+    `${title(sel)}: can the Player click it?`,
     `${S.names.player} sees its name when pointing at it, and can click it to choose one of the actions you allow.`,
   );
   const on = !!sel.active;
@@ -32,13 +34,24 @@ export function screenActive(kit) {
       custom = h('input', { placeholder: 'Your own action…', maxlength: 16 });
     add(
       p,
-      field({ id: 'activeName', placeholder: 'Its name, e.g. “Old oak chest”', maxlength: 40, value: sel.name, set: (v) => (sel.name = v) }),
-      label('Actions offered'),
+      field({
+        id: 'activeName',
+        placeholder: 'Its name, e.g. “Old oak chest”',
+        maxlength: 40,
+        value: sel.name,
+        set: (v) => {
+          sel.name = v;
+          const t = p.querySelector('.ghead b');
+          if (t) t.textContent = `${title(sel)}: can the Player click it?`; // the heading follows the name
+        },
+      }),
+      label('Actions offered — up to six'),
       chipRow(
         [...new Set([...VERBS, ...a.verbs])].map((v) => [v, v]),
         a.verbs,
         edit((v) => {
-          a.verbs = a.verbs.includes(v) ? a.verbs.filter((x) => x !== v) : [...a.verbs, v].slice(0, 6);
+          if (!a.verbs.includes(v) && a.verbs.length >= MAX_VERBS) return void c.toast(FULL);
+          a.verbs = a.verbs.includes(v) ? a.verbs.filter((x) => x !== v) : [...a.verbs, v];
           for (const k of Object.keys(a.re || {})) if (!a.verbs.includes(k)) delete a.re[k]; // no answer to an action that is gone
         }),
         { multi: true },
@@ -55,7 +68,8 @@ export function screenActive(kit) {
           {
             onclick: () => {
               const v = custom.value.trim();
-              if (v && a.verbs.length < 6) {
+              if (v && a.verbs.length >= MAX_VERBS) c.toast(FULL);
+              else if (v && !a.verbs.includes(v)) {
                 a.verbs.push(v);
                 c.rebuild();
               }
@@ -90,7 +104,7 @@ export function screenActive(kit) {
       onclick: edit(() => (sel.near = !sel.near)),
     }),
     sel.near && label(`Their walk stops there, both shake, “Something happened!” — and the turn comes straight to you. It works once.`),
-    doneBtn(() => (sel.active ? `${sel.name || lab(sel)} can be clicked` : ''), { back: true }),
+    doneBtn(() => (sel.active ? `${Lab(sel)} can be clicked` : ''), { back: true }),
   );
 }
 
@@ -105,7 +119,8 @@ function reaction(kit, a, v) {
     h('b', {}, `If they ${v.toLowerCase()}`),
     field({
       'data-re': v,
-      placeholder: 'show this text… (leave empty: you answer yourself)',
+      placeholder: 'Text shown at once — empty: you answer',
+      title: 'What the Player is shown at once — leave it empty and you answer on your turn',
       maxlength: 240,
       value: now.text,
       set: (t) => (re().text = t),
@@ -172,12 +187,12 @@ export function pickTie(id, { d, sel }) {
 }
 
 export function screenTie(kit) {
-  const { p, d, sel, lab, head, doneBtn, edit, entityGrid, seg, segButtons, label } = kit;
+  const { p, d, sel, lab, Lab, head, doneBtn, edit, entityGrid, seg, segButtons, label } = kit;
   if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   const par = sel.tie && d.entities.find((e) => e.id === sel.tie.to);
   const held = par && inHand(par, sel);
   head(
-    par ? `${lab(sel)} is tied to ${lab(par)}` : `Tie ${lab(sel)} to…`,
+    par ? `${Lab(sel)} is tied to ${lab(par)}` : `Tie ${lab(sel)} to…`,
     !par
       ? 'Pick who or what carries it: here, or by clicking on the stage.'
       : held
@@ -264,7 +279,7 @@ export function screenTie(kit) {
         'Untie',
       ),
     ),
-    doneBtn(() => (sel.tie && par ? `${lab(sel)} is tied to ${lab(par)}` : ''), { back: true }),
+    doneBtn(() => (sel.tie && par ? `${Lab(sel)} is tied to ${lab(par)}` : ''), { back: true }),
   );
 }
 
@@ -284,7 +299,7 @@ export function screenBase(kit) {
     b = sel.base || { dy: 0, d: 0.5 };
   const set = (patch) => edit(() => (sel.base = { ...b, ...patch }));
   head(
-    `Base point of ${sel.name || lab(sel)}`,
+    `Base point of ${lab(sel)}`,
     'The yellow strip is the floor it stands on. Things with a lower strip are drawn in front; a solid thing cannot be walked through where its strip lies.',
   );
   add(

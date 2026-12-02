@@ -2,7 +2,7 @@
  * walking, pointing, choosing (Player). */
 import { paintAt } from './screens/scene/room.js';
 import { battleCmd } from './battle-ui.js';
-import { clamp, clone, rid, r3, toast, capture } from '../core/dom.js';
+import { clamp, rid, r3, toast, capture } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app, isAdventure, playerMode } from '../core/state.js';
 import { G, guidedPick, guidedMark, guidedAnswers } from './guided.js';
 import { changed, rebuild, undo } from './draft.js';
@@ -14,7 +14,7 @@ import { mapOpen } from '../build/map.js';
 import { topModal } from '../core/overlay.js';
 import { skipCut } from './cuts.js';
 import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
-import { removeEntity } from './director.js';
+import { removeEntity, copyEntity } from './director.js';
 import { tiedAt, tieAt, inHand } from './hold.js';
 import { stageDown, thingClick } from './actionbar.js';
 
@@ -271,11 +271,9 @@ function onKey(ev) {
   }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd' && !typing && directing() && app.selId) {
     ev.preventDefault();
-    const src = app.draft.entities.find((e) => e.id === app.selId);
-    if (src) {
-      const k = { ...clone(src), id: rid(), x: clamp(src.x + 0.08, 0, 1), say: '' };
-      app.draft.entities.push(k);
-      app.selId = k.id;
+    const src = app.draft.entities.find((e) => e.id === app.selId),
+      k = src && copyEntity(src); // the same as Copy in its tools
+    if (k) {
       guidedPick(k.id);
       rebuild();
     }
@@ -285,7 +283,8 @@ function onKey(ev) {
     ev.preventDefault();
     submit();
   } else if (ev.key === 'Escape' && app.cut) skipCut();
-  else if (!typing && directing() && app.selId && stageTool() !== 'closeup') {
+  else if (!typing && directing() && app.selId && stageTool() !== 'closeup' && !(ev.ctrlKey || ev.metaKey || ev.altKey)) {
+    // (with Ctrl, Cmd or Alt the key is the browser's: find, reload, zoom)
     const sel = app.draft.entities.find((e) => e.id === app.selId);
     if (!sel) return;
     const step = ev.shiftKey ? 0.05 : 0.01;

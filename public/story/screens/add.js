@@ -1,6 +1,7 @@
 /* "Add something": the pixel-art library by branch, by setting, by search, and my own things. */
 import { PIXEL, catsWithOwn, OWN } from '../../core/catalog.js';
 import { h, add } from '../../core/dom.js';
+import { ask } from '../../core/ask.js';
 import { ENVIRONMENTS, OBJECT_CATS, environmentItems } from '../../shared/environments.js';
 import { G } from '../guided.js';
 import { glyphNode } from '../../core/picture.js';
@@ -10,7 +11,27 @@ import { openSpriteEditor, forgetOwn } from '../../build/spriteed.js';
 function groupCats(g) {
   /* things that belong to a setting are found under Environment; Objects holds what fits no setting, and my own */
   if (g === 'thing') return catsWithOwn(g).filter((c) => OBJECT_CATS.includes(c.id.replace(/^px-/, '')) || ['px-campaign', 'px-own'].includes(c.id));
-  return catsWithOwn(g);
+  if (g !== 'char') return catsWithOwn(g);
+  /* beings: people and creatures of no setting first, then each setting's creatures in the order of the settings */
+  const rank = (c) => {
+    const id = c.id.replace(/^px-/, ''),
+      at = ENVIRONMENTS.findIndex((e) => 'be-' + e.id === id);
+    return id.startsWith('be-') ? 100 + (at < 0 ? 99 : at) : id.startsWith('ord-') ? 300 : 0;
+  };
+  return catsWithOwn(g)
+    .map((c, n) => [rank(c), n, c])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map(([, , c]) => c);
+}
+/** A long row of tabs is a box of about two rows that scrolls (the pictures come right under it): the chosen tab is
+ * brought into view in it. */
+function tabBox(row) {
+  if (!row.classList.contains('chipbox')) return row;
+  requestAnimationFrame(() => {
+    const on = row.querySelector('.on');
+    if (on) row.scrollTop = Math.max(0, on.offsetTop - 3);
+  });
+  return row;
 }
 
 export function screenAdd(kit) {
@@ -49,10 +70,13 @@ export function screenAddChar(kit) {
   if (cats.length > 1)
     add(
       p,
-      chipRow(
-        cats.map((x) => [x.id, x.label]),
-        cat.id,
-        view((id) => (G.step.cat = id)),
+      tabBox(
+        chipRow(
+          cats.map((x) => [x.id, x.label.replace(/^Ordinary:\s*/, '')]), // ("Ordinary: Animals" is just Animals here)
+          cat.id,
+          view((id) => (G.step.cat = id)),
+          { extra: cats.length > 10 ? 'chipbox' : '' },
+        ),
       ),
     );
   add(
@@ -67,11 +91,13 @@ export function screenAddEnv(kit) {
   const env = ENVIRONMENTS.find((e) => e.id === G.keep.env) || ENVIRONMENTS[0],
     cats = catsWithOwn();
   head('Environment', 'Pick a setting, then put its things on the stage.');
-  const envChips = chipRow(
-    ENVIRONMENTS.map((e) => [e.id, e.name]),
-    env.id,
-    view((id) => (G.keep.env = id)),
-    { attr: 'data-env', extra: 'envchips' },
+  const envChips = tabBox(
+    chipRow(
+      ENVIRONMENTS.map((e) => [e.id, e.name]),
+      env.id,
+      view((id) => (G.keep.env = id)),
+      { attr: 'data-env', extra: 'envchips chipbox' },
+    ),
   );
   if (env.plain) {
     /* a setting too large for one list (Ordinary): its kinds of things, one at a time */
@@ -159,8 +185,13 @@ export function screenAddOwn(kit) {
                 'button',
                 {
                   title: o.slug ? 'Give the original back' : 'Forget this object',
-                  onclick: () => {
-                    if (!confirm(o.slug ? `Give back the original “${o.slug.replace(/-/g, ' ')}”?` : `Forget “${o.name}”?`)) return;
+                  onclick: async () => {
+                    if (
+                      !(await ask(o.slug ? `Give back the original “${o.slug.replace(/-/g, ' ')}”?` : `Forget “${o.name}”?`, {
+                        yes: o.slug ? 'Give it back' : 'Forget it',
+                      }))
+                    )
+                      return;
                     forgetOwn(o.id);
                     c.rebuild();
                   },

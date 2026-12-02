@@ -6,8 +6,9 @@
  * Trees are kept with the campaign, not with the turn: a change is saved at once (saveTrees). The conversation going
  * on (scene.talk) is part of the turn. Data: shared/dialogue.js; the box: story/dialogue-ui.js. */
 import { h, add } from '../../core/dom.js';
+import { ask } from '../../core/ask.js';
 import { glyphNode } from '../../core/picture.js';
-import { assetName } from '../../core/catalog.js';
+import { plainName } from '../../core/catalog.js';
 import { uid } from '../../shared/clean.js';
 import { G } from '../guided.js';
 import { saveTrees, tryTree, stopTry } from '../dialogue-ui.js';
@@ -32,7 +33,7 @@ import {
 const TALK = 'Talk to';
 const short = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 /** What a being is called: its name, or what it is ("Innkeeper"). */
-const nameOf = (e) => e.name || (assetName(e.asset).split(' ')[0] || 'stranger').replace(/^./, (c) => c.toUpperCase());
+const nameOf = (e) => e.name || plainName(e.asset) || 'Stranger';
 
 export function screenDialogue(kit) {
   const list = (kit.S.dialogue ||= []),
@@ -267,8 +268,8 @@ function oneTree(kit, list, tree) {
         {
           class: 'danger',
           id: 'dlgDelete',
-          onclick: () => {
-            if (!confirm(`Delete “${tree.name}”? Every line and answer in it goes.`)) return;
+          onclick: async () => {
+            if (!(await ask(`Delete “${tree.name}”? Every line and answer in it goes.`, { yes: 'Delete', danger: true }))) return;
             list.splice(list.indexOf(tree), 1);
             saveTrees(true);
             edit(() => {
@@ -515,6 +516,9 @@ function routeCard(kit, tree) {
     if (r.free) lines.push(h('p', { class: 'hero own' }, h('b', {}, `${S.names.player}, in their own words: `), `“${r.q}”`));
   }
   if (!told.length && at) lines.push(h('p', {}, h('b', {}, `${who}: `), `“${at.line}”`));
+  /* a conversation going on from an earlier turn: it starts with the line the Player heard when their turn began */
+  const was = S.before && S.before.talk && S.before.talk.tree === tree.id && nodeOf(tree, S.before.talk.node);
+  if (told.length && !told[0].open && was && was.line) lines.unshift(h('p', {}, h('b', {}, `${who}: `), `“${was.line}”`));
   const routes = h(
     'div',
     { class: 'dlgroutes', id: 'dlgRoutes' },
@@ -526,8 +530,19 @@ function routeCard(kit, tree) {
       ),
     ),
   );
-  const newLine = h('textarea', { id: 'dlgNewLine', rows: 2, maxlength: LINE_LEN, placeholder: `What ${who} says to that…` }),
-    keep = h('input', { type: 'checkbox', id: 'dlgKeep', checked: true });
+  /* what is typed here, and the tick, are kept with the screen: drawn again (a drag on the stage, Undo), they stay */
+  const newLine = h(
+      'textarea',
+      {
+        id: 'dlgNewLine',
+        rows: 2,
+        maxlength: LINE_LEN,
+        placeholder: `What ${who} says to that…`,
+        oninput: (ev) => (G.step.dlgNewLine = ev.target.value),
+      },
+      G.step.dlgNewLine || '',
+    ),
+    keep = h('input', { type: 'checkbox', id: 'dlgKeep', checked: G.step.dlgKeep !== false, onchange: (ev) => (G.step.dlgKeep = ev.target.checked) });
   const useNew = () => {
     const line = newLine.value.trim().replace(/\n/g, ' ');
     if (!line) return c.toast(`Write what ${who} says first`);
@@ -538,6 +553,7 @@ function routeCard(kit, tree) {
     if (keep.checked && own && from && from.answers.length < MAX_ANSWERS)
       from.answers.push(newAnswer({ text: own.q.slice(0, ANSWER_LEN), to: n.id }));
     saveTrees();
+    G.step.dlgNewLine = '';
     lead(n.id, `${who} answers`)();
   };
   return h(

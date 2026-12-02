@@ -91,7 +91,7 @@ export function renderPrep(show, force) {
     ...(prep.length ? [h('small', { class: 'dim' }, 'Prepared')] : []),
     ...prep.map((x) => tile(x, true)),
     ...(!cast.length && !prep.length
-      ? [h('small', { class: 'dim' }, 'Characters you keep in the character maker and things you keep for later wait here — only you see this.')]
+      ? [h('small', { class: 'dim hint' }, 'Characters you keep in the character maker and things you keep for later wait here — only you see this.')]
       : []),
   );
 }

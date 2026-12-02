@@ -217,6 +217,19 @@ export function walkable(scene, x, y) {
 }
 /** Where to put something new: the freest spot, not on top of someone. `top` is how far up the stage it may land
  * (a backdrop has its ground in the lower part; a tile level can be used all over). */
+/** Where a copy of `e` goes: just beside it on free ground — to the right, or the left when there is no room there,
+ * further out if both are taken — on the floor of a room (or on its wall, for a thing on the wall), never off the stage. */
+export function besideSpot(scene, e) {
+  const tile = (x, y) => scene.level && (scene.level.pal[parseInt(scene.level.cells[cellAt(x, y)], 36) - 1] || {}).k,
+    same = (x) => !scene.level || tile(x, e.y) === tile(e.x, e.y);
+  for (const dx of [0.09, -0.09, 0.18, -0.18, 0.27, -0.27]) {
+    const x = e.x + dx;
+    if (x < 0.05 || x > 0.95 || !same(x)) continue;
+    if (scene.entities.some((o) => o !== e && Math.hypot(o.x - x, (o.y - e.y) * 0.75) < 0.05)) continue;
+    return { x: Math.round(x * 1000) / 1000, y: e.y };
+  }
+  return freeSpot(scene, 0.62);
+}
 export function freeSpot(scene, top = 0.3) {
   const onFloor = (x, y) => !scene.level || (scene.level.pal[parseInt(scene.level.cells[cellAt(x, y)], 36) - 1] || {}).k === 'f';
   let best = null;

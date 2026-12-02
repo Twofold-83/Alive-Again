@@ -13,6 +13,7 @@
  *   a new object          saved into "My objects" or into any category of the library
  */
 import { h, toast } from '../core/dom.js';
+import { ask } from '../core/ask.js';
 import { act } from '../core/net.js';
 import { app } from '../core/state.js';
 import { OWN, keepOwn, PIXEL } from '../core/catalog.js';
@@ -97,7 +98,25 @@ const E = {
 };
 const ov = overlay('#spriteed', draw, { make: true }),
   root = () => ov.el,
-  close = ov.close;
+  close = () => {
+    ov.close();
+    document.removeEventListener('keydown', keys, true);
+  };
+let warnedAt = 0;
+/** Escape closes the editor, like Close — a drawing not kept yet is asked about first (Escape again leaves it). In a
+ * field, Escape only leaves the field. Nothing behind the editor hears the key. */
+function keys(ev) {
+  if (ev.key !== 'Escape' || root().hidden) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  const a = document.activeElement;
+  if (a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return void a.blur();
+  if (E.undo.length && Date.now() - warnedAt > 3000) {
+    warnedAt = Date.now();
+    return void toast('The drawing is not kept yet — press Escape again to leave without it');
+  }
+  close();
+}
 const blank = (w = 16, hh = 16) => ({ w, h: hh, px: new Array(w * hh).fill(null) });
 const cur = () => E.pics[E.tab];
 const tabName = (k) => {
@@ -199,10 +218,19 @@ async function save(kind) {
   else if (kind === 'alter') {
     /* asked twice: this replaces the thing wherever it is offered on this device */
     if (
-      !confirm(`Permanently alter “${E.from.name}”?\n\nFrom now on your drawing is what you get wherever “${E.from.name}” is offered on this device.`)
+      !(await ask(
+        `Permanently alter “${E.from.name}”?\n\nFrom now on your drawing is what you get wherever “${E.from.name}” is offered on this device.`,
+        { yes: 'Alter it', danger: true },
+      ))
     )
       return;
-    if (!confirm('Are you sure? The original picture will no longer be offered here (you can undo this under “Something of your own”).')) return;
+    if (
+      !(await ask('Are you sure? The original picture will no longer be offered here (you can undo this under “Something of your own”).', {
+        yes: 'Yes, alter it',
+        danger: true,
+      }))
+    )
+      return;
     for (const x of [...OWN.values()]) if (x.slug === E.from.slug) OWN.delete(x.id);
     o = { id: 'o' + Date.now().toString(36), name, cat: E.from.cat || 'own', slug: E.from.slug, base: E.base, pics, in: {} };
   } else o = { id: 'o' + Date.now().toString(36), name, cat: kind === 'campaign' ? 'campaign' : E.cat, base: E.base, pics, in: {} };
@@ -521,4 +549,6 @@ export async function openSpriteEditor(o = {}) {
   for (const k of VIEWS.slice(1)) if (!E.pics[k].px.some(Boolean)) E.pics[k] = blank(E.pics[''].w, E.pics[''].h);
   E.max = o.from || o.edit ? 64 : NEW_MAX;
   ov.open();
+  document.removeEventListener('keydown', keys, true);
+  document.addEventListener('keydown', keys, true);
 }

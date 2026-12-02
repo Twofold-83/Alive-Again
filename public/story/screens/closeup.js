@@ -2,6 +2,7 @@
  * Player — and change it as they act in it (take the ketchup out: it is gone from the fridge for good).
  * Close-ups are kept with the story, not with the turn: a change is saved at once (c.saveCloseups). */
 import { h, add } from '../../core/dom.js';
+import { ask } from '../../core/ask.js';
 import { assetUrl } from '../../core/catalog.js';
 import { CLOSEUP_VERBS } from '../../shared/closeups.js';
 import { pointText } from '../../shared/scene-model.js';
@@ -166,8 +167,8 @@ function oneCloseup(kit, list, cu) {
         'button',
         {
           class: 'danger',
-          onclick: () => {
-            if (!confirm(`Delete “${cu.name}”?`)) return;
+          onclick: async () => {
+            if (!(await ask(`Delete the close-up “${cu.name}”?`, { yes: 'Delete', danger: true }))) return;
             save(() => {
               list.splice(list.indexOf(cu), 1);
               if (d.inspect && d.inspect.id === cu.id) d.inspect = null;

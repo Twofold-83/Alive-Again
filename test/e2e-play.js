@@ -26,7 +26,7 @@ suite('E2E-PLAY', 3123, async (t) => {
   await D.p.click('[data-dark="2"]');
   await D.done();
   await D.opt('Narrate');
-  await D.p.fill('#panel input', 'A dark forest. Something is watching.');
+  await D.p.fill('#panel .line', 'A dark forest. Something is watching.');
   await D.done();
   // the Player joins by link and sees nothing of the draft
   await P.join(code, 'Sam');
@@ -81,7 +81,7 @@ suite('E2E-PLAY', 3123, async (t) => {
   // step 1: a line, a shake and a boom together
   await D.opt('Someone speaks');
   await D.p.click('#panel .grid button:not(.heroopt)');
-  await D.p.fill('#panel input', 'Put that away.');
+  await D.p.fill('#panel .line', 'Put that away.');
   await D.done();
   await D.opt('Moment and sound');
   await D.p.click('[data-mark="burst=shake"]');
@@ -92,7 +92,7 @@ suite('E2E-PLAY', 3123, async (t) => {
   // step 2: narration
   assert.match(await D.p.textContent('.gtitle'), /Step 2/);
   await D.opt('Narrate');
-  await D.p.fill('#panel input', 'The ground stops shaking.');
+  await D.p.fill('#panel .line', 'The ground stops shaking.');
   await D.done();
   // preview: the Player's own action is not played again
   await D.watch();

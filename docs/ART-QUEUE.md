@@ -58,3 +58,16 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
 - The travel card still shows footprints as an emoji (`.cardov.travel::after` in `public/css/stage.css`): draw a
   small pixel footprint and use it instead.
 - `tools/big/_env-city-street.js` is an unused draft with three duplicate keys; delete it or finish it.
+
+## 5. Asked for by the release polish
+
+- [ ] **Hand-held weapons at the house scale** (QA, director area, D15b). To put in a hand, tie to a hand or make a
+  weapon, the library offers only knives, daggers, axes and hammers: searching "sword", "staff", "pistol" or "club"
+  finds people carrying one, wall trophies and an electric drill. The old 16-px `weapons` icons (`p:sword`,
+  `p:sword-gold`, `p:staff-blue`…) are legacy and no longer offered (`LEGACY` in `tools/make-big.js`): draw new ones
+  in the house style, at the scale of `dagger-ritual` (9 × 9, `tools/big/_rest-eerie.js`) up to
+  `sledgehammer-long-handle` (5 × 18), lying diagonally like the dagger so they sit in a hand, each with a `used`
+  picture (bloodied, broken, smoking) where it reads. About ten: an iron sword, a rusty sword, a sabre, a wooden
+  staff, a wand, a wooden club, a flintlock pistol, a revolver, a hunting rifle, a hand crossbow. Their search
+  words must hold the word the battle rules guess the kind from (`KIND_LOOKS` in `public/shared/stats.js`: sword,
+  staff, wand, club, pistol, revolver, rifle, crossbow), so each fights the right way when put in the hero's hand.

@@ -109,6 +109,31 @@ try {
   assert.equal((await act(D, 'addAsset', { kind: 'sprite', dataUrl: 'data:text/html;base64,PHNjcmlwdD4=' })).status, 400);
   const hist = await (await fetch(`${base}/api/rooms/${code}/history`)).json();
   assert.equal(hist.history.length, 3);
+  /* the Director working on the campaign aside from the turn (a dialogue tree, the Overview...) holds their clock */
+  await act(D, 'aside', { on: true });
+  await sleep(150);
+  assert.equal(d.state.aside, false, 'nothing to hold on the Player’s turn');
+  await act(P, 'submit', { turn: 3, x: 0.3, y: 0.5 });
+  await sleep(200);
+  assert.equal(d.state.whose, 'director');
+  assert.equal((await act(P, 'aside', { on: true })).status, 403, 'only the Director');
+  await act(D, 'aside', { on: true });
+  await sleep(150);
+  assert(d.state.aside && d.state.paused, 'held while the Director works aside');
+  const held = d.state.remainingMs;
+  await sleep(600);
+  assert.equal(d.state.remainingMs, held, 'the held clock does not move');
+  await act(D, 'aside', { on: false });
+  await sleep(150);
+  assert(!d.state.aside && !d.state.paused, 'and runs again when they come back to the turn');
+  {
+    const T = 'one-person-token-7',
+      one = await post('/api/rooms', { token: T, mode: 'hotseat', type: 'adventure' }),
+      o = listen(one.code, T);
+    await sleep(300);
+    assert.deepEqual([o.state.settings.turnSeconds, o.state.remainingMs], [0, null], 'one person on both sides: no clock');
+    o.ctl.abort();
+  }
   await act(D, 'end', {});
   await sleep(200);
   assert.equal(p2.state.ended, true);

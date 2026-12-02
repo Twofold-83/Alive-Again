@@ -2,7 +2,7 @@
  * clicked, tied, standing somewhere) open from here. */
 import { isDoll, dollDataUrl } from '../../../core/dolls.js';
 import { PIXEL, pixelInfo, picturesOf, OWN } from '../../../core/catalog.js';
-import { h, clone, clamp, add } from '../../../core/dom.js';
+import { h, add } from '../../../core/dom.js';
 import { FX, EMOTES, LIGHTS } from '../../../shared/options.js';
 import { G } from '../../guided.js';
 import { shineSelect } from '../scene/mood.js';
@@ -11,19 +11,24 @@ import { isBeing } from './fight.js';
 import { treeOfThing } from '../../../shared/dialogue.js';
 
 export function screenThing(kit) {
-  const { p, c, d, S, sel, lab, enter, done, head, doneBtn, lookRow, sayInput, pickSel, edit, field, toggle, seg, note } = kit;
+  const { p, c, d, S, sel, lab, Lab, title, enter, done, head, doneBtn, lookRow, sayInput, pickSel, edit, field, toggle, seg, note } = kit;
   if (!sel) return kit.reroute();
   const isHero = sel.id === d.heroId;
-  head(sel.name || lab(sel), 'Drag it on the stage to move it.');
+  head(title(sel), 'Drag it on the stage to move it.');
   /* its name: until you type one it has none, and the Player sees and says "this" */
   add(
     p,
     field({
       id: 'thingName',
-      placeholder: 'Name it (the Player sees the name) — unnamed, it is just “this”',
+      placeholder: 'A name (the Player sees it)',
+      title: 'Its name, as the Player sees it — without one it is just “this”',
       maxlength: 40,
       value: sel.name,
-      set: (v) => (sel.name = v),
+      set: (v) => {
+        sel.name = v;
+        const t = p.querySelector('.ghead b');
+        if (t) t.textContent = title(sel); // the heading follows the name as it is typed
+      },
     }),
   );
   const btn = (label, fn, on) => h('button', { class: on ? 'on' : '', onclick: fn }, label);
@@ -69,10 +74,11 @@ export function screenThing(kit) {
       btn(
         'Copy',
         edit(() => {
-          const k = { ...clone(sel), id: c.rid(), x: clamp(sel.x + 0.09, 0, 1), say: '' };
-          d.entities.push(k);
-          G.sel = k.id;
-          c.select(k.id);
+          const k = c.copy(sel); // beside it, on free ground
+          if (k) {
+            G.sel = k.id;
+            c.select(k.id);
+          }
         }),
       ),
       btn(
@@ -131,7 +137,7 @@ export function screenThing(kit) {
           if (c.giveToPlayer(sel)) done(`${S.names.player} gets ${l}`);
         }),
       btn('Remove', () => {
-        const l = lab(sel);
+        const l = Lab(sel);
         c.removeEntity(sel);
         done(`${l} disappears`);
       }),
@@ -183,17 +189,17 @@ function viewRow(kit) {
  * alters the asset for good); one of my own objects is changed; a paper doll becomes a fixed picture.
  */
 async function editDrawing(kit) {
-  const { sel, lab, edit } = kit;
+  const { sel, title, edit } = kit;
   const swap = edit((id) => {
     sel.asset = 'c:' + id;
     sel.pose = null;
   });
   const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
   if (mine) return openSpriteEditor({ edit: mine, onSave: swap });
-  if (isDoll(sel.asset)) return openSpriteEditor({ from: { name: lab(sel), urls: { '': await dollDataUrl(sel.asset, sel.feel) } }, onSave: swap });
+  if (isDoll(sel.asset)) return openSpriteEditor({ from: { name: title(sel), urls: { '': await dollDataUrl(sel.asset, sel.feel) } }, onSave: swap });
   const all = picturesOf(kit.code, sel.asset),
     urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url]));
   const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
     cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
-  openSpriteEditor({ from: { name: lab(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
+  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
 }

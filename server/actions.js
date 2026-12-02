@@ -1,7 +1,9 @@
 /*
  * Everything a client may ask for, by name, and what each one needs. act() settles the same things for all of them:
  *   who      who may ask: 'director' (the one directing right now — in a story one person plays alone, only on the
- *            Director's turn), 'directorSeat' (the Director's seat at any time: a hand on a running battle), or anyone
+ *            Director's turn), 'directorSeat' (the Director's seat at any time: a hand on a running battle, and a change
+ *            of the campaign typed a moment before the turn passed — one person playing both sides hands the seat over
+ *            with the turn, and what they wrote must not be refused), or anyone
  *   stale    when the moment for it has passed, it changes nothing (see turns.js stale): 'turn' | 'player' | 'battle'
  *   effect   what happens after: 'touch' (the story is kept), 'broadcast' (kept, and both sides are told), or nothing
  * A handler takes (room, body, who) with who = { role, token } and returns the answer; it may still refuse (fail).
@@ -13,6 +15,7 @@ import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
 import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest } from './turns.js';
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
+import { actAside } from './clock.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 import {
@@ -29,14 +32,15 @@ import {
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
-  settings: { fn: actSettings, who: 'director', effect: 'broadcast' },
+  settings: { fn: actSettings, who: 'directorSeat', effect: 'broadcast' },
   claude: { fn: actClaude, who: 'director', effect: 'touch' }, // a draft comes back; nothing is committed
   saveScenes: { fn: actSaveScenes, who: 'director', effect: 'broadcast' }, // the whole map at once (older browsers; loading)
-  mapOp: { fn: actMapOp, who: 'director', effect: 'broadcast' }, // one change of the map (server/campaign.js)
-  closeups: { fn: actCloseups, who: 'director', effect: 'broadcast' },
-  dialogue: { fn: actDialogue, who: 'director', effect: 'broadcast' }, // dialogue trees, kept with the campaign (server/dialogue.js)
+  mapOp: { fn: actMapOp, who: 'directorSeat', effect: 'broadcast' }, // one change of the map (server/campaign.js)
+  closeups: { fn: actCloseups, who: 'directorSeat', effect: 'broadcast' },
+  dialogue: { fn: actDialogue, who: 'directorSeat', effect: 'broadcast' }, // dialogue trees, kept with the campaign (server/dialogue.js)
   randomScene: { fn: actRandomScene, who: 'director' },
   end: { fn: actEnd, who: 'director', effect: 'broadcast' },
+  aside: { fn: actAside, who: 'directorSeat', effect: 'broadcast' }, // working on the campaign, not the turn: the clock holds
   roll: { fn: actRoll, stale: 'player', effect: 'touch' }, // only the Player sees the die, until the turn ends
   battle: { fn: actBattle, stale: 'player', effect: 'broadcast' },
   battlePause: { fn: actBattlePause, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },
@@ -49,7 +53,7 @@ const ACTIONS = {
   /* campaigns (server/campaign.js): pictures with their ids first, then the campaign that uses them */
   assetsPut: { fn: actAssetsPut, who: 'director', effect: 'broadcast' },
   campaignLoad: { fn: actCampaignLoad, who: 'director', effect: 'broadcast' },
-  campaignMeta: { fn: actCampaignMeta, who: 'director', effect: 'broadcast' }, // the campaign's name, start, hero, locks...
+  campaignMeta: { fn: actCampaignMeta, who: 'directorSeat', effect: 'broadcast' }, // the campaign's name, start, hero, locks...
   /* the workbench: another stage prepared while the story is played, unseen by the Player until it is saved */
   benchOpen: { fn: actBenchOpen, who: 'director', effect: 'broadcast' },
   benchSave: { fn: actBenchSave, who: 'director', effect: 'touch' }, // it saves itself as it is changed

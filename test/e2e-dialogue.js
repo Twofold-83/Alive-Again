@@ -61,11 +61,19 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await p.waitForFunction(() => /lighthouse/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
   await p.click('#talkTryEnd');
   await p.waitForSelector('#talk', { state: 'detached' });
+  /* a change typed a moment before the turn ends is saved first: playing both sides, the seat goes with the turn */
+  const sent = [],
+    onAct = (r) => /\/act$/.test(r.url()) && sent.push(JSON.parse(r.postData() || '{}').type);
+  p.on('request', onAct);
+  await p.fill('.dlgnode.open .dlgnote', 'He lies about the key. And the lamp.');
   await p.click('.gback');
   await p.click('.gback');
   await p.waitForSelector('.gopts');
   await x.end();
   await side('Player');
+  p.off('request', onAct);
+  assert.ok(sent.includes('dialogue') && sent.lastIndexOf('dialogue') < sent.indexOf('submit'), `the tree goes before the turn: ${sent}`);
+  assert.match((await x.state()).dialogue[0].nodes[0].note, /And the lamp/, 'the last change of the tree is kept');
   await x.cutDone();
 
   /* ---- the Player walks up to the keeper and talks to it: the box, at once ---- */
@@ -135,6 +143,15 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   );
   assert.match(await p.textContent('#panel .card.told'), /“Goodbye.” — the conversation with Old keeper ends/);
   await x.shot('dlg-told');
+  /* the menu's Dialogue trees opens the list of them all, even after a being's own tree was open */
+  await p.locator(`#stage .ent[data-id="${keeper}"]`).click({ force: true });
+  await p.click('.thingbtns button:has-text("Dialogue")');
+  await p.waitForSelector('#dlgNodes');
+  for (let i = 0; i < 4 && (await p.locator('.gback').count()); i++) await p.click('.gback');
+  assert.match(await p.textContent('.gopt:has-text("Dialogue trees")'), /1 conversation —/, 'one conversation, not “1 conversations”');
+  await x.opt('Dialogue trees');
+  await p.waitForSelector('#dlgList');
+  await p.click('.gback');
 
   /* ---- a saved game keeps the trees ---- */
   const save = await p.evaluate(async () => {
@@ -229,7 +246,10 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await D.waitForSelector('#dlgRoute', { timeout: 30000 });
   await dir.cutDone();
   assert.match(await D.textContent('#dlgRoute'), /Where is your ring\?/);
+  await dir.stateWhere((x2) => x2.aside && x2.paused, 'the clock to hold while the Director writes in a tree');
   await D.fill('#dlgNewLine', 'Under the floor. Where they put me.');
+  await D.evaluate(async () => (await import('/story/redraw.js')).redraw('panel')); // drawn again: a drag on the stage, Undo…
+  assert.equal(await D.inputValue('#dlgNewLine'), 'Under the floor. Where they put me.', 'a line being written survives a redraw');
   await D.click('#dlgUseNew');
   const st = await dir.stateWhere((x2) => x2.dialogue[0].nodes.length === 3, 'the new line');
   const first = st.dialogue[0].nodes[0];

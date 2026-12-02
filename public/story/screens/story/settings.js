@@ -2,6 +2,7 @@
  * (Saving the game is in Save / Load.) What belongs to the campaign as a whole (the title screen, the hero, what is locked in) is in the Campaign
  * Overview; a setting the campaign locked in is shown here, greyed. */
 import { h, add } from '../../../core/dom.js';
+import { ask } from '../../../core/ask.js';
 
 /* ================= settings ================= */
 const TIMES = [
@@ -109,7 +110,9 @@ function endCard({ c, S, note, view }) {
           class: 'danger grow',
           onclick: () => {
             if (endings.length) return view(() => (endAsk = true))();
-            if (confirm('End the story?')) c.send('end');
+            ask('End the story here? Both of you see “The End”.', { yes: 'End the story', no: 'Not yet', danger: true }).then(
+              (yes) => yes && c.send('end'),
+            );
           },
         },
         'End the story',

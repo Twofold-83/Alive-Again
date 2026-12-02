@@ -27,9 +27,12 @@ export function screenScene(kit) {
         d.dark ? DARKNESS[d.dark][1] + ', ' + d.entities.filter((e) => e.glow).length + ' lights' : 'A dark room, lamps, fire, neon',
         () => enter('scene:light'),
       ),
-      opt('rain-cloud', 'The weather', 'Rain, fog, darkness…', () => enter('scene:weather')),
-      opt('music-note', 'The music', '', () => enter('scene:music')),
-      opt('book-red', 'A title card', '“Chapter 2”, “Later that night”', () => enter('scene:card')),
+      /* each says how it stands now, as Light and dark does */
+      opt('rain-cloud', 'The weather', d.weather ? (WEATHER.find((w) => w[0] === d.weather) || [0, d.weather])[1] : 'Clear — rain, fog, snow…', () =>
+        enter('scene:weather'),
+      ),
+      opt('music-note', 'The music', `Playing: ${(MOODS.find((m) => m.id === d.mood) || MOODS[0]).name}`, () => enter('scene:music')),
+      opt('book-red', 'A title card', d.card ? `“${short(d.card, 30)}”` : 'None — “Chapter 2”, “Later that night”', () => enter('scene:card')),
       S.camp &&
         S.mode !== 'prep' &&
         opt(
@@ -113,7 +116,7 @@ export function shineSelect(now, set, c) {
   );
 }
 export function screenSceneLight(kit) {
-  const { p, c, d, head, lab, doneBtn, edit, seg, label } = kit;
+  const { p, c, d, head, title, doneBtn, edit, seg, label } = kit;
   head('Light and dark', 'Darken the place, then put light sources into it. Any thing can shine: press it on the stage and choose its light.');
   const lit = d.entities.filter((e) => e.glow);
   add(
@@ -151,7 +154,7 @@ export function screenSceneLight(kit) {
     lit.length > 1 &&
       h(
         'div',
-        { class: 'row', id: 'shineAll' },
+        { class: 'row shinerow', id: 'shineAll' },
         h('span', { class: 'grow' }, 'All lights'),
         shineSelect(
           lit.every((e) => (e.shine || 1) === (lit[0].shine || 1)) ? lit[0].shine || 1 : null,
@@ -164,8 +167,13 @@ export function screenSceneLight(kit) {
     lit.map((e) =>
       h(
         'div',
-        { class: 'row' },
-        h('span', { class: 'grow' }, lab(e), h('small', { class: 'dim' }, ' — ' + (LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1])),
+        { class: 'row shinerow' },
+        h(
+          'span',
+          { class: 'grow', title: `${title(e)} — ${(LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1]}` },
+          title(e),
+          h('small', { class: 'dim' }, ' — ' + (LIGHTS.find((l) => l[0] === e.glow) || [0, ''])[1]),
+        ),
         shineSelect(e.shine || 1, (v) => (e.shine = v), c),
         h('button', { title: 'Put this light out', onclick: edit(() => (e.glow = '')) }, 'Put out'),
       ),

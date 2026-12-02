@@ -4,7 +4,7 @@ import { clone } from '../core/dom.js';
 import { History } from '../core/history.js';
 import { normScene, playerFields, endStep } from '../shared/scene-model.js';
 import { app, myTurn, directing, hero, isPrep } from '../core/state.js';
-import { resetGuided, guidedStart } from './guided.js';
+import { resetGuided, screenStays } from './guided.js';
 import { render, renderQuiet, invalidate } from './redraw.js';
 import { soon } from './autosave.js';
 
@@ -147,9 +147,9 @@ export function restoreUndo(st) {
 export function undo() {
   const earlier = history.undo();
   if (!earlier) return;
+  const sameStep = earlier.steps.length === app.draft.steps.length;
   app.draft = earlier;
-  selectNone();
-  guidedStart(null);
+  if (!sameStep || !screenStays(earlier)) selectNone(); // the open screen stays while what it is about is still there
   invalidate('panel');
   saveDraft();
   render();

@@ -127,6 +127,7 @@
   --z-check: 330;
   /* and over all of it: menus, the toast, the glass of the old monitor */
   --z-menu: 400;
+  --z-ask: 450; /* the game's own question card (core/ask.js) */
   --z-toast: 500;
   --z-vhs: 999;
   --z-crt: 1000;
@@ -251,6 +252,10 @@ button.on {
   border-color: #5c3f0c #f6d691 #f6d691 #5c3f0c;
   text-shadow: none;
 }
+button.on:hover:not(:disabled) {
+  background: #ecb955; /* still on under the pointer: a lighter amber, as a primary button */
+  color: var(--accent-ink);
+}
 button.on b,
 button.primary b,
 button.on small,
@@ -306,6 +311,17 @@ input::placeholder,
 textarea::placeholder {
   color: #6c665b;
 }
+/* the search box's clear button: an × in the palette, not the browser's blue */
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent 41%, var(--dim) 41% 59%, transparent 59%),
+    linear-gradient(-45deg, transparent 41%, var(--dim) 41% 59%, transparent 59%);
+}
 input:focus,
 select:focus,
 textarea:focus {
@@ -314,13 +330,32 @@ textarea:focus {
 }
 /* a box to tick: its own small size (not a field's), in the game's amber rather than the browser's blue */
 input[type='checkbox'] {
-  accent-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
   width: 20px;
   height: 20px;
   min-height: 0;
   flex: none;
   margin: 0 2px;
   padding: 0;
+  cursor: pointer;
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  box-shadow: inset -2px -2px 0 #5c3f0c;
+  visibility: hidden; /* a square of amber, sunk into the field, when it is ticked */
+}
+input[type='checkbox']:checked::before {
+  visibility: visible;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ---- layout helpers ---- */

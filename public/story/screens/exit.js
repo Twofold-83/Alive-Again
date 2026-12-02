@@ -9,10 +9,31 @@ import { showArrivals, toggleArrivals } from '../../build/overview.js';
 
 /** A new exit on the stage, and its screen. */
 export function newExit(kit) {
-  const x = { id: kit.c.rid(), to: '', label: 'Exit', x: 0.9, y: 0.6, locked: false };
+  const x = { id: kit.c.rid(), to: '', label: 'Exit', ...signSpot(kit.d), locked: false };
   kit.d.exits.push(x);
   G.step.exit = x.id;
   kit.enter('exit');
+}
+
+/** Where a new sign goes: by a wall at the side of the stage (or at the back), on a spot no one stands on and no other
+ * sign is at — the first such of a few, from the right-hand wall round. */
+function signSpot(d) {
+  const clear = (x, y) =>
+    d.entities.every((e) => e.hidden || Math.abs(e.x - x) > 0.09 || Math.abs(e.y - 0.08 * (e.scale || 1) - y) > 0.16) &&
+    (d.exits || []).every((o) => Math.abs(o.x - x) > 0.12 || Math.abs(o.y - y) > 0.1);
+  for (const [x, y] of [
+    [0.9, 0.6],
+    [0.1, 0.6],
+    [0.9, 0.78],
+    [0.1, 0.78],
+    [0.5, 0.42],
+    [0.3, 0.42],
+    [0.7, 0.42],
+    [0.9, 0.45],
+    [0.1, 0.45],
+  ])
+    if (clear(x, y)) return { x, y };
+  return { x: 0.9, y: 0.6 };
 }
 
 export function screenExit(kit) {
@@ -55,6 +76,13 @@ export function screenExit(kit) {
         ),
     ),
     ending && note(`Whoever goes through it ends the story: “${ending.title || ending.name}” fills the screen once the turn has played.`),
+    /* nowhere to lead yet: say so, and where to make somewhere (the sign can stay, and be led later) */
+    !ex.to &&
+      !scenes.some((x) => x.id !== d.sceneId) &&
+      !endings.length && [
+        note('There is no other scene yet for it to lead to. Make one on the map — the room next door, a ready-made place — then choose it here.'),
+        h('button', { id: 'exitMap', onclick: () => c.overview('map') }, 'Open the map'),
+      ],
     mine &&
       target &&
       seg(

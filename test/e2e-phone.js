@@ -73,6 +73,39 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.waitForFunction(() => /back/.test(document.querySelector('#walkBtn').textContent));
   await x.shot('ph-3-player');
 
+  /* the Director's turn: every option can be brought under the thumb, the steps and the turn's button stay in reach */
+  const outOfReach = (pg) =>
+    pg.evaluate(() =>
+      [...document.querySelectorAll('.gopt')]
+        .filter((o) => {
+          o.scrollIntoView({ block: 'center' });
+          const r = o.getBoundingClientRect(),
+            at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return !at || !o.contains(at);
+        })
+        .map((o) => o.textContent),
+    );
+  await p.tap('#foot button.go');
+  await x.side('Director');
+  await x.cutDone();
+  await inView('#nextStep');
+  await inView('#foot button.go');
+  assert.deepEqual(await outOfReach(p), [], 'no option of the menu is out of reach');
+  assert.match(await p.textContent('#top .who.turn'), /Director/, 'the top bar says whose turn it is, in full');
+  await p.tap('.gopt:has-text("Someone speaks")');
+  await p.waitForSelector('.ghead');
+  await x.shot('ph-3b-director');
+
+  /* held sideways: the stage keeps to its column under the banner, and the menu is in reach there too */
+  const side = await t.open({ device: 'iPhone 13 landscape' }),
+    sp = side.p;
+  await side.start({ type: 'adventure', as: 'both' });
+  await sleep(500); // (the stage eases to its size as the rows under it come)
+  const [ban, stg, col] = await Promise.all(['#banner', '#stage', '#left'].map((s) => sp.locator(s).boundingBox()));
+  assert(stg.y >= ban.y + ban.height - 1 && stg.y + stg.height <= col.y + col.height + 1, 'the stage keeps to its column');
+  assert.deepEqual(await outOfReach(sp), [], 'sideways, no option is out of reach');
+  await sp.context().close();
+
   /* dungeon mode: a thumb pad and three buttons */
   await p.goto(t.base);
   await p.waitForSelector('#typeRpg');

@@ -26,12 +26,14 @@ mount a persistent disk there if stories should survive redeploys.
    a story still open, a game kept by itself, or a saved game (see "Rooms, the map and campaigns").
 2. The Director sets the stage with no time limit, picks a story type, and taps
    **Begin the story**.
-3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings).
+3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings; one person playing both
+   sides starts with no clock). The Director's clock holds while they work on the campaign rather than the turn — a
+   dialogue tree, a close-up, the Campaign Overview, Save / Load, the sprite editor or the character maker.
    Every finished turn is first played back to the other side as a short cut scene
    (things glide, recorded moves play, lines appear one by one), then they take over.
    - **Player:** walk, speak, act on things, strike a pose, answer what was asked, roll, fight.
    - **Director:** everything else — see below.
-4. If the clock runs out, the turn is sent as it stands.
+4. Ten seconds before the clock runs out a note says so; then the turn is sent as it stands.
 5. LOG in the top bar replays the whole story and can download it as a file.
 
 ### How a finished turn is shown
@@ -97,7 +99,7 @@ choice → narrower choices.
 | The Player's sheet | Items (any of them can be a **weapon** with its own damage, speed and aim), the six stats, points, a **level up**. |
 | Close-ups | Pictures to investigate (adventures), see below. |
 | Ask the Player | Choices, a skill check, a picture to show, a place to go, a target to pick, a thing to give up. |
-| Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays. |
+| Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays, and eases back to the whole stage when the turn has played. |
 | Battle | Pick the enemies and one of six difficulties; the fight then belongs to the Player (see below). |
 | Tell Claude | Describe the step in words; Claude stages it (needs `ANTHROPIC_API_KEY` and `npm install`; see `server/director-ai.js`). |
 | Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them. |
@@ -398,7 +400,9 @@ bundled in `public/fonts`, SIL Open Font License), hard edges, bone-white on nea
 amber for what matters, faint scan lines, and a stage whose edges fall into shadow. There
 are no emoji anywhere: the stage uses the pixel-art library only, menus use sprites from it
 as icons, and what the Player did is read out like the log of an old adventure game
-(`SAYS`, `DOES`, `GOES`, `ROLLS`), with a `> command line` on the stage during the replay.
+(`SAYS`, `DOES`, `GOES`, `ROLLS`), with a `> command line` on the stage during the replay. A question the game
+asks — go back a step, delete a dialogue tree, end the story, a new stat's name — comes in a small card of its own
+(`core/ask.js`; Escape or No says no), not in the browser's grey box.
 
 - **Rooms in one press.** "Build this room" has 81 themes — old-house rooms, institutions (asylum, morgue,
   hospital, school, prison, station, factory), modern homes and streets, and bleak outdoors (dead wood, marsh,
@@ -510,6 +514,9 @@ notch and the home bar, and while you type the stage shrinks to leave room for t
 keyboard. Named things show their names without hovering. The Map and the makers
 stack their picture above the tools. Dungeon mode gets a thumb pad and sword, potion and bomb
 buttons (drawn with the pixel icons). Held sideways, the stage sits on the left and the tools on the right.
+On the Director's turn the menu scrolls on its own between the stage and the turn's button, its options two to a
+row (one sideways), with the steps of the turn — Next step, Preview, Undo — in one row just above the button; the
+shelf and the items share one row under the stage. With one person on both sides, the top bar names whose turn it is.
 
 ## Dungeon mode
 

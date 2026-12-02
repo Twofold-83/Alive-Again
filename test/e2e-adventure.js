@@ -126,7 +126,7 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   /* ---- speech bubbles belong to their step and do not survive a turn change ---- */
   await x.opt('Someone speaks');
   await p.click('#panel .grid button >> nth=1');
-  await p.fill('#panel input', 'It is locked.');
+  await p.fill('#panel .line', 'It is locked.');
   await x.done();
   assert.match(await p.textContent('#stage .bubbles'), /It is locked/);
   await p.click('#nextStep');
@@ -219,7 +219,8 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   await p.waitForFunction(() => /back/.test((document.querySelector('#walkBtn') || {}).textContent || ''));
   await x.still();
   [hx, hy] = await x.heroPos();
-  assert(Math.abs(hx - 0.4) < 0.03 && Math.abs(hy - 0.7) < 0.03, `the hero walked to the chosen place (${hx}, ${hy})`);
+  const place2 = (await x.last()).ask.places[1]; // (a new place is marked on free floor, away from everybody)
+  assert(Math.abs(hx - place2.x) < 0.03 && Math.abs(hy - place2.y) < 0.03, `the hero walked to the chosen place (${hx}, ${hy})`);
   await p.click('#actionsBtn');
   await p.click('[data-verb="Attack"]');
   {

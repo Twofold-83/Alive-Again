@@ -1,6 +1,6 @@
 /* Tools that work on the stage as a picture: the camera, narration under it, drawing on it. */
 import { h, clamp, add } from '../../../core/dom.js';
-import { G, short } from '../../guided.js';
+import { G, short, endOnEnter } from '../../guided.js';
 
 /* ================= camera ================= */
 export function screenCamera(kit) {
@@ -40,7 +40,17 @@ export function screenNarrate(kit) {
   head('Narrate', 'Appears under the stage in this step. For another line later, start the next step and narrate again.');
   add(
     p,
-    field({ placeholder: '“Suddenly, the lights go out.”', maxlength: 240, value: d.narration, enterkeyhint: 'done', set: (v) => (d.narration = v) }),
+    field({
+      area: true,
+      class: 'line',
+      rows: 2,
+      placeholder: '“Suddenly, the lights go out.”',
+      maxlength: 240,
+      value: d.narration,
+      enterkeyhint: 'done',
+      onkeydown: endOnEnter,
+      set: (v) => (d.narration = v),
+    }),
     doneBtn(() => (d.narration ? `Narration “${short(d.narration)}”` : 'The narration clears')),
   );
 }
@@ -102,8 +112,13 @@ export function screenDraw(kit) {
         c.pen.w,
         view((w) => (c.pen.w = w)),
       ),
-      h('button', { class: 'grow', disabled: !d.drawing.length, onclick: edit(() => d.drawing.pop()) }, '↶ Undo'),
-      h('button', { class: 'grow', disabled: !d.drawing.length, onclick: edit(() => (d.drawing = [])) }, 'Clear'),
+    ),
+    /* the lines drawn: one back, or all of them (a row of their own, so the five widths keep their room) */
+    h(
+      'div',
+      { class: 'row' },
+      h('button', { class: 'grow', disabled: !d.drawing.length, onclick: edit(() => d.drawing.pop()) }, '↶ Undo the last line'),
+      h('button', { class: 'grow', disabled: !d.drawing.length, onclick: edit(() => (d.drawing = [])) }, 'Clear the drawing'),
     ),
     doneBtn(() => (d.drawing.length ? 'A drawing' : '')),
   );

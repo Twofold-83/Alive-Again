@@ -10,9 +10,16 @@ suite('E2E-CLICKABLES', 3135, async (t) => {
   await x.start({ type: 'adventure', as: 'both' });
   /* the Director: a chest that answers a look by itself and then looks used, and a crate that is a trap */
   await x.add('treasure chest');
+  assert.equal(await p.textContent('.ghead b'), 'Wooden treasure chest', 'a thing is called by a plain name, not its search words');
   await p.click('.thingbtns button:has-text("clickable"), .thingbtns button:has-text("Clickable")');
   if (await p.locator('#activeToggle:not(.on)').count()) await p.click('#activeToggle');
   await p.fill('#activeName', 'Old chest');
+  assert.match(await p.textContent('.ghead b'), /^Old chest: can the Player click it\?/, 'the heading follows the name');
+  const verbs = p.locator('#panel .chips').first();
+  for (const v of ['Push', 'Read', 'Talk to', 'Attack']) await verbs.locator(`button:has-text("${v}")`).click();
+  assert.equal(await verbs.locator('button.on').count(), 6, 'six actions at most');
+  assert.match(await p.textContent('#toast'), /At most six actions/, 'and a note says why the seventh is not taken');
+  for (const v of ['Push', 'Read', 'Talk to']) await verbs.locator(`button:has-text("${v}")`).click();
   await p.fill('[data-re="Look at"]', 'Scratches all round the lock. Someone tried before you.');
   await p.check('.reactrow:has([data-re="Look at"]) input[type=checkbox]');
   await p.click('.gdone');
@@ -38,6 +45,9 @@ suite('E2E-CLICKABLES', 3135, async (t) => {
   await p.click('#baseDown');
   await p.click('.gdone');
   assert.match(await p.textContent('.thingbtns'), /Base point ✓/);
+  await p.click('.thingbtns button:has-text("Weapon")');
+  await p.click('.gdone');
+  await p.waitForSelector('.thingbtns'); // Done on its weapon screen comes back to its tools, like every screen of a thing
   assert.equal(await p.locator('.thingbtns button:has-text("Solid")').count(), 1, 'any thing can be made solid, right here');
   await p.click('.gback');
   /* everything of a setting in one place: its things and the beings one meets there */
@@ -68,8 +78,16 @@ suite('E2E-CLICKABLES', 3135, async (t) => {
   await p.selectOption('#panel select.shine', '2');
   assert.notEqual(await glow(), normal, 'a blazing fire reaches further and colours more');
   assert.equal(await p.inputValue('#panel select.shine'), '2');
+  const [nameW, shineW] = await p.evaluate(() => [...document.querySelector('.shinerow').children].map((el) => el.getBoundingClientRect().width));
+  assert(nameW > 120 && shineW < 160, `a light's row: its name readable beside its strength (${nameW} / ${shineW})`);
   await x.done();
   await x.add('crate');
+  await p.selectOption('#lightRow select:not(.shine)', { index: 2 });
+  const [lightW, strengthW] = await p.evaluate(() =>
+    [...document.querySelectorAll('#lightRow select')].map((el) => el.getBoundingClientRect().width),
+  );
+  assert(lightW > 150 && strengthW < 160, `the chosen light stays readable beside its strength (${lightW} / ${strengthW})`);
+  await p.selectOption('#lightRow select:not(.shine)', { index: 0 });
   await p.click('.thingbtns button:has-text("clickable"), .thingbtns button:has-text("Clickable")');
   await p.click('#nearToggle');
   await p.click('.gdone');

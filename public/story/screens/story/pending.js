@@ -6,9 +6,27 @@ import { actionParts } from '../../../stage/render.js';
 import { glyphNode } from '../../../core/picture.js';
 import { talkCard } from '../dialogue.js';
 
+/** Where the hero walked in the Player's turn, in words ("walks up to the old chest", "walks across the room to the
+ * left") — '' when they stayed where they stood. From the scene before their turn to the scene after it. */
+function walked(S, lab) {
+  const id = S.scene.heroId,
+    from = S.before && S.before.entities.find((e) => e.id === id),
+    to = S.scene.entities.find((e) => e.id === id);
+  if (!from || !to || Math.hypot(to.x - from.x, to.y - from.y) < 0.03) return '';
+  const [gap, near] = S.scene.entities
+    .filter((e) => e.id !== id && !e.hidden && !e.tie)
+    .map((e) => [Math.hypot(e.x - to.x, (e.y - to.y) * 1.5), e])
+    .reduce((a, b) => (b[0] < a[0] ? b : a), [Infinity, null]);
+  if (near && gap < 0.14) return `walks up to ${lab(near)}`;
+  const dx = to.x - from.x,
+    dy = to.y - from.y,
+    way = Math.abs(dx) >= Math.abs(dy) ? `to the ${dx < 0 ? 'left' : 'right'}` : dy < 0 ? 'to the back' : 'to the front';
+  return `walks ${Math.hypot(dx, dy) > 0.3 ? 'across the room' : 'a few steps'} ${way}`;
+}
 /** The Player's last turn, read out like the log of an old adventure game. */
-function toldCard({ d, S, code }) {
-  const parts = actionParts(d),
+function toldCard({ d, S, code, lab }) {
+  const walk = S.turn > 1 && walked(S, lab),
+    parts = [...(walk ? [['goes', walk]] : []), ...actionParts(d)],
     hero = d.entities.find((e) => e.id === d.heroId);
   return h(
     'div',
@@ -16,7 +34,7 @@ function toldCard({ d, S, code }) {
     h('div', { class: 'toldhead' }, hero && glyphNode(code, hero.asset), h('b', {}, S.names.player), h('small', {}, parts.length ? 'last turn' : '')),
     parts.length
       ? parts.map(([kind, text]) => h('div', { class: 'toldrow ' + kind }, h('span', {}, kind), h('p', {}, text)))
-      : h('div', { class: 'toldrow none' }, h('span', {}, '…'), h('p', {}, S.turn > 1 ? 'moved, and said nothing.' : 'has not done anything yet.')),
+      : h('div', { class: 'toldrow none' }, h('p', {}, S.turn > 1 ? 'waited — nothing done or said this turn.' : 'has not done anything yet.')),
   );
 }
 
