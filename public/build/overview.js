@@ -1084,7 +1084,7 @@ function varsTab() {
         ),
       ),
       note(
-        `What the story keeps count of — gold, a key found, a name — for you, for dialogues, and (if shown) for ${who()}, who sees those under the instructions. A story started from the campaign begins with the starting values.`,
+        `What the story keeps count of — gold, a key found, a name — for you, for dialogues, and (if shown) for ${who()}, who sees them just above their controls. A story started from the campaign begins with the starting values.`,
       ),
       !list.length && note('None yet.'),
     ),

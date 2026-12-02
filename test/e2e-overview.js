@@ -1,6 +1,9 @@
 // The Campaign Overview: every tab opens and edits the campaign (the map's start scene, the title, the hero's look,
 // settings and what is locked in, a way's sign and its arrival point); the Player is never told how ways pair up or
-// where arrivals stand; a story started from the campaign keeps what the campaign locked in.
+// where arrivals stand; a story started from the campaign keeps what the campaign locked in. The map: one way to go
+// to a scene, Enter on a card's button presses that button, renaming renames the signs, deleting asks (never the
+// scene on the stage or in play) and can be undone, a ready-made place lands where the board is free; Undo keeps a
+// way whole; one way has no arrival point; the Player's turn waits behind the Overview; going to a scene travels.
 const assert = require('assert');
 const { suite } = require('./lib');
 
@@ -30,6 +33,52 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   await p.click(`.mapboard .node[data-node="${A}"]`);
   await p.click('#mapStart');
   await x.stateWhere((st) => st.camp.start === A, 'and in A again');
+  const draft = () => p.evaluate(async () => (await import('/core/state.js')).app.draft);
+  const pick = async (id) => {
+    if (!(await p.locator(`.mapboard .node.on[data-node="${id}"]`).count())) await p.click(`.mapboard .node[data-node="${id}"]`);
+    await p.waitForSelector(`.mapboard .node.on[data-node="${id}"]`);
+  };
+  /* one way to go to a scene ("Edit": there is no story to move while preparing); Enter on a button of the card
+     presses that button — the map's own Enter would open the scene */
+  await pick(C);
+  assert.equal(await p.locator('#mapUse').count(), 0, 'no “Go there in the story” while preparing');
+  await p.focus('#mapStart');
+  await p.keyboard.press('Enter');
+  await x.stateWhere((st) => st.camp.start === C, 'Enter on “Start here”: a story begins in C');
+  assert.equal((await draft()).sceneId, A, 'and the stage stays in A');
+  assert(await p.isVisible('#overview .mapboard'), 'the Overview stays open');
+  await pick(A);
+  await p.click('#mapStart');
+  await x.stateWhere((st) => st.camp.start === A, 'A again');
+  /* renaming a scene renames the signs that lead to it */
+  await pick(C);
+  await p.fill('#mapName', 'Cellar');
+  await x.stateWhere(
+    (st) =>
+      st.scenes.find((d) => d.id === C).name === 'Cellar' && st.scenes.find((d) => d.id === A).scene.exits.find((e) => e.to === C).label === 'Cellar',
+    'the sign in A that leads to C to be renamed with it',
+  );
+  assert.equal((await draft()).exits.find((e) => e.to === C).label, 'Cellar', 'on the stage too');
+  /* deleting: never the scene on the stage; another is asked first, and for a while ↶ Undo brings it back, ways and all */
+  await pick(A);
+  await p.click('#mapDel');
+  await p.waitForFunction(() => /on the stage: open another scene first/.test(document.querySelector('#toast').textContent));
+  assert.equal(await p.locator('#askYes').count(), 0, 'not even asked');
+  await pick(C);
+  await p.click('#mapDel');
+  await p.click('#askYes');
+  await x.stateWhere(
+    (st) => st.scenes.length === 2 && !st.scenes.find((d) => d.id === A).scene.exits.some((e) => e.to === C),
+    'C gone, with its way',
+  );
+  await p.click('#ovUndo');
+  await x.stateWhere(
+    (st) =>
+      st.scenes.some((d) => d.id === C && d.scene.exits.some((e) => e.to === A)) &&
+      st.scenes.find((d) => d.id === A).scene.exits.some((e) => e.to === C),
+    'C back, with both ends of its way',
+  );
+  await x.until(async () => (await draft()).exits.some((e) => e.to === C), { what: 'its sign back on the stage' });
 
   /* ---- the name, in the header ---- */
   await p.fill('#ovName', 'The Long Night');
@@ -54,6 +103,13 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   s = await x.stateWhere((st) => /^d:/.test(st.camp.hero.asset), 'the campaign’s hero to be the doll');
   const doll = s.camp.hero.asset;
   assert.equal(s.scene.entities.find((e) => e.id === s.scene.heroId).asset, doll, 'the hero on the stage too');
+  /* the starting stats and items, in the tab itself (no Level up: nothing to level up before the story begins) */
+  await p.click('#heroSheet');
+  await p.waitForSelector('#heroSheetCard');
+  assert.doesNotMatch(await p.textContent('#heroSheetCard'), /Level up/);
+  await p.click('#heroSheetCard [data-attr=str] button:has-text("+")');
+  await p.waitForFunction(() => document.querySelector('#heroSheetCard [data-attr=str] .attrval').textContent === '11');
+  await x.until(async () => (await draft()).sheet.attrs.str === 11, { what: 'the hero to start with Strength 11' });
 
   /* ---- Settings: limited will, locked in; changes on stages kept ---- */
   await p.click('#ovTab-settings');
@@ -95,7 +151,55 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
     return e.arrive && Math.abs(e.arrive.x - 0.62) < 0.03 && Math.abs(e.arrive.y - 0.72) < 0.03;
   }, 'the arrival point, saved in the scene');
   assert(await p.locator(`#stage .arrivemark.set[data-arrive="${toB.id}"]`).count(), 'the mark shows where it was put');
+  /* one way: nobody comes in by it, so it has no arrival point — nor a mark on the stage */
+  await p.click('#exitBack button:has-text("One way")');
+  await p.waitForSelector('#exitArrive', { state: 'detached' });
+  assert.equal(await p.locator(`#stage .arrivemark[data-arrive="${toB.id}"]`).count(), 0, 'no mark for a way nobody comes in by');
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === B).scene.exits.find((e) => e.to === A).hidden, 'the end in B hidden and locked');
+  await p.click('#exitBack button:has-text("Both ways")');
+  await p.waitForSelector('#exitArrive button.on:has-text("Here")'); // (the arrival point it had is back)
+  await x.stateWhere((st) => !st.scenes.find((d) => d.id === B).scene.exits.find((e) => e.to === A).hidden, 'both ways again');
   await x.done();
+  /* the signs the rooms next door put on the stage are whole on it */
+  assert(
+    await p.evaluate(() => {
+      const s = document.querySelector('#stage').getBoundingClientRect();
+      return [...document.querySelectorAll('#stage .exit')].every((e) => {
+        const b = e.getBoundingClientRect();
+        return b.left >= s.left - 1 && b.right <= s.right + 1 && b.top >= s.top - 1 && b.bottom <= s.bottom + 1;
+      });
+    }),
+    'every sign whole on the stage',
+  );
+  /* Undo takes back where an exit leads together with the end it made there: a way never has only one end */
+  await x.opt('Mood');
+  await x.opt('Add an exit');
+  await p.selectOption('#exitTo', B);
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === B).scene.exits.length === 2, 'its end made in B');
+  await p.click('#undoBtn');
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === B).scene.exits.length === 1, 'Undo: the end in B goes with it');
+  await p.click('#undoBtn'); // and the new sign itself
+  await x.until(async () => (await draft()).exits.length === 2, { what: 'the stage’s two signs, as before' });
+
+  /* ---- a ready-made place lands where the board is free: no scene under another ---- */
+  await p.click('#overviewBtn');
+  await p.click('#ovTab-map');
+  if (await p.locator('.mapboard .node.on').count()) await p.click('.mapboard .node.on'); // (the places are offered with no scene chosen)
+  await p.click('#scn-house');
+  await x.stateWhere((st) => st.scenes.length === 11, 'the eight rooms of the old house');
+  await p.waitForFunction(() => document.querySelectorAll('.mapboard .node').length === 11);
+  {
+    const board = await p.locator('.mapboard').boundingBox(),
+      nodes = await p.$$eval('.mapboard .node', (ns) => ns.map((n) => n.getBoundingClientRect()).map((b) => [b.left, b.top, b.right, b.bottom]));
+    for (const [i, a] of nodes.entries()) {
+      assert(
+        a[0] >= board.x - 1 && a[1] >= board.y - 1 && a[2] <= board.x + board.width + 1 && a[3] <= board.y + board.height + 1,
+        'inside the board',
+      );
+      for (const b of nodes.slice(i + 1)) assert(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], 'no scene under another');
+    }
+  }
+  await p.click('#mapClose');
 
   /* ---- Close-ups: the list ---- */
   await p.click('#overviewBtn');
@@ -151,5 +255,47 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   assert(await p.isDisabled('#ovSettings [data-pmode=free]'));
   assert(await p.isChecked('#keepSets'), 'changes on stages kept, as the campaign says');
   assert(await p.isDisabled('#keepSets'));
+
+  /* ---- directing: the scene the story is in cannot be deleted from the map ---- */
+  await p.click('#ovTab-map');
+  await pick(A);
+  await p.click('#mapDel');
+  await p.waitForFunction(() => /The story is in “.*”: travel elsewhere first/.test(document.querySelector('#toast').textContent));
+  assert.equal(await p.locator('#askYes').count(), 0, 'not even asked');
   await p.click('#mapClose');
+
+  /* ---- the Player ends their turn while the Director is in the Overview: it waits until they are back to watch it ---- */
+  await x.end();
+  await P.stateWhere((st) => st.whose === 'player', 'the Player’s turn');
+  await x.cutDone();
+  await p.click('#overviewBtn');
+  await P.cutDone();
+  await P.walk(0.3, 0.7);
+  await P.end();
+  await p.waitForSelector('#ovTurn:has-text("ended their turn")');
+  await x.stateWhere((st) => st.whose === 'director' && st.aside, 'the Director’s clock to wait while the Overview covers the turn');
+  assert.doesNotMatch(await p.getAttribute('#stage', 'class'), /\bcut\b/, 'nothing plays behind the Overview');
+  await p.click('#ovWatch');
+  await p.waitForSelector('#overview', { state: 'hidden' });
+  await p.waitForFunction(() => /\bcut\b/.test(document.querySelector('#stage').className)); // the Player's turn plays now
+  await x.cutDone();
+
+  /* ---- directing: going to a scene from the map travels there — the "Travelling to" card, the hero by the way in ---- */
+  await p.click('#overviewBtn');
+  await p.click('#ovTab-map');
+  await pick(B);
+  await p.click('#mapUse');
+  await p.waitForSelector('#overview', { state: 'hidden' });
+  {
+    const d = await draft(),
+      name = (await x.state()).scenes.find((y) => y.id === B).name,
+      hero = d.entities.find((e) => e.id === d.heroId),
+      at = await p.evaluate(async ([sc, from]) => (await import('/shared/campaign.js')).arrival(sc, from, null), [d, A]);
+    assert.equal(d.sceneId, B);
+    assert.equal(d.travel, name, 'the same “Travelling to” card as through a door');
+    assert(Math.hypot(hero.x - at.x, hero.y - at.y) < 0.02, 'the hero arrives by the way in from where the story was');
+    await x.end();
+    await P.stateWhere((st) => st.whose === 'player' && st.scene.sceneId === B, 'the Player in B');
+    assert.equal((await P.last()).travel, name);
+  }
 });

@@ -290,6 +290,7 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   assert.match(await p.textContent('.card.ask'), /heads for “Scene 2”/);
   await p.click('#travelYes');
   assert.match(await p.textContent('.gevents'), /Travelling to “Scene 2”/);
+  assert.match(await p.textContent('.card.told'), /heads for Scene 2/, 'the last-turn card still says what the Player did');
   await p.evaluate(() => {
     window.__travel = '';
     setInterval(() => {
