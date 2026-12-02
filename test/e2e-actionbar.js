@@ -1,6 +1,6 @@
 // The Player's action bar in an adventure: the Director chooses a style (Story settings > The Player's controls),
 // renames an action; the Player acts through the classic verbs (sentence line, keys, an item used on a thing), the
-// verb coin, the icon bar and typed commands — the same actions as ever. The setting outlives a server restart.
+// verb coin, the icon bar, typed commands and the context menu — the same actions as ever. The setting outlives a server restart.
 const assert = require('assert');
 const { suite } = require('./lib');
 
@@ -132,11 +132,26 @@ suite('E2E-ACTIONBAR', 3152, async (t) => {
   await p.press('#abParse', 'Enter');
   assert.match(await act(), /Open Old chest/, 'a typed command is an action like any other');
 
+  await x.toDirector();
+
+  /* ---- context only: a click shows what can be done, a right click looks ---- */
+  await style('context');
+  await x.toPlayer();
+  {
+    const b = await p.locator(chest).boundingBox();
+    await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: 'right' });
+  }
+  assert.match(await act(), /Look at Old chest/, 'a right click looks');
+  await p.click(chest);
+  await p.waitForSelector('#verbs.ctxmenu');
+  await p.click('#verbs.ctxmenu button:has-text("Open")');
+  assert.match(await act(), /Open Old chest/);
+
   /* ---- kept with the story ---- */
   await t.restart();
   await p.reload();
-  await p.waitForSelector('#actionDock .abar.ab-parser');
+  await p.waitForSelector('#actionDock .abar.ab-context');
   const kept = await ui();
-  assert.equal(kept.style, 'parser');
+  assert.equal(kept.style, 'context');
   assert.equal(kept.verbs.find((v) => v.v === 'Pick up').name, 'Take');
 });
