@@ -207,6 +207,14 @@
   pointer-events: none;
 }
 /* the sentence line: what will happen, and what was chosen */
+/* it sits next to the stage: last in a bar over the stage, first in one under it */
+.abar.ab-at-above > .abline {
+  order: 9;
+}
+.abar.ab-at-below > .abline,
+.abar.ab-at-panel > .abline {
+  order: -1;
+}
 .abline {
   display: flex;
   align-items: center;
@@ -620,9 +628,10 @@
     0 6px 18px rgba(0, 0, 0, 0.6);
   animation: coinIn 0.14s ease-out;
 }
-.verbcoin .cointitle {
+.verbcoin .cointitle,
+#verbs.verbcoin .cointitle {
   position: absolute;
-  width: max-content;
+  width: max-content; /* not the 100% of the clickable thing's menu (stage.css #verbs b) */
   left: 0;
   top: 0;
   translate: -50% -50%;
