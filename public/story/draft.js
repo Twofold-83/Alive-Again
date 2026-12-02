@@ -6,7 +6,7 @@ import { normScene, playerFields, endStep } from '../shared/scene-model.js';
 import { app, myTurn, directing, hero, isPrep } from '../core/state.js';
 import { resetGuided, screenStays } from './guided.js';
 import { render, renderQuiet, invalidate } from './redraw.js';
-import { soon } from './autosave.js';
+import { soon, stageVersions } from './autosave.js';
 
 /** A new draft for my turn, made from the committed scene. */
 export function freshDraft() {
@@ -39,7 +39,7 @@ export function initDraft() {
   if (myTurn())
     try {
       const saved = JSON.parse(sessionStorage.getItem('tf.draft') || 'null');
-      if (saved && saved.code === app.code && saved.turn === app.S.turn && saved.you === app.S.you) {
+      if (saved && saved.code === app.code && saved.turn === app.S.turn && saved.you === app.S.you && stillNewest(saved)) {
         app.draft = normScene(saved.draft);
         if (isPrep()) soon(); // preparing: what this tab kept goes to the story too (it may not have reached it)
       } else app.draft = freshDraft();
@@ -49,14 +49,22 @@ export function initDraft() {
   history.reset();
   noteChange();
 }
-/** The stage was replaced by the story itself (a campaign was loaded into it): the draft starts over from that stage,
- * and so does undo. */
-export function restartDraft(scene) {
+/** Preparing, the draft this tab kept is the newest stage only while the story still has the stage it was made from
+ * (or one this tab sent): when another window of the story saved the stage since, the story's is shown. */
+function stillNewest(saved) {
+  const v = isPrep() && app.S.stageV;
+  return !v || !Array.isArray(saved.vs) || saved.vs.includes(v);
+}
+/** The stage was replaced by the story itself (a campaign was loaded into it, another window saved it): the draft
+ * starts over from that stage, and so does undo. `had`: the story has this stage already (nothing to send). */
+export function restartDraft(scene, had = false) {
   dropSavedDraft();
   app.draft = Object.assign(normScene(clone(scene)), { rollWant: 0 });
   history.reset();
   noteChange();
-  saveDraft();
+  if (!had) return saveDraft();
+  unsaved = true;
+  flushDraft();
 }
 /** The stage was changed by something Undo must not take back (a change of the map reached the ways of its scene):
  * Undo starts over from the stage as it is now. */
@@ -90,7 +98,7 @@ export function flushDraft() {
   if (!app.S || !app.draft || !myTurn() || app.bench) return; // only my own turn's draft is mine to keep (not a copy on the workbench)
   const d = app.walkAnim ? walkedTo(clone(app.draft)) : app.draft; // a walk being shown is kept as walked
   try {
-    sessionStorage.setItem('tf.draft', JSON.stringify({ code: app.code, turn: app.S.turn, you: app.S.you, draft: d }));
+    sessionStorage.setItem('tf.draft', JSON.stringify({ code: app.code, turn: app.S.turn, you: app.S.you, draft: d, vs: stageVersions() }));
   } catch {
     /* a tab that keeps nothing loses the draft on reload, nothing more */
   }

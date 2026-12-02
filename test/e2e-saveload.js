@@ -156,6 +156,7 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   await p.click('#nameAsk button:has-text("Cancel")');
   assert.equal(await p.locator('#nameAsk').count(), 0);
   await p.click('#campList .myroom:has-text("Night shift") button:has-text("Load here")');
+  await p.click('#askYes'); // the campaign of this story is replaced: asked first
   await x.stateWhere((st) => st.camp.id === camp1, 'Night shift loaded');
   await hub('campaigns');
   const n = (await x.state()).scenes.length;

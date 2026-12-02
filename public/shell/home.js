@@ -1,16 +1,20 @@
 /* The start screen: choose what to play, start or join a story, and come back here when leaving one. */
-import { h, $, day } from '../core/dom.js';
+import { h, $, day, toast } from '../core/dom.js';
 import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
-import { kept, initKept, savedGame, getPictures } from '../core/kept.js';
+import { kept, initKept, savedGame, getPictures, syncWith, campaignEntry } from '../core/kept.js';
+import { ask } from '../core/ask.js';
+import { keepCampaignFile } from '../story/library.js';
 import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
 import { flushDraft } from '../story/draft.js';
-import { leaveAutosave } from '../story/autosave.js';
+import { leaveAutosave, sameContent } from '../story/autosave.js';
 import { closeStory } from '../story/viewer.js';
 import { stopDungeon } from './modes.js';
+import { closeSaveLoad } from '../build/saveload.js';
+import { closeOverview } from '../build/overview.js';
 
 const nameEl = $('#name'),
   codeEl = $('#joinCode'),
@@ -24,6 +28,8 @@ function myName() {
 /** Forget everything of the story this screen was showing: what plays, what is open, what was half-done. */
 function endSession() {
   flushDraft(); // a draft not yet kept is kept, for when I come back
+  closeSaveLoad(); // the story's own screens close with it (what is typed in them is kept first)
+  closeOverview();
   leaveAutosave(); // preparing a campaign: the last changes go to the story now
   if (app.es) app.es.close();
   app.es = null;
@@ -87,13 +93,28 @@ async function create(role, mode, from, o = {}) {
   errEl.textContent = '';
   try {
     await initKept(); // a story is never shown before the library on this device is read
+    const lib = mode === 'prep' && from && kept.campaigns.get(from.id); // preparing a campaign of the library
+    if (lib && (await backToPreparing(lib, o.test))) return;
     const campaign = from ? await campaignToSend(from) : undefined,
       { code } = await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: o.type || storyType, campaign });
+    if (lib) syncWith(code, { id: lib.id, ver: lib.ver, rev: lib.rev || 0 }); // the story begins as the library has it (story/autosave.js)
     if (o.test) await api(`/api/rooms/${code}/act`, { token: app.token, type: 'test', from: 'start' });
     enter(code);
   } catch (e) {
     errEl.textContent = e.message;
   }
+}
+/** Preparing a campaign that a story still open here prepares already: back into that story — it takes the library's
+ * copy if that is newer (story/autosave.js) — instead of a second one, whose changes and the first's would cross in
+ * the library. `test`: tested there from the start once it is up to date. True when it went there. */
+async function backToPreparing(c, test) {
+  const open = (await openStories()).find((x) => x.camp === c.id && (x.mode === 'prep' || x.mode === 'test'));
+  if (!open) return false;
+  if (open.code === app.code) return true; // (it is this story)
+  enter(open.code);
+  app.wish = test ? 'test' : '';
+  toast(`“${c.name}” is being prepared in story ${open.code} already — you go on there`);
+  return true;
 }
 
 /* ---- campaigns kept on this device: what the stories I direct start with, and preparing one ---- */
@@ -129,6 +150,22 @@ function startNote() {
     ? `Starting as Director, Solo Director or both sides begins with “${c.name}”: ${aboutCampaign(c)}.`
     : 'Or pick a campaign you prepared: its scenes, hero and title screen come along.';
 }
+/** A campaign read from a file goes into the library before it is prepared. One the library has already (its id, or a
+ * campaign of its name) is asked about: replaced by the file's, or both kept. The library's entry, or null. */
+async function campaignFromFile(c) {
+  const same = kept.campaigns.get(c.id) || kept.campaigns.all().find((x) => x.name === c.name);
+  if (same && sameContent(same, campaignEntry(c, c.assets || []))) return same; // the file is what the library has
+  const over =
+    same &&
+    (await ask(`“${same.name}” is in your library already. Replace it with the one in this file, or keep both?`, {
+      yes: 'Replace',
+      no: 'Keep both',
+      danger: true,
+    }));
+  const entry = await keepCampaignFile(c, over ? same : null);
+  if (!entry) throw new Error('this device could not keep it');
+  return entry;
+}
 /** Prepare a campaign: a new one, or one kept on this device (or in a file) to go on with. */
 async function prepChooser() {
   await initKept();
@@ -141,10 +178,11 @@ async function prepChooser() {
     onchange: async () => {
       try {
         const j = JSON.parse(await file.files[0].text());
-        /* a campaign file (or a map file of the first version): it is checked on the way in */
+        /* a campaign file (or a map file of the first version): it is checked on the way in, and kept in the library */
         const c = cleanCampaign(j && j.twofoldScenes ? { twofoldCampaign: 2, name: file.files[0].name.replace(/\..*$/, ''), scenes: j.scenes } : j);
         if (!c) throw new Error('That is not a campaign');
-        create('director', 'prep', c);
+        const entry = await campaignFromFile(c);
+        if (entry) create('director', 'prep', entry);
       } catch (e) {
         errEl.textContent = 'Could not read that file: ' + e.message;
       }

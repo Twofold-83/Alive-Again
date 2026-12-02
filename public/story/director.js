@@ -33,7 +33,7 @@ import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
-import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary } from './autosave.js';
+import { inOrder, settled, flush as flushSave, mirror, saveScene, saveChip, campaignNow, toLibrary, loadedFrom } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
@@ -775,20 +775,25 @@ async function bringPictures(ids) {
 /**
  * A campaign kept on this device becomes this story's: its pictures come first, then everything of it — the map, the
  * title screen, rules and settings, close-ups, its hero with the starting sheet — and the stage opens at its start
- * scene. While preparing, this story then works on that campaign.
+ * scene. While preparing, this story then works on that campaign. o.at: the scene to open instead (when the campaign
+ * has it); o.quiet: no word about it; o.newer: the library's copy is newer than this story's campaign (story/autosave.js
+ * takeLibrary) — the story's is not written into the library first.
  */
-export async function loadCampaign(entry) {
+export async function loadCampaign(entry, o = {}) {
   try {
-    if (isPrep() && !isTesting() && (await flushSave())) await mirror(); // the campaign being left is in the library as it was left
+    if (!o.newer && isPrep() && !isTesting() && (await flushSave())) await mirror(); // the campaign being left is in the library as it was left
     await bringPictures(entry.pics || []);
     const c = { ...entry, twofoldCampaign: 2 };
     delete c.pics;
-    const r = await act('campaignLoad', { campaign: c, how: 'replace' }, 3);
+    delete c.ver;
+    const r = await act('campaignLoad', { campaign: c, how: 'replace', ...(o.at ? { at: o.at } : {}) }, 3);
     Object.assign(app.S, { scenes: r.scenes, info: r.info, rules: r.rules, settings: r.settings, closeups: r.closeups, camp: r.camp }); // (the new state is on its way)
+    if (r.stageV != null) app.S.stageV = r.stageV;
     app.selId = null;
-    restartDraft(r.scene);
+    restartDraft(r.scene, true); // (the story has this stage)
+    loadedFrom(entry, r);
     rebuild();
-    toast(isPrep() ? `Working on “${entry.name}”` : `“${entry.name}” is loaded: the story goes on in its first scene`);
+    if (!o.quiet) toast(isPrep() ? `Working on “${entry.name}”` : `“${entry.name}” is loaded: the story goes on in its first scene`);
     return true;
   } catch (e) {
     toast(e.message);
@@ -823,7 +828,7 @@ const campaign = {
     if (preparing() && !(await flushSave())) return false;
     if (!(await setCamp({ id: over ? over.id : uid(), name }))) return false;
     /* while preparing the library follows by itself; a game being played keeps its campaign as the game has it */
-    const ok = preparing() ? await mirror(true) : await keepCampaign(campaignNow(), 'id');
+    const ok = preparing() ? await mirror(true, { over: true }) : await keepCampaign(campaignNow(), 'id');
     if (ok) toast(`Saved as “${name}” — this story works on it from now on`);
     rebuild();
     return ok;

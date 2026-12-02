@@ -155,6 +155,7 @@ function view(room, role) {
     info: room.info || { title: '', text: '' },
     hotseat: !!room.hotseat,
     prep: !!room.prep, // a campaign is being prepared here
+    stageV: room.prep ? room.stageV || '' : undefined, // ...and which save of the stage it shows (autosave.js: another tab follows)
     testing: !!room.test, // ...and tried out right now: all of it is undone when the test ends
     mode: modeOf(room), // the Director's mode: prep (preparation), test (test campaign), direct (directing)
     camp: r.camp, // the campaign as a whole: the Director's (see shared/campaign.js)
@@ -172,9 +173,14 @@ function view(room, role) {
   };
 }
 
-/** Both sides (and anyone watching) are sent the story as each may know it. */
-export function broadcast(room) {
-  sendTo(room, (s) => `data: ${JSON.stringify(view(room, roleOf(room, s.token)))}\n\n`);
+/** Both sides (and anyone watching) are sent the story as each may know it — all but the window `except` (the one that
+ * asked, when it has what it sent already). */
+export function broadcast(room, except) {
+  sendTo(
+    room,
+    (s) => `data: ${JSON.stringify(view(room, roleOf(room, s.token)))}\n\n`,
+    (s) => !except || s.tab !== except,
+  );
 }
 /** Server-sent text — or text(stream), made for each — to the open streams of a story that pick(stream) chooses. */
 export function sendTo(room, text, pick = () => true) {

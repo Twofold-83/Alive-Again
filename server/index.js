@@ -73,7 +73,7 @@ function serveStatic(req, res, pathname) {
   });
 }
 
-function openStream(req, res, room, token) {
+function openStream(req, res, room, token, tab) {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
@@ -85,7 +85,7 @@ function openStream(req, res, room, token) {
     res.end('event: gone\ndata: 1\n\n');
     return;
   }
-  const s = { res, token };
+  const s = { res, token, tab: /^[a-z0-9]{1,16}$/.test(tab || '') ? tab : '' }; // tab: which window of the browser listens
   if (!streams.has(room.code)) streams.set(room.code, new Set());
   streams.get(room.code).add(s);
   syncClock(room);
@@ -127,7 +127,7 @@ async function handle(req, res) {
   const room = rooms.get(m[1].toUpperCase());
   const what = m[2];
 
-  if (what === 'events' && req.method === 'GET') return openStream(req, res, room, url.searchParams.get('token'));
+  if (what === 'events' && req.method === 'GET') return openStream(req, res, room, url.searchParams.get('token'), url.searchParams.get('tab'));
   if (!room) throw fail(404, 'No story with that code');
 
   if (what === 'join' && req.method === 'POST') {
@@ -154,6 +154,7 @@ async function handle(req, res) {
       mode: room.rpg ? 'rpg' : modeOf(room),
       updatedAt: room.updatedAt,
       ended: !!room.ended,
+      ...(room.prep && room.camp && you !== 'spectator' ? { camp: room.camp.id } : {}), // the campaign it prepares (shell/home.js)
     });
   }
   if (what === 'history' && req.method === 'GET') {

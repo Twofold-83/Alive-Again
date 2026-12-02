@@ -69,10 +69,11 @@ export function addAssets(room, list) {
   return added;
 }
 
-/** The stage at the scene a story begins in: as it was saved, with the campaign's hero, the starting sheet and the
- * starting values of its variables. A campaign without scenes keeps the stage, with its hero. */
-export function stageAtStart(room) {
-  const doc = startScene(room);
+/** The stage at the scene a story begins in (or at the scene `at`, when the campaign has it): as it was saved, with the
+ * campaign's hero, the starting sheet and the starting values of its variables. A campaign without scenes keeps the
+ * stage, with its hero. */
+export function stageAtStart(room, at = '') {
+  const doc = (at && (room.scenes || []).find((d) => d.id === at)) || startScene(room);
   if (doc) room.scene = cleanScene(sceneForStage(doc, room.camp), room.scene);
   else {
     applyHero(room.scene, room.camp.hero, true);
@@ -107,9 +108,10 @@ export function openingScene(room) {
 }
 
 /**
- * Load a campaign into this story: { campaign, how: 'replace' }. Its pictures must be here already (assetsPut) or come
- * with it. The world of the story becomes the campaign's — scenes, title screen, rules and settings (the kind of story
- * stays), close-ups, its hero and variables — and the stage goes to its start scene. A story preparing a campaign may
+ * Load a campaign into this story: { campaign, how: 'replace', at }. Its pictures must be here already (assetsPut) or
+ * come with it. The world of the story becomes the campaign's — scenes, title screen, rules and settings (the kind of
+ * story stays), close-ups, its hero and variables — and the stage goes to its start scene (or to the scene `at`, when
+ * the campaign has it: a story preparing it brought up to date stays where it was). A story preparing a campaign may
  * do this at any time; a story being played only on the Director's turn, and the story so far stays in its log.
  */
 export function actCampaignLoad(room, body) {
@@ -120,10 +122,11 @@ export function actCampaignLoad(room, body) {
   const c = campaignFrom(body.campaign);
   addAssets(room, c.assets);
   applyCampaign(room, c, room.rules.type);
-  stageAtStart(room);
+  stageAtStart(room, room.prep && typeof body.at === 'string' ? body.at : '');
   keepLaterOnMap(room);
-  const { scene, scenes, info, rules, settings, closeups, camp } = room;
-  return { ok: true, scene, scenes, info, rules, settings, closeups, camp }; // the Director's screen follows at once
+  if (room.prep) room.stageV = uid(); // a new stage: another tab of the story takes it
+  const { scene, scenes, info, rules, settings, closeups, camp, stageV } = room;
+  return { ok: true, scene, scenes, info, rules, settings, closeups, camp, stageV }; // the Director's screen follows at once
 }
 
 /** Pictures with their ids, before something that uses them is brought in (a campaign, a room, a place): { assets }. */
@@ -162,16 +165,19 @@ export function campChanged(room) {
 }
 
 /**
- * Preparing a campaign, every change is saved by itself (story/autosave.js): { sceneId, scene, hero, sheet }. The stage
- * is the story's, prepared steps and all (a reload, another tab or another device shows it as it was left); the scene
- * of the map it shows becomes what is on it — the place and the things, with the ways between scenes as the map has
- * them — and the hero's look and sheet are the campaign's (every scene shows that hero).
+ * Preparing a campaign, every change is saved by itself (story/autosave.js): { sceneId, scene, hero, sheet, v, base }.
+ * The stage is the story's, prepared steps and all (a reload, another tab or another device shows it as it was left);
+ * the scene of the map it shows becomes what is on it — the place and the things, with the ways between scenes as the
+ * map has them — and the hero's look and sheet are the campaign's (every scene shows that hero). `v` names this save;
+ * `base` the save the stage was changed from: a later save of another window is never written over (409).
  */
 export function actPrepSave(room, body) {
   if (!room.prep || room.test || room.turn !== 0) throw fail(400, 'That is only possible while preparing a campaign');
+  if (room.stageV && typeof body.base === 'string' && body.base !== room.stageV) throw fail(409, 'The stage was changed in another window'); // its save came first: it stays
   const stage = cleanScene(body.scene || {}, room.scene);
   if (!stage.sceneId) stage.sceneId = typeof body.sceneId === 'string' && body.sceneId ? str(body.sceneId, 24) : room.scene.sceneId || ''; // the stage is always a scene of the campaign
   room.scene = stageWays(room, stage);
+  room.stageV = typeof body.v === 'string' ? str(body.v, 16) : ''; // which save this is (another tab of the story takes it)
   if ((room.scenes || []).some((d) => d.id === stage.sceneId))
     applyMapOp(room.scenes, { op: 'stageInto', id: stage.sceneId, scene: stage }, { camp: room.camp });
   if (room.camp && body.hero && typeof body.hero === 'object')

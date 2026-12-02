@@ -5,7 +5,8 @@
  */
 import { app } from '../core/state.js';
 import { assetUrl } from '../core/catalog.js';
-import { hasPicture, keepWith, campaignEntry, roomOf } from '../core/kept.js';
+import { kept, hasPicture, keepWith, campaignEntry, roomOf, freeName } from '../core/kept.js';
+import { uid } from '../shared/clean.js';
 import { rid } from '../core/dom.js';
 import { picsOf } from '../shared/campaign.js';
 
@@ -42,9 +43,10 @@ export async function storyPictures(ids) {
 }
 
 /** Keep a campaign (shared/campaign.js, campaignOf) in the library, with its pictures. `same`: 'id' saves over the
- * campaign of the same id; 'name' over one of the same name. True when it is kept. */
-export async function keepCampaign(c, same = 'id') {
-  const entry = campaignEntry(c, app.S.assets || []);
+ * campaign of the same id; 'name' over one of the same name. `ver`: the version this write makes (every write of a
+ * campaign makes a new one: story/autosave.js tells by it whether the library changed elsewhere). True when it is kept. */
+export async function keepCampaign(c, same = 'id', ver = rid()) {
+  const entry = { ...campaignEntry(c, app.S.assets || []), ver };
   return keepWith('campaigns', entry, await storyPictures(entry.pics), same);
 }
 
@@ -70,10 +72,24 @@ export async function keepPlace(place) {
 }
 
 /** What a file brings (a campaign, a room, a cast set-up, a place, a saved game: `item` for the list `l`, with its
- * pictures `assets`) goes into the library; saved over one of the same name. */
+ * pictures `assets`) goes into the library; saved over one of the same name — a campaign over the one of its id only. */
 export async function keepFromFile(l, item, assets = []) {
   const recs = assets.filter((a) => a && a.id && a.data && !hasPicture(a.id)).map((a) => ({ ...a, at: a.at || Date.now() }));
-  return keepWith(l, { ...item, pics: [...new Set([...(item.pics || []), ...assets.map((a) => a.id)])] }, recs, 'name');
+  const camp = l === 'campaigns',
+    it = { ...item, pics: [...new Set([...(item.pics || []), ...assets.map((a) => a.id)])], ...(camp ? { ver: rid() } : {}) };
+  return keepWith(l, it, recs, camp ? 'id' : 'name');
+}
+/** A campaign read from a file (shared/campaign.js cleanCampaign, with its pictures) goes into the library: in place of
+ * `over` (a kept campaign it replaces: it takes its id), or beside every other one — with an id of its own if the
+ * library has its id already, and a name not taken. The kept entry, or null. */
+export async function keepCampaignFile(c, over = null) {
+  const item = campaignEntry(c, c.assets || []);
+  if (over) item.id = over.id;
+  else {
+    if (kept.campaigns.get(item.id)) item.id = uid();
+    item.name = freeName('campaigns', item.name);
+  }
+  return (await keepFromFile('campaigns', item, c.assets || [])) ? kept.campaigns.get(item.id) : null;
 }
 
 /** Pictures of this story, with their data, to go into a file. */

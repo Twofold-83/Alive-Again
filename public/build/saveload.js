@@ -20,10 +20,11 @@
 import { h, $, rid, download, day, fill } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { glyphNode } from '../core/picture.js';
-import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignEntry } from '../core/kept.js';
-import { keepRoom, keepCast, keepPlace, keepGame, keepFromFile, filePictures } from '../story/library.js';
+import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignEntry, freeName } from '../core/kept.js';
+import { keepRoom, keepCast, keepPlace, keepGame, keepFromFile, keepCampaignFile, filePictures } from '../story/library.js';
 import { segButtons, note, toggle } from '../story/screens/ui.js';
 import { keptRow } from './overlay.js';
+import { ask } from '../core/ask.js';
 import { keepsGames, setKeepsGames } from '../story/autosave.js';
 import { cleanCampaign, cleanCastSets, picsOf, connected } from '../shared/campaign.js';
 import { cleanMapScenes, cleanAssets } from '../shared/save.js';
@@ -215,8 +216,8 @@ const forget = (list, item, what = item.name) =>
  * Saving under a name another one has: asked first — Replace “X”? [Replace] [Keep both]. `go(name, existing)` saves
  * (existing: the one to replace, or null).
  */
-function named(list, name, go) {
-  const same = kept[list].all().find((x) => x.name === name);
+function named(list, name, go, id = '') {
+  const same = kept[list].all().find((x) => x.name === name) || (id && kept[list].get(id)); // (a campaign: or the one it was kept as)
   if (!same) return go(name, null);
   SL.ask = { list, name, go, same };
   drawBody();
@@ -225,14 +226,16 @@ function named(list, name, go) {
 function askCard() {
   const a = SL.ask;
   if (!a) return null;
-  let n = 2;
-  while (kept[a.list].all().some((x) => x.name === `${a.name} ${n}`)) n++;
-  const both = `${a.name} ${n}`;
+  const both = freeName(a.list, a.name);
   return h(
     'div',
     { class: 'card askname', id: 'nameAsk' },
-    h('b', {}, `Replace “${a.name}”?`),
-    note(`There is one of that name already. Keep both, and the new one is called “${both}”.`),
+    h('b', {}, `Replace “${a.same.name}”?`),
+    note(
+      a.same.name === a.name
+        ? `There is one of that name already. Keep both, and the new one is called “${both}”.`
+        : `It is in your library already, as “${a.same.name}”. Keep both, and the new one is called “${both}”.`,
+    ),
     h(
       'div',
       { class: 'row' },
@@ -1003,48 +1006,7 @@ function campaignsTab() {
                 name: c.name + (c.id === camp.id ? ' (this story)' : ''),
                 sub: aboutCampaign(c),
                 attrs: { 'data-campaign': c.id },
-                actions: [
-                  btn('Prepare', () => SL.c.start(c, 'prep'), { title: 'A new story to prepare it in' }),
-                  btn(
-                    'Play',
-                    () => {
-                      SL.play = SL.play === c.id ? '' : c.id;
-                      drawBody();
-                    },
-                    { class: SL.play === c.id ? 'on' : '', title: 'A new story from it' },
-                  ),
-                  btn('Test', () => SL.c.start(c, 'test'), { title: 'A new story to prepare it in, tested from the start' }),
-                  lockedInTest(
-                    btn(
-                      'Load here',
-                      () => {
-                        if (
-                          !prep &&
-                          !confirm(`Load “${c.name}” into this story? This replaces the world of this game. The story so far stays in the log.`)
-                        )
-                          return;
-                        if (
-                          prep &&
-                          (S.scenes || []).length &&
-                          c.id !== camp.id &&
-                          !confirm(`Load “${c.name}”? The campaign of this story is replaced by it (it stays in your library).`)
-                        )
-                          return;
-                        closeSaveLoad();
-                        SL.c.campaign.load(c);
-                      },
-                      { class: 'primary', title: 'This story works on it from now on: its map, title, hero and settings' },
-                    ),
-                  ),
-                  lockedInTest(
-                    btn('Add its scenes to the map', async () => {
-                      await SL.c.bringPictures(c.pics || []);
-                      SL.c.addScenes(c.scenes, c.name);
-                    }),
-                  ),
-                  btn('Export', () => SL.c.campaignFile(c)),
-                  c.id === camp.id ? null : forget('campaigns', c),
-                ],
+                actions: campActions(c, camp, prep, S),
               }),
               SL.play === c.id &&
                 h(
@@ -1060,6 +1022,53 @@ function campaignsTab() {
         : note('No campaigns on this device yet.'),
     ),
   ];
+}
+
+/** What can be done with a campaign of the library, from this story: the one it works on (this story) is not prepared,
+ * tested or loaded here a second time. */
+function campActions(c, camp, prep, S) {
+  const self = c.id === camp.id;
+  const load = async () => {
+    if (
+      !prep &&
+      !(await ask(`Load “${c.name}” into this story? This replaces the world of this game. The story so far stays in the log.`, {
+        yes: 'Load it',
+        danger: true,
+      }))
+    )
+      return;
+    if (
+      prep &&
+      (S.scenes || []).length &&
+      !(await ask(`Load “${c.name}”? The campaign of this story is replaced by it (it stays in your library).`, { yes: 'Load it', danger: true }))
+    )
+      return;
+    closeSaveLoad();
+    SL.c.campaign.load(c);
+  };
+  return [
+    !(self && prep) &&
+      btn('Prepare', () => SL.c.start(c, 'prep'), { class: 'primary', title: 'Go on preparing it — in the story that prepares it, or a new one' }),
+    btn(
+      'Play',
+      () => {
+        SL.play = SL.play === c.id ? '' : c.id;
+        drawBody();
+      },
+      { class: SL.play === c.id ? 'on' : '', title: 'A new story from it' },
+    ),
+    !(self && prep) && btn('Test', () => SL.c.start(c, 'test'), { title: 'Try it out from the start, as the Player' }),
+    !self && lockedInTest(btn('Load here', load, { title: 'This story works on it from now on: its map, title, hero and settings' })),
+    !self &&
+      lockedInTest(
+        btn('Add its scenes to the map', async () => {
+          await SL.c.bringPictures(c.pics || []);
+          SL.c.addScenes(c.scenes, c.name);
+        }),
+      ),
+    btn('Export', () => SL.c.campaignFile(c)),
+    !self && forget('campaigns', c),
+  ].filter(Boolean);
 }
 
 /* ================= Games ================= */
@@ -1248,17 +1257,29 @@ function filesTab() {
   });
   const add = async (andLoad) => {
     const g = SL.file;
-    const keep = () => (g.list === 'games' ? keepGame(g.save) : keepFromFile(g.list, g.item, g.assets));
-    named(g.list, g.name, async (nm, same) => {
-      if (same && g.list !== 'campaigns') await kept[g.list].remove(same.id);
-      if (g.item) g.item = { ...g.item, name: nm, ...(same && g.list === 'campaigns' ? { id: same.id } : {}) };
-      if (await keep()) SL.c.toast(`“${nm}” is in your library`);
-      SL.file = null;
-      if (andLoad && g.campaign) {
-        closeSaveLoad();
-        SL.c.campaign.load(kept.campaigns.get(g.item.id) || g.item);
-      } else drawBody();
-    });
+    named(
+      g.list,
+      g.name,
+      async (nm, same) => {
+        let ok, entry;
+        if (g.campaign) {
+          /* a campaign: in place of the one it replaces, or beside every other one (Keep both: an id of its own) */
+          entry = await keepCampaignFile({ ...g.campaign, name: nm }, same);
+          ok = !!entry;
+        } else {
+          if (same) await kept[g.list].remove(same.id);
+          if (g.item) g.item = { ...g.item, name: nm };
+          ok = await (g.list === 'games' ? keepGame(g.save) : keepFromFile(g.list, g.item, g.assets));
+        }
+        if (ok) SL.c.toast(`“${entry ? entry.name : nm}” is in your library`);
+        SL.file = null;
+        if (andLoad && entry) {
+          closeSaveLoad();
+          SL.c.campaign.load(entry);
+        } else drawBody();
+      },
+      g.campaign ? g.campaign.id : '',
+    );
   };
   return [
     h(

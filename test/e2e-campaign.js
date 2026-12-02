@@ -114,6 +114,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     await p.click('#saveLoadBtn');
     await p.click('#slTab-campaigns');
     await p.click(`#campList .myroom:has-text("${name}") button:has-text("Load here")`);
+    await p.click('#askYes'); // the campaign of this story is replaced: asked first
   };
   await loadHere('Idol hunt');
   await p.waitForFunction(() => /Idol hunt/.test(document.querySelector('#banner').textContent));
@@ -126,7 +127,19 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   assert.equal(again.hero.asset, hero, 'still the hero from the character maker');
   assert.equal(again.hero.sheet.attrs.str, 13);
   assert.equal((await x.kept('campaigns')).length, 1);
-  /* loading it again adds no copies of its pictures */
+  /* the campaign this story prepares is not prepared, tested or loaded into it a second time from Save / Load */
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
+  const self = '#campList .myroom:has-text("Idol hunt (this story)")';
+  await p.waitForSelector(self);
+  for (const b of ['Prepare', 'Test', 'Load here', 'Add its scenes to the map'])
+    assert.equal(await p.locator(`${self} button:has-text("${b}")`).count(), 0, `no ${b} for the campaign of this story`);
+  await p.click('#slClose');
+  /* loading it again (into another story preparing a campaign) adds no copies of its pictures */
+  await p.goto(t.base);
+  await p.click('#prepCampaign');
+  await p.click('#prepNew');
+  await p.waitForSelector('.gopts');
   await loadHere('Idol hunt');
   await x.stateWhere((st) => st.camp.id === kept.id && st.scene.sheet.attrs.str === 13, 'loaded again');
   assert.equal((await x.state()).assets.length, pictures, 'the same pictures, not new copies');

@@ -87,6 +87,7 @@ export function resetSession() {
     fight: null,
     saveState: { now: 'saved', why: '' },
     bench: null,
+    wish: '', // what to do once the story is open: 'test' (from the start; story/autosave.js)
   });
   forgetPending();
 }
