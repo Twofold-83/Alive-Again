@@ -222,8 +222,9 @@ export function screenActionUi(kit) {
         [h('b', {}, `${i + 1}. ${s.name}`), h('small', {}, s.blurb)],
         s.id === ui.style,
         () => {
-          P.menu = null;
-          put({ style: s.id, place: STYLE[s.id].places.includes(ui.place) ? ui.place : STYLE[s.id].places[0] });
+          Object.assign(P, { verb: '', use: '', menu: null, hover: '', done: null }); // the preview starts over
+          const places = STYLE[s.id].places;
+          put({ style: s.id, place: ui.style !== 'minimal' && places.includes(ui.place) ? ui.place : places[0] });
         },
         { class: 'abstyle' },
       ),

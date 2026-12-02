@@ -306,36 +306,6 @@
   min-width: 0;
 }
 
-/* a narrow bar (the Director's preview, a narrow window): the things carried go under the verbs */
-.abar {
-  container: abar / inline-size;
-}
-@container abar (max-width: 520px) {
-  .abar.ab-grid .abbody,
-  .abar.ab-row .abbody {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .abar.ab-grid .abinv {
-    padding: 4px 0 0;
-    border-left: 0;
-    border-top: 2px solid var(--ab-lo);
-    box-shadow: 0 -2px 0 var(--ab-hi);
-  }
-  .abar.ab-grid .abslots {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: var(--ab-slot);
-    max-height: none;
-    overflow: auto hidden;
-  }
-  .abar .abverbs.ab3 {
-    grid-auto-columns: minmax(0, 1fr);
-    flex: 1;
-  }
-}
-
 /* ---- Folders ---- */
 .abfolders {
   display: flex;
@@ -344,7 +314,7 @@
   justify-content: center;
 }
 .abar .abfolders button {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: max-content;
   clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px);
   border-bottom-width: 0;
@@ -595,6 +565,36 @@
   box-shadow: 1px 0 0 var(--ab-lo);
 }
 
+/* a narrow bar (the Director's preview, a narrow window): the things carried go under the verbs */
+.abar {
+  container: abar / inline-size;
+}
+@container abar (max-width: 520px) {
+  .abar.ab-grid .abbody,
+  .abar.ab-row .abbody {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .abar.ab-grid .abinv {
+    padding: 4px 0 0;
+    border-left: 0;
+    border-top: 2px solid var(--ab-lo);
+    box-shadow: 0 -2px 0 var(--ab-hi);
+  }
+  .abar.ab-grid .abslots {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: var(--ab-slot);
+    max-height: none;
+    overflow: auto hidden;
+  }
+  .abar .abverbs.ab3 {
+    grid-auto-columns: minmax(0, 1fr);
+    flex: 1;
+  }
+}
+
 /* ---- the verb coin over the stage ---- */
 #verbs.verbcoin {
   display: block;
@@ -738,6 +738,10 @@
     linear-gradient(#0000 58%, #2b2219 58% 60%, #4a3a28 60%) no-repeat,
     repeating-linear-gradient(90deg, #2a2430 0 22px, #241f2a 22px 24px);
   image-rendering: pixelated;
+}
+.abp-left .abpstage,
+.abp-right .abpstage {
+  align-self: center;
 }
 .abpstage.aiming {
   cursor: crosshair;

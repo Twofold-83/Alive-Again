@@ -151,9 +151,7 @@ function command(text) {
   if (!canAim()) return;
   const d = app.draft,
     ui = actionUi();
-  const things = d.entities
-      .filter((e) => e.id !== d.heroId && !e.hidden)
-      .map((e) => ({ id: e.id, e, names: namesOf(nameOf(e), e.asset) })),
+  const things = d.entities.filter((e) => e.id !== d.heroId && !e.hidden).map((e) => ({ id: e.id, e, names: namesOf(nameOf(e), e.asset) })),
     items = d.sheet.inv.map((it) => ({ id: it.id, names: namesOf(it.name, it.asset) })),
     r = parse(text, { verbs: offeredVerbs(ui), things, items }),
     at = (e) => ({ x: e.x, y: e.y });
@@ -200,7 +198,7 @@ export function renderDock() {
       ? JSON.stringify([
           uiSrc,
           app.code,
-          d ? [app.ui.verb, app.ui.abFolder, d.point, d.use, d.target, d.walked, d.action, app.ui.abUse] : myTurn(),
+          d ? [app.ui.verb, app.ui.abFolder, d.point, d.use, d.target, d.walked, d.action, app.ui.abUse] : [myTurn(), !!app.cut],
           shown().sheet.inv.map((i) => i.id + i.asset + i.name),
           ui.style === 'parser' && shown().entities.map((e) => e.name + e.hidden),
         ])
