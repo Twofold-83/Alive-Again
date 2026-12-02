@@ -2,6 +2,7 @@
 import { h, add } from '../../../core/dom.js';
 import { ATTRS, mod, signed } from '../../../shared/stats.js';
 import { G } from '../../guided.js';
+import { walkable } from '../../../shared/scene-model.js';
 
 /** What each kind of question asks, for the step's log. */
 const ASKED = {
@@ -174,9 +175,21 @@ function askRoll(kit, a) {
   ];
 }
 
+/** Where a new place goes: on walkable floor inside the stage, as far as can be from the people standing there and the
+ * places already marked (so no marker hides someone, and none falls off the stage). */
+function placeSpot(d, places) {
+  const taken = [...d.entities.filter((e) => !e.hidden).map((e) => [e.x, e.y - 0.07 * (e.scale || 1)]), ...places.map((pl) => [pl.x, pl.y])]; // (a figure stands above its feet)
+  let best = null;
+  for (const y of [0.72, 0.86, 0.62])
+    for (const x of [0.15, 0.3, 0.45, 0.6, 0.75, 0.88]) {
+      const gap = Math.min(9, ...taken.map(([tx, ty]) => Math.hypot(tx - x, (ty - y) * 1.4))) + (walkable(d, x, y) ? 1 : 0);
+      if (!best || gap > best.gap) best = { x, y, gap };
+    }
+  return { x: best.x, y: best.y };
+}
 /** Places marked on the stage, one of which they go to. */
 function askPlaces(kit, a) {
-  const { edit, field, note } = kit;
+  const { d, edit, field, note } = kit;
   return [
     ...a.places.map((pl, i) =>
       h(
@@ -191,7 +204,7 @@ function askPlaces(kit, a) {
       {
         id: 'addPlace',
         disabled: a.places.length >= 6,
-        onclick: edit(() => a.places.push({ label: `Place ${a.places.length + 1}`, x: 0.2 + 0.2 * a.places.length, y: 0.7 })),
+        onclick: edit(() => a.places.push({ label: `Place ${a.places.length + 1}`, ...placeSpot(d, a.places) })),
       },
       '＋ Add a place',
     ),

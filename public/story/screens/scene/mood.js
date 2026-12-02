@@ -27,9 +27,12 @@ export function screenScene(kit) {
         d.dark ? DARKNESS[d.dark][1] + ', ' + d.entities.filter((e) => e.glow).length + ' lights' : 'A dark room, lamps, fire, neon',
         () => enter('scene:light'),
       ),
-      opt('rain-cloud', 'The weather', 'Rain, fog, darkness…', () => enter('scene:weather')),
-      opt('music-note', 'The music', '', () => enter('scene:music')),
-      opt('book-red', 'A title card', '“Chapter 2”, “Later that night”', () => enter('scene:card')),
+      /* each says how it stands now, as Light and dark does */
+      opt('rain-cloud', 'The weather', d.weather ? (WEATHER.find((w) => w[0] === d.weather) || [0, d.weather])[1] : 'Clear — rain, fog, snow…', () =>
+        enter('scene:weather'),
+      ),
+      opt('music-note', 'The music', `Playing: ${(MOODS.find((m) => m.id === d.mood) || MOODS[0]).name}`, () => enter('scene:music')),
+      opt('book-red', 'A title card', d.card ? `“${short(d.card, 30)}”` : 'None — “Chapter 2”, “Later that night”', () => enter('scene:card')),
       S.camp &&
         S.mode !== 'prep' &&
         opt(

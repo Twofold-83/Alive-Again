@@ -97,7 +97,7 @@ export function screenRoot(kit) {
           () => c.pickStage(),
         ),
       section('Makers and settings'),
-      step && opt('robot', 'Tell Claude', 'Describe it, Claude stages it', () => enter('claude')),
+      step && S.claude && opt('robot', 'Tell Claude', 'Describe it, Claude stages it', () => enter('claude')), // only where the game is connected to Claude
       opt('doll', 'Character maker', 'Build a person: head, body, arms, legs', () => c.dollMaker()),
       opt('paint-can', 'Sprite editor', 'Draw your own things, pixel by pixel', () => enter('add:own')),
       opt('cog', 'Story settings', 'Type, rules, time, invite', () => enter('rules')),

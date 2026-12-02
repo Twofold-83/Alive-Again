@@ -45,6 +45,7 @@ export function onState(s) {
     app.submitting = false;
     resetTurnUi();
     closeAll('turn'); // menus, notes and cards of the turn that is over
+    document.querySelector('#toast').hidden = true; // and a note about it ("drag it into place…"): the moment has passed
     resetGuided();
     if (!benchWaits) {
       benchGone(); // (a story that ended put the workbench away: its copy is kept for later)
