@@ -7,7 +7,7 @@
  * on (scene.talk) is part of the turn. Data: shared/dialogue.js; the box: story/dialogue-ui.js. */
 import { h, add } from '../../core/dom.js';
 import { glyphNode } from '../../core/picture.js';
-import { assetName } from '../../core/catalog.js';
+import { plainName } from '../../core/catalog.js';
 import { uid } from '../../shared/clean.js';
 import { G } from '../guided.js';
 import { saveTrees, tryTree, stopTry } from '../dialogue-ui.js';
@@ -32,7 +32,7 @@ import {
 const TALK = 'Talk to';
 const short = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 /** What a being is called: its name, or what it is ("Innkeeper"). */
-const nameOf = (e) => e.name || assetName(e.asset) || 'Stranger';
+const nameOf = (e) => e.name || plainName(e.asset) || 'Stranger';
 
 export function screenDialogue(kit) {
   const list = (kit.S.dialogue ||= []),

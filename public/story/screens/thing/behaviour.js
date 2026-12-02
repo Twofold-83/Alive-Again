@@ -8,9 +8,9 @@ import { inHand, tiedAt, nudgeTie, holdAs, resetTie } from '../../hold.js';
 
 /* ================= clickable: the Player's actions on it, and what they are shown at once ================= */
 const VERBS = ['Look at', 'Use', 'Open', 'Talk to', 'Take', 'Push', 'Read', 'Attack'];
-const MAX_VERBS = 6,
-  FULL = 'At most six actions — switch one off to offer another';
 
+const MAX_VERBS = 6, // as many actions as a thing may offer (shared/scene-schema.js keeps no more)
+  FULL = 'At most six actions — switch one off to offer another';
 export function screenActive(kit) {
   const { p, c, S, sel, Lab, title, head, doneBtn, edit, field, toggle, chipRow, label } = kit;
   if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);

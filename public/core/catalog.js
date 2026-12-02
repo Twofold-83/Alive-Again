@@ -203,7 +203,8 @@ export function spriteTitle(asset) {
   return words ? words[0].toUpperCase() + words.slice(1) : 'Thing';
 }
 export function assetName(asset) {
-  return plainName(asset);
+  const it = libItem(asset);
+  return it ? it.name.split(' ').slice(0, 2).join(' ') : '';
 }
 
 export function backdropCss(code, id) {
