@@ -18,6 +18,7 @@ import { buildFoot } from './player.js';
 import { setRenderer, redraw, takeDirty } from './redraw.js';
 import { onCutsIdle } from './cuts.js';
 import { guidedCtx, showMap } from './director.js';
+import { renderDock, actionTip } from './actionbar.js';
 
 /** The story screen draws itself from here on; after every cut too. */
 export function initView() {
@@ -47,6 +48,7 @@ export function render() {
   audio.setMood(scene.mood);
   renderChrome(takeDirty('chrome'));
   renderSheet();
+  renderDock(); // the Player's action bar under, over or beside the stage
   refreshInventory(); // open over the stage: it shows the story as it stands now
   if (mapOpen()) return; // the map covers the tools while it is open
   const key = panelKey();
@@ -73,6 +75,7 @@ function panelKey() {
     app.selInv,
     S.assets.length,
     S.settings.turnSeconds,
+    JSON.stringify(S.settings.actionUi),
     JSON.stringify(S.rules),
     stageTool(),
     app.ui.walkMode,
@@ -137,7 +140,7 @@ function playerTip() {
   if (playerMode() === 'tell') return `Write what you want to do. ${names.director} will make it happen on the stage, and you will see it play out.`;
   if (playerMode() === 'limited') return `Choose one of ${names.director}’s options. You can also walk once and add a line of speech.`;
   if (isAdventure())
-    return 'One walk and one action a turn. Click the floor to walk there. For your action, pick one under “Actions” and click what it is about — or write a Free Action instead. Things with a name can be clicked when you stand close: they answer at once, as often as you like. You can speak and strike a pose too.';
+    return `One walk and one action a turn. Click the floor to walk there. ${actionTip()} Things with a name can be clicked when you stand close: they answer at once, as often as you like. You can speak and strike a pose too.`;
   return `Press “Walk” and click where your hero should go (once per turn).${mods().inventory ? ' Click a thing to reach for it, or an item to use it.' : ''} Clickable things show what you can do with them. Then say something, do something — or both — and end your turn.`;
 }
 function buildPanel() {
