@@ -47,7 +47,7 @@ export function render() {
   renderDialogue(); // a conversation: the dialogue box over the stage
   const scene = shown();
   paint();
-  stage.classList.toggle('edit', (myTurn() || !!app.bench) && !app.cut);
+  stage.classList.toggle('edit', ((myTurn() && app.S.you === 'director') || !!app.bench) && !app.cut); // things can be dragged: the Director's
   stage.classList.toggle('drawing', drawingOn());
   stage.classList.toggle('walking', heroTurn() && app.ui.walkMode);
   audio.setMood(endingMood() || scene.mood); // (the ending's tune while it is on the screen)
@@ -142,13 +142,17 @@ function varsCard(S) {
     };
   return h('div', { class: 'card', id: 'varsShown' }, h('p', { class: 'varsline' }, defs.map(say).join(' · ')));
 }
-/** What was said and narrated last: kept here once the stage has let it go (stage/talk.js). */
+/** What was said and narrated last: kept here once the stage has let it go (stage/talk.js) — every step of the turn
+ * in order, each with its title card, its narration and its lines. */
 function recap(scene) {
   const lines = [];
   if (scene.roll && scene.roll.by === 'director')
     lines.push(h('div', { class: 'dim' }, `${app.S.names.director} rolled ${scene.roll.value} (d${scene.roll.sides})`));
-  if (scene.narration) lines.push(h('div', {}, h('i', {}, scene.narration)));
-  for (const e of scene.entities) if (e.say) lines.push(h('div', {}, glyphNode(app.code, e.asset, 'mini'), ' “' + e.say + '”'));
+  for (const f of [...(scene.steps || []), scene]) {
+    if (f.card) lines.push(h('div', { class: 'dim' }, '— ' + f.card + ' —'));
+    if (f.narration) lines.push(h('div', {}, h('i', {}, f.narration)));
+    for (const e of f.entities) if (e.say) lines.push(h('div', {}, glyphNode(app.code, e.asset, 'mini'), ' “' + e.say + '”'));
+  }
   return lines.length ? h('div', { class: 'card recap' }, lines) : null;
 }
 

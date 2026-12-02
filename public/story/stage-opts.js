@@ -6,6 +6,8 @@ import { facing, livingFoes } from '../shared/battle.js';
 import { guidedTool, G } from './guided.js';
 import { app, stage, shown, directing, heroTurn, playerMode, isPrep, isTesting } from '../core/state.js';
 import { showArrivals } from '../build/overview.js';
+import { actionUi } from './actionbar.js';
+import { verbName } from '../shared/actionui.js';
 
 /** The stage tool the Director's open screen needs ('rec', 'draw', 'base', 'paint', 'closeup' or ''). */
 export function stageTool() {
@@ -36,6 +38,7 @@ export function stageOpts() {
     showBases: tool === 'base',
     pendingRoll: heroTurn() ? d.rollWant || (d.reply && d.reply.roll && !(d.ask && d.ask.rolled) ? d.ask.sides : 0) : 0,
     noAct: (heroTurn() && playerMode() === 'tell') || !!battle || app.S.settings.actLine === false, // the line of what the Player did can be switched off
+    say: app.S.you === 'player' ? (v) => verbName(actionUi(), v) : undefined, // the Player reads an action by the Director's name for it
     seeHidden: app.S.you === 'director', // invisible things: faint for the Director, not there for the Player
     showStart: directing(),
     showArrive,

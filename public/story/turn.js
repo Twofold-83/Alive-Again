@@ -55,7 +55,10 @@ export function onState(s) {
     if (prev && s.lastTimeout && prev.turn !== s.turn && prev.you === prev.whose && !isHotseat())
       toast('Time ran out — your turn was sent as it was');
     if (prev && !prev.ended && s.ended && !s.ending) audio.sfx('theend'); // (an ending has a tune of its own)
-    if (prev && prev.turn !== s.turn && s.turn > 0 && (!s.ended || s.ending) && !fought) playLastTurn(s); // a turn that ends the story on an ending is watched first
+    /* the turn just played is shown to the other side; the Player has seen their own as they played it (one person
+       playing both sides watches every turn, as the other side would) */
+    const ownTurn = !!prev && prev.you === 'player' && prev.whose === 'player' && !isHotseat();
+    if (prev && prev.turn !== s.turn && s.turn > 0 && (!s.ended || s.ending) && !fought && !ownTurn) playLastTurn(s); // a turn that ends the story on an ending is watched first
     if (s.ended && s.ending && !(prev && prev.ended))
       playCut('ending', (done) => (showEnding(s.ending, { endTest: s.testing ? () => testPlay(true) : null }), done(), { skip() {} })); // then the ending, on both sides
     if (!s.ended) endingGone();

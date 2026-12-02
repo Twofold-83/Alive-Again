@@ -40,15 +40,6 @@
   display: flex;
   min-height: 0;
 }
-/* the bar holds the things carried: the sheet under the stage keeps only the stats and points */
-#left.ab-inv #sheet > .chip.label,
-#left.ab-inv #sheet > .chip.item,
-#left.ab-inv #sheet > span.dim {
-  display: none;
-}
-#left.ab-inv #sheet:not(:has(> .stat)) {
-  display: none;
-}
 .stage.aiming {
   cursor: crosshair;
 }

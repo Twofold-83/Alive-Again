@@ -26,7 +26,7 @@ export async function putKept(item) {
   const e = guidedCtx.addEntity(asset);
   if (!e) return;
   for (const k of PREPARED) if (item[k] != null) e[k] = clone(item[k]);
-  if (item.name && item.active === undefined) e.active = { verbs: ['Look at', 'Use', 'Take'], re: {} }; // kept by an older version: a named thing was a clickable one
+  if (item.name && item.active === undefined) e.active = { verbs: ['Look at', 'Use', 'Pick up'], re: {} }; // kept by an older version: a named thing was a clickable one
   rebuild();
 }
 /** Put what is selected on the stage onto the shelf. */

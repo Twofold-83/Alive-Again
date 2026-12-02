@@ -17,6 +17,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip; /* never scrolled, not even by focus: every overlay covers what is seen */
   margin: 0 auto;
   width: min(100%, calc((100vh - 140px) * 4 / 3));
   aspect-ratio: 4 / 3;
@@ -272,19 +273,19 @@
   animation: travelin 0.5s ease-out;
 }
 .cardov.travel::after {
-  content: '👣 👣 👣 👣 👣';
+  /* footprints walking across, step by step: the library's own pixel footprints, repeated */
+  content: '';
   position: absolute;
   bottom: 22%;
   left: 0;
   right: 0;
-  font-size: 0.5em;
-  letter-spacing: 0.4em;
-  animation: steps 1.8s steps(6) both;
-  overflow: hidden;
-  white-space: nowrap;
+  height: 0.5em;
+  background: url('../px/footprints.png') left center / 0.5em 0.5em repeat-x;
+  image-rendering: pixelated;
+  opacity: 0.85;
+  animation: steps 1.8s steps(12) both;
   margin: 0 auto;
-  width: 9.5em;
-  text-align: left;
+  width: 6em;
 }
 @keyframes travelin {
   from {
@@ -296,7 +297,7 @@
     width: 0;
   }
   to {
-    width: 9.5em;
+    width: 6em;
   }
 }
 #verbs {

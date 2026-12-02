@@ -184,7 +184,7 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   // first use the key ON the chest (clicks still land right while zoomed in), then roll after all
   await p.click('#sheet .chip.item');
   await p.click(ent('chest'));
-  assert.match(await act(), /uses .* on Old chest/s);
+  assert.match(await act(), /Use .* on Old chest/s);
   await p.click('.askbox button'); // a die tumbles and lands
   await p.click('#checkRoll');
   await p.waitForSelector('#check .tumble.landed .die');

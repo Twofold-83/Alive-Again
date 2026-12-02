@@ -3,7 +3,7 @@
 import { clone } from '../core/dom.js';
 import { History } from '../core/history.js';
 import { normScene, playerFields, endStep } from '../shared/scene-model.js';
-import { app, myTurn, directing, hero, isPrep } from '../core/state.js';
+import { app, myTurn, directing, hero, isPrep, playerMode } from '../core/state.js';
 import { resetGuided, guidedStart } from './guided.js';
 import { render, renderQuiet, invalidate } from './redraw.js';
 import { soon } from './autosave.js';
@@ -21,6 +21,8 @@ export function freshDraft() {
   } else {
     for (const e of d.entities) e.say = ''; // the Director's lines were heard as the turn played (the recap keeps them)
     d.narration = '';
+    const me = hero(d);
+    if (me && playerMode() !== 'tell') me.emote = ''; // like a line, a look belongs to the turn it was made in
     Object.assign(d, playerFields(), { heroTrack: null, walked: false, reply: null, act: null, equip: null, openInspect: '', leftInspect: false });
     if (d.roll && d.roll.by === 'player') d.roll = null;
   }

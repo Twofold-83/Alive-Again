@@ -203,7 +203,7 @@ export function cleanActionUi(o, prev = ACTION_UI) {
 /** The actions offered, in order: [{ v, name, folder, icon, key }] — `key` a letter that picks it on a keyboard: its
  * first letter where no action before it has that one, else the first free letter of its name. */
 export function offeredVerbs(ui) {
-  const taken = new Set(),
+  const taken = new Set(['i']), // I is the bag's (the classic styles' key for the inventory)
     list = ((ui && ui.verbs) || ACTION_UI.verbs).map(({ v, name }) => ({ v, name: name || v, key: '', ...INFO[v] })),
     letters = (x) => [...x.name.toLowerCase()].filter((ch) => /[a-z]/.test(ch));
   for (const x of list) {

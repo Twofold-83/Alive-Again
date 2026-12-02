@@ -19,10 +19,12 @@ import { cleanActionUi, offeredVerbs, verbName, VERB_LIST } from '../shared/acti
 import { buildBar, drawsBar } from './actionbar-parts.js';
 import { showCoin, showContext } from './actionbar-coin.js';
 import { parse } from './actionbar-parser.js';
-import { intend, oneAction, hideVerbs } from './walk.js';
+import { intend, oneAction, hideVerbs, note } from './walk.js';
+import { weaponStats, signed } from '../shared/stats.js';
+import { itemHeals } from '../shared/battle.js';
 import { openInventory } from './inventory.js';
 import { rebuild, changed } from './draft.js';
-import { render } from './redraw.js';
+import { render, redraw } from './redraw.js';
 
 /* ---------- the controls the Director chose ---------- */
 let uiSrc = null,
@@ -35,7 +37,7 @@ export function actionUi() {
 }
 const ICON = Object.fromEntries(VERB_LIST.map(([v, , icon]) => [v, icon]));
 /** The actions of a clickable thing, as the bar shows actions (its own words; the Director's names where the bar has them). */
-const ownVerbs = (ui, e) => e.active.verbs.map((v) => ({ v, name: verbName(ui, v), icon: ICON[v] || (v === 'Take' ? 'glove' : 'hand-wall') }));
+const ownVerbs = (ui, e) => e.active.verbs.map((v) => ({ v, name: verbName(ui, v), icon: ICON[v] || 'hand-wall' }));
 const label = (e) => nameOf(e) || assetLabel(e.asset).replace(/^the /, '');
 const itemName = (it) => it.name || assetLabel(it.asset, '').replace(/^the /, '') || 'something';
 
@@ -68,7 +70,7 @@ function sentence(ui) {
     const it = d.sheet.inv.find((i) => i.id === d.use),
       give = app.ui.abUse === 'Give';
     return {
-      text: `${name(give ? 'Give' : 'Use')} ${it ? itemName(it) : 'it'} ${give ? 'to' : 'with'} ${d.target ? thing(d.target) : hover || '…'}`,
+      text: `${name(give ? 'Give' : 'Use')} ${it ? itemName(it) : 'it'} ${give ? 'to' : 'on'} ${d.target ? thing(d.target) : hover || '…'}`,
       done: !!d.target,
       aim: !d.target,
     };
@@ -115,7 +117,7 @@ const on = {
   },
   folder(f) {
     app.ui.abFolder = app.ui.abFolder === f ? '' : f;
-    render();
+    redraw('panel'); // (with the tools, the bar is drawn with them)
   },
   /** An item from the bar: to be used (or given) on the next thing clicked — the same as picking it under the stage. */
   item(id) {
@@ -123,7 +125,7 @@ const on = {
     const d = app.draft,
       v = app.ui.verb;
     app.ui.verb = '';
-    if (['Look at', 'Read', 'Search', 'Smell'].includes(v)) return openInventory(rebuild); // a closer look: the inventory
+    if (LOOKS.includes(v)) return lookItem(id, v); // a closer look: what it is
     d.use = d.use === id ? null : id;
     if (d.use) {
       oneAction('item'); // in an adventure this is the turn's one action
@@ -144,6 +146,22 @@ const on = {
   parse: (t) => command(t),
 };
 
+/** The actions that only look: on an item carried they tell what it is, and are not the turn's action. */
+const LOOKS = ['Look at', 'Read', 'Search', 'Smell'];
+/** A closer look at an item carried: its name and what is known of it, in the note a clickable thing answers with. */
+function lookItem(id, v) {
+  const it = app.draft.sheet.inv.find((i) => i.id === id);
+  if (!it) return;
+  const w = weaponStats(it),
+    facts = [
+      it.eq ? `You hold it in your ${it.eq === 'l' ? 'left' : 'right'} hand.` : 'You carry it.',
+      w && `A weapon — damage ${signed(w.dmg)}, speed ${signed(w.speed)}, aim ${signed(w.hit)}%.`,
+      itemHeals(it) && 'It heals, in a battle.',
+    ];
+  note(`${verbName(actionUi(), v)} ${itemName(it)}`, facts.filter(Boolean).join(' '));
+  render();
+}
+
 /* ---------- typed commands ---------- */
 /** Every way a thing may be called in a command: its name, its picture's short and long names. */
 const namesOf = (name, asset) => [name, assetLabel(asset, ''), spriteTitle(asset), pixelInfo(asset).name].filter(Boolean);
@@ -156,31 +174,41 @@ function command(text) {
     r = parse(text, { verbs: offeredVerbs(ui), things, items }),
     at = (e) => ({ x: e.x, y: e.y });
   if (r.kind === 'none') {
-    /* not understood: said why — and pressed again, the words go to the Director as they are */
+    /* not understood: said why — and pressed again, the words become the turn's Free Action, and it says so */
     if (app.ui.abTried !== text.trim()) {
       app.ui.abTried = text.trim();
-      return toast(`${r.why} Press Enter again to send it as a Free Action.`);
+      return toast(`${r.why} Press Enter again to make it your Free Action.`);
     }
     d.action = text.trim().slice(0, 160);
     oneAction('words');
+    toast(`Your Free Action: “${d.action}” — ${app.S.names.director} reads it when you end the turn`);
   } else if (r.kind === 'walk') {
-    app.ui.abTyped = '';
+    typedDone();
     return intend('Walk', null, at(r.what.e));
   } else if (r.kind === 'verb' && !r.what) {
     app.ui.verb = r.v;
     toast(`${verbName(ui, r.v)}: now click what it is about`);
   } else if (r.kind === 'verb') {
-    app.ui.abTyped = '';
+    typedDone();
     return intend(r.v, r.what.e, at(r.what.e));
+  } else if (r.kind === 'item' && LOOKS.includes(r.v) && !r.what) {
+    typedDone();
+    return lookItem(r.item.id, r.v);
   } else {
     d.use = r.item.id;
     oneAction('item');
     app.ui.abUse = r.v === 'Give' ? 'Give' : 'Use';
     if (r.what) d.target = r.what.id;
   }
+  typedDone();
+  rebuild();
+}
+/** A command was understood (or made the Free Action): the field is emptied for the next one, as the bar is drawn again. */
+function typedDone() {
   app.ui.abTyped = '';
   app.ui.abTried = '';
-  rebuild();
+  dockKey = '';
+  for (const el of document.querySelectorAll('#actionDock input, #actionFoot input')) el.value = '';
 }
 
 /* ---------- where the bar is drawn ---------- */
@@ -215,6 +243,13 @@ export function renderDock() {
     ui.place === 'above' ? wrap.before(dock) : wrap.after(dock);
   keepFocus(dock, () => dock.replaceChildren(buildBar(model(ui), on)));
 }
+/** The bar under, over or beside the stage holds the things carried: the sheet under the stage then leaves them out. */
+export function barHoldsItems() {
+  const ui = actionUi();
+  return barShown() && drawsBar(ui) && ui.place !== 'panel' && !!ui.inv;
+}
+/** An item picked anywhere (the bar, the sheet under the stage) while an action is chosen: what that action does with it. */
+export const pickItem = (id) => on.item(id);
 /** For the footer (story/player.js): the Minimal style's own bar, or a bar placed with the tools, or nothing. */
 export function footActions(minimal) {
   const ui = actionUi();
@@ -347,8 +382,9 @@ function onKey(ev) {
   const k = ev.key.toLowerCase(),
     verbs = offeredVerbs(ui),
     x = verbs.find((y) => y.key === k);
-  if (x && !(x.v === 'Walk' && app.draft.walked)) on.verb(x.v);
-  else if (k === 'i' && !verbs.some((y) => y.key === 'i')) on.bag();
+  if (k === 'i')
+    on.bag(); // (no action takes the I: shared/actionui.js)
+  else if (x && !(x.v === 'Walk' && app.draft.walked)) on.verb(x.v);
   else return;
   ev.preventDefault();
 }

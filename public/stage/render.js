@@ -26,8 +26,13 @@ import {
 } from '../core/geom.js';
 import { talkRows } from '../shared/dialogue.js';
 
-/** What the Player did this turn, as rows of [kind, text]: says, does, goes, gives, rolls. */
-export function actionParts(scene, pendingRoll, brief) {
+/**
+ * What the Player did this turn, as rows of [kind, text]: says, does, tries, goes, gives, rolls. An action reads the
+ * same everywhere — "Open Old chest", "Use Brass key on Old chest" — in the words the Player was offered (`say`: the
+ * Director's name for an action, for the Player's own line). `brief` (the line over the stage): only the turn's action,
+ * not what clickable things answered at once ("tries", for the Director's card).
+ */
+export function actionParts(scene, pendingRoll, brief, say = (v) => v) {
   const parts = [];
   const name = called;
   if (scene.said) parts.push(['says', `“${scene.said}”`]);
@@ -35,23 +40,25 @@ export function actionParts(scene, pendingRoll, brief) {
   const item = scene.use && scene.sheet.inv.find((i) => i.id === scene.use);
   const t = scene.target && scene.entities.find((e) => e.id === scene.target);
   const a = scene.answer;
-  if (item && t) parts.push(['does', `uses ${assetLabel(item.asset, item.name)} on ${name(t)}`]);
-  else if (item) parts.push(['does', 'uses ' + assetLabel(item.asset, item.name)]);
+  if (item && t) parts.push(['does', `${say('Use')} ${assetLabel(item.asset, item.name)} on ${name(t)}`]);
+  else if (item) parts.push(['does', `${say('Use')} ${assetLabel(item.asset, item.name)}`]);
   else if (t && a && a.kind === 'target') parts.push(['does', `${a.verb}: ${name(t)}`]);
   else if (t && !(a && a.kind === 'battle')) parts.push(['does', 'reaches for ' + name(t)]); // a battle is told below, line by line
   if (a && a.kind === 'battle') for (const line of a.lines || []) parts.push(['battle', line]);
   if (a && a.kind === 'place') parts.push(['goes', 'goes to ' + a.label]);
   if (a && a.kind === 'discard') parts.push(['gives', 'discards ' + assetLabel(a.asset, a.name)]);
-  for (const r of scene.reacted || []) {
-    const e = scene.entities.find((x) => x.id === r.id);
-    if (e) parts.push(['does', `${r.verb}: ${name(e)}`]);
-  }
+  if (!brief)
+    for (const r of scene.reacted || []) {
+      const e = scene.entities.find((x) => x.id === r.id),
+        re = e && e.active && e.active.re && e.active.re[r.verb];
+      if (e) parts.push(['tries', `${say(r.verb)} ${name(e)}${re && re.text ? ` — “${re.text}”` : ''}`]); // answered at once: not the action
+    }
   for (const r of scene.talked || []) parts.push(...talkRows(r, brief)); // conversations held at once (shared/dialogue.js)
   const trap = scene.tripped && scene.entities.find((x) => x.id === scene.tripped);
   if (trap) parts.push(['does', `came too close to ${name(trap)} — something happened!`]);
   const ex = scene.exit && (scene.exits || []).find((x) => x.id === scene.exit);
   if (ex) parts.push(['goes', 'heads for ' + ex.label]);
-  if (scene.point) parts.push(['does', pointText(scene)]);
+  if (scene.point) parts.push(['does', pointText({ ...scene, point: { ...scene.point, verb: say(scene.point.verb) } })]);
   if (scene.action) parts.push(['does', scene.action]);
   if (scene.roll && scene.roll.by === 'player') {
     const need = a && a.kind === 'roll' && a.dc ? (rollTotal(scene.roll) >= a.dc ? ` — success (needed ${a.dc})` : ` — fails (needed ${a.dc})`) : '';
@@ -60,8 +67,8 @@ export function actionParts(scene, pendingRoll, brief) {
   return parts;
 }
 /** The same as one line, for the strip on the stage. */
-export function actionText(scene, names, pendingRoll) {
-  const parts = actionParts(scene, pendingRoll, true); // a conversation in short: who they talked with
+export function actionText(scene, names, pendingRoll, say) {
+  const parts = actionParts(scene, pendingRoll, true, say); // a conversation in short: who they talked with
   return parts.length ? `${names.player}: ${parts.map((x) => x[1]).join(' · ')}` : '';
 }
 
@@ -494,7 +501,7 @@ export function renderStage(root, scene, o = {}) {
     st.bubbles._key = bkey;
     layoutBubbles(root, st.bubbles, st.narr);
   }
-  setText(st.act, o.noAct ? '' : actionText(scene, o.names || { player: 'Player' }, o.pendingRoll));
+  setText(st.act, o.noAct ? '' : actionText(scene, o.names || { player: 'Player' }, o.pendingRoll, o.say));
   const card = o.travel ? 'Traveling to\n' + o.travel : o.card || '';
   setText(st.card, card);
   st.card.classList.toggle('travel', !!o.travel);

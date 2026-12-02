@@ -87,9 +87,9 @@ suite('E2E-ACTIONBAR', 3152, async (t) => {
   /* an item from the bar, used on the chest */
   await p.click('#actionDock [data-verb="Use"]');
   await p.click('#actionDock .abslot[data-item]');
-  assert.match(await line(), /^Use .+ with …/);
+  assert.match(await line(), /^Use .+ on …/);
   await p.click(chest);
-  await p.waitForFunction(() => /^> ?Use .+ with Old chest|^Use .+ with Old chest/.test(document.querySelector('#actionDock .abline').textContent));
+  await p.waitForFunction(() => /^> ?Use .+ on Old chest|^Use .+ on Old chest/.test(document.querySelector('#actionDock .abline').textContent));
   await x.toDirector();
   {
     const sc = await x.last();

@@ -21,7 +21,7 @@ export const SCENARIOS = [
           ['mirror', 12, 4, 'Tall mirror', ['Look at', 'Touch']],
           ['rug', 7, 7, 'Rug', ['Look at', 'Lift']],
           ['floor-lamp', 1, 5, 'Lamp', ['Look at', 'Switch on']],
-          ['letter', 10, 9, 'Unopened letter', ['Look at', 'Read', 'Take']],
+          ['letter', 10, 9, 'Unopened letter', ['Look at', 'Read', 'Pick up']],
         ],
       ],
       [
@@ -35,7 +35,7 @@ export const SCENARIOS = [
           ['armchair', 10, 6, 'Armchair', ['Look at', 'Sit']],
           ['coffee-table', 7, 7, 'Low table', ['Look at', 'Search']],
           ['radio', 13, 5, 'Wireless radio', ['Look at', 'Switch on']],
-          ['doll', 2, 9, 'Porcelain doll', ['Look at', 'Take', 'Talk to']],
+          ['doll', 2, 9, 'Porcelain doll', ['Look at', 'Pick up', 'Talk to']],
           ['book-stack', 12, 9, 'Pile of books', ['Look at', 'Read']],
         ],
       ],
@@ -50,7 +50,7 @@ export const SCENARIOS = [
           ['chair', 5, 7, 'Chair', ['Look at', 'Move']],
           ['kitchen-sink', 3, 4, 'Sink', ['Look at', 'Use']],
           ['cupboard', 12, 4, 'Cupboard', ['Look at', 'Open']],
-          ['bucket', 13, 9, 'Bucket', ['Look at', 'Take']],
+          ['bucket', 13, 9, 'Bucket', ['Look at', 'Pick up']],
         ],
       ],
       [
@@ -63,7 +63,7 @@ export const SCENARIOS = [
           ['bed', 5, 6, 'Bed', ['Look at', 'Search', 'Look under']],
           ['wardrobe', 10, 5, 'Wardrobe', ['Look at', 'Open']],
           ['table-lamp', 7, 5, 'Bedside lamp', ['Look at', 'Switch on']],
-          ['key-silver', 9, 8, 'Small key', ['Look at', 'Take']],
+          ['key-silver', 9, 8, 'Small key', ['Look at', 'Pick up']],
         ],
       ],
       [
@@ -76,9 +76,9 @@ export const SCENARIOS = [
           ['barrel', 2, 5, 'Barrel', ['Look at', 'Open']],
           ['crate', 4, 5, 'Crate', ['Look at', 'Open', 'Push']],
           ['cobweb-corner', 1, 4, 'Cobwebs', ['Look at']],
-          ['skull', 12, 9, 'Skull', ['Look at', 'Take']],
+          ['skull', 12, 9, 'Skull', ['Look at', 'Pick up']],
           ['chest', 12, 5, 'Old chest', ['Look at', 'Open']],
-          ['candle', 7, 8, 'Candle', ['Look at', 'Take', 'Blow out']],
+          ['candle', 7, 8, 'Candle', ['Look at', 'Pick up', 'Blow out']],
         ],
       ],
       [
@@ -92,7 +92,7 @@ export const SCENARIOS = [
           ['well-stone', 11, 7, 'Well', ['Look at', 'Look into', 'Use']],
           ['gravestone', 7, 5, 'Gravestone', ['Look at', 'Read']],
           ['lantern-post', 13, 5, 'Lantern', ['Look at', 'Light']],
-          ['shovel', 5, 9, 'Shovel', ['Look at', 'Take', 'Dig']],
+          ['shovel', 5, 9, 'Shovel', ['Look at', 'Pick up', 'Dig']],
         ],
       ],
       [
@@ -105,8 +105,8 @@ export const SCENARIOS = [
           ['cradle', 5, 6, 'Cradle', ['Look at', 'Rock', 'Look inside']],
           ['rocking-horse-old', 10, 6, 'Rocking horse', ['Look at', 'Push']],
           ['dolls-house', 8, 8, 'Doll’s house', ['Look at', 'Open']],
-          ['doll-porcelain', 6, 8, 'Porcelain doll', ['Look at', 'Take', 'Talk to']],
-          ['teddy-one-eyed', 10, 9, 'One-eyed bear', ['Look at', 'Take']],
+          ['doll-porcelain', 6, 8, 'Porcelain doll', ['Look at', 'Pick up', 'Talk to']],
+          ['teddy-one-eyed', 10, 9, 'One-eyed bear', ['Look at', 'Pick up']],
         ],
       ],
       [
@@ -121,7 +121,7 @@ export const SCENARIOS = [
           ['globe-old', 3, 5, 'Globe', ['Look at', 'Spin']],
           ['safe-shut', 12, 5, 'Safe', ['Look at', 'Open']],
           ['portrait-eyeless', 10, 4, 'Portrait', ['Look at', 'Look behind']],
-          ['diary-old', 4, 9, 'Diary', ['Look at', 'Read', 'Take']],
+          ['diary-old', 4, 9, 'Diary', ['Look at', 'Read', 'Pick up']],
         ],
       ],
     ],
@@ -163,8 +163,8 @@ export const SCENARIOS = [
         [0.45, 0.3],
         [
           ['altar', 7, 5, 'Altar', ['Look at', 'Search', 'Push']],
-          ['candle', 5, 5, 'Candle', ['Look at', 'Take']],
-          ['candle', 9, 5, 'Candle', ['Look at', 'Take']],
+          ['candle', 5, 5, 'Candle', ['Look at', 'Pick up']],
+          ['candle', 9, 5, 'Candle', ['Look at', 'Pick up']],
           ['book-red', 7, 8, 'Hymn book', ['Look at', 'Read']],
           ['statue-broken', 2, 6, 'Broken statue', ['Look at']],
         ],
@@ -176,9 +176,9 @@ export const SCENARIOS = [
         'corridor',
         [0.45, 0.62],
         [
-          ['skull', 3, 7, 'Skull', ['Look at', 'Take']],
+          ['skull', 3, 7, 'Skull', ['Look at', 'Pick up']],
           ['cobweb', 12, 6, 'Cobwebs', ['Look at']],
-          ['lantern', 8, 7, 'Lantern', ['Look at', 'Take']],
+          ['lantern', 8, 7, 'Lantern', ['Look at', 'Pick up']],
         ],
       ],
       [
@@ -204,7 +204,7 @@ export const SCENARIOS = [
         [
           ['bones-pile', 5, 6, 'Bones', ['Look at', 'Search']],
           ['chest-iron', 9, 6, 'Iron chest', ['Look at', 'Open']],
-          ['candle', 7, 8, 'Guttering candle', ['Look at', 'Take']],
+          ['candle', 7, 8, 'Guttering candle', ['Look at', 'Pick up']],
         ],
       ],
     ],
@@ -229,7 +229,7 @@ export const SCENARIOS = [
         [
           ['campfire', 7, 7, 'Campfire', ['Look at', 'Warm up']],
           ['bedroll', 4, 8, 'Bedroll', ['Look at', 'Search']],
-          ['lantern', 10, 8, 'Lantern', ['Look at', 'Take']],
+          ['lantern', 10, 8, 'Lantern', ['Look at', 'Pick up']],
           ['crate', 12, 5, 'Supply crate', ['Look at', 'Open']],
         ],
       ],
@@ -240,7 +240,7 @@ export const SCENARIOS = [
         'corridor',
         [0.42, 0.7],
         [
-          ['pickaxe', 4, 7, 'Pickaxe', ['Look at', 'Take']],
+          ['pickaxe', 4, 7, 'Pickaxe', ['Look at', 'Pick up']],
           ['crate', 11, 6, 'Rotten crate', ['Look at', 'Open']],
         ],
       ],
@@ -262,8 +262,8 @@ export const SCENARIOS = [
         'room',
         [0.75, 0.35],
         [
-          ['crystal-purple', 3, 5, 'Glowing crystal', ['Look at', 'Touch', 'Take']],
-          ['treasure-pile', 11, 6, 'Heap of coins', ['Look at', 'Take']],
+          ['crystal-purple', 3, 5, 'Glowing crystal', ['Look at', 'Touch', 'Pick up']],
+          ['treasure-pile', 11, 6, 'Heap of coins', ['Look at', 'Pick up']],
           ['skull', 6, 9, 'Skull', ['Look at']],
           ['well-dry', 8, 6, 'Shaft', ['Look at', 'Look into', 'Climb down']],
         ],
@@ -291,8 +291,8 @@ export const SCENARIOS = [
           ['cell-bunk', 11, 5, 'Bunk', ['Look at', 'Search']],
           ['wheelchair-old', 6, 8, 'Wheelchair', ['Look at', 'Push']],
           ['iv-stand', 5, 5, 'Drip stand', ['Look at']],
-          ['straitjacket', 12, 9, 'Straitjacket', ['Look at', 'Take']],
-          ['medicine-bottles', 9, 6, 'Medicine bottles', ['Look at', 'Take', 'Read label']],
+          ['straitjacket', 12, 9, 'Straitjacket', ['Look at', 'Pick up']],
+          ['medicine-bottles', 9, 6, 'Medicine bottles', ['Look at', 'Pick up', 'Read label']],
         ],
       ],
       [
@@ -303,7 +303,7 @@ export const SCENARIOS = [
         [0.5, 0.3],
         [
           ['gurney', 4, 7, 'Trolley', ['Look at', 'Push']],
-          ['bucket-and-mop', 12, 7, 'Bucket and mop', ['Look at', 'Take']],
+          ['bucket-and-mop', 12, 7, 'Bucket and mop', ['Look at', 'Pick up']],
           ['footprints-bloody', 8, 7, 'Footprints', ['Look at', 'Follow']],
         ],
       ],
@@ -315,8 +315,8 @@ export const SCENARIOS = [
         [0.8, 0.3],
         [
           ['operating-table', 7, 6, 'Operating table', ['Look at', 'Search']],
-          ['surgical-tools', 9, 6, 'Instruments', ['Look at', 'Take']],
-          ['specimen-shelf', 3, 4, 'Jars on a shelf', ['Look at', 'Take']],
+          ['surgical-tools', 9, 6, 'Instruments', ['Look at', 'Pick up']],
+          ['specimen-shelf', 3, 4, 'Jars on a shelf', ['Look at', 'Pick up']],
           ['gurney-body', 11, 8, 'Covered body', ['Look at', 'Lift sheet']],
           ['dentist-chair', 3, 8, 'Chair with clamps', ['Look at', 'Sit']],
         ],
@@ -397,7 +397,7 @@ export const SCENARIOS = [
           ['bed-unmade', 5, 6, 'Unmade bed', ['Look at', 'Search', 'Look under']],
           ['wardrobe-eyes', 10, 5, 'Wardrobe', ['Look at', 'Open']],
           ['mirror-standing-cracked', 7, 5, 'Cracked mirror', ['Look at', 'Touch']],
-          ['letter-unsealed', 9, 8, 'Letter', ['Look at', 'Read', 'Take']],
+          ['letter-unsealed', 9, 8, 'Letter', ['Look at', 'Read', 'Pick up']],
         ],
       ],
       [
@@ -422,7 +422,7 @@ export const SCENARIOS = [
           ['furniture-covered-figure', 4, 6, 'Something under a sheet', ['Look at', 'Pull sheet']],
           ['mannequin', 10, 5, 'Mannequin', ['Look at', 'Touch']],
           ['rocking-chair-doll', 12, 8, 'Rocking chair', ['Look at', 'Stop it']],
-          ['music-box', 7, 8, 'Music box', ['Look at', 'Open', 'Take']],
+          ['music-box', 7, 8, 'Music box', ['Look at', 'Open', 'Pick up']],
           ['chest-cobwebbed', 2, 9, 'Dusty chest', ['Look at', 'Open']],
         ],
       ],
@@ -451,7 +451,7 @@ export const SCENARIOS = [
           ['grave-bell', 11, 6, 'Grave with a bell', ['Look at', 'Ring', 'Listen']],
           ['spade-mound', 9, 9, 'Fresh mound', ['Look at', 'Dig', 'Take spade']],
           ['crow-headstone', 13, 8, 'Crow on a stone', ['Look at', 'Shoo']],
-          ['grave-lantern', 2, 9, 'Grave lantern', ['Look at', 'Take', 'Light']],
+          ['grave-lantern', 2, 9, 'Grave lantern', ['Look at', 'Pick up', 'Light']],
         ],
       ],
       [
@@ -477,8 +477,8 @@ export const SCENARIOS = [
         [
           ['tomb-effigy', 6, 6, 'Stone knight', ['Look at', 'Push lid']],
           ['crypt-lid-ajar', 9, 7, 'Open slab', ['Look at', 'Climb down']],
-          ['wreath-dead', 5, 8, 'Dead wreath', ['Look at', 'Take']],
-          ['key-bone', 10, 9, 'Bone key', ['Look at', 'Take']],
+          ['wreath-dead', 5, 8, 'Dead wreath', ['Look at', 'Pick up']],
+          ['key-bone', 10, 9, 'Bone key', ['Look at', 'Pick up']],
         ],
       ],
       [
@@ -489,7 +489,7 @@ export const SCENARIOS = [
         [0.8, 0.7],
         [
           ['bone-heap', 3, 7, 'Heap of bones', ['Look at', 'Search']],
-          ['skull-stake', 8, 7, 'Skull on a stake', ['Look at', 'Take']],
+          ['skull-stake', 8, 7, 'Skull on a stake', ['Look at', 'Pick up']],
           ['black-candle-circle', 12, 7, 'Circle of candles', ['Look at', 'Step inside', 'Blow out']],
         ],
       ],
