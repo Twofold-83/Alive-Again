@@ -7,7 +7,7 @@
  * ("left" is the left side of the picture). 0 means hanging straight down (the head: upright). */
 import { h } from './dom.js';
 import { FEELS } from '../shared/options.js';
-import { spritePx, widthToHeight } from './geom.js';
+import { spritePx, widthToHeight, HELD_DROP } from './geom.js';
 import { dragOn, loadImage } from '../build/overlay.js';
 
 export const DOLLS = { heads: [], torsos: [], arms: [], legs: [], feels: [] };
@@ -170,16 +170,79 @@ export function handPoint(par, hand, mirrored) {
     m = mirrored ? -1 : 1;
   return { x: par.x + (hx - DOLL_W / 2) * k * m, y: par.y + widthToHeight((hy - DOLL_H) * k), a: a * m };
 }
-/** Turn the joints of a figure made by dollNode. */
+/** Turn the joints of a figure made by dollNode (and the hands' sockets with their arms). */
 export function poseDoll(el, pose) {
   const a = Array.isArray(pose) && pose.length === 5 ? pose : REST,
     key = a.join();
   if (el._pose === key) return; // the stage asks on every frame; most of the time nothing moved
   el._pose = key;
-  el._joints ||= JOINTS.map((k) => el.querySelector('.dpart.' + k + ':not(.x)'));
+  el._joints ||= JOINTS.map((k) => el.querySelector('.dpart.' + k + ':not(.x):not(.sock)'));
   el._joints.forEach((part, i) => {
     if (part) part.style.transform = `rotate(${a[i] || 0}deg)`;
   });
+  for (const [k, sock] of Object.entries(el._socks || {})) sock.style.transform = `rotate(${a[k[0] === 'l' ? 1 : 2] || 0}deg)`;
+}
+
+/*
+ * Held in a hand. A thing a paper doll holds is drawn INSIDE the figure, in a socket: an empty copy of the arm (same
+ * place, same joint, turned by poseDoll at the same moment, swinging with the same walk), in front of the whole figure
+ * or behind it. So it goes wherever the hand goes, exactly, on every frame — a new pose and its swing, a blow in a
+ * battle, a walk, the camera, a mirrored figure — with nothing worked out twice.
+ *
+ * Where it sits in the hand: tie { dx, dy } (fractions of the stage per scale of whoever holds it, as for anything
+ * tied), measured from the hand in the arm's own frame (as if the arm hung straight down), plus a little drop
+ * (HELD_DROP) so that it is gripped a little above its foot. It turns about that grip with its own `rot`.
+ */
+const TIE_PX = spritePx(1); // a tie's unit (a stage width per scale), in doll pixels: one over this
+/** The socket of a hand ('l' | 'r') of a figure made by dollNode: in front of the whole figure, or behind it. */
+export function dollSocket(el, hand, front) {
+  const key = (hand === 'l' ? 'l' : 'r') + (front ? 'f' : 'b'),
+    socks = (el._socks ||= {});
+  if (socks[key] && socks[key].parentNode === el) return socks[key];
+  const name = key[0] === 'l' ? 'al' : 'ar',
+    g = RIG[name],
+    pose = el._pose ? el._pose.split(',').map(Number) : REST;
+  const sock = h('span', {
+    class: 'sock s' + key[0], // not a .dpart: it has no picture, and is never taken for the arm itself
+    style: `left:${u(g.x)};top:${u(g.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)};transform:rotate(${pose[name === 'al' ? 1 : 2] || 0}deg)`,
+  });
+  if (front) el.append(sock);
+  else el.prepend(sock);
+  return (socks[key] = sock);
+}
+/** The hand's grip in its socket, and where the held thing's foot goes from there, in doll pixels of the holder. */
+function heldOffset(par, e) {
+  const t = e.tie;
+  return { x: t.dx / TIE_PX, y: (t.dy * 3) / 4 / TIE_PX + (HELD_DROP * (e.scale || 1)) / widthToHeight(TIE_PX * (par.scale || 1)) };
+}
+/** Where the foot of a held thing goes in its socket, as left/top percentages of the socket. */
+export function heldPlace(par, e) {
+  const g = RIG[e.tie.hand === 'l' ? 'al' : 'ar'],
+    o = heldOffset(par, e);
+  return { left: ((g.px + o.x) / g.w) * 100, top: ((g.py + 9 + o.y) / g.h) * 100 };
+}
+/** Where a held thing stands on the stage (its foot), and how far its arm turns it: for its light, name and line. */
+export function heldAt(par, e, mirrored) {
+  const hp = handPoint(par, e.tie.hand, mirrored),
+    m = mirrored ? -1 : 1,
+    rad = (hp.a * m * Math.PI) / 180,
+    o = heldOffset(par, e),
+    k = spritePx(par.scale || 1);
+  const rx = o.x * Math.cos(rad) - o.y * Math.sin(rad),
+    ry = o.x * Math.sin(rad) + o.y * Math.cos(rad);
+  return { x: hp.x + rx * k * m, y: hp.y + widthToHeight(ry * k), a: hp.a };
+}
+/** The tie { dx, dy } that puts the foot of held thing `e` at the point p of the stage (dragging it in the hand). */
+export function holdAt(par, e, p, mirrored) {
+  const hp = handPoint(par, e.tie.hand, mirrored),
+    m = mirrored ? -1 : 1,
+    rad = (hp.a * m * Math.PI) / 180,
+    k = spritePx(par.scale || 1);
+  const vx = ((p.x - hp.x) / k) * m,
+    vy = (p.y - hp.y) / widthToHeight(k);
+  const lx = vx * Math.cos(rad) + vy * Math.sin(rad),
+    ly = -vx * Math.sin(rad) + vy * Math.cos(rad) - (HELD_DROP * (e.scale || 1)) / widthToHeight(k);
+  return { dx: lx * TIE_PX, dy: widthToHeight(ly * TIE_PX) };
 }
 
 /**

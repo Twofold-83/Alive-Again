@@ -1,7 +1,6 @@
 /* Pointer and keyboard on the stage during a story: selecting, dragging, recording moves, drawing (Director);
  * walking, pointing, choosing (Player). */
 import { paintAt } from './screens/scene/room.js';
-import { isDoll, handPoint } from '../core/dolls.js';
 import { battleCmd } from './battle-ui.js';
 import { clamp, clone, rid, r3, toast, capture } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app, isAdventure, playerMode } from '../core/state.js';
@@ -16,6 +15,7 @@ import { topModal } from '../core/overlay.js';
 import { skipCut } from './cuts.js';
 import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity } from './director.js';
+import { tiedAt, tieAt, inHand } from './hold.js';
 
 let drag = null;
 /** "Put it somewhere" (Move or animate): the glide being set, from where the thing stood when it began { id, off, x, y, end }.
@@ -145,6 +145,11 @@ function onPointerDown(ev) {
       capture(stage, ev);
       return render();
     }
+    const sel = app.selId && app.draft.entities.find((e) => e.id === app.selId);
+    if (hit && G.path[G.path.length - 1] === 'tie' && sel && sel.tie && sel.tie.to === hit.id && !inHand(hit, sel)) {
+      tieAt(hit, sel, p); // tying: a click on the carrier says where it holds the thing
+      return rebuild();
+    }
     if (hit && guidedAnswers()) {
       guidedPick(hit.id); // the tap is the answer: what is being set up stays selected, and the tapped thing stays put
       return rebuild();
@@ -153,7 +158,9 @@ function onPointerDown(ev) {
     app.selInv = null;
     if (hit) guidedPick(hit.id); // answers "which one?", or opens that thing's tools (the panel follows by itself)
     if (hit) {
-      drag = { e: hit, dx: hit.x - p.x, dy: hit.y - p.y };
+      const carrier = hit.tie && app.draft.entities.find((x) => x.id === hit.tie.to && !x.tie),
+        at = carrier ? tiedAt(carrier, hit) : hit; // a tied thing is grabbed where it is drawn
+      drag = { e: hit, dx: at.x - p.x, dy: at.y - p.y, carrier };
       if (recording()) {
         const off = trackEnd(hit.id); // a thing's moves follow each other; different things move together
         if (off >= STEP_MS) {
@@ -183,12 +190,8 @@ function onPointerMove(ev) {
     if (n < 400 && Math.hypot(p.x - s[n - 2], p.y - s[n - 1]) > 0.006) s.push(r3(p.x), r3(p.y));
     return paint();
   }
-  const par = drag.e.tie && app.draft.entities.find((x) => x.id === drag.e.tie.to);
-  if (par) {
-    // a tied thing: dragging changes how it is held — in a hand, how it sits in that hand
-    const from = drag.e.tie.hand && isDoll(par.asset) ? handPoint(par, drag.e.tie.hand, par.flip) : { x: par.x, y: par.y - 0.04 };
-    drag.e.tie.dx = r3(clamp(((p.x - from.x) / par.scale) * (par.flip ? -1 : 1), -1, 1));
-    drag.e.tie.dy = r3(clamp((p.y - from.y - (drag.e.tie.hand ? 0.02 * drag.e.scale : 0)) / par.scale, -1, 1));
+  if (drag.carrier && drag.e.tie) {
+    tieAt(drag.carrier, drag.e, { x: p.x + drag.dx, y: p.y + drag.dy }); // a tied thing: dragging changes how it is held — in a hand, how it sits in it
     return paint();
   }
   drag.e.x = clamp(p.x + drag.dx, 0, 1);

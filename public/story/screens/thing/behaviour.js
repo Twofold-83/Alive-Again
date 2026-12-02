@@ -3,6 +3,8 @@
 import { isDoll } from '../../../core/dolls.js';
 import { h, clamp, add } from '../../../core/dom.js';
 import { G } from '../../guided.js';
+import { HOLDS, holdOf } from '../../../shared/scene-model.js';
+import { inHand, tiedAt, nudgeTie, holdAs, resetTie } from '../../hold.js';
 
 /* ================= clickable: the Player's actions on it, and what they are shown at once ================= */
 const VERBS = ['Look at', 'Use', 'Open', 'Talk to', 'Take', 'Push', 'Read', 'Attack'];
@@ -139,9 +141,12 @@ function reaction(kit, a, v) {
 }
 
 /* ================= tie: one thing holds or carries another ================= */
-/** Tie `sel` to `to` (which must not be tied itself: no chains). */
+/** Tie `sel` to `to` (which must not be tied itself: no chains). Tapping what already carries it changes nothing. */
 function tieTo(sel, to) {
-  if (to && to !== sel && !to.tie) sel.tie = { to: to.id, dx: 0.05, dy: -0.02, front: true };
+  if (to && to !== sel && !to.tie && !(sel.tie && sel.tie.to === to.id)) {
+    sel.tie = { to: to.id, dx: 0.05, dy: -0.02, front: true };
+    sel.rot = 0;
+  }
 }
 /** A tap on the stage while tying: that is what carries it. */
 export function pickTie(id, { d, sel }) {
@@ -153,65 +158,98 @@ export function pickTie(id, { d, sel }) {
 }
 
 export function screenTie(kit) {
-  const { p, d, sel, lab, head, doneBtn, edit, entityGrid, seg, segButtons } = kit;
+  const { p, d, sel, lab, head, doneBtn, edit, entityGrid, seg, segButtons, label } = kit;
   if (!sel) return kit.reroute(G.path.slice(0, -1), G.sel);
   const par = sel.tie && d.entities.find((e) => e.id === sel.tie.to);
+  const held = par && inHand(par, sel);
   head(
     par ? `${lab(sel)} is tied to ${lab(par)}` : `Tie ${lab(sel)} to…`,
-    par
-      ? 'It follows wherever that goes. Drag it on the stage to adjust how it is held.'
-      : 'Pick who or what carries it: here, or by clicking on the stage.',
+    !par
+      ? 'Pick who or what carries it: here, or by clicking on the stage.'
+      : held
+        ? 'It moves with the hand exactly. Choose how it is held, then fine-tune it here or drag it on the stage.'
+        : `It follows wherever that goes. Click on ${lab(par)} where it holds it, or drag it on the stage.`,
   );
   if (!par)
-    add(
+    return void add(
       p,
       entityGrid(
         d.entities.filter((e) => e.id !== sel.id && !e.tie),
         { pick: edit((e) => tieTo(sel, e)) },
       ),
+      doneBtn(() => '', { back: true }),
     );
-  else
-    add(
-      p,
-      isDoll(par.asset) &&
-        seg(
-          [
-            ['l', 'Left hand'],
-            ['r', 'Right hand'],
-            ['', 'On the body'],
-          ],
-          sel.tie.hand || '',
-          edit((hd) => Object.assign(sel.tie, hd ? { hand: hd, dx: 0, dy: 0 } : { hand: '', dx: 0.05, dy: -0.02 })),
-          { attr: 'data-hand', id: 'tieHand', label: 'Held' },
-        ),
-      h(
-        'div',
-        { class: 'row' },
-        segButtons(
-          [
-            ['front', 'In front'],
-            ['back', 'Behind'],
-          ],
-          sel.tie.front ? 'front' : 'back',
-          edit((v) => (sel.tie.front = v === 'front')),
-          { attr: 'data-layer' },
-        ),
-        h(
-          'button',
-          {
-            class: 'grow',
-            onclick: edit(() => {
-              const at = { x: clamp(par.x + sel.tie.dx * par.scale, 0, 1), y: clamp(par.y + sel.tie.dy * par.scale, 0.08, 1) };
-              sel.tie = null;
-              Object.assign(sel, at);
-            }),
-          },
-          'Untie',
-        ),
-      ),
-    );
+  const btn = (text, title, fn, props = {}) => h('button', { title, 'aria-label': title, ...props, onclick: edit(fn) }, text);
+  const STEP = 1; // one pixel of the carrier's picture
   add(
     p,
+    isDoll(par.asset) &&
+      seg(
+        [
+          ['l', 'Left hand'],
+          ['r', 'Right hand'],
+          ['', 'On the body'],
+        ],
+        sel.tie.hand || '',
+        edit((hd) => {
+          sel.tie.hand = hd;
+          if (hd)
+            holdAs(par, sel, holdOf(sel)); // a weapon as its kind wants it, anything else upright
+          else resetTie(par, sel);
+        }),
+        { attr: 'data-hand', id: 'tieHand', label: 'Held' },
+      ),
+    held && label('How it is held'),
+    held &&
+      h(
+        'div',
+        { class: 'chips wrap', id: 'holdWays' },
+        HOLDS.map(([how, name, eg]) => h('button', { 'data-hold': how, title: 'Like ' + eg, onclick: edit(() => holdAs(par, sel, how)) }, name)),
+      ),
+    label('Fine-tune: it shows on the stage at once'),
+    h(
+      'div',
+      { class: 'row', id: 'tieNudge' },
+      btn('←', 'Move left', () => nudgeTie(par, sel, -STEP, 0), { 'data-nudge': 'l' }),
+      btn('↑', 'Move up', () => nudgeTie(par, sel, 0, -STEP), { 'data-nudge': 'u' }),
+      btn('↓', 'Move down', () => nudgeTie(par, sel, 0, STEP), { 'data-nudge': 'd' }),
+      btn('→', 'Move right', () => nudgeTie(par, sel, STEP, 0), { 'data-nudge': 'r' }),
+      btn('↺', 'Turn left 15°', () => (sel.rot = clamp((sel.rot || 0) - 15, -360, 360)), { 'data-turn': '-15' }),
+      btn('↻', 'Turn right 15°', () => (sel.rot = clamp((sel.rot || 0) + 15, -360, 360)), { 'data-turn': '15' }),
+    ),
+    h(
+      'div',
+      { class: 'row' },
+      btn('−', 'Smaller', () => (sel.scale = clamp(sel.scale / 1.15, 0.3, 6)), { 'data-size': '-' }),
+      btn('+', 'Bigger', () => (sel.scale = clamp(sel.scale * 1.15, 0.3, 6)), { 'data-size': '+' }),
+      btn('↔', 'Mirror', () => (sel.flip = !sel.flip), { 'data-mirror': '' }),
+      btn('Reset', 'As it was first tied', () => resetTie(par, sel), { class: 'grow', id: 'tieReset' }),
+    ),
+    h(
+      'div',
+      { class: 'row' },
+      segButtons(
+        [
+          ['front', 'In front'],
+          ['back', held ? 'Behind the figure' : 'Behind'],
+        ],
+        sel.tie.front ? 'front' : 'back',
+        edit((v) => (sel.tie.front = v === 'front')),
+        { attr: 'data-layer' },
+      ),
+      h(
+        'button',
+        {
+          class: 'grow',
+          onclick: edit(() => {
+            const at = tiedAt(par, sel);
+            sel.tie = null;
+            Object.assign(sel, { x: clamp(at.x, 0, 1), y: clamp(at.y, 0.08, 1) });
+          }),
+        },
+        'Untie',
+      ),
+    ),
     doneBtn(() => (sel.tie && par ? `${lab(sel)} is tied to ${lab(par)}` : ''), { back: true }),
   );
 }
