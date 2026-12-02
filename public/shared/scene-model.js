@@ -37,18 +37,23 @@ export const LEVEL_W = 16,
 /** Fill in whatever an older or partial scene lacks, so the rest of the code never has to check. */
 export const normScene = migrate;
 /**
- * The scene as the Player may know it: no invisible things, no invisible ways out — in the steps of a turn neither.
+ * The scene as the Player may know it: no invisible things, no invisible ways out — in the steps of a turn neither —,
+ * nothing of how the ways between scenes are made (where they are paired, where travellers arrive), and of the
+ * campaign's variables only those shown to the Player (`shown`: their ids).
  * (The Director's own copy keeps them; the server sends the Player only this.)
  */
-export function playerView(sc) {
+export function playerView(sc, shown) {
   if (!sc) return sc;
   const hid = new Set((sc.entities || []).filter((e) => e.hidden).map((e) => e.id)),
-    plan = sc.battle && sc.battle.plan && Object.keys(sc.battle.plan).length;
-  if (!hid.size && !plan && !(sc.exits || []).some((x) => x.hidden) && !(sc.steps || []).length) return sc;
+    plan = sc.battle && sc.battle.plan && Object.keys(sc.battle.plan).length,
+    keep = shown instanceof Set ? shown : new Set(shown || []),
+    vars = sc.vars && Object.keys(sc.vars).some((k) => !keep.has(k));
+  if (!hid.size && !plan && !vars && !(sc.exits || []).some((x) => x.hidden || x.pair || x.arrive) && !(sc.steps || []).length) return sc;
   const out = { ...sc },
     seen = (id) => !hid.has(id);
   out.entities = sc.entities.filter((e) => !e.hidden && !(e.tie && hid.has(e.tie.to)));
-  if (sc.exits) out.exits = sc.exits.filter((x) => !x.hidden);
+  if (sc.exits) out.exits = sc.exits.filter((x) => !x.hidden).map(signOnly);
+  if (sc.vars) out.vars = Object.fromEntries(Object.entries(sc.vars).filter(([k]) => keep.has(k)));
   if (sc.tracks) out.tracks = sc.tracks.filter((t) => seen(t.id));
   if (sc.floats) out.floats = sc.floats.filter((f) => seen(f.id));
   if (sc.ask && sc.ask.targets) out.ask = { ...sc.ask, targets: sc.ask.targets.filter(seen) };
@@ -58,8 +63,16 @@ export function playerView(sc) {
     out.battle = { ...sc.battle, plan: {}, wards };
     if (sc.battle.foes) out.battle.foes = sc.battle.foes.filter(seen);
   }
-  if (sc.steps) out.steps = sc.steps.map(playerView);
+  if (sc.steps) out.steps = sc.steps.map((f) => playerView(f, keep));
   return out;
+}
+
+/** An exit as the Player knows it: the sign, without the way's other end or where travellers arrive. */
+function signOnly(x) {
+  const o = { ...x };
+  delete o.pair;
+  delete o.arrive;
+  return o;
 }
 
 /** Things brought in from elsewhere get new ids (ids: old id -> new id); ties between them keep pointing at the right thing. */

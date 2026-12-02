@@ -6,13 +6,16 @@ import * as directorAI from './director-ai.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR, ROOM_TTL_MS, MAX_ROOMS } from './config.js';
-import { fail, str } from './util.js';
+import { fail, str, uid } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { cleanSave, cleanSettings, cleanInfo, SETTINGS } from '../public/shared/save.js';
 import { redactFor } from './redact.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
+import { migrateStart } from '../public/shared/scene-schema.js';
 import { roomScene } from '../public/shared/rooms.js';
+import { newCamp, cleanCamp, heroFrom, placeOf, pairExits } from '../public/shared/campaign.js';
+import { modeOf } from './turns.js';
 
 export const rooms = new Map(); // code -> room
 export const streams = new Map(); // code -> Set<{res, token}>
@@ -61,10 +64,18 @@ export function createRoom(body) {
   room.tokens[role] = body.token;
   room.names[role] = str(body.name, 20) || room.names[role];
   room.given = { [role]: !!str(body.name, 20) };
+  if (!dungeon) room.camp = newCamp({ hero: heroFrom(room.scene) }); // every story has a campaign (shared/campaign.js)
   if (mode === 'hotseat') {
     // one person, one device, both sides
     room.hotseat = true;
-    if (prep) Object.assign(room, { prep: true, settings: cleanSettings({}, { ...SETTINGS, turnSeconds: 0 }) });
+    if (prep) {
+      Object.assign(room, { prep: true, settings: cleanSettings({}, { ...SETTINGS, turnSeconds: 0 }) });
+      /* the stage is the campaign's first scene, already on the map, where the story begins */
+      const id = uid();
+      room.scene.sceneId = id;
+      room.scenes = [{ id, name: 'Scene 1', mx: 0.5, my: 0.5, scene: placeOf(room.scene), variants: [] }];
+      Object.assign(room.camp, { lib: true, start: id });
+    }
     room.tokens.director = room.tokens.player = body.token;
     room.names = names();
   } else if (mode === 'bot') {
@@ -83,8 +94,8 @@ export function createRoom(body) {
 function restoreGame(room, g) {
   const save = cleanSave(g, { type: room.rules.type, prev: room.scene });
   if (!save) throw fail(400, 'That is not a saved game');
-  const { assets, rules, closeups, scene, scenes, info, settings, turn } = save;
-  Object.assign(room, { assets, rules, closeups, scene, scenes, info, settings, turn, whose: 'director' });
+  const { assets, rules, closeups, scene, scenes, info, settings, turn, camp, later } = save;
+  Object.assign(room, { assets, rules, closeups, scene, scenes, info, settings, turn, later, camp: { ...camp, lib: false }, whose: 'director' });
   /* the names the story had, unless whoever takes it up gave their own (one person playing both sides keeps the plain names) */
   if (!room.hotseat) for (const r of ['director', 'player']) if (!room.given[r]) room.names[r] = save.names[r] || room.names[r];
 }
@@ -144,6 +155,8 @@ function view(room, role) {
     hotseat: !!room.hotseat,
     prep: !!room.prep, // a campaign is being prepared here
     testing: !!room.test, // ...and tried out right now: all of it is undone when the test ends
+    mode: modeOf(room), // the Director's mode: prep (preparation), test (test campaign), direct (directing)
+    camp: r.camp, // the campaign as a whole: the Director's (see shared/campaign.js)
     claude: directorAI.available(),
     scenes: r.scenes,
     closeups: r.closeups,
@@ -217,11 +230,29 @@ export function loadRooms() {
       }
       delete room.aiBusy; // older versions kept it on disk, and a restart left "Claude is still working" for good
       room.rules = cleanRules(room.rules);
+      if (!room.rpg) campaignOfOld(room);
       rooms.set(room.code, room);
     } catch (e) {
       console.error('Could not load', f, e.message);
     }
   }
+}
+/**
+ * A story kept by an older version gets a campaign (shared/campaign.js): its hero is the one on the stage, its name the
+ * story's title. The ways between its scenes are paired, and a scene's starting point becomes the arrival point of its
+ * ways in (the hero on the live stage stays where they stand).
+ */
+function campaignOfOld(room) {
+  room.scenes ||= [];
+  for (const d of room.scenes) {
+    migrateStart(d.scene, true);
+    d.variants ||= [];
+  }
+  migrateStart(room.scene, false);
+  pairExits(room.scenes);
+  room.camp = room.camp
+    ? cleanCamp(room.camp, newCamp())
+    : newCamp({ hero: heroFrom(room.scene), name: str(room.info && room.info.title, 40) || `Campaign of ${room.code}`, lib: !!room.prep });
 }
 export function sweep() {
   const now = Date.now();

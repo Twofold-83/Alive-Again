@@ -8,3 +8,7 @@ export const MAX_ASSET_BYTES = 400 * 1024;
 export const MAX_INV = 24; // things the hero carries
 export const MAX_STATS = 8;
 export const ASSET_MIME = /^image\/(png|jpeg|webp|svg\+xml)$/; // what a picture of a story's own may be
+export const MAX_VARIANTS = 8; // saved versions of one scene of the map ("Hall — after the fire")
+export const MAX_ENDINGS = 12; // a campaign's endings
+export const MAX_VARS = 40; // a campaign's variables
+export const MAX_CAST_SETS = 20; // a campaign's cast set-ups (each up to MAX_ENTITIES things)

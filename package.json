@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/smoke.mjs && node test/rpg-sim.mjs && node test/rooms.mjs && node test/protocol.mjs",
+    "test": "node test/smoke.mjs && node test/rpg-sim.mjs && node test/rooms.mjs && node test/campaign.mjs && node test/protocol.mjs",
     "test:e2e": "node test/run-e2e.js",
     "shots": "node test/shots.js",
     "sim": "node test/sim-cuts.js 60",

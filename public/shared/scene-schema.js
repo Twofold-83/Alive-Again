@@ -10,7 +10,7 @@
  *          did      what the Player did (never sent back)      roll    the die of a turn (either side may roll)
  */
 import { str, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
-import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS } from './limits.js';
+import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS } from './limits.js';
 import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
 import { cleanInspect } from './closeups.js';
@@ -102,8 +102,8 @@ function cleanAsk(a, ids) {
 }
 
 /* ---------- the hero's sheet ---------- */
-const newSheet = () => ({ inv: [], stats: [], points: 0, attrs: newAttrs() }); // inv: [{ id, asset, name, weapon, eq: 'l' | 'r' | '' }]
-function cleanSheet(s) {
+export const newSheet = () => ({ inv: [], stats: [], points: 0, attrs: newAttrs() }); // inv: [{ id, asset, name, weapon, eq: 'l' | 'r' | '' }]
+export function cleanSheet(s) {
   const inv = [],
     stats = [],
     seen = new Set();
@@ -199,6 +199,7 @@ export const ENTITY = [
   { key: 'glow', def: '', clean: (v) => (LIGHTS.some((l) => l[0] === v) ? v : '') }, // a light source (see LIGHTS in options.js)
   { key: 'hidden', def: false, clean: bool }, // invisible to the Player: not drawn for them, not in their way, nothing to click
   { key: 'shine', def: 1, clean: (v) => Math.round(num(v, 0.2, 3, 1) * 100) / 100 }, // how strongly it shines (see SHINE)
+  { key: 'follow', def: false, clean: bool }, // goes along with the hero from scene to scene (see shared/campaign.js arrival)
 ];
 
 /** Older stories kept a thing's name with its actions, and its used look as a view. */
@@ -217,7 +218,7 @@ export function newEntity(asset, props = {}) {
   return Object.assign(e, { asset }, props);
 }
 /** Whatever a client sends becomes a list of valid things, each with an id of its own. */
-function cleanEntities(list) {
+export function cleanEntities(list) {
   const seen = new Set(),
     out = [];
   for (const raw of arr(list).slice(0, MAX_ENTITIES)) {
@@ -233,6 +234,42 @@ function cleanEntities(list) {
     out.push(c);
   }
   return { entities: out, ids: seen };
+}
+
+/** A spot on the stage, { x, y } (y at the feet), or null. */
+export const cleanSpot = (v) => (v && typeof v === 'object' ? { x: r3(num(v.x, 0, 1, 0.5)), y: r3(num(v.y, 0.05, 1, 0.8)) } : null);
+/** The live values of the campaign's variables: { [variable id]: a whole number, yes / no, or a short text }. */
+export function cleanVarValues(v) {
+  const out = {};
+  if (v && typeof v === 'object' && !Array.isArray(v))
+    for (const [k, x] of Object.entries(v).slice(0, MAX_VARS))
+      if (okId(k)) out[k] = typeof x === 'boolean' ? x : typeof x === 'number' ? int(x, -999999, 999999, 0) : typeof x === 'string' ? str(x, 60) : 0;
+  return out;
+}
+/* An exit is one end of a way between two scenes (see shared/campaign.js): its sign on this stage (x, y, label), whether it
+ * is locked or hidden, where it leads (`to`: a scene of the map, or 'end:<ending id>'), the matching end in the scene it
+ * leads to (`pair`), and where whoever comes in through it stands (`arrive`, null: beside the sign). */
+function cleanExits(v) {
+  const seen = new Set();
+  return arr(v)
+    .slice(0, 12)
+    .filter((x) => x && typeof x === 'object')
+    .map((x) => {
+      let id = str(x.id, 24) || uid();
+      if (seen.has(id)) id = uid();
+      seen.add(id);
+      return {
+        id,
+        to: str(x.to, 24),
+        label: str(x.label, 40) || 'Exit',
+        x: r3(num(x.x, 0, 1, 0.5)),
+        y: r3(num(x.y, 0, 1, 0.5)),
+        locked: !!x.locked,
+        hidden: !!x.hidden, // a way out the Player does not see
+        pair: str(x.pair, 24),
+        arrive: cleanSpot(x.arrive),
+      };
+    });
 }
 
 /* ---------- the scene ---------- */
@@ -302,31 +339,10 @@ export const SCENE = [
   { key: 'level', def: null, life: 'place', clean: cleanLevel },
   { key: 'ask', def: null, life: 'ask', clean: (v, s, c) => cleanAsk(v, c.ids) },
   { key: 'inspect', def: null, life: 'ask', clean: cleanInspect }, // the Player is investigating a close-up: { id, over, narr } (see shared/closeups.js)
-  {
-    key: 'exits', // ways to other scenes
-    def: () => [],
-    life: 'place',
-    clean: (v) =>
-      arr(v)
-        .slice(0, 12)
-        .filter((x) => x && typeof x === 'object')
-        .map((x) => ({
-          id: str(x.id, 24) || uid(),
-          to: str(x.to, 24),
-          label: str(x.label, 40) || 'Exit',
-          x: r3(num(x.x, 0, 1, 0.5)),
-          y: r3(num(x.y, 0, 1, 0.5)),
-          locked: !!x.locked,
-          hidden: !!x.hidden, // a way out the Player does not see
-        })),
-  },
-  /* where the Player's hero stands when the story comes into this scene: { x, y } (else by the way they came) */
-  {
-    key: 'start',
-    def: null,
-    life: 'place',
-    clean: (v) => (v && typeof v === 'object' ? { x: r3(num(v.x, 0, 1, 0.5)), y: r3(num(v.y, 0.05, 1, 0.8)) } : null),
-  },
+  { key: 'exits', def: () => [], life: 'place', clean: cleanExits }, // ways to other scenes
+  /* where the Player's hero stands when the story comes into this scene: { x, y } (else by the way they came). Older
+   * scenes only: migrateStart() turns it into the arrival points of the ways in (see shared/campaign.js) */
+  { key: 'start', def: null, life: 'place', clean: cleanSpot },
   { key: 'sceneId', def: '', life: 'place', clean: line(24) }, // the prepared scene on the map this is
   {
     key: 'cam', // the camera leans in: { x, y, z }
@@ -361,6 +377,8 @@ export const SCENE = [
         .map((f) => ({ id: f.id, text: str(f.text, 12), c: HEX.test(f.c) ? f.c : '#ffffff' })),
   },
   { key: 'battle', def: null, life: 'sheet', clean: cleanBattle },
+  { key: 'vars', def: () => ({}), life: 'sheet', clean: cleanVarValues }, // the live values of the campaign's variables (shared/campaign.js)
+  { key: 'ending', def: '', life: 'step', clean: line(24) }, // this step ends the story on one of the campaign's endings (its id)
   {
     key: 'steps', // the earlier steps of a Director's turn, each the scene as it stood at its end
     def: () => [],
@@ -408,7 +426,12 @@ export function migrate(sc) {
     const d = f.key === 'entities' ? [] : fresh(f);
     if (sc[f.key] === undefined || (sc[f.key] === null && Array.isArray(d))) sc[f.key] = d;
   }
-  for (const k of ['sceneId', 'travel', 'weather', 'burst', 'sfx', 'card', 'narration', 'action']) sc[k] ||= '';
+  for (const k of ['sceneId', 'travel', 'weather', 'burst', 'sfx', 'card', 'narration', 'action', 'ending']) sc[k] ||= '';
+  if (!sc.vars || typeof sc.vars !== 'object') sc.vars = {};
+  for (const x of sc.exits) {
+    x.pair ||= '';
+    x.arrive ||= null;
+  }
   /* older stories told an aimed action in two other ways: a verb with a target, and a written action with a bare point */
   if (sc.verb && sc.target) Object.assign(sc, { point: { verb: sc.verb, id: sc.target }, target: null });
   else if (sc.point && !sc.point.verb) Object.assign(sc, { point: { ...sc.point, verb: sc.action || 'Look at' }, action: '' });
@@ -424,9 +447,24 @@ export function migrate(sc) {
     full.temp = !!full.temp;
     full.rot ||= 0;
     full.layer ||= 0;
+    full.follow = !!full.follow;
     return full;
   });
   for (const f of sc.steps) migrate(f);
+  return sc;
+}
+
+/**
+ * An older scene's starting point ({ x, y }: wherever the hero came in from, they stood there) becomes the arrival point
+ * of every way into the scene that has none of its own — and, for a scene of the map (moveHero), its hero's own spot,
+ * used when the story arrives by no way in. Then it is gone. Changes the scene itself, and returns it.
+ */
+export function migrateStart(sc, moveHero) {
+  if (!sc || !sc.start) return sc;
+  for (const x of sc.exits || []) if (!x.arrive) x.arrive = { x: sc.start.x, y: sc.start.y };
+  const me = moveHero && (sc.entities || []).find((e) => e.id === sc.heroId);
+  if (me) Object.assign(me, { x: sc.start.x, y: sc.start.y });
+  sc.start = null;
   return sc;
 }
 

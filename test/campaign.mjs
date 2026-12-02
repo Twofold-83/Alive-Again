@@ -1,0 +1,405 @@
+// The campaign model (public/shared/campaign.js), no server needed: the hero of a campaign, the ways between scenes and
+// where travellers arrive, the pictures a campaign uses, older campaigns and scenes brought up to date.
+import assert from 'node:assert';
+import { newScene, newEntity, walkable } from '../public/shared/scene-model.js';
+import { cleanScene, migrateStart, migrate } from '../public/shared/scene-schema.js';
+import { roomScene } from '../public/shared/rooms.js';
+import { cleanMapScenes, cleanSave, snapshotOf } from '../public/shared/save.js';
+import {
+  newCamp,
+  cleanCamp,
+  cleanCampaign,
+  campaignOf,
+  applyCampaign,
+  migrateCampaign,
+  applyHero,
+  heroFrom,
+  placeOf,
+  sceneForStage,
+  picsOf,
+  pairExits,
+  reconcileExits,
+  arrival,
+  besideSign,
+  cleanEndings,
+  cleanVars,
+  cleanLocks,
+  varValue,
+  setVar,
+  startVars,
+  campName,
+} from '../public/shared/campaign.js';
+
+const DOLL = 'd:h552.t359.a201.l133';
+const near = (a, b, what) =>
+  assert(Math.abs(a.x - b.x) < 0.002 && Math.abs(a.y - b.y) < 0.002, `${what}: ${JSON.stringify(a)} is not ${JSON.stringify(b)}`);
+const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene(), true);
+
+/* ---------- the hero: the look is the campaign's, the place is the scene's ---------- */
+{
+  const sc = scene({ entities: [newEntity('p:hero', { id: 'hero', x: 0.2, y: 0.7, layer: 1 })] });
+  const hero = heroFrom(
+    scene({ entities: [newEntity(DOLL, { id: 'h', x: 0.9, y: 0.9, pose: [5, 10, -10, 0, 0], scale: 1.5, name: 'Ada' })], heroId: 'h' }),
+  );
+  assert.equal(hero.asset, DOLL);
+  assert.equal(hero.name, 'Ada');
+  assert.deepEqual(hero.pose, [5, 10, -10, 0, 0]);
+  assert.equal(hero.sheet.attrs.str, 10, 'a new sheet');
+  applyHero(sc, hero);
+  const e = sc.entities[0];
+  assert.deepEqual([e.asset, e.name, e.scale, e.pose[0]], [DOLL, 'Ada', 1.5, 5], 'the look comes from the campaign');
+  assert.deepEqual([e.x, e.y, e.layer], [0.2, 0.7, 1], 'the hero stays where they stand');
+  /* with the sheet: what the hero holds follows it */
+  hero.sheet.attrs.str = 13;
+  hero.sheet.inv = [{ id: 'k1', asset: 'p:key-gold', name: 'Key', eq: 'r' }];
+  applyHero(sc, hero, true);
+  assert.equal(sc.sheet.attrs.str, 13);
+  assert.equal(sc.sheet.inv[0].name, 'Key');
+  assert(
+    sc.entities.some((x) => x.item === 'k1' && x.tie && x.tie.hand === 'r'),
+    'the key is in the right hand',
+  );
+  sc.sheet.attrs.str = 9;
+  assert.equal(hero.sheet.attrs.str, 13, 'the stage has a copy of the sheet, not the campaign’s own');
+}
+
+/* ---------- arrival: through the end paired with the exit taken, the way back, beside the sign, the hero's spot ---------- */
+{
+  const hall = roomScene(newScene(), 'oldhouse', 'room'); // a room with walls: never arrive in one
+  hall.exits = [
+    { id: 'front', to: 'yard', label: 'Front door', x: 0.5, y: 0.95, pair: 'f2', arrive: { x: 0.45, y: 0.85 } },
+    { id: 'back', to: 'yard', label: 'Back door', x: 0.9, y: 0.6, pair: 'b2', arrive: null },
+    { id: 'cel', to: 'cellar', label: 'Stairs', x: 0.1, y: 0.6, pair: '', arrive: null },
+  ];
+  hall.entities[0].x = 0.4;
+  hall.entities[0].y = 0.75;
+  near(arrival(hall, 'yard', { id: 'f2', pair: 'front' }), { x: 0.45, y: 0.85 }, 'by the pair, at its arrival point');
+  const back = arrival(hall, 'yard', { id: 'b2', pair: 'back' }),
+    beside = besideSign(hall.exits[1]);
+  assert(walkable(hall, back.x, back.y), 'beside the back door, on the floor');
+  assert(Math.hypot(back.x - beside.x, back.y - beside.y) < 0.2, 'near the back door');
+  near(arrival(hall, 'yard', null), { x: 0.45, y: 0.85 }, 'no exit taken: the way back to where they came from');
+  const cel = arrival(hall, 'cellar', { id: 'c9', pair: '' });
+  assert(walkable(hall, cel.x, cel.y) && cel.x < 0.3, 'an older end without a pair: the way back, beside its sign');
+  near(arrival(hall, 'nowhere', null), { x: 0.4, y: 0.75 }, 'no way in: where the scene’s own hero stands');
+  /* never on a wall */
+  hall.exits[0].arrive = { x: 0.5, y: 0.05 };
+  const top = arrival(hall, 'yard', { pair: 'front' });
+  assert(walkable(hall, top.x, top.y), 'an arrival point on a wall moves to the nearest floor');
+  /* an older scene's starting point stands for every way in without an arrival point of its own */
+  const old = scene({ exits: [{ id: 'w', to: 'yard', x: 0.9, y: 0.6 }], start: { x: 0.3, y: 0.8 } });
+  near(arrival(old, 'yard', null), { x: 0.3, y: 0.8 }, 'the old starting point');
+  near(arrival(old, 'elsewhere', null), { x: 0.3, y: 0.8 }, 'and with no way in');
+}
+
+/* ---------- pairing the ends of the ways between scenes ---------- */
+{
+  const map = cleanMapScenes([
+    {
+      id: 'a',
+      name: 'A',
+      scene: {
+        exits: [
+          { id: 'a1', to: 'b' },
+          { id: 'a2', to: 'b' },
+          { id: 'a3', to: 'c' },
+        ],
+      },
+    },
+    {
+      id: 'b',
+      name: 'B',
+      scene: {
+        exits: [
+          { id: 'b1', to: 'a' },
+          { id: 'b2', to: 'a' },
+        ],
+      },
+    },
+    { id: 'c', name: 'C', scene: { exits: [] } },
+  ]);
+  const ex = (s, i) => map.find((d) => d.id === s).scene.exits[i];
+  assert.deepEqual([ex('a', 0).pair, ex('b', 0).pair], ['b1', 'a1'], 'the first unpaired exits pair');
+  assert.deepEqual([ex('a', 1).pair, ex('b', 1).pair], ['b2', 'a2'], 'then the next');
+  assert.equal(ex('a', 2).pair, '', 'a one-way sign stays unpaired');
+  /* a pair that does not point back is undone, then paired again where it is clear */
+  ex('a', 0).pair = 'b2';
+  pairExits(map);
+  const pairs = map.flatMap((d) => d.scene.exits.filter((x) => x.pair).map((x) => `${x.id}-${x.pair}`)).sort();
+  for (const p of pairs) {
+    const [x, y] = p.split('-');
+    assert(pairs.includes(`${y}-${x}`), 'every pair points back: ' + p);
+  }
+}
+
+/* ---------- a stage written into its scene: which ends lead where is the map's ---------- */
+{
+  const sceneExits = [
+    { id: 'x1', to: 'b', pair: 'y1', label: 'Door', x: 0.9, y: 0.6, locked: false, hidden: false, arrive: null },
+    { id: 'x2', to: 'c', pair: 'z1', label: 'Hatch', x: 0.5, y: 0.2, locked: false, hidden: false, arrive: null },
+    { id: 's1', to: '', pair: '', label: 'Old sign', x: 0.2, y: 0.2, locked: false, hidden: false, arrive: null },
+  ];
+  const stageExits = [
+    { id: 'x1', to: 'b', pair: 'y1', label: 'Red door', x: 0.8, y: 0.5, locked: true, hidden: true, arrive: { x: 0.7, y: 0.7 } }, // moved, renamed, locked
+    { id: 'gone', to: 'd', pair: 'q', label: 'Stale', x: 0.1, y: 0.5, locked: false, hidden: false, arrive: null }, // an end the map does not have
+    { id: 's2', to: '', pair: '', label: 'Painted sign', x: 0.3, y: 0.3, locked: false, hidden: false, arrive: null },
+    { id: 'e1', to: 'end:escape', pair: '', label: 'Out', x: 0.95, y: 0.9, locked: false, hidden: false, arrive: null },
+  ];
+  const out = reconcileExits(stageExits, sceneExits),
+    by = (id) => out.find((x) => x.id === id);
+  assert.deepEqual(
+    out.map((x) => x.id),
+    ['x1', 's2', 'e1', 'x2'],
+    'the stage keeps its own signs; an end it lacks comes back; an end the map does not have goes',
+  );
+  assert.deepEqual(
+    [by('x1').label, by('x1').x, by('x1').locked, by('x1').hidden, by('x1').arrive.x, by('x1').to, by('x1').pair],
+    ['Red door', 0.8, true, true, 0.7, 'b', 'y1'],
+    'the fields of an end come from the stage, where it leads from the map',
+  );
+  assert.equal(by('x2').label, 'Hatch', 'an end the stage lacked comes back as the map has it');
+  assert(!by('s1'), 'a sign the stage took away is gone');
+}
+
+/* ---------- the pictures a campaign uses ---------- */
+{
+  const id = (n) => String(n).repeat(12);
+  const c = {
+    scenes: [
+      { scene: { backdrop: 'c:' + id(1), entities: [{ asset: 'c:' + id(2) }, { asset: 'p:hero' }], sheet: { inv: [{ asset: 'c:' + id(3) }] } } },
+    ],
+    closeups: [{ image: 'c:' + id(4), things: [{ asset: 'c:' + id(5) }] }],
+    info: { image: 'c:' + id(6) },
+    endings: [{ image: 'c:' + id(7) }],
+    other: 'c:short',
+  };
+  const assets = [{ id: id(2), views: { side: id(8), used: id(9) } }];
+  assert.deepEqual(picsOf(c, assets).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9].map(id).sort(), 'every picture, with the other views of a thing');
+  assert.deepEqual(picsOf(null), []);
+}
+
+/* ---------- an older scene's starting point becomes the arrival point of its ways in ---------- */
+{
+  const sc = migrate(
+    scene({
+      entities: [newEntity('p:hero', { id: 'hero', x: 0.1, y: 0.9 })],
+      exits: [
+        { id: 'a', to: 'x', x: 0.9, y: 0.6 },
+        { id: 'b', to: 'y', x: 0.1, y: 0.6, arrive: { x: 0.2, y: 0.7 } },
+      ],
+      start: { x: 0.33, y: 0.81 },
+    }),
+  );
+  const live = JSON.parse(JSON.stringify(sc));
+  migrateStart(sc, true);
+  assert.equal(sc.start, null, 'the starting point is gone');
+  assert.deepEqual(sc.exits[0].arrive, { x: 0.33, y: 0.81 }, 'into the ways in without an arrival point');
+  assert.deepEqual(sc.exits[1].arrive, { x: 0.2, y: 0.7 }, 'one with its own keeps it');
+  assert.deepEqual([sc.entities[0].x, sc.entities[0].y], [0.33, 0.81], 'and the hero of a scene of the map stands there');
+  migrateStart(live, false);
+  assert.deepEqual([live.entities[0].x, live.entities[0].y], [0.1, 0.9], 'the hero on a live stage stays where they stand');
+  assert.deepEqual(live.exits[0].arrive, { x: 0.33, y: 0.81 });
+}
+
+/* ---------- a campaign kept by the first version: its hero comes back ---------- */
+{
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const v1 = {
+    id: 'k3j9x0a1',
+    name: 'Hero test',
+    at: 1733100000000,
+    scenes: [
+      {
+        id: 's1',
+        name: 'Hall',
+        mx: 0.2,
+        my: 0.3,
+        scene: {
+          backdrop: 'b:hall',
+          heroId: 'hero',
+          entities: [{ id: 'hero', asset: DOLL, x: 0.4, y: 0.8, pose: [0, 20, -20, 0, 0] }],
+          sheet: { attrs: { str: 13 }, inv: [{ id: 'i1', asset: 'p:key-gold', name: 'Key' }] },
+          exits: [{ id: 'd1', to: 's2', label: 'Door', x: 0.9, y: 0.6 }],
+          start: { x: 0.3, y: 0.82 },
+        },
+      },
+      {
+        id: 's2',
+        name: 'Cellar',
+        mx: 0.5,
+        my: 0.6,
+        scene: { heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero' }], exits: [{ id: 'd2', to: 's1', x: 0.1, y: 0.6 }] },
+      },
+    ],
+    title: { title: 'Night shift', text: 'Nobody leaves.', onTop: true, picture: PNG },
+  };
+  const c = migrateCampaign(v1);
+  assert.equal(c.twofoldCampaign, 2);
+  assert.deepEqual([c.id, c.name, c.type, c.start], ['k3j9x0a1', 'Hero test', '', 's1']);
+  assert.equal(c.hero.asset, DOLL, 'the hero of its first scene');
+  assert.equal(c.hero.sheet.attrs.str, 13, 'with the sheet of its first scene');
+  assert.equal(c.hero.sheet.inv[0].name, 'Key');
+  assert.equal(c.scenes[1].scene.entities[0].asset, DOLL, 'every scene shows the campaign’s hero');
+  assert.equal(c.scenes[0].scene.sheet.inv.length, 0, 'the scenes keep no copy of the sheet');
+  assert.deepEqual([c.scenes[0].scene.exits[0].pair, c.scenes[1].scene.exits[0].pair], ['d2', 'd1'], 'the ways are paired');
+  assert.deepEqual(c.scenes[0].scene.exits[0].arrive, { x: 0.3, y: 0.82 }, 'its starting point is the arrival point of its way in');
+  assert.equal(c.scenes[0].scene.start, null);
+  assert.deepEqual([c.info.title, c.info.text, c.info.onTop], ['Night shift', 'Nobody leaves.', true]);
+  assert.equal(c.assets.length, 1, 'the title picture is one of its own');
+  assert.equal(c.info.image, 'c:' + c.assets[0].id);
+  assert.equal(c.assets[0].mime, 'image/png');
+  assert.deepEqual(migrateCampaign(c), cleanCampaign(c), 'a campaign of today is only cleaned');
+  assert.deepEqual(cleanCampaign(JSON.parse(JSON.stringify(c))), c, 'and cleaning it again changes nothing');
+  assert.equal(cleanCampaign({ twofoldSave: 1, scenes: [] }), null, 'a saved game is not a campaign');
+  assert.equal(cleanCampaign({ twofoldCampaign: 3 }), null);
+}
+
+/* ---------- the parts of a campaign are cut to size ---------- */
+{
+  const camp = cleanCamp({
+    id: 'bad id!',
+    name: 'x'.repeat(99),
+    start: 'hall',
+    locks: { player: true, keepSets: 1, junk: true },
+    endings: [
+      { id: 'esc', name: 'Escaped', text: 'Out.\nAt last.', kind: 'good', image: 'c:abcdefabcdef', mood: 'm:rain' },
+      { id: 'esc', name: 'Twice' },
+      { id: 'x'.repeat(21), name: 'Too long an id' },
+      { id: 'bad', kind: 'weird', image: 'http://x', mood: 'm:none' },
+    ],
+    vars: [
+      { id: 'gold', name: 'Gold', kind: 'num', value: '12.6', show: true },
+      { id: 'lit', name: 'Lantern lit', kind: 'flag', value: 1 },
+      { id: 'pw', name: 'Password', kind: 'text', value: 'swordfish'.repeat(10) },
+      { id: 'n', kind: 'odd', value: 1e9 },
+    ],
+    cast: [{ id: 'thieves', name: 'The thieves', things: [{ asset: 'p:ghoul', x: 0.2 }, { nope: 1 }] }],
+    dialogue: [{ kept: 'as it is' }],
+  });
+  assert.notEqual(camp.id, 'bad id!');
+  assert.equal(camp.name.length, 40);
+  assert.equal(camp.start, 'hall');
+  assert.deepEqual(camp.locks, { player: true, modules: false, turnSeconds: false, actLine: false, actionUi: false, keepSets: false });
+  assert.deepEqual(
+    camp.endings.map((e) => [e.id, e.kind]),
+    [
+      ['esc', 'good'],
+      ['bad', 'plain'],
+    ],
+  );
+  assert.equal(camp.endings[0].text, 'Out.\nAt last.');
+  assert.deepEqual([camp.endings[1].image, camp.endings[1].mood], ['', '']);
+  assert.deepEqual(
+    camp.vars.map((v) => [v.id, v.kind, v.value]),
+    [
+      ['gold', 'num', 13],
+      ['lit', 'flag', false],
+      ['pw', 'text', 'swordfish'.repeat(10).slice(0, 60)],
+      ['n', 'num', 999999],
+    ],
+  );
+  assert.equal(camp.cast[0].things.length, 1);
+  assert.deepEqual(camp.dialogue, [{ kept: 'as it is' }], 'dialogue trees are left to their own cleaner');
+  assert.equal(cleanEndings(Array.from({ length: 20 }, (_, i) => ({ id: 'e' + i }))).length, 12);
+  assert.equal(cleanVars(Array.from({ length: 50 }, (_, i) => ({ id: 'v' + i }))).length, 40);
+  assert.deepEqual(cleanLocks(null), { player: false, modules: false, turnSeconds: false, actLine: false, actionUi: false, keepSets: false });
+  /* what is not sent stays as it was */
+  const again = cleanCamp({ name: 'Renamed' }, camp);
+  assert.deepEqual([again.id, again.name, again.endings.length, again.vars.length], [camp.id, 'Renamed', 2, 4]);
+  assert.match(campName(Date.UTC(2026, 8, 3, 12)), /^New campaign, 3 Sep$/);
+  assert.match(newCamp().name, /^New campaign, \d+ \w{3}$/);
+  /* the variables of a scene */
+  const sc = scene();
+  sc.vars = startVars(camp);
+  assert.equal(varValue(sc, 'gold'), 13);
+  assert(setVar(sc, 'gold', '40', camp.vars));
+  assert.equal(varValue(sc, 'gold'), 40);
+  assert(setVar(sc, 'lit', true, camp.vars));
+  assert.equal(setVar(sc, 'nobody', 1, camp.vars), false, 'only the campaign’s own variables');
+  assert.equal(varValue(scene(), 'gold', camp.vars), 13, 'a scene without a value: the starting one');
+  assert.deepEqual(cleanScene({ vars: { gold: 1.6, lit: true, name: 'x'.repeat(80), 'bad key!': 1 } }).vars, {
+    gold: 2,
+    lit: true,
+    name: 'x'.repeat(60),
+  });
+}
+
+/* ---------- a stage and its scene of the map ---------- */
+{
+  const stage = scene({
+    narration: 'Told.',
+    entities: [newEntity(DOLL, { id: 'hero', x: 0.3, y: 0.8, say: 'Hello' }), newEntity('p:crate', { id: 'c', x: 0.6, say: 'Creak' })],
+    cam: { x: 0.5, y: 0.5, z: 2 },
+    sheet: { attrs: { str: 14 } },
+    vars: { gold: 3 },
+    steps: [{ narration: 'Before.' }],
+    ask: { kind: 'roll' },
+    sceneId: 'hall',
+  });
+  const p = placeOf(stage);
+  assert.deepEqual([p.narration, p.steps.length, p.cam, p.ask, p.sheet.attrs.str], ['', 0, null, null, 10], 'nothing of a turn, no sheet');
+  assert.deepEqual(p.vars, {});
+  assert.deepEqual(
+    p.entities.map((e) => [e.id, e.say]),
+    [
+      ['hero', ''],
+      ['c', ''],
+    ],
+  );
+  assert.equal(stage.narration, 'Told.', 'the stage itself is not changed');
+  const camp = newCamp({ hero: { ...heroFrom(stage), asset: 'p:hero' }, vars: [{ id: 'gold', name: 'Gold', kind: 'num', value: 5 }] });
+  camp.hero.sheet.attrs.str = 12;
+  const on = sceneForStage({ id: 'hall', scene: p }, camp);
+  assert.deepEqual([on.sceneId, on.entities[0].asset, on.entities[0].x, on.sheet.attrs.str, on.vars.gold], ['hall', 'p:hero', 0.3, 12, 5]);
+}
+
+/* ---------- a campaign out of a story and into another ---------- */
+{
+  const room = {
+    rules: { type: 'adventure', modules: {}, player: 'limited' },
+    info: { title: 'Ash Lane', text: '', image: '', onTop: false },
+    settings: { turnSeconds: 90, keepSets: true, actLine: false },
+    scenes: cleanMapScenes([{ id: 'one', name: 'One', scene: { backdrop: 'b:hall' } }]),
+    closeups: [{ id: 'desk', name: 'Desk', image: '', verbs: [], things: [], spots: [] }],
+    camp: newCamp({ name: 'Ash Lane', start: 'one', vars: [{ id: 'gold', name: 'Gold', kind: 'num', value: 3 }] }),
+  };
+  const c = cleanCampaign(campaignOf(room));
+  assert.deepEqual(
+    [c.name, c.type, c.rules.player, c.settings.turnSeconds, c.scenes.length, c.closeups.length, c.vars[0].value],
+    ['Ash Lane', 'adventure', 'limited', 90, 1, 1, 3],
+  );
+  const other = { rules: { type: 'free' }, prep: true };
+  applyCampaign(other, c, 'free');
+  assert.deepEqual(
+    [other.rules.type, other.rules.player, other.info.title, other.scenes[0].id, other.camp.id, other.camp.lib, other.camp.start],
+    ['free', 'limited', 'Ash Lane', 'one', room.camp.id, true, 'one'],
+    'a story it is loaded into keeps its own type',
+  );
+}
+
+/* ---------- a saved game carries its campaign; one saved before campaigns gets one with its hero ---------- */
+{
+  const room = {
+    names: { director: 'D', player: 'P' },
+    rules: { type: 'free' },
+    settings: {},
+    info: { title: 'T' },
+    turn: 3,
+    scene: scene({ entities: [newEntity(DOLL, { id: 'hero' })], sheet: { attrs: { str: 15 } } }),
+    scenes: [],
+    closeups: [],
+    camp: newCamp({ name: 'Kept' }),
+    later: { one: { scene: scene(), at: 5 } },
+    assets: [],
+  };
+  const save = cleanSave(JSON.parse(JSON.stringify(snapshotOf(room, 'S'))));
+  assert.equal(save.camp.name, 'Kept');
+  assert.deepEqual(Object.keys(save.later), ['one']);
+  const older = JSON.parse(JSON.stringify(snapshotOf(room, 'S')));
+  delete older.camp;
+  delete older.later;
+  const s2 = cleanSave(older);
+  assert.deepEqual([s2.camp.hero.asset, s2.camp.hero.sheet.attrs.str, s2.camp.name], [DOLL, 15, 'T'], 'the campaign’s hero is the one on its stage');
+  assert.deepEqual(s2.later, {});
+}
+console.log('CAMPAIGN OK');

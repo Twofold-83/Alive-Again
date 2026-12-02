@@ -24,6 +24,12 @@ export function stale(room, body, who, kind) {
   return body.turn !== room.turn || who.role !== room.whose || (kind === 'player' && room.whose !== 'player');
 }
 
+/** The Director's mode in a story: test (a campaign tried out as the Player), prep (a campaign being prepared), or
+ * direct (directing a story played with a Player). */
+export function modeOf(room) {
+  return room.test ? 'test' : room.prep ? 'prep' : 'direct';
+}
+
 /** The Director ends a turn: the whole scene they staged, steps included. */
 function submitDirector(room, body) {
   if (!room.tokens.player) throw fail(409, 'Waiting for the Player to join');

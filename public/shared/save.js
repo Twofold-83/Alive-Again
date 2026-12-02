@@ -1,15 +1,17 @@
 /*
  * What a story keeps, beyond its turns: its title and opening words (info), its settings, its prepared scenes, and a
- * saved game — everything the story is (the stage, the map, the title, the rules, the close-ups and every picture of
- * its own), but not the turns already played. One format, for the browser and the server:
+ * saved game — everything the story is (the stage, the map, the title, the rules, the close-ups, its campaign
+ * (shared/campaign.js), the scenes kept for later and every picture of its own), but not the turns already played.
+ * One format, for the browser and the server:
  *
- *   { twofoldSave: 1, name, at, turn, names, rules, settings, info, scene, scenes, closeups, assets }
+ *   { twofoldSave: 1, name, at, turn, names, rules, settings, info, scene, scenes, closeups, camp, later, assets }
  */
 import { str, text, num, int, r3, arr, uid, okPic } from './clean.js';
 import { MAX_SCENES, MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './limits.js';
 import { cleanScene, newScene } from './scene-schema.js';
 import { cleanRules } from './rules.js';
 import { cleanCloseups } from './closeups.js';
+import { pairExits, cleanVariants, cleanCamp, cleanLater, newCamp, heroFrom } from './campaign.js';
 
 /** The title of a story and the words it opens with (they may run over several lines); image: its own title picture. */
 export function cleanInfo(i) {
@@ -27,12 +29,13 @@ export function cleanSettings(st, prev = SETTINGS) {
     actLine: typeof o.actLine === 'boolean' ? o.actLine : prev.actLine,
   };
 }
-/** The Director's prepared scenes, for the map: each a place without the telling of a turn (no steps), at a spot on the map (mx, my). */
+/** The Director's prepared scenes, for the map: each a place without the telling of a turn (no steps), at a spot on
+ * the map (mx, my), with its saved variations; the ways between them paired where the match is clear (campaign.js). */
 export function cleanMapScenes(list) {
   const seen = new Set();
-  return arr(list)
-    .slice(0, MAX_SCENES)
+  const scenes = arr(list)
     .filter((x) => x && typeof x === 'object' && x.scene && typeof x.scene === 'object')
+    .slice(0, MAX_SCENES)
     .map((x) => {
       let id = str(x.id, 24) || uid();
       if (seen.has(id)) id = uid();
@@ -43,8 +46,10 @@ export function cleanMapScenes(list) {
         mx: r3(num(x.mx, 0, 1, 0.5)),
         my: r3(num(x.my, 0, 1, 0.5)),
         scene: cleanScene(x.scene, newScene(), true),
+        variants: cleanVariants(x.variants),
       };
     });
+  return pairExits(scenes);
 }
 
 /** A saved game of the story as it stands. While a campaign is tried out, the campaign as it was before the test. */
@@ -61,6 +66,8 @@ export function snapshotOf(room, name) {
     scene: room.test ? room.test.scene : room.scene,
     scenes: room.scenes || [],
     closeups: room.closeups || [],
+    camp: room.camp || null,
+    later: room.later || {},
     assets: room.assets,
   };
 }
@@ -74,7 +81,7 @@ const okAsset = (a) =>
   ASSET_MIME.test(a.mime) &&
   typeof a.data === 'string' &&
   a.data.length <= Math.ceil(MAX_ASSET_BYTES / 3) * 4;
-function cleanAssets(list) {
+export function cleanAssets(list) {
   const assets = arr(list).filter(okAsset).slice(0, MAX_ASSETS),
     parts = new Set(assets.filter((a) => a.part).map((a) => a.id));
   return assets.map((a) => {
@@ -100,7 +107,9 @@ function cleanAssets(list) {
  */
 export function cleanSave(g, { type, prev } = {}) {
   if (!g || typeof g !== 'object' || g.twofoldSave !== 1) return null;
-  const names = g.names && typeof g.names === 'object' ? g.names : {};
+  const names = g.names && typeof g.names === 'object' ? g.names : {},
+    scene = cleanScene(g.scene || {}, prev || newScene()),
+    info = cleanInfo(g.info);
   return {
     twofoldSave: 1,
     name: str(g.name, 40) || 'Saved game',
@@ -109,10 +118,13 @@ export function cleanSave(g, { type, prev } = {}) {
     names: { director: str(names.director, 20), player: str(names.player, 20) },
     rules: cleanRules({ ...(g.rules || {}), type: type || (g.rules && g.rules.type) }),
     settings: cleanSettings(g.settings, { turnSeconds: 0, keepSets: false, actLine: true }),
-    info: cleanInfo(g.info),
-    scene: cleanScene(g.scene || {}, prev || newScene()),
+    info,
+    scene,
     scenes: cleanMapScenes(g.scenes),
     closeups: cleanCloseups(g.closeups),
+    /* a game saved before campaigns were kept with it: its campaign's hero is the one on its stage */
+    camp: g.camp ? cleanCamp(g.camp) : newCamp({ hero: heroFrom(scene), ...(info.title ? { name: str(info.title, 40) } : {}) }),
+    later: cleanLater(g.later),
     assets: cleanAssets(g.assets),
   };
 }

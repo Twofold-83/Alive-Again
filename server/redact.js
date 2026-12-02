@@ -12,19 +12,23 @@ export function isDirector(room, who) {
 const seesAll = (room, role) => role === 'director' || !!room.hotseat;
 
 /** The story as `role` (director, player or spectator) may know it: its scenes, the battle's last round, the
- * close-ups and prepared scenes. */
+ * close-ups, prepared scenes and the campaign. Of the campaign's variables the Player knows the values of those
+ * shown to them. */
 export function redactFor(room, role) {
   const all = seesAll(room, role),
-    scene = (sc) => (all || !sc ? sc : playerView(sc)),
+    shown = new Set(((room.camp && room.camp.vars) || []).filter((v) => v.show).map((v) => v.id)),
+    view = (sc) => playerView(sc, shown),
+    scene = (sc) => (all || !sc ? sc : view(sc)),
     before = room.history.length > 1 ? room.history[room.history.length - 2].scene : null;
   return {
-    scene: all ? room.scene : inspectable(room, playerView(room.scene)),
+    scene: all ? room.scene : inspectable(room, view(room.scene)),
     before: scene(before),
-    fight: !room.fight || all ? room.fight || null : fightForPlayer(room.fight), // the latest round of a battle (or a line spoken in it): { n, before, events }
+    fight: !room.fight || all ? room.fight || null : fightForPlayer(room.fight, view), // the latest round of a battle (or a line spoken in it): { n, before, events }
     closeups: all ? room.closeups || [] : playerCloseups(room),
     scenes: all ? room.scenes || [] : undefined, // the map is the Director's
+    camp: all ? room.camp || null : undefined, // so is the campaign as a whole
     rpg: !room.rpg || all || room.rpg.phase !== 'build' ? room.rpg || null : { ...room.rpg, def: null }, // the hero sees the castle when the gates open
-    history: () => (all ? room.history : room.history.map((h) => ({ ...h, scene: playerView(h.scene) }))),
+    history: () => (all ? room.history : room.history.map((h) => ({ ...h, scene: view(h.scene) }))),
   };
 }
 
@@ -42,8 +46,8 @@ function playerCloseups(room) {
   return (room.closeups || []).filter((c) => want.has(c.id)).map(closeupForPlayer);
 }
 /** A round of a battle as the Player may watch it: nothing said by someone they cannot see (and if that was all, nothing). */
-function fightForPlayer(f) {
+function fightForPlayer(f, view) {
   const hid = new Set(f.before.entities.filter((e) => e.hidden).map((e) => e.id)),
     events = f.events.filter((e) => !hid.has(e.who));
-  return events.length ? { ...f, before: playerView(f.before), events } : null;
+  return events.length ? { ...f, before: view(f.before), events } : null;
 }

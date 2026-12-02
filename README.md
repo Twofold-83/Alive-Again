@@ -396,6 +396,8 @@ public/                   the browser
     scene-model.js        built on the schema: new scenes, names, base points, where the hero may stand
     clean.js, limits.js   the helpers every checker is built from; how much a story may hold
     save.js               what a story keeps and a saved game: one format for saving and loading
+    campaign.js           the campaign of a story, written down once: its hero, the ways between its scenes (both ends,
+                          where travellers arrive), endings, variables; a campaign as one object, older ones brought up to date
     cut-timing.js         how long each part of a played turn takes (playback and the server's clock agree)
     battle.js, stats.js   the battle rules; the six stats and weapons
     closeups.js           close-ups (pictures to investigate)
@@ -476,7 +478,7 @@ How the pieces fit:
 ## Tests
 
 ```bash
-npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, battle maths
+npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, campaigns, battle maths
 npm run test:e2e         # all browser suites (needs playwright); --jobs 2 runs two at a time
 node test/run-e2e.js steps sets      # some of them
 npm run shots            # screenshots of key screens; --against <dir> compares them pixel by pixel

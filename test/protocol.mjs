@@ -8,6 +8,54 @@ import path from 'node:path';
 const PORT = 3140 + Number(process.env.E2E_PORT_SHIFT || 0),
   base = `http://localhost:${PORT}`;
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'twofold-'));
+/* a story kept by an older version: no campaign, a map whose scenes have starting points and unpaired ways */
+const OLD = 'OLDST',
+  OLD_TOKEN = 'old-director-001';
+fs.writeFileSync(
+  path.join(dataDir, OLD + '.json'),
+  JSON.stringify({
+    code: OLD,
+    updatedAt: Date.now(),
+    tokens: { director: OLD_TOKEN, player: null },
+    names: { director: 'Director', player: 'Player' },
+    settings: { turnSeconds: 60, keepSets: false, actLine: true },
+    turn: 0,
+    whose: 'director',
+    deadline: null,
+    remaining: null,
+    ended: false,
+    lastTimeout: false,
+    scene: {
+      backdrop: 'b:hall',
+      heroId: 'hero',
+      entities: [{ id: 'hero', asset: 'd:h552.t359.a201.l133', x: 0.6, y: 0.8 }],
+      sheet: { attrs: { str: 13 } },
+      sceneId: 'hall',
+      exits: [{ id: 'x1', to: 'yard', label: 'Door', x: 0.9, y: 0.6 }],
+      start: { x: 0.3, y: 0.82 },
+    },
+    history: [],
+    assets: [],
+    closeups: [],
+    rules: { type: 'adventure' },
+    info: { title: 'The old story', text: '' },
+    scenes: [
+      {
+        id: 'hall',
+        name: 'Hall',
+        mx: 0.3,
+        my: 0.5,
+        scene: {
+          heroId: 'hero',
+          entities: [{ id: 'hero', asset: 'p:hero', x: 0.6, y: 0.8 }],
+          exits: [{ id: 'x1', to: 'yard', label: 'Door', x: 0.9, y: 0.6 }],
+          start: { x: 0.3, y: 0.82 },
+        },
+      },
+      { id: 'yard', name: 'Yard', mx: 0.7, my: 0.5, scene: { exits: [{ id: 'y1', to: 'hall', label: 'Back in', x: 0.1, y: 0.6 }] } },
+    ],
+  }),
+);
 const srv = spawn('node', [new URL('../server.js', import.meta.url).pathname], {
   env: { ...process.env, PORT, DATA_DIR: dataDir, BOT_DELAY_MS: '20' },
   stdio: 'inherit',
@@ -62,6 +110,27 @@ async function pair(D, P, extra = {}) {
 
 try {
   await sleep(600);
+
+  /* ---------- a story kept by an older version: it gets a campaign, its starting points become arrival points ---------- */
+  {
+    const o = listen(OLD, OLD_TOKEN);
+    const s = await until(o, (x) => x.code === OLD, 'the older story');
+    assert.equal(s.mode, 'direct');
+    assert.equal(s.camp.name, 'The old story', 'its campaign is named after the story');
+    assert.equal(s.camp.hero.asset, 'd:h552.t359.a201.l133', 'its hero is the one on the stage');
+    assert.equal(s.camp.hero.sheet.attrs.str, 13);
+    const [hall, yard] = s.scenes;
+    assert.deepEqual(hall.scene.exits[0].arrive, { x: 0.3, y: 0.82 }, 'the starting point is the arrival point of the way in');
+    assert.equal(hall.scene.start, null);
+    assert.deepEqual([hall.scene.entities[0].x, hall.scene.entities[0].y], [0.3, 0.82], 'and the spot of the scene’s hero');
+    assert.deepEqual([hall.scene.exits[0].pair, yard.scene.exits[0].pair], ['y1', 'x1'], 'the ways between the scenes are paired');
+    assert.deepEqual(
+      [s.scene.entities[0].x, s.scene.start, s.scene.exits[0].arrive],
+      [0.6, null, { x: 0.3, y: 0.82 }],
+      'the live hero stays where they stand',
+    );
+    o.ctl.abort();
+  }
 
   /* ---------- a battle: rounds, the Director's hand on it, stepping in, calling it off ---------- */
   {
@@ -294,7 +363,11 @@ try {
   {
     const D = 'save-director-001',
       P = 'save-player-0022';
-    const { p, act, close } = await pair(D, P);
+    const { d, p, act, close } = await pair(D, P);
+    assert.equal(d.state.mode, 'direct');
+    assert.match(d.state.camp.name, /^New campaign, \d+ \w{3}$/, 'every story has a campaign: the Director’s');
+    assert.equal(d.state.camp.hero.asset, 'p:hero');
+    assert(!('camp' in p.state), 'the Player is not sent the campaign');
     const png = await act(D, 'addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG });
     const svg = await act(D, 'generate', { kind: 'backdrop', prompt: 'purple night swamp' });
     assert.equal(png.ok && svg.ok, true);
@@ -327,6 +400,7 @@ try {
     assert.equal((await act(P, 'saveGame', {})).status, 403, 'only the Director saves the game');
     const { save } = await act(D, 'saveGame', { name: 'Night one' });
     assert.equal(save.twofoldSave, 1);
+    assert.equal(save.camp.id, d.state.camp.id, 'a saved game carries its campaign');
     assert.equal(save.name, 'Night one');
     assert.equal(save.assets.length, 2);
     assert(
@@ -377,8 +451,21 @@ try {
     assert(s.assets.some((a) => a.id === png.asset.id));
     const pic = await fetch(`${base}/api/rooms/${code}/assets/${png.asset.id}`);
     assert.equal(pic.headers.get('content-type'), 'image/png');
+    assert.equal(s.camp.id, save.camp.id, 'and the story taken up has it');
     assert.equal((await post('/api/rooms', { token: 'save-again-0004', restore: { twofoldSave: 2 } })).status, 400, 'not a saved game');
     r.ctl.abort();
+    /* a game saved before campaigns were kept with it: the campaign's hero is the one on its stage */
+    const older = JSON.parse(JSON.stringify(save));
+    delete older.camp;
+    delete older.later;
+    older.scene.entities[0].asset = 'd:h552.t359.a201.l133';
+    older.scene.sheet.attrs = { str: 14 };
+    const again = await post('/api/rooms', { token: 'save-again-0005', type: 'adventure', restore: older });
+    const r2 = listen(again.code, 'save-again-0005');
+    const s2 = await until(r2, (x) => x.code === again.code, 'the older save taken up');
+    assert.deepEqual([s2.camp.hero.asset, s2.camp.hero.sheet.attrs.str], ['d:h552.t359.a201.l133', 14]);
+    assert.equal(s2.camp.name, 'The Long Night');
+    r2.ctl.abort();
   }
 
   /* ---------- preparing a campaign: the stage is kept; trying it out is undone when it stops ---------- */
@@ -388,7 +475,10 @@ try {
     const me = listen(code, T);
     let s = await until(me, (x) => x.code === code, 'the prepared story');
     assert.equal(s.prep, true);
+    assert.equal(s.mode, 'prep');
     assert.equal(s.hotseat, true);
+    assert.equal(s.scenes.length, 1, 'its stage is already a scene of the campaign');
+    assert.deepEqual([s.scenes[0].name, s.scene.sceneId, s.camp.start, s.camp.lib], ['Scene 1', s.scenes[0].id, s.scenes[0].id, true]);
     assert.equal(s.settings.turnSeconds, 0);
     const act = (type, data) => post(`/api/rooms/${code}/act`, { token: T, type, ...data });
     const stage = { backdrop: 'b:hall', heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero', x: 0.4, y: 0.8 }], narration: 'Built.' };
@@ -399,6 +489,7 @@ try {
     assert.equal((await act('battleDirect', { op: 'pause' })).stale, true, 'the one playing both sides has: there is no battle');
     assert.equal((await act('test', { scene: { ...stage, narration: 'Tried.' } })).ok, true);
     s = await until(me, (x) => x.testing && x.turn === 1, 'the test runs');
+    assert.equal(s.mode, 'test');
     assert.equal(s.whose, 'player');
     assert.equal(s.scene.narration, 'Tried.');
     assert.equal((await act('keepStage', { scene: stage })).status, 403, 'the stage is not kept during a test');
