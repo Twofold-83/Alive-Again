@@ -86,7 +86,7 @@ module.exports = (kit, add, H) => {
       R: hex('#c88a9a'),
       k: hex('#3a3028'),
     };
-    const green = ['gGgGdGGgGdgGgGg', 'GqpGgGgdGgGgRrG', '.gpdGgGgGdGgrg.'];
+    const green = ['gGgGdGGgGdgGgGg', 'GqpGgGgdGgGgRrG', 'gGpdGgGgGdGgrgG', '.gdGgdGgGgdGgd.'];
     /* the four candles, four pixels apart so that the table shows between them: how tall each still is */
     const wreath = (c, tall, lit, oy = 0) => {
       put(c, green, pal, 1, 5 + oy);
@@ -100,13 +100,13 @@ module.exports = (kit, add, H) => {
     };
     add('advent-wreath-candles', {
       w: 17,
-      h: 9,
+      h: 10,
       f(c, used) {
         if (!used) return wreath(c, [4, 4, 4, 4], []);
         wreath(c, [4, 3, 4, 1], [1, 1, 1, 0], 2); // two rows more above, for the flames
         return soft(c, () => dots(c, SMOKE, [14, 4, 15, 3, 14, 2, 15, 1]));
       },
-      us: [17, 11],
+      us: [17, 12],
     });
   }
   {
@@ -651,47 +651,52 @@ module.exports = (kit, add, H) => {
       W: hex('#94714a'),
       d: hex('#59402e'),
       s: hex('#8f9296'),
-      S: hex('#b9bcbc'),
+      S: hex('#c8cccc'),
       T: hex('#a8a078'),
       a: hex('#4a5e80'),
       b: hex('#a03a34'),
       g: hex('#3e6a4a'),
       y: hex('#c8a850'),
       e: hex('#d6d2c4'),
-      p: hex('#c8ac7c'),
+      p: hex('#6e5238'), // where a spoon hung: the board a little paler
+      t: hex('#5c4c44'), // the rounded corners of a bowl
+      m: hex('#9a9ea2'),
+      h: hex('#74767c'), // a handle: thin and dull beside the bowl
     };
-    /* three spoons to a row, each a crest, a thin handle through the rail and a round bowl, on a dark board */
+    /* three spoons to a row, bowl up: a round bowl resting on the rail, a thin handle through it, an enamel crest
+       at its end; on a dark board so that the silver shows */
     const rack = [
         '....WWWWW....',
         '.WWWWWWWWWWW.',
-        'WdaddybdddgdW',
-        'WdsdddsdddsdW',
-        'wwswwwswwwsww',
-        'WSSSdSSSdSSSW',
-        'WdTddddTdddTdW'.slice(0, 13),
-        'WdbdddgdddadW',
-        'WdsdddsdddsdW',
-        'wwswwwswwwsww',
-        'WSSSdSSSdSSSW',
-        'WdTdddTdddTdW',
+        'WtStdtStdtStW',
+        'WSSmdSSmdSSmW',
+        'wwhwwwhwwwhww',
+        'WdhdddhdddhdW',
+        'WdadddbdddgdW',
+        'WtStdtStdtStW',
+        'WSSmdSSmdSSmW',
+        'wwhwwwhwwwhww',
+        'WdhdddhdddhdW',
+        'WdydddadddbdW',
       ],
-      side = ['...wW', '...Ww', '..aWw', '..sWw', '.wwWw', '.SSWw', '..TWw', '..bWw', '..sWw', '.wwWw', '.SSWw', '..TWw'],
+      side = ['...wW', '...Ww', '.SSWw', '.SmWw', '.wwWw', '..hWw', '..aWw', '.SSWw', '.SmWw', '.wwWw', '..hWw', '..bWw'],
       gone = [
         [5, 2, 'd'],
         [6, 2, 'p'],
+        [7, 2, 'd'],
+        [5, 3, 'p'],
         [6, 3, 'p'],
-        [6, 4, 'w'],
-        [5, 5, 'p'],
-        [6, 5, 'p'],
-        [7, 5, 'p'],
-        [7, 6, 'd'],
-        [6, 6, 'p'],
+        [7, 3, 'p'],
+        [6, 4, 'd'],
+        [6, 5, 'd'],
+        [6, 6, 'd'],
       ],
       goneT = [
+        [1, 2, '.'],
         [2, 2, '.'],
+        [1, 3, '.'],
         [2, 3, '.'],
-        [1, 5, '.'],
-        [2, 5, 'p'],
+        [2, 5, '.'],
         [2, 6, '.'],
       ];
     add('souvenir-spoons-rack', {

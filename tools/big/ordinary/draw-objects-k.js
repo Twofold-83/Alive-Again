@@ -53,16 +53,40 @@ module.exports = (kit, add, H) => {
   /* ---------- dropped by children ---------- */
   {
     const pal = { J: hex('#c0c2c6'), j: hex('#9a9da4'), R: hex('#b85446'), r: hex('#9a3a34'), d: hex('#74282a') };
+    /* each jack a little cross with knobbed ends, far enough from the next to keep its own outline; the ball a
+       full round thing, bigger than any of them */
     thing('jacks-and-ball', pal, {
-      f: ['.J...j.....', '...j...J.Rr', 'j....J...rd'],
-      s: ['.J...j...', '...j..JRr', 'j....j.rd'],
+      f: ['.J.....J.....RR.', 'JjJ...JjJ...RRRr', '.J..J..J....RRrd', '...JjJ...J...rd.', '....J...JjJ.....', '.........J......'],
+      s: ['.J....J...RR.', 'JjJ..JjJ.RRRr', '.J.J..J..RRrd', '..JjJ..J..rd.', '...J..JjJ....', '.......J.....'],
       u: {
-        a: ['.........Rr', '.........rd', '...........', '...........', '.J...j.....', '...j.......', 'j..........'],
-        post: (c, y, x) => dots(c, BLUR, [x + 9, y + 3], [x + 10, y + 4], [x + 9, y + 5]),
+        a: [
+          '.............RR.',
+          '............RRRr',
+          '............RRrd',
+          '.............rd.',
+          '................',
+          '.J..............',
+          'JjJ.............',
+          '.J..J...........',
+          '...JjJ..........',
+          '....J...........',
+        ],
+        post: (c, y, x) => dots(c, BLUR, [x + 14, y + 5], [x + 13, y + 6], [x + 14, y + 7], [x + 14, y + 9]),
       },
       su: {
-        a: ['.......Rr', '.......rd', '.........', '.........', '.J...j...', '...j.....', 'j........'],
-        post: (c, y, x) => dots(c, BLUR, [x + 7, y + 3], [x + 8, y + 4], [x + 7, y + 5]),
+        a: [
+          '..........RR.',
+          '.........RRRr',
+          '.........RRrd',
+          '..........rd.',
+          '.............',
+          '.J...........',
+          'JjJ..........',
+          '.J.J.........',
+          '..JjJ........',
+          '...J.........',
+        ],
+        post: (c, y, x) => dots(c, BLUR, [x + 11, y + 5], [x + 10, y + 6], [x + 11, y + 7], [x + 11, y + 9]),
       },
     });
   }
@@ -77,16 +101,17 @@ module.exports = (kit, add, H) => {
       b: hex('#8a9cae'),
       B: hex('#6c7e92'),
     };
+    /* seen as a dummy is known: the teat, the wide shield, the ring below it; the ribbon tied to the ring */
     thing('dummy-on-ribbon', pal, {
-      f: ['.T.....', '.t.....', 'PPpo.b.', '....b.B'],
-      s: ['.T..', '.t..', 'Ppo.', '...b'],
+      f: ['..TT.......', '..Tt.......', 'PPPPPp.....', 'pPPPpq.....', '..oo.......', '.o..o.b....', '..oo.b.bB.b'],
+      s: ['.TT...', '.Tt...', '.Pp...', '.Pq...', '..o...', '..o.b.', '..obBb'],
       u: {
-        a: ['..b...', '..B...', '...b..', '...o..', '..PPp.', '...t..', '...T..'],
-        post: (c, y, x) => dots(c, BLUR, [x, y + 4], [x, y + 5], [x + 1, y + 6], [x + 5, y + 6]),
+        a: ['...b...', '...B...', '..b....', '..oo...', '.o..o..', '..oo...', 'PPPPPp.', 'pPPPpq.', '..Tt...', '..TT...'],
+        post: (c, y, x) => dots(c, BLUR, [x - 1, y + 7], [x - 1, y + 8], [x, y + 9], [x + 6, y + 8], [x + 5, y + 9]),
       },
       su: {
-        a: ['.b...', '.B...', '..b..', '..o..', '..Pp.', '..t..', '..T..'],
-        post: (c, y, x) => dots(c, BLUR, [x, y + 4], [x, y + 5], [x + 4, y + 6]),
+        a: ['..b..', '..B..', '.b...', '.o...', '.o...', '.o...', '.Pp..', '.Pq..', '.Tt..', '.TT..'],
+        post: (c, y, x) => dots(c, BLUR, [x - 1, y + 7], [x - 1, y + 8], [x + 3, y + 8], [x + 3, y + 9]),
       },
     });
   }
