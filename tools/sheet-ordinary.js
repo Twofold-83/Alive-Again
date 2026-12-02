@@ -2,14 +2,14 @@
  * A contact sheet of freshly drawn Ordinary things, to look at them: every thing with its four pictures (front,
  * side, used, used from the side), enlarged, next to a paper doll's height for scale.
  *
- *   node tools/sheet-ordinary.js <files regex> <out.png> [scale]
+ *   node tools/sheet-ordinary.js <files regex> <out.png> [scale] [width in doll pixels, 260 unless given]
  *   e.g. node tools/sheet-ordinary.js 'draw-tools-a' /tmp/tools-a.png 5
  *
  * It draws only the draw-*.js files the regex matches (ORDINARY_FILES), into memory — nothing in public/ changes.
  * No dependencies: the sheet is put together with the drawing kit itself. Names are not written on it (the kit has
  * no letters); the order is printed instead: row by row, left to right, as the list on the terminal says.
  */
-const [, , files = '.', out = 'ordinary-sheet.png', scaleArg] = process.argv;
+const [, , files = '.', out = 'ordinary-sheet.png', scaleArg, widthArg] = process.argv;
 process.env.ORDINARY_FILES = files;
 const fs = require('fs');
 const kit = require('./big/kit.js');
@@ -34,7 +34,7 @@ const things = Object.entries(defs).map(([slug, d]) => ({
 }));
 if (!things.length) throw new Error('nothing drawn matches ' + files);
 const cellW = Math.max(...things.map((t) => t.pics.reduce((n, p) => n + p.w + 3, 4))),
-  perRow = Math.max(1, Math.floor(260 / cellW)),
+  perRow = Math.max(1, Math.floor((Number(widthArg) || 260) / cellW)),
   rows = [];
 for (let i = 0; i < things.length; i += perRow) rows.push(things.slice(i, i + perRow));
 const rowH = rows.map((r) => Math.max(35, ...r.flatMap((t) => t.pics.map((p) => p.h))) + 4),
