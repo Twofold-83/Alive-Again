@@ -13,11 +13,11 @@
  * it, and travelling there asks whether to use it.
  */
 import { h, clone, toast } from '../core/dom.js';
-import { app, directing, myTurn } from '../core/state.js';
+import { app, directing, myTurn, playerWord, isHotseat, turnLabel } from '../core/state.js';
 import { act } from '../core/net.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { normScene } from '../shared/scene-model.js';
-import { placeOf, applyMapOp } from '../shared/campaign.js';
+import { placeOf, applyMapOp, benchStart } from '../shared/campaign.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { initDraft, flushDraft, stashUndo, restoreUndo, saveDraft } from './draft.js';
 import { inOrder, settled, flush as flushSave, toLibrary, benchSaved, forgetSave } from './autosave.js';
@@ -80,9 +80,16 @@ export function benchWhyNot(id) {
   if (!benchOffered()) return S && S.hotseat && !S.ended ? 'On the Director’s turn' : 'Only while a story is played, by its Director';
   if (S.scene.battle) return 'Not during a battle — it is fought on the live stage';
   if (!docOf(id)) return 'That scene is not on the map any more';
-  if (id === S.scene.sceneId) return `${S.names.player} is here: change it on the live stage, on your turn`;
-  const live = app.bench ? app.bench.live && app.bench.live.draft : directing() ? app.draft : null;
-  if (live && id === live.sceneId) return 'The story goes there in the step you are making: change it on the stage';
+  /* on the Director's own turn (the turn being made, or put aside while the workbench is open) the story is theirs to
+   * change on the stage; on the Player's turn, on the live stage once it is the Director's turn again */
+  const live = app.bench ? app.bench.live && app.bench.live.draft : directing() ? app.draft : null,
+    where = app.bench ? 'the live stage' : 'the stage';
+  if (live && id === live.sceneId)
+    return S.scene.sceneId && S.scene.sceneId !== id
+      ? `The story goes there in the step you are making: change it on ${where}`
+      : `The story is here: change it on ${where}`; // (or the stage just became that scene of the map)
+  if (live && id === S.scene.sceneId) return 'The story leaves it in the step you are making — it can be prepared once your turn is sent';
+  if (id === S.scene.sceneId) return `${playerWord(true)} is here: change it on the live stage, on your turn`;
   return '';
 }
 
@@ -106,7 +113,7 @@ export async function prepareStage(id) {
     const r = await act('benchOpen', { sceneId: id }, 3);
     enter(r.bench);
     expect = { open: true, until: Date.now() + 8000 };
-    toast(`“${benchName()}” is on the workbench — ${app.S.names.player} sees nothing of it until you save it`);
+    toast(`“${benchName()}” is on the workbench — ${playerWord()} sees nothing of it until you save it`);
     return true;
   } catch (e) {
     toast(e.message);
@@ -115,10 +122,13 @@ export async function prepareStage(id) {
     busy = false;
   }
 }
-/** The copy `b` ({ sceneId, scene }) becomes the stage of the Director's tools; their own turn, if it is theirs, waits aside. */
-function enter(b) {
-  const live = directing() && myTurn() && app.draft ? { draft: app.draft, undo: stashUndo(), turn: app.S.turn } : null;
-  app.bench = { sceneId: b.sceneId, base: keyOf(b.scene), live };
+/** The copy `b` ({ sceneId, scene }) becomes the stage of the Director's tools; their own turn, if it is theirs, waits aside.
+ * `again`: it was opened before (a reload, another tab) — what it is compared with to tell whether anything has changed
+ * is then the copy it was opened as (the one kept for later, or the scene as the map has it), not the copy as it is now. */
+function enter(b, again = false) {
+  const live = directing() && myTurn() && app.draft ? { draft: app.draft, undo: stashUndo(), turn: app.S.turn } : null,
+    doc = again && docOf(b.sceneId);
+  app.bench = { sceneId: b.sceneId, base: keyOf(doc ? benchStart(doc, app.S.camp, (app.S.later || {})[b.sceneId]) : b.scene), live };
   app.draft = normScene(clone(b.scene));
   app.selId = null;
   restoreUndo(null); // Undo starts over, on the copy
@@ -130,8 +140,9 @@ function enter(b) {
 
 /**
  * Back to Directing: the copy is put away — asked first what becomes of its changes (with none, it just closes).
- * `why`: 'back' (the Director chose to), 'switch' (another stage goes on the workbench), 'turn' (the Player ended their
- * turn: then there is no going back to the copy). True when the workbench was put away.
+ * `why`: 'back' (the Director chose to), 'switch' (another stage goes on the workbench), 'end' (one person playing both
+ * sides ends the Director's turn from here), 'turn' (the Player ended their turn: then there is no going back to the
+ * copy). True when the workbench was put away.
  */
 export async function leaveBench(why = 'back') {
   if (!app.bench || busy) return false;
@@ -144,9 +155,14 @@ export async function leaveBench(why = 'back') {
 function askBench(why) {
   return new Promise((done) => {
     const name = benchName(),
-      S = app.S,
       answer = (how) => {
-        closeOverlay('benchAsk', 'answered');
+        if (!how) {
+          closeOverlay('benchAsk', 'answered');
+          return done(null);
+        }
+        /* the card stays, its buttons off, until the live stage is back (closeBench): the copy is never seen alone */
+        for (const b of el.querySelectorAll('button')) b.disabled = true;
+        el.setAttribute('aria-busy', 'true');
         done(how);
       };
     const el = openOverlay('benchAsk', {
@@ -164,7 +180,13 @@ function askBench(why) {
         h(
           'h2',
           { id: 'benchAskTitle' },
-          why === 'turn' ? `${S.names.player} has ended their turn` : why === 'switch' ? 'Another stage' : 'Back to Directing',
+          why === 'turn'
+            ? `${playerWord(true)} has ended their turn`
+            : why === 'switch'
+              ? 'Another stage'
+              : why === 'end'
+                ? `End ${turnLabel()}`
+                : 'Back to Directing',
         ),
         h('p', {}, `Your changes to “${name}”`),
         h(
@@ -174,9 +196,9 @@ function askBench(why) {
           choice('benchLater', 'Keep for later', 'Nothing changes now — open it again whenever you like', 'later'),
           choice('benchDiscard', 'Discard', 'Forget these changes', 'discard', 'danger'),
         ),
-        why === 'turn'
-          ? h('small', { class: 'dim' }, `Then ${S.names.player}’s turn plays, and yours begins.`)
-          : h('button', { id: 'benchStay', class: 'link', onclick: () => answer(null) }, '◀ Keep working on it'),
+        why === 'turn' && h('small', { class: 'dim' }, `Then ${playerWord()}’s turn plays, and yours begins.`),
+        why === 'end' && h('small', { class: 'dim' }, 'Then the live stage is back, and your turn is sent as it stands there.'),
+        why !== 'turn' && h('button', { id: 'benchStay', class: 'link', onclick: () => answer(null) }, '◀ Keep working on it'),
       ),
     );
     const first = el.querySelector('#benchSave');
@@ -187,7 +209,7 @@ function askBench(why) {
  * stage is back — the turn put aside, or the new turn's. */
 async function closeBench(how) {
   const b = app.bench;
-  if (!b || busy) return false;
+  if (!b || busy) return (void closeOverlay('benchAsk', 'answered'), false);
   busy = true;
   const id = b.sceneId,
     name = benchName(),
@@ -197,6 +219,7 @@ async function closeBench(how) {
     await inOrder(() => act('benchClose', { how, scene }, 3));
   } catch (e) {
     busy = false;
+    closeOverlay('benchAsk', 'answered');
     saveDraft(); // still on the workbench: the copy goes on saving itself
     toast(e.message);
     return false;
@@ -205,6 +228,7 @@ async function closeBench(how) {
   expect = { open: false, until: Date.now() + 8000 };
   busy = false;
   backToLive(b);
+  closeOverlay('benchAsk', 'answered'); // the question goes in the same frame the live stage is drawn
   if (how === 'save') toast(`“${name}” is saved — in this game, and in your library`);
   else if (how === 'later') toast(`Your changes to “${name}” are kept for later`);
   else if (how === 'discard') toast(`Your changes to “${name}” are discarded`);
@@ -279,7 +303,7 @@ export function benchAtTurnEnd() {
       }
       done();
     })();
-    return { skip: () => closeOverlay('benchAsk', 'skip') };
+    return { hold: true, skip: () => closeOverlay('benchAsk', 'skip') };
   });
 }
 /** The workbench was put away by the story itself (the story ended, its scene was deleted...): nothing to ask. */
@@ -299,7 +323,8 @@ export function syncBench(s) {
   expect = null;
   if (s.bench && (!app.bench || app.bench.sceneId !== s.bench.sceneId)) {
     if (app.bench) backToLive(app.bench);
-    enter(s.bench);
+    enter(s.bench, true);
+    if (s.bench.turnEnded && s.whose === 'director') benchAtTurnEnd(); // the Player's turn ended meanwhile: the question is back
   } else if (!s.bench && app.bench) {
     const b = app.bench;
     benchGone();
@@ -321,18 +346,38 @@ export function liveThumb() {
   }
   return thumb.el;
 }
-/** The footer while the workbench is open: no End turn — the way back to the live stage. */
-export function benchFoot() {
+/** The footer while the workbench is open: the way back to the live stage. One person playing both sides, whose
+ * Director's turn waits aside, can end that turn from here too (`end`: { label, send }, story/player.js): asked first
+ * what becomes of the changes, like going back (DESIGN-C 3.8). */
+export function benchFoot(end) {
+  const own = !!end && isHotseat() && !!app.bench && !!app.bench.live;
   return [
     h(
-      'button',
-      {
-        id: 'benchBack2',
-        class: 'go primary',
-        title: 'The live stage again — you are asked first what becomes of the changes made here',
-        onclick: () => leaveBench('back'),
-      },
-      '◀ Back to Directing',
+      'div',
+      { class: 'row' },
+      h(
+        'button',
+        {
+          id: 'benchBack2',
+          class: 'go primary grow',
+          title: 'The live stage again — you are asked first what becomes of the changes made here',
+          onclick: () => leaveBench('back'),
+        },
+        '◀ Back to Directing',
+      ),
+      own &&
+        h(
+          'button',
+          {
+            id: 'benchEnd',
+            class: 'go alt grow',
+            title: 'You are asked first what becomes of the changes made here; then your turn is sent from the live stage',
+            onclick: async () => {
+              if ((await leaveBench('end')) && myTurn() && app.S.you === 'director') end.send();
+            },
+          },
+          end.label,
+        ),
     ),
   ];
 }

@@ -6,7 +6,7 @@
  *   closeOverlay(id, reason)   closeAll(reason)   overlayOpen(id)   topModal()
  *
  * parent 'stage' puts it over the stage, which shows through; anything else puts it on black over everything. */
-import { h } from './dom.js';
+import { h, dropToast } from './dom.js';
 
 const open = new Map(); // id -> options and element; the last one opened is on top
 
@@ -26,6 +26,7 @@ export function openOverlay(id, o = {}) {
   if (o.class != null) el.className = o.class;
   el.hidden = false;
   const was = open.get(id);
+  if (o.modal && !(was && was.el === el)) dropToast(); // a question over everything: the note shown before it would cover its buttons
   if (was && was.el === el)
     Object.assign(was, o); // drawn again where it is: it keeps its place among the others
   else {

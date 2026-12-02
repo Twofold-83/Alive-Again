@@ -434,7 +434,7 @@ export function buildFoot() {
   else if (app.fight)
     kids = [status('The battle…')]; // watching a round: nothing to press until it has been played
   else if (app.bench)
-    [kids, tight] = [benchFoot(), true]; // another stage on the workbench: the way back to the live one
+    [kids, tight] = [benchFoot({ label: endLabel(), send: submit }), true]; // another stage on the workbench: the way back to the live one
   else if (!myTurn()) kids = [status(`Waiting for ${S.joined[other()] ? S.names[other()] : 'your partner'}`, turnClock())];
   else if (app.submitting) kids = [status('Sending…')];
   else if (S.you === 'player' && S.scene.battle)

@@ -81,6 +81,9 @@ suite(
     /* ---- the Player ends their turn: asked first, then the turn plays and the Director's begins, with its clock ---- */
     await P.end();
     await p.waitForSelector('#benchAsk');
+    /* a reload meanwhile: the question is back by itself (the story knows the turn ended while the workbench was open) */
+    await p.reload();
+    await p.waitForSelector('#benchAsk');
     assert.match(await p.textContent('#benchAsk'), /Sam has ended their turn.*Your changes to “Cellar”/);
     s = await x.state();
     assert.deepEqual([s.whose, s.paused], ['director', true], 'the Director’s clock waits for the answer');
@@ -139,7 +142,11 @@ suite(
     await p.click('#mapBench');
     await p.waitForSelector('#banner.benching');
     assert.equal(await p.locator(`#stage .ent[data-id="${bucket}"]`).count(), 0, 'the copy on the stage, not the turn');
-    await put('crate');
+    const crate = await put('crate');
+    await x.stateWhere((st) => st.bench && st.bench.scene.entities.some((e) => e.id === crate), 'the crate saved');
+    /* a reload: the changes are still changes (compared with the scene they were made to, not the copy as it reloaded) */
+    await p.reload();
+    await p.waitForSelector(`#stage .ent[data-id="${crate}"]`);
     await p.click('#benchBack2');
     await p.waitForSelector('#benchAsk');
     assert.match(await p.textContent('#benchAsk'), /Back to Directing/);
@@ -191,7 +198,7 @@ suite(
     await p.click('#mapBench');
     await p.waitForSelector('#banner.benching');
     assert.match(await p.textContent('#foot'), /Back to Directing/);
-    assert.equal(await p.locator('#foot button:has-text("End")').count(), 0, 'the turn is not ended from the workbench');
+    assert.match(await p.textContent('#benchEnd'), /End Director’s turn/, 'one person playing both sides ends the turn from the workbench too');
     const sent = await p.evaluate(async (turn) => {
       const r = await fetch(`/api/rooms/${location.hash.slice(1)}/act`, {
         method: 'POST',
@@ -201,9 +208,15 @@ suite(
       return r.status;
     }, 0);
     assert.equal(sent, 409, 'the story refuses a turn sent from the workbench');
-    await p.click('#benchBack');
+    await put('barrel');
+    await p.click('#benchEnd'); // asked first what becomes of the changes; then the live stage is back and the turn goes
+    await p.waitForSelector('#benchAsk');
+    assert.match(await p.textContent('#benchAsk'), /End Director’s turn.*Your changes to/);
+    await p.click('#benchLater');
     await p.waitForSelector('#banner:not(.benching)');
-    await x.toPlayer();
+    await x.side('Player');
+    await x.cutDone();
+    assert.ok((await x.state()).later[two], 'kept for later');
     assert.equal(await p.locator('#modePrep:disabled').count(), 1, 'on the Player’s turn: no workbench');
     const refused = await p.evaluate(async (id) => {
       const r = await fetch(`/api/rooms/${location.hash.slice(1)}/act`, {
