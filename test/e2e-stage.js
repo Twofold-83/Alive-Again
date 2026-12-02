@@ -136,9 +136,20 @@ suite('E2E-STAGE', 3157, async (t) => {
     // the Player's own line is theirs: shown as they write it
     await P.p.fill('#foot input[placeholder^="Say"]', 'Is anyone home?');
     await P.p.waitForFunction(() => /Is anyone home/.test(document.querySelector('#stage .bubbles').textContent));
+    const filmsOn = (y) =>
+      y.p.evaluate(() => {
+        const st = document.querySelector('#stage');
+        window.__films = 0;
+        new MutationObserver(() => (window.__films += /\bcut\b/.test(st.className) ? 1 : 0)).observe(st, {
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+      });
+    await filmsOn(P);
     await P.end();
     await D.p.waitForSelector('.stepbar');
     await D.cutDone();
+    assert.equal(await P.p.evaluate(() => window.__films), 0, 'the Player has seen their own turn as they played it: it is not played back to them');
     assert.deepEqual(await talk(D), silent, 'the Director’s turn: what the Player did is told in the panel, not left on the stage');
     assert.match(await D.p.textContent('.card.told'), /Is anyone home/);
     assert.deepEqual(await talk(P), silent, 'and the Player, waiting, sees no line either');
@@ -160,6 +171,20 @@ suite('E2E-STAGE', 3157, async (t) => {
     assert.deepEqual(await talk(P), silent, 'skipped: no line is left behind');
     await sleep(600);
     assert.deepEqual(await talk(P), silent, 'not even a moment later');
+    // a phone put away as the turn is ended misses the state that follows; back, it still watches the Director's turn
+    await P.p.evaluate(async () => (await import('/core/state.js')).app.es.close());
+    await P.end();
+    await D.p.waitForSelector('.stepbar');
+    await D.cutDone();
+    await D.opt('Someone speaks');
+    await D.p.click('#panel .grid button:not(.heroopt)');
+    await D.p.fill('#panel .line', 'Third: you came back.');
+    await D.done();
+    await D.end();
+    await D.p.waitForFunction(() => /Waiting for/.test(document.querySelector('#foot').textContent)); // the turn has moved on
+    await P.p.evaluate(async () => (await import('/core/net.js')).connect());
+    await P.p.waitForFunction(() => /Third/.test(document.querySelector('#stage .bubbles').textContent)); // it was played
+    await P.cutDone();
     await D.p.close();
     await P.p.close();
   }
