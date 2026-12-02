@@ -1,0 +1,57 @@
+# The art queue
+
+What is waiting to be drawn or redrawn, and how to pick each job up. Drawing is done by sessions running the Fable
+model (see `CLAUDE.md`); anyone may add to this list. Tick a line (`[x]`) when it is done and committed.
+
+After ANY change to a drawing file: `node tools/make-big.js` (rebuilds `public/px/` and `index.json`, about a
+minute), `npm test`, then commit the drawing file and `public/px/` together.
+
+## 1. Ordinary things to redraw (weak reads)
+
+All 1000 are drawn and in the game. These were flagged by the workers who drew them as not reading well. Each is
+one `add(...)`/`thing(...)` in the file named; redraw it in place, keeping the slug. Look at it before and after
+with `node tools/sheet-ordinary.js '<file regex>' /tmp/x.png 8`. The plan's words for each picture are in
+`tools/big/ordinary/plan-<kind>.js`; the brief is `tools/big/ordinary/FABLE.md`.
+
+- [ ] `advent-wreath-candles` (draw-decorations-k.js) — the outline fills the gaps between the candles: space them
+- [ ] `may-garland-hoop` (draw-decorations-k.js) — heavy black inside the hoops: the hoops need open middles
+- [ ] `souvenir-spoons-rack` (draw-decorations-k.js) — spoons are 3-pixel columns; the missing one does not show
+- [ ] `paper-chains-christmas` (draw-decorations-k.js) — the side picture is lumpy
+- [ ] `jacks-and-ball` (draw-objects-k.js) — the jacks are single light pixels in dark crosses
+- [ ] `dummy-on-ribbon` (draw-objects-k.js) — too small to read
+- [ ] `treadle-fretsaw` (draw-machines-k.js) — front: the stand fills in dark under the table
+- [ ] `self-checkout-kiosk` (draw-modern-k.js) — side: the profile looks like a bottle
+- [ ] `delivery-drone-parcel` (draw-modern-k.js) — front: a flat craft with a box, the rotors too small
+- [ ] `console-table-gilt-marble` (draw-furniture-k.js) — the eagle is a gilt winged shape, not clearly an eagle
+- [ ] `engineers-swivel-vice` (draw-tools-k.js) — front: small and abstract
+- [ ] `cobblers-iron-last` (draw-tools-k.js) — front: small and abstract
+- [ ] `cantilever-toolbox-steel` (draw-tools-k.js) — used: busy
+
+## 2. Ordinary things nobody has looked over yet
+
+A reviewer has looked through the contact sheets of animals, appliances, tools, furniture and modern appliances.
+Not yet looked over as a whole: **objects, luxuries, commodities, decorations, accessories, household machines**.
+To review a kind: `node tools/sheet-ordinary.js 'draw-<kind>-[ab]\.' /tmp/<kind>.png 4 520` (a few files at a
+time), look at the sheet, and add whatever is a blob to list 1.
+
+## 3. Creatures of the settings
+
+The owner asked for 1000 creatures "for all the themes"; 682 are drawn and in the game (22 settings x 31, the
+library categories `be-<setting>`). **Ten settings have none yet: childroom, attic, school, electronics,
+graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
+
+- They are drawn in `tools/big/be-<group>.js`, each of which loads helper files `_be-<group>-<setting>.js` and a
+  shared `_be-<group>-kit.js` (limbs, eyes, jaws, a figure in the paper doll's proportions). A creature is
+  `be(slug, 'name and search words', (g, r) => { … })` with `r` 0 for the main picture and 1 for the roused one.
+  Several helper files exist already but are empty (`_be-home-childroom.js`, `_be-country-rural.js`,
+  `_be-castle-grv1.js`/`grv2.js` for the graveyard, `_be-castle-got1.js`/`got2.js` for gothic,
+  `_be-care-basement.js`): fill those; add new ones for attic, school, electronics, apothecary, hell, nightmare
+  and register them in the `be-<group>.js` that fits (or a new one).
+- Sizes: up to 64 x 64 per picture (the build refuses larger); some creatures 2 x 3 or 3 x 2 tiles, as asked.
+- The 279 creatures that came in with the last build have not been looked over by a reviewer either.
+
+## 4. Small things
+
+- The travel card still shows footprints as an emoji (`.cardov.travel::after` in `public/css/stage.css`): draw a
+  small pixel footprint and use it instead.
+- `tools/big/_env-city-street.js` is an unused draft with three duplicate keys; delete it or finish it.

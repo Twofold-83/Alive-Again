@@ -1,0 +1,59 @@
+# Twofold — notes for whoever works on it next
+
+Twofold is an original two-player online storytelling game: a **Director** stages the world, a **Player** plays
+the hero. Zero-dependency Node server, plain ES modules in the browser, no build step. `README.md` describes
+every feature and has the code map ("How the code is laid out", "How the pieces fit") — read those two sections
+before changing structure.
+
+## Rules the owner has set
+
+- **Never remove a feature.** Rework freely, but everything that works must keep working.
+- The look is eerie, retro, Amiga-like pixel art (VT323 font, muted palette). **No emoji as graphics.**
+- It is an original game: never use the name, art or levels of the game that inspired it.
+- The owner's e-mail address and name are private: never put them in code, commits or requests.
+- Reply to the owner in plain language; they are not a programmer.
+
+## Commands
+
+```bash
+node server.js                         # run it (http://localhost:3000)
+npx eslint .                           # 0 errors, 0 warnings expected
+npx prettier --write <files>           # the style
+npm test                               # protocol, rules, dungeon games, rooms, battle maths, every sprite has its files
+NODE_PATH=$(npm root -g) node test/run-e2e.js            # all browser suites (about 6 minutes)
+NODE_PATH=$(npm root -g) node test/e2e-battle.js         # one suite; E2E_PORT_SHIFT=700 moves the ports
+npm run shots                          # screenshots of key screens; --against <dir> compares pixel by pixel
+```
+
+A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<name>.js` and its name to `ALL` in
+`test/run-e2e.js`) and a paragraph in `README.md`. Keep every id, class and text the tests select by.
+
+## Git
+
+- Work on `main`, push to `origin main` (the remote prints "repository moved" — pushes work all the same).
+- A stop hook insists that everything is committed and pushed before a turn ends.
+- Commit as `git -c user.name="Twofold" -c user.email="noreply@anthropic.com" commit`, ending the message with the
+  attribution lines the session gives you. No model names anywhere else.
+- If the shell's safety check refuses a heredoc script, write the script to a file and run that.
+
+## Where things are (the short version)
+
+- `server/actions.js` — every request by name: who may ask, stale turns, who is told. `server/redact.js` — what the
+  Player may know. `public/shared/scene-schema.js` — every field of a scene, written once.
+- `public/story/redraw.js` (what to redraw), `core/overlay.js` (every pop-up screen), `story/cuts.js` +
+  `stage/timeline.js` (everything played on the stage, one at a time, on one clock).
+- `public/story/screens/` — the Director's menu, built from `screens/ui.js`; `screens/index.js` is the registry.
+- `public/shared/battle.js`, `stats.js` — battle rules, stats, weapon kinds, criticals.
+- `tools/big/` — the pixel art, drawn in code; `node tools/make-big.js` builds `public/px/` and its `index.json`.
+
+## Art: who draws
+
+The pixel art is drawn in code by sessions running the **Fable** model, in batches, because it uses a great deal
+of the usage limit. **If you are not Fable, do not draw**: write plans and metadata instead (as
+`tools/big/ordinary/plan-*.js` do), and leave the drawing queued in `docs/ART-QUEUE.md`. That file says what is
+waiting to be drawn or redrawn and exactly how to pick it up. Code changes never need to wait for art: a thing
+that is planned but not drawn simply is not in the game yet.
+
+When drawing with parallel workers: they exhaust a 5-hour usage window in about an hour. Give each worker its own
+files, have it save after every few things (a file must always load), and commit what is finished whenever a
+round ends — nothing is lost when the limit cuts them off.

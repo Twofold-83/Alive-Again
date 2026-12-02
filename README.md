@@ -511,6 +511,9 @@ small and living things as pixel art written in text, boxy things from shapes; `
 `node tools/sheet-ordinary.js <files> <out.png>` makes a contact sheet of work in progress, `node tools/make-big.js`
 builds the PNGs, and `node tools/big/ordinary/fits.js` writes where each thing belongs.
 
+`docs/ART-QUEUE.md` lists the art still waiting to be drawn or redrawn; `CLAUDE.md` is the short guide for whoever
+works on the code next.
+
 ## Art: placeholders now, real art later
 
 Scenes only store asset **ids** (`p:knight`, `s:wizard-mage`, `b:forest`, `c:<id>`),
