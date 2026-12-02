@@ -1,0 +1,169 @@
+/*
+ * Dialogue trees: what a being says, and the answers the Player may choose from. Shared by the browser and the server.
+ *
+ * The trees belong to the campaign (room.camp.dialogue, cleaned here; saved games and campaigns carry them):
+ *   { id, name, speaker (the being it belongs to: a thing on a stage, or ''), start (a node's id), nodes: [node] }
+ *   node   = { id, line (what the being says), answers: [{ id, text, to: a node's id | 'end' }],
+ *             free (the Player may also answer in their own words), note (the Director's own, never sent to the Player) }
+ * A being opens a tree when the Player does what one of its reactions says (entity.active.re[verb].dialogue = tree id),
+ * within reach like any clickable thing.
+ *
+ * The conversation going on lives on the stage: scene.talk = { tree, node, with, said } — the line the Player is
+ * answering (node), who says it (with: a thing on the stage) and, once the Player answered in their own words, those
+ * words (said), for the Director to decide where they lead. A pre-set answer moves on at once, without the turn
+ * changing; the Player's turn carries every step taken (talk steps), and the server takes them again from where the
+ * conversation stood (replayTalk) — what was said becomes scene.talked, the record the Director is told.
+ *   steps:  { t, open: thing id }   the Player talked to that being: its tree starts
+ *           { t, n, a: answer id }   at node n, a pre-set answer
+ *           { t, n, say: words }     at node n (a free one), their own words: the turn goes to the Director
+ *           { t, n, leave: true }    they left the conversation
+ *   record: { t, who, open: true, a }  |  { t, who, q, a }  |  { t, who, q, end: true }  |  { t, who, q, free: true }
+ *           |  { t, who, left: true }      (q: what the hero said, a: the line it led to, who: the being's name)
+ */
+import { str, arr, uid, okId } from './clean.js';
+
+export const MAX_TREES = 30; // dialogue trees in a campaign
+export const MAX_NODES = 40; // lines in one tree
+export const MAX_ANSWERS = 6; // answers to one line
+export const LINE_LEN = 300;
+export const ANSWER_LEN = 120;
+export const SAY_LEN = 200; // what the Player may say in their own words
+const NOTE_LEN = 200;
+const MAX_STEPS = 60; // talk steps in one turn
+/** Where an answer leads when it ends the conversation. */
+export const END = 'end';
+
+/* ---------- making them ---------- */
+export const newAnswer = (props = {}) => ({ id: uid(), text: '', to: END, ...props });
+export const newNode = (props = {}) => ({ id: uid(), line: '', answers: [], free: false, note: '', ...props });
+export function newTree(props = {}) {
+  const first = newNode();
+  return { id: uid(), name: 'Conversation', speaker: '', start: first.id, nodes: [first], ...props };
+}
+
+/* ---------- checking what is sent ---------- */
+function cleanTree(t) {
+  if (!t || typeof t !== 'object' || !okId(t.id)) return null;
+  const seen = new Set();
+  const nodes = arr(t.nodes)
+    .filter((n) => n && typeof n === 'object' && okId(n.id) && n.id !== END && !seen.has(n.id) && seen.add(n.id))
+    .slice(0, MAX_NODES);
+  if (!nodes.length) nodes.push(newNode()); // a tree always has a line to start from
+  const ids = new Set(nodes.map((n) => n.id));
+  return {
+    id: t.id,
+    name: str(t.name, 40) || 'Conversation',
+    speaker: okId(t.speaker) ? t.speaker : '',
+    start: ids.has(t.start) ? t.start : nodes[0].id,
+    nodes: nodes.map((n) => {
+      const used = new Set();
+      return {
+        id: n.id,
+        line: str(n.line, LINE_LEN),
+        answers: arr(n.answers)
+          .filter((a) => a && typeof a === 'object' && okId(a.id) && !used.has(a.id) && used.add(a.id))
+          .slice(0, MAX_ANSWERS)
+          .map((a) => ({ id: a.id, text: str(a.text, ANSWER_LEN), to: ids.has(a.to) ? a.to : END })), // a dangling link ends it
+        free: !!n.free,
+        note: str(n.note, NOTE_LEN),
+      };
+    }),
+  };
+}
+/** Whatever is sent becomes the campaign's valid dialogue trees: ids unique, sizes kept, every link pointing somewhere. */
+export function cleanDialogue(list) {
+  const seen = new Set();
+  return arr(list)
+    .map(cleanTree)
+    .filter((t) => t && !seen.has(t.id) && seen.add(t.id))
+    .slice(0, MAX_TREES);
+}
+/** The conversation going on (scene.talk), or null. */
+export function cleanTalk(v) {
+  if (!v || typeof v !== 'object' || !okId(v.tree) || !okId(v.node)) return null;
+  return { tree: v.tree, node: v.node, with: okId(v.with) ? v.with : '', said: str(v.said, SAY_LEN) };
+}
+
+/* ---------- reading them ---------- */
+export const treeOf = (trees, id) => arr(trees).find((t) => t.id === id) || null;
+export const nodeOf = (tree, id) => (tree && tree.nodes.find((n) => n.id === id)) || null;
+/** The tree a thing opens for this action (or for any, without one), or ''. */
+export function treeOfThing(e, verb) {
+  const re = (e && e.active && e.active.re) || {};
+  if (verb) return (re[verb] && re[verb].dialogue) || '';
+  for (const r of Object.values(re)) if (r && r.dialogue) return r.dialogue;
+  return '';
+}
+/** The trees the Player may meet on this stage: those its visible things open, and the conversation going on. */
+export function treesOnStage(scene) {
+  const want = new Set();
+  if (scene.talk) want.add(scene.talk.tree);
+  for (const e of scene.entities)
+    if (!e.hidden && e.active && e.active.re) for (const r of Object.values(e.active.re)) if (r && r.dialogue) want.add(r.dialogue);
+  return want;
+}
+/** A tree as the Player is sent it: whole (they choose at once), but without the Director's notes. */
+export const treeForPlayer = (t) => ({ ...t, nodes: t.nodes.map((n) => ({ ...n, note: '' })) });
+/** Lines that lead to `id`: [{ node, answer }]. */
+export const linksTo = (tree, id) => tree.nodes.flatMap((n) => n.answers.filter((a) => a.to === id).map((a) => ({ node: n, answer: a })));
+
+/* ---------- a conversation, step by step ---------- */
+/** Who speaks in a conversation: the thing it is held with, else the tree's own being, else nobody on the stage. */
+export function speakerOf(scene, tree, talk) {
+  const id = (talk && talk.with) || (tree && tree.speaker);
+  return (id && scene.entities.find((e) => e.id === id)) || null;
+}
+/**
+ * One step of a conversation from where it stands (`talk`, or null), on this stage: { talk, rec } — where it stands
+ * after, and the record of it — or null when that step cannot be taken from there.
+ */
+export function stepTalk(trees, scene, talk, s) {
+  const tree = s && typeof s === 'object' && treeOf(trees, s.t);
+  if (!tree) return null;
+  if (s.open) {
+    const e = scene.entities.find((x) => x.id === s.open && x.id !== scene.heroId && !x.hidden),
+      first = nodeOf(tree, tree.start);
+    if (!e || !first || treeOfThing(e) !== tree.id) return null;
+    return {
+      talk: { tree: tree.id, node: first.id, with: e.id, said: '' },
+      rec: { t: tree.id, who: e.name || tree.name, open: true, a: first.line },
+    };
+  }
+  const node = talk && talk.tree === tree.id && talk.node === s.n && nodeOf(tree, s.n);
+  if (!node) return null;
+  const sp = speakerOf(scene, tree, talk),
+    who = (sp && sp.name) || tree.name;
+  if (s.leave) return { talk: null, rec: { t: tree.id, who, left: true } };
+  if (s.say !== undefined) {
+    const say = str(s.say, SAY_LEN);
+    return say && node.free ? { talk: { ...talk, said: say }, rec: { t: tree.id, who, q: say, free: true } } : null;
+  }
+  const a = node.answers.find((x) => x.id === s.a),
+    next = a && a.to !== END && nodeOf(tree, a.to);
+  if (!a) return null;
+  return next
+    ? { talk: { ...talk, node: next.id, said: '' }, rec: { t: tree.id, who, q: a.text, a: next.line } }
+    : { talk: null, rec: { t: tree.id, who, q: a.text, end: true } };
+}
+/**
+ * The Player's turn: the talk steps they took, taken again from where the conversation stood. Returns { talk, told }:
+ * the conversation as it stands after them, and what was said (scene.talked). Their own words end the steps: the
+ * turn goes to the Director with them.
+ */
+export function replayTalk(trees, scene, steps) {
+  let talk = scene.talk && nodeOf(treeOf(trees, scene.talk.tree), scene.talk.node) ? { ...scene.talk, said: '' } : null;
+  const told = [];
+  for (const s of arr(steps).slice(0, MAX_STEPS)) {
+    const r = stepTalk(trees, scene, talk, s);
+    if (!r) continue;
+    talk = r.talk;
+    told.push(r.rec);
+    if (r.rec.free) break;
+  }
+  return { talk, told };
+}
+/** The Player's own words this turn, waiting for the Director to decide where they lead (or ''). */
+export function freeWords(scene) {
+  const rec = arr(scene.talked).find((r) => r.free);
+  return rec && scene.talk && scene.talk.said ? rec.q : '';
+}

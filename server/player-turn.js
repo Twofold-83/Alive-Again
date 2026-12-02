@@ -1,9 +1,11 @@
 /* The Player ends a turn: only what a Player may change — the reply to what the Director asked, the hero's line and
- * walk, an action aimed at the stage, what clickable things answered, a trap sprung. Each part is checked here. */
+ * walk, an action aimed at the stage, what clickable things answered, a conversation held, a trap sprung. Each part
+ * is checked here. */
 import { fail, str, num, r3, arr } from './util.js';
 import { rollDie, cleanTrackPts, cleanPose, cleanFeel } from './scene.js';
 import { closeupTarget } from '../public/shared/closeups.js';
 import { walkable, equipHands, endStep } from '../public/shared/scene-model.js';
+import { applyTalk } from './dialogue.js';
 
 export function submitPlayer(room, body) {
   const sc = room.scene,
@@ -25,6 +27,7 @@ export function submitPlayer(room, body) {
   sc.choices = [];
   sc.ask = null;
   applyReactions(sc, body);
+  applyTalk(room, sc, body); // the conversation they held: pre-set answers at once, their own words for the Director
   applyTrap(sc, hero, body.tripped);
 }
 

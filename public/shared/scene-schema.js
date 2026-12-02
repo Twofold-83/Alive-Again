@@ -14,6 +14,7 @@ import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS, MAX_EXITS } from
 import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
 import { cleanInspect } from './closeups.js';
+import { cleanTalk } from './dialogue.js';
 import { FEELS, LIGHTS } from './options.js';
 
 export const HERO_ASSET = 'p:hero';
@@ -39,14 +40,20 @@ export function cleanTrackPts(raw) {
   }
   return pts;
 }
-/** Reactions of a clickable thing: { verb: { text, used, closeup } } — the text is shown to the Player at once; `used`
- * switches the thing to its used picture; `closeup` opens a picture to investigate. */
+/** Reactions of a clickable thing: { verb: { text, used, closeup, dialogue } } — the text is shown to the Player at once;
+ * `used` switches the thing to its used picture; `closeup` opens a picture to investigate; `dialogue` a conversation
+ * (one of the campaign's dialogue trees, see shared/dialogue.js). */
 function cleanReactions(re) {
   const out = {};
   if (re && typeof re === 'object')
     for (const [verb, r] of Object.entries(re).slice(0, 8))
-      if (r && typeof r === 'object' && (str(r.text, 240) || r.used || r.closeup))
-        out[str(verb, 16)] = { text: str(r.text, 240), used: !!r.used, closeup: okId(r.closeup) ? r.closeup : '' };
+      if (r && typeof r === 'object' && (str(r.text, 240) || r.used || r.closeup || r.dialogue))
+        out[str(verb, 16)] = {
+          text: str(r.text, 240),
+          used: !!r.used,
+          closeup: okId(r.closeup) ? r.closeup : '',
+          ...(okId(r.dialogue) ? { dialogue: r.dialogue } : {}),
+        };
   return out;
 }
 /* A level is a 16 x 12 grid of tiles over the backdrop. pal lists the tiles in use ({ a: asset, k: 'f' floor | 'w'
@@ -334,11 +341,13 @@ export const SCENE = [
   { key: 'exit', def: null, life: 'did' }, // the way out the hero heads for
   { key: 'felt', def: '', life: 'did' }, // the hero's feeling, told to the Director
   { key: 'reacted', def: () => [], life: 'did' }, // clickable things that answered at once: [{ id, verb }]
+  { key: 'talked', def: () => [], life: 'did' }, // what was said in conversations this turn (see shared/dialogue.js replayTalk)
   { key: 'tripped', def: '', life: 'did' }, // the trap the hero walked into
   { key: 'roll', def: null, life: 'roll' }, // { by, sides, value, ... } — set by the server, never by what a Director sends
   { key: 'level', def: null, life: 'place', clean: cleanLevel },
   { key: 'ask', def: null, life: 'ask', clean: (v, s, c) => cleanAsk(v, c.ids) },
   { key: 'inspect', def: null, life: 'ask', clean: cleanInspect }, // the Player is investigating a close-up: { id, over, narr } (see shared/closeups.js)
+  { key: 'talk', def: null, life: 'ask', clean: cleanTalk }, // a conversation going on: { tree, node, with, said } (see shared/dialogue.js)
   { key: 'exits', def: () => [], life: 'place', clean: cleanExits }, // ways to other scenes
   /* where the Player's hero stands when the story comes into this scene: { x, y } (else by the way they came). Older
    * scenes only: migrateStart() turns it into the arrival points of the ways in (see shared/campaign.js) */

@@ -15,6 +15,7 @@ import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 import { actCampaignLoad, actAssetsPut, actMapOp } from './campaign.js';
+import { actDialogue } from './dialogue.js';
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
@@ -23,6 +24,7 @@ const ACTIONS = {
   saveScenes: { fn: actSaveScenes, who: 'director', effect: 'broadcast' }, // the whole map at once (older browsers; loading)
   mapOp: { fn: actMapOp, who: 'director', effect: 'broadcast' }, // one change of the map (server/campaign.js)
   closeups: { fn: actCloseups, who: 'director', effect: 'broadcast' },
+  dialogue: { fn: actDialogue, who: 'director', effect: 'broadcast' }, // dialogue trees, kept with the campaign (server/dialogue.js)
   randomScene: { fn: actRandomScene, who: 'director' },
   end: { fn: actEnd, who: 'director', effect: 'broadcast' },
   roll: { fn: actRoll, stale: 'player', effect: 'touch' }, // only the Player sees the die, until the turn ends

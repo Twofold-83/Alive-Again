@@ -279,7 +279,10 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
       { id: 'n', kind: 'odd', value: 1e9 },
     ],
     cast: [{ id: 'thieves', name: 'The thieves', things: [{ asset: 'p:ghoul', x: 0.2 }, { nope: 1 }] }],
-    dialogue: [{ kept: 'as it is' }],
+    dialogue: [
+      { kept: 'as it is' },
+      { id: 'keeper', name: 'The keeper', nodes: [{ id: 'hi', line: 'Hello.', answers: [{ id: 'a', text: 'Bye', to: 'nowhere' }] }] },
+    ],
   });
   assert.notEqual(camp.id, 'bad id!');
   assert.equal(camp.name.length, 40);
@@ -304,7 +307,11 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
     ],
   );
   assert.equal(camp.cast[0].things.length, 1);
-  assert.deepEqual(camp.dialogue, [{ kept: 'as it is' }], 'dialogue trees are left to their own cleaner');
+  assert.deepEqual(
+    camp.dialogue.map((t) => [t.id, t.start, t.nodes[0].answers[0].to]),
+    [['keeper', 'hi', 'end']],
+    'dialogue trees go through their own cleaner (shared/dialogue.js)',
+  );
   assert.equal(cleanEndings(Array.from({ length: 20 }, (_, i) => ({ id: 'e' + i }))).length, 12);
   assert.equal(cleanVars(Array.from({ length: 50 }, (_, i) => ({ id: 'v' + i }))).length, 40);
   assert.deepEqual(cleanLocks(null), { player: false, modules: false, turnSeconds: false, actLine: false, actionUi: false, keepSets: false });
