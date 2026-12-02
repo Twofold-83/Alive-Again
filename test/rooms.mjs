@@ -238,7 +238,8 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   assert.equal(dramatic(18, throws(0.5, 0.3, 0.5)).crit, false, '30 in 100 is over 25 even at Luck 18');
   let crits = 0;
   for (let i = 0; i < 4000; i++) if (dramatic(18, Math.random).crit) crits++;
-  assert(crits > 4000 * 0.25 * 0.97 * 0.75 && crits < 4000 * 0.25 * 1.03, `about a quarter of the blows that land: ${crits}/4000`);
+  // (one in four of 4000 varies by about 27 either way: the band is four times that, so chance alone never fails it)
+  assert(crits > 4000 * 0.25 * 0.97 * 0.75 && crits < 4000 * 0.25 + 110, `about a quarter of the blows that land: ${crits}/4000`);
   /* how the hero strikes: the kind of weapon in hand */
   assert.equal(dramatic(10, Math.random).style, 'fist', 'with bare hands: punches');
   assert.deepEqual(
