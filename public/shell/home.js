@@ -1,10 +1,11 @@
 /* The start screen: choose what to play, start or join a story, and come back here when leaving one. */
-import { h, $ } from '../core/dom.js';
+import { h, $, day } from '../core/dom.js';
 import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
-import { kept, initKept, savedGame } from '../core/kept.js';
+import { kept, initKept, savedGame, getPictures, workOn } from '../core/kept.js';
+import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
 import { flushDraft } from '../story/draft.js';
 import { closeStory } from '../story/viewer.js';
@@ -48,8 +49,10 @@ export function leave(msg) {
   $('#home').hidden = false;
   $('#invite').hidden = true;
   $('#newBtns').hidden = false;
+  $('#prepChoose').hidden = true;
   codeEl.value = '';
   errEl.textContent = msg || '';
+  campaignChoice(); // the library may have changed while the story was open
 }
 const HOME_MOOD = 'm:spooky';
 let storyType = 'free'; // chosen once, when the story is created
@@ -68,20 +71,106 @@ function pickType(b, homeDefault) {
   storyType = b.dataset.type;
   for (const o of document.querySelectorAll('#typePick button')) o.classList.toggle('on', o === b);
   $('#prepCampaign').hidden = storyType === 'rpg'; // a castle is built in Dungeon mode itself
+  if (storyType === 'rpg') $('#prepChoose').hidden = true;
+  $('#startRow').hidden = storyType === 'rpg' || !kept.campaigns.all().length;
   for (const o of document.querySelectorAll('#newBtns button')) {
     const l = (HOME_LABELS[storyType] || {})[o.id];
     if (l) o.replaceChildren(l[0], h('small', {}, l[1]));
     else o.innerHTML = homeDefault[o.id];
   }
 }
-async function create(role, mode) {
+/** A new story. `from`: a campaign kept on this device it begins from (its pictures go along), or null. */
+async function create(role, mode, from) {
   errEl.textContent = '';
   try {
     await initKept(); // a story is never shown before the library on this device is read
-    enter((await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: storyType })).code);
+    const campaign = from ? await campaignToSend(from) : undefined,
+      { code } = await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: storyType, campaign });
+    if (mode === 'prep' && from && kept.campaigns.get(from.id)) workOn(code, from.id); // preparing it goes on with the campaign kept here
+    enter(code);
   } catch (e) {
     errEl.textContent = e.message;
   }
+}
+
+/* ---- campaigns kept on this device: what the stories I direct start with, and preparing one ---- */
+/** A kept campaign as it is sent to start a story: the whole campaign, with its pictures (a campaign read from a file
+ * has them with it). */
+async function campaignToSend(entry) {
+  const c = { ...entry, twofoldCampaign: 2, assets: entry.assets || (await getPictures(entry.pics || [])) };
+  delete c.pics;
+  return c;
+}
+const TYPE_NAMES = { free: 'Free play', adventure: 'Adventure' };
+/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved) */
+function aboutCampaign(c, when) {
+  const n = (c.scenes || []).length,
+    title = c.info && (c.info.title || c.info.text || c.info.image);
+  return [`${n} scene${n === 1 ? '' : 's'}`, title && 'title screen', TYPE_NAMES[c.type], when && c.at && day(c.at)].filter(Boolean).join(' · ');
+}
+/** The campaign chosen under "Start with" (null: an empty stage; a Dungeon builds its own castle). */
+const chosen = () => (storyType === 'rpg' ? null : kept.campaigns.get($('#startWith').value));
+/** Fill in "Start with": an empty stage, or one of the campaigns kept on this device. */
+function campaignChoice() {
+  const sel = $('#startWith'),
+    was = sel.value,
+    all = kept.campaigns.all();
+  sel.replaceChildren(h('option', { value: '' }, 'An empty stage'), ...all.map((c) => h('option', { value: c.id }, c.name)));
+  sel.value = all.some((c) => c.id === was) ? was : '';
+  $('#startRow').hidden = storyType === 'rpg' || !all.length;
+  startNote();
+}
+function startNote() {
+  const c = chosen();
+  $('#startNote').textContent = c
+    ? `Starting as Director, Solo Director or both sides begins with “${c.name}”: ${aboutCampaign(c)}.`
+    : 'Or pick a campaign you prepared: its scenes, hero and title screen come along.';
+}
+/** Prepare a campaign: a new one, or one kept on this device (or in a file) to go on with. */
+async function prepChooser() {
+  await initKept();
+  const box = $('#prepChoose'),
+    all = kept.campaigns.all();
+  const file = h('input', {
+    type: 'file',
+    accept: '.json,application/json',
+    hidden: true,
+    onchange: async () => {
+      try {
+        const j = JSON.parse(await file.files[0].text());
+        /* a campaign file (or a map file of the first version): it is checked on the way in */
+        const c = cleanCampaign(j && j.twofoldScenes ? { twofoldCampaign: 2, name: file.files[0].name.replace(/\..*$/, ''), scenes: j.scenes } : j);
+        if (!c) throw new Error('That is not a campaign');
+        create('director', 'prep', c);
+      } catch (e) {
+        errEl.textContent = 'Could not read that file: ' + e.message;
+      }
+      file.value = '';
+    },
+  });
+  box.replaceChildren(
+    h(
+      'button',
+      { id: 'prepNew', class: 'primary', title: 'Start from an empty stage', onclick: () => create('director', 'prep') },
+      '＋ New campaign',
+    ),
+    h('h4', {}, all.length ? 'Go on preparing' : 'No campaigns on this device yet'),
+    ...all.map((c) =>
+      h(
+        'div',
+        { class: 'row myroom' },
+        h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, true))),
+        h(
+          'button',
+          { title: `Prepare “${c.name}”: its scenes, hero and title screen, as you left them`, onclick: () => create('director', 'prep', c) },
+          'Prepare',
+        ),
+      ),
+    ),
+    h('button', { title: 'Prepare a campaign saved as a file', onclick: () => file.click() }, 'Open a file…'),
+    file,
+  );
+  box.hidden = false;
 }
 async function join(c, quiet) {
   c = (c || '').trim().toUpperCase();
@@ -186,12 +275,20 @@ export function initHome() {
   nameEl.value = localStorage.getItem('tf.name') || '';
   const homeDefault = Object.fromEntries([...document.querySelectorAll('#newBtns button')].map((b) => [b.id, b.innerHTML]));
   for (const b of document.querySelectorAll('#typePick button')) b.onclick = () => pickType(b, homeDefault);
-  $('#newDirector').onclick = () => create('director', 'pair');
+  /* the stories I direct may start from a campaign (chosen under "Start with"); the Player's starts never do */
+  $('#newDirector').onclick = () => create('director', 'pair', chosen());
   $('#newPlayer').onclick = () => create('player', 'pair');
   $('#soloPlayer').onclick = () => create('player', 'bot');
-  $('#soloDirector').onclick = () => create('director', 'bot');
-  $('#hotseat').onclick = () => create('director', 'hotseat');
-  $('#prepCampaign').onclick = () => create('director', 'prep');
+  $('#soloDirector').onclick = () => create('director', 'bot', chosen());
+  $('#hotseat').onclick = () => create('director', 'hotseat', chosen());
+  $('#prepCampaign').onclick = () => ($('#prepChoose').hidden ? prepChooser() : ($('#prepChoose').hidden = true));
+  $('#startWith').onchange = () => {
+    const c = chosen(),
+      b = c && document.querySelector(`#typePick button[data-type="${c.type}"]`);
+    if (b && !b.classList.contains('on')) b.click(); // a campaign is played as the kind of story it was prepared as
+    startNote();
+  };
+  initKept().then(campaignChoice);
   $('#continueGame').onclick = () => ($('#savedGames').hidden ? savedGames() : ($('#savedGames').hidden = true));
   $('#joinBtn').onclick = () => join(codeEl.value);
   codeEl.addEventListener('keydown', (e) => {

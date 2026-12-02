@@ -479,7 +479,8 @@ try {
     assert.equal(s.hotseat, true);
     assert.equal(s.scenes.length, 1, 'its stage is already a scene of the campaign');
     assert.deepEqual([s.scenes[0].name, s.scene.sceneId, s.camp.start, s.camp.lib], ['Scene 1', s.scenes[0].id, s.scenes[0].id, true]);
-    assert.equal(s.settings.turnSeconds, 0);
+    assert.equal(s.settings.turnSeconds, 60, 'its settings are the campaign’s: what a story started from it gets');
+    assert.equal(s.remainingMs, null, 'there is no clock while preparing');
     const act = (type, data) => post(`/api/rooms/${code}/act`, { token: T, type, ...data });
     const stage = { backdrop: 'b:hall', heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero', x: 0.4, y: 0.8 }], narration: 'Built.' };
     assert.equal((await act('keepStage', { scene: stage })).ok, true);
@@ -490,6 +491,7 @@ try {
     assert.equal((await act('test', { scene: { ...stage, narration: 'Tried.' } })).ok, true);
     s = await until(me, (x) => x.testing && x.turn === 1, 'the test runs');
     assert.equal(s.mode, 'test');
+    assert.equal(s.remainingMs, null, 'nor while it is tried out');
     assert.equal(s.whose, 'player');
     assert.equal(s.scene.narration, 'Tried.');
     assert.equal((await act('keepStage', { scene: stage })).status, 403, 'the stage is not kept during a test');
@@ -512,6 +514,97 @@ try {
     assert.equal(s.scene.entities[0].x, 0.4);
     assert.equal(s.fight, null);
     me.ctl.abort();
+  }
+
+  /* ---------- a campaign: a story begins from it, another loads it; its pictures keep their ids ---------- */
+  {
+    const DOLL = 'd:h552.t359.a201.l133',
+      PIC = 'abcabcabcabc',
+      DATA = PNG.split(',')[1];
+    const campaign = {
+      twofoldCampaign: 2,
+      id: 'camp-night',
+      name: 'Night shift',
+      type: 'adventure',
+      info: { title: 'Night shift', text: 'Nobody leaves.', image: 'c:' + PIC },
+      rules: { type: 'adventure', modules: { inventory: true, stats: true }, player: 'free' },
+      settings: { turnSeconds: 90, keepSets: true, actLine: true },
+      scenes: [
+        {
+          id: 'hall',
+          name: 'Hall',
+          mx: 0.3,
+          my: 0.5,
+          scene: {
+            backdrop: 'b:hall',
+            heroId: 'hero',
+            entities: [
+              { id: 'hero', asset: 'p:hero', x: 0.3, y: 0.8 },
+              { id: 'box', asset: 'c:' + PIC, x: 0.6, y: 0.8 },
+            ],
+          },
+        },
+        {
+          id: 'yard',
+          name: 'Yard',
+          mx: 0.7,
+          my: 0.5,
+          scene: { backdrop: 'b:meadow', heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero', x: 0.5, y: 0.9 }] },
+        },
+      ],
+      closeups: [{ id: 'desk', name: 'The desk', image: 'c:' + PIC }],
+      start: 'yard',
+      hero: { asset: DOLL, name: 'Ada', sheet: { attrs: { str: 13 }, inv: [{ id: 'k', asset: 'p:key-gold', name: 'Key' }] } },
+      vars: [{ id: 'gold', name: 'Gold', kind: 'num', value: 5 }],
+      assets: [{ id: PIC, kind: 'sprite', name: 'box', mime: 'image/png', data: DATA }],
+    };
+    /* a new story begins from it */
+    const D = 'camp-director-01';
+    const made = await post('/api/rooms', { token: D, name: 'Mia', type: 'free', campaign });
+    const o = listen(made.code, D);
+    let s = await until(o, (x) => x.code === made.code, 'the story from the campaign');
+    assert.equal(s.rules.type, 'adventure', 'a campaign of a known kind is played as that kind');
+    assert.deepEqual([s.camp.id, s.camp.name, s.camp.lib, s.camp.start], ['camp-night', 'Night shift', false, 'yard']);
+    assert.equal(s.scene.sceneId, 'yard', 'the stage is the start scene');
+    const me = s.scene.entities.find((e) => e.id === s.scene.heroId);
+    assert.deepEqual([me.asset, me.name, me.x, me.y], [DOLL, 'Ada', 0.5, 0.9], 'with the campaign’s hero, where the scene has them');
+    assert.equal(s.scene.sheet.attrs.str, 13, 'and the starting sheet');
+    assert.equal(s.scene.sheet.inv[0].name, 'Key');
+    assert.deepEqual(s.scene.vars, { gold: 5 }, 'and the starting values of its variables');
+    assert.deepEqual([s.settings.turnSeconds, s.info.title, s.closeups[0].id, s.scenes.length], [90, 'Night shift', 'desk', 2]);
+    assert.equal((await fetch(`${base}/api/rooms/${made.code}/assets/${PIC}`)).status, 200, 'its picture, under its own id');
+    /* pictures with their ids: the same one again adds nothing; another under the same id is refused */
+    const act = (type, data) => post(`/api/rooms/${made.code}/act`, { token: D, type, ...data });
+    assert.equal((await act('assetsPut', { assets: campaign.assets })).added, 0);
+    assert.equal((await act('assetsPut', { assets: [{ ...campaign.assets[0], data: 'AAAA' + DATA.slice(4) + 'AAAA' }] })).status, 409);
+    assert.equal(s.assets.length, 1);
+    /* loaded into a story being prepared: its world, its hero, any time */
+    const T = 'camp-preparer-01';
+    const prep = await post('/api/rooms', { token: T, name: 'Mia', mode: 'prep', type: 'adventure' });
+    const q = listen(prep.code, T);
+    await until(q, (x) => x.code === prep.code, 'the story being prepared');
+    const pact = (type, data) => post(`/api/rooms/${prep.code}/act`, { token: T, type, ...data });
+    const noPic = { ...campaign, assets: [] };
+    assert.equal((await pact('assetsPut', { assets: campaign.assets })).added, 1);
+    const r = await pact('campaignLoad', { campaign: noPic, how: 'replace' });
+    assert.equal(r.ok, true);
+    assert.equal(r.scene.sceneId, 'yard');
+    s = await until(q, (x) => x.camp.id === 'camp-night', 'the campaign loaded');
+    assert.deepEqual(
+      [s.camp.lib, s.scenes.length, s.closeups.length, s.scene.entities.find((e) => e.id === s.scene.heroId).asset],
+      [true, 2, 1, DOLL],
+    );
+    assert.equal(s.rules.type, 'adventure');
+    /* a story being played: only on the Director's turn, never during a test */
+    const { code, act: pairAct, close } = await pair('camp-director-02', 'camp-player-0002');
+    assert.equal((await pairAct('camp-player-0002', 'campaignLoad', { campaign: noPic, how: 'replace' })).status, 403, 'not the Player');
+    await pairAct('camp-director-02', 'submit', { turn: 0, scene: { heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero' }] } });
+    assert.equal((await pairAct('camp-director-02', 'campaignLoad', { campaign: noPic, how: 'replace' })).status, 409, 'not on the Player’s turn');
+    assert.equal((await post('/api/rooms', { token: 'camp-director-03', campaign: { twofoldCampaign: 7 } })).status, 400, 'not a campaign');
+    assert.ok(code);
+    close();
+    o.ctl.abort();
+    q.ctl.abort();
   }
   console.log('PROTOCOL OK');
 } finally {

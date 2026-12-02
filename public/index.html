@@ -42,6 +42,11 @@
       <button id="typeRpg" data-type="rpg">Dungeon<small>A hero with a sword against the Overlord’s castle — live or turn-based</small></button>
     </div>
     <div id="newBtns">
+      <div id="startRow" class="startwith" hidden>
+        <label for="startWith">Start with</label>
+        <select id="startWith" title="The stories you direct can start from a campaign kept on this device"><option value="">An empty stage</option></select>
+        <small id="startNote" class="dim"></small>
+      </div>
       <button id="newDirector" class="big primary">Start a story as Director<small>You control the world, the cast and the music</small></button>
       <button id="newPlayer" class="big">Start a story as Player<small>You are the hero — your partner directs</small></button>
       <div class="or">or on your own</div>
@@ -51,6 +56,7 @@
       </div>
       <button id="hotseat" class="big">Play both sides<small>You take every turn yourself — for trying things out</small></button>
       <button id="prepCampaign" class="big">Prepare a campaign<small>Build your rooms and scenes ahead of time, save them, test them as the Player</small></button>
+      <div id="prepChoose" class="savedgames" hidden></div>
       <button id="continueGame" class="big">Continue a saved game<small>Go on where you left off — saved on this device or as a file</small></button>
       <div id="savedGames" class="savedgames" hidden></div>
       <div class="or">or join a story</div>

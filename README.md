@@ -124,6 +124,15 @@ the stage and every tool, with no turns and no clock. The banner shows the campa
 the stage on the map and keeps the whole map on this device. **Test as Player** plays what is on the stage for
 real — as many turns as you like, as both sides — and **End test** puts everything back as it was.
 
+Campaigns, rooms, saved games, the cast, the shelf and your drawings are kept in **a library on this device** (the
+browser's own database, with room for hundreds of megabytes). A campaign keeps everything of itself — its scenes and
+the ways between them, the title screen, **the hero** (how they look, their stats and items), rules and settings,
+close-ups and every picture of its own — so it works in any story, also after the story it was made in has expired.
+On the start screen, **Start with** picks a campaign for the stories you direct (as Director, Solo Director or both
+sides): the story begins in its first scene, with its hero. **Prepare a campaign** asks first: a new campaign, or
+one from the library to go on with (or one saved as a file). Nothing is dropped to make room, and when the device
+refuses to keep something it says so. What older versions kept on the device is brought into the library once.
+
 When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
 continues in that scene. Where a level exists the hero can only stand on floor tiles, and the base of a solid
 thing blocks the way; the server enforces the same rule.
@@ -486,7 +495,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
+prep, sets, closeup, ordinary, library, campaign) on shared helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
 ## Solo play

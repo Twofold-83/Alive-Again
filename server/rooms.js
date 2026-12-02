@@ -6,7 +6,7 @@ import * as directorAI from './director-ai.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR, ROOM_TTL_MS, MAX_ROOMS } from './config.js';
-import { fail, str, uid } from './util.js';
+import { fail, str } from './util.js';
 import { botName } from './bots.js';
 import { cleanRules } from '../public/shared/rules.js';
 import { cleanSave, cleanSettings, cleanInfo, SETTINGS } from '../public/shared/save.js';
@@ -14,8 +14,9 @@ import { redactFor } from './redact.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
 import { migrateStart } from '../public/shared/scene-schema.js';
 import { roomScene } from '../public/shared/rooms.js';
-import { newCamp, cleanCamp, heroFrom, placeOf, pairExits } from '../public/shared/campaign.js';
+import { newCamp, cleanCamp, heroFrom, pairExits } from '../public/shared/campaign.js';
 import { modeOf } from './turns.js';
+import { startFrom, openingScene } from './campaign.js';
 
 export const rooms = new Map(); // code -> room
 export const streams = new Map(); // code -> Set<{res, token}>
@@ -31,8 +32,10 @@ function newCode() {
   }
 }
 
-/** A new story. body: { token, name, role, mode: pair | bot | hotseat | prep, type: free | adventure | rpg }. The kind of story is chosen once, here.
- * prep: one person prepares a campaign — the stage is theirs with no turns and no clock, and can be tried out as the Player. */
+/** A new story. body: { token, name, role, mode: pair | bot | hotseat | prep, type: free | adventure | rpg, campaign, restore }.
+ * The kind of story is chosen once, here (a campaign of a known kind brings its own).
+ * prep: one person prepares a campaign — the stage is theirs with no turns and no clock, and can be tried out as the Player.
+ * campaign: the story begins from it (shared/campaign.js): its world, its hero, its first scene. restore: a saved game. */
 export function createRoom(body) {
   if (rooms.size >= MAX_ROOMS) throw fail(503, 'Server is full, try again later');
   const role = body.role === 'player' && body.mode !== 'prep' ? 'player' : 'director';
@@ -68,14 +71,7 @@ export function createRoom(body) {
   if (mode === 'hotseat') {
     // one person, one device, both sides
     room.hotseat = true;
-    if (prep) {
-      Object.assign(room, { prep: true, settings: cleanSettings({}, { ...SETTINGS, turnSeconds: 0 }) });
-      /* the stage is the campaign's first scene, already on the map, where the story begins */
-      const id = uid();
-      room.scene.sceneId = id;
-      room.scenes = [{ id, name: 'Scene 1', mx: 0.5, my: 0.5, scene: placeOf(room.scene), variants: [] }];
-      Object.assign(room.camp, { lib: true, start: id });
-    }
+    if (prep) room.prep = true; // its settings are the campaign's: what a story started from it will have (no clock while preparing or testing)
     room.tokens.director = room.tokens.player = body.token;
     room.names = names();
   } else if (mode === 'bot') {
@@ -84,6 +80,8 @@ export function createRoom(body) {
     room.tokens[room.bot] = 'bot-' + crypto.randomBytes(16).toString('hex');
     room.names[room.bot] = botName();
   }
+  if (body.campaign && !body.restore && !dungeon) startFrom(room, body.campaign, type);
+  if (room.prep && !(room.scenes || []).length) openingScene(room); // the stage is the campaign's first scene, already on the map
   if (body.restore && !dungeon) restoreGame(room, body.restore);
   delete room.given;
   rooms.set(room.code, room);
@@ -250,6 +248,7 @@ function campaignOfOld(room) {
   }
   migrateStart(room.scene, false);
   pairExits(room.scenes);
+  if (!room.camp && room.prep && room.settings.turnSeconds === 0) room.settings.turnSeconds = SETTINGS.turnSeconds; // it was never chosen: the campaign's clock is the usual one
   room.camp = room.camp
     ? cleanCamp(room.camp, newCamp())
     : newCamp({ hero: heroFrom(room.scene), name: str(room.info && room.info.title, 40) || `Campaign of ${room.code}`, lib: !!room.prep });

@@ -150,12 +150,46 @@ button.big small {
 }
 #hotseat,
 #continueGame,
-.savedgames {
+.savedgames,
+.startwith {
   grid-column: 1 / -1;
+}
+/* what the stories you direct start with: an empty stage, or a campaign kept on this device */
+.startwith {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.startwith label {
+  color: var(--dim);
+  font-size: var(--fs-16);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.startwith select {
+  flex: 1;
+  min-width: 0;
+  max-width: 340px;
+}
+.startwith small {
+  flex-basis: 100%;
+}
+.savedgames h4 {
+  margin: 4px 0 0;
+  color: var(--dim);
+  font-size: var(--fs-16);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.savedgames .myroom small {
+  margin-left: 6px;
 }
 .savedgames {
   display: flex;
   flex-direction: column;
+  min-width: 0; /* long names shorten with … instead of widening the menu */
   gap: 6px;
   padding: 8px;
   background: var(--black);

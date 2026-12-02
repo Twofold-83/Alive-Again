@@ -14,6 +14,7 @@ import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest, a
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
+import { actCampaignLoad, actAssetsPut } from './campaign.js';
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
@@ -31,6 +32,9 @@ const ACTIONS = {
   test: { fn: actTest, effect: 'broadcast' }, // anyone in the story may stop a test; only the Director starts one
   keepStage: { fn: actKeepStage, who: 'director', effect: 'touch' },
   addAsset: { fn: actAddAsset, who: 'director', effect: 'broadcast' },
+  /* campaigns (server/campaign.js): pictures with their ids first, then the campaign that uses them */
+  assetsPut: { fn: actAssetsPut, who: 'director', effect: 'broadcast' },
+  campaignLoad: { fn: actCampaignLoad, who: 'director', effect: 'broadcast' },
   generate: { fn: actGenerate, who: 'director', effect: 'broadcast' },
   /* dungeon mode keeps its own rules about who does what (the Overlord, the browser running the game); live
      commands and snapshots go straight to the other side's browser, and a snapshot is kept only now and then */
@@ -41,6 +45,8 @@ const ACTIONS = {
   rpgSnap: { fn: actRpgSnap },
 };
 const MAY = { director: (room, who) => who.role === 'director', directorSeat: isDirector };
+/** Requests that may be as large as a saved game: they bring pictures along. */
+export const BIG_ACTIONS = new Set(['campaignLoad', 'assetsPut']);
 
 export async function act(room, token, body) {
   const a = Object.hasOwn(ACTIONS, body.type) ? ACTIONS[body.type] : null;

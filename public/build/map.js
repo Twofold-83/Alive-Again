@@ -15,8 +15,8 @@
  *   use(doc)           move the story to a scene (null when it is not the Director's turn)
  *   sceneId()          the scene the story is in
  *   keepCampaign(name, scenes)   keep the campaign of this story, with these scenes, on this device (true when kept)
- *   titleOf(c)         a kept campaign's title screen: { title, text, onTop, picture }
- *   useTitle(t)        make a campaign's title screen the story's (null when it is not the Director's turn)
+ *   bringPictures(ids) pictures kept on this device come into the story under their own ids
+ *   useInfo(info)      make a campaign's title screen the story's (null when it is not the Director's turn)
  *   hasStoryTitle()    whether the story has a title screen already
  *   here(id)           the stage was kept as this scene: the story is in it now
  *   toast(text), closed()
@@ -28,6 +28,7 @@ import { renderStage, dropStage } from '../stage/render.js';
 import { overlay, dragOn } from './overlay.js';
 import { pct, posStyle, tileSpot } from '../core/geom.js';
 import { normScene, newScene, newEntity } from '../shared/scene-model.js';
+import { MAX_SCENES } from '../shared/limits.js';
 import { ROOM_THEMES, themeOf, roomScene } from '../shared/rooms.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -228,6 +229,18 @@ function addScenes(scenes, max) {
   draw();
   return ok.length;
 }
+/** Scenes of a campaign or a file go on the map, as many as there is room for (a word says when not all fit). */
+function putOnMap(scenes, what) {
+  const room = MAX_SCENES - M.list.length;
+  if (room <= 0) {
+    M.c.toast(`The map is full: it holds ${MAX_SCENES} scenes`);
+    return 0;
+  }
+  const n = addScenes(scenes, room);
+  if (n)
+    M.c.toast(n < scenes.length ? `Only ${n} of the ${scenes.length} scenes fit on the map (it holds ${MAX_SCENES})` : `“${what}” is on the map`);
+  return n;
+}
 function saveFile() {
   download('twofold-scenes.json', { twofoldScenes: 1, scenes: library() });
 }
@@ -239,8 +252,8 @@ function loadFile() {
       try {
         const j = JSON.parse(await file.files[0].text()),
           got = Array.isArray(j) ? j : j.scenes;
-        if (!Array.isArray(got) || !addScenes(got, 40)) throw new Error('No scenes in that file');
-        M.c.toast('Scenes added to the map');
+        if (!Array.isArray(got) || !got.length) throw new Error('No scenes in that file');
+        putOnMap(got, 'The scenes of that file');
       } catch (e) {
         M.c.toast('Could not read that file: ' + e.message);
       }
@@ -562,16 +575,16 @@ function campaignsCard() {
       kept.campaigns.all(),
       (c) => `${c.scenes.length} scenes`,
       async (c) => {
-        if (!addScenes(c.scenes, 60)) return;
-        M.c.toast(`“${c.name}” is on the map`);
+        try {
+          await M.c.bringPictures(c.pics || []); // its pictures come into this story under their own ids
+        } catch (e) {
+          return M.c.toast(e.message);
+        }
+        if (!putOnMap(c.scenes, c.name)) return;
         /* its title screen too: at once for a story without one, after asking for one that has its own */
-        const t = await M.c.titleOf(c);
-        if (
-          M.c.useTitle &&
-          (t.title || t.text || t.picture) &&
-          (!M.c.hasStoryTitle() || confirm(`Use the title screen of “${c.name}” for this story?`))
-        )
-          M.c.useTitle(t);
+        const t = c.info || {};
+        if (M.c.useInfo && (t.title || t.text || t.image) && (!M.c.hasStoryTitle() || confirm(`Use the title screen of “${c.name}” for this story?`)))
+          M.c.useInfo(t);
       },
       'Put this campaign on the map',
       (c) => kept.campaigns.remove(c.id).then(() => M.open && draw()),

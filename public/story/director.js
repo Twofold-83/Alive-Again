@@ -10,13 +10,12 @@ import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app, isPrep } from '../core/state.js';
 import { act, send } from '../core/net.js';
-import { kept, workingOn, workOn, titleOf } from '../core/kept.js';
-import { cleanMapScenes } from '../shared/save.js';
+import { kept, workingOn, workOn, getPictures } from '../core/kept.js';
 import { campaignOf, heroFrom } from '../shared/campaign.js';
 import { uid } from '../shared/clean.js';
 import { keepCampaign, keepGame } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
-import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft } from './draft.js';
+import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
 import { shareLink } from '../shell/invite.js';
@@ -259,8 +258,8 @@ export function showMap() {
     },
     use: can ? useScene : null,
     keepCampaign: keepMapCampaign,
-    titleOf,
-    useTitle: can ? useTitle : null,
+    bringPictures,
+    useInfo: can ? (info) => guidedCtx.setInfo({ ...info }) : null,
     hasStoryTitle: () => !!(app.S.info.title || app.S.info.text || app.S.info.image),
     here: can
       ? (id) => {
@@ -291,19 +290,48 @@ function putScenes(scenes) {
   app.S.scenes = scenes;
   send('saveScenes', { scenes });
 }
-/** A campaign's title screen becomes this story's: its picture is sent to the story first. */
-async function useTitle(t) {
-  if (!t) return;
-  let image = '';
-  if (t.picture)
-    try {
-      image = 'c:' + (await act('addAsset', { kind: 'backdrop', name: 'Title picture', dataUrl: t.picture }, 2)).asset.id;
-    } catch (e) {
-      toast('The title picture could not be used: ' + e.message);
-    }
-  guidedCtx.setInfo({ title: t.title || '', text: t.text || '', image, onTop: !!t.onTop && !!image });
+/** Pictures kept on this device come into this story under their own ids (only those it does not have yet), a few at a
+ * time so that no request is large. */
+async function bringPictures(ids) {
+  const have = new Set((app.S.assets || []).map((a) => a.id)),
+    recs = await getPictures(ids.filter((id) => !have.has(id)));
+  let batch = [],
+    size = 0;
+  const go = async () => {
+    if (batch.length) await act('assetsPut', { assets: batch }, 3);
+    batch = [];
+    size = 0;
+  };
+  for (const r of recs) {
+    if (batch.length && size + r.data.length > 1.8e6) await go();
+    batch.push(r);
+    size += r.data.length + 400;
+  }
+  await go();
 }
-const hasTitle = (t) => !!(t && (t.title || t.text || t.picture));
+/**
+ * A campaign kept on this device becomes this story's: its pictures come first, then everything of it — the map, the
+ * title screen, rules and settings, close-ups, its hero with the starting sheet — and the stage opens at its start
+ * scene. While preparing, this story then works on that campaign.
+ */
+export async function loadCampaign(entry) {
+  try {
+    await bringPictures(entry.pics || []);
+    const c = { ...entry, twofoldCampaign: 2 };
+    delete c.pics;
+    const r = await act('campaignLoad', { campaign: c, how: 'replace' }, 3);
+    Object.assign(app.S, { scenes: r.scenes, info: r.info, rules: r.rules, settings: r.settings, closeups: r.closeups, camp: r.camp }); // (the new state is on its way)
+    app.selId = null;
+    restartDraft(r.scene);
+    if (isPrep()) workOn(app.code, entry.id);
+    rebuild();
+    toast(isPrep() ? `Working on “${entry.name}”` : `“${entry.name}” is loaded: the story goes on in its first scene`);
+    return true;
+  } catch (e) {
+    toast(e.message);
+    return false;
+  }
+}
 
 /* A running game, saved to be gone on with another day: kept on this device, or as a file. */
 async function saveGame(name, toFile) {
@@ -354,17 +382,8 @@ const campaign = {
     rebuild();
     return ok;
   },
-  /** Work on a saved campaign: its scenes become the map, and the stage shows its first scene. */
-  async load(c) {
-    const t = await titleOf(c);
-    if (hasTitle(t)) await useTitle(t); // its own title screen comes with it
-    const scenes = cleanMapScenes(c.scenes); // as the story will keep them
-    putScenes(scenes);
-    workOn(app.code, c.id);
-    if (scenes[0]) useScene(scenes[0]);
-    else rebuild();
-    toast(`Working on “${c.name}”`);
-  },
+  /** Work on a saved campaign: everything of it comes into this story, and the stage shows its start scene. */
+  load: (c) => loadCampaign(c),
   /** Whether a kept campaign has a title screen of its own. */
   hasTitle: (c) => !!(c && c.info && (c.info.title || c.info.text || c.info.image)),
   forget(c) {

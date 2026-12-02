@@ -68,7 +68,7 @@ export function advance(room, timeout, watching = 0) {
   clearTimeout(timers.get(room.code));
   room.deadline = null;
   room.remaining =
-    room.settings.turnSeconds > 0
+    room.settings.turnSeconds > 0 && !room.test // a campaign tried out has no clock
       ? room.settings.turnSeconds * 1000 +
         cutEstimate(
           room.scene,

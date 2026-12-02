@@ -21,6 +21,7 @@ const ALL = [
   'closeup',
   'ordinary',
   'library',
+  'campaign',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

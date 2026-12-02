@@ -29,6 +29,12 @@ export function $(s, r = document) {
 export function rid() {
   return Math.random().toString(36).slice(2, 10);
 }
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A day, the short way: "2 Dec" (with the year when it is not this one). */
+export function day(at) {
+  const d = new Date(at);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()}`;
+}
 export function fmt(ms) {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

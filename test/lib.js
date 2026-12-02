@@ -133,6 +133,7 @@ function helpers(t, p) {
       if (name) await p.fill('#name', name);
       await p.click(TYPE[type]);
       await p.click(START[as]);
+      if (as === 'prep') await p.click('#prepNew'); // "Prepare a campaign" first asks: a new one, or one kept on this device
       if (type === 'rpg') await p.waitForSelector(as === 'soloPlayer' ? '#rpgEnter' : as === 'player' ? '#rpgCard:not([hidden])' : '#rpgStart');
       else await p.waitForSelector(as === 'player' || as === 'soloPlayer' ? '#foot' : '.gopts');
       return p.evaluate(() => location.hash.slice(1));

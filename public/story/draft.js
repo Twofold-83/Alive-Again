@@ -41,6 +41,15 @@ export function initDraft() {
   history.reset();
   noteChange();
 }
+/** The stage was replaced by the story itself (a campaign was loaded into it): the draft starts over from that stage,
+ * and so does undo. */
+export function restartDraft(scene) {
+  dropSavedDraft();
+  app.draft = Object.assign(normScene(clone(scene)), { rollWant: 0 });
+  history.reset();
+  noteChange();
+  saveDraft();
+}
 /** Forget the kept draft: what was just carried out must not come back with it. */
 export function dropSavedDraft() {
   unsaved = false;

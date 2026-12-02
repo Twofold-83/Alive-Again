@@ -9,13 +9,13 @@ import http from 'node:http';
 import { syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
 import { fail } from './util.js';
-import { act } from './actions.js';
+import { act, BIG_ACTIONS } from './actions.js';
 import { streams, broadcast, heartbeat, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
 import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js';
 import { loadSpriteWidths } from './sprites.js';
 import { redactFor } from './redact.js';
 
-function readBody(req, max = MAX_BODY) {
+function readBody(req, max = MAX_BODY, size = {}) {
   return new Promise((resolve, reject) => {
     let n = 0;
     const chunks = [];
@@ -27,6 +27,7 @@ function readBody(req, max = MAX_BODY) {
       } else chunks.push(c);
     });
     req.on('end', () => {
+      size.n = n;
       try {
         resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {});
       } catch {
@@ -113,7 +114,7 @@ async function handle(req, res) {
   if (p === '/api/health') return json(res, 200, { ok: true, rooms: rooms.size });
 
   if (p === '/api/rooms' && req.method === 'POST') {
-    const body = await readBody(req, MAX_RESTORE); // a saved game brings its pictures along
+    const body = await readBody(req, MAX_RESTORE); // a saved game or a campaign brings its pictures along
     if (!validToken(body.token)) throw fail(400, 'Bad token');
     const { room, role } = createRoom(body);
     maybeBot(room);
@@ -135,7 +136,9 @@ async function handle(req, res) {
     return json(res, 200, { code: room.code, role });
   }
   if (what === 'act' && req.method === 'POST') {
-    const body = await readBody(req);
+    const size = {},
+      body = await readBody(req, MAX_RESTORE, size); // a campaign and its pictures may be large; nothing else may
+    if (size.n > MAX_BODY && !BIG_ACTIONS.has(body.type)) throw fail(413, 'Request too large');
     return json(res, 200, await act(room, body.token, body));
   }
   if (what === 'history' && req.method === 'GET') {
