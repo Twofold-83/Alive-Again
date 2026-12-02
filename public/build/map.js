@@ -228,7 +228,8 @@ function addScenario(sc) {
     A.scene.exits.push({ ...ends.a, to: B.id, pair: ends.b.id });
     B.scene.exits.push({ ...ends.b, to: A.id, pair: ends.a.id });
   }
-  if (putOnMap(docs, sc.name, true)) show(made[sc.rooms[0][0]].id, `“${sc.name}” is on the map: ${sc.rooms.length} rooms`);
+  const n = putOnMap(docs, sc.name, true); // (when not all of it fits, that is what it says)
+  if (n) show(made[sc.rooms[0][0]].id, n === docs.length ? `“${sc.name}” is on the map: ${n} rooms` : '');
 }
 
 /* ---------- campaigns and files: a whole map, to use again ---------- */
@@ -241,7 +242,7 @@ async function saveCampaign() {
 /** Scenes from a campaign or a file, with new ids for them and their ways out: the ways among them stay as they were
  * (both ends, paired), the ways to scenes not among them go. */
 function withNewIds(scenes) {
-  const ok = scenes.filter((s) => s && s.id && s.scene && Array.isArray(s.scene.entities)),
+  const ok = scenes.filter((s) => s && s.scene && Array.isArray(s.scene.entities)).map((s, i) => (s.id ? s : { ...s, id: `scene-${i}` })),
     ids = new Map(ok.map((s) => [s.id, rid()])),
     ends = new Map(ok.flatMap((s) => (s.scene.exits || []).map((x) => [`${s.id} ${x.id}`, rid()])));
   return ok.map((s) => {

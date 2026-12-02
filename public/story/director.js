@@ -197,7 +197,7 @@ function mapOp(op) {
  */
 function useScene(doc, o = {}) {
   const from = app.draft.sceneId;
-  keepPlace(doc.id);
+  keepPlace(doc.id, !o.open);
   const src = normScene(clone(doc.scene)),
     me = hero(app.draft),
     going = me ? travellers(app.draft, !o.open) : [],
@@ -230,9 +230,10 @@ function useScene(doc, o = {}) {
 /**
  * "Changes kept" (Saved stage-sets, Story settings): when the story leaves a scene of the map, the scene is kept as it
  * stands — an opened fridge is still open when the story comes back. The hero stays at their spot in the place, and
- * whoever goes along with them is not left behind in it. The ways between scenes stay as the map has them.
+ * what goes along with them is not left behind in it (`followers`: whoever follows the hero goes along too). The ways
+ * between scenes stay as the map has them.
  */
-function keepPlace(nextId) {
+function keepPlace(nextId, followers = true) {
   const id = app.draft.sceneId;
   if (!app.S.settings.keepSets || !id || id === nextId) return;
   const doc = (app.S.scenes || []).find((s) => s.id === id);
@@ -241,7 +242,7 @@ function keepPlace(nextId) {
     me = hero(now),
     was = doc.scene && hero(normScene(clone(doc.scene)));
   if (me && was) Object.assign(me, { x: was.x, y: was.y }); // where the hero stood in the place, not where they left it
-  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft).map((e) => e.id) });
+  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft, followers).map((e) => e.id) });
 }
 /** The Player goes through an exit (`via`, of the scene the story is in): the scene behind it comes in with a
  * "Traveling to" moment, and the hero arrives by the way they come in. */
