@@ -30,6 +30,7 @@ import { glyphNode } from '../core/picture.js';
 import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
 import { guidedCtx } from './director.js';
+import { app } from '../core/state.js';
 
 /**
  * Where the Director is in the menu, and what the open screens remember.
@@ -90,6 +91,11 @@ export const G = {
   },
 };
 /** A new step (or Undo, or a new turn): the menu starts over; the Director's own choices stay. */
+/** After Undo: can the open screen stay? Yes while the thing it is about (and the one picked on the stage) is still there. */
+export function screenStays(d) {
+  const there = (id) => !id || d.entities.some((e) => e.id === id);
+  return there(G.sel) && there(app.selId);
+}
 export function resetGuided() {
   Object.assign(G, { path: [], sel: null, log: [], step: stepState() });
   returnGifts();

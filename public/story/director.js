@@ -3,7 +3,7 @@
 import { isDoll } from '../core/dolls.js';
 import { openDollMaker } from '../build/dollmaker.js';
 import { loadImage } from '../build/overlay.js';
-import { normScene, newEntity, freeSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
+import { normScene, newEntity, freeSpot, besideSpot, endStep, withNewIds, HERO_ASSET, MAX_ENTITIES } from '../shared/scene-model.js';
 import { assetName } from '../core/catalog.js';
 import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
 import { dropTrack, trackEnd, autoTrack } from './tracks.js';
@@ -169,6 +169,7 @@ export const guidedCtx = {
   changed: () => changed(),
   changedQuiet: () => changedQuiet(),
   addEntity: (a) => addEntity(a),
+  copy: (e) => copyEntity(e),
   removeEntity: (e) => removeEntity(e),
   giveItem: (x) => giveItem(x),
   giveToPlayer: (e) => giveToPlayer(e),
@@ -886,6 +887,14 @@ function showDollMaker(edit, then) {
           },
         ].filter(Boolean),
   });
+}
+/** A copy of a thing (Copy in its tools, Ctrl+D): beside it on free ground, picked, without its line. */
+export function copyEntity(src) {
+  if (app.draft.entities.length >= MAX_ENTITIES) return void toast('The stage is full');
+  const k = { ...clone(src), id: rid(), ...besideSpot(app.draft, src), say: '' };
+  app.draft.entities.push(k);
+  app.selId = k.id;
+  return k;
 }
 function addEntity(asset) {
   if (app.draft.entities.length >= MAX_ENTITIES) return void toast('The stage is full');

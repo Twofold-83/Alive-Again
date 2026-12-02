@@ -176,6 +176,34 @@ suite('E2E-STAGE', 3157, async (t) => {
   await x.toDirector();
   assert.match(await p.textContent('.card.told'), /waited — nothing done or said/, 'a Player’s turn of waiting is told as such');
 
+  /* keys on a picked thing: with Ctrl a key is the browser's; Undo takes one change back and keeps its tools open; a copy
+     stands beside it, on the stage */
+  const look = (id) =>
+    p.evaluate(async (i) => {
+      const e = (await import('/core/state.js')).app.draft.entities.find((x) => x.id === i);
+      return e && { x: e.x, y: e.y, scale: e.scale, rot: e.rot, flip: !!e.flip };
+    }, id);
+  const picked = () => p.evaluate(async () => (await import('/core/state.js')).app.selId);
+  await p.locator(`#stage .ent[data-id="${mage}"]`).click({ force: true });
+  await p.waitForSelector('.thingbtns');
+  await p.mouse.move(2, 2);
+  const m0 = await look(mage);
+  for (const k of ['Control+f', 'Control+-', 'Control+=', 'Alt+r']) await p.keyboard.press(k);
+  assert.deepEqual(await look(mage), m0, 'Ctrl/Alt and a letter: the browser’s shortcut, the thing is left alone');
+  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('+');
+  await p.keyboard.press('Control+z');
+  const m1 = await look(mage);
+  assert(m1.x > m0.x && m1.scale === m0.scale, 'Undo took back the last change only');
+  assert.equal(await picked(), mage, 'Undo keeps the thing picked');
+  await p.waitForSelector('.thingbtns'); // ...and its tools open
+  await p.click('.thingbtns button:has-text("Copy")');
+  const copy = await picked(),
+    c1 = await look(copy);
+  assert(copy !== mage && c1.x > 0.04 && c1.x < 0.96 && Math.abs(c1.x - m1.x) > 0.05, `the copy stands beside it, on the stage (${c1.x})`);
+  await p.keyboard.press('Control+z');
+  assert.equal(await look(copy), undefined, 'Undo takes the copy away again');
+
   /* a plain drag happens at once when the step plays; a chosen move walks */
   const hero = await p.evaluate(() => document.querySelector('#stage .ent.hero').dataset.id);
   await drag(p, `#stage .ent[data-id="${mage}"]`, 0.3, 0.75);

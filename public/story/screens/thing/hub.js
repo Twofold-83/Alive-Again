@@ -2,7 +2,7 @@
  * clicked, tied, standing somewhere) open from here. */
 import { isDoll, dollDataUrl } from '../../../core/dolls.js';
 import { PIXEL, pixelInfo, picturesOf, OWN } from '../../../core/catalog.js';
-import { h, clone, clamp, add } from '../../../core/dom.js';
+import { h, add } from '../../../core/dom.js';
 import { FX, EMOTES, LIGHTS } from '../../../shared/options.js';
 import { G } from '../../guided.js';
 import { shineSelect } from '../scene/mood.js';
@@ -74,10 +74,11 @@ export function screenThing(kit) {
       btn(
         'Copy',
         edit(() => {
-          const k = { ...clone(sel), id: c.rid(), x: clamp(sel.x + 0.09, 0, 1), say: '' };
-          d.entities.push(k);
-          G.sel = k.id;
-          c.select(k.id);
+          const k = c.copy(sel); // beside it, on free ground
+          if (k) {
+            G.sel = k.id;
+            c.select(k.id);
+          }
         }),
       ),
       btn(
