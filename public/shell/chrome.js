@@ -1,6 +1,6 @@
 /* Around every game: the top bar, the banner under it, and the turn clock. */
 import { toggleFilterMenu } from './display.js';
-import { h, $, fmt, fill } from '../core/dom.js';
+import { h, $, fmt, fill, toast } from '../core/dom.js';
 import { audio } from '../core/audio.js';
 import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
@@ -9,7 +9,7 @@ import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
 import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
-import { showOverview, showSaveLoad, setKeepSets, pickStage } from '../story/director.js';
+import { showOverview, showSaveLoad, setKeepSets, pickStage, syncAside } from '../story/director.js';
 import { benchOffered, benchName, liveName, liveThumb, leaveBench } from '../story/bench.js';
 import { showEnding } from '../story/ending.js';
 import { shareLink, copyLink } from './invite.js';
@@ -346,8 +346,10 @@ function modeRow() {
   );
 }
 let lastTick = 0;
+let warned = -1; // the turn the last ten seconds were announced in
 export function tick() {
   if (!app.S || !app.code) return;
+  syncAside(); // the clock holds while the Director works on the campaign, aside from the turn
   const bc = app.bench && $('#benchClock');
   if (bc) bc.textContent = benchClock();
   const bar = $('#clock i'),
@@ -365,6 +367,10 @@ export function tick() {
   if (!app.S.paused && myTurn() && sec <= 5 && sec > 0 && sec !== lastTick) {
     lastTick = sec;
     audio.sfx('tick');
+  }
+  if (!app.S.paused && myTurn() && r > 0 && r <= 10000 && full > 10000 && warned !== app.S.turn) {
+    warned = app.S.turn;
+    toast('Ten seconds left — then the turn is sent as it stands');
   }
   if (lab) lab.textContent = ' · ' + fmt(Math.min(r, full)) + (app.S.paused ? ' (paused)' : '');
   if (r <= 0 && !app.S.paused && myTurn() && !app.submitting && app.autoTurn !== app.S.turn) {

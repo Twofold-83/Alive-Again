@@ -15,6 +15,7 @@ import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
 import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest } from './turns.js';
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
+import { actAside } from './clock.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 import {
@@ -39,6 +40,7 @@ const ACTIONS = {
   dialogue: { fn: actDialogue, who: 'directorSeat', effect: 'broadcast' }, // dialogue trees, kept with the campaign (server/dialogue.js)
   randomScene: { fn: actRandomScene, who: 'director' },
   end: { fn: actEnd, who: 'director', effect: 'broadcast' },
+  aside: { fn: actAside, who: 'directorSeat', effect: 'broadcast' }, // working on the campaign, not the turn: the clock holds
   roll: { fn: actRoll, stale: 'player', effect: 'touch' }, // only the Player sees the die, until the turn ends
   battle: { fn: actBattle, stale: 'player', effect: 'broadcast' },
   battlePause: { fn: actBattlePause, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },

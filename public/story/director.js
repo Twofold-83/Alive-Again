@@ -400,6 +400,31 @@ function mapCtx() {
         : null,
   };
 }
+/* ---------- the clock holds while the Director works on the campaign, aside from the turn ---------- */
+const EDITORS = ['#overview', '#saveload', '#spriteed', '#dollmaker']; // full-screen: the Overview, Save / Load, the makers
+/** On their turn, the Director works on the campaign rather than the turn: a dialogue tree, a close-up, the Campaign
+ * Overview, Save / Load, a drawing, a character. (Another stage on the workbench holds the clock by itself.) */
+function workingAside() {
+  if (!directing() || app.bench) return false;
+  if (G.path.includes('dialogue') || G.path.includes('closeup')) return true;
+  return EDITORS.some((sel) => {
+    const el = document.querySelector(sel);
+    return !!el && !el.hidden;
+  });
+}
+let asideAsked = null;
+/** Four times a second (shell/chrome.js): the server hears when that starts and when it stops — the turn's clock holds
+ * meanwhile (server/clock.js), as both sides see by "(paused)". */
+export function syncAside() {
+  const S = app.S;
+  if (!S || S.ended || S.rpg || S.you !== 'director') return;
+  const want = S.remainingMs != null && workingAside(); // (no clock: nothing to hold)
+  if (want === !!S.aside) return void (asideAsked = null);
+  if (asideAsked === want) return; // asked already: the answer comes with the next state
+  asideAsked = want;
+  send('aside', { on: want }).finally(() => (asideAsked = null));
+}
+
 /** The map: the Campaign Overview on its Map tab. */
 export function showMap() {
   showOverview('map');

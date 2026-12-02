@@ -232,6 +232,7 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await D.waitForSelector('#dlgRoute', { timeout: 30000 });
   await dir.cutDone();
   assert.match(await D.textContent('#dlgRoute'), /Where is your ring\?/);
+  await dir.stateWhere((x2) => x2.aside && x2.paused, 'the clock to hold while the Director writes in a tree');
   await D.fill('#dlgNewLine', 'Under the floor. Where they put me.');
   await D.click('#dlgUseNew');
   const st = await dir.stateWhere((x2) => x2.dialogue[0].nodes.length === 3, 'the new line');

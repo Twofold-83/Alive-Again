@@ -26,12 +26,14 @@ mount a persistent disk there if stories should survive redeploys.
    a story still open, a game kept by itself, or a saved game (see "Rooms, the map and campaigns").
 2. The Director sets the stage with no time limit, picks a story type, and taps
    **Begin the story**.
-3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings).
+3. Turns alternate, each on a clock (1 minute by default, changeable under Story settings; one person playing both
+   sides starts with no clock). The Director's clock holds while they work on the campaign rather than the turn — a
+   dialogue tree, a close-up, the Campaign Overview, Save / Load, the sprite editor or the character maker.
    Every finished turn is first played back to the other side as a short cut scene
    (things glide, recorded moves play, lines appear one by one), then they take over.
    - **Player:** walk, speak, act on things, strike a pose, answer what was asked, roll, fight.
    - **Director:** everything else — see below.
-4. If the clock runs out, the turn is sent as it stands.
+4. Ten seconds before the clock runs out a note says so; then the turn is sent as it stands.
 5. LOG in the top bar replays the whole story and can download it as a file.
 
 ### How a finished turn is shown
