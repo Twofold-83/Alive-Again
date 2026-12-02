@@ -196,27 +196,31 @@ export function endOnEnter(ev) {
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** The library things a search finds: every word typed, in any order and with any spaces between (a plural finds the
  * thing too), the best first — all the words found before some of them, a word in what it is (its id) before one only
- * in its description. At most 150. */
+ * in its description, a word as a word begins ("chair": chairs) before one inside a word (armchair, wheelchair: found
+ * too, after them). At most 150. */
 export function findItems(typed) {
   const words = (typed || '')
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+    .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)); // (chess, glass: no plural)
   if (!words.length) return [];
   const scored = [],
-    has = (list, w) => list.some((x) => x.startsWith(w)); // a word as it begins: "chair" finds chairs, "old" not golden
+    begins = (list, w) => list.some((x) => x.startsWith(w)),
+    inside = (list, w) => list.some((x) => x.includes(w));
   for (const i of allItems()) {
     const desc = i.name.toLowerCase().split(/[\s,]+/),
       id = i.asset.slice(2).split('-');
     let found = 0,
+      start = 0,
       named = 0;
     for (const w of words)
-      if (has(desc, w)) {
+      if (begins(desc, w)) {
         found++;
-        if (has(id, w)) named++;
-      }
-    if (found) scored.push([found * 10 + named * 15, i]); // what it is counts most: "big door" finds doors first
+        start++;
+        if (begins(id, w)) named++;
+      } else if (inside(desc, w)) found++;
+    if (found) scored.push([found * 10 + start * 3 + named * 15, i]); // what it is counts most: "big door" finds doors first
   }
   return scored
     .sort((a, b) => b[0] - a[0])
