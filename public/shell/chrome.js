@@ -7,8 +7,8 @@ import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
 import { setDevice, isPhone } from './device.js';
 import { submit, testPlay } from '../story/turn.js';
-import { workingOn, keptVersion } from '../core/kept.js';
-import { guidedCtx } from '../story/director.js';
+import { retry, saveScene } from '../story/autosave.js';
+import { segButtons } from '../story/screens/ui.js';
 import { guidedOpen } from '../story/guided.js';
 import { redraw } from '../story/redraw.js';
 import { shareLink, copyLink } from './invite.js';
@@ -17,6 +17,12 @@ import { shareLink, copyLink } from './invite.js';
 function openScreen(name) {
   guidedOpen(name);
   redraw('panel');
+}
+/** The scene of the map the stage shows (preparing a campaign: the one being worked on). */
+function sceneName() {
+  const sc = myTurn() && app.draft ? app.draft : app.S.scene,
+    d = sc && (app.S.scenes || []).find((x) => x.id === sc.sceneId);
+  return d ? d.name : '';
 }
 /** Everything the top bar and the banner show: they are drawn again only when this changes (or with `force`). */
 function chromeKey() {
@@ -37,7 +43,10 @@ function chromeKey() {
     S.joined,
     S.names,
     S.info.title,
-    S.prep && keptVersion(), // the campaign being prepared is kept on this device
+    S.mode,
+    S.camp && S.camp.name,
+    S.prep && sceneName(),
+    app.saveState,
     isPhone(),
     audio.icon,
   ]);
@@ -119,29 +128,35 @@ export function renderChrome(force) {
     ];
   else if (isTesting())
     content = [
-      `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`,
+      modeRow(),
+      h('span', { class: 'grow' }, `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`),
       h(
         'button',
-        { id: 'testStop', class: 'primary', title: 'Back to preparing: the stage is as it was before the test', onclick: () => testPlay(true) },
+        { id: 'testStop', class: 'primary', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },
         '■ End test',
       ),
     ];
-  else if (isPrep()) {
-    const cur = workingOn(app.code);
+  else if (isPrep() && app.S.you !== 'spectator') {
+    const scene = sceneName();
     content = [
-      cur ? `Preparing the campaign “${cur.name}”` : 'Preparing a campaign — not saved yet',
+      modeRow(),
+      h('span', { class: 'grow campname' }, `“${(app.S.camp && app.S.camp.name) || 'New campaign'}”${scene ? ' — ' + scene : ''}`),
+      saveChip(),
       h(
         'button',
         {
           id: 'campQuickSave',
           class: 'primary',
-          disabled: !cur,
-          title: cur ? 'Save over this campaign' : 'Give it a name first: Save as',
-          onclick: () => guidedCtx.campaign.save(),
+          title: 'Every change is saved by itself: this saves the stage into its scene and the campaign into your library now (Ctrl+S)',
+          onclick: () => saveScene(),
         },
-        'Save',
+        'Save Scene to Campaign',
       ),
-      h('button', { id: 'campOpen', onclick: () => openScreen('campaign') }, 'Save as / Load'),
+      h(
+        'button',
+        { id: 'campOpen', title: 'Save the campaign under another name, or work on another one', onclick: () => openScreen('campaign') },
+        'Save as / Load',
+      ),
     ];
   } else if (isHotseat()) content = [`You play both sides — now you are the ${roleName(app.S.whose)}`];
   else if (app.S.you === 'spectator') content = ['You are watching this story.'];
@@ -150,6 +165,43 @@ export function renderChrome(force) {
   else if (!app.S.online[other()]) content = [`${app.S.names[other()]} is offline${app.S.paused ? ' — the clock is paused' : ''}`];
   b.hidden = !content;
   if (content) b.replaceChildren(...content.map((c) => (typeof c === 'string' ? h('span', {}, c) : c)));
+}
+/** The Director's mode while a campaign is prepared: PREPARATION, or TEST CAMPAIGN (it is played as the Player). */
+function modeRow() {
+  const now = app.S.mode === 'test' ? 'test' : 'prep';
+  return h(
+    'span',
+    { class: 'modes', role: 'group', 'aria-label': 'Mode' },
+    ...segButtons(
+      [
+        ['prep', 'PREPARATION', { id: 'modePrep', title: 'Prepare the campaign: every change is saved by itself' }],
+        [
+          'test',
+          'TEST CAMPAIGN',
+          { id: 'modeTest', title: 'Play it as the Player, from the stage as it is now — when the test ends, everything is as it was' },
+        ],
+      ],
+      now,
+      (v) => v !== now && testPlay(v === 'prep'),
+      { grow: false },
+    ),
+  );
+}
+/** Whether every change has reached the story (and the library): ✓ Saved, Saving…, or ! Not saved with Try again. */
+function saveChip() {
+  const st = app.saveState;
+  if (st.now === 'error')
+    return h(
+      'span',
+      { id: 'saveState', class: 'savechip bad', role: 'status', title: st.why },
+      `! Not saved — ${st.why}`,
+      h('button', { id: 'saveRetry', onclick: () => retry() }, 'Try again'),
+    );
+  return h(
+    'span',
+    { id: 'saveState', class: 'savechip' + (st.now === 'saving' ? ' busy' : ''), role: 'status' },
+    st.now === 'saving' ? 'Saving…' : '✓ Saved',
+  );
 }
 let lastTick = 0;
 export function tick() {

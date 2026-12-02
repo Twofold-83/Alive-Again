@@ -7,6 +7,7 @@ import { cleanScene } from './scene.js';
 import { cleanMapScenes } from '../public/shared/save.js';
 import { cleanCloseups } from '../public/shared/closeups.js';
 import { randomPlace } from './bots.js';
+import { campChanged } from './campaign.js';
 import { generateAsset } from './providers.js';
 
 const aiBusy = new Set(); // codes of stories whose last "Tell Claude" is still being worked on (never saved: a restart frees them)
@@ -57,6 +58,7 @@ export function actCloseups(room, body) {
   room.closeups = cleanCloseups(body.list);
   /* a close-up that is gone can no longer be looked at */
   for (const sc of [room.scene, ...room.scene.steps]) if (sc.inspect && !room.closeups.some((c) => c.id === sc.inspect.id)) sc.inspect = null;
+  campChanged(room); // close-ups are the campaign's
   return { ok: true };
 }
 export async function actSaveScenes(room, body) {

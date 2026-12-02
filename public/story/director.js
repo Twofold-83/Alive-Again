@@ -10,14 +10,15 @@ import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
 import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
 import { act, send } from '../core/net.js';
-import { kept, workingOn, workOn, getPictures } from '../core/kept.js';
-import { campaignOf, heroFrom, applyMapOp, arrival, heroSpot, nearestStandable, travellers, putPlace } from '../shared/campaign.js';
+import { kept, getPictures } from '../core/kept.js';
+import { campaignOf, heroFrom, heroLook, applyMapOp, arrival, nearestStandable, travellers, putPlace, sceneForStage } from '../shared/campaign.js';
 import { uid } from '../shared/clean.js';
 import { keepCampaign, keepGame } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
 import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
-import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from './steps.js';
+import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
+import { inOrder, settled, flush as flushSave, mirror, saveScene } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
 import { redraw, invalidate, render } from './redraw.js';
@@ -99,7 +100,7 @@ export const guidedCtx = {
   },
   testPlay,
   /** Go to a scene of the map: while preparing it opens as it was saved; otherwise the story moves there. */
-  useScene: (doc) => useScene(doc, { open: preparing() }),
+  useScene: (doc) => goTo(doc),
   /** The story travels to a scene through an exit (`via`, an exit of the stage). */
   travelTo: (id, via) => travelTo(id, via),
   /** One change of the map (shared/campaign.js applyMapOp): false, with a word why, when it cannot be made. */
@@ -145,20 +146,31 @@ export const guidedCtx = {
   info: () => infoNow || app.S.info,
   shareLink: () => shareLink(),
   openStory: () => openStory(),
-  leave: () => leave(),
+  /** Back to the start screen — asked first when the last changes could not be saved. */
+  leave: () => {
+    const st = app.saveState;
+    if (st.now === 'error' && !confirm(`Some changes are not saved in the story (${st.why}). Leave anyway?`)) return;
+    leave();
+  },
   idea: () => toast('' + IDEAS[Math.floor(Math.random() * IDEAS.length)]),
   dollMaker: (e) => showDollMaker(e),
 };
 /* ---------- the map: scenes kept for this story ---------- */
+/** The campaign's hero: while preparing, the hero on the stage (every change of them is the campaign's). */
+function campHero() {
+  const me = preparing() && app.draft && hero(app.draft);
+  return me ? heroFrom(app.draft) : app.S.camp ? app.S.camp.hero : { asset: HERO_ASSET };
+}
+/** The hero of a new scene of the map: the campaign's, at the front of the stage. */
 function blankHero() {
-  return newEntity((hero(app.S.scene) || { asset: HERO_ASSET }).asset, { id: 'hero', y: 0.8 });
+  const h = campHero();
+  return newEntity(h.asset || HERO_ASSET, { ...heroLook({ ...h, asset: h.asset || HERO_ASSET }), id: 'hero', y: 0.8 });
 }
 /** Preparing a campaign (not trying it out): a scene opens as it was saved, it is not travelled to. */
 const preparing = () => isPrep() && !isTesting();
 
-let mapChain = Promise.resolve();
-/** Every change of the map sent so far has been answered. */
-export const mapSent = () => mapChain;
+/** Every change of the map (and every save of the stage) sent so far has been answered. */
+export const mapSent = () => settled();
 /**
  * One change of the map (shared/campaign.js applyMapOp): made at once on this screen — the story's map, and the stage
  * being made when the change reaches the ways of its scene (Undo then starts over: it must not bring back a way the map
@@ -181,10 +193,41 @@ function mapOp(op) {
     saveDraft();
     render(); // the stage shows the ways its scene has now
   }
-  mapChain = mapChain
-    .then(() => act('mapOp', { op }, 3))
+  inOrder(() => act('mapOp', { op }, 3))
     .catch((e) => toast(e.message))
     .finally(() => settlePending('scenes', scenes));
+  return true;
+}
+
+/** Go to a scene of the map: while preparing it opens exactly as it was saved (openScene); otherwise the story moves
+ * there, as part of the step being made (useScene, a transition). */
+function goTo(doc) {
+  if (preparing()) {
+    openScene(doc);
+    return;
+  }
+  useScene(doc);
+}
+/**
+ * Preparing a campaign: open a scene of the map exactly as it was saved — the place, its things, the hero where the
+ * scene has them, with the campaign's hero (look and starting sheet) and the starting values of its variables; no
+ * arrival point, no "Traveling to" card. The scene being left is saved first (and if it cannot be, nothing moves: no
+ * change is ever dropped). Undo starts over, as for a new turn.
+ */
+async function openScene(doc) {
+  if (!doc || !app.draft) return false;
+  if (doc.id === app.draft.sceneId) return true; // it is the one on the stage
+  if (!(await flushSave())) {
+    toast('The stage could not be saved, so it stays on the stage — try again in a moment');
+    return false;
+  }
+  const now = (app.S.scenes || []).find((d) => d.id === doc.id);
+  if (!now || !preparing()) return false;
+  const camp = { ...app.S.camp, hero: campHero() };
+  app.selId = null;
+  restartDraft(sceneForStage(now, camp));
+  rebuild();
+  flushSave(); // the story's stage follows at once: a reload shows this scene
   return true;
 }
 
@@ -192,15 +235,14 @@ function mapOp(op) {
  * The stage goes to a scene of the map, as part of the step being made. The hero stays who they are, with what they
  * carry, and whoever goes along with them comes too (`follow`). It is a transition, as when the story travels: the hero
  * arrives where the way they come in by says (shared/campaign.js arrival) — the end paired with `o.via` (the exit taken),
- * else the way back to the scene left, else the scene's own spot for the hero. `o.open`: the scene is opened to be
- * prepared, exactly as it was saved — the hero stands where the scene has them, and nobody comes along.
+ * else the way back to the scene left, else the scene's own spot for the hero.
  */
 function useScene(doc, o = {}) {
   const from = app.draft.sceneId;
-  keepPlace(doc.id, !o.open);
+  keepPlace(doc.id);
   const src = normScene(clone(doc.scene)),
     me = hero(app.draft),
-    going = me ? travellers(app.draft, !o.open) : [],
+    going = me ? travellers(app.draft) : [],
     coming = new Set(going.map((e) => e.id));
   putPlace(app.draft, src); // the place, whole: nothing of the one left behind stays (its starting point neither)
   Object.assign(app.draft, { sceneId: doc.id, tracks: [], cam: null });
@@ -211,7 +253,7 @@ function useScene(doc, o = {}) {
   app.draft.entities = withNewIds(own, ids);
   for (const e of app.draft.entities) e.say = '';
   if (me) {
-    const spot = o.open ? heroSpot(src) : arrival(src, from, o.via);
+    const spot = arrival(src, from, o.via);
     Object.assign(me, { x: spot.x, y: spot.y });
     /* whoever goes along stands beside the hero, a little behind (what anyone carries goes with them) */
     let n = 0;
@@ -233,7 +275,7 @@ function useScene(doc, o = {}) {
  * what goes along with them is not left behind in it (`followers`: whoever follows the hero goes along too). The ways
  * between scenes stay as the map has them.
  */
-function keepPlace(nextId, followers = true) {
+function keepPlace(nextId) {
   const id = app.draft.sceneId;
   if (!app.S.settings.keepSets || !id || id === nextId) return;
   const doc = (app.S.scenes || []).find((s) => s.id === id);
@@ -242,7 +284,7 @@ function keepPlace(nextId, followers = true) {
     me = hero(now),
     was = doc.scene && hero(normScene(clone(doc.scene)));
   if (me && was) Object.assign(me, { x: was.x, y: was.y }); // where the hero stood in the place, not where they left it
-  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft, followers).map((e) => e.id) });
+  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft).map((e) => e.id) });
 }
 /** The Player goes through an exit (`via`, of the scene the story is in): the scene behind it comes in with a
  * "Traveling to" moment, and the hero arrives by the way they come in. */
@@ -251,6 +293,10 @@ function travelTo(sceneId, via) {
   if (!doc) {
     toast('That exit does not lead to a prepared scene yet — connect it on the map');
     return null;
+  }
+  if (preparing()) {
+    openScene(doc); // preparing, the scene behind it opens as it was saved
+    return doc;
   }
   useScene(doc, { via });
   app.draft.travel = doc.name;
@@ -277,6 +323,7 @@ function stageCopy() {
 }
 export function showMap() {
   const can = directing();
+  flushSave(); // the map shows the stage as it is now
   $('#panel').replaceChildren();
   openMap({
     code: app.code,
@@ -287,17 +334,19 @@ export function showMap() {
     toast,
     stage: can ? stageCopy : null,
     sceneId: () => (can ? app.draft.sceneId : app.S.scene.sceneId),
-    use: can ? (doc) => useScene(doc, { open: preparing() }) : null,
+    prep: preparing(), // the stage is a scene of the campaign: it is opened, copied, never left off the map
+    use: can ? (doc) => goTo(doc) : null,
     keepCampaign: keepMapCampaign,
     bringPictures,
     useInfo: can ? (info) => guidedCtx.setInfo({ ...info }) : null,
     hasStoryTitle: () => !!(app.S.info.title || app.S.info.text || app.S.info.image),
-    here: can
-      ? (id) => {
-          app.draft.sceneId = id;
-          saveDraft();
-        }
-      : null,
+    here:
+      can && !preparing()
+        ? (id) => {
+            app.draft.sceneId = id;
+            saveDraft();
+          }
+        : null,
     closed: () => {
       resetGuided();
       if (directing()) guidedStart(app.draft);
@@ -306,19 +355,7 @@ export function showMap() {
   });
 }
 
-/* ---------- preparing a campaign: the map and the stage being worked on, kept on this device under a name ---------- */
-/** The stage belongs on the map: written into its scene there (the ways between scenes stay as the map has them), or
- * added to the map as a new scene. Returns the map. */
-function stageOnMap() {
-  const scene = stageCopy(),
-    id = app.draft.sceneId;
-  if ((app.S.scenes || []).some((s) => s.id === id)) mapOp({ op: 'stageInto', id, scene });
-  else {
-    const doc = { id: rid(), name: `Scene ${(app.S.scenes || []).length + 1}`, mx: 0.5, my: 0.5, scene };
-    if (mapOp({ op: 'add', doc })) app.draft.sceneId = doc.id;
-  }
-  return app.S.scenes || [];
-}
+/* ---------- campaigns: into this story from the library, and out of it ---------- */
 /** Pictures kept on this device come into this story under their own ids (only those it does not have yet), a few at a
  * time so that no request is large. */
 async function bringPictures(ids) {
@@ -345,6 +382,7 @@ async function bringPictures(ids) {
  */
 export async function loadCampaign(entry) {
   try {
+    if (isPrep() && !isTesting() && (await flushSave())) await mirror(); // the campaign being left is in the library as it was left
     await bringPictures(entry.pics || []);
     const c = { ...entry, twofoldCampaign: 2 };
     delete c.pics;
@@ -352,7 +390,6 @@ export async function loadCampaign(entry) {
     Object.assign(app.S, { scenes: r.scenes, info: r.info, rules: r.rules, settings: r.settings, closeups: r.closeups, camp: r.camp }); // (the new state is on its way)
     app.selId = null;
     restartDraft(r.scene);
-    if (isPrep()) workOn(app.code, entry.id);
     rebuild();
     toast(isPrep() ? `Working on “${entry.name}”` : `“${entry.name}” is loaded: the story goes on in its first scene`);
     return true;
@@ -382,33 +419,48 @@ async function saveGame(name, toFile) {
  * with these scenes. Its hero: while preparing, the hero on the stage (they are the campaign's); in a played story,
  * the hero the campaign starts with.
  */
-function campaignNow(id, name, scenes) {
-  const hero = isPrep() && app.draft ? heroFrom(app.draft) : app.S.camp && app.S.camp.hero;
-  return campaignOf({ ...app.S, scenes, camp: { ...(app.S.camp || {}), id, name, at: Date.now(), ...(hero ? { hero } : {}) } });
+function campaignAs(id, name, scenes) {
+  return campaignOf({ ...app.S, scenes, camp: { ...(app.S.camp || {}), id, name, at: Date.now(), hero: campHero() } });
 }
 /** Keep this story's map as a campaign on this device (the map's own "Save campaign"). */
 function keepMapCampaign(name, scenes) {
-  return keepCampaign(campaignNow(uid(), name, scenes), 'name');
+  return keepCampaign(campaignAs(uid(), name, scenes), 'name');
 }
 
 const campaign = {
-  current: () => workingOn(app.code),
+  /** The campaign of this story: { id, name, ... } (room.camp). */
+  current: () => app.S.camp,
   all: () => kept.campaigns.all(),
-  /** Save over the campaign being worked on; with a name, save as a new one (and work on that from now on). Everything
-   * of the campaign is kept — the map with the stage on it, the title screen, the hero, rules and settings, close-ups —
-   * with every picture of the story's own that it uses. */
-  async save(name) {
-    const cur = workingOn(app.code);
-    if (!name && !cur) return false;
-    const scenes = stageOnMap(),
-      c = campaignNow(name ? uid() : cur.id, name || cur.name, clone(scenes));
-    mapChain.then(() => act('keepStage', { scene: finalScene() }, 3)).catch(() => {}); // the story remembers the stage too, after the map
-    saveDraft();
-    const ok = await keepCampaign(c, name ? 'name' : 'id');
-    if (ok) workOn(app.code, c.id);
-    if (ok) toast(`Campaign “${c.name}” is saved: ${scenes.length} scene${scenes.length === 1 ? '' : 's'}`); // (a refusal says why)
+  /** Save Scene to Campaign: everything is saved by itself while preparing; this does it now, and says so. With a name,
+   * Save as: a copy of the campaign under that name, which this story works on from now on (`over`: the library's
+   * campaign of that name is replaced by it). */
+  async save(name, over) {
+    if (!name) return saveScene();
+    if (!(await flushSave())) return false;
+    try {
+      const r = await act('campaignMeta', { id: over ? over.id : uid(), name }, 3);
+      app.S.camp = r.camp; // (the new state is on its way)
+    } catch (e) {
+      toast(e.message);
+      return false;
+    }
+    const ok = await mirror(true);
+    if (ok) toast(`Saved as “${name}” — this story works on it from now on`);
     rebuild();
     return ok;
+  },
+  /** A new name for the campaign of this story (and its copy in the library). */
+  async rename(name) {
+    try {
+      const r = await act('campaignMeta', { name }, 3);
+      app.S.camp = r.camp;
+      toast(`The campaign is called “${r.camp.name}” now`);
+      rebuild();
+      return true;
+    } catch (e) {
+      toast(e.message);
+      return false;
+    }
   },
   /** Work on a saved campaign: everything of it comes into this story, and the stage shows its start scene. */
   load: (c) => loadCampaign(c),

@@ -42,11 +42,17 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await x.stateWhere((s) => s.closeups.length === 1 && s.closeups[0].image, 'the close-up to be kept');
   await p.click('.gback');
   await p.waitForSelector('.gopts');
-  // saved under a name
+  // named, and saved (it is saved by itself too: Save Scene to Campaign says so)
+  const saidSaved = async (name) => {
+    await p.evaluate(() => (document.querySelector('#toast').textContent = ''));
+    await p.click('#campQuickSave');
+    await p.waitForFunction((n) => document.querySelector('#toast').textContent.includes(`is saved in “${n}”`), name);
+  };
   await p.click('#campOpen');
-  await p.fill('#campAsName', 'Idol hunt');
-  await p.click('#campSaveAs');
+  await p.fill('#campRenameName', 'Idol hunt');
+  await p.click('#campRename');
   await p.waitForFunction(() => /Idol hunt/.test(document.querySelector('#banner').textContent));
+  await saidSaved('Idol hunt');
   const [kept] = await x.kept('campaigns');
   const picOf = (asset) => asset.slice(2);
   const ownPic = picOf(kept.scenes[0].scene.entities.find((e) => e.id === own).asset);
@@ -109,8 +115,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   const pictures = s.assets.length;
 
   /* ---- (3) Save right after loading keeps the hero in the library ---- */
-  await p.click('#campQuickSave');
-  await x.until(async () => (await x.kept('campaigns'))[0].at > kept.at, { what: 'the campaign to be saved again' });
+  await saidSaved('Idol hunt');
   const again = (await x.kept('campaigns')).find((c) => c.id === kept.id);
   assert.equal(again.hero.asset, hero, 'still the hero from the character maker');
   assert.equal(again.hero.sheet.attrs.str, 13);
@@ -127,7 +132,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await p.waitForSelector('.gopts');
   s = await same('prepared from the start screen');
   assert.equal(s.mode, 'prep');
-  assert.match(await p.textContent('#banner'), /Preparing the campaign “Idol hunt”/, 'and goes on with it');
+  assert.match(await p.textContent('#banner'), /PREPARATION.*“Idol hunt”/, 'and goes on with it');
 
   /* ================= ways between scenes stay whole; the hero arrives by the way they come in ================= */
   const draft = () => p.evaluate(async () => (await import('/core/state.js')).app.draft);

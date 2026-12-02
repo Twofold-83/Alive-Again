@@ -16,6 +16,7 @@ import { stageOpts } from './stage-opts.js';
 import { initDraft, dropSavedDraft, saveDraft, flushDraft, settleWalk } from './draft.js';
 import { finalScene } from './steps.js';
 import { render, invalidate } from './redraw.js';
+import { afterState, flush as flushSave, mirror } from './autosave.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -49,6 +50,7 @@ export function onState(s) {
     }
     queueFight({ before: s.fight.before, events: s.fight.events, mine: prev.you === 'player' || !!prev.hotseat });
   }
+  afterState(prev, newTurn); // preparing a campaign: the library follows the story's campaign
   render();
 }
 
@@ -158,16 +160,27 @@ export async function submit() {
     }
   }
 }
-/** Preparing a campaign: try the stage out as the Player, or end the test — then everything is as it was before. */
-export async function testPlay(stop) {
+/**
+ * Preparing a campaign: test it as the Player — `from` 'here' (the stage, its prepared steps as the first turn) or
+ * 'start' (the scene the campaign begins in, with the starting hero) — or end the test: then everything is as it was
+ * before. The campaign is saved first (in the story and in the library): a test changes nothing of it.
+ */
+export async function testPlay(stop, from = 'here') {
   skipCut(true);
   if (!stop) {
     if (app.submitting || !directing()) return;
     app.submitting = true;
     render();
+    const saved = await flushSave();
+    if (saved) await mirror();
+    if (!saved) {
+      app.submitting = false;
+      toast('The campaign could not be saved, so the test waits — try again in a moment');
+      return render();
+    }
   }
   try {
-    await act('test', stop ? { stop: true } : { scene: finalScene() }, 3);
+    await act('test', stop ? { stop: true } : { scene: finalScene(), from }, 3);
   } catch (e) {
     app.submitting = false;
     toast(e.message);

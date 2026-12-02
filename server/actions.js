@@ -10,11 +10,11 @@ import { fail } from './util.js';
 import { roleOf, touch, broadcast } from './rooms.js';
 import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
-import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest, actKeepStage } from './turns.js';
+import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest } from './turns.js';
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
-import { actCampaignLoad, actAssetsPut, actMapOp } from './campaign.js';
+import { actCampaignLoad, actAssetsPut, actMapOp, actPrepSave, actCampaignMeta } from './campaign.js';
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
@@ -31,11 +31,13 @@ const ACTIONS = {
   battleDirect: { fn: actBattleDirect, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },
   saveGame: { fn: actSaveGame, who: 'director' },
   test: { fn: actTest, effect: 'broadcast' }, // anyone in the story may stop a test; only the Director starts one
-  keepStage: { fn: actKeepStage, who: 'director', effect: 'touch' },
+  prepSave: { fn: actPrepSave, who: 'director', effect: 'touch' }, // preparing: the stage, its scene of the map, the hero (autosave)
+  keepStage: { fn: actPrepSave, who: 'director', effect: 'touch' }, // the same, by its older name
   addAsset: { fn: actAddAsset, who: 'director', effect: 'broadcast' },
   /* campaigns (server/campaign.js): pictures with their ids first, then the campaign that uses them */
   assetsPut: { fn: actAssetsPut, who: 'director', effect: 'broadcast' },
   campaignLoad: { fn: actCampaignLoad, who: 'director', effect: 'broadcast' },
+  campaignMeta: { fn: actCampaignMeta, who: 'director', effect: 'broadcast' }, // the campaign's name, start, hero, locks...
   generate: { fn: actGenerate, who: 'director', effect: 'broadcast' },
   /* dungeon mode keeps its own rules about who does what (the Overlord, the browser running the game); live
      commands and snapshots go straight to the other side's browser, and a snapshot is kept only now and then */

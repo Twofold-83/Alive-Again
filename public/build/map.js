@@ -32,7 +32,7 @@ import { overlay, dragOn } from './overlay.js';
 import { pct, posStyle, tileSpot } from '../core/geom.js';
 import { normScene, newScene, newEntity } from '../shared/scene-model.js';
 import { MAX_SCENES } from '../shared/limits.js';
-import { endsFacing } from '../shared/campaign.js';
+import { endsFacing, connected } from '../shared/campaign.js';
 import { ROOM_THEMES, themeOf, roomScene } from '../shared/rooms.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -154,10 +154,12 @@ function keys(ev) {
 /* ---------- what can be done with a scene ---------- */
 function addStage() {
   if (!M.c.stage) return;
-  const id = place(newName(), M.c.stage(), spot()); // its ways out still lead where they led
+  const scene = M.c.stage();
+  if (M.c.prep) scene.exits = scene.exits.filter((x) => !connected(x)); // a copy is unconnected: the ways stay with the scene on the stage
+  const id = place(newName(), scene, spot()); // its ways out still lead where they led
   if (!id) return;
   if (M.c.here) M.c.here(id); // and the story is in that scene now
-  show(id, 'The stage is on the map');
+  show(id, M.c.here ? 'The stage is on the map' : 'A copy of the stage is on the map');
 }
 function goThere(doc) {
   if (!M.c.use) return;
@@ -173,6 +175,7 @@ function duplicate(doc) {
   return op({ op: 'dup', id: doc.id, newId: id, ...spot(doc) }) ? id : null;
 }
 function remove(doc) {
+  if (M.c.prep && M.c.sceneId() === doc.id) return M.c.toast(`“${doc.name}” is on the stage: open another scene first, then delete it`);
   if (!confirm(`Delete “${doc.name}” from the map?`)) return;
   if (!op({ op: 'delete', id: doc.id })) return;
   if (M.node === doc.id) M.node = null;
@@ -313,8 +316,16 @@ function drawBar() {
       h('span', { class: 'grow' }),
       h(
         'button',
-        { id: 'mapNew', class: 'primary', disabled: !M.c.stage, title: 'Keep what is on the stage now as a scene on the map', onclick: addStage },
-        '＋ Add the stage as a scene',
+        {
+          id: 'mapNew',
+          class: 'primary',
+          disabled: !M.c.stage,
+          title: M.c.prep
+            ? 'A copy of the stage as a new scene on the map (the stage stays on its own)'
+            : 'Keep what is on the stage now as a scene on the map',
+          onclick: addStage,
+        },
+        M.c.prep ? '＋ Copy the stage as a new scene' : '＋ Add the stage as a scene',
       ),
       h(
         'button',

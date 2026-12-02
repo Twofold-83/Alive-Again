@@ -1,0 +1,258 @@
+/*
+ * Preparing a campaign, nothing waits for a Save. Every change of the stage is sent to the story a moment after it was
+ * made (the action prepSave: the stage, the scene of the map it shows, the campaign's hero), and the campaign is copied
+ * into the library on this device a moment after that (the mirror). The save-state chip in the banner says how it
+ * stands: app.saveState = { now: 'saved' | 'saving' | 'error', why }.
+ *
+ *   soon()      a change was made: it is sent 700 ms after the changes stop, and at least every 3 s while they go on
+ *   flush()     send what is not sent yet; resolves (true, or false when it could not be saved) once the story has it
+ *   mirror()    the library gets the campaign as the story has it now (only when something changed since)
+ *   saveScene() "Save Scene to Campaign": both, at once, and a word that says so
+ *
+ * Requests that change the campaign go to the story one after the other, in the order they were made (inOrder): a map
+ * change and a save of the stage can never overtake each other.
+ */
+import { app, hero, markPending, settlePending } from '../core/state.js';
+import { act } from '../core/net.js';
+import { clone, toast } from '../core/dom.js';
+import { kept, workingOn, workOn } from '../core/kept.js';
+import { campaignOf, heroFrom, heroLook, applyMapOp } from '../shared/campaign.js';
+import { keepCampaign } from './library.js';
+import { redraw } from './redraw.js';
+
+const QUIET_MS = 700, // after the last change
+  MOST_MS = 3000, // at the latest, while changes keep coming (a long drag)
+  RETRY_MS = 1500,
+  MIRROR_MS = 2000,
+  KEEPALIVE_MAX = 60000; // a page being closed can still send this much
+
+/** Saving by itself: a campaign being prepared, by whoever prepares it (not while it is tested, not someone watching). */
+const autosaving = () => !!app.S && app.S.mode === 'prep' && app.S.you === 'director' && !!app.draft && !app.S.ended;
+
+let chain = Promise.resolve();
+/** Run `fn` after every request already queued has been answered; resolves (or fails) as `fn` does. */
+export function inOrder(fn) {
+  const p = chain.then(fn);
+  chain = p.catch(() => {});
+  return p;
+}
+/** Resolves when every request queued so far has been answered. */
+export const settled = () => chain;
+
+function setState(now, why = '') {
+  const was = app.saveState;
+  if (was.now === now && was.why === why) return;
+  app.saveState = { now, why };
+  redraw('chrome');
+}
+
+/** The stage as the story keeps it while preparing: the scene, with its prepared steps. */
+function stageNow() {
+  const sc = clone(app.draft);
+  delete sc.rollWant;
+  delete sc.said;
+  delete sc.heroTrack;
+  return sc;
+}
+/** What is sent: the stage, and the campaign's hero (how they look and their starting sheet). */
+function saveBody() {
+  const scene = stageNow(),
+    me = hero(scene);
+  return { sceneId: scene.sceneId, scene, ...(me ? { hero: heroLook(me), sheet: clone(scene.sheet) } : {}) };
+}
+/** The map on this screen shows the stage in its scene at once (the server does the same with it). */
+function intoMap(scenes, scene) {
+  if (!scenes.some((d) => d.id === scene.sceneId)) return false;
+  applyMapOp(scenes, { op: 'stageInto', id: scene.sceneId, scene }, {});
+  return true;
+}
+
+/* ---------- saving the stage ---------- */
+let timer = 0,
+  since = 0,
+  dirty = false,
+  fails = 0,
+  lastSent = ''; // what the story has: the last save it took (a press that changed nothing sends nothing)
+/** A change was made while preparing: it is saved a moment from now. */
+export function soon() {
+  if (!autosaving()) return;
+  if (!timer && app.saveState.now === 'saved' && JSON.stringify(saveBody()) === lastSent) return; // nothing new (a menu was opened)
+  dirty = true;
+  if (app.saveState.now !== 'error') setState('saving');
+  clearTimeout(timer);
+  since ||= Date.now();
+  timer = setTimeout(flush, Math.max(0, Math.min(QUIET_MS, since + MOST_MS - Date.now())));
+}
+/** Send what is not saved yet. Resolves when the story has it: true, or false when it could not be saved. */
+export function flush() {
+  clearTimeout(timer);
+  timer = 0;
+  since = 0;
+  if (!dirty || !autosaving()) return inOrder(() => app.saveState.now !== 'error');
+  dirty = false;
+  return inOrder(save);
+}
+async function save() {
+  if (!autosaving()) return true;
+  const body = saveBody(),
+    json = JSON.stringify(body);
+  if (json === lastSent && app.saveState.now !== 'error') {
+    if (!dirty) setState('saved');
+    return true;
+  }
+  const scenes = clone(app.S.scenes || []),
+    shown = intoMap(scenes, body.scene);
+  if (shown) {
+    app.S.scenes = scenes;
+    markPending('scenes', scenes); // a state already on its way must not take it back
+  }
+  setState('saving');
+  try {
+    const r = await act('prepSave', body, 3);
+    fails = 0;
+    lastSent = json;
+    if (app.S && app.S.camp) {
+      if (body.hero) app.S.camp.hero = { ...body.hero, sheet: body.sheet };
+      Object.assign(app.S.camp, { rev: r.rev, at: r.at || app.S.camp.at });
+    }
+    if (!dirty) setState('saved');
+    mirrorSoon();
+    return true;
+  } catch (e) {
+    dirty = true; // what was not saved is sent again
+    if (e.status >= 400 && e.status < 500) fails = 2; // refused: trying again will not help
+    if (++fails >= 2) setState('error', e.message);
+    else timer = setTimeout(flush, RETRY_MS);
+    return false;
+  } finally {
+    if (shown) settlePending('scenes', scenes);
+  }
+}
+/** "Try again" on the chip. */
+export function retry() {
+  fails = 0;
+  dirty = dirty || autosaving();
+  setState('saving');
+  return flush().then((ok) => ok && mirror());
+}
+
+/** Leaving the story or closing the page: what is not saved yet is sent now, while the page still can. */
+export function sendNow() {
+  clearTimeout(timer);
+  timer = 0;
+  if (!dirty || !autosaving()) return;
+  dirty = false;
+  const body = JSON.stringify({ token: app.token, type: 'prepSave', ...saveBody() });
+  fetch(`/api/rooms/${app.code}/act`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+    keepalive: body.length < KEEPALIVE_MAX, // beyond that the tab's own copy of the draft covers a reload
+  }).catch(() => {});
+}
+
+/* ---------- the copy in the library ---------- */
+let mirrorTimer = 0,
+  mirrored = ''; // the campaign (id and revision) the library has from here
+const campKey = (camp) => (camp ? `${camp.id}:${camp.rev}` : '');
+/** The campaign of this story with the stage as it is now on this screen (a campaign being prepared: the hero on the
+ * stage is the campaign's). */
+export function campaignNow() {
+  const S = app.S,
+    scenes = clone(S.scenes || []);
+  let camp = S.camp;
+  if (S.mode === 'prep' && app.draft) {
+    intoMap(scenes, stageNow());
+    if (hero(app.draft)) camp = { ...camp, hero: heroFrom(app.draft) };
+  }
+  return campaignOf({ ...S, scenes, camp });
+}
+function mirrorSoon() {
+  clearTimeout(mirrorTimer);
+  mirrorTimer = setTimeout(mirror, MIRROR_MS);
+}
+/** The library on this device gets this story's campaign, as it is now (a campaign being prepared only, never during a
+ * test). `force`: even when nothing changed since the last copy. True when the library has it. */
+export async function mirror(force = false) {
+  clearTimeout(mirrorTimer);
+  mirrorTimer = 0;
+  if (!app.S || app.S.mode !== 'prep' || app.S.you !== 'director' || !app.S.camp) return true;
+  const key = campKey(app.S.camp);
+  if (key === mirrored && !force) return true; // (a new campaign nobody changed is not kept yet)
+  const code = app.code,
+    ok = await keepCampaign(campaignNow(), 'id');
+  if (app.code !== code) return ok; // the story was left meanwhile
+  if (ok) {
+    mirrored = key;
+    if (app.saveState.why === SHELF) setState('saved');
+  } else setState('error', SHELF);
+  return ok;
+}
+const SHELF = 'Saved in the story; this device could not keep a copy';
+
+/* ---------- Save Scene to Campaign ---------- */
+/** Everything is saved now — the stage into its scene, the campaign into the library — and the Director is told so. */
+export async function saveScene() {
+  if (!autosaving()) return false;
+  dirty = true;
+  const ok = (await flush()) && (await mirror(true));
+  if (!ok || !app.S) return false;
+  const sc = app.draft,
+    doc = (app.S.scenes || []).find((d) => d.id === sc.sceneId),
+    things = sc.entities.filter((e) => e.id !== sc.heroId).length,
+    ways = sc.exits.length;
+  toast(
+    `“${doc ? doc.name : 'The stage'}” is saved in “${app.S.camp.name}” — ${things} thing${things === 1 ? '' : 's'}, ${ways} way${ways === 1 ? '' : 's'} out`,
+  );
+  return true;
+}
+
+/* ---------- with every state from the story ---------- */
+let seenCode = '';
+/** A new state arrived (turn.js onState). `newTurn`: the draft was made again from it. */
+export function afterState(prev, newTurn) {
+  const S = app.S;
+  if (!S || S.mode !== 'prep' || S.you !== 'director') return;
+  if (seenCode !== app.code) {
+    /* a story opened here: what the library has of it is what was there; an older story preparing a campaign goes
+       on with the library's campaign this device was working on */
+    seenCode = app.code;
+    const lib = S.camp && kept.campaigns.get(S.camp.id);
+    mirrored = (lib ? lib.rev === S.camp.rev : !S.camp || !S.camp.rev) ? campKey(S.camp) : ''; // a new campaign waits for its first change
+    if (!mirrored) mirrorSoon(); // the library is behind (the page was closed before it got the last change)
+    if (!dirty && app.draft) lastSent = JSON.stringify(saveBody()); // the stage as the story has it
+    linkOld();
+  } else if (campKey(S.camp) !== mirrored) mirrorSoon(); // the campaign changed (the map, the title, close-ups...)
+  if (newTurn && prev && prev.mode === 'test') setState('saved'); // back from a test: everything is as it was
+}
+/** Leaving the story: what is not saved yet goes now, and nothing of this story is waited for any more. */
+export function leaveAutosave() {
+  const behind = autosaving() && (dirty || !!mirrorTimer || campKey(app.S.camp) !== mirrored);
+  sendNow();
+  if (behind) mirror(true); // (it takes what it needs of the story at once)
+  clearTimeout(timer);
+  clearTimeout(mirrorTimer);
+  timer = mirrorTimer = 0;
+  since = 0;
+  dirty = false;
+  fails = 0;
+  mirrored = seenCode = lastSent = '';
+}
+/** A story prepared before campaigns had ids of their own: it goes on with the campaign this device kept for it. */
+function linkOld() {
+  const was = workingOn(app.code);
+  if (!was || !app.S.camp || was.id === app.S.camp.id) return;
+  workOn(app.code, ''); // once
+  act('campaignMeta', { id: was.id, name: was.name }, 3).catch(() => {});
+}
+
+/** Pages being hidden or closed send what is not saved; Ctrl+S is Save Scene to Campaign while preparing. */
+export function initAutosave() {
+  addEventListener('pagehide', sendNow);
+  document.addEventListener('visibilitychange', () => document.hidden && sendNow());
+  document.addEventListener('keydown', (ev) => {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 's' || ev.shiftKey || ev.altKey || !autosaving()) return;
+    ev.preventDefault();
+    saveScene();
+  });
+}

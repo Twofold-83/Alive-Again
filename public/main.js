@@ -17,6 +17,7 @@ import { initKept } from './core/kept.js';
 import { initView } from './story/view.js';
 import { render } from './story/redraw.js';
 import { initDraftSaving } from './story/draft.js';
+import { initAutosave } from './story/autosave.js';
 import { initInput } from './story/input.js';
 import { initViewer } from './story/viewer.js';
 
@@ -49,6 +50,7 @@ initDevice({
 initOverlays(); // before anything that listens to keys: Escape closes the top overlay first
 initView();
 initDraftSaving();
+initAutosave(); // preparing a campaign, every change is saved by itself
 initInput();
 initViewer();
 initChrome();

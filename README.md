@@ -119,10 +119,19 @@ Everything is built on the stage itself; there is no separate building mode.
   and usable in any story. The map can also be saved to a file and loaded elsewhere.
 
 **Prepare a campaign** (on the start screen) is the place to do all of this ahead of time: the Director has
-the stage and every tool, with no turns and no clock. The banner shows the campaign being worked on, with
-**Save** (over that campaign), and **Save as / Load** (a new name; or another campaign to work on). Saving puts
-the stage on the map and keeps the whole map on this device. **Test as Player** plays what is on the stage for
-real — as many turns as you like, as both sides — and **End test** puts everything back as it was.
+the stage and every tool, with no turns and no clock. The banner says which mode the Director is in —
+**PREPARATION** or **TEST CAMPAIGN** — and names the campaign and the scene on the stage. In Preparation nothing
+waits for a Save: the stage *is* a scene of the campaign, and every change is saved by itself a moment after it is
+made — into the story (so a reload, another tab or another device shows it as it was left) and then into the library
+on this device. The chip in the banner says "✓ Saved", "Saving…", or what went wrong with **Try again**; **Save Scene
+to Campaign** (or Ctrl+S) saves it all at once and says so. Opening another scene — from the map, the list of scenes
+or an exit — shows it exactly as it was saved, with the campaign's hero. The Campaign screen renames the campaign,
+saves a copy under another name (**Save as**: the story works on the copy from then on) or loads another one.
+**Test from here** plays what is on the stage for real — its prepared steps first, as many turns as you like, as both
+sides — and **Test from the start** plays the campaign the way a Player meets it: its title, its first scene, its
+hero. Inside a test every change is kept while it lasts; **End test** (or the PREPARATION switch) puts back
+everything — the stages, the map, close-ups, the title screen, settings, the campaign, and any picture added — and
+the library never sees the test.
 
 Campaigns, rooms, saved games, the cast, the shelf and your drawings are kept in **a library on this device** (the
 browser's own database, with room for hundreds of megabytes). A campaign keeps everything of itself — its scenes and
@@ -439,6 +448,7 @@ public/                   the browser
   story/                  a story on screen
     turn.js               receiving the next turn, sending this one
     draft.js, steps.js    my draft (saved, undo); the steps of a turn
+    autosave.js           preparing a campaign: every change saved by itself, in the story and then in the library
     redraw.js             one place deciding what to redraw: stage, panel, footer, sheet, top bar
     cuts.js               the queue of things played on the stage: one at a time, nothing lost
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls

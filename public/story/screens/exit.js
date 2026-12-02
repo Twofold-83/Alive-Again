@@ -21,7 +21,8 @@ export function screenExit(kit) {
     mine = scenes.find((x) => x.id === d.sceneId) || null, // the scene of the map this stage is
     target = scenes.find((x) => x.id === ex.to) || null,
     far = mine && target && ex.pair ? (target.scene.exits || []).find((y) => y.id === ex.pair) : null,
-    back = far && far.hidden && far.locked ? 'one' : 'both';
+    back = far && far.hidden && far.locked ? 'one' : 'both',
+    preparing = S.prep && !S.testing; // a scene is opened to be prepared, not travelled to
   /** Where it leads. On a scene of the map that is a change of the map: the end the way comes in by is made there (or
    * moved, or with "One way" hidden and locked). A stage that is no scene of the map yet only points its sign. */
   const leadTo = (to, how) => {
@@ -80,12 +81,15 @@ export function screenExit(kit) {
         {
           class: 'grow',
           disabled: !ex.to,
+          title: preparing
+            ? 'Open the scene behind it, as it was saved'
+            : 'The story goes through it now: the hero arrives by the end it comes in by',
           onclick: () => {
             const doc = c.travelTo(ex.to, ex); // through this exit: the hero arrives by the end it comes in by
-            if (doc) done(`Traveling to “${doc.name}”`);
+            if (doc) done(preparing ? `“${doc.name}” is on the stage` : `Traveling to “${doc.name}”`);
           },
         },
-        'Travel there now',
+        preparing ? 'Open that scene' : 'Travel there now',
       ),
       h(
         'button',

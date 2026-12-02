@@ -15,6 +15,8 @@ import {
   placeOf,
   applyMapOp,
   reconcileExits,
+  cleanCamp,
+  cleanHero,
 } from '../public/shared/campaign.js';
 import { cleanMapScenes } from '../public/shared/save.js';
 
@@ -66,7 +68,7 @@ export function addAssets(room, list) {
 
 /** The stage at the scene a story begins in: as it was saved, with the campaign's hero, the starting sheet and the
  * starting values of its variables. A campaign without scenes keeps the stage, with its hero. */
-function stageAtStart(room) {
+export function stageAtStart(room) {
   const doc = startScene(room);
   if (doc) room.scene = cleanScene(sceneForStage(doc, room.camp), room.scene);
   else {
@@ -141,6 +143,45 @@ export function actMapOp(room, body) {
   room.scenes = cleanMapScenes(room.scenes);
   if (room.camp) Object.assign(room.camp, { mapRev: room.camp.mapRev + 1, rev: room.camp.rev + 1, at: Date.now() });
   return { ok: true };
+}
+
+/** The campaign changed (not only the game being played): what the library has seen of it is behind by one. */
+export function campChanged(room) {
+  if (!room.camp) return;
+  room.camp.rev += 1;
+  room.camp.at = Date.now();
+}
+
+/**
+ * Preparing a campaign, every change is saved by itself (story/autosave.js): { sceneId, scene, hero, sheet }. The stage
+ * is the story's, prepared steps and all (a reload, another tab or another device shows it as it was left); the scene
+ * of the map it shows becomes what is on it — the place and the things, with the ways between scenes as the map has
+ * them — and the hero's look and sheet are the campaign's (every scene shows that hero).
+ */
+export function actPrepSave(room, body) {
+  if (!room.prep || room.test || room.turn !== 0) throw fail(400, 'That is only possible while preparing a campaign');
+  const stage = cleanScene(body.scene || {}, room.scene);
+  if (!stage.sceneId) stage.sceneId = typeof body.sceneId === 'string' && body.sceneId ? str(body.sceneId, 24) : room.scene.sceneId || ''; // the stage is always a scene of the campaign
+  room.scene = stageWays(room, stage);
+  if ((room.scenes || []).some((d) => d.id === stage.sceneId))
+    applyMapOp(room.scenes, { op: 'stageInto', id: stage.sceneId, scene: stage }, { camp: room.camp });
+  if (room.camp && body.hero && typeof body.hero === 'object')
+    room.camp.hero = cleanHero({ ...body.hero, sheet: body.sheet && typeof body.sheet === 'object' ? body.sheet : room.camp.hero.sheet });
+  campChanged(room);
+  return { ok: true, rev: room.camp ? room.camp.rev : 0, at: room.camp ? room.camp.at : 0 };
+}
+
+/** What the campaign is as a whole — any of { name, id, start, hero, locks, endings, vars, cast, dialogue }, each
+ * through its cleaner. Its id is the library entry it belongs to (Save as makes a copy with an id of its own). */
+export function actCampaignMeta(room, body) {
+  if (room.rpg || !room.camp) throw fail(400, 'Dungeon mode keeps its own game');
+  const keys = ['name', 'id', 'start', 'hero', 'locks', 'endings', 'vars', 'cast', 'dialogue'],
+    got = Object.fromEntries(keys.filter((k) => body[k] !== undefined).map((k) => [k, body[k]]));
+  if (got.name !== undefined && !str(got.name, 40)) throw fail(400, 'A campaign needs a name');
+  room.camp = cleanCamp(got, room.camp);
+  if (room.camp.start && !(room.scenes || []).some((d) => d.id === room.camp.start)) room.camp.start = '';
+  campChanged(room);
+  return { ok: true, camp: room.camp };
 }
 
 /** A stage written into the story shows the ways its scene of the map has: where each way leads is the map's, how its

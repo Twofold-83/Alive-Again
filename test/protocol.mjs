@@ -94,6 +94,7 @@ async function until(o, ok, what) {
   throw new Error('Timed out waiting for: ' + what);
 }
 const ids = (list) => list.map((e) => e.id);
+const hero = (sc) => sc.entities.find((e) => e.id === sc.heroId);
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 /** A story with two people in it, both listening. */
@@ -514,6 +515,83 @@ try {
     assert.equal(s.scene.entities[0].x, 0.4);
     assert.equal(s.fight, null);
     me.ctl.abort();
+
+    /* the autosave: the stage, the scene of the map it shows, and the campaign's hero, with every change */
+    const look = async () => {
+      const o = listen(code, T),
+        st = await until(o, (x) => x.code === code, 'the story');
+      o.ctl.abort();
+      return st;
+    };
+    const DOLL = 'd:h552.t359.a201.l133';
+    const built = {
+      ...s.scene,
+      backdrop: 'b:cellar',
+      narration: 'A prepared line.',
+      entities: [
+        { id: 'hero', asset: DOLL, x: 0.5, y: 0.8 },
+        { id: 'box', asset: 'p:crate', x: 0.3, y: 0.7 },
+      ],
+      sheet: { attrs: { str: 13 }, inv: [] },
+    };
+    let r = await act('prepSave', { sceneId: s.scene.sceneId, scene: built, hero: { asset: DOLL }, sheet: built.sheet });
+    assert.equal(r.ok, true);
+    s = await look();
+    const sid = s.scene.sceneId;
+    assert.deepEqual([s.scene.backdrop, s.scene.narration], ['b:cellar', 'A prepared line.'], 'the stage, prepared steps and all');
+    const inMap = s.scenes.find((d) => d.id === sid).scene;
+    assert.deepEqual(
+      [inMap.backdrop, inMap.entities.length, inMap.narration, inMap.sheet.attrs.str],
+      ['b:cellar', 2, '', 10],
+      'its scene of the map: the place and the things, no step, no sheet',
+    );
+    assert.deepEqual([s.camp.hero.asset, s.camp.hero.sheet.attrs.str], [DOLL, 13], 'the hero is the campaign’s');
+    assert.equal(s.camp.rev, r.rev);
+    assert.equal((await act('campaignMeta', { name: '' })).status, 400, 'a campaign keeps a name');
+    assert.equal((await act('campaignMeta', { name: 'Night shift' })).ok, true);
+    await act('closeups', { list: [{ id: 'cu1', name: 'The box, up close', image: '' }] });
+    await act('settings', { info: { title: 'The Night Shift', text: 'Nobody leaves.' }, turnSeconds: 90 });
+
+    /* a test from the start changes everything it likes — and when it ends, everything is back (bug B4) */
+    s = await look();
+    const was = { scenes: s.scenes, closeups: s.closeups, info: s.info, settings: s.settings, camp: s.camp, assets: s.assets.length };
+    assert.equal((await act('test', { scene: { ...s.scene, narration: 'Not this.' }, from: 'start' })).ok, true);
+    const tq = listen(code, T);
+    s = await until(tq, (x) => x.testing && x.turn === 1, 'the test from the start');
+    assert.equal(hero(s.scene).asset, DOLL, 'from the start: the campaign’s hero');
+    assert.equal(s.scene.sheet.attrs.str, 13, 'with the starting sheet');
+    assert.notEqual(s.scene.narration, 'Not this.', 'and the scene as the campaign has it, not the stage');
+    assert.equal(s.settings.keepSets, true, 'inside a test every change of a stage is kept');
+    assert.equal((await act('prepSave', { scene: built })).status, 403, 'nothing is autosaved during a test');
+    await act('submit', { turn: 1, x: 0.5, y: 0.8, say: 'Hi' });
+    await until(tq, (x) => x.turn === 2, 'the Director’s turn in the test');
+    await act('closeups', { list: [] });
+    await act('mapOp', { op: { op: 'add', doc: { id: 'attic', name: 'Attic', mx: 0.2, my: 0.2, scene: {} } } });
+    await act('settings', { info: { title: 'Changed', text: '' }, turnSeconds: 30 });
+    await act('campaignMeta', { name: 'Renamed in a test' });
+    assert.equal((await act('addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG })).ok, true);
+    s = await until(
+      tq,
+      (x) => x.closeups.length === 0 && x.scenes.length === 2 && x.info.title === 'Changed' && x.assets.length === was.assets + 1,
+      'the test’s changes',
+    );
+    const { save: midTest } = await act('saveGame', { name: 'During' });
+    assert.deepEqual(
+      [midTest.closeups.length, midTest.scenes.length, midTest.info.title, midTest.camp.name, midTest.assets.length],
+      [1, 1, 'The Night Shift', 'Night shift', was.assets],
+      'a game saved during a test is the campaign as it was before it',
+    );
+    await act('test', { stop: true });
+    s = await until(tq, (x) => !x.testing, 'the end of the test');
+    tq.ctl.abort();
+    assert.deepEqual(s.scenes, was.scenes, 'the map is back');
+    assert.deepEqual(s.closeups, was.closeups, 'the close-ups are back');
+    assert.deepEqual(s.info, was.info, 'the title screen is back');
+    assert.deepEqual(s.settings, was.settings, 'the settings are back');
+    assert.deepEqual(s.camp, was.camp, 'the campaign is back');
+    assert.equal(s.assets.length, was.assets, 'a picture added during the test is gone');
+    assert.equal(s.scene.narration, 'Not this.', 'the stage as it was when the test began');
+    assert.deepEqual([s.turn, s.whose, s.historyLen, s.mode], [0, 'director', 0, 'prep']);
   }
 
   /* ---------- a campaign: a story begins from it, another loads it; its pictures keep their ids ---------- */
@@ -641,6 +719,7 @@ try {
     q.ctl.abort();
     /* a story being played: only the Director changes the map; a turn's stage shows the ways its scene has */
     const P = await pair('map-director-0002', 'map-player-00002');
+    assert.equal((await P.act('map-director-0002', 'prepSave', { scene: {} })).status, 400, 'a story being played is not autosaved');
     const pop = (tok, o) => P.act(tok, 'mapOp', { op: o });
     assert.equal((await pop('map-player-00002', { op: 'add', doc: { id: 'yard', scene: {} } })).status, 403);
     assert.equal((await pop('map-director-0002', { op: 'add', doc: { id: 'yard', name: 'Yard', scene: {} } })).ok, true);

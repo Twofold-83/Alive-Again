@@ -6,6 +6,7 @@ import { normScene, playerFields, endStep } from '../shared/scene-model.js';
 import { app, myTurn, directing, hero, isPrep } from '../core/state.js';
 import { resetGuided, guidedStart } from './guided.js';
 import { render, renderQuiet, invalidate } from './redraw.js';
+import { soon } from './autosave.js';
 
 /** A new draft for my turn, made from the committed scene. */
 export function freshDraft() {
@@ -33,8 +34,10 @@ export function initDraft() {
   if (myTurn())
     try {
       const saved = JSON.parse(sessionStorage.getItem('tf.draft') || 'null');
-      if (saved && saved.code === app.code && saved.turn === app.S.turn && saved.you === app.S.you) app.draft = normScene(saved.draft);
-      else app.draft = freshDraft();
+      if (saved && saved.code === app.code && saved.turn === app.S.turn && saved.you === app.S.you) {
+        app.draft = normScene(saved.draft);
+        if (isPrep()) soon(); // preparing: what this tab kept goes to the story too (it may not have reached it)
+      } else app.draft = freshDraft();
     } catch {
       app.draft = freshDraft();
     }
@@ -72,6 +75,7 @@ export function saveDraft() {
   syncOrder();
   unsaved = true;
   if (!saveTimer) saveTimer = setTimeout(flushDraft, SAVE_MS);
+  soon(); // preparing a campaign: the story keeps every change by itself (story/autosave.js)
 }
 export function flushDraft() {
   clearTimeout(saveTimer);

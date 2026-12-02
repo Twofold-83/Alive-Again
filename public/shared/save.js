@@ -54,21 +54,23 @@ export function cleanMapScenes(list) {
 
 /** A saved game of the story as it stands. While a campaign is tried out, the campaign as it was before the test. */
 export function snapshotOf(room, name) {
+  const was = room.test ? room.test.snap || { scene: room.test.scene } : {}, // during a test: the story as it was before it
+    r = { ...room, ...was };
   return {
     twofoldSave: 1,
-    name: str(name, 40) || room.info.title || 'Saved game',
+    name: str(name, 40) || r.info.title || 'Saved game',
     at: Date.now(),
     turn: room.test ? 0 : room.turn,
     names: room.names,
-    rules: room.rules,
-    settings: room.settings,
-    info: room.info,
-    scene: room.test ? room.test.scene : room.scene,
-    scenes: room.scenes || [],
-    closeups: room.closeups || [],
-    camp: room.camp || null,
-    later: room.later || {},
-    assets: room.assets,
+    rules: r.rules,
+    settings: r.settings,
+    info: r.info,
+    scene: r.scene,
+    scenes: r.scenes || [],
+    closeups: r.closeups || [],
+    camp: r.camp || null,
+    later: r.later || {},
+    assets: room.test && room.test.assetIds ? room.assets.filter((a) => room.test.assetIds.includes(a.id)) : room.assets,
   };
 }
 

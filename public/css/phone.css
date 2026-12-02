@@ -148,6 +148,13 @@ body.phone #banner button {
   min-height: 34px;
   white-space: nowrap;
 }
+body.phone #banner:has(.modes) {
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+body.phone #banner .modes button {
+  padding: 2px 7px;
+}
 
 /* a story: stage on top, tools below, the turn button at the bottom */
 body.phone #main {
@@ -213,6 +220,9 @@ body.phone #right.pl #foot > .status:last-child {
 body.phone #foot .go {
   min-height: 52px;
   font-size: 22px;
+}
+body.phone #foot .go.alt {
+  font-size: 18px;
 }
 body.phone #foot .emotes {
   overflow-x: auto;

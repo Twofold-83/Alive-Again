@@ -26,6 +26,7 @@ export const app = {
   S: null, // the last state the server sent: the committed scene, whose turn it is, rules, names...
   draft: null, // my own, uncommitted copy of the scene (only meaningful on my turn)
   pending: {}, // my own writes to the story the server has not confirmed yet (see holdPending)
+  saveState: { now: 'saved', why: '' }, // preparing a campaign: whether every change has reached the story (story/autosave.js)
 
   /* my turn */
   selId: null, // Director: the selected character or thing
@@ -83,6 +84,7 @@ export function resetSession() {
     connected: false,
     uiKey: '',
     fight: null,
+    saveState: { now: 'saved', why: '' },
   });
   forgetPending();
 }
@@ -172,6 +174,8 @@ export const isHotseat = () => !!app.S.hotseat;
 export const isPrep = () => !!app.S.prep;
 /** Preparing a campaign: trying the stage out as the Player right now. */
 export const isTesting = () => !!app.S.testing;
+/** The Director's mode: 'prep' (PREPARATION), 'test' (TEST CAMPAIGN) or 'direct' (DIRECTING a story with a Player). */
+export const mode = () => (app.S && app.S.mode) || 'direct';
 /** "Director’s turn" / "Player’s turn": for the side whose turn it is, unless another is given. */
 export function turnLabel(role = app.S.whose) {
   return `${roleName(role)}’s turn`;

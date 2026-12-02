@@ -222,7 +222,9 @@ export function loadRooms() {
       }
       // stories saved by an older version lack newer fields
       for (const sc of [room.scene, ...room.history.map((h) => h.scene), ...(room.scenes || []).map((d) => d.scene)]) normScene(sc);
-      if (room.test) normScene(room.test.scene);
+      if (room.test)
+        for (const sc of room.test.snap ? [room.test.snap.scene, ...(room.test.snap.scenes || []).map((d) => d.scene)] : [room.test.scene])
+          normScene(sc);
       if (room.fight) {
         room.fightN = Math.max(room.fightN || 0, room.fight.n || 0);
         normScene(room.fight.before);

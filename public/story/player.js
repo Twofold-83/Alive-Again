@@ -331,14 +331,28 @@ function directorFoot() {
   if (isPrep() && !isTesting())
     return [
       h(
-        'button',
-        {
-          id: 'testStart',
-          class: 'go primary',
-          title: 'Try what is on the stage as the Player. Ending the test puts everything back.',
-          onclick: () => testPlay(),
-        },
-        '▶ Test as Player',
+        'div',
+        { class: 'row' },
+        h(
+          'button',
+          {
+            id: 'testStart',
+            class: 'go primary grow',
+            title: 'Play the stage as the Player, its prepared steps first. When the test ends, everything is as it was.',
+            onclick: () => testPlay(),
+          },
+          '▶ Test from here',
+        ),
+        h(
+          'button',
+          {
+            id: 'testFromStart',
+            class: 'go alt grow',
+            title: 'Play the campaign the way a Player meets it: its title, its first scene, its hero. When the test ends, everything is as it was.',
+            onclick: () => testPlay(false, 'start'),
+          },
+          '▶ Test from the start',
+        ),
       ),
     ];
   return [

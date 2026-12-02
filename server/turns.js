@@ -9,7 +9,7 @@ import { mod } from '../public/shared/stats.js';
 import { advance, syncClock } from './clock.js';
 import { startBattle } from './battle-server.js';
 import { submitPlayer } from './player-turn.js';
-import { stageWays } from './campaign.js';
+import { stageWays, stageAtStart, campChanged } from './campaign.js';
 
 /* ---------- actions: what a client may ask for. Each takes (room, body, who) with who = { role, token }; who may ask,
  * whether the moment has passed, and telling both sides are settled for all of them in actions.js. ---------- */
@@ -39,25 +39,28 @@ function submitDirector(room, body) {
   if (roll) room.scene.roll = { by: 'director', ...roll };
   startBattle(room.scene); // a battle belongs to the Player from here on: it starts, or goes on after a pause
 }
+/* What a test of a campaign puts back when it ends: the whole campaign and the stage, as they were when it began. */
+const TESTED = ['scene', 'scenes', 'info', 'settings', 'rules', 'closeups', 'camp', 'later'];
+/** What was kept when a test began (an older story's test kept only the stage). */
+export const testSnap = (room) => (room.test ? room.test.snap || { scene: room.test.scene } : null);
 /**
- * Preparing a campaign: keep the stage being worked on with the story (nothing is played, no turn passes).
- */
-export function actKeepStage(room, body) {
-  if (!room.prep || room.test || room.turn !== 0) throw fail(400, 'That is only possible while preparing a campaign');
-  room.scene = stageWays(room, cleanScene(body.scene || {}, room.scene));
-  return { ok: true };
-}
-/**
- * Preparing a campaign: try the stage out as the Player. The test is ordinary play, turn after turn — and when it
- * stops, everything is as it was when it began: the stage the Director had built, no turns played, no story told.
+ * Preparing a campaign: try it out as the Player (from: 'here', the stage with its prepared steps as the Director's
+ * first turn; or from: 'start', the scene the campaign begins in, with the starting hero, sheet and variables — the way
+ * a Player meets it). The test is ordinary play, turn after turn, and every change made in it is kept while it lasts
+ * (stages, close-ups, the map, the title screen, settings, rules, the campaign, new pictures). When it stops, all of
+ * it is as it was when it began: no turns played, no story told, no picture added.
  */
 export function actTest(room, body, who) {
   if (!room.prep) throw fail(400, 'That is only possible while preparing a campaign');
   if (body.stop) {
     if (!room.test || who.role === 'spectator') return { ok: true };
     clearTimeout(timers.get(room.code));
+    const snap = testSnap(room),
+      had = new Set(room.test.assetIds || room.assets.map((a) => a.id));
+    for (const k of TESTED) if (snap[k] !== undefined) room[k] = snap[k];
+    if (!snap.later) delete room.later;
+    room.assets = room.assets.filter((a) => had.has(a.id)); // pictures added during the test go
     Object.assign(room, {
-      scene: room.test.scene,
       fight: null,
       turn: 0,
       whose: 'director',
@@ -67,15 +70,22 @@ export function actTest(room, body, who) {
       remaining: null,
       lastTimeout: false,
       ended: false,
+      ending: '',
     });
     return { ok: true };
   }
   if (who.role !== 'director') throw fail(403, 'Only the Director can do that');
   if (room.test || room.turn !== 0) return { ok: true, stale: true };
-  const stage = stageWays(room, cleanScene(body.scene || {}, room.scene));
-  room.scene = stage;
-  room.test = { scene: clone(stage) };
-  return actSubmit(room, { turn: 0, scene: stage }, who);
+  const stage = cleanScene(body.scene || {}, room.scene);
+  stage.sceneId ||= room.scene.sceneId || ''; // preparing, the stage is always a scene of the campaign
+  room.scene = stageWays(room, stage);
+  room.test = {
+    snap: clone(Object.fromEntries(TESTED.filter((k) => room[k] !== undefined).map((k) => [k, room[k]]))),
+    assetIds: room.assets.map((a) => a.id),
+  };
+  room.settings = { ...room.settings, keepSets: true }; // inside a test every change of a stage is kept, for as long as it lasts
+  if (body.from === 'start') stageAtStart(room);
+  return actSubmit(room, { turn: 0, scene: room.scene }, who);
 }
 /** The Player rolls the die the Director asked for: at once, so they see how it went before ending the turn. */
 export function actRoll(room) {
@@ -101,6 +111,7 @@ export function actSettings(room, body) {
   room.settings = cleanSettings(body, room.settings);
   if (body.rules && typeof body.rules === 'object') room.rules = cleanRules({ ...body.rules, type: room.rules.type }); // layers can change, the story type cannot
   if (body.info && typeof body.info === 'object') room.info = cleanInfo(body.info);
+  campChanged(room); // the title screen, rules and settings are the campaign's
   return { ok: true };
 }
 /** The Director saves the game as it stands, to go on with it another day (see shared/save.js). */

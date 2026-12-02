@@ -4,10 +4,11 @@ import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
-import { kept, initKept, savedGame, getPictures, workOn } from '../core/kept.js';
+import { kept, initKept, savedGame, getPictures } from '../core/kept.js';
 import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
 import { flushDraft } from '../story/draft.js';
+import { leaveAutosave } from '../story/autosave.js';
 import { closeStory } from '../story/viewer.js';
 import { stopDungeon } from './modes.js';
 
@@ -23,6 +24,7 @@ function myName() {
 /** Forget everything of the story this screen was showing: what plays, what is open, what was half-done. */
 function endSession() {
   flushDraft(); // a draft not yet kept is kept, for when I come back
+  leaveAutosave(); // preparing a campaign: the last changes go to the story now
   if (app.es) app.es.close();
   app.es = null;
   clearCuts();
@@ -86,7 +88,6 @@ async function create(role, mode, from) {
     await initKept(); // a story is never shown before the library on this device is read
     const campaign = from ? await campaignToSend(from) : undefined,
       { code } = await api('/api/rooms', { token: app.token, name: myName(), role, mode, type: storyType, campaign });
-    if (mode === 'prep' && from && kept.campaigns.get(from.id)) workOn(code, from.id); // preparing it goes on with the campaign kept here
     enter(code);
   } catch (e) {
     errEl.textContent = e.message;

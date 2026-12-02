@@ -7,23 +7,20 @@ import { pendingCards } from './pending.js';
 export function screenRoot(kit) {
   const { p, c, d, S, setup, stepNo, enter, opt, note } = kit;
   const prep = S.prep && !S.testing, // a campaign is being prepared: no turns, nothing is played
-    cur = prep ? c.campaign.current() : null;
+    cur = prep ? c.campaign.current() : null,
+    here = prep && (S.scenes || []).find((x) => x.id === d.sceneId);
   if (!setup) pendingCards(kit);
   add(
     p,
     h(
       'div',
       { class: 'gtitle' },
-      h('b', {}, prep ? 'Prepare your campaign' : setup ? 'Set the stage' : `Step ${stepNo} — what happens?`),
       h(
-        'small',
-        { class: 'dim' },
-        prep
-          ? 'Build scenes, keep them on the map, save — and test them as the Player.'
-          : setup
-            ? 'Build the opening scene, then begin.'
-            : 'All of it plays at the same time.',
+        'b',
+        {},
+        prep ? `Prepare your campaign${here ? ' — ' + short(here.name, 24) : ''}` : setup ? 'Set the stage' : `Step ${stepNo} — what happens?`,
       ),
+      !prep && h('small', { class: 'dim' }, setup ? 'Build the opening scene, then begin.' : 'All of it plays at the same time.'),
     ),
   );
   if (setup)
@@ -37,10 +34,7 @@ export function screenRoot(kit) {
     h(
       'div',
       { class: 'gopts' },
-      prep &&
-        opt('book-red', 'Campaign', cur ? `Working on “${short(cur.name, 20)}” — save, save as, load` : 'Not saved yet — save, save as, load', () =>
-          enter('campaign'),
-        ),
+      prep && opt('book-red', 'Campaign', `“${short(cur.name, 20)}” — rename, save as, load another`, () => enter('campaign')),
       section('On the stage'),
       opt('plus', 'Add something', 'A character, a thing, an effect', () => enter('add')),
       opt('speech-bubble', 'Someone speaks', 'Give a character a line', () => enter('speak')),
@@ -72,6 +66,7 @@ export function screenRoot(kit) {
       opt('cog', 'Story settings', 'Type, rules, time, invite', () => enter('rules')),
     ),
   );
+  if (prep) add(p, note('A scene keeps its place and things, saved as you go. Lines, moves and moments play when you test from here.'));
   add(p, note('Tip: click anything on the stage to change it, drag it to move it.'));
   if (G.log.length)
     add(

@@ -80,6 +80,40 @@ small.grp {
   align-items: center;
   flex: none;
 }
+/* the Director's mode: two halves of one switch (PREPARATION | TEST CAMPAIGN, DIRECTING | PREPARATION) */
+#banner .modes {
+  display: flex;
+  flex: none;
+}
+#banner .modes button {
+  padding: 2px 10px;
+  letter-spacing: 0.06em;
+}
+#banner .modes button + button {
+  border-left-width: 0;
+}
+#banner .campname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* whether every change is saved: quiet when it is, plain words when it is not */
+.savechip {
+  flex: none;
+  color: var(--good);
+  white-space: nowrap;
+}
+.savechip.busy {
+  color: var(--dim);
+}
+.savechip.bad {
+  color: var(--bad-hi);
+  white-space: normal;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 #main {
   flex: 1;
   min-height: 0;

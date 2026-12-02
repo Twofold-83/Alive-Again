@@ -227,6 +227,9 @@ button.chip.add {
   min-height: 40px;
   font-size: var(--fs-20);
 }
+#foot .go.alt {
+  font-size: var(--fs-17);
+}
 #foot .status {
   text-align: center;
   padding: 8px;
