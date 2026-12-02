@@ -19,6 +19,11 @@
  *           { t, n, leave: true }    they left the conversation
  *   record: { t, who, open: true, a }  |  { t, who, q, a }  |  { t, who, q, end: true }  |  { t, who, q, free: true }
  *           |  { t, who, left: true }      (q: what the hero said, a: the line it led to, who: the being's name)
+ *
+ * The campaign's variables (shared/campaign.js): an answer may be offered only while one holds (need) and may change
+ * one (set), both { v: the variable's id, val }. For a number: "at least val" and "changes by val" (val may be below
+ * zero); for a yes-no or a text: "is val" and "becomes val". Conditions are read as things stood when the turn began
+ * (the Player is sent only the answers on offer, never the variables), and the changes are made when the turn is sent.
  */
 import { str, arr, uid, okId } from './clean.js';
 
@@ -29,6 +34,17 @@ export const LINE_LEN = 300;
 export const ANSWER_LEN = 120;
 export const SAY_LEN = 200; // what the Player may say in their own words
 const NOTE_LEN = 200;
+/** A condition or a change on one of the campaign's variables: { v, val }, or null. */
+function cleanVarRef(x) {
+  if (!x || typeof x !== 'object' || !okId(x.v)) return null;
+  const val =
+    typeof x.val === 'boolean'
+      ? x.val
+      : typeof x.val === 'number' && Number.isFinite(x.val)
+        ? Math.max(-999999, Math.min(999999, Math.round(x.val)))
+        : str(x.val, 60);
+  return { v: x.v, val };
+}
 const MAX_STEPS = 60; // talk steps in one turn
 /** Where an answer leads when it ends the conversation. */
 export const END = 'end';
@@ -63,7 +79,11 @@ function cleanTree(t) {
         answers: arr(n.answers)
           .filter((a) => a && typeof a === 'object' && okId(a.id) && !used.has(a.id) && used.add(a.id))
           .slice(0, MAX_ANSWERS)
-          .map((a) => ({ id: a.id, text: str(a.text, ANSWER_LEN), to: ids.has(a.to) ? a.to : END })), // a dangling link ends it
+          .map((a) => {
+            const need = cleanVarRef(a.need),
+              set = cleanVarRef(a.set);
+            return { id: a.id, text: str(a.text, ANSWER_LEN), to: ids.has(a.to) ? a.to : END, ...(need ? { need } : {}), ...(set ? { set } : {}) }; // a dangling link ends it
+          }),
         free: !!n.free,
         note: str(n.note, NOTE_LEN),
       };
@@ -104,10 +124,38 @@ export function treesOnStage(scene) {
     if (!e.hidden && e.active && e.active.re) for (const r of Object.values(e.active.re)) if (r && r.dialogue) want.add(r.dialogue);
   return want;
 }
-/** A tree as the Player is sent it: whole (they choose at once), but without the Director's notes. */
-export const treeForPlayer = (t) => ({ ...t, nodes: t.nodes.map((n) => ({ ...n, note: '' })) });
+/** A tree as the Player is sent it: whole (they choose at once), but without the Director's notes — and, where the
+ * campaign's variables decide, only the answers on offer now, without what they ask or change (offer(answer)). */
+export const treeForPlayer = (t, offer = () => true) => ({
+  ...t,
+  nodes: t.nodes.map((n) => ({ ...n, note: '', answers: n.answers.filter(offer).map((a) => ({ id: a.id, text: a.text, to: a.to })) })),
+});
 /** Lines that lead to `id`: [{ node, answer }]. */
 export const linksTo = (tree, id) => tree.nodes.flatMap((n) => n.answers.filter((a) => a.to === id).map((a) => ({ node: n, answer: a })));
+
+/* ---------- the campaign's variables in a conversation ---------- */
+const asNum = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : 0);
+const asFlag = (v) => v === true || v === 'true';
+/** Is the answer on offer, with these values (value(id)) of the campaign's variables (defs: [{ id, kind }])? A variable
+ * that is gone sets no condition. */
+export function offered(a, defs, value) {
+  const d = a.need && arr(defs).find((x) => x.id === a.need.v);
+  if (!d) return true;
+  const now = value(d.id);
+  if (d.kind === 'num') return asNum(now) >= asNum(a.need.val);
+  if (d.kind === 'flag') return asFlag(now) === asFlag(a.need.val);
+  return (
+    String(now ?? '')
+      .trim()
+      .toLowerCase() === String(a.need.val).trim().toLowerCase()
+  );
+}
+/** What the answer changes: [id, the value it takes] — or null. */
+export function changeOf(a, defs, value) {
+  const d = a.set && arr(defs).find((x) => x.id === a.set.v);
+  if (!d) return null;
+  return [d.id, d.kind === 'num' ? asNum(value(d.id)) + asNum(a.set.val) : d.kind === 'flag' ? asFlag(a.set.val) : String(a.set.val)];
+}
 
 /* ---------- a conversation, step by step ---------- */
 /** Who speaks in a conversation: the thing it is held with, else the tree's own being, else nobody on the stage. */
@@ -119,7 +167,7 @@ export function speakerOf(scene, tree, talk) {
  * One step of a conversation from where it stands (`talk`, or null), on this stage: { talk, rec } — where it stands
  * after, and the record of it — or null when that step cannot be taken from there.
  */
-export function stepTalk(trees, scene, talk, s) {
+export function stepTalk(trees, scene, talk, s, vars) {
   const tree = s && typeof s === 'object' && treeOf(trees, s.t);
   if (!tree) return null;
   if (s.open) {
@@ -142,24 +190,27 @@ export function stepTalk(trees, scene, talk, s) {
   }
   const a = node.answers.find((x) => x.id === s.a),
     next = a && a.to !== END && nodeOf(tree, a.to);
-  if (!a) return null;
+  if (!a || (vars && !offered(a, vars.defs, vars.start))) return null;
   return next
-    ? { talk: { ...talk, node: next.id, said: '' }, rec: { t: tree.id, who, q: a.text, a: next.line } }
-    : { talk: null, rec: { t: tree.id, who, q: a.text, end: true } };
+    ? { talk: { ...talk, node: next.id, said: '' }, rec: { t: tree.id, who, q: a.text, a: next.line }, answer: a }
+    : { talk: null, rec: { t: tree.id, who, q: a.text, end: true }, answer: a };
 }
 /**
  * The Player's turn: the talk steps they took, taken again from where the conversation stood. Returns { talk, told }:
  * the conversation as it stands after them, and what was said (scene.talked). Their own words end the steps: the
- * turn goes to the Director with them.
+ * turn goes to the Director with them. With `vars` ({ defs, start(id), now(id), set(id, value) }: the campaign's
+ * variables) an answer is taken only if it was on offer when the turn began, and what the answers change is changed.
  */
-export function replayTalk(trees, scene, steps) {
+export function replayTalk(trees, scene, steps, vars) {
   let talk = scene.talk && nodeOf(treeOf(trees, scene.talk.tree), scene.talk.node) ? { ...scene.talk, said: '' } : null;
   const told = [];
   for (const s of arr(steps).slice(0, MAX_STEPS)) {
-    const r = stepTalk(trees, scene, talk, s);
+    const r = stepTalk(trees, scene, talk, s, vars);
     if (!r) continue;
     talk = r.talk;
     told.push(r.rec);
+    const change = vars && r.answer && changeOf(r.answer, vars.defs, vars.now);
+    if (change) vars.set(...change);
     if (r.rec.free) break;
   }
   return { talk, told };

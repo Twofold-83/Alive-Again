@@ -195,7 +195,10 @@ The Director chooses one of three modes under Story settings, and can change it 
   like), writes a new line on the spot (their words can be kept as a new answer to choose next time), or ends
   the conversation; when the turn ends, the box opens again on that line. **Leave** closes it at any time. The
   trees belong to the campaign: saved games and campaigns keep them, and the Player is sent only those of the
-  beings they can meet.
+  beings they can meet. Where the campaign has **variables**, an answer can be offered only while one holds ("Only
+  if Gold is at least 5") and can change one ("Then Gold changes by −5", "Then Met becomes yes"): what is on offer
+  is decided as things stood when the turn began, the changes are made when the turn is sent, and the Player is
+  never told the variables behind it.
 - **A skill check.** The Director writes what the check is for, what number is needed and, if they like, a stat that adds to the roll. The Player's turn
   opens on the card: Roll or Back out. The die tumbles, the result stands for three seconds, and the turn
   goes back to the Director.

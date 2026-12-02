@@ -385,6 +385,8 @@ function nodeCard(kit, tree, n, i, save, reading) {
           ),
           h('option', { value: '+' }, '→ ＋ a new line'),
         ),
+        varRow(kit, a, 'need', save),
+        varRow(kit, a, 'set', save),
       ),
     ),
     h(
@@ -436,6 +438,55 @@ function nodeCard(kit, tree, n, i, save, reading) {
           'Remove line',
         ),
     ),
+  );
+}
+
+/** An answer's condition (need) or change (set) on one of the campaign's variables — only when it has some. */
+function varRow(kit, a, key, save) {
+  const defs = (kit.S.camp && kit.S.camp.vars) || [];
+  if (!defs.length) return null;
+  const ref = a[key],
+    d = ref && defs.find((x) => x.id === ref.v),
+    need = key === 'need',
+    what = (x) =>
+      need ? `Only if ${x.name} ${x.kind === 'num' ? 'is at least' : 'is'}…` : `Then ${x.name} ${x.kind === 'num' ? 'changes by' : 'becomes'}…`;
+  const value = !d
+    ? null
+    : d.kind === 'flag'
+      ? h(
+          'select',
+          { [`data-${key}-val`]: a.id, onchange: save((ev) => (ref.val = ev.target.value === 'yes')) },
+          h('option', { value: 'yes', selected: ref.val === true ? '' : null }, 'yes'),
+          h('option', { value: 'no', selected: ref.val !== true ? '' : null }, 'no'),
+        )
+      : h('input', {
+          [`data-${key}-val`]: a.id,
+          type: d.kind === 'num' ? 'number' : 'text',
+          maxlength: 60,
+          value: String(ref.val ?? ''),
+          oninput: (ev) => {
+            ref.val = d.kind === 'num' ? Math.round(Number(ev.target.value)) || 0 : ev.target.value;
+            saveTrees();
+          },
+        });
+  return h(
+    'div',
+    { class: 'dlgvar' },
+    h(
+      'select',
+      {
+        [`data-${key}`]: a.id,
+        title: need ? 'Offered only while a variable holds' : 'Choosing it changes a variable',
+        onchange: save((ev) => {
+          const x = defs.find((y) => y.id === ev.target.value);
+          if (x) a[key] = { v: x.id, val: x.kind === 'num' ? 1 : x.kind === 'flag' ? true : '' };
+          else delete a[key];
+        }),
+      },
+      h('option', { value: '' }, need ? 'Offered always' : 'Changes nothing'),
+      defs.map((x) => h('option', { value: x.id, selected: d && d.id === x.id ? '' : null }, what(x))),
+    ),
+    value,
   );
 }
 

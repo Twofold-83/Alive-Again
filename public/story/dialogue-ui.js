@@ -14,7 +14,8 @@ import { send } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { glyphNode } from '../core/picture.js';
 import { isDoll, dollNode } from '../core/dolls.js';
-import { treeOf, nodeOf, stepTalk, speakerOf, freeWords, SAY_LEN } from '../shared/dialogue.js';
+import { treeOf, nodeOf, stepTalk, speakerOf, freeWords, offered, SAY_LEN } from '../shared/dialogue.js';
+import { varValue } from '../shared/campaign.js';
 import { changed } from './draft.js';
 import { submit } from './turn.js';
 import { oneAction } from './walk.js';
@@ -260,7 +261,7 @@ function build(el, v, sp) {
             'ol',
             { class: 'dlganswers' },
             node.answers
-              .filter((a) => a.text) // an answer not written yet is not offered
+              .filter((a) => a.text && onOffer(a, v)) // an answer not written yet is not offered
               .map((a, i) =>
                 h(
                   'li',
@@ -307,6 +308,12 @@ function build(el, v, sp) {
   if (owning) requestAnimationFrame(() => el.querySelector('#talkSay') && el.querySelector('#talkSay').focus({ preventScroll: true }));
 }
 
+/** The Player is sent only the answers on offer; the Director's test-read asks the campaign's variables. */
+function onOffer(a, v) {
+  if (v.mode !== 'try') return true;
+  const defs = (app.S.camp && app.S.camp.vars) || [];
+  return offered(a, defs, (id) => varValue(v.scene, id, defs));
+}
 /** Their own words: a field, Say it, Back to the answers. */
 function ownField(v) {
   const say = () => sendOwn(v);

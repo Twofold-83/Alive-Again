@@ -294,6 +294,20 @@
 .toldrow.talks p {
   color: #f6eccf;
 }
+/* an answer on offer only while a variable holds, or changing one */
+.dlganswer .dlgvar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+}
+.dlganswer .dlgvar select:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.dlganswer .dlgvar > :nth-child(2) {
+  flex: none;
+  width: 6.5em;
+}
 /* the Player's own words, waiting for the Director */
 .card.dlgroute {
   border-color: var(--gold);

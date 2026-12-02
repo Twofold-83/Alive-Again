@@ -262,6 +262,81 @@ try {
   d.ctl.abort();
   p.ctl.abort();
   r.ctl.abort();
+
+  /* the campaign's variables: an answer on offer only while one holds, answers that change them */
+  {
+    const D2 = 'dialogue-vars-dir-1',
+      P2 = 'dialogue-vars-ply-2';
+    const campaign = {
+      twofoldCampaign: 2,
+      name: 'The shop',
+      type: 'adventure',
+      vars: [
+        { id: 'gold', name: 'Gold', kind: 'num', value: 2 },
+        { id: 'met', name: 'Met', kind: 'flag', value: false },
+      ],
+      dialogue: [
+        {
+          id: 'shop',
+          start: 's',
+          nodes: [
+            {
+              id: 's',
+              line: 'Buy something?',
+              answers: [
+                { id: 'buy', text: 'A lamp (5 gold).', to: 's', need: { v: 'gold', val: 5 }, set: { v: 'gold', val: -5 } },
+                { id: 'hi', text: 'Hello.', to: 's', set: { v: 'met', val: true } },
+                { id: 'tip', text: 'Here, a tip.', to: 's', set: { v: 'gold', val: -1 } },
+                { id: 'again', text: 'Hello again.', to: 's', need: { v: 'met', val: true } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const { code: c2 } = await post('/api/rooms', { token: D2, type: 'adventure', campaign });
+    await post(`/api/rooms/${c2}/join`, { token: P2, name: 'Sam' });
+    const d2 = listen(c2, D2),
+      p2 = listen(c2, P2);
+    await until(d2, (x) => x.online.player, 'both online');
+    const act2 = (token, type, data) => post(`/api/rooms/${c2}/act`, { token, type, ...data });
+    assert.deepEqual(d2.state.dialogue[0].nodes[0].answers[0].need, { v: 'gold', val: 5 }, 'kept with the campaign');
+    const stage = JSON.parse(JSON.stringify(d2.state.scene));
+    stage.entities.push({
+      id: 'shopkeep',
+      asset: 'p:hero',
+      name: 'Shopkeeper',
+      x: 0.4,
+      y: 0.8,
+      active: { verbs: ['Talk to'], far: true, re: { 'Talk to': { dialogue: 'shop' } } },
+    });
+    await act2(D2, 'submit', { turn: 0, scene: stage });
+    let ps2 = await until(p2, (x) => x.turn === 1, 'the Player’s turn');
+    const offer = (st) => st.dialogue[0].nodes[0].answers.map((a) => a.id);
+    assert.deepEqual(offer(ps2), ['hi', 'tip'], 'only the answers on offer now');
+    assert.equal(ps2.dialogue[0].nodes[0].answers[0].set, undefined, 'and nothing of the variables');
+    await act2(P2, 'submit', {
+      turn: 1,
+      talked: [
+        { t: 'shop', open: 'shopkeep' },
+        { t: 'shop', n: 's', a: 'hi' },
+        { t: 'shop', n: 's', a: 'again' }, // not on offer when the turn began
+        { t: 'shop', n: 's', a: 'tip' },
+        { t: 'shop', n: 's', a: 'tip' },
+      ],
+    });
+    const ds2 = await until(d2, (x) => x.turn === 2, 'the Director’s turn');
+    assert.deepEqual(ds2.scene.vars, { gold: 0, met: true }, 'what the answers changed is changed');
+    assert.deepEqual(
+      ds2.scene.talked.map((x) => x.q || 'open'),
+      ['open', 'Hello.', 'Here, a tip.', 'Here, a tip.'],
+    );
+    await act2(D2, 'submit', { turn: 2, scene: ds2.scene });
+    ps2 = await until(p2, (x) => x.turn === 3, 'the Player’s turn again');
+    assert.deepEqual(offer(ps2), ['hi', 'tip', 'again'], 'now that they have met');
+    d2.ctl.abort();
+    p2.ctl.abort();
+  }
   console.log('DIALOGUE OK');
 } finally {
   srv.kill();
