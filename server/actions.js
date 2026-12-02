@@ -7,6 +7,7 @@
  * A handler takes (room, body, who) with who = { role, token } and returns the answer; it may still refuse (fail).
  */
 import { fail } from './util.js';
+import { actDialogue } from './dialogue.js';
 import { roleOf, touch, broadcast } from './rooms.js';
 import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
@@ -15,7 +16,6 @@ import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
 import { actCampaignLoad, actAssetsPut, actMapOp } from './campaign.js';
-import { actDialogue } from './dialogue.js';
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
