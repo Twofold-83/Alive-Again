@@ -133,9 +133,17 @@ sides): the story begins in its first scene, with its hero. **Prepare a campaign
 one from the library to go on with (or one saved as a file). Nothing is dropped to make room, and when the device
 refuses to keep something it says so. What older versions kept on the device is brought into the library once.
 
+A **way between two scenes** has two ends: an exit sign in each scene, kept together. Connecting scenes on the map,
+"Room next door", or choosing where an exit **Leads to** makes both ends at once — with **Way back: Both ways / One
+way** in the exit's screen (one way: the end it comes in by is hidden and locked); **Remove exit** removes the way
+from both scenes. Whatever is saved or undone on a stage, a way never ends up with only one end, and a change made
+on the map shows on the stage at once.
+
 When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
-continues in that scene. Where a level exists the hero can only stand on floor tiles, and the base of a solid
-thing blocks the way; the server enforces the same rule.
+continues in that scene. The hero arrives **by the door they came through** — beside its sign, or at that way's
+arrival point — and what the hero carries comes along; things that go along with the hero follow and stand beside
+them, and are never left twice in a scene. Where a level exists the hero can only stand on floor tiles, and the base
+of a solid thing blocks the way; the server enforces the same rule.
 
 ### How the Player plays
 

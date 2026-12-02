@@ -14,7 +14,7 @@ import { redactFor } from './redact.js';
 import { normScene, newScene } from '../public/shared/scene-model.js';
 import { migrateStart } from '../public/shared/scene-schema.js';
 import { roomScene } from '../public/shared/rooms.js';
-import { newCamp, cleanCamp, heroFrom, pairExits } from '../public/shared/campaign.js';
+import { newCamp, cleanCamp, heroFrom, adoptWays } from '../public/shared/campaign.js';
 import { modeOf } from './turns.js';
 import { startFrom, openingScene } from './campaign.js';
 
@@ -94,6 +94,7 @@ function restoreGame(room, g) {
   if (!save) throw fail(400, 'That is not a saved game');
   const { assets, rules, closeups, scene, scenes, info, settings, turn, camp, later } = save;
   Object.assign(room, { assets, rules, closeups, scene, scenes, info, settings, turn, later, camp: { ...camp, lib: false }, whose: 'director' });
+  adoptWays(room.scenes, room.scene); // a game saved before ways were kept whole: its stage's ways go on the map too
   /* the names the story had, unless whoever takes it up gave their own (one person playing both sides keeps the plain names) */
   if (!room.hotseat) for (const r of ['director', 'player']) if (!room.given[r]) room.names[r] = save.names[r] || room.names[r];
 }
@@ -247,7 +248,7 @@ function campaignOfOld(room) {
     d.variants ||= [];
   }
   migrateStart(room.scene, false);
-  pairExits(room.scenes);
+  adoptWays(room.scenes, room.scene); // ways that were only on the stage go on the map too (and every way is paired)
   if (!room.camp && room.prep && room.settings.turnSeconds === 0) room.settings.turnSeconds = SETTINGS.turnSeconds; // it was never chosen: the campaign's clock is the usual one
   room.camp = room.camp
     ? cleanCamp(room.camp, newCamp())

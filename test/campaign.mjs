@@ -32,6 +32,7 @@ import {
   travellers,
   putPlace,
   endsFacing,
+  adoptWays,
 } from '../public/shared/campaign.js';
 
 const DOLL = 'd:h552.t359.a201.l133';
@@ -588,6 +589,41 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
   assert.deepEqual(
     map[0].scene.entities.map((e) => e.id),
     ['hero', 'table'],
+  );
+}
+
+/* ---------- a stage from before: a way that was only on the stage goes on the map, so it is not lost ---------- */
+{
+  const map = [
+    { id: 'a', name: 'A', mx: 0.2, my: 0.5, scene: scene({ sceneId: 'a' }), variants: [] },
+    {
+      id: 'b',
+      name: 'B',
+      mx: 0.8,
+      my: 0.5,
+      scene: scene({ sceneId: 'b', exits: [{ id: 'ba', to: 'a', label: 'A', x: 0.1, y: 0.6 }] }),
+      variants: [],
+    },
+  ];
+  const stage = scene({
+    sceneId: 'a',
+    exits: [
+      { id: 'ab', to: 'b', label: 'To B', x: 0.9, y: 0.6 },
+      { id: 'sign', to: '', label: 'A sign', x: 0.5, y: 0.6 },
+    ],
+  });
+  adoptWays(map, stage);
+  assert.deepEqual(
+    map[0].scene.exits.map((x) => [x.id, x.to, x.pair, x.label]),
+    [['ab', 'b', 'ba', 'To B']],
+    'the way is on the map now, paired with the way back',
+  );
+  adoptWays(map, stage);
+  assert.equal(map[0].scene.exits.length, 1, 'once');
+  assert.deepEqual(
+    reconcileExits(stage.exits, map[0].scene.exits).map((x) => x.id),
+    ['ab', 'sign'],
+    'and the next time the stage is written into its scene, nothing is lost',
   );
 }
 

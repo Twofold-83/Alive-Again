@@ -440,6 +440,22 @@ export function reconcileExits(stageExits, sceneExits) {
   for (let i = out.length - 1; out.length > MAX_EXITS && i >= 0; i--) if (!connected(out[i])) out.splice(i, 1);
   return out;
 }
+/**
+ * A stage kept before the ways between scenes were kept whole may have a way out to another scene that its scene of the
+ * map never got (the sign was only on the stage): the scene of the map takes it, so the way is not lost when the stage
+ * is next written into its scene. Changes the scenes, and returns them.
+ */
+export function adoptWays(scenes, stage) {
+  const d = stage && stage.sceneId && arr(scenes).find((x) => x.id === stage.sceneId);
+  if (!d || !d.scene) return scenes;
+  const have = new Set((d.scene.exits ||= []).map((x) => x.id));
+  for (const x of arr(stage.exits))
+    if (x && connected(x) && x.to !== d.id && !have.has(x.id) && d.scene.exits.length < MAX_EXITS) {
+      d.scene.exits.push({ ...clone(x), pair: '' });
+      have.add(x.id);
+    }
+  return pairExits(scenes);
+}
 /** Just inside the way in, beside its sign. */
 export function besideSign(x) {
   return { x: clamp(x.x + (x.x < 0.5 ? 0.08 : -0.08), 0.04, 0.96), y: clamp(x.y + (x.y < 0.3 ? 0.14 : 0.05), 0.1, 1) };

@@ -20,7 +20,7 @@ import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from
 import { previewCut, testPlay } from './turn.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
-import { redraw, invalidate } from './redraw.js';
+import { redraw, invalidate, render } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
 
@@ -179,6 +179,7 @@ function mapOp(op) {
   if (d && JSON.stringify(d.exits) !== before) {
     restartUndo();
     saveDraft();
+    render(); // the stage shows the ways its scene has now
   }
   mapChain = mapChain
     .then(() => act('mapOp', { op }, 3))

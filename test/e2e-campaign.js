@@ -128,4 +128,154 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   s = await same('prepared from the start screen');
   assert.equal(s.mode, 'prep');
   assert.match(await p.textContent('#banner'), /Preparing the campaign “Idol hunt”/, 'and goes on with it');
+
+  /* ================= ways between scenes stay whole; the hero arrives by the way they come in ================= */
+  const draft = () => p.evaluate(async () => (await import('/core/state.js')).app.draft);
+  const heroIn = (d) => d.entities.find((e) => e.id === d.heroId);
+  const near = (a, b, what, by = 0.01) =>
+    assert(Math.hypot(a.x - b.x, a.y - b.y) < by, `${what}: ${JSON.stringify([a.x, a.y])} is not ${JSON.stringify(b)}`);
+  const mapOp = (op) => p.evaluate(async (o) => (await import('/story/director.js')).guidedCtx.mapOp(o), op);
+
+  /* ---- bug B2: a room next door is made on the map while its neighbour is on the stage, then Save ---- */
+  await x.start({ type: 'free', as: 'prep' });
+  s = await x.state();
+  const A = s.scene.sceneId;
+  await x.opt('Map');
+  await p.click(`.mapboard .node[data-node="${A}"]`);
+  await p.click('.mapact:has-text("Room next door")');
+  await p.click('#mapClose');
+  await p.waitForSelector('.gopts');
+  assert.equal(await p.locator('#stage .exit').count(), 1, 'the way next door is on the stage at once');
+  await p.click('#campOpen');
+  await p.fill('#campAsName', 'Ways');
+  await p.click('#campSaveAs');
+  await p.waitForFunction(() => /Ways/.test(document.querySelector('#banner').textContent));
+  const whole = (scenes, what) => {
+    const a = scenes.find((d) => d.id === A),
+      b = scenes.find((d) => d.id !== A);
+    assert.deepEqual([a.scene.exits.length, b.scene.exits.length], [1, 1], `${what}: one end in each scene`);
+    const [xa, xb] = [a.scene.exits[0], b.scene.exits[0]];
+    assert.deepEqual([xa.to, xa.pair, xb.to, xb.pair], [b.id, xb.id, A, xa.id], `${what}: the two ends of one way`);
+    return b;
+  };
+  s = await x.stateWhere((st) => st.scenes.length === 2 && st.scene.exits.length === 1, 'the stage and the map to be kept');
+  const B = whole(s.scenes, 'in the story');
+  let lib = (await x.kept('campaigns')).find((c) => c.name === 'Ways');
+  whole(lib.scenes, 'in the library');
+  await p.click('.gback');
+  await p.waitForSelector('.gopts');
+
+  /* ---- bug B1b: the starting point of the scene left does not come along to the next ---- */
+  await p.locator(`#stage .ent[data-id="${s.scene.heroId}"]`).click({ force: true });
+  await p.click('#startToggle');
+  await p.waitForSelector('#stage .startmark');
+  await x.done();
+  assert((await draft()).start, 'scene A has a starting point');
+  await x.opt('Map');
+  await p.click(`.mapboard .node[data-node="${B.id}"]`);
+  await p.click('#mapEdit');
+  await p.waitForSelector('#storymap', { state: 'hidden' });
+  let d = await draft();
+  assert.equal(d.sceneId, B.id);
+  assert.deepEqual([d.start, d.exits.filter((e) => e.arrive).length], [null, 0], 'B has no starting point, nor a stray arrival point');
+  assert.equal(await p.locator('#stage .startmark').count(), 0);
+  await p.click('#campQuickSave');
+  await x.until(async () => (await x.kept('campaigns')).find((c) => c.name === 'Ways').at > lib.at, { what: 'the campaign to be saved' });
+  lib = (await x.kept('campaigns')).find((c) => c.name === 'Ways');
+  s = await x.state();
+  for (const [scenes, where] of [
+    [s.scenes, 'the story'],
+    [lib.scenes, 'the library'],
+  ]) {
+    const b = scenes.find((e) => e.id === B.id).scene;
+    assert.deepEqual([b.start, b.exits.filter((e) => e.arrive).length], [null, 0], `B saved in ${where}: still no starting point`);
+  }
+  whole(lib.scenes, 'saved again');
+
+  /* ---- travelling: through each door the hero arrives at that door's arrival point; whoever goes along comes too ---- */
+  await x.start({ type: 'adventure', as: 'both' });
+  await x.add('dog');
+  const dog = await p.evaluate(() => window.__lastAdded);
+  await x.done();
+  await p.evaluate(async (id) => {
+    const { app } = await import('/core/state.js');
+    app.draft.entities.find((e) => e.id === id).follow = true; // "Goes along with the hero" (its switch comes with the Campaign Overview)
+    (await import('/story/draft.js')).changed();
+  }, dog);
+  await x.opt('Map');
+  await p.click('#mapNew'); // the stage, with the dog, is scene A of the map
+  await p.click('.mapact:has-text("Room next door")'); // B, through the front door
+  await p.click('#mapClose');
+  await p.waitForSelector('.gopts');
+  d = await draft();
+  const A2 = d.sceneId,
+    front = d.exits[0],
+    B2 = front.to;
+  /* the back door: an exit of the stage that leads to B as well — its end in B is made with it */
+  await x.opt('Mood');
+  await x.opt('Add an exit');
+  await p.selectOption('#exitTo', B2);
+  assert.match(await p.textContent('#exitBack'), /Both ways/, 'a way back unless it is one way');
+  await x.done();
+  d = await draft();
+  const back = d.exits.find((e) => e.id !== front.id);
+  assert.equal(back.to, B2);
+  s = await x.state();
+  assert.deepEqual(
+    s.scenes
+      .find((e) => e.id === B2)
+      .scene.exits.map((e) => e.pair)
+      .sort(),
+    [front.id, back.id].sort(),
+    'B has the end of each door',
+  );
+  /* signs apart, where nobody stands; where whoever comes in through each door of B stands */
+  const IN = { [front.pair]: { x: 0.3, y: 0.85 }, [back.pair]: { x: 0.7, y: 0.85 } };
+  for (const [id, exitId, fields] of [
+    [A2, front.id, { x: 0.15, y: 0.35 }],
+    [A2, back.id, { x: 0.85, y: 0.35 }],
+    [B2, front.pair, { x: 0.15, y: 0.35, arrive: IN[front.pair] }],
+    [B2, back.pair, { x: 0.85, y: 0.35, arrive: IN[back.pair] }],
+  ])
+    assert(await mapOp({ op: 'end', id, exitId, fields }));
+  const standable = (at) =>
+    p.evaluate(
+      async ([id, spot]) => {
+        const { app } = await import('/core/state.js'),
+          { nearestStandable } = await import('/shared/campaign.js');
+        return nearestStandable(app.S.scenes.find((e) => e.id === id).scene, spot);
+      },
+      [B2, at],
+    );
+  const through = async (exitId) => {
+    await p.click(`#stage .exit[data-exit="${exitId}"]`);
+    await p.click('#panel button:has-text("Travel there now")');
+    await p.waitForSelector('.gopts');
+    return draft();
+  };
+  d = await through(front.id);
+  assert.equal(d.sceneId, B2);
+  near(heroIn(d), await standable(IN[front.pair]), 'through the front door: at its arrival point');
+  assert.equal(await p.locator('#stage .ent.hero').count(), 1);
+  const follower = d.entities.find((e) => e.id === dog);
+  assert(follower, 'the dog goes along');
+  near(follower, heroIn(d), 'and stands beside the hero', 0.2);
+  /* back through the same door: A as it was kept on the map (changes undone), and the dog in it once */
+  d = await through(front.pair);
+  assert.equal(d.sceneId, A2);
+  assert.equal(d.entities.filter((e) => e.id === dog).length, 1, 'the dog is back, once');
+  assert.equal(await p.locator(`#stage .ent[data-id="${dog}"]`).count(), 1);
+  d = await through(back.id);
+  assert.equal(d.sceneId, B2);
+  near(heroIn(d), await standable(IN[back.pair]), 'through the back door: at its arrival point');
+  /* the turn is played: the Player meets the hero where they arrived */
+  const arrived = heroIn(d);
+  await x.toPlayer();
+  const sc = (await x.state()).scene;
+  near(
+    sc.entities.find((e) => e.id === sc.heroId),
+    arrived,
+    'on the stage that was sent',
+  );
+  assert.equal(sc.travel, s.scenes.find((e) => e.id === B2).name, 'after the “Traveling to” card');
 });

@@ -204,9 +204,7 @@ suite(
     await p.click('#mapClose');
     await p.waitForSelector('#storymap', { state: 'hidden' });
     assert.equal(await p.locator('#stage .level i').count(), 192);
-    const saved = (await x.state()).scenes;
-    assert.equal(saved.length, 2);
-    assert.equal(saved[0].name, 'The river crossing');
+    const saved = (await x.stateWhere((st) => st.scenes.length === 2 && st.scenes[0].name === 'The river crossing', 'the map to be kept')).scenes; // the map's changes reach the story one after another
     assert(saved[0].scene.level && saved[0].scene.entities.some((e) => e.solid));
     await x.opt('Mood');
     assert.match(await p.textContent('.gopt:has-text("Go to a scene from the map")'), /2 on the map/);
