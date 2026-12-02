@@ -232,7 +232,9 @@ async function openStories() {
 async function savedGames() {
   await initKept();
   const box = $('#savedGames'),
-    games = kept.games.all(),
+    all = kept.games.all(),
+    games = all.filter((g) => !g.auto),
+    auto = all.filter((g) => g.auto), // games being played, kept by themselves after every turn
     open = await openStories();
   const row = (name, at, save, forget) =>
     h(
@@ -288,8 +290,13 @@ async function savedGames() {
       ),
       h('button', { class: 'primary', title: 'Back into this story', onclick: () => join(x.code) }, 'Continue'),
     );
+  const forgetIt = (g) => () => kept.games.remove(g.id);
   box.replaceChildren(
-    ...(open.length ? [h('h4', {}, 'Stories still open'), ...open.map(story), h('h4', {}, 'Saved games')] : []),
+    ...(open.length ? [h('h4', {}, 'Stories still open'), ...open.map(story)] : []),
+    ...(auto.length
+      ? [h('h4', {}, 'Kept by themselves'), ...auto.map((g) => row(`${g.name} — turn ${g.turn || 0}`, g.at, () => savedGame(g), forgetIt(g)))]
+      : []),
+    ...(open.length || auto.length ? [h('h4', {}, 'Saved games')] : []),
     ...(games.length
       ? games.map((g) =>
           row(

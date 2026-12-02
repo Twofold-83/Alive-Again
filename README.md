@@ -203,8 +203,24 @@ here" to change it), the **Title** screen, the **Hero** a story starts with (the
 character maker — their stats and what they carry; while playing, "Use the hero as they are now" makes the hero of
 the game the campaign's), the **Settings** a story started from the campaign takes, each of which can be **Locked
 in** (a story started from the campaign then cannot change it: it shows greyed, "Locked by the campaign"), the **Ways
-between scenes** and the **Close-ups**. The campaign's name is changed in the Overview's header. Story settings keeps
+between scenes**, the **Endings**, the **Variables** and the **Close-ups**. The campaign's name is changed in the Overview's header. Story settings keeps
 what belongs to the story itself (the layers, the line on top, the clock, the invite) and has a button to the Overview.
+
+**Endings** (Overview → Endings) are the ways a story can end, each a screen of its own: a name, a title, words, a
+picture, a tune and a tint (good: warm, bad: cold, or plain), with **Preview** for the Director. A story ends on one in
+three ways: a step — Mood → **Ending** ("the story ends when this turn has played"); a way out that **leads to** an
+ending instead of a scene (when the Player heads for it and the Director agrees, the turn ends the story); or **End the
+story** in Story settings, which then asks "End with…". Both sides watch the last turn, then the ending fills the
+screen — its picture, its title, its words typed out, its tune — with **Read the story** and **Back to the start
+screen**. The Player is told of an ending only once the story has ended on it. A story that ends without one says "The
+End." as before.
+
+**Variables** (Overview → Variables) are what the story keeps count of: a number (gold), a yes / no (the lantern is
+lit) or a word or two (a name), each with a starting value — a story started from the campaign, and a test, begin with
+those — and **Shown to the Player** or not. Their values now are part of the Director's turn: changed in the Overview
+or with **Variables** in the Director's menu, taken back with Undo, sent with the turn. The Player sees the shown ones
+in their side panel ("Gold 12 · Lantern lit: yes") once the turn that changed them has played, and is never told the
+others. A test puts every one of them back when it ends.
 
 A **way between two scenes** has two ends: an exit sign in each scene, kept together. Connecting scenes on the map,
 "Room next door", or choosing where an exit **Leads to** makes both ends at once — with **Way back: Both ways / One

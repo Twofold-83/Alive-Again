@@ -840,6 +840,42 @@ try {
     const pr = await post(`/api/rooms/${prep.code}/act`, { token: 'bench-preparer-1', type: 'benchOpen', sceneId: 'x' });
     assert.equal(pr.status, 400);
   }
+  /* ---------- endings and variables: only the campaign's variables are kept; a step ends the story on an ending ---------- */
+  {
+    const D = 'end-director-0001',
+      Pl = 'end-player-000001',
+      P = await pair(D, Pl),
+      act = (type, data, who = D) => P.act(who, type, data);
+    await act('campaignMeta', {
+      endings: [{ id: 'esc', name: 'Escaped', title: 'Out at last', kind: 'good' }],
+      vars: [
+        { id: 'gold', name: 'Gold', kind: 'num', value: 5, show: true },
+        { id: 'lit', name: 'Lantern lit', kind: 'flag', value: false },
+      ],
+    });
+    const stage = { heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero' }], vars: { gold: '12', lit: true, junk: 3 } };
+    await act('submit', { turn: 0, scene: stage });
+    let ds = await until(P.d, (x) => x.turn === 1, 'the Player’s turn');
+    assert.deepEqual(ds.scene.vars, { gold: 12, lit: true }, 'only the campaign’s variables, each as its kind holds it');
+    let ps = await until(P.p, (x) => x.turn === 1, 'the Player’s view');
+    assert.deepEqual(ps.scene.vars, { gold: 12 }, 'the Player is sent only what they are shown');
+    assert.deepEqual(ps.varsShown, [{ id: 'gold', name: 'Gold', kind: 'num', value: 5 }]);
+    assert.equal(ps.ending, null);
+    await act('submit', { turn: 1, x: 0.5, y: 0.8 }, Pl);
+    ds = await until(P.d, (x) => x.turn === 2, 'the Director’s turn');
+    assert.deepEqual(ds.scene.vars, { gold: 12, lit: true }, 'the Player’s turn leaves them as they are');
+    await act('submit', { turn: 2, scene: { ...stage, steps: [{ ...stage, ending: 'esc' }] } });
+    ps = await until(P.p, (x) => x.ended, 'the end');
+    assert.deepEqual([ps.turn, ps.ending && ps.ending.title], [3, 'Out at last'], 'the turn is played, then the story ends on it');
+    ds = await until(P.d, (x) => x.ended, 'the end, for the Director');
+    assert.equal(ds.ending.name, 'Escaped');
+    P.close();
+    const Q = await pair('end-director-0002', 'end-player-000002');
+    await Q.act('end-director-0002', 'end', { ending: 'nope' });
+    const qs = await until(Q.p, (x) => x.ended, 'a plain end');
+    assert.equal(qs.ending, null, 'an ending the campaign does not have: the story ends plainly');
+    Q.close();
+  }
   console.log('PROTOCOL OK');
 } finally {
   srv.kill();

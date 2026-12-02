@@ -1,6 +1,7 @@
-/* An exit: a way out of this scene to another one on the map. On a scene of the map an exit is one end of a way
- * between two scenes (shared/campaign.js): where it leads, and whether there is a way back, are changes of the map —
- * the end it comes in by is made, moved or removed with it; its sign, lock and visibility belong to this stage. */
+/* An exit: a way out of this scene to another one on the map — or to one of the campaign's endings (the story ends
+ * there). On a scene of the map an exit is one end of a way between two scenes (shared/campaign.js): where it leads,
+ * and whether there is a way back, are changes of the map — the end it comes in by is made, moved or removed with it;
+ * its sign, lock and visibility belong to this stage. */
 import { h, add } from '../../core/dom.js';
 import { G } from '../guided.js';
 import { connected, besideSign } from '../../shared/campaign.js';
@@ -23,12 +24,16 @@ export function screenExit(kit) {
     target = scenes.find((x) => x.id === ex.to) || null,
     far = mine && target && ex.pair ? (target.scene.exits || []).find((y) => y.id === ex.pair) : null,
     back = far && far.hidden && far.locked ? 'one' : 'both',
-    preparing = S.prep && !S.testing; // a scene is opened to be prepared, not travelled to
+    preparing = (S.prep && !S.testing) || !!c.bench(), // a scene is opened to be prepared, not travelled to
+    endings = (S.camp && S.camp.endings) || [],
+    ending = ex.to && ex.to.startsWith('end:') ? endings.find((e) => 'end:' + e.id === ex.to) || null : null;
   /** Where it leads. On a scene of the map that is a change of the map: the end the way comes in by is made there (or
    * moved, or with "One way" hidden and locked). A stage that is no scene of the map yet only points its sign. */
   const leadTo = (to, how) => {
-    const sc = scenes.find((x) => x.id === to);
-    if (sc && (!ex.label || ex.label === 'Exit' || (target && ex.label === target.name))) ex.label = sc.name;
+    const sc = scenes.find((x) => x.id === to),
+      end = endings.find((e) => 'end:' + e.id === to),
+      named = !ex.label || ex.label === 'Exit' || (target && ex.label === target.name) || (ending && ex.label === ending.name);
+    if ((sc || end) && named) ex.label = (sc || end).name;
     if (mine) c.mapOp({ op: 'link', from: mine.id, exit: { ...ex }, to, back: how, far: c.rid() });
     else ex.to = to;
   };
@@ -42,7 +47,14 @@ export function screenExit(kit) {
       { id: 'exitTo', onchange: edit((ev) => leadTo(ev.target.value, back)) },
       h('option', { value: '' }, '— choose a prepared scene —'),
       scenes.filter((x) => x.id !== d.sceneId).map((x) => h('option', { value: x.id, selected: ex.to === x.id }, x.name)),
+      endings.length > 0 &&
+        h(
+          'optgroup',
+          { label: 'Or the story ends' },
+          endings.map((e) => h('option', { value: 'end:' + e.id, selected: ex.to === 'end:' + e.id }, `Ending: ${e.name}`)),
+        ),
     ),
+    ending && note(`Whoever goes through it ends the story: “${ending.title || ending.name}” fills the screen once the turn has played.`),
     mine &&
       target &&
       seg(
@@ -108,21 +120,34 @@ export function screenExit(kit) {
     h(
       'div',
       { class: 'row' },
-      h(
-        'button',
-        {
-          class: 'grow',
-          disabled: !ex.to,
-          title: preparing
-            ? 'Open the scene behind it, as it was saved'
-            : 'The story goes through it now: the hero arrives by the end it comes in by',
-          onclick: () => {
-            const doc = c.travelTo(ex.to, ex); // through this exit: the hero arrives by the end it comes in by
-            if (doc) done(preparing ? `“${doc.name}” is on the stage` : `Traveling to “${doc.name}”`);
-          },
-        },
-        preparing ? 'Open that scene' : 'Travel there now',
-      ),
+      ending
+        ? h(
+            'button',
+            {
+              class: 'grow',
+              title: preparing ? 'The ending screen — only you see it' : 'The story ends on it, once this turn has played',
+              onclick: () => {
+                if (preparing) return c.previewEnding(ending);
+                if (c.travelTo(ex.to, ex)) done(`The story ends: “${ending.name}”`);
+              },
+            },
+            preparing ? 'Preview the ending' : 'End the story here',
+          )
+        : h(
+            'button',
+            {
+              class: 'grow',
+              disabled: !ex.to,
+              title: preparing
+                ? 'Open the scene behind it, as it was saved'
+                : 'The story goes through it now: the hero arrives by the end it comes in by',
+              onclick: () => {
+                const doc = c.travelTo(ex.to, ex); // through this exit: the hero arrives by the end it comes in by
+                if (doc) done(preparing ? `“${doc.name}” is on the stage` : `Traveling to “${doc.name}”`);
+              },
+            },
+            preparing ? 'Open that scene' : 'Travel there now',
+          ),
       h(
         'button',
         {

@@ -11,6 +11,7 @@ import { saveScene, saveChip } from '../story/autosave.js';
 import { segButtons } from '../story/screens/ui.js';
 import { showOverview, showSaveLoad, setKeepSets, pickStage } from '../story/director.js';
 import { benchOffered, benchName, liveName, liveThumb, leaveBench } from '../story/bench.js';
+import { showEnding } from '../story/ending.js';
 import { shareLink, copyLink } from './invite.js';
 
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
@@ -30,6 +31,7 @@ function chromeKey() {
     S.you,
     S.whose,
     S.ended,
+    S.ending && S.ending.id,
     S.rpg,
     S.hotseat,
     S.testing,
@@ -143,7 +145,33 @@ export function renderChrome(force) {
   const b = $('#banner');
   let content = null;
   if (!app.connected) content = ['Reconnecting…'];
-  else if (app.S.ended) content = ['The End.', h('button', { onclick: openStory }, 'Read the story')];
+  else if (app.S.ended && app.S.ending)
+    content = [
+      h('span', { class: 'grow' }, `The End — “${app.S.ending.title || app.S.ending.name}”`),
+      h(
+        'button',
+        { id: 'endingShow', class: 'primary', onclick: () => showEnding(app.S.ending, { endTest: isTesting() ? () => testPlay(true) : null }) },
+        'The ending',
+      ),
+      h('button', { onclick: openStory }, 'Read the story'),
+      isTesting() &&
+        h(
+          'button',
+          { id: 'testStop', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },
+          '■ End test',
+        ),
+    ].filter(Boolean);
+  else if (app.S.ended)
+    content = [
+      'The End.',
+      h('button', { onclick: openStory }, 'Read the story'),
+      isTesting() &&
+        h(
+          'button',
+          { id: 'testStop', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },
+          '■ End test',
+        ),
+    ].filter(Boolean);
   else if (isHotseat() && app.S.rpg)
     content = [
       isPhone()

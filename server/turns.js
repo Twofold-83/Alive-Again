@@ -154,10 +154,15 @@ export function actSettings(room, body) {
   campChanged(room); // the title screen, rules and settings are the campaign's
   return { ok: true, ...(refused.length ? { locked: refused } : {}) };
 }
-/** The Director saves the game as it stands, to go on with it another day (see shared/save.js). */
+/** The Director saves the game as it stands, to go on with it another day (see shared/save.js). `have`: the ids of
+ * pictures the device keeps already — they come without their data (a game kept by itself after every turn sends
+ * its pictures once). */
 export function actSaveGame(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
-  return { ok: true, save: snapshotOf(room, body.name) };
+  const save = snapshotOf(room, body.name),
+    have = new Set(Array.isArray(body.have) ? body.have.filter((x) => typeof x === 'string') : []);
+  if (have.size) save.assets = save.assets.map((a) => (have.has(a.id) ? { ...a, data: '' } : a));
+  return { ok: true, save };
 }
 /** The Director ends the story now: { ending } — one of the campaign's endings, or none ("The End."). */
 export function actEnd(room, body = {}) {

@@ -24,6 +24,7 @@ import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignE
 import { keepRoom, keepCast, keepPlace, keepGame, keepFromFile, filePictures } from '../story/library.js';
 import { segButtons, note, toggle } from '../story/screens/ui.js';
 import { keptRow } from './overlay.js';
+import { keepsGames, setKeepsGames } from '../story/autosave.js';
 import { cleanCampaign, cleanCastSets, picsOf, connected } from '../shared/campaign.js';
 import { cleanMapScenes, cleanAssets } from '../shared/save.js';
 import { newScene } from '../shared/scene-model.js';
@@ -1063,8 +1064,18 @@ function campaignsTab() {
 /* ================= Games ================= */
 function gamesTab() {
   const S = SL.c.S(),
-    games = kept.games.all(),
+    all = kept.games.all(),
+    games = all.filter((g) => !g.auto),
+    auto = all.filter((g) => g.auto),
     playing = !SL.c.prep() && !SL.c.testing();
+  const clock = (at) => {
+    const d = new Date(at);
+    return `${day(at)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  const goOn = (g) => [
+    btn('As Director', () => SL.c.resume(() => savedGame(g), 'pair'), { title: 'A new story at that turn; your Player joins with the link' }),
+    btn('Both sides', () => SL.c.resume(() => savedGame(g), 'hotseat'), { title: 'A new story at that turn; you take every turn yourself' }),
+  ];
   const name = nameField('saveGameName', S.info.title || 'Name of the save', S.info.title || '');
   const go = (toFile) => {
     const n = typedName('saveGameName', S.info.title || 'Saved game');
@@ -1099,7 +1110,37 @@ function gamesTab() {
         ),
       ),
       askCard(),
+      h(
+        'label',
+        { class: 'row', title: 'A game being played is kept on this device after every turn — the latest ten games' },
+        h('input', {
+          type: 'checkbox',
+          id: 'autoSave',
+          checked: keepsGames(),
+          onchange: (ev) => {
+            setKeepsGames(ev.target.checked);
+            SL.c.toast(ev.target.checked ? 'Games are kept on this device after every turn' : 'Games are no longer kept by themselves');
+          },
+        }),
+        h('span', {}, 'Keep this game on this device after every turn'),
+      ),
     ),
+    auto.length > 0 &&
+      h(
+        'div',
+        { class: 'card', id: 'autoList' },
+        h('h3', {}, `Kept by themselves (${auto.length})`),
+        note('Games being played, kept after every turn: go on with one if its story is gone.'),
+        ...auto.map((g) =>
+          keptRow({
+            thumb: sceneThumb(g.save && g.save.scene),
+            name: `Kept by itself — ${g.name}`,
+            sub: `turn ${g.turn || 0} · ${clock(g.at)}`,
+            attrs: { class: 'autorow', 'data-auto': g.auto },
+            actions: [...goOn(g), forget('games', g)],
+          }),
+        ),
+      ),
     h(
       'div',
       { class: 'card', id: 'gameList' },
@@ -1110,16 +1151,7 @@ function gamesTab() {
               thumb: sceneThumb(g.save && g.save.scene),
               name: g.name,
               sub: [`turn ${g.turn || 0}`, g.save && g.save.camp && g.save.camp.name, when(g.at)].filter(Boolean).join(' · '),
-              actions: [
-                btn('As Director', () => SL.c.resume(() => savedGame(g), 'pair'), {
-                  title: 'A new story at that turn; your Player joins with the link',
-                }),
-                btn('Both sides', () => SL.c.resume(() => savedGame(g), 'hotseat'), {
-                  title: 'A new story at that turn; you take every turn yourself',
-                }),
-                btn('Export', async () => download(fileName(g.name, 'twofold'), await savedGame(g))),
-                forget('games', g),
-              ],
+              actions: [...goOn(g), btn('Export', async () => download(fileName(g.name, 'twofold'), await savedGame(g))), forget('games', g)],
             }),
           )
         : note('No saved games on this device yet.'),

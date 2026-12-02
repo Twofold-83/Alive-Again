@@ -85,6 +85,9 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+.grid button.gnone {
+  font-size: var(--fs-16);
+}
 .grid button.heroopt {
   outline: 2px solid var(--accent);
 }

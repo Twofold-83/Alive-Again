@@ -87,14 +87,23 @@ export async function filePictures(ids) {
   });
 }
 
-/** Keep a saved game (shared/save.js) in the library: its pictures go with the library's pictures. */
-export async function keepGame(save) {
-  const assets = (save.assets || []).filter((a) => a && a.id && a.data),
-    entry = { id: rid(), name: save.name, at: save.at, turn: save.turn, save: { ...save, assets: [] }, pics: assets.map((a) => a.id) };
+/** Keep a saved game (shared/save.js) in the library: its pictures go with the library's pictures. `o`: { id, name,
+ * auto } — a game kept by itself after every turn (id 'autosave:<code>', replaced each time; auto: the story's code). */
+export async function keepGame(save, o = {}) {
+  const assets = (save.assets || []).filter((a) => a && a.id), // (a picture without its data is one this device has)
+    entry = {
+      id: o.id || rid(),
+      name: o.name || save.name,
+      at: save.at,
+      turn: save.turn,
+      ...(o.auto ? { auto: o.auto } : {}),
+      save: { ...save, assets: [] },
+      pics: assets.map((a) => a.id),
+    };
   return keepWith(
     'games',
     entry,
-    assets.filter((a) => !hasPicture(a.id)),
-    'name',
+    assets.filter((a) => a.data && !hasPicture(a.id)),
+    o.id ? 'id' : 'name',
   );
 }

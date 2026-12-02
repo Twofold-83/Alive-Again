@@ -976,3 +976,9 @@ body.phone #banner.benching .benchlive {
 body.phone #banner.benching .savechip.busy {
   display: none;
 }
+body.phone #ending h2 {
+  font-size: 42px;
+}
+body.phone #ending {
+  padding: 8% 5%;
+}

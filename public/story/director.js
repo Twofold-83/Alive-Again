@@ -16,6 +16,8 @@ import {
   heroLook,
   applyMapOp,
   arrival,
+  varValue,
+  setVar,
   nearestStandable,
   travellers,
   putPlace,
@@ -43,6 +45,7 @@ import { scenarioDocs } from '../build/map.js';
 import { putKept } from './prep.js';
 import { resetGuided, guidedStart, guidedPick, guidedOpen, G } from './guided.js';
 import { prepareStage, leaveBench, benchIntoCampaign, benchWhyNot, benchOffered, benchName, useLater } from './bench.js';
+import { showEnding } from './ending.js';
 
 const IDEAS = [
   'A stranger arrives who knows the hero’s name.',
@@ -135,6 +138,8 @@ export const guidedCtx = {
   leaveBench: () => leaveBench('back'),
   /** A copy kept for later: into the campaign ('save'), or forgotten ('discard'). */
   useLater: (id, how) => useLater(id, how),
+  /** The ending screen of one of the campaign's endings, for the Director only. */
+  previewEnding: (e) => showEnding(e, { preview: true }),
   rid,
   select(id) {
     app.selId = id || null;
@@ -324,6 +329,15 @@ function keepPlace(nextId) {
 /** The Player goes through an exit (`via`, of the scene the story is in): the scene behind it comes in with a
  * "Traveling to" moment, and the hero arrives by the way they come in. */
 function travelTo(sceneId, via) {
+  if (/^end:/.test(sceneId)) {
+    /* a way out to one of the campaign's endings: the story ends on it once this turn has played */
+    const end = ((app.S.camp && app.S.camp.endings) || []).find((e) => 'end:' + e.id === sceneId);
+    if (!end) return void toast('That ending is not in the campaign any more');
+    app.draft.ending = end.id;
+    app.draft.exit = null;
+    rebuild();
+    return end;
+  }
   const doc = (app.S.scenes || []).find((d) => d.id === sceneId);
   if (!doc) {
     toast('That exit does not lead to a prepared scene yet — connect it on the map');
@@ -529,6 +543,16 @@ export function showOverview(tab = 'map', o = {}) {
       },
       closeupToCampaign: (cu) => closeupToCampaign(cu),
       benchable: (id) => !preparing() && !benchWhyNot(id),
+      camp: (patch) => setCamp(patch),
+      /* the variables' values now: the game's (the turn being made on the Director's turn) */
+      liveVar: (id) => varValue(directing() && !app.bench ? app.draft : app.S.scene, id, app.S.camp.vars),
+      varsNow: () => directing() && !app.bench,
+      setVar: (id, v, typing) => {
+        if (!(directing() && !app.bench) || !setVar(app.draft, id, v, app.S.camp.vars)) return;
+        if (typing) changedQuiet();
+        else changed(); // part of the turn, and of Undo
+      },
+      previewEnding: (e) => showEnding(e, { preview: true }),
       editCloseup: (id) => {
         closeOverview();
         guidedOpen('closeup');

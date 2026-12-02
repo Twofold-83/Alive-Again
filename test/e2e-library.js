@@ -97,7 +97,7 @@ suite('E2E-LIBRARY', 3161, async (t) => {
     (await x.kept('rooms')).map((r) => r.name),
     ['Crypt', 'Attic'],
   );
-  const games = await x.kept('games');
+  const games = (await x.kept('games')).filter((g) => !g.auto);
   assert.deepEqual(
     [games[0].name, games[0].turn, games[0].pics, games[0].save.assets.length],
     ['Night one', 3, [PIC], 0],

@@ -91,21 +91,45 @@ export function screenRules(kit) {
         h('button', { class: 'grow', onclick: c.openStory }, 'Story so far'),
       ),
     ),
-    h(
-      'div',
-      { class: 'row' },
+    endCard(kit),
+    doneBtn(''),
+  );
+}
+let endAsk = false; // "End the story" asked: with which ending?
+/** End the story — plainly ("The End."), or on one of the campaign's endings: End with: [The End] [Escaped] … */
+function endCard({ c, S, note, view }) {
+  const endings = (S.camp && S.camp.endings) || [];
+  const leaveRow = (...kids) => h('div', { class: 'row' }, ...kids, h('button', { class: 'grow', onclick: c.leave }, 'Leave to the start screen'));
+  if (!endAsk || !endings.length)
+    return leaveRow(
       h(
         'button',
         {
+          id: 'endStory',
           class: 'danger grow',
           onclick: () => {
+            if (endings.length) return view(() => (endAsk = true))();
             if (confirm('End the story?')) c.send('end');
           },
         },
         'End the story',
       ),
-      h('button', { class: 'grow', onclick: c.leave }, 'Leave to the start screen'),
+    );
+  const end = (ending) => {
+    endAsk = false;
+    c.send('end', ending ? { ending } : {});
+  };
+  return h(
+    'div',
+    { class: 'card', id: 'endWith' },
+    h('h3', {}, 'End the story with…'),
+    note(`${S.names.player} sees the ending at once; the story is over.`),
+    h(
+      'div',
+      { class: 'chips wrap' },
+      h('button', { id: 'endPlain', onclick: () => end('') }, 'The End.'),
+      endings.map((e) => h('button', { class: 'danger', 'data-ending': e.id, onclick: () => end(e.id) }, e.name)),
     ),
-    doneBtn(''),
+    h('button', { class: 'link', onclick: view(() => (endAsk = false)) }, 'Not now'),
   );
 }

@@ -387,3 +387,143 @@ body:not(.phone) .ovmap .mapboard {
 .keptrow .benchit:not(:disabled) {
   color: var(--lord-ink);
 }
+
+/* ---- the ending screen (story/ending.js): its picture filling the screen, the title large, the words typed out ---- */
+#ending {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-overlay) - 10); /* under the story so far (Read the story opens over it) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, #272530, var(--bg));
+  background-color: var(--bg); /* (under a picture with clear parts) */
+  background-size: cover;
+  background-position: center;
+  animation: endfade 1.4s ease-out;
+}
+#ending .endtint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.7));
+}
+#ending.good .endtint {
+  background: linear-gradient(rgba(70, 45, 10, 0.3), rgba(30, 18, 4, 0.78));
+  box-shadow: inset 0 0 180px rgba(217, 164, 65, 0.35);
+}
+#ending.bad .endtint {
+  background: linear-gradient(rgba(10, 20, 45, 0.35), rgba(4, 8, 20, 0.82));
+  box-shadow: inset 0 0 180px rgba(90, 120, 200, 0.3);
+}
+#ending .endbody {
+  position: relative;
+  max-width: 46em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+#ending .endkind {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-shadow: 0 1px 0 var(--black);
+}
+#ending h2 {
+  margin: 0;
+  font: 700 64px/1.05 var(--font);
+  color: var(--title);
+  text-shadow:
+    0 2px 0 var(--black),
+    0 0 14px var(--black);
+}
+#ending.good h2 {
+  color: var(--gold);
+}
+#ending.bad h2 {
+  color: #b9c8ee;
+}
+#ending .endwords {
+  margin: 0;
+  min-height: 3em;
+  white-space: pre-line;
+  font-size: var(--fs-21);
+  line-height: 1.5;
+  color: #dbd8e2;
+  text-shadow:
+    0 1px 0 var(--black),
+    0 0 10px var(--black);
+}
+#ending .endbtns {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+#ending .endbtns .link {
+  flex-basis: 100%;
+}
+#ending.preview {
+  z-index: calc(var(--z-bench) + 10); /* over the Campaign Overview it is previewed from */
+}
+@keyframes endfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- the Overview's endings and variables ---- */
+.ovending.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.endswatch {
+  display: block;
+}
+.endswatch.good {
+  background: radial-gradient(ellipse at 50% 40%, #6b4d1c, #1b1206);
+}
+.endswatch.bad {
+  background: radial-gradient(ellipse at 50% 40%, #2a3a63, #070b16);
+}
+.endswatch.plain {
+  background: radial-gradient(ellipse at 50% 40%, #3a3542, #121015);
+}
+#endEditor input,
+#endEditor textarea,
+#endEditor select {
+  width: 100%;
+}
+#endEditor small.dim {
+  display: block;
+  margin-top: 6px;
+}
+.ovvar .row {
+  align-items: center;
+}
+.ovvar .row + .row {
+  margin-top: 6px;
+}
+.ovvarvals {
+  gap: 6px 8px;
+}
+input.varval {
+  width: 9em;
+}
+input.varval[type='number'] {
+  width: 6.5em;
+}
+.varrow .varstep {
+  gap: 4px;
+}
+#varsShown .varsline {
+  margin: 0;
+  font-size: var(--fs-20);
+  color: var(--ink-hi);
+}

@@ -30,6 +30,15 @@ export function screenScene(kit) {
       opt('rain-cloud', 'The weather', 'Rain, fog, darkness…', () => enter('scene:weather')),
       opt('music-note', 'The music', '', () => enter('scene:music')),
       opt('book-red', 'A title card', '“Chapter 2”, “Later that night”', () => enter('scene:card')),
+      S.camp &&
+        S.mode !== 'prep' &&
+        opt(
+          'hourglass',
+          'Ending',
+          d.ending ? `The story ends on “${endingName(S, d.ending)}”` : 'End the story on one of your endings',
+          () => enter('scene:ending'),
+          !!d.ending,
+        ),
       section('Somewhere else'),
       opt('map', 'Go to a scene from the map', `${(S.scenes || []).length} on the map`, () => enter('scene:prepared')),
       S.rules.type === 'adventure' && opt('door', 'Add an exit', 'A way out to another prepared scene', () => newExit(kit)),
@@ -211,6 +220,37 @@ export function screenSceneCard(kit) {
     p,
     field({ placeholder: '“Chapter 2 — The Cave”', maxlength: 60, value: d.card, set: (v) => (d.card = v) }),
     doneBtn(() => (d.card ? `Title card “${short(d.card)}”` : '')),
+  );
+}
+
+/* ================= an ending ================= */
+const endingName = (S, id) => ((S.camp.endings || []).find((e) => e.id === id) || { name: 'an ending that is gone' }).name;
+/** This step ends the story on one of the campaign's endings: both sides see it when the turn has played. */
+export function screenSceneEnding(kit) {
+  const { p, c, d, S, head, doneBtn, note, edit } = kit;
+  const list = (S.camp && S.camp.endings) || [];
+  head('Ending', 'The story ends when this turn has played.');
+  add(
+    p,
+    list.length
+      ? h(
+          'div',
+          { class: 'list', id: 'endPick' },
+          h('button', { class: cls(!d.ending && 'on'), onclick: edit(() => (d.ending = '')) }, 'No ending — the story goes on'),
+          list.map((e) =>
+            h(
+              'button',
+              { 'data-ending': e.id, class: cls(d.ending === e.id && 'on'), onclick: edit(() => (d.ending = e.id)) },
+              `${e.name}${e.title ? ` — “${e.title}”` : ''}`,
+            ),
+          ),
+        )
+      : note('This campaign has no endings yet. Make them in the Campaign overview: Endings.'),
+    note(
+      `${S.names.player} watches the turn, then the ending fills the screen — its picture, its title, its words, its tune. A story can also end on one through a way out that leads to it, or with End the story (Story settings).`,
+    ),
+    h('button', { id: 'toEndings', onclick: () => c.overview('endings') }, 'Endings in the Campaign overview ▶'),
+    doneBtn(() => (d.ending ? `The story ends: “${endingName(S, d.ending)}”` : '')),
   );
 }
 

@@ -10,6 +10,7 @@ import { audio } from '../core/audio.js';
 import { app } from '../core/state.js';
 import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 import { openStory } from './viewer.js';
+import { leave } from '../shell/home.js';
 
 let typing = 0,
   shown = null; // the ending on the screen now (its tune plays while it is)
@@ -20,15 +21,15 @@ export const endingOpen = () => overlayOpen('ending');
 
 /**
  * The ending `e` ({ name, title, text, image, mood, kind }) over everything. `preview`: the Director looks at it from the
- * Campaign Overview (it closes again). `leave()`: back to the start screen.
+ * Campaign Overview (it closes again). `endTest`: the story is a test of a campaign — the way back to preparing it.
  */
-export function showEnding(e, { preview = false, leave } = {}) {
+export function showEnding(e, { preview = false, endTest = null } = {}) {
   if (!e) return;
   clearInterval(typing);
-  shown = e;
+  shown = { ...e, preview };
   const el = openOverlay('ending', {
     modal: true,
-    class: `ending ${e.kind || 'plain'}${e.image ? ' pic' : ''}`,
+    class: `ending ${e.kind || 'plain'}${e.image ? ' pic' : ''}${preview ? ' preview' : ''}`,
     onEscape: () => closeEnding(),
     onClose: () => {
       clearInterval(typing);
@@ -54,7 +55,13 @@ export function showEnding(e, { preview = false, leave } = {}) {
           ? h('button', { id: 'endingClose', class: 'primary', onclick: () => closeEnding() }, 'Close the preview')
           : [
               h('button', { id: 'endingRead', class: 'primary', onclick: () => openStory() }, 'Read the story'),
-              h('button', { id: 'endingLeave', onclick: () => leave && leave() }, 'Back to the start screen'),
+              endTest
+                ? h(
+                    'button',
+                    { id: 'endingTestStop', title: 'Back to preparing: everything is as it was before the test', onclick: () => endTest() },
+                    '■ End test',
+                  )
+                : h('button', { id: 'endingLeave', onclick: () => leave() }, 'Back to the start screen'),
               h(
                 'button',
                 { id: 'endingClose', class: 'link', title: 'Look at the stage (the banner brings the ending back)', onclick: () => closeEnding() },
@@ -84,4 +91,8 @@ export function showEnding(e, { preview = false, leave } = {}) {
 }
 export function closeEnding() {
   closeOverlay('ending');
+}
+/** The story goes on (a test that ended was stopped): an ending on the screen goes — not one the Director previews. */
+export function endingGone() {
+  if (shown && !shown.preview) closeEnding();
 }

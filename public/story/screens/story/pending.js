@@ -51,6 +51,13 @@ function exitCard(kit) {
   const ex = d.exit && d.exits.find((x) => x.id === d.exit);
   if (!ex) return null;
   if ((S.later || {})[ex.to]) return laterCard(kit, ex);
+  const end = ex.to && ex.to.startsWith('end:') && ((S.camp && S.camp.endings) || []).find((e) => 'end:' + e.id === ex.to);
+  if (end)
+    return askCard(
+      `${S.names.player} heads for “${ex.label}” — the way to the ending “${end.name}”. Does the story end?`,
+      { id: 'travelYes', label: 'Yes, the story ends', onclick: () => c.travelTo(ex.to, ex) && done(`The story ends: “${end.name}”`) },
+      { label: 'Not now', onclick: edit(() => (d.exit = null)) },
+    );
   return askCard(
     `${S.names.player} heads for “${ex.label}” — do they go through?`,
     {

@@ -18,9 +18,9 @@
 import { app, hero, markPending, settlePending } from '../core/state.js';
 import { act } from '../core/net.js';
 import { clone, toast, h } from '../core/dom.js';
-import { kept, workingOn, workOn } from '../core/kept.js';
+import { kept, workingOn, workOn, hasPicture } from '../core/kept.js';
 import { campaignOf, heroFrom, heroLook, applyMapOp } from '../shared/campaign.js';
-import { keepCampaign } from './library.js';
+import { keepCampaign, keepGame } from './library.js';
 import { redraw } from './redraw.js';
 
 const QUIET_MS = 700, // after the last change
@@ -280,6 +280,35 @@ async function patchLibrary(camp, change, game) {
   }
   entry.at = Date.now();
   return keepCampaign({ ...entry, twofoldCampaign: 2 }, 'id');
+}
+
+/* ---------- games being played: kept on this device after every turn ---------- */
+const KEEP_KEY = 'tf.keepGames',
+  KEEP_MAX = 10; // games kept by themselves: the latest ten
+/** "Keep this game on this device after every turn" (Save / Load → Games): on, unless switched off on this device. */
+export const keepsGames = () => localStorage.getItem(KEEP_KEY) !== '0';
+export const setKeepsGames = (on) => localStorage.setItem(KEEP_KEY, on ? '1' : '0');
+/**
+ * A turn of a game being played has ended: the game as it stands goes into the library in place of the copy kept after
+ * the turn before — continued from the start screen, or Save / Load, if the story is gone. Its pictures are sent once.
+ * The Director's browser does it (one person playing both sides: when the turn comes to the Director).
+ */
+export async function keepPlayed(prev, s) {
+  if (!prev || prev.turn === s.turn || s.mode !== 'direct' || s.rpg || s.ended || s.you !== 'director' || !keepsGames()) return;
+  const code = app.code,
+    title = (s.info && s.info.title) || (s.camp && s.camp.name) || 'A story';
+  try {
+    const { save } = await act('saveGame', { name: title, have: (s.assets || []).map((a) => a.id).filter(hasPicture) }, 2);
+    if (app.code !== code) return;
+    await keepGame(save, { id: 'autosave:' + code, name: `“${title}” (${code})`, auto: code });
+    const auto = kept.games
+      .all()
+      .filter((g) => g.auto)
+      .sort((a, b) => b.at - a.at);
+    for (const g of auto.slice(KEEP_MAX)) await kept.games.remove(g.id);
+  } catch {
+    /* kept after the next turn */
+  }
 }
 
 /* ---------- Save Scene to Campaign ---------- */

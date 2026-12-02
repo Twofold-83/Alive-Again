@@ -19,7 +19,9 @@ import { setRenderer, redraw, takeDirty } from './redraw.js';
 import { onCutsIdle } from './cuts.js';
 import { guidedCtx, showMap, pickStage } from './director.js';
 import { benchOffered } from './bench.js';
+import { endingMood } from './ending.js';
 import { renderDock, actionTip } from './actionbar.js';
+import { varValue } from '../shared/campaign.js';
 
 /** The story screen draws itself from here on; after every cut too. */
 export function initView() {
@@ -46,7 +48,7 @@ export function render() {
   stage.classList.toggle('edit', (myTurn() || !!app.bench) && !app.cut);
   stage.classList.toggle('drawing', drawingOn());
   stage.classList.toggle('walking', heroTurn() && app.ui.walkMode);
-  audio.setMood(scene.mood);
+  audio.setMood(endingMood() || scene.mood); // (the ending's tune while it is on the screen)
   renderChrome(takeDirty('chrome'));
   renderSheet();
   renderDock(); // the Player's action bar under, over or beside the stage
@@ -78,6 +80,7 @@ function panelKey() {
     S.assets.length,
     S.settings.turnSeconds,
     JSON.stringify(S.settings.actionUi),
+    S.varsShown && JSON.stringify([S.varsShown, S.scene.vars]), // the Player's card of the variables shown to them
     JSON.stringify(S.rules),
     stageTool(),
     app.ui.walkMode,
@@ -125,6 +128,18 @@ function renderTitle() {
 }
 
 /* ---------- panel ---------- */
+/** The campaign's variables the Player is shown — “Gold 12 · Lantern lit: yes”. A value changed in a turn shows once
+ * that turn has played. */
+function varsCard(S) {
+  const defs = S.varsShown || [];
+  if (!defs.length || S.you === 'director') return null;
+  const sc = app.cut && S.before ? S.before : S.scene,
+    say = (v) => {
+      const x = varValue(sc, v.id, defs);
+      return v.kind === 'flag' ? `${v.name}: ${x ? 'yes' : 'no'}` : v.kind === 'text' ? `${v.name}: ${x || '—'}` : `${v.name} ${x ?? 0}`;
+    };
+  return h('div', { class: 'card', id: 'varsShown' }, h('p', { class: 'varsline' }, defs.map(say).join(' · ')));
+}
 /** What was said and narrated last: kept here once the stage has let it go (stage/talk.js). */
 function recap(scene) {
   const lines = [];
@@ -175,6 +190,7 @@ function buildPanel() {
   if ((S.scene.battle || app.fight) && S.whose === 'player' && (S.you === 'director' || isHotseat())) add(p, watchCard());
   if (S.info.text && S.you !== 'director')
     add(p, h('div', { class: 'card', id: 'howto' }, h('h3', {}, '' + (S.info.title || 'How to play')), h('p', { class: 'pre' }, S.info.text)));
+  add(p, varsCard(S));
   if (tips) add(p, h('div', { class: 'card' }, h('h3', {}, tips[0]), h('p', { class: 'dim' }, tips[1])));
   if (S.you === 'director')
     add(

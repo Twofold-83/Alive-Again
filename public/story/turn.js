@@ -16,10 +16,11 @@ import { stageOpts } from './stage-opts.js';
 import { initDraft, dropSavedDraft, saveDraft, flushDraft, settleWalk } from './draft.js';
 import { finalScene } from './steps.js';
 import { render, invalidate } from './redraw.js';
-import { afterState, flush as flushSave, mirror } from './autosave.js';
+import { afterState, flush as flushSave, mirror, keepPlayed } from './autosave.js';
 import { refreshOverview } from '../build/overview.js';
 import { refreshSaveLoad } from '../build/saveload.js';
 import { benchAtTurnEnd, benchGone, syncBench } from './bench.js';
+import { showEnding, endingGone } from './ending.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -49,8 +50,11 @@ export function onState(s) {
     if (benchWaits) benchAtTurnEnd();
     if (prev && s.lastTimeout && prev.turn !== s.turn && prev.you === prev.whose && !isHotseat())
       toast('Time ran out — your turn was sent as it was');
-    if (prev && !prev.ended && s.ended) audio.sfx('theend');
-    if (prev && prev.turn !== s.turn && s.turn > 0 && !s.ended && !fought) playLastTurn(s);
+    if (prev && !prev.ended && s.ended && !s.ending) audio.sfx('theend'); // (an ending has a tune of its own)
+    if (prev && prev.turn !== s.turn && s.turn > 0 && (!s.ended || s.ending) && !fought) playLastTurn(s); // a turn that ends the story on an ending is watched first
+    if (s.ended && s.ending && !(prev && prev.ended))
+      playCut('ending', (done) => (showEnding(s.ending, { endTest: s.testing ? () => testPlay(true) : null }), done(), { skip() {} })); // then the ending, on both sides
+    if (!s.ended) endingGone();
   }
   /* a battle: a round was fought (or a line spoken in it) — both sides watch it, event by event */
   if (fought) {
@@ -61,6 +65,7 @@ export function onState(s) {
     queueFight({ before: s.fight.before, events: s.fight.events, mine: prev.you === 'player' || !!prev.hotseat });
   }
   syncBench(s); // the workbench as the story has it (opened or put away elsewhere: a reload, another tab)
+  if (newTurn) keepPlayed(prev, s); // a game being played is kept on this device after every turn
   afterState(prev, newTurn); // preparing a campaign: the library follows the story's campaign
   refreshOverview(); // the Campaign Overview, if it is open, shows what came
   refreshSaveLoad(); // and so does Save / Load

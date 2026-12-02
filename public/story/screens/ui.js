@@ -122,7 +122,7 @@ export function makeUi(kit) {
     h(
       'div',
       { class: 'grid', id },
-      none && h('button', { class: cls(none.class, !now && 'on'), onclick: () => pick('') }, none.label),
+      none && h('button', { class: cls(none.class, 'gnone', !now && 'on'), onclick: () => pick('') }, none.label), // a word, not a picture
       S.assets
         .filter((a) => !a.part)
         .map((a) =>

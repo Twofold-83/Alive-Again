@@ -1,8 +1,8 @@
 /*
  * The Campaign Overview: everything about the campaign as a whole, on one full-screen bench — the map (build/map.js
  * draws into its Map tab), the title screen, the hero a story starts with, the settings and which of them are locked
- * in, the ways between scenes with their two ends, and the close-ups. Opened by the top bar's CAMPAIGN, the Director's
- * menu (Campaign overview) and openOverview(c, tab).
+ * in, the ways between scenes with their two ends, the endings a story can end on, the variables it keeps, and the
+ * close-ups. Opened by the top bar's CAMPAIGN, the Director's menu (Campaign overview) and openOverview(c, tab).
  *
  * openOverview(c, tab) gets everything it needs from its caller (story/director.js showOverview):
  *   code, S()          the story, as this screen has it
@@ -14,9 +14,14 @@
  *   heroLook(after), heroSheet(), setHero(hero), heroFromStage()
  *   setting(patch), rules(patch), lock(key, on), rename(name), actionUi()  (the Player's controls: Story settings)
  *   mapOp(op), showWay(sceneId, exitId), benchable(sceneId), editCloseup(id), chip()
+ *   camp(patch)        a change of the campaign as a whole (campaignMeta: its endings, its variables...)
+ *   liveVar(id), setVar(id, value, typing), varsNow()   a variable's value now (in the game being played or tested),
+ *                      changed on the Director's turn as part of it (varsNow: whether it can be now; typing: not yet a
+ *                      step of Undo)
+ *   previewEnding(e)   the ending screen, for the Director only
  *   toast(text), closed()
  */
-import { h, $, rid, fill } from '../core/dom.js';
+import { h, $, rid, fill, clone } from '../core/dom.js';
 import { assetUrl } from '../core/catalog.js';
 import { glyphNode } from '../core/picture.js';
 import { segButtons, toggle, note, stepper, makeUi } from '../story/screens/ui.js';
@@ -25,6 +30,9 @@ import { connected, LOCK_KEYS } from '../shared/campaign.js';
 import { LAYERS, STORY_TYPES, PLAYER_MODES } from '../shared/rules.js';
 import { ATTRS, ATTR_MIN, ATTR_MAX } from '../shared/stats.js';
 import { STYLE, STYLES, cleanActionUi } from '../shared/actionui.js';
+import { MOODS } from '../core/audio.js';
+import { ENDING_KINDS, varOfKind } from '../shared/campaign.js';
+import { MAX_ENDINGS, MAX_VARS } from '../shared/limits.js';
 
 const O = { open: false, c: null, tab: 'map', sheetOpen: false, el: null };
 export const overviewOpen = () => O.open;
@@ -34,6 +42,8 @@ const tabs = () => [
   ['hero', 'Hero'],
   ['settings', 'Settings'],
   ['ways', 'Ways between scenes'],
+  ['endings', 'Endings'],
+  ['vars', 'Variables'],
   ...(O.c.S().rules.type === 'adventure' ? [['closeups', 'Close-ups']] : []),
 ];
 const root = () => {
@@ -42,7 +52,7 @@ const root = () => {
   return el;
 };
 
-/** Open the Overview on a tab ('map', 'title', 'hero', 'settings', 'ways', 'closeups'). */
+/** Open the Overview on a tab ('map', 'title', 'hero', 'settings', 'ways', 'endings', 'vars', 'closeups'). */
 export function openOverview(c, tab = 'map') {
   Object.assign(O, { c, open: true, sheetOpen: false });
   O.tab = tabs().some(([id]) => id === tab) ? tab : 'map';
@@ -59,6 +69,7 @@ export function openOverview(c, tab = 'map') {
 /** Back to the story. */
 export function closeOverview() {
   if (!O.open) return;
+  flushLists();
   closeMap();
   O.open = false;
   holdStory(false);
@@ -126,6 +137,7 @@ function drawTabs() {
       (id) => {
         if (id === O.tab) return;
         if (O.tab === 'map') closeMap();
+        flushLists();
         O.tab = id;
         O.sheetOpen = false;
         drawTabs();
@@ -142,7 +154,9 @@ function drawBody() {
     openMap({ ...O.c.map(), closed: closeOverview }, at);
     return;
   }
-  const page = { title: titleTab, hero: heroTab, settings: settingsTab, ways: waysTab, closeups: closeupsTab }[O.tab];
+  const page = { title: titleTab, hero: heroTab, settings: settingsTab, ways: waysTab, endings: endingsTab, vars: varsTab, closeups: closeupsTab }[
+    O.tab
+  ];
   const top = O.el.body.firstElementChild,
     keep = top && top.classList.contains('ovpage') ? top.scrollTop : 0;
   const el = h('div', { class: 'ovpage', id: 'ovPage-' + O.tab }, page());
@@ -707,6 +721,339 @@ function waysTab() {
           ),
         ),
       ),
+  ];
+}
+
+/* ---------- the campaign's lists: its endings, its variables ---------- */
+const work = {}, // a list being changed here, until the story has it: { endings, vars }
+  timers = {};
+/** The campaign's endings or variables as this screen has them (with the changes not sent yet): a copy to change. */
+const listOf = (key) => clone(work[key] || (O.c.S().camp || {})[key] || []);
+/** The list changed: sent now — or, while typing (`later`), once the typing stops. The page is drawn again after a
+ * change made with a press. */
+function setList(key, list, later = false) {
+  work[key] = list;
+  clearTimeout(timers[key]);
+  const go = async () => {
+    timers[key] = 0;
+    const sent = work[key];
+    if (!sent) return;
+    await O.c.camp({ [key]: sent });
+    if (work[key] === sent) delete work[key]; // (a change made meanwhile is a list of its own: it goes next)
+    if (!later && O.open && !typingHere()) drawBody(); // (never under the pointer of someone typing in the next field)
+  };
+  if (later) timers[key] = setTimeout(go, 700);
+  else go();
+}
+/** Something is being typed on the page: drawing it again would take the field away. */
+function typingHere() {
+  const a = document.activeElement;
+  return !!a && !!O.el && O.el.body.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+}
+/** Whatever is still being typed goes now (the Overview closes, or another tab opens). */
+function flushLists() {
+  for (const key of Object.keys(timers))
+    if (timers[key]) {
+      clearTimeout(timers[key]);
+      timers[key] = 0;
+      const sent = work[key];
+      if (sent) O.c.camp({ [key]: sent }).then(() => work[key] === sent && delete work[key]);
+    }
+}
+
+/* ---------- Endings ---------- */
+const KIND_NAMES = { good: 'Good', bad: 'Bad', plain: 'Plain' };
+function endingsTab() {
+  const S = O.c.S(),
+    list = listOf('endings'),
+    sel = list.find((e) => e.id === O.endSel) || null,
+    full = list.length >= MAX_ENDINGS;
+  const change = (fn, later) => {
+    const l = listOf('endings'),
+      e = l.find((x) => x.id === O.endSel);
+    if (!e) return;
+    fn(e);
+    setList('endings', l, later);
+  };
+  const add = () => {
+    const l = listOf('endings'),
+      e = { id: rid(), name: `Ending ${l.length + 1}`, title: '', text: '', image: '', mood: '', kind: 'plain' };
+    O.endSel = e.id;
+    setList('endings', [...l, e]);
+  };
+  const swatch = (e) =>
+    e.image ? h('img', { class: 'ovthumb', src: assetUrl(O.c.code, e.image), alt: '' }) : h('i', { class: `ovthumb endswatch ${e.kind}` });
+  return [
+    h(
+      'div',
+      { class: 'card', id: 'ovEndings' },
+      h(
+        'div',
+        { class: 'row' },
+        h('h3', { class: 'grow' }, `Endings (${list.length})`),
+        h(
+          'button',
+          {
+            id: 'endNew',
+            class: 'primary',
+            disabled: full,
+            title: full ? `A campaign has ${MAX_ENDINGS} endings at most` : 'A new ending',
+            onclick: add,
+          },
+          '＋ Ending',
+        ),
+      ),
+      note(
+        `How the story can end: a screen of its own — a picture, a title, words, a tune. A step ends the story on one (Mood → Ending), so does a way out that leads to it (an exit’s “Leads to”), or End the story in Story settings. ${S.names.player} sees an ending only once the story has ended on it.`,
+      ),
+      ...list.map((e) =>
+        h(
+          'div',
+          { class: 'row myroom keptrow ovending' + (e.id === O.endSel ? ' on' : ''), 'data-ending': e.id },
+          swatch(e),
+          h(
+            'span',
+            { class: 'grow keptname' },
+            h('b', {}, e.name),
+            h('small', { class: 'dim' }, `${KIND_NAMES[e.kind]}${e.title ? ` · “${e.title}”` : ''}`),
+          ),
+          h(
+            'button',
+            {
+              class: e.id === O.endSel ? 'on' : '',
+              onclick: () => {
+                flushLists();
+                O.endSel = e.id === O.endSel ? '' : e.id;
+                drawBody();
+              },
+            },
+            e.id === O.endSel ? 'Editing' : 'Edit',
+          ),
+        ),
+      ),
+      !list.length && note('No endings yet: a story then ends plainly, with “The End.”'),
+    ),
+    sel && endingCard(sel, change),
+  ];
+}
+function endingCard(e, change) {
+  const kit = uiKit();
+  return h(
+    'div',
+    { class: 'card', id: 'endEditor' },
+    h('h3', {}, `Ending: ${e.name}`),
+    h('small', { class: 'dim' }, 'Its name in your lists'),
+    h('input', {
+      id: 'endName',
+      maxlength: 40,
+      value: e.name,
+      oninput: (ev) => {
+        const name = ev.target.value || 'Ending';
+        change((x) => (x.name = name), true);
+        /* the list and the heading follow, in place: drawing the page again would take the next field from under the pointer */
+        const b = $(`.ovending[data-ending="${e.id}"] b`),
+          head = $('#endEditor h3');
+        if (b) b.textContent = name;
+        if (head) head.textContent = `Ending: ${name}`;
+      },
+    }),
+    h('small', { class: 'dim' }, 'The title on the screen'),
+    h('input', {
+      id: 'endTitle',
+      maxlength: 60,
+      placeholder: '“You made it out”',
+      value: e.title,
+      oninput: (ev) => change((x) => (x.title = ev.target.value), true),
+    }),
+    h('small', { class: 'dim' }, 'The words, typed out under it'),
+    h(
+      'textarea',
+      {
+        id: 'endText',
+        rows: 4,
+        maxlength: 600,
+        placeholder: 'The words, typed out on the screen…',
+        oninput: (ev) => change((x) => (x.text = ev.target.value), true),
+      },
+      e.text,
+    ),
+    h(
+      'div',
+      { class: 'row', id: 'endKind' },
+      h('span', { class: 'dim small' }, 'Tint'),
+      ...segButtons(
+        ENDING_KINDS.map((k) => [k, KIND_NAMES[k], { 'data-kind': k, title: { good: 'Warm', bad: 'Cold', plain: 'No tint' }[k] }]),
+        e.kind,
+        (k) => change((x) => (x.kind = k)),
+      ),
+    ),
+    h('b', { class: 'actlab' }, 'Picture'),
+    kit.pictureGrid({ id: 'endPics', now: e.image, pick: (img) => change((x) => (x.image = img)), none: { label: 'None' } }),
+    h(
+      'label',
+      { class: 'row' },
+      h('span', { class: 'dim small' }, 'Music'),
+      h(
+        'select',
+        { id: 'endMood', class: 'grow', onchange: (ev) => change((x) => (x.mood = ev.target.value === 'm:none' ? '' : ev.target.value)) },
+        MOODS.map((m) => h('option', { value: m.id, selected: (e.mood || 'm:none') === m.id }, m.name)),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'row' },
+      h('button', { id: 'endPreview', class: 'grow', title: 'The ending screen — only you see it', onclick: () => O.c.previewEnding(e) }, 'Preview'),
+      h(
+        'button',
+        {
+          id: 'endDelete',
+          class: 'danger',
+          onclick: () => {
+            if (!confirm(`Delete the ending “${e.name}”? A way out that leads to it leads nowhere then.`)) return;
+            O.endSel = '';
+            setList(
+              'endings',
+              listOf('endings').filter((x) => x.id !== e.id),
+            );
+          },
+        },
+        'Delete',
+      ),
+    ),
+  );
+}
+
+/* ---------- Variables ---------- */
+const KINDS = [
+  ['num', 'Number'],
+  ['flag', 'Yes / no'],
+  ['text', 'Text'],
+];
+function varsTab() {
+  const S = O.c.S(),
+    list = listOf('vars'),
+    prep = O.c.prep(),
+    full = list.length >= MAX_VARS,
+    can = O.c.varsNow(); // the values now: changed on the Director's turn, as part of it
+  const change = (id, fn, later) => {
+    const l = listOf('vars'),
+      v = l.find((x) => x.id === id);
+    if (!v) return;
+    fn(v);
+    setList('vars', l, later);
+  };
+  /** A value of a variable of this kind: a yes / no switch (the page follows), or a number or text field — what is
+   * typed is kept as it is typed (`set(value, true)`), and the page is left as it is, so the next field stays where the
+   * pointer goes. */
+  const valueControl = (v, value, id, set, off) =>
+    v.kind === 'flag'
+      ? toggle({ id, on: !!value, yes: 'Yes', no: 'No', onclick: () => !off && set(!value, false) })
+      : h('input', {
+          id,
+          class: 'varval',
+          type: v.kind === 'num' ? 'number' : 'text',
+          maxlength: 60,
+          disabled: !!off,
+          value: value ?? '',
+          oninput: (ev) => set(v.kind === 'num' ? Number(ev.target.value) || 0 : ev.target.value, true),
+          onchange: (ev) => set(v.kind === 'num' ? Number(ev.target.value) || 0 : ev.target.value, false),
+        });
+  return [
+    h(
+      'div',
+      { class: 'card', id: 'ovVars' },
+      h(
+        'div',
+        { class: 'row' },
+        h('h3', { class: 'grow' }, `Variables (${list.length})`),
+        h(
+          'button',
+          {
+            id: 'varNew',
+            class: 'primary',
+            disabled: full,
+            title: full ? `A campaign keeps ${MAX_VARS} variables at most` : 'A new variable',
+            onclick: () =>
+              setList('vars', [...listOf('vars'), { id: rid(), name: `Variable ${list.length + 1}`, kind: 'num', value: 0, show: false }]),
+          },
+          '＋ Variable',
+        ),
+      ),
+      note(
+        `What the story keeps count of — gold, a key found, a name — for you, for dialogues, and (if shown) for ${S.names.player}, who sees those under the instructions. A story started from the campaign begins with the starting values.`,
+      ),
+      !list.length && note('None yet.'),
+    ),
+    ...list.map((v) => {
+      const now = prep ? undefined : O.c.liveVar(v.id);
+      return h(
+        'div',
+        { class: 'card ovvar', 'data-var': v.id },
+        h(
+          'div',
+          { class: 'row' },
+          h('input', {
+            id: `var-${v.id}-name`,
+            class: 'grow',
+            maxlength: 24,
+            value: v.name,
+            title: 'Its name',
+            oninput: (ev) => change(v.id, (x) => (x.name = ev.target.value || 'Variable'), true),
+          }),
+          ...segButtons(
+            KINDS.map(([k, l]) => [k, l, { 'data-kind': k }]),
+            v.kind,
+            (k) =>
+              change(v.id, (x) => {
+                x.kind = k;
+                x.value = varOfKind(k, x.value);
+              }),
+            { grow: false },
+          ),
+          h(
+            'button',
+            {
+              class: 'danger',
+              title: 'Delete it',
+              onclick: () =>
+                confirm(`Delete the variable “${v.name}”?`) &&
+                setList(
+                  'vars',
+                  listOf('vars').filter((x) => x.id !== v.id),
+                ),
+            },
+            '✕',
+          ),
+        ),
+        h(
+          'div',
+          { class: 'row wrap ovvarvals' },
+          h('span', { class: 'dim small' }, 'Starting value'),
+          valueControl(v, v.value, `var-${v.id}-start`, (x, typing) => change(v.id, (y) => (y.value = varOfKind(y.kind, x)), typing)),
+          !prep && h('span', { class: 'dim small' }, 'Now'),
+          !prep &&
+            valueControl(
+              v,
+              now,
+              `var-${v.id}-now`,
+              (x, typing) => {
+                O.c.setVar(v.id, x, typing);
+                if (!typing && v.kind === 'flag') drawBody();
+              },
+              !can,
+            ),
+          !prep && !can && h('small', { class: 'dim' }, 'Change it on your turn'),
+          h('span', { class: 'grow' }),
+          toggle({
+            id: `var-${v.id}-show`,
+            on: v.show,
+            yes: `Shown to ${S.names.player}`,
+            no: `Not shown to ${S.names.player}`,
+            onclick: () => change(v.id, (x) => (x.show = !x.show)),
+          }),
+        ),
+      );
+    }),
   ];
 }
 

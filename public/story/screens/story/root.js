@@ -72,13 +72,18 @@ export function screenRoot(kit) {
         opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
       step && opt('question', `Ask ${S.names.player}`, 'Choices, a roll, a place, a target…', () => enter('ask')),
       step && opt('camera', 'Camera', 'Zoom in on something', () => enter('camera')),
+      step &&
+        !prep &&
+        S.camp &&
+        S.camp.vars.length > 0 &&
+        opt('notebook', 'Variables', `${S.camp.vars.length} the story keeps count of — their values now`, () => enter('vars')),
       step && m.points && opt('star', 'Award points', `${d.sheet.points || 0} so far`, () => enter('award')),
       step &&
         adventure &&
         opt('sword', 'Battle', d.battle ? `Paused in round ${d.battle.round}` : 'Pick the enemies and how hard it is', () => enter('battle')),
       section('Campaign'),
       opt('floppy-disk', 'Save / Load', 'Stages, rooms, cast, places, campaigns, games', () => c.saveLoad('stage')),
-      opt('map', 'Campaign overview', 'Map, title, hero, settings, ways between scenes', () => c.overview('map')),
+      opt('map', 'Campaign overview', 'Map, title, hero, settings, ways between scenes, endings, variables', () => c.overview('map')),
       playing &&
         opt(
           'workbench',

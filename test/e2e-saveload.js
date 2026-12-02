@@ -172,7 +172,7 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   await p.fill('#saveGameName', 'Night one');
   await p.click('#saveGameBtn');
   await p.click('#askReplace'); // the same name: replaced, when asked to
-  await x.until(async () => (await x.kept('games')).length === 1, { what: 'one game', timeout: 20000 });
+  await x.until(async () => (await x.kept('games')).filter((g) => !g.auto).length === 1, { what: 'one game', timeout: 20000 }); // (besides the games kept by themselves)
 
   /* ---- Files: this campaign exported, imported into a fresh browser, loaded with its pictures ---- */
   await hub('files');

@@ -154,7 +154,9 @@ suite('E2E-SETS', 3137, async (t) => {
   await D.p.click('#slTab-games');
   await D.p.fill('#saveGameName', 'Ash Lane, night two');
   await D.p.click('#saveGameBtn');
-  await D.until(async () => ((await D.kept('games'))[0] || {}).name === 'Ash Lane, night two', { what: 'the game to be kept' });
+  await D.until(async () => ((await D.kept('games')).filter((g) => !g.auto)[0] || {}).name === 'Ash Lane, night two', {
+    what: 'the game to be kept',
+  });
   const before = await D.state();
   await D.p.goto(t.base);
   await D.p.click('#continueGame');
