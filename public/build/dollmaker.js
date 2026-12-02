@@ -28,7 +28,7 @@ const ov = overlay('#dollmaker', draw),
   };
 /** Escape closes the character maker, like Close (in a field it only leaves the field); nothing behind it hears the key. */
 function keys(ev) {
-  if (ev.key !== 'Escape' || root().hidden) return;
+  if (ev.key !== 'Escape' || root().hidden || ev.defaultPrevented) return; // (a question over it took the key: core/overlay.js)
   ev.preventDefault();
   ev.stopImmediatePropagation();
   const a = document.activeElement;

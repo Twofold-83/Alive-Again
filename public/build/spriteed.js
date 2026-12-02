@@ -106,7 +106,7 @@ let warnedAt = 0;
 /** Escape closes the editor, like Close — a drawing not kept yet is asked about first (Escape again leaves it). In a
  * field, Escape only leaves the field. Nothing behind the editor hears the key. */
 function keys(ev) {
-  if (ev.key !== 'Escape' || root().hidden) return;
+  if (ev.key !== 'Escape' || root().hidden || ev.defaultPrevented) return; // (a question over it took the key: core/overlay.js)
   ev.preventDefault();
   ev.stopImmediatePropagation();
   const a = document.activeElement;
