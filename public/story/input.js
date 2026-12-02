@@ -16,6 +16,7 @@ import { topModal } from '../core/overlay.js';
 import { skipCut } from './cuts.js';
 import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity } from './director.js';
+import { stageDown, thingClick } from './actionbar.js';
 
 let drag = null;
 function stagePos(ev) {
@@ -42,6 +43,7 @@ function onPointerDown(ev) {
         .find((n) => n && n.dataset.id !== me.id);
       hit = (behind && app.draft.entities.find((x) => x.id === behind.dataset.id)) || hit;
     }
+    if (stageDown(ev, hit && hit !== me ? hit : null, p)) return; // the action bar's own: a right click, a long press
     if (app.ui.verb) {
       // an action was picked: this click says what it is about
       const verb = app.ui.verb;
@@ -86,6 +88,7 @@ function onPointerDown(ev) {
         rebuild();
       };
       if (app.draft.use) return reach(); // use the chosen item ON this
+      if (thingClick(hit, p, ev)) return; // the action bar's style asks on the stage (verb coin, context menu)
       if (hit.active && hit.active.verbs.length) return showThingMenu(hit, p, ev); // a clickable thing: what to do with it?
       if (isAdventure()) return toast('Pick an action under “Actions” first, then click what it is about');
       if (mods().inventory && playerMode() === 'free') return reach(); // reach for it

@@ -18,6 +18,7 @@ import { buildFoot } from './player.js';
 import { setRenderer, redraw, takeDirty } from './redraw.js';
 import { onCutsIdle } from './cuts.js';
 import { guidedCtx, showMap } from './director.js';
+import { renderDock } from './actionbar.js';
 
 /** The story screen draws itself from here on; after every cut too. */
 export function initView() {
@@ -47,6 +48,7 @@ export function render() {
   audio.setMood(scene.mood);
   renderChrome(takeDirty('chrome'));
   renderSheet();
+  renderDock(); // the Player's action bar under, over or beside the stage
   refreshInventory(); // open over the stage: it shows the story as it stands now
   if (mapOpen()) return; // the map covers the tools while it is open
   const key = panelKey();
@@ -73,6 +75,7 @@ function panelKey() {
     app.selInv,
     S.assets.length,
     S.settings.turnSeconds,
+    JSON.stringify(S.settings.actionUi),
     JSON.stringify(S.rules),
     stageTool(),
     app.ui.walkMode,

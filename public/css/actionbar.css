@@ -1,0 +1,834 @@
+/* The Player's action bar in an adventure (story/actionbar.js, actionbar-parts.js): ten styles, six colour themes,
+ * three sizes, under / over / beside the stage or with the tools; the verb coin and the context menu on the stage.
+ * The Minimal style is the Actions button of story.css, unchanged. Phone rules are in phone.css. */
+
+/* ---- the dock: where the bar sits around the stage ---- */
+#actionDock {
+  flex: none;
+  min-width: 0;
+}
+#left.ab-left,
+#left.ab-right {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+#left.ab-left {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+#left.ab-right {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#left.ab-left > *,
+#left.ab-right > * {
+  grid-column: 1 / -1;
+}
+#left.ab-left > #stageWrap,
+#left.ab-right > #actionDock {
+  grid-column: 2;
+  grid-row: 1;
+}
+#left.ab-right > #stageWrap,
+#left.ab-left > #actionDock {
+  grid-column: 1;
+  grid-row: 1;
+}
+#left.ab-left > #actionDock,
+#left.ab-right > #actionDock {
+  display: flex;
+  min-height: 0;
+}
+/* the bar holds the things carried: the sheet under the stage keeps only the stats and points */
+#left.ab-inv #sheet > .chip.label,
+#left.ab-inv #sheet > .chip.item,
+#left.ab-inv #sheet > span.dim {
+  display: none;
+}
+#left.ab-inv #sheet:not(:has(> .stat)) {
+  display: none;
+}
+.stage.aiming {
+  cursor: crosshair;
+}
+
+/* ---- colours: each theme names its own; the bar takes them ---- */
+.abar {
+  --ab-bg: #100e14;
+  --ab-face: #1d1a22;
+  --ab-well: #070609;
+  --ab-hi: #6f6979;
+  --ab-lo: #000;
+  --ab-ink: #9a93a8;
+  --ab-lit: #f3eedf;
+  --ab-acc: #d9a441;
+  --ab-accink: #140d02;
+  --ab-line: #d9a441;
+  --ab-done: #f3eedf;
+  --ab-fs: 20px;
+  --ab-tap: 30px;
+  --ab-slot: 42px;
+}
+.abar[data-theme='amber'] {
+  --ab-bg: #0d0903;
+  --ab-face: #1b1307;
+  --ab-well: #060402;
+  --ab-hi: #6b4a14;
+  --ab-ink: #b9822a;
+  --ab-lit: #ffdc94;
+  --ab-acc: #f0a830;
+  --ab-accink: #1a0f00;
+  --ab-line: #ffbf4d;
+  --ab-done: #ffe7b0;
+}
+.abar[data-theme='moss'] {
+  --ab-bg: #0b0f0b;
+  --ab-face: #151d15;
+  --ab-well: #050805;
+  --ab-hi: #4f6846;
+  --ab-ink: #84a072;
+  --ab-lit: #d8ecc0;
+  --ab-acc: #8fbf6a;
+  --ab-accink: #0b1406;
+  --ab-line: #b4d98f;
+  --ab-done: #e6f3d6;
+}
+.abar[data-theme='dusk'] {
+  --ab-bg: #0d0b18;
+  --ab-face: #1a1630;
+  --ab-well: #06050d;
+  --ab-hi: #5b5390;
+  --ab-ink: #9189c6;
+  --ab-lit: #ebe4ff;
+  --ab-acc: #a8b2e6;
+  --ab-accink: #0c0b1a;
+  --ab-line: #c3b8f2;
+  --ab-done: #f1ecf9;
+}
+.abar[data-theme='bone'] {
+  --ab-bg: #221d14;
+  --ab-face: #352d1f;
+  --ab-well: #15110b;
+  --ab-hi: #85744f;
+  --ab-lo: #0b0905;
+  --ab-ink: #c7b68b;
+  --ab-lit: #fff4d4;
+  --ab-acc: #e9d9a8;
+  --ab-accink: #221a0c;
+  --ab-line: #f0e2b8;
+  --ab-done: #fffaf0;
+}
+.abar[data-theme='ember'] {
+  --ab-bg: #120707;
+  --ab-face: #221010;
+  --ab-well: #080303;
+  --ab-hi: #6e302b;
+  --ab-ink: #b9685f;
+  --ab-lit: #f6cdb8;
+  --ab-acc: #d65a45;
+  --ab-accink: #1a0503;
+  --ab-line: #ef8f74;
+  --ab-done: #ffe1d2;
+}
+.abar[data-size='s'] {
+  --ab-fs: 17px;
+  --ab-tap: 26px;
+  --ab-slot: 34px;
+}
+.abar[data-size='l'] {
+  --ab-fs: 24px;
+  --ab-tap: 38px;
+  --ab-slot: 52px;
+}
+
+/* ---- the bar and what every style is made of ---- */
+.abar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  background: var(--ab-bg);
+  color: var(--ab-ink);
+  font-size: var(--ab-fs);
+  border-top: 2px solid var(--ab-hi);
+  border-bottom: 2px solid var(--ab-lo);
+  min-width: 0;
+}
+#actionDock .abar.ab-at-above {
+  border-top-color: var(--ab-lo);
+  border-bottom-color: var(--ab-hi);
+}
+.abar.off {
+  opacity: 0.6;
+}
+.abar.off button:disabled {
+  opacity: 1;
+}
+.abar button {
+  min-height: var(--ab-tap);
+  font-size: 1em;
+  color: var(--ab-ink);
+  background: var(--ab-face);
+  border-color: var(--ab-hi) var(--ab-lo) var(--ab-lo) var(--ab-hi);
+  padding: 0 10px;
+  line-height: 1;
+}
+.abar button:hover:not(:disabled) {
+  background: var(--ab-face);
+  color: var(--ab-lit);
+}
+.abar button:active:not(:disabled) {
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+}
+.abar button.on {
+  background: var(--ab-acc);
+  color: var(--ab-accink);
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+  text-shadow: none;
+}
+.abar button:focus-visible {
+  outline-color: var(--ab-acc);
+}
+.abar u {
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  line-height: 0.9;
+}
+.abar .abpx {
+  image-rendering: pixelated;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* the sentence line: what will happen, and what was chosen */
+.abline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: calc(var(--ab-fs) * 1.25);
+  color: var(--ab-line);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+  overflow: hidden;
+}
+.abline .abtext {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.abline.aim .abtext::after {
+  content: '_';
+  animation: abBlink 1s steps(1) infinite;
+}
+.abline.done .abtext {
+  color: var(--ab-done);
+}
+.abline.done .abtext::before {
+  content: '> ';
+  color: var(--ab-acc);
+}
+.abline.free .abtext {
+  font-style: italic;
+}
+.abar .abline .abclear {
+  min-height: 0;
+  height: calc(var(--ab-fs) * 1.1);
+  padding: 0 6px;
+  font-size: 0.8em;
+}
+@keyframes abBlink {
+  50% {
+    opacity: 0;
+  }
+}
+/* the things carried: slots, and the bag that opens them all */
+.abinv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--ab-slot));
+  grid-auto-rows: var(--ab-slot);
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.abar .abslot,
+.abar .abbag {
+  width: var(--ab-slot);
+  height: var(--ab-slot);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ab-well);
+  border: 2px solid;
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+}
+.abar .abslot img,
+.abar .abbag img,
+.abar .abheld img {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.abar .abslot.empty {
+  opacity: 0.55;
+}
+.abar .abslot.on {
+  background: var(--ab-face);
+  border-color: var(--ab-acc);
+  box-shadow: inset 0 0 0 1px var(--ab-lo);
+}
+.abar .abbag {
+  background: var(--ab-face);
+  border-color: var(--ab-hi) var(--ab-lo) var(--ab-lo) var(--ab-hi);
+}
+.abbody {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* ---- Folders ---- */
+.abfolders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.abar .abfolders button {
+  flex: 1 1 0;
+  min-width: max-content;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px);
+  border-bottom-width: 0;
+}
+.abar .abfolder.open {
+  background: var(--ab-well);
+  color: var(--ab-lit);
+}
+.abar .abfolder.has:not(.open) {
+  color: var(--ab-acc);
+}
+.abverbs.abopen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  padding: 6px;
+  margin-top: -6px;
+  background: var(--ab-well);
+  border: 2px solid;
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+}
+.abar.ab-folders .abinv {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--ab-slot);
+  overflow-x: auto;
+  justify-content: center;
+}
+
+/* ---- Classic verbs, Classic wide: words in three rows, flat until picked ---- */
+.abverbs.ab3 {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(4.6em, 1fr);
+  gap: 2px 8px;
+  flex: 1.5;
+  min-width: 0;
+}
+.abar .ab3 button,
+.abar .abrow button,
+.abar .abcol button {
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+.abar .ab3 button:hover:not(:disabled),
+.abar .abrow button:hover:not(:disabled),
+.abar .abcol button:hover:not(:disabled) {
+  background: var(--ab-face);
+  border-color: var(--ab-hi) var(--ab-lo) var(--ab-lo) var(--ab-hi);
+}
+.abar .ab3 button.on,
+.abar .abrow button.on,
+.abar .abcol button.on {
+  background: var(--ab-well);
+  color: var(--ab-acc);
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+  text-shadow: 1px 1px 0 #000;
+}
+.abar.ab-grid .abinv {
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, var(--ab-slot));
+  max-height: calc(var(--ab-slot) * 2 + 4px);
+  overflow-y: auto;
+  padding-left: 10px;
+  border-left: 2px solid var(--ab-lo);
+  box-shadow: -2px 0 0 var(--ab-hi);
+}
+.abverbs.abwide {
+  grid-auto-columns: 1fr;
+}
+.abverbs.abwide button {
+  text-align: center;
+}
+.abar.ab-wide .abinv {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--ab-slot);
+  overflow-x: auto;
+  padding-top: 6px;
+  border-top: 2px solid var(--ab-lo);
+  box-shadow: 0 -2px 0 var(--ab-hi);
+}
+
+/* ---- Verb coin, Context only: a strip with the line and the things carried ---- */
+.abar.ab-coin .abbody,
+.abar.ab-context .abbody {
+  align-items: center;
+}
+.abar.ab-coin .abline,
+.abar.ab-context .abline {
+  flex: 1;
+}
+.abar.ab-coin .abinv,
+.abar.ab-context .abinv,
+.abar.ab-row .abinv {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--ab-slot);
+  overflow-x: auto;
+}
+
+/* ---- Icon bar ---- */
+.abicons {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.abar .abicons > button {
+  width: calc(var(--ab-tap) * 1.9);
+  height: calc(var(--ab-tap) * 1.9);
+  padding: 4px 2px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.abar .abicons .abpx,
+.abar .abicons .abheld img {
+  width: 58%;
+  height: 58%;
+}
+.abar .abcap {
+  font-size: 0.62em;
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.abar[data-size='s'] .abicons .abcap {
+  display: none;
+}
+.abar .abicons .abheld {
+  margin-left: 10px;
+  background: var(--ab-well);
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+}
+.abar .abicons .abbag {
+  width: calc(var(--ab-tap) * 1.9);
+  height: calc(var(--ab-tap) * 1.9);
+}
+
+/* ---- Single row ---- */
+.abverbs.abrow {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  justify-content: safe center;
+}
+.abar.ab-row .abbody {
+  align-items: center;
+}
+
+/* ---- Side column ---- */
+#actionDock .abar.ab-side {
+  width: calc(var(--ab-fs) * 6.6);
+  height: 100%;
+  overflow-y: auto;
+  border-top: 0;
+  border-bottom: 0;
+}
+#actionDock .abar.ab-at-left {
+  border-right: 2px solid var(--ab-hi);
+}
+#actionDock .abar.ab-at-right {
+  border-left: 2px solid var(--ab-hi);
+}
+.abar.ab-side .abline {
+  min-height: calc(var(--ab-fs) * 2.6);
+  white-space: normal;
+}
+.abar.ab-side .abline .abtext {
+  white-space: normal;
+}
+.abverbs.abcol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.abar.ab-side .abinv {
+  grid-template-columns: repeat(2, var(--ab-slot));
+  justify-content: center;
+  padding-top: 6px;
+  border-top: 2px solid var(--ab-lo);
+  box-shadow: 0 -2px 0 var(--ab-hi);
+}
+
+/* ---- Typed commands ---- */
+.abprompt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 2px 8px;
+  background: var(--ab-well);
+  border: 2px solid;
+  border-color: var(--ab-lo) var(--ab-hi) var(--ab-hi) var(--ab-lo);
+}
+.abcaret {
+  color: var(--ab-acc);
+}
+.abar .abparse {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--ab-lit);
+  font-size: 1em;
+  caret-color: var(--ab-acc);
+  padding: 2px 0;
+}
+.abar .abparse::placeholder {
+  color: var(--ab-ink);
+  opacity: 0.7;
+}
+.abchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.abar .abchip {
+  min-height: calc(var(--ab-tap) * 0.85);
+  padding: 0 8px;
+  font-size: 0.85em;
+}
+.abar .abchip.thing {
+  color: var(--ab-line);
+}
+.abar .abchip.item {
+  color: var(--ab-lit);
+}
+.absep {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--ab-hi);
+  box-shadow: 1px 0 0 var(--ab-lo);
+}
+
+/* ---- the verb coin over the stage ---- */
+#verbs.verbcoin {
+  display: block;
+  width: 0;
+  height: 0;
+  padding: 0;
+  max-width: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.verbcoin .coinface {
+  position: absolute;
+  left: calc(var(--r) * -1 - var(--b) / 2 - 8px);
+  top: calc(var(--r) * -1 - var(--b) / 2 - 8px);
+  width: calc(var(--r) * 2 + var(--b) + 16px);
+  height: calc(var(--r) * 2 + var(--b) + 16px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 9, 12, 0.55) 0 32%, rgba(19, 17, 23, 0.9) 33% 100%);
+  border: 2px solid var(--hi);
+  box-shadow:
+    inset 0 0 0 2px #000,
+    0 6px 18px rgba(0, 0, 0, 0.6);
+  animation: coinIn 0.14s ease-out;
+}
+.verbcoin .cointitle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  max-width: calc(var(--r) * 1.3);
+  text-align: center;
+  font-weight: normal;
+  color: var(--accent);
+  text-shadow: 1px 1px 0 #000;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.verbcoin[data-hover]::after {
+  content: attr(data-hover);
+  position: absolute;
+  left: 0;
+  top: calc(var(--ab-fs, 20px) * 0.7);
+  translate: -50% 0;
+  white-space: nowrap;
+  color: var(--ink-hi);
+  font-size: var(--fs-15);
+  text-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+}
+.verbcoin .coinbtn {
+  position: absolute;
+  left: calc(var(--x) - var(--b) / 2);
+  top: calc(var(--y) - var(--b) / 2);
+  width: var(--b);
+  height: var(--b);
+  min-height: 0;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: coinIn 0.16s ease-out backwards;
+  animation-delay: var(--d);
+}
+.verbcoin .coinbtn .abpx {
+  width: 78%;
+  height: 78%;
+  image-rendering: pixelated;
+  object-fit: contain;
+  pointer-events: none;
+}
+.verbcoin .coinbtn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: #5c3f0c #f6d691 #f6d691 #5c3f0c;
+}
+.verbcoin .coincap {
+  display: none;
+}
+@keyframes coinIn {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+/* ---- the context menu ---- */
+#verbs.ctxmenu {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  min-width: 170px;
+}
+#verbs.ctxmenu button:not(.link) {
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verbcoin .coinface,
+  .verbcoin .coinbtn {
+    animation: none;
+  }
+  .abline.aim .abtext::after {
+    animation: none;
+  }
+}
+
+/* ---- the Director's screen: Story settings > The Player's controls ---- */
+.abprev {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.abplayout {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid;
+  border-color: var(--bevel-down);
+  background: var(--black);
+}
+.abplayout.abp-left,
+.abplayout.abp-right {
+  flex-direction: row;
+}
+.abplayout.abp-left .abar,
+.abplayout.abp-right .abar {
+  width: 38%;
+  flex: none;
+  border-top: 0;
+  border-bottom: 0;
+}
+.abpstage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  max-height: 210px;
+  overflow: visible;
+  background:
+    linear-gradient(#0000 58%, #2b2219 58% 60%, #4a3a28 60%) no-repeat,
+    repeating-linear-gradient(90deg, #2a2430 0 22px, #241f2a 22px 24px);
+  image-rendering: pixelated;
+}
+.abpstage.aiming {
+  cursor: crosshair;
+}
+.abpthing,
+.abphero {
+  position: absolute;
+  translate: -50% -100%;
+  width: 16%;
+  aspect-ratio: 1;
+  padding: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.abpthing:hover:not(:disabled) {
+  background: none;
+  filter: drop-shadow(0 0 2px var(--accent));
+}
+.abpthing img,
+.abphero img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  image-rendering: pixelated;
+}
+.abpthing[data-thing='door'] {
+  width: 13%;
+  aspect-ratio: 20 / 38;
+}
+.abphero {
+  left: 52%;
+  top: 92%;
+  width: 11%;
+  aspect-ratio: 1 / 2;
+  pointer-events: none;
+}
+.abptools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px dashed var(--line);
+}
+.abpmin {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.abpcoin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 2;
+}
+.abpcoin .coinbtn .abpx {
+  width: 74%;
+  height: 74%;
+}
+.abpmenu {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 140px;
+  padding: 5px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  translate: 0 -30%;
+}
+.abpmenu button:not(.link) {
+  text-align: left;
+  min-height: 26px;
+}
+.abstyles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.abstyles .abstyle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  text-align: left;
+}
+.abstyles .abstyle small {
+  color: var(--dim);
+  line-height: 1.05;
+}
+.abstyles .abstyle.on small {
+  color: inherit;
+}
+.abplaces {
+  flex-wrap: wrap;
+}
+.abthemes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.abthemes button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+}
+.abswatch {
+  display: inline-flex;
+  flex-direction: row;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #000;
+}
+.abswatch i {
+  width: 9px;
+  height: 18px;
+  background: var(--ab-bg);
+}
+.abswatch i:nth-child(2) {
+  background: var(--ab-ink);
+}
+.abswatch i:nth-child(3) {
+  background: var(--ab-line);
+}
+.abverbrow {
+  align-items: center;
+}
+.abverbrow .abword {
+  width: 5.2em;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.abverbrow input {
+  min-width: 0;
+}

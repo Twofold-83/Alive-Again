@@ -108,7 +108,7 @@ const TIMES = [
 ];
 
 export function screenRules(kit) {
-  const { p, c, S, code, head, doneBtn, note } = kit;
+  const { p, c, S, code, head, doneBtn, note, enter } = kit;
   head('Story settings', 'These apply from now on.');
   /** A story setting: sent to the server, kept here at once (what the Player is shown follows it). */
   const setting = (patch) => {
@@ -149,6 +149,14 @@ export function screenRules(kit) {
         h('span', {}, h('b', {}, 'The orange line on top'), ` — what ${S.names.player} did, written across the top of the stage`),
       ),
     ),
+    S.rules.type === 'adventure' &&
+      h(
+        'div',
+        { class: 'card', id: 'actionUiCard' },
+        h('h3', {}, 'The Player’s controls'),
+        note('How the actions look: from one “Actions” button to the classic verbs under the stage, a verb coin, typed commands…'),
+        h('button', { id: 'actionUiOpen', class: 'grow', onclick: () => enter('actionui') }, 'Choose how the actions look ▶'),
+      ),
     saveGameCard(kit),
     h(
       'div',
