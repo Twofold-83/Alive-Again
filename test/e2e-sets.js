@@ -41,6 +41,8 @@ suite('E2E-SETS', 3137, async (t) => {
   let s = await D.state();
   assert.equal(s.scenes.length, 2);
   const there = s.scenes[1];
+  /* the way to the room next door is on the stage at once (a change of the map reaches the stage it touches) */
+  assert.equal(await D.p.locator('#stage .exit').count(), 1);
   /* two ways out: one the Player sees, one they do not */
   for (const hide of [false, true]) {
     await D.opt('Mood');
@@ -49,14 +51,14 @@ suite('E2E-SETS', 3137, async (t) => {
     if (hide) await D.p.click('#exitVisible');
     await D.done();
   }
-  assert.equal(await D.p.locator('#stage .exit').count(), 2);
+  assert.equal(await D.p.locator('#stage .exit').count(), 3);
   assert.equal(await D.p.locator('#stage .exit.unseen').count(), 1, 'the Director sees the hidden sign faintly');
   await D.end();
   await P.p.waitForSelector('#foot input');
   await P.cutDone();
   assert.equal(await sel(P, ghostly).count(), 0, 'the Player does not see the invisible wardrobe');
   assert.equal(await sel(P, fridge).count(), 1);
-  assert.equal(await P.p.locator('#stage .exit').count(), 1, 'the Player sees only the visible way out');
+  assert.equal(await P.p.locator('#stage .exit').count(), 2, 'the Player sees only the visible ways out');
   {
     const ps = await P.state();
     assert(!ps.scene.entities.some((e) => e.id === ghostly), 'and is not even told it is there');

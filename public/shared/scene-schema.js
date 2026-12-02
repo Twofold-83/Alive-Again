@@ -10,7 +10,7 @@
  *          did      what the Player did (never sent back)      roll    the die of a turn (either side may roll)
  */
 import { str, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
-import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS } from './limits.js';
+import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS, MAX_EXITS } from './limits.js';
 import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
 import { cleanInspect } from './closeups.js';
@@ -249,10 +249,10 @@ export function cleanVarValues(v) {
 /* An exit is one end of a way between two scenes (see shared/campaign.js): its sign on this stage (x, y, label), whether it
  * is locked or hidden, where it leads (`to`: a scene of the map, or 'end:<ending id>'), the matching end in the scene it
  * leads to (`pair`), and where whoever comes in through it stands (`arrive`, null: beside the sign). */
-function cleanExits(v) {
+export function cleanExits(v) {
   const seen = new Set();
   return arr(v)
-    .slice(0, 12)
+    .slice(0, MAX_EXITS)
     .filter((x) => x && typeof x === 'object')
     .map((x) => {
       let id = str(x.id, 24) || uid();

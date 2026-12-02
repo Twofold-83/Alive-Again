@@ -1,6 +1,9 @@
-/* An exit: a way out of this scene to another one on the map. */
+/* An exit: a way out of this scene to another one on the map. On a scene of the map an exit is one end of a way
+ * between two scenes (shared/campaign.js): where it leads, and whether there is a way back, are changes of the map —
+ * the end it comes in by is made, moved or removed with it; its sign, lock and visibility belong to this stage. */
 import { h, add } from '../../core/dom.js';
 import { G } from '../guided.js';
+import { connected } from '../../shared/campaign.js';
 
 /** A new exit on the stage, and its screen. */
 export function newExit(kit) {
@@ -11,9 +14,22 @@ export function newExit(kit) {
 }
 
 export function screenExit(kit) {
-  const { p, c, d, S, setup, home, done, head, doneBtn, edit, field, toggle, label } = kit;
+  const { p, c, d, S, setup, home, done, head, doneBtn, edit, field, toggle, label, seg } = kit;
   const ex = d.exits.find((x) => x.id === G.step.exit);
   if (!ex) return kit.reroute();
+  const scenes = S.scenes || [],
+    mine = scenes.find((x) => x.id === d.sceneId) || null, // the scene of the map this stage is
+    target = scenes.find((x) => x.id === ex.to) || null,
+    far = mine && target && ex.pair ? (target.scene.exits || []).find((y) => y.id === ex.pair) : null,
+    back = far && far.hidden && far.locked ? 'one' : 'both';
+  /** Where it leads. On a scene of the map that is a change of the map: the end the way comes in by is made there (or
+   * moved, or with "One way" hidden and locked). A stage that is no scene of the map yet only points its sign. */
+  const leadTo = (to, how) => {
+    const sc = scenes.find((x) => x.id === to);
+    if (sc && (!ex.label || ex.label === 'Exit' || (target && ex.label === target.name))) ex.label = sc.name;
+    if (mine) c.mapOp({ op: 'link', from: mine.id, exit: { ...ex }, to, back: how, far: c.rid() });
+    else ex.to = to;
+  };
   head('Exit', 'Drag it on the stage to where the way out is.');
   add(
     p,
@@ -21,17 +37,21 @@ export function screenExit(kit) {
     label('Leads to'),
     h(
       'select',
-      {
-        id: 'exitTo',
-        onchange: edit((ev) => {
-          ex.to = ev.target.value;
-          const sc = (S.scenes || []).find((x) => x.id === ex.to);
-          if (sc && (!ex.label || ex.label === 'Exit')) ex.label = sc.name;
-        }),
-      },
+      { id: 'exitTo', onchange: edit((ev) => leadTo(ev.target.value, back)) },
       h('option', { value: '' }, '— choose a prepared scene —'),
-      (S.scenes || []).filter((x) => x.id !== d.sceneId).map((x) => h('option', { value: x.id, selected: ex.to === x.id }, x.name)),
+      scenes.filter((x) => x.id !== d.sceneId).map((x) => h('option', { value: x.id, selected: ex.to === x.id }, x.name)),
     ),
+    mine &&
+      target &&
+      seg(
+        [
+          ['both', 'Both ways', { title: `A way back from “${target.name}” too` }],
+          ['one', 'One way', { title: `No way back: the end in “${target.name}” is hidden and locked` }],
+        ],
+        back,
+        edit((v) => leadTo(ex.to, v)),
+        { id: 'exitBack', label: 'Way back' },
+      ),
     h(
       'div',
       { class: 'row' },
@@ -61,7 +81,7 @@ export function screenExit(kit) {
           class: 'grow',
           disabled: !ex.to,
           onclick: () => {
-            const doc = c.travelTo(ex.to);
+            const doc = c.travelTo(ex.to, ex); // through this exit: the hero arrives by the end it comes in by
             if (doc) done(`Traveling to “${doc.name}”`);
           },
         },
@@ -72,7 +92,9 @@ export function screenExit(kit) {
         {
           class: 'danger',
           onclick: edit(() => {
-            d.exits = d.exits.filter((x) => x !== ex);
+            /* a way between two scenes goes as a whole (both its ends); a sign of this stage alone, from the stage */
+            if (mine && connected(ex) && (mine.scene.exits || []).some((x) => x.id === ex.id)) c.mapOp({ op: 'unlink', id: mine.id, exitId: ex.id });
+            else d.exits = d.exits.filter((x) => x !== ex);
             home();
           }),
         },

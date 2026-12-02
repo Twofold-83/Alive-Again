@@ -55,7 +55,7 @@ function exitCard(kit) {
       id: 'travelYes',
       label: 'Yes, travel there',
       onclick: () => {
-        const doc = c.travelTo(ex.to);
+        const doc = c.travelTo(ex.to, ex); // through the exit they headed for: they arrive by the end it comes in by
         if (doc) done(`Traveling to “${doc.name}”`);
       },
     },

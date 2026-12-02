@@ -9,6 +9,7 @@ import { mod } from '../public/shared/stats.js';
 import { advance, syncClock } from './clock.js';
 import { startBattle } from './battle-server.js';
 import { submitPlayer } from './player-turn.js';
+import { stageWays } from './campaign.js';
 
 /* ---------- actions: what a client may ask for. Each takes (room, body, who) with who = { role, token }; who may ask,
  * whether the moment has passed, and telling both sides are settled for all of them in actions.js. ---------- */
@@ -33,7 +34,7 @@ export function modeOf(room) {
 /** The Director ends a turn: the whole scene they staged, steps included. */
 function submitDirector(room, body) {
   if (!room.tokens.player) throw fail(409, 'Waiting for the Player to join');
-  room.scene = cleanScene(body.scene || {}, room.scene);
+  room.scene = stageWays(room, cleanScene(body.scene || {}, room.scene)); // its ways are the map's
   const roll = rollDie(body.roll);
   if (roll) room.scene.roll = { by: 'director', ...roll };
   startBattle(room.scene); // a battle belongs to the Player from here on: it starts, or goes on after a pause
@@ -43,7 +44,7 @@ function submitDirector(room, body) {
  */
 export function actKeepStage(room, body) {
   if (!room.prep || room.test || room.turn !== 0) throw fail(400, 'That is only possible while preparing a campaign');
-  room.scene = cleanScene(body.scene || {}, room.scene);
+  room.scene = stageWays(room, cleanScene(body.scene || {}, room.scene));
   return { ok: true };
 }
 /**
@@ -71,7 +72,7 @@ export function actTest(room, body, who) {
   }
   if (who.role !== 'director') throw fail(403, 'Only the Director can do that');
   if (room.test || room.turn !== 0) return { ok: true, stale: true };
-  const stage = cleanScene(body.scene || {}, room.scene);
+  const stage = stageWays(room, cleanScene(body.scene || {}, room.scene));
   room.scene = stage;
   room.test = { scene: clone(stage) };
   return actSubmit(room, { turn: 0, scene: stage }, who);

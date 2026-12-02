@@ -50,6 +50,12 @@ export function restartDraft(scene) {
   noteChange();
   saveDraft();
 }
+/** The stage was changed by something Undo must not take back (a change of the map reached the ways of its scene):
+ * Undo starts over from the stage as it is now. */
+export function restartUndo() {
+  history.reset();
+  noteChange();
+}
 /** Forget the kept draft: what was just carried out must not come back with it. */
 export function dropSavedDraft() {
   unsaved = false;

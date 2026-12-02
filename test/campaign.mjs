@@ -28,6 +28,10 @@ import {
   setVar,
   startVars,
   campName,
+  applyMapOp,
+  travellers,
+  putPlace,
+  endsFacing,
 } from '../public/shared/campaign.js';
 
 const DOLL = 'd:h552.t359.a201.l133';
@@ -402,4 +406,189 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
   assert.deepEqual([s2.camp.hero.asset, s2.camp.hero.sheet.attrs.str, s2.camp.name], [DOLL, 15, 'T'], 'the campaign’s hero is the one on its stage');
   assert.deepEqual(s2.later, {});
 }
+/* ---------- changes of the map: one operation at a time, on the map and on the stages that show its scenes ---------- */
+{
+  const doc = (id, mx, props = {}) => ({ id, name: id.toUpperCase(), mx, my: 0.5, scene: scene({ sceneId: id, ...props }), variants: [] });
+  const map = [doc('a', 0.2), doc('b', 0.8)];
+  const ends = (id) => map.find((d) => d.id === id).scene.exits;
+  const stage = scene({ sceneId: 'a' }); // the stage shows A (the Director's draft): it follows every change of A's ways
+  const ctx = { stages: [stage], camp: newCamp({ start: 'b' }) };
+  /* bug B2: a room next door, then the stage (which knew nothing of it) is saved into its scene: the way stays whole */
+  applyMapOp(map, { op: 'add', doc: { id: 'c', name: 'Cellar', mx: 0.2, my: 0.9, scene: scene() } }, ctx);
+  const t = applyMapOp(map, { op: 'connect', a: 'a', b: 'c', ends: { a: { id: 'ac' }, b: { id: 'ca' } } }, ctx);
+  assert.deepEqual([...t].sort(), ['a', 'c']);
+  assert.deepEqual([ends('a')[0].to, ends('a')[0].pair, ends('c')[0].to, ends('c')[0].pair, ends('a')[0].label], ['c', 'ca', 'a', 'ac', 'Cellar']);
+  near(ends('a')[0], endsFacing(map[0], map[2]).a, 'the end faces the other scene on the map');
+  assert.deepEqual(
+    stage.exits.map((x) => [x.id, x.to, x.pair]),
+    [['ac', 'c', 'ca']],
+    'the stage showing A has the new way at once',
+  );
+  const stale = scene({ sceneId: 'a', exits: [] });
+  applyMapOp(map, { op: 'stageInto', id: 'a', scene: stale }, ctx);
+  assert.deepEqual(
+    ends('a').map((x) => x.id),
+    ['ac'],
+    'a stage that never had the way cannot take it away',
+  );
+  applyMapOp(map, { op: 'connect', a: 'a', b: 'c', ends: { a: { id: 'zz' }, b: { id: 'yy' } } }, ctx);
+  assert.equal(ends('a').length, 1, 'connecting what is connected changes nothing');
+  /* the stage owns its signs: moved and relabelled there, written into the scene */
+  stage.exits[0] = { ...stage.exits[0], x: 0.5, label: 'Trapdoor', to: 'b', pair: 'nope' };
+  stage.exits.push({ id: 'sign', to: '', label: 'Painted door', x: 0.3, y: 0.5, locked: false, hidden: false, pair: '', arrive: null });
+  applyMapOp(map, { op: 'stageInto', id: 'a', scene: stage }, ctx);
+  assert.deepEqual(
+    ends('a').map((x) => [x.id, x.to, x.pair, x.label, x.x]),
+    [
+      ['ac', 'c', 'ca', 'Trapdoor', 0.5],
+      ['sign', '', '', 'Painted door', 0.3],
+    ],
+    'where a way leads is the map’s; its sign is the stage’s',
+  );
+  assert.deepEqual([stage.exits[0].to, stage.exits[0].pair], ['c', 'ca'], 'and the stage is put right');
+  /* an exit's "Leads to": the far end is made, moved, or made one way */
+  applyMapOp(map, { op: 'link', from: 'a', exit: { id: 'sign', label: 'Painted door', x: 0.3, y: 0.5 }, to: 'b', back: 'both', far: 'f1' }, ctx);
+  let far = ends('b').find((y) => y.id === 'f1');
+  assert.deepEqual([far.to, far.pair, far.hidden, far.locked, far.label], ['a', 'sign', false, false, 'A']);
+  assert.deepEqual([ends('a')[1].to, ends('a')[1].pair, stage.exits[1].to, stage.exits[1].pair], ['b', 'f1', 'b', 'f1']);
+  applyMapOp(map, { op: 'link', from: 'a', exit: { id: 'sign' }, to: 'b', back: 'one', far: 'f9' }, ctx);
+  far = ends('b').find((y) => y.id === 'f1');
+  assert.deepEqual([ends('b').length, far.hidden, far.locked], [1, true, true], 'one way: the end it comes in by is hidden and locked');
+  applyMapOp(map, { op: 'link', from: 'a', exit: { id: 'sign' }, to: 'b', back: 'both', far: 'f9' }, ctx);
+  assert.deepEqual([ends('b')[0].hidden, ends('b')[0].locked], [false, false], 'both ways again');
+  applyMapOp(map, { op: 'link', from: 'a', exit: { id: 'sign' }, to: 'c', back: 'both', far: 'f2' }, ctx);
+  assert.equal(ends('b').length, 0, 'leading elsewhere: the old far end goes');
+  assert.deepEqual(
+    ends('c').map((y) => [y.id, y.pair]),
+    [
+      ['ca', 'ac'],
+      ['f2', 'sign'],
+    ],
+  );
+  /* a new sign made on the stage, linked before the stage was ever saved */
+  stage.exits.push({ id: 'new', to: '', label: 'Exit', x: 0.9, y: 0.6, locked: true, hidden: false, pair: '', arrive: null });
+  applyMapOp(map, { op: 'link', from: 'a', exit: stage.exits[2], to: 'b', back: 'both', far: 'f3' }, ctx);
+  assert.deepEqual([ends('a').find((x) => x.id === 'new').locked, ends('b')[0].pair], [true, 'new'], 'it goes on the map as the stage has it');
+  /* removing a way removes both ends, from the map and the stage */
+  applyMapOp(map, { op: 'unlink', id: 'a', exitId: 'new' }, ctx);
+  assert.deepEqual([ends('b').length, stage.exits.some((x) => x.id === 'new'), ends('a').some((x) => x.id === 'new')], [0, false, false]);
+  /* one end's fields, locking and parting two scenes */
+  applyMapOp(map, { op: 'end', id: 'c', exitId: 'ca', fields: { arrive: { x: 0.4, y: 0.7 }, hidden: true, to: 'b' } }, ctx);
+  assert.deepEqual(
+    [ends('c')[0].arrive, ends('c')[0].hidden, ends('c')[0].to],
+    [{ x: 0.4, y: 0.7 }, true, 'a'],
+    'where it leads is no field of an end',
+  );
+  applyMapOp(map, { op: 'lock', a: 'a', b: 'c', locked: true }, ctx);
+  assert(
+    ends('a')
+      .filter((x) => x.to === 'c')
+      .every((x) => x.locked) && ends('c').every((y) => y.locked),
+  );
+  assert(
+    stage.exits.filter((x) => x.to === 'c').every((x) => x.locked),
+    'locked on the stage too',
+  );
+  applyMapOp(map, { op: 'disconnect', a: 'a', b: 'c' }, ctx);
+  assert.deepEqual([ends('a').filter((x) => x.to === 'c').length, ends('c').length, stage.exits.length], [0, 0, 0]);
+  /* arranging, naming, copying, the start, deleting */
+  applyMapOp(map, { op: 'connect', a: 'a', b: 'b', ends: { a: { id: 'ab' }, b: { id: 'ba' } } }, ctx);
+  applyMapOp(map, { op: 'rename', id: 'b', name: '  Hall ' }, ctx);
+  applyMapOp(map, { op: 'move', id: 'b', mx: 2, my: 0.25 }, ctx);
+  assert.deepEqual([map[1].name, map[1].mx, map[1].my], ['Hall', 1, 0.25]);
+  applyMapOp(map, { op: 'dup', id: 'b', newId: 'b2', mx: 0.6, my: 0.6 }, ctx);
+  assert.deepEqual([map[3].name, map[3].scene.sceneId, map[3].scene.exits.length], ['Hall (copy)', 'b2', 0], 'a copy starts unconnected');
+  applyMapOp(map, { op: 'start', id: 'b2' }, ctx);
+  assert.equal(ctx.camp.start, 'b2');
+  applyMapOp(map, { op: 'delete', id: 'b' }, ctx);
+  assert.deepEqual([map.length, ends('a').length, stage.exits.length], [3, 0, 0], 'the ways into a deleted scene go with it');
+  applyMapOp(map, { op: 'delete', id: 'b2' }, ctx);
+  assert.equal(ctx.camp.start, '', 'and the start, if it was');
+  /* variations of a scene */
+  applyMapOp(map, { op: 'variant', id: 'a', variant: { id: 'v1', name: 'After the fire', at: 5, scene: scene({ backdrop: 'b:ruins' }) } }, ctx);
+  assert.deepEqual(
+    [map[0].variants[0].name, map[0].variants[0].scene.backdrop, map[0].variants[0].scene.sceneId],
+    ['After the fire', 'b:ruins', 'a'],
+  );
+  for (let i = 0; i < 9; i++) applyMapOp(map, { op: 'variant', id: 'a', variant: { id: 'w' + i, scene: scene() } }, ctx);
+  assert.equal(map[0].variants.length, 8, 'a scene keeps 8 variations');
+  applyMapOp(map, { op: 'variantDrop', id: 'a', variantId: 'w8' }, ctx);
+  assert.equal(map[0].variants.length, 7);
+  /* scenes with the ways among them: as many as fit; ways to scenes left out go */
+  const place = [doc('p1', 0.1), doc('p2', 0.3), doc('p3', 0.5)];
+  place[0].scene.exits = [
+    { id: 'x', to: 'p2', pair: 'y', label: 'P2', x: 0.9, y: 0.6 },
+    { id: 'x3', to: 'p3', pair: 'z', label: 'P3', x: 0.1, y: 0.6 },
+    { id: 'out', to: 'elsewhere', label: 'Gone', x: 0.5, y: 0.9 },
+  ];
+  place[1].scene.exits = [{ id: 'y', to: 'p1', pair: 'x', label: 'P1', x: 0.1, y: 0.6 }];
+  place[2].scene.exits = [{ id: 'z', to: 'p1', pair: 'x3', label: 'P1', x: 0.9, y: 0.6 }];
+  const big = Array.from({ length: 35 }, (_, i) => doc('m' + i, 0.5));
+  map.push(...big); // 37 scenes: room for three more
+  applyMapOp(map, { op: 'addScenes', scenes: [place[0], place[1], doc('m0', 0.2), place[2]].slice(0, 2) }, ctx);
+  const p1 = map.find((d) => d.id === 'p1');
+  assert.deepEqual(
+    p1.scene.exits.map((x) => [x.id, x.to, x.pair]),
+    [['x', 'p2', 'y']],
+    'the ways among them stay, paired; the rest go',
+  );
+  assert.throws(() => applyMapOp(map, { op: 'addScenes', scenes: [doc('m0', 0.1)] }, ctx), /already/, 'ids come new');
+  applyMapOp(map, { op: 'addScenes', scenes: [doc('q1', 0.1), doc('q2', 0.1)] }, ctx);
+  assert.equal(map.length, 40, 'only what fits on the map');
+  assert.throws(() => applyMapOp(map, { op: 'add', doc: { id: 'one-more', scene: scene() } }, ctx), /holds 40 scenes/);
+  /* refusals say why */
+  map.splice(3); // A, Cellar, and P1, P2
+  assert.throws(() => applyMapOp(map, { op: 'connect', a: 'a', b: 'gone', ends: {} }, ctx), /not on the map/);
+  assert.throws(() => applyMapOp(map, { op: 'connect', a: 'a', b: 'c', ends: {} }, ctx), /incomplete/, 'a new end needs its id');
+  assert.throws(() => applyMapOp(map, { op: 'twirl' }, ctx), /no change of the map/);
+  map[1].scene.exits = Array.from({ length: 12 }, (_, i) => ({ id: 'k' + i, to: '', label: 'Exit', x: 0.5, y: 0.5 }));
+  assert.throws(
+    () => applyMapOp(map, { op: 'connect', a: 'a', b: 'c', ends: { a: { id: 'q' }, b: { id: 'r' } } }, ctx),
+    /no room for another way out/,
+  );
+  assert.equal(ends('a').length, 0, 'and nothing is half done');
+}
+
+/* ---------- the stage goes to another scene: the place comes whole; who goes along with the hero ---------- */
+{
+  const here = scene({
+    backdrop: 'b:hall',
+    start: { x: 0.33, y: 0.81 },
+    dark: 2,
+    sceneId: 'a',
+    exits: [{ id: 'e', to: 'b', label: 'B', x: 0.9, y: 0.6 }],
+  });
+  putPlace(here, scene({ backdrop: 'b:cellar', sceneId: 'b' }));
+  assert.deepEqual(
+    [here.backdrop, here.start, here.dark, here.sceneId, here.exits],
+    ['b:cellar', null, 0, 'b', []],
+    'nothing of the place left behind',
+  );
+  const sc = scene({
+    entities: [
+      newEntity('p:hero', { id: 'hero' }),
+      newEntity('p:sword', { id: 'sword', tie: { to: 'hero', dx: 0, dy: 0 } }),
+      newEntity('p:dog', { id: 'dog', follow: true }),
+      newEntity('p:collar', { id: 'collar', tie: { to: 'dog', dx: 0, dy: 0 } }),
+      newEntity('p:table', { id: 'table' }),
+    ],
+  });
+  assert.deepEqual(
+    travellers(sc).map((e) => e.id),
+    ['sword', 'dog', 'collar'],
+  );
+  assert.deepEqual(
+    travellers(sc, false).map((e) => e.id),
+    ['sword'],
+    'without the followers: only what the hero carries',
+  );
+  /* "changes kept": the scene left is kept without whoever went along */
+  const map = [{ id: 'a', name: 'A', mx: 0.5, my: 0.5, scene: scene({ sceneId: 'a' }), variants: [] }];
+  applyMapOp(map, { op: 'stageInto', id: 'a', scene: sc, without: travellers(sc).map((e) => e.id) });
+  assert.deepEqual(
+    map[0].scene.entities.map((e) => e.id),
+    ['hero', 'table'],
+  );
+}
+
 console.log('CAMPAIGN OK');

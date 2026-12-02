@@ -606,6 +606,60 @@ try {
     o.ctl.abort();
     q.ctl.abort();
   }
+  /* ---------- the map changes one operation at a time, and no stage ever shows half a way ---------- */
+  {
+    const T = 'map-preparer-0001';
+    const made = await post('/api/rooms', { token: T, name: 'Mia', mode: 'prep', type: 'free' });
+    const q = listen(made.code, T);
+    let s = await until(q, (x) => x.code === made.code, 'the story being prepared');
+    const A = s.scenes[0].id,
+      act = (type, data) => post(`/api/rooms/${made.code}/act`, { token: T, type, ...data }),
+      op = (o) => act('mapOp', { op: o });
+    assert.equal((await op({ op: 'add', doc: { id: 'cellar', name: 'Cellar', mx: 0.5, my: 0.9, scene: { backdrop: 'b:cellar' } } })).ok, true);
+    assert.equal((await op({ op: 'connect', a: A, b: 'cellar', ends: { a: { id: 'down' }, b: { id: 'up' } } })).ok, true);
+    s = await until(q, (x) => x.scenes.length === 2 && x.scene.exits.length === 1, 'the way, on the map and on the stage');
+    assert.deepEqual([s.scene.exits[0].id, s.scene.exits[0].to, s.scene.exits[0].pair], ['down', 'cellar', 'up']);
+    assert.deepEqual(
+      s.scenes[1].scene.exits.map((y) => [y.id, y.to, y.pair]),
+      [['up', A, 'down']],
+    );
+    assert.equal(s.camp.mapRev, 2);
+    /* a stage kept without the way (a copy from before it was made): the way stays, the sign is the stage's */
+    const old = { ...s.scene, exits: [{ id: 'down', to: 'elsewhere', pair: '', label: 'Stairs', x: 0.2, y: 0.9 }] };
+    assert.equal((await act('keepStage', { scene: { ...old, exits: [] } })).ok, true);
+    assert.equal((await act('keepStage', { scene: old })).ok, true);
+    assert.equal((await op({ op: 'rename', id: 'cellar', name: 'Deep cellar' })).ok, true);
+    s = await until(q, (x) => x.scenes[1].name === 'Deep cellar', 'the new name');
+    assert.deepEqual([s.scene.exits.length, s.scene.exits[0].to, s.scene.exits[0].label], [1, 'cellar', 'Stairs']);
+    /* a change that cannot be made says why, and changes nothing */
+    const no = await op({ op: 'connect', a: A, b: 'nowhere', ends: { a: { id: 'x1' }, b: { id: 'y1' } } });
+    assert.deepEqual([no.status, /not on the map/.test(no.error)], [400, true]);
+    assert.equal((await op({ op: 'twirl' })).status, 400);
+    assert.equal((await op({ op: 'unlink', id: 'cellar', exitId: 'up' })).ok, true);
+    s = await until(q, (x) => !x.scene.exits.length, 'the way gone from both scenes and the stage');
+    assert.deepEqual([s.scenes[0].scene.exits.length, s.scenes[1].scene.exits.length], [0, 0]);
+    q.ctl.abort();
+    /* a story being played: only the Director changes the map; a turn's stage shows the ways its scene has */
+    const P = await pair('map-director-0002', 'map-player-00002');
+    const pop = (tok, o) => P.act(tok, 'mapOp', { op: o });
+    assert.equal((await pop('map-player-00002', { op: 'add', doc: { id: 'yard', scene: {} } })).status, 403);
+    assert.equal((await pop('map-director-0002', { op: 'add', doc: { id: 'yard', name: 'Yard', scene: {} } })).ok, true);
+    assert.equal((await pop('map-director-0002', { op: 'add', doc: { id: 'shed', name: 'Shed', scene: {} } })).ok, true);
+    assert.equal((await pop('map-director-0002', { op: 'connect', a: 'yard', b: 'shed', ends: { a: { id: 'door' }, b: { id: 'back' } } })).ok, true);
+    await P.act('map-director-0002', 'submit', {
+      turn: 0,
+      scene: {
+        sceneId: 'yard',
+        heroId: 'hero',
+        entities: [{ id: 'hero', asset: 'p:hero' }],
+        exits: [{ id: 'gate', to: '', label: 'Gate', x: 0.1, y: 0.5 }],
+      },
+    });
+    const ps = await until(P.p, (x) => x.turn === 1, 'the turn');
+    assert.deepEqual(ps.scene.exits.map((x) => x.id).sort(), ['door', 'gate'], 'the way the map has is on the stage, with the stage’s own sign');
+    assert.equal(ps.scene.exits.find((x) => x.id === 'door').pair, undefined, 'the Player is not told how ways pair up');
+    P.close();
+  }
   console.log('PROTOCOL OK');
 } finally {
   srv.kill();

@@ -8,14 +8,14 @@ import { assetName } from '../core/catalog.js';
 import { rid, toast, $, clone, clamp, h, download } from '../core/dom.js';
 import { dropTrack, trackEnd, autoTrack } from './tracks.js';
 import { audio } from '../core/audio.js';
-import { pen, mods, hero, directing, app, isPrep } from '../core/state.js';
+import { pen, mods, hero, directing, app, isPrep, isTesting, markPending, settlePending } from '../core/state.js';
 import { act, send } from '../core/net.js';
 import { kept, workingOn, workOn, getPictures } from '../core/kept.js';
-import { campaignOf, heroFrom } from '../shared/campaign.js';
+import { campaignOf, heroFrom, applyMapOp, arrival, heroSpot, nearestStandable, travellers, putPlace } from '../shared/campaign.js';
 import { uid } from '../shared/clean.js';
 import { keepCampaign, keepGame } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
-import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft } from './draft.js';
+import { canUndo, undo, changed, changedQuiet, rebuild, saveDraft, restartDraft, restartUndo } from './draft.js';
 import { stepEmpty, nextStep, resetStep, clearSteps, gotoStep, finalScene } from './steps.js';
 import { previewCut, testPlay } from './turn.js';
 import { shareLink } from '../shell/invite.js';
@@ -98,8 +98,12 @@ export const guidedCtx = {
     return campaign; // preparing a campaign: save, save as, load
   },
   testPlay,
-  useScene,
-  travelTo: (id) => travelTo(id),
+  /** Go to a scene of the map: while preparing it opens as it was saved; otherwise the story moves there. */
+  useScene: (doc) => useScene(doc, { open: preparing() }),
+  /** The story travels to a scene through an exit (`via`, an exit of the stage). */
+  travelTo: (id, via) => travelTo(id, via),
+  /** One change of the map (shared/campaign.js applyMapOp): false, with a word why, when it cannot be made. */
+  mapOp: (op) => mapOp(op),
   rid,
   select(id) {
     app.selId = id || null;
@@ -149,76 +153,104 @@ export const guidedCtx = {
 function blankHero() {
   return newEntity((hero(app.S.scene) || { asset: HERO_ASSET }).asset, { id: 'hero', y: 0.8 });
 }
-/** Bring a scene from the map on the stage, as part of the current step. The hero stays who they are, with what they hold. */
-function useScene(doc) {
+/** Preparing a campaign (not trying it out): a scene opens as it was saved, it is not travelled to. */
+const preparing = () => isPrep() && !isTesting();
+
+let mapChain = Promise.resolve();
+/** Every change of the map sent so far has been answered. */
+export const mapSent = () => mapChain;
+/**
+ * One change of the map (shared/campaign.js applyMapOp): made at once on this screen — the story's map, and the stage
+ * being made when the change reaches the ways of its scene (Undo then starts over: it must not bring back a way the map
+ * no longer has) — and sent to the story, one change after the other. False, with a word why, when it cannot be made.
+ */
+function mapOp(op) {
+  const scenes = clone(app.S.scenes || []),
+    d = directing() && app.draft ? app.draft : null,
+    before = d && JSON.stringify(d.exits);
+  try {
+    applyMapOp(scenes, op, { camp: app.S.camp, stages: d ? [d] : [] });
+  } catch (e) {
+    toast(e.message);
+    return false;
+  }
+  app.S.scenes = scenes;
+  markPending('scenes', scenes); // shown at once; a state already on its way must not take it back
+  if (d && JSON.stringify(d.exits) !== before) {
+    restartUndo();
+    saveDraft();
+  }
+  mapChain = mapChain
+    .then(() => act('mapOp', { op }, 3))
+    .catch((e) => toast(e.message))
+    .finally(() => settlePending('scenes', scenes));
+  return true;
+}
+
+/**
+ * The stage goes to a scene of the map, as part of the step being made. The hero stays who they are, with what they
+ * carry, and whoever goes along with them comes too (`follow`). It is a transition, as when the story travels: the hero
+ * arrives where the way they come in by says (shared/campaign.js arrival) — the end paired with `o.via` (the exit taken),
+ * else the way back to the scene left, else the scene's own spot for the hero. `o.open`: the scene is opened to be
+ * prepared, exactly as it was saved — the hero stands where the scene has them, and nobody comes along.
+ */
+function useScene(doc, o = {}) {
+  const from = app.draft.sceneId;
   keepPlace(doc.id);
-  const src = doc.scene,
+  const src = normScene(clone(doc.scene)),
     me = hero(app.draft),
-    at = src.entities.find((e) => e.id === src.heroId),
-    carried = me ? app.draft.entities.filter((e) => e.tie && e.tie.to === me.id) : [],
-    cameFrom = app.draft.sceneId;
-  Object.assign(app.draft, {
-    backdrop: src.backdrop,
-    mood: src.mood,
-    weather: src.weather,
-    dark: src.dark || 0,
-    level: clone(src.level),
-    drawing: clone(src.drawing || []),
-    exits: clone(src.exits || []),
-    sceneId: doc.id,
-    tracks: [],
-    cam: null,
-  });
-  const ids = new Map(src.entities.map((e) => [e.id, e.id === src.heroId && me ? me.id : rid()])); // ties keep pointing at the right thing
-  app.draft.entities = withNewIds(
-    clone(src.entities.filter((e) => e.id !== src.heroId && !(me && e.tie && e.tie.to === src.heroId))), // what the hero holds comes from the hero on stage
-    ids,
-  );
+    going = me ? travellers(app.draft, !o.open) : [],
+    coming = new Set(going.map((e) => e.id));
+  putPlace(app.draft, src); // the place, whole: nothing of the one left behind stays (its starting point neither)
+  Object.assign(app.draft, { sceneId: doc.id, tracks: [], cam: null });
+  /* the scene's own things keep their ids: one that went along and comes back is there once */
+  const own = src.entities.filter((e) => e.id !== src.heroId && !coming.has(e.id) && !(me && e.tie && e.tie.to === src.heroId)),
+    ids = new Map(own.map((e) => [e.id, me && e.id === me.id ? rid() : e.id]));
+  for (const e of going) ids.set(e.id, e.id); // a thing tied to one who comes along stays tied to them
+  app.draft.entities = withNewIds(own, ids);
   for (const e of app.draft.entities) e.say = '';
   if (me) {
-    const door = cameFrom && app.draft.exits.find((x) => x.to === cameFrom); // arrive at the way back to where they came from
-    if (src.start) {
-      me.x = src.start.x; // the scene's own starting point comes first
-      me.y = src.start.y;
-    } else if (door) {
-      me.x = clamp(door.x + (door.x < 0.5 ? 0.08 : -0.08), 0.04, 0.96);
-      me.y = clamp(door.y + (door.y < 0.3 ? 0.14 : 0.05), 0.1, 1);
-    } else if (at) {
-      me.x = at.x;
-      me.y = at.y;
-    }
-    app.draft.entities.push(me, ...carried);
+    const spot = o.open ? heroSpot(src) : arrival(src, from, o.via);
+    Object.assign(me, { x: spot.x, y: spot.y });
+    /* whoever goes along stands beside the hero, a little behind (what anyone carries goes with them) */
+    let n = 0;
+    for (const e of going)
+      if (!e.tie || !(e.tie.to === me.id || coming.has(e.tie.to))) {
+        const k = ++n,
+          side = k % 2 ? -1 : 1,
+          step = Math.ceil(k / 2);
+        Object.assign(e, nearestStandable(src, { x: clamp(spot.x + side * 0.06 * step, 0.03, 0.97), y: clamp(spot.y - 0.03 * step, 0.1, 0.98) }));
+      }
+    app.draft.entities.push(me, ...going);
   }
   app.selId = null;
   rebuild();
 }
 /**
- * Saved stage-sets (Story settings): when the story leaves a scene of the map, the scene is kept as it stands —
- * an opened fridge is still open when the story comes back. The hero and what they hold go with the story.
+ * "Changes kept" (Saved stage-sets, Story settings): when the story leaves a scene of the map, the scene is kept as it
+ * stands — an opened fridge is still open when the story comes back. The hero stays at their spot in the place, and
+ * whoever goes along with them is not left behind in it. The ways between scenes stay as the map has them.
  */
 function keepPlace(nextId) {
   const id = app.draft.sceneId;
   if (!app.S.settings.keepSets || !id || id === nextId) return;
-  const scenes = clone(app.S.scenes || []),
-    doc = scenes.find((s) => s.id === id);
+  const doc = (app.S.scenes || []).find((s) => s.id === id);
   if (!doc) return;
   const now = stageCopy(),
-    me = hero(now);
-  if (me && doc.scene) {
-    const was = hero(normScene(clone(doc.scene)));
-    if (was) Object.assign(me, { x: was.x, y: was.y }); // where the hero stood in the place, not where they left it
-  }
-  doc.scene = Object.assign(now, { sceneId: id, exits: now.exits, start: now.start });
-  putScenes(scenes);
+    me = hero(now),
+    was = doc.scene && hero(normScene(clone(doc.scene)));
+  if (me && was) Object.assign(me, { x: was.x, y: was.y }); // where the hero stood in the place, not where they left it
+  mapOp({ op: 'stageInto', id, scene: now, without: travellers(app.draft).map((e) => e.id) });
 }
-/** The Player goes through an exit: bring in the scene behind it with a "Traveling to" moment. */
-function travelTo(sceneId) {
+/** The Player goes through an exit (`via`, of the scene the story is in): the scene behind it comes in with a
+ * "Traveling to" moment, and the hero arrives by the way they come in. */
+function travelTo(sceneId, via) {
   const doc = (app.S.scenes || []).find((d) => d.id === sceneId);
   if (!doc) {
     toast('That exit does not lead to a prepared scene yet — connect it on the map');
     return null;
   }
-  useScene(doc);
+  useScene(doc, { via });
   app.draft.travel = doc.name;
   app.draft.exit = null;
   rebuild();
@@ -247,16 +279,13 @@ export function showMap() {
   openMap({
     code: app.code,
     names: app.S.names,
-    scenes: clone(app.S.scenes || []),
+    scenes: () => app.S.scenes || [],
+    op: mapOp,
     blankHero,
     toast,
     stage: can ? stageCopy : null,
     sceneId: () => (can ? app.draft.sceneId : app.S.scene.sceneId),
-    save: (scenes) => {
-      app.S.scenes = clone(scenes);
-      return send('saveScenes', { scenes });
-    },
-    use: can ? useScene : null,
+    use: can ? (doc) => useScene(doc, { open: preparing() }) : null,
     keepCampaign: keepMapCampaign,
     bringPictures,
     useInfo: can ? (info) => guidedCtx.setInfo({ ...info }) : null,
@@ -276,19 +305,17 @@ export function showMap() {
 }
 
 /* ---------- preparing a campaign: the map and the stage being worked on, kept on this device under a name ---------- */
-/** The stage belongs on the map: its scene there is brought up to date, or it is added as a new one. */
+/** The stage belongs on the map: written into its scene there (the ways between scenes stay as the map has them), or
+ * added to the map as a new scene. Returns the map. */
 function stageOnMap() {
-  const scenes = clone(app.S.scenes || []),
-    scene = stageCopy();
-  let doc = scenes.find((s) => s.id === app.draft.sceneId);
-  if (doc) doc.scene = scene;
-  else scenes.push((doc = { id: rid(), name: `Scene ${scenes.length + 1}`, scene }));
-  app.draft.sceneId = scene.sceneId = doc.id;
-  return scenes;
-}
-function putScenes(scenes) {
-  app.S.scenes = scenes;
-  send('saveScenes', { scenes });
+  const scene = stageCopy(),
+    id = app.draft.sceneId;
+  if ((app.S.scenes || []).some((s) => s.id === id)) mapOp({ op: 'stageInto', id, scene });
+  else {
+    const doc = { id: rid(), name: `Scene ${(app.S.scenes || []).length + 1}`, mx: 0.5, my: 0.5, scene };
+    if (mapOp({ op: 'add', doc })) app.draft.sceneId = doc.id;
+  }
+  return app.S.scenes || [];
 }
 /** Pictures kept on this device come into this story under their own ids (only those it does not have yet), a few at a
  * time so that no request is large. */
@@ -373,8 +400,7 @@ const campaign = {
     if (!name && !cur) return false;
     const scenes = stageOnMap(),
       c = campaignNow(name ? uid() : cur.id, name || cur.name, clone(scenes));
-    putScenes(scenes);
-    act('keepStage', { scene: finalScene() }, 3).catch(() => {}); // the story remembers the stage too
+    mapChain.then(() => act('keepStage', { scene: finalScene() }, 3)).catch(() => {}); // the story remembers the stage too, after the map
     saveDraft();
     const ok = await keepCampaign(c, name ? 'name' : 'id');
     if (ok) workOn(app.code, c.id);

@@ -14,13 +14,14 @@ import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest, a
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actClaude, actCloseups, actSaveScenes, actRandomScene, actAddAsset, actGenerate } from './director.js';
 import { actRpgDef, actRpgStart, actRpgAgain, actRpgCmd, actRpgSnap } from './dungeon.js';
-import { actCampaignLoad, actAssetsPut } from './campaign.js';
+import { actCampaignLoad, actAssetsPut, actMapOp } from './campaign.js';
 
 const ACTIONS = {
   submit: { fn: actSubmit, stale: 'turn', effect: 'broadcast' },
   settings: { fn: actSettings, who: 'director', effect: 'broadcast' },
   claude: { fn: actClaude, who: 'director', effect: 'touch' }, // a draft comes back; nothing is committed
-  saveScenes: { fn: actSaveScenes, who: 'director', effect: 'broadcast' },
+  saveScenes: { fn: actSaveScenes, who: 'director', effect: 'broadcast' }, // the whole map at once (older browsers; loading)
+  mapOp: { fn: actMapOp, who: 'director', effect: 'broadcast' }, // one change of the map (server/campaign.js)
   closeups: { fn: actCloseups, who: 'director', effect: 'broadcast' },
   randomScene: { fn: actRandomScene, who: 'director' },
   end: { fn: actEnd, who: 'director', effect: 'broadcast' },

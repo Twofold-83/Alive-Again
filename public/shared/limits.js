@@ -2,6 +2,7 @@
 export const MAX_ENTITIES = 80; // things on one stage
 export const MAX_STEPS = 80; // earlier steps of one Director turn (the browser stops at 79, the step being worked on makes 80)
 export const MAX_SCENES = 40; // prepared scenes on the map
+export const MAX_EXITS = 12; // ways out of one scene
 export const MAX_CLOSEUPS = 60;
 export const MAX_ASSETS = 400; // a thing drawn in the sprite editor is up to four small pictures
 export const MAX_ASSET_BYTES = 400 * 1024;

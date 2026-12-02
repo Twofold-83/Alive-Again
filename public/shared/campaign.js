@@ -28,16 +28,18 @@
  * its ends (reconcileExits), so no copy of a scene can ever leave a connector with one end.
  */
 import { str, text, num, int, r3, arr, uid, okId, okPic, clamp } from './clean.js';
-import { MAX_ENDINGS, MAX_VARS, MAX_CAST_SETS, MAX_VARIANTS, MAX_SCENES } from './limits.js';
+import { MAX_ENDINGS, MAX_VARS, MAX_CAST_SETS, MAX_VARIANTS, MAX_SCENES, MAX_EXITS } from './limits.js';
 import {
   HERO_ASSET,
   ENTITY,
+  SCENE,
   newEntity,
   newScene,
   cleanScene,
   cleanSheet,
   newSheet,
   cleanEntities,
+  cleanExits,
   cleanVarValues,
   migrate,
   migrateStart,
@@ -434,6 +436,8 @@ export function reconcileExits(stageExits, sceneExits) {
     } else if (!connected(s)) out.push(clone(s));
   }
   for (const y of mine.values()) out.push(clone(y));
+  /* a scene has room for MAX_EXITS ways out: signs that lead nowhere make way first, so no way is ever cut in half */
+  for (let i = out.length - 1; out.length > MAX_EXITS && i >= 0; i--) if (!connected(out[i])) out.splice(i, 1);
   return out;
 }
 /** Just inside the way in, beside its sign. */
@@ -470,4 +474,329 @@ export function arrival(toScene, fromId, viaExit) {
     old = toScene.start || null,
     at = end ? end.arrive || old || besideSign(end) : old || heroSpot(toScene);
   return nearestStandable(toScene, at);
+}
+
+/* ---------- going from scene to scene ---------- */
+const PLACE = SCENE.filter((f) => f.life === 'place');
+/** The stage becomes the place of `scene`: every field of the place (backdrop, music, weather, darkness, level, drawing,
+ * ways out, the scene it is), so nothing of the place it was stays behind. Changes the stage, and returns it. */
+export function putPlace(stage, scene) {
+  for (const f of PLACE) stage[f.key] = clone(scene[f.key] !== undefined ? scene[f.key] : typeof f.def === 'function' ? f.def() : f.def);
+  return stage;
+}
+/**
+ * Who goes along when the hero leaves a scene — everyone but the hero: what the hero carries (tied to them), whoever
+ * goes along with them (`follow`, unless `followers` is false), and what those carry.
+ */
+export function travellers(scene, followers = true) {
+  const all = scene.entities || [],
+    me = all.find((e) => e.id === scene.heroId);
+  if (!me) return [];
+  const go = new Set([me.id]);
+  if (followers) for (const e of all) if (e.follow) go.add(e.id);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const e of all)
+      if (!go.has(e.id) && e.tie && go.has(e.tie.to)) {
+        go.add(e.id);
+        grew = true;
+      }
+  }
+  return all.filter((e) => e !== me && go.has(e.id));
+}
+
+/* ---------- changes of the map ---------- */
+/** Where the two ends of a way between scenes `a` and `b` stand on their stages: on the side that faces the other scene
+ * on the map ({ a: { x, y }, b: { x, y } }). */
+export function endsFacing(a, b) {
+  const dx = b.mx - a.mx,
+    dy = b.my - a.my,
+    side = Math.abs(dx) >= Math.abs(dy),
+    at = (far) => (side ? { x: far ? 0.94 : 0.06, y: 0.6 } : { x: 0.5, y: far ? 0.95 : 0.16 });
+  return { a: at(side ? dx > 0 : dy > 0), b: at(side ? dx <= 0 : dy <= 0) };
+}
+const refuse = (why) => {
+  throw new Error(why);
+};
+/** An id for something new comes with the change (the browser makes it), so the map comes out the same everywhere. */
+const newId = (v) => (okId(v) ? v : refuse('That change of the map is incomplete'));
+/** One end of a way, as a scene keeps it. */
+const cleanEnd = (x) => cleanExits([x])[0];
+const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+/** A scene as the map keeps it: its place and its things. */
+function mapDoc(d, id) {
+  const scene = placeOf(d.scene && typeof d.scene === 'object' ? d.scene : newScene());
+  scene.sceneId = id;
+  return { id, name: str(d.name, 40) || 'Untitled scene', mx: r3(num(d.mx, 0, 1, 0.5)), my: r3(num(d.my, 0, 1, 0.5)), scene, variants: [] };
+}
+/**
+ * One change of the map. Every change made on the map (and to the ways between scenes, from an exit's screen) is one of
+ * these, applied the same way by the server to the story and by the browser to what it shows:
+ *   { op: 'add', doc }                       a scene { id, name, mx, my, scene } (room next door, a saved room, the stage)
+ *   { op: 'addScenes', scenes }              scenes with the ways among them (a campaign's, a ready-made place, a file):
+ *                                            as many as fit on the map
+ *   { op: 'rename', id, name }  { op: 'move', id, mx, my }  { op: 'start', id }
+ *   { op: 'dup', id, newId, mx, my }         a copy, unconnected
+ *   { op: 'delete', id }                     and every way leading to it
+ *   { op: 'connect', a, b, ends: { a, b } }  a way in both directions: two ends, paired
+ *   { op: 'link', from, exit, to, back, far }   an exit of scene `from` leads to `to` (a scene, 'end:<ending>', or '' for
+ *                                            nowhere): the end in `to` is made (id `far`; back 'one': hidden and locked,
+ *                                            a way in with no way back) or moved, the old one goes
+ *   { op: 'unlink', id, exitId }             an end and its pair
+ *   { op: 'disconnect', a, b }  { op: 'lock', a, b, locked }   every way between two scenes
+ *   { op: 'end', id, exitId, fields }        one end's sign, lock, visibility and arrival point
+ *   { op: 'variant', id, variant: { id, name, at, scene } }   { op: 'variantDrop', id, variantId }
+ *   { op: 'stageInto', id, scene, without }  a stage becomes the scene: its ways reconciled with the map's, without
+ *                                            the things in `without` (whoever goes along with the hero)
+ * `ctx.stages`: stages showing scenes of this map (the story's stage, the Director's draft): a change to the ways of
+ * their scene is made on them too, so no stage shows a way the map does not have. `ctx.camp`: the campaign (its start).
+ * Changes `scenes` and the stages; returns the ids of the scenes whose content changed. Throws (saying why) when the
+ * change cannot be made.
+ */
+export function applyMapOp(scenes, op, ctx = {}) {
+  const o = op && typeof op === 'object' ? op : {},
+    stages = arr(ctx.stages).filter((st) => st && typeof st === 'object'),
+    touched = new Set(),
+    doc = (id) => (typeof id === 'string' && id && scenes.find((d) => d.id === id)) || null,
+    need = (id) => doc(id) || refuse('That scene is not on the map any more'),
+    exitsOf = (d) => (d.scene.exits ||= []),
+    endIn = (d, id) => exitsOf(d).find((x) => x.id === id) || null,
+    onStage = (d, id) => {
+      for (const st of stages) if (st.sceneId === d.id) for (const x of st.exits || []) if (x.id === id) return x;
+      return null;
+    };
+  /** The ways out of scene `id` change: on the map, and on every stage that shows it. */
+  const ways = (id, fn) => {
+    const d = doc(id);
+    if (d) d.scene.exits = fn(exitsOf(d));
+    for (const st of stages) if (st.sceneId === id) st.exits = fn(st.exits || []);
+    touched.add(id);
+  };
+  /* what an end is made of: a new one whole; one there already takes only `keys` (a stage keeps its own sign) */
+  const put =
+    (end, keys = ['to', 'pair']) =>
+    (xs) =>
+      xs.some((x) => x.id === end.id) ? xs.map((x) => (x.id === end.id ? { ...x, ...clone(pick(end, keys)) } : x)) : [...xs, clone(end)];
+  const drop = (pred) => (xs) => xs.filter((x) => !pred(x));
+  const set = (pred, fields) => (xs) => xs.map((x) => (pred(x) ? { ...x, ...clone(fields) } : x));
+  const roomOn = (d) => exitsOf(d).length < MAX_EXITS || refuse(`“${d.name}” has no room for another way out (${MAX_EXITS} at most)`);
+  const roomFor = (n) => scenes.length + n <= MAX_SCENES || refuse(`The map is full: it holds ${MAX_SCENES} scenes`);
+  const fresh = (id) => (doc(id) ? refuse('That scene is on the map already') : id);
+  const endScene = (id, exitId) => (id ? need(id) : scenes.find((d) => endIn(d, exitId))) || refuse('That way out is not on the map any more');
+  switch (o.op) {
+    case 'add': {
+      roomFor(1);
+      const d = o.doc && typeof o.doc === 'object' ? o.doc : {};
+      scenes.push(mapDoc(d, fresh(newId(d.id))));
+      pairExits(scenes);
+      touched.add(d.id);
+      break;
+    }
+    case 'addScenes': {
+      const list = arr(o.scenes)
+          .filter((d) => d && typeof d === 'object' && d.scene && typeof d.scene === 'object')
+          .slice(0, Math.max(0, MAX_SCENES - scenes.length)),
+        ids = new Set();
+      for (const d of list) {
+        if (ids.has(fresh(newId(d.id)))) refuse('That change of the map is incomplete');
+        ids.add(d.id);
+      }
+      for (const d of list) {
+        const nd = mapDoc(d, d.id);
+        nd.scene.exits = nd.scene.exits.filter((x) => ids.has(x.to) && x.to !== d.id); // only the ways among them
+        nd.variants = clone(arr(d.variants));
+        scenes.push(nd);
+        touched.add(d.id);
+      }
+      pairExits(scenes);
+      break;
+    }
+    case 'rename':
+      need(o.id).name = str(o.name, 40) || 'Untitled scene';
+      break;
+    case 'move': {
+      const d = need(o.id);
+      d.mx = r3(num(o.mx, 0, 1, d.mx));
+      d.my = r3(num(o.my, 0, 1, d.my));
+      break;
+    }
+    case 'start':
+      if (ctx.camp) ctx.camp.start = o.id ? need(o.id).id : '';
+      break;
+    case 'dup': {
+      const d = need(o.id);
+      roomFor(1);
+      const copy = mapDoc({ ...d, name: `${d.name} (copy)`, mx: o.mx, my: o.my }, fresh(newId(o.newId)));
+      copy.scene.exits = []; // a copy starts unconnected
+      scenes.push(copy);
+      touched.add(copy.id);
+      break;
+    }
+    case 'delete': {
+      const d = need(o.id);
+      scenes.splice(scenes.indexOf(d), 1);
+      for (const x of scenes)
+        if (exitsOf(x).some((y) => y.to === d.id))
+          ways(
+            x.id,
+            drop((y) => y.to === d.id),
+          );
+      for (const st of stages)
+        if ((st.exits || []).some((y) => y.to === d.id)) {
+          st.exits = st.exits.filter((y) => y.to !== d.id);
+          touched.add(st.sceneId);
+        }
+      if (ctx.camp && ctx.camp.start === d.id) ctx.camp.start = '';
+      touched.add(d.id);
+      break;
+    }
+    case 'connect': {
+      const A = need(o.a),
+        B = need(o.b);
+      if (A === B) refuse('A scene cannot be connected to itself');
+      const ab = exitsOf(A).filter((x) => x.to === B.id),
+        ba = exitsOf(B).filter((y) => y.to === A.id);
+      if (ab.some((x) => ba.some((y) => x.pair === y.id && y.pair === x.id))) break; // they are connected already
+      const free = (list, other) => list.find((x) => !x.pair || !other.some((y) => y.id === x.pair)) || null,
+        ua = free(ab, ba),
+        ub = free(ba, ab),
+        ends = o.ends && typeof o.ends === 'object' ? o.ends : {},
+        spots = endsFacing(A, B),
+        make = (e, to, spot) => {
+          const x = e && typeof e === 'object' ? e : {};
+          return cleanEnd({ ...spot, ...pick(x, END_FIELDS), id: newId(x.id), to: to.id, label: x.label || to.name, pair: '', arrive: null });
+        };
+      if (!ua) roomOn(A);
+      if (!ub) roomOn(B);
+      const xa = ua ? { ...ua } : make(ends.a, B, spots.a),
+        xb = ub ? { ...ub } : make(ends.b, A, spots.b);
+      xa.pair = xb.id;
+      xb.pair = xa.id;
+      ways(A.id, put(xa));
+      ways(B.id, put(xb));
+      break;
+    }
+    case 'link': {
+      const F = need(o.from),
+        e = o.exit && typeof o.exit === 'object' ? o.exit : {},
+        id = newId(e.id),
+        to = typeof o.to === 'string' ? o.to : '',
+        ending = /^end:[\w-]{1,20}$/.test(to),
+        T = to && !ending ? need(to) : null,
+        one = o.back === 'one';
+      if (T === F) refuse('A way out cannot lead into its own scene');
+      const had = endIn(F, id) || onStage(F, id),
+        oldFar = had && connected(had) && had.pair ? { at: had.to, id: had.pair } : null,
+        keepFar = !!(oldFar && T && oldFar.at === T.id && endIn(T, oldFar.id));
+      if (!endIn(F, id)) roomOn(F);
+      if (oldFar && !keepFar)
+        ways(
+          oldFar.at,
+          drop((y) => y.id === oldFar.id),
+        );
+      let pair = '';
+      if (T && keepFar) {
+        pair = oldFar.id;
+        const far = endIn(T, pair),
+          wasOne = !!(far.hidden && far.locked);
+        if (one !== wasOne && (one || o.back === 'both'))
+          ways(
+            T.id,
+            set((y) => y.id === pair, { hidden: one, locked: one }),
+          );
+      } else if (T) {
+        pair = newId(o.far);
+        roomOn(T);
+        if (endIn(T, pair)) refuse('That change of the map is incomplete');
+        ways(T.id, put(cleanEnd({ id: pair, to: F.id, pair: id, label: F.name, ...endsFacing(F, T).b, locked: one, hidden: one, arrive: null })));
+      }
+      const near = cleanEnd({ ...(had || {}), ...pick(e, END_FIELDS), id, to: ending ? to : T ? T.id : '', pair });
+      ways(F.id, put(near, ['to', 'pair', ...END_FIELDS]));
+      break;
+    }
+    case 'unlink': {
+      const S = endScene(o.id, o.exitId),
+        x = endIn(S, o.exitId) || onStage(S, o.exitId) || refuse('That way out is not on the map any more');
+      ways(
+        S.id,
+        drop((y) => y.id === x.id),
+      );
+      if (connected(x) && doc(x.to))
+        ways(
+          x.to,
+          drop((y) => (x.pair && y.id === x.pair) || (y.to === S.id && y.pair === x.id)),
+        );
+      break;
+    }
+    case 'disconnect': {
+      const A = need(o.a),
+        B = need(o.b);
+      ways(
+        A.id,
+        drop((x) => x.to === B.id),
+      );
+      ways(
+        B.id,
+        drop((y) => y.to === A.id),
+      );
+      break;
+    }
+    case 'lock': {
+      const A = need(o.a),
+        B = need(o.b),
+        locked = !!o.locked;
+      ways(
+        A.id,
+        set((x) => x.to === B.id, { locked }),
+      );
+      ways(
+        B.id,
+        set((y) => y.to === A.id, { locked }),
+      );
+      break;
+    }
+    case 'end': {
+      const S = endScene(o.id, o.exitId),
+        cur = endIn(S, o.exitId) || refuse('That way out is not on the map any more'),
+        f = pick(o.fields && typeof o.fields === 'object' ? o.fields : {}, END_FIELDS),
+        clean = cleanEnd({ ...cur, ...f });
+      ways(
+        S.id,
+        set((x) => x.id === cur.id, pick(clean, Object.keys(f))),
+      );
+      break;
+    }
+    case 'variant': {
+      const d = need(o.id),
+        v = o.variant && typeof o.variant === 'object' ? o.variant : {},
+        id = newId(v.id),
+        scene = placeOf(v.scene && typeof v.scene === 'object' ? v.scene : d.scene);
+      scene.sceneId = d.id;
+      d.variants = [
+        ...arr(d.variants).filter((x) => x.id !== id),
+        { id, name: str(v.name, 40) || 'Variation', at: TIME(v.at, ctx.at || 0), scene },
+      ].slice(-MAX_VARIANTS);
+      break;
+    }
+    case 'variantDrop': {
+      const d = need(o.id);
+      d.variants = arr(d.variants).filter((x) => x.id !== o.variantId);
+      break;
+    }
+    case 'stageInto': {
+      const d = need(o.id);
+      if (!o.scene || typeof o.scene !== 'object') refuse('That change of the map is incomplete');
+      const gone = new Set(arr(o.without).filter((x) => typeof x === 'string')),
+        scene = placeOf(o.scene);
+      scene.entities = scene.entities.filter((e) => !gone.has(e.id) && !(e.tie && gone.has(e.tie.to)));
+      scene.exits = reconcileExits(scene.exits, exitsOf(d));
+      scene.sceneId = d.id;
+      d.scene = scene;
+      ways(d.id, (xs) => reconcileExits(xs, scene.exits));
+      break;
+    }
+    default:
+      refuse('That is no change of the map');
+  }
+  return touched;
 }

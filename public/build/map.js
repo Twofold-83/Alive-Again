@@ -6,10 +6,13 @@
  * place, and moves the story to one of them. The scenes are stored with the story; a whole map can also be kept
  * on this device as a campaign, or saved to a file, to be used in another story.
  *
+ * Every change made here is one operation (shared/campaign.js applyMapOp), made to the story's map at once and sent
+ * to the story; the map is drawn again from the story's map after each one, so it never keeps a copy of its own.
+ *
  * openMap(c) gets everything it needs from its caller:
  *   code, names        the story, for drawing
- *   scenes             the scenes on the map: [{ id, name, mx, my, scene }]
- *   save(scenes)       store them with the story
+ *   scenes()           the scenes on the map: [{ id, name, mx, my, scene, variants }]
+ *   op(op)             make one change of the map (false, with a word why, when it cannot be made)
  *   blankHero()        a hero for a scene made here
  *   stage()            a copy of what is on the stage now (null when it is not the Director's turn)
  *   use(doc)           move the story to a scene (null when it is not the Director's turn)
@@ -29,6 +32,7 @@ import { overlay, dragOn } from './overlay.js';
 import { pct, posStyle, tileSpot } from '../core/geom.js';
 import { normScene, newScene, newEntity } from '../shared/scene-model.js';
 import { MAX_SCENES } from '../shared/limits.js';
+import { endsFacing } from '../shared/campaign.js';
 import { ROOM_THEMES, themeOf, roomScene } from '../shared/rooms.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -39,7 +43,7 @@ const M = {
   node: null, // the selected one (its id)
   linking: false, // the next scene clicked is connected to the selected one
   theme: 'oldhouse', // the kind of room "Room next door" builds
-  saveT: 0,
+  renameT: 0, // a new name is sent when the typing stops: { id, name, t }
   el: null,
   thumbs: new Map(), // a small picture of each scene, kept while the scene stays as it is: id -> { key, el }
 };
@@ -47,21 +51,44 @@ export const mapOpen = () => M.open;
 const ov = overlay('#storymap', draw),
   root = () => ov.el;
 
-/* ---------- the scenes, and keeping them ---------- */
+/* ---------- the scenes, and changing them ---------- */
 const library = () => M.list.map((d) => ({ id: d.id, name: d.name, mx: d.mx, my: d.my, scene: d.scene }));
-function saveNow() {
-  clearTimeout(M.saveT);
-  M.saveT = 0;
-  return M.c.save(library());
+const docOf = (id) => M.list.find((d) => d.id === id) || null;
+/** The map as the story has it now. Scenes without a spot of their own are spread out (until one is dragged). */
+function refresh() {
+  M.list = M.c.scenes().map((s) => ({ ...s, scene: normScene(clone(s.scene)) }));
+  M.list.forEach((d, i) => {
+    if (d.mx == null || (d.mx === 0.5 && d.my === 0.5 && M.list.length > 1 && i > 0)) {
+      d.mx = ((i % 4) + 0.5) / 4;
+      d.my = ((Math.floor(i / 4) % 3) + 0.5) / 3;
+    }
+    d.scene.sceneId = d.id;
+  });
 }
-function saveSoon() {
-  clearTimeout(M.saveT);
-  M.saveT = setTimeout(saveNow, 700);
+/** One change of the map (shared/campaign.js applyMapOp), made and sent; true when it was made. */
+function op(o) {
+  if (o.op !== 'rename') flushRename();
+  if (!M.c.op(o)) return false;
+  refresh();
+  return true;
+}
+/** A name being typed is sent once the typing stops (or before anything else is changed). */
+function flushRename() {
+  const r = M.renameT;
+  if (!r) return;
+  clearTimeout(r.t);
+  M.renameT = 0;
+  op({ op: 'rename', id: r.id, name: r.name });
+}
+function renameSoon(id, name) {
+  if (M.renameT) clearTimeout(M.renameT.t);
+  M.renameT = { id, name, t: setTimeout(flushRename, 700) };
 }
 const roomOf = (theme, shape = 'room') => roomScene(normScene({ ...newScene(), entities: [M.c.blankHero()] }), theme, shape);
-function uniqueName(base) {
+/** A name no scene on the map has yet (nor any of `also`, scenes about to be added). */
+function uniqueName(base, also = []) {
   let name = base;
-  for (let n = 2; M.list.some((d) => d.name === name); n++) name = `${base} ${n}`;
+  for (let n = 2; [...M.list, ...also].some((d) => d.name === name); n++) name = `${base} ${n}`;
   return name;
 }
 const newName = () => uniqueName(`Scene ${M.list.length + 1}`);
@@ -75,30 +102,22 @@ function spot(near) {
   }
   return { mx: 0.1 + Math.random() * 0.8, my: 0.1 + Math.random() * 0.8 };
 }
-/** Put a scene on the map. Its place, its ways out and its name can be given; the rest is filled in. */
-function place(name, scene, o = {}) {
-  const doc = { id: rid(), name: String(name || 'Scene').slice(0, 40), ...(o.mx >= 0 && o.my >= 0 ? { mx: o.mx, my: o.my } : spot(o.near)), scene };
-  Object.assign(scene, { sceneId: doc.id, steps: [], exits: o.exits || [] });
-  M.list.push(doc);
-  return doc;
+/** Put a new scene on the map (one change of the map): its name, its stage, and where it lies. Its id, or null. */
+function place(name, scene, at) {
+  const id = rid();
+  return op({ op: 'add', doc: { id, name: String(name || 'Scene').slice(0, 40), ...at, scene } }) ? id : null;
 }
-function show(doc, text) {
-  M.node = doc.id;
-  saveNow();
+/** Select a scene on the map (and say something about it). */
+function show(id, text) {
+  if (!id) return;
+  M.node = id;
   draw();
   if (text) M.c.toast(text);
 }
 
 export function openMap(c) {
-  Object.assign(M, { c, open: true, node: null, linking: false });
-  M.list = c.scenes.map((s) => ({ ...s, scene: normScene(s.scene) }));
-  M.list.forEach((d, i) => {
-    if (d.mx == null || (d.mx === 0.5 && d.my === 0.5 && M.list.length > 1 && i > 0)) {
-      d.mx = ((i % 4) + 0.5) / 4;
-      d.my = ((Math.floor(i / 4) % 3) + 0.5) / 3;
-    }
-    d.scene.sceneId = d.id;
-  });
+  Object.assign(M, { c, open: true, node: null, linking: false, renameT: 0 });
+  refresh();
   M.el = {
     bar: h('header', {}),
     board: h('div', { class: 'mapboard' }),
@@ -110,7 +129,7 @@ export function openMap(c) {
   ov.open();
 }
 function close() {
-  if (M.saveT) saveNow();
+  flushRename();
   M.open = false;
   document.removeEventListener('keydown', keys);
   for (const t of M.thumbs.values()) dropStage(t.el);
@@ -135,59 +154,62 @@ function keys(ev) {
 /* ---------- what can be done with a scene ---------- */
 function addStage() {
   if (!M.c.stage) return;
-  const scene = M.c.stage();
-  const doc = place(newName(), scene, { exits: scene.exits }); // its ways out still lead where they led
-  if (M.c.here) M.c.here(doc.id); // and the story is in that scene now
-  show(doc, 'The stage is on the map');
+  const id = place(newName(), M.c.stage(), spot()); // its ways out still lead where they led
+  if (!id) return;
+  if (M.c.here) M.c.here(id); // and the story is in that scene now
+  show(id, 'The stage is on the map');
 }
 function goThere(doc) {
   if (!M.c.use) return;
-  if (M.saveT) saveNow();
-  M.c.use(doc);
-  M.c.toast(`The story moves to “${doc.name}”`);
+  flushRename();
+  const d = docOf(doc.id) || doc;
+  M.c.use(d);
+  M.c.toast(`The story moves to “${d.name}”`);
   close();
 }
+/** A copy of a scene, next to it and unconnected: its id. */
 function duplicate(doc) {
-  return place(`${doc.name} (copy)`, normScene(clone(doc.scene)), { near: doc }); // the copy starts unconnected
+  const id = rid();
+  return op({ op: 'dup', id: doc.id, newId: id, ...spot(doc) }) ? id : null;
 }
 function remove(doc) {
   if (!confirm(`Delete “${doc.name}” from the map?`)) return;
-  M.list = M.list.filter((d) => d !== doc);
-  for (const d of M.list) d.scene.exits = d.scene.exits.filter((x) => x.to !== doc.id);
+  if (!op({ op: 'delete', id: doc.id })) return;
   if (M.node === doc.id) M.node = null;
-  saveNow();
   draw();
 }
-const linked = (a, b) => a.scene.exits.some((x) => x.to === b.id);
 const waysBetween = (a, b) => [...a.scene.exits.filter((x) => x.to === b.id), ...b.scene.exits.filter((x) => x.to === a.id)];
 function pairs() {
   const out = [];
   for (const a of M.list) for (const b of M.list) if (a.id < b.id && waysBetween(a, b).length) out.push([a, b]);
   return out;
 }
-/** An exit in both scenes, on the side of the stage that faces the other scene on the map. */
+/** The two ends of a way between two scenes (ids made here), on the sides of their stages that face each other. */
+function wayEnds(a, b, props = {}) {
+  const at = endsFacing(a, b);
+  return { a: { id: rid(), label: b.name, ...at.a, ...props }, b: { id: rid(), label: a.name, ...at.b, ...props } };
+}
+/** A way in both directions between two scenes of the map (an exit in each, paired). */
 function connect(a, b) {
-  const dx = b.mx - a.mx,
-    dy = b.my - a.my,
-    side = Math.abs(dx) >= Math.abs(dy);
-  const at = (far) => (side ? { x: far ? 0.94 : 0.06, y: 0.6 } : { x: 0.5, y: far ? 0.95 : 0.16 });
-  if (!linked(a, b)) a.scene.exits.push({ id: rid(), to: b.id, label: b.name, locked: false, ...at(side ? dx > 0 : dy > 0) });
-  if (!linked(b, a)) b.scene.exits.push({ id: rid(), to: a.id, label: a.name, locked: false, ...at(side ? dx <= 0 : dy <= 0) });
+  return op({ op: 'connect', a: a.id, b: b.id, ends: wayEnds(a, b) });
 }
 /** A new room beside this one, with a way through in both directions. */
 function nextDoor(from) {
-  const doc = place(uniqueName(themeOf(M.theme).name), roomOf(M.theme), { near: from });
-  connect(from, doc);
-  show(doc, `“${doc.name}” is next to “${from.name}”`);
+  const name = uniqueName(themeOf(M.theme).name),
+    id = place(name, roomOf(M.theme), spot(from));
+  if (!id) return;
+  connect(docOf(from.id), docOf(id));
+  show(id, `“${name}” is next to “${from.name}”`);
 }
 /** Put a whole ready-made place on the map: its rooms, their furniture, the ways between them. */
 function addScenario(sc) {
-  const made = {};
+  const made = {},
+    docs = [];
   for (const [key, name, theme, shape, at, props] of sc.rooms) {
-    const doc = (made[key] = place(uniqueName(name), roomOf(theme, shape), { mx: at[0], my: at[1] }));
+    const scene = roomOf(theme, shape);
     for (const [slug, cx, cy, title, verbs] of props) {
       const asset = 'p:' + slug;
-      doc.scene.entities.push(
+      scene.entities.push(
         newEntity(asset, {
           id: rid(),
           ...tileSpot(cx, cy),
@@ -197,48 +219,53 @@ function addScenario(sc) {
         }),
       );
     }
+    docs.push((made[key] = { id: rid(), name: uniqueName(name, docs), mx: at[0], my: at[1], scene: Object.assign(scene, { exits: [] }) }));
   }
   for (const [a, b, locked] of sc.links) {
-    connect(made[a], made[b]);
-    if (locked) for (const x of waysBetween(made[a], made[b])) x.locked = true;
+    const A = made[a],
+      B = made[b],
+      ends = wayEnds(A, B, { locked: !!locked });
+    A.scene.exits.push({ ...ends.a, to: B.id, pair: ends.b.id });
+    B.scene.exits.push({ ...ends.b, to: A.id, pair: ends.a.id });
   }
-  show(made[sc.rooms[0][0]], `“${sc.name}” is on the map: ${sc.rooms.length} rooms`);
+  if (putOnMap(docs, sc.name, true)) show(made[sc.rooms[0][0]].id, `“${sc.name}” is on the map: ${sc.rooms.length} rooms`);
 }
 
 /* ---------- campaigns and files: a whole map, to use again ---------- */
 async function saveCampaign() {
-  if (M.saveT) saveNow();
+  flushRename();
   const name = (document.querySelector('#campName').value || 'My campaign').trim().slice(0, 40) || 'My campaign';
   if (await M.c.keepCampaign(name, clone(library()))) M.c.toast(`Campaign “${name}” is saved: ${M.list.length} scenes with their connections`); // (a refusal says why)
   if (M.open) draw();
 }
-/** Scenes from a campaign or a file come onto this map with new ids; the connections between them are kept. */
-function addScenes(scenes, max) {
-  const ok = scenes.filter((s) => s && s.scene && Array.isArray(s.scene.entities)).slice(0, max),
-    ids = new Map(ok.map((s) => [s.id, rid()]));
-  for (const s of ok) {
-    const scene = normScene(clone(s.scene)),
-      doc = place(s.name, scene, {
-        mx: s.mx,
-        my: s.my,
-        exits: (scene.exits || []).filter((x) => ids.has(x.to)).map((x) => ({ ...x, id: rid(), to: ids.get(x.to) })),
-      });
-    doc.id = scene.sceneId = ids.get(s.id);
-  }
-  saveNow();
-  draw();
-  return ok.length;
+/** Scenes from a campaign or a file, with new ids for them and their ways out: the ways among them stay as they were
+ * (both ends, paired), the ways to scenes not among them go. */
+function withNewIds(scenes) {
+  const ok = scenes.filter((s) => s && s.id && s.scene && Array.isArray(s.scene.entities)),
+    ids = new Map(ok.map((s) => [s.id, rid()])),
+    ends = new Map(ok.flatMap((s) => (s.scene.exits || []).map((x) => [`${s.id} ${x.id}`, rid()])));
+  return ok.map((s) => {
+    const scene = normScene(clone(s.scene));
+    scene.exits = scene.exits
+      .filter((x) => ids.has(x.to) && x.to !== s.id)
+      .map((x) => ({ ...x, id: ends.get(`${s.id} ${x.id}`), to: ids.get(x.to), pair: ends.get(`${x.to} ${x.pair}`) || '' }));
+    return { id: ids.get(s.id), name: s.name, mx: s.mx, my: s.my, scene, variants: s.variants || [] };
+  });
 }
-/** Scenes of a campaign or a file go on the map, as many as there is room for (a word says when not all fit). */
-function putOnMap(scenes, what) {
-  const room = MAX_SCENES - M.list.length;
+/** Scenes of a campaign, a file or a ready-made place go on the map, as many as there is room for (a word says when not
+ * all fit). `fresh`: their ids are new already. How many went on. */
+function putOnMap(scenes, what, fresh) {
+  const room = MAX_SCENES - M.list.length,
+    all = fresh ? scenes : withNewIds(scenes);
   if (room <= 0) {
     M.c.toast(`The map is full: it holds ${MAX_SCENES} scenes`);
     return 0;
   }
-  const n = addScenes(scenes, room);
-  if (n)
-    M.c.toast(n < scenes.length ? `Only ${n} of the ${scenes.length} scenes fit on the map (it holds ${MAX_SCENES})` : `“${what}” is on the map`);
+  const n = Math.min(room, all.length);
+  if (!n || !op({ op: 'addScenes', scenes: all.slice(0, n) })) return 0;
+  draw();
+  if (!fresh || n < all.length)
+    M.c.toast(n < all.length ? `Only ${n} of the ${all.length} scenes fit on the map (it holds ${MAX_SCENES})` : `“${what}” is on the map`);
   return n;
 }
 function saveFile() {
@@ -344,15 +371,14 @@ function nodeOf(d, here) {
       n.style.top = pct(d.my);
     },
     up(ev, g) {
-      if (!g.moved && ev.type === 'pointerup') {
+      if (g.moved) op({ op: 'move', id: d.id, mx: d.mx, my: d.my });
+      else if (ev.type === 'pointerup') {
         const from = M.list.find((x) => x.id === M.node);
-        if (M.linking && from && from !== d) {
-          connect(from, d);
+        if (M.linking && from && from.id !== d.id) {
           M.linking = false;
-          M.c.toast(`“${from.name}” and “${d.name}” are now connected`);
+          if (connect(from, d)) M.c.toast(`“${from.name}” and “${d.name}” are now connected`);
         } else M.node = M.node === d.id && !M.linking ? null : d.id;
       }
-      saveNow();
       draw();
     },
   });
@@ -427,7 +453,7 @@ function nodeCard(node) {
       title: 'Rename this scene',
       oninput: (ev) => {
         node.name = ev.target.value || 'Untitled scene';
-        saveSoon();
+        renameSoon(node.id, node.name);
         const b = M.el.board.querySelector(`[data-node="${node.id}"] b`);
         if (b) b.textContent = node.name;
       },
@@ -440,8 +466,7 @@ function nodeCard(node) {
       M.c.stage ? 'This scene becomes what is on the stage now' : turn,
       () => {
         if (!M.c.stage) return;
-        node.scene = Object.assign(M.c.stage(), { exits: node.scene.exits || [], sceneId: node.id, steps: [] });
-        show(node, `“${node.name}” is now what is on the stage`);
+        if (op({ op: 'stageInto', id: node.id, scene: M.c.stage() })) show(node.id, `“${node.name}” is now what is on the stage`); // its ways stay as they are
       },
       M.c.stage ? '' : 'off',
     ),
@@ -529,8 +554,7 @@ function connectionsCard() {
                 class: locked ? 'on' : '',
                 title: 'Lock or unlock this way',
                 onclick: () => {
-                  for (const x of ways) x.locked = !locked;
-                  saveNow();
+                  op({ op: 'lock', a: a.id, b: b.id, locked: !locked });
                   draw();
                 },
               },
@@ -542,9 +566,7 @@ function connectionsCard() {
                 class: 'danger',
                 title: 'Remove the connection',
                 onclick: () => {
-                  a.scene.exits = a.scene.exits.filter((x) => x.to !== b.id);
-                  b.scene.exits = b.scene.exits.filter((x) => x.to !== a.id);
-                  saveNow();
+                  op({ op: 'disconnect', a: a.id, b: b.id });
                   draw();
                 },
               },
@@ -601,7 +623,7 @@ function roomsCard() {
       ? keptRows(
           rooms,
           (r) => `${r.scene.entities.length - 1} things`,
-          (r) => show(place(uniqueName(r.name), normScene(clone(r.scene)))),
+          (r) => show(place(uniqueName(r.name), normScene(clone(r.scene)), spot())),
           'Put a copy of this room on the map',
           (r) => kept.rooms.remove(r.id).then(() => M.open && draw()),
         )

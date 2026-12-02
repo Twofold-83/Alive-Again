@@ -5,7 +5,18 @@ import { fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './config.js';
 import { str, uid } from '../public/shared/clean.js';
-import { cleanCampaign, applyCampaign, applyHero, sceneForStage, startScene, startVars, placeOf } from '../public/shared/campaign.js';
+import {
+  cleanCampaign,
+  applyCampaign,
+  applyHero,
+  sceneForStage,
+  startScene,
+  startVars,
+  placeOf,
+  applyMapOp,
+  reconcileExits,
+} from '../public/shared/campaign.js';
+import { cleanMapScenes } from '../public/shared/save.js';
 
 const VIEWS = ['side', 'used', 'sideUsed'];
 /** A picture with its data, as a story keeps it — or null if it is none a story could have stored itself. */
@@ -112,4 +123,30 @@ export function actCampaignLoad(room, body) {
 export function actAssetsPut(room, body) {
   if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
   return { ok: true, added: addAssets(room, body.assets) };
+}
+
+/**
+ * One change of the map (shared/campaign.js applyMapOp): { op }. It is made to the story's map and to the stage when it
+ * touches the stage's scene, so neither ever shows half a way. Every new id comes with the change (the browser makes
+ * it), so the browser that made it shows the same map already.
+ */
+export function actMapOp(room, body) {
+  if (room.rpg) throw fail(400, 'Dungeon mode keeps its own game');
+  room.scenes ||= [];
+  try {
+    applyMapOp(room.scenes, body.op, { camp: room.camp, stages: [room.scene], at: Date.now() });
+  } catch (e) {
+    throw fail(400, e.message);
+  }
+  room.scenes = cleanMapScenes(room.scenes);
+  if (room.camp) Object.assign(room.camp, { mapRev: room.camp.mapRev + 1, rev: room.camp.rev + 1, at: Date.now() });
+  return { ok: true };
+}
+
+/** A stage written into the story shows the ways its scene of the map has: where each way leads is the map's, how its
+ * sign looks and works is the stage's (shared/campaign.js reconcileExits). Changes the stage, and returns it. */
+export function stageWays(room, scene) {
+  const doc = scene && scene.sceneId && (room.scenes || []).find((d) => d.id === scene.sceneId);
+  if (doc) scene.exits = reconcileExits(scene.exits, doc.scene.exits);
+  return scene;
 }
