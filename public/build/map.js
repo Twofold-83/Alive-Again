@@ -115,9 +115,11 @@ function room() {
     h: Math.min(0.5, (Math.max(...nodes.map((n) => n.offsetHeight)) + 14) / f.height),
   };
 }
-/** No scene of `taken` (default: the map's) covers a scene standing at (mx, my). */
+/** No scene of `taken` (default: the map's) covers a scene standing at (mx, my). (A scene exactly one room away is free
+ * of it: a spot is a sum of rooms, kept to three decimals, so it may fall a hair short of a whole room.) */
+const NEAR = 0.002;
 function freeAt(mx, my, taken = M.list, r = room()) {
-  return !taken.some((d) => Math.abs(d.mx - mx) < r.w && Math.abs(d.my - my) < r.h);
+  return !taken.some((d) => Math.abs(d.mx - mx) < r.w - NEAR && Math.abs(d.my - my) < r.h - NEAR);
 }
 /**
  * A free spot for a scene, where no scene of `taken` lies: next to `near` (beside it, below, above...) — or the free spot
