@@ -354,6 +354,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await p.selectOption('#startWith', two.id);
   await p.click('#newDirector');
   await p.waitForSelector('.gopts');
+  assert.equal((await p.textContent('#top .who.empty')).trim(), 'Player', 'a side nobody has taken yet is named (dim), not “…”');
   const P = await t.open();
   await P.join(await p.evaluate(() => location.hash.slice(1)));
   await P.p.waitForSelector('#foot .status');
@@ -449,8 +450,10 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await x.start({ type: 'adventure', as: 'both' });
   await x.add('crate');
   await x.done();
+  assert.match(await p.textContent('#toast'), /^Wooden crate is on the stage/, 'a note starts as a sentence does');
   await ctrlS(); // Directing: Save / Load opens, where saving is
   await p.waitForSelector('#slTab-stage');
+  assert(await p.isHidden('#toast'), 'and the note about the stage does not stay over it');
   await p.click('#saveScene');
   await p.waitForSelector('.askcard #askInput');
   assert.equal(await p.locator('.askcard input').count(), 3, 'one question: the name on the map, the library, the name there');

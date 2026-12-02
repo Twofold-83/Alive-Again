@@ -65,15 +65,20 @@ export function renderChrome(force) {
   const key = chromeKey();
   if (key === chromeFor && !force) return;
   chromeFor = key;
+  /* a side nobody has taken yet is shown by what it is, dim: "Player" — the link brings someone in */
   const who = (role) =>
     h(
       'span',
       {
-        title: roleName(role),
-        class: 'who' + (app.S.you === role && !isHotseat() ? ' me' : '') + (!app.S.ended && app.S.whose === role ? ' turn' : ''),
+        title: app.S.joined[role] ? roleName(role) : `No ${roleName(role)} yet — the invite link (LINK) brings one in`,
+        class:
+          'who' +
+          (app.S.you === role && !isHotseat() ? ' me' : '') +
+          (!app.S.ended && app.S.whose === role ? ' turn' : '') +
+          (app.S.joined[role] ? '' : ' empty'),
       },
       h('i', { class: 'dot' + (app.S.online[role] ? ' on' : '') }),
-      h('b', {}, app.S.joined[role] ? app.S.names[role] : '…'),
+      h('b', {}, app.S.joined[role] ? app.S.names[role] : roleName(role)),
       app.S.bot === role ? h('small', {}, ' cpu') : null,
     );
   $('#top').classList.toggle('both', isHotseat()); // one person on both sides: a phone shows only whose turn it is

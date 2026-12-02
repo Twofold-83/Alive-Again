@@ -42,12 +42,18 @@ export function fmt(ms) {
 let toastTimer;
 export function toast(msg) {
   const t = $('#toast');
-  t.textContent = msg;
+  msg = String(msg);
+  t.textContent = msg.charAt(0).toUpperCase() + msg.slice(1); // a sentence, whatever name it starts with
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     t.hidden = true;
   }, 3400);
+}
+/** The note goes at once — another screen opens, and what it said was about the one before. */
+export function hideToast() {
+  clearTimeout(toastTimer);
+  $('#toast').hidden = true;
 }
 /** Like replaceChildren / append, but nothing is drawn for null, false or '' (so `cond && h(...)` can be passed straight in). */
 export function fill(el, ...kids) {
