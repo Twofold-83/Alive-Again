@@ -251,6 +251,10 @@ button.on {
   border-color: #5c3f0c #f6d691 #f6d691 #5c3f0c;
   text-shadow: none;
 }
+button.on:hover:not(:disabled) {
+  background: #ecb955; /* still on under the pointer: a lighter amber, as a primary button */
+  color: var(--accent-ink);
+}
 button.on b,
 button.primary b,
 button.on small,
@@ -314,13 +318,32 @@ textarea:focus {
 }
 /* a box to tick: its own small size (not a field's), in the game's amber rather than the browser's blue */
 input[type='checkbox'] {
-  accent-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
   width: 20px;
   height: 20px;
   min-height: 0;
   flex: none;
   margin: 0 2px;
   padding: 0;
+  cursor: pointer;
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  box-shadow: inset -2px -2px 0 #5c3f0c;
+  visibility: hidden; /* a square of amber, sunk into the field, when it is ticked */
+}
+input[type='checkbox']:checked::before {
+  visibility: visible;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ---- layout helpers ---- */

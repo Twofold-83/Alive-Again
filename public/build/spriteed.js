@@ -97,7 +97,25 @@ const E = {
 };
 const ov = overlay('#spriteed', draw, { make: true }),
   root = () => ov.el,
-  close = ov.close;
+  close = () => {
+    ov.close();
+    document.removeEventListener('keydown', keys, true);
+  };
+let warnedAt = 0;
+/** Escape closes the editor, like Close — a drawing not kept yet is asked about first (Escape again leaves it). In a
+ * field, Escape only leaves the field. Nothing behind the editor hears the key. */
+function keys(ev) {
+  if (ev.key !== 'Escape' || root().hidden) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  const a = document.activeElement;
+  if (a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return void a.blur();
+  if (E.undo.length && Date.now() - warnedAt > 3000) {
+    warnedAt = Date.now();
+    return void toast('The drawing is not kept yet — press Escape again to leave without it');
+  }
+  close();
+}
 const blank = (w = 16, hh = 16) => ({ w, h: hh, px: new Array(w * hh).fill(null) });
 const cur = () => E.pics[E.tab];
 const tabName = (k) => {
@@ -521,4 +539,6 @@ export async function openSpriteEditor(o = {}) {
   for (const k of VIEWS.slice(1)) if (!E.pics[k].px.some(Boolean)) E.pics[k] = blank(E.pics[''].w, E.pics[''].h);
   E.max = o.from || o.edit ? 64 : NEW_MAX;
   ov.open();
+  document.removeEventListener('keydown', keys, true);
+  document.addEventListener('keydown', keys, true);
 }

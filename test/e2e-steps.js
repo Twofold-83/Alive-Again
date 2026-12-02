@@ -17,8 +17,8 @@ suite(
     };
     const narrate = async (text) => {
       await x.opt('Narrate');
-      assert.equal(await p.inputValue('#panel input'), '');
-      await p.fill('#panel input', text);
+      assert.equal(await p.inputValue('#panel .line'), '');
+      await p.fill('#panel .line', text);
       await x.done();
     };
     const stage = () => p.locator('#stage').boundingBox();
@@ -54,7 +54,7 @@ suite(
     await p.click('#nextStep');
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');
-    await p.fill('#panel input', 'Follow the river.');
+    await p.fill('#panel .line', 'Follow the river.');
     await x.done(); // step 3
     await x.opt('Moment and sound');
     await p.click('[data-mark="burst=shake"]');
@@ -66,7 +66,7 @@ suite(
     assert.match(await p.textContent('.gtitle'), /Step 3/);
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');
-    await p.fill('#panel input', 'Follow the river.');
+    await p.fill('#panel .line', 'Follow the river.');
     await x.done();
     // go back to step 1: later steps are dropped
     await p.click('.stepchip >> nth=0');
@@ -93,7 +93,7 @@ suite(
     }
     await x.opt('Someone speaks');
     await p.click('#panel .grid button:not(.heroopt)');
-    await p.fill('#panel input', 'Nine.');
+    await p.fill('#panel .line', 'Nine.');
     await x.done();
     assert.equal(await p.locator('.stepchip').count(), 9);
     await x.shot('s-1-nine-steps');

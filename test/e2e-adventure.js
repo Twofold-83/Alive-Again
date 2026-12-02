@@ -126,7 +126,7 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   /* ---- speech bubbles belong to their step and do not survive a turn change ---- */
   await x.opt('Someone speaks');
   await p.click('#panel .grid button >> nth=1');
-  await p.fill('#panel input', 'It is locked.');
+  await p.fill('#panel .line', 'It is locked.');
   await x.done();
   assert.match(await p.textContent('#stage .bubbles'), /It is locked/);
   await p.click('#nextStep');

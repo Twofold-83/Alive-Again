@@ -184,6 +184,12 @@ export function guidedMark(exitId) {
     G.step.exit = exitId;
   }
 }
+/** In a box for one line of words (said, narrated), Enter finishes it rather than starting a new line. */
+export function endOnEnter(ev) {
+  if (ev.key !== 'Enter') return;
+  ev.preventDefault();
+  ev.target.blur();
+}
 /** The first letter in capitals: a name at the start of a sentence. */
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export function short(s, n = 28) {
@@ -452,7 +458,13 @@ export function buildGuided(p, c) {
       }),
     );
   };
-  const sayInput = (ph) => h('input', { placeholder: ph, maxlength: 160, value: sel.say, enterkeyhint: 'done', ...typed((v) => (sel.say = v)) });
+  /** A line someone says: two lines high, so all of it can be read back while typing (Enter finishes it). */
+  const sayInput = (ph) =>
+    h(
+      'textarea',
+      { class: 'line', rows: 2, placeholder: ph, maxlength: 160, enterkeyhint: 'done', onkeydown: endOnEnter, ...typed((v) => (sel.say = v)) },
+      sel.say || '',
+    );
   const pickSel = (list, key, title) =>
     h(
       'select',

@@ -174,7 +174,7 @@ suite('E2E-ENDINGS', 3166, async (t) => {
   const caught = s.camp.endings[0].id;
   await p.click('#mapClose');
   await x.opt('Narrate');
-  await p.fill('#panel input', 'Somewhere a door closes.');
+  await p.fill('#panel .line', 'Somewhere a door closes.');
   await x.done();
   await x.opt('Mood');
   await x.opt('Ending');

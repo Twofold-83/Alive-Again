@@ -22,7 +22,19 @@ const TABS = [
 const M = { o: null, parts: null, pose: REST, tab: 'h', q: '', theme: '' }; // theme: only the parts made for one setting
 const ov = overlay('#dollmaker', draw),
   root = () => ov.el,
-  close = ov.close;
+  close = () => {
+    ov.close();
+    document.removeEventListener('keydown', keys, true);
+  };
+/** Escape closes the character maker, like Close (in a field it only leaves the field); nothing behind it hears the key. */
+function keys(ev) {
+  if (ev.key !== 'Escape' || root().hidden) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  const a = document.activeElement;
+  if (a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return void a.blur();
+  close();
+}
 
 export function openDollMaker(o) {
   M.o = o;
@@ -31,6 +43,8 @@ export function openDollMaker(o) {
   M.tab = 'h';
   M.q = '';
   ov.open();
+  document.removeEventListener('keydown', keys, true);
+  document.addEventListener('keydown', keys, true);
 }
 
 /* ---------- mutations: more heads, arms and legs, put anywhere on the figure ---------- */

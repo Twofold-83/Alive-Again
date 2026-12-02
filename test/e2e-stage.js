@@ -121,10 +121,10 @@ suite('E2E-STAGE', 3157, async (t) => {
     await D.done();
     await D.opt('Someone speaks');
     await D.p.click('#panel .grid button:not(.heroopt)');
-    await D.p.fill('#panel input', 'Welcome to the house on Ash Lane.');
+    await D.p.fill('#panel .line', 'Welcome to the house on Ash Lane.');
     await D.done();
     await D.opt('Narrate');
-    await D.p.fill('#panel input', 'Rain drums on the roof.');
+    await D.p.fill('#panel .line', 'Rain drums on the roof.');
     await D.done();
     await D.end();
     await P.p.waitForSelector('#foot button.go');
@@ -145,12 +145,12 @@ suite('E2E-STAGE', 3157, async (t) => {
     // two steps of lines, and the Player skips the film with a click
     await D.opt('Someone speaks');
     await D.p.click('#panel .grid button:not(.heroopt)');
-    await D.p.fill('#panel input', 'First: listen to me.');
+    await D.p.fill('#panel .line', 'First: listen to me.');
     await D.done();
     await D.p.click('#nextStep');
     await D.opt('Someone speaks');
     await D.p.click('#panel .grid button:not(.heroopt)');
-    await D.p.fill('#panel input', 'Second: the door is locked.');
+    await D.p.fill('#panel .line', 'Second: the door is locked.');
     await D.done();
     await D.end();
     await P.p.waitForFunction(() => /First/.test(document.querySelector('#stage .bubbles').textContent));
