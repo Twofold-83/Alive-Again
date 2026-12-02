@@ -61,11 +61,19 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await p.waitForFunction(() => /lighthouse/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
   await p.click('#talkTryEnd');
   await p.waitForSelector('#talk', { state: 'detached' });
+  /* a change typed a moment before the turn ends is saved first: playing both sides, the seat goes with the turn */
+  const sent = [],
+    onAct = (r) => /\/act$/.test(r.url()) && sent.push(JSON.parse(r.postData() || '{}').type);
+  p.on('request', onAct);
+  await p.fill('.dlgnode.open .dlgnote', 'He lies about the key. And the lamp.');
   await p.click('.gback');
   await p.click('.gback');
   await p.waitForSelector('.gopts');
   await x.end();
   await side('Player');
+  p.off('request', onAct);
+  assert.ok(sent.includes('dialogue') && sent.lastIndexOf('dialogue') < sent.indexOf('submit'), `the tree goes before the turn: ${sent}`);
+  assert.match((await x.state()).dialogue[0].nodes[0].note, /And the lamp/, 'the last change of the tree is kept');
   await x.cutDone();
 
   /* ---- the Player walks up to the keeper and talks to it: the box, at once ---- */

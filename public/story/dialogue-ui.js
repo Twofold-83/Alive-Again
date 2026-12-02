@@ -53,6 +53,8 @@ export function saveTrees(now) {
     push();
   }, 500);
 }
+/** A change of the trees still waiting for the typing to stop goes now (the turn is about to be handed over). */
+export const flushTrees = () => (saveT ? saveTrees(true) : null);
 
 /* ---------- the Player's side of a conversation: each step is in their draft at once, and sent with the turn ---------- */
 const MAX_STEPS = 60; // the server takes this many steps of one turn

@@ -88,9 +88,11 @@ function setInfo(info, later) {
     send('settings', { info }).finally(() => {
       if (infoNow === info) infoNow = null;
     });
-  if (later) infoWait = setTimeout(go, 500);
-  else go();
+  infoWait = later ? setTimeout(() => ((infoWait = 0), go()), 500) : 0;
+  if (!later) return go();
 }
+/** The title screen still waiting for the typing to stop goes now (the turn is about to be handed over). */
+export const flushInfo = () => (infoWait ? setInfo(infoNow) : null);
 export function removeEntity(e) {
   app.draft.entities = app.draft.entities.filter((x) => x !== e);
   dropTrack(e.id);
