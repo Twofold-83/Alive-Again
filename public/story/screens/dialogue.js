@@ -7,7 +7,7 @@
  * on (scene.talk) is part of the turn. Data: shared/dialogue.js; the box: story/dialogue-ui.js. */
 import { h, add } from '../../core/dom.js';
 import { glyphNode } from '../../core/picture.js';
-import { assetLabel } from '../../core/catalog.js';
+import { assetName } from '../../core/catalog.js';
 import { uid } from '../../shared/clean.js';
 import { G } from '../guided.js';
 import { saveTrees, tryTree, stopTry } from '../dialogue-ui.js';
@@ -30,7 +30,8 @@ import {
 
 const TALK = 'Talk to';
 const short = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-const nameOf = (e) => e.name || assetLabel(e.asset);
+/** What a being is called: its name, or what it is ("Innkeeper"). */
+const nameOf = (e) => e.name || (assetName(e.asset).split(' ')[0] || 'stranger').replace(/^./, (c) => c.toUpperCase());
 
 export function screenDialogue(kit) {
   const list = (kit.S.dialogue ||= []),
@@ -79,7 +80,7 @@ function link(e, treeId) {
   if (!a.verbs.includes(TALK)) a.verbs = [...a.verbs.slice(0, 5), TALK];
   a.re ||= {};
   a.re[TALK] = { text: '', used: false, closeup: '', ...(a.re[TALK] || {}), dialogue: treeId };
-  if (!e.name) e.name = assetLabel(e.asset);
+  if (!e.name) e.name = nameOf(e); // the Player sees who they talk to
 }
 function unlink(e, treeId) {
   const re = e.active && e.active.re;
@@ -106,9 +107,7 @@ function allTrees(kit, list) {
   const mine = being ? list.filter((t) => t.speaker === being.id || treeOfThing(being) === t.id) : list;
   head(
     being ? `${nameOf(being)}: dialogue` : 'Dialogue trees',
-    being
-      ? `What ${nameOf(being)} says when ${S.names.player} talks to it, and the answers to choose from.`
-      : 'What beings say, and the answers the Player chooses from. Kept with the campaign: every change stays.',
+    being ? 'What it says, and the answers to choose from.' : 'What beings say, and the answers to choose from. Every change stays.',
   );
   add(
     p,

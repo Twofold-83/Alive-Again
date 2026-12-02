@@ -132,7 +132,6 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await x.shot('dlg-told');
 
   /* ---- a saved game keeps the trees ---- */
-  await x.opt('Story settings');
   const save = await p.evaluate(async () => {
     const r = await fetch(`/api/rooms/${location.hash.slice(1)}/act`, {
       method: 'POST',
@@ -157,4 +156,91 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await y.opt('Dialogue trees');
   await y.p.waitForSelector('#dlgList [data-tree]');
   assert.match(await y.p.textContent('#dlgList'), /Old keeper/);
+
+  /* ---- two browsers: the Director at a computer, the Player on a phone ---- */
+  const dir = await t.open(),
+    D = dir.p;
+  const code2 = await dir.start({ type: 'adventure', as: 'director', name: 'Mia' });
+  const ph = await t.open({ device: 'iPhone 13' }),
+    P = ph.p;
+  await ph.join(code2, 'Sam');
+  await D.waitForFunction(() => /Begin/.test(document.querySelector('#foot button.go').textContent));
+  await dir.add('ghost');
+  const ghost = await D.evaluate(() => window.__lastAdded);
+  await D.fill('#thingName', 'Pale lady');
+  await D.click('.thingbtns button:has-text("Dialogue")');
+  await D.click('#dlgNew');
+  await D.fill('#dlgLine', 'You can see me? Then listen, before the candle dies.');
+  await D.fill('.dlgnode.open .dlgnote', 'She wants the ring back.');
+  await D.click('#dlgFree');
+  await D.click('#dlgAddAnswer');
+  await D.fill('.dlganswer >> nth=0 >> input', 'Who are you?');
+  await D.selectOption('.dlganswer >> nth=0 >> select', '+');
+  await D.waitForFunction(() => document.querySelectorAll('#dlgNodes .dlgnode').length === 2);
+  await D.fill('#dlgLine', 'Nobody, now.');
+  await D.click('#dlgAddAnswer');
+  await D.fill('.dlganswer >> nth=0 >> input', 'I am sorry.');
+  await D.selectOption('.dlganswer >> nth=0 >> select', { index: 1 });
+  await dir.stateWhere(
+    (st) => st.dialogue.length === 1 && st.dialogue[0].nodes[1].answers.length === 1 && st.dialogue[0].nodes[1].answers[0].to !== 'end',
+  );
+  // she answers from anywhere on the stage
+  await D.click('.gback');
+  await D.click('.thingbtns button:has-text("Clickable")');
+  await D.click('#farToggle');
+  await D.click('.gdone');
+  await dir.done();
+  await dir.end();
+  await P.waitForFunction(() => /End turn/.test(document.querySelector('#foot').textContent), null, { timeout: 30000 });
+  await ph.cutDone();
+  let ps = await ph.state();
+  assert.deepEqual(
+    ps.dialogue.map((tr) => tr.nodes[0].note),
+    [''],
+    'the Player is sent her tree, without the Director’s notes',
+  );
+  /* the Player, on a phone: the box is a sheet at the bottom of the screen */
+  await P.locator(`#stage .ent[data-id="${ghost}"]`).tap({ force: true });
+  await P.tap('.clickmenu button:has-text("Talk to")');
+  await P.waitForSelector('#talk.play.ready');
+  const sheet = await P.locator('#talk .dlgbox').boundingBox(),
+    vp = P.viewportSize();
+  assert(sheet.x >= 0 && sheet.x + sheet.width <= vp.width + 1 && sheet.y + sheet.height <= vp.height + 1, 'the box is on the screen');
+  const top = await P.locator('#stage').boundingBox();
+  assert(sheet.y > top.y + top.height * 0.5, 'the stage stays in view above it');
+  assert(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing sticks out sideways');
+  await ph.shot('dlg-phone');
+  await P.tap('#talk [data-answer]:has-text("Who are you?")');
+  await P.waitForFunction(() => /Nobody, now/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  await P.tap('#talk [data-answer]:has-text("I am sorry")');
+  await P.waitForFunction(() => /candle/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
+  await P.tap('#talkFree');
+  await P.fill('#talkSay', 'Where is your ring?');
+  await ph.shot('dlg-phone-own');
+  await P.tap('#talkSend');
+  await P.waitForSelector('#talk.wait');
+  assert.match(await P.textContent('#talk .dlgwait'), /Mia is deciding how Pale lady answers/);
+  /* the Director: a new line on the spot, and their words kept as an answer */
+  await D.waitForSelector('#dlgRoute', { timeout: 30000 });
+  await dir.cutDone();
+  assert.match(await D.textContent('#dlgRoute'), /Where is your ring\?/);
+  await D.fill('#dlgNewLine', 'Under the floor. Where they put me.');
+  await D.click('#dlgUseNew');
+  const st = await dir.stateWhere((x2) => x2.dialogue[0].nodes.length === 3, 'the new line');
+  const first = st.dialogue[0].nodes[0];
+  assert.deepEqual(
+    first.answers.map((a) => a.text),
+    ['Who are you?', 'Where is your ring?'],
+    'their words are kept as an answer to choose next time',
+  );
+  assert.equal(first.answers[1].to, st.dialogue[0].nodes[2].id);
+  await dir.end();
+  await P.waitForFunction(() => /End turn/.test(document.querySelector('#foot').textContent), null, { timeout: 30000 });
+  await ph.cutDone();
+  await P.waitForSelector('#talk.play.ready');
+  assert.match(await P.textContent('#talk .dlgline'), /Under the floor/);
+  await P.tap('#talkLeave');
+  await P.waitForSelector('#talk', { state: 'detached' });
+  ps = await ph.state();
+  assert.equal(ps.scene.talk.node, st.dialogue[0].nodes[2].id, 'until the turn is sent, the server keeps the conversation where it was');
 });

@@ -14,7 +14,6 @@ import { send } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { glyphNode } from '../core/picture.js';
 import { isDoll, dollNode } from '../core/dolls.js';
-import { assetLabel } from '../core/catalog.js';
 import { treeOf, nodeOf, stepTalk, speakerOf, SAY_LEN } from '../shared/dialogue.js';
 import { changed } from './draft.js';
 import { submit } from './turn.js';
@@ -145,16 +144,29 @@ function shown(el) {
     them = el.querySelector('.dlgbubble.them'),
     me = el.querySelector('.dlgbubble.me'),
     text = ty.text.slice(0, ty.n),
+    cut = cutAt(ty.text),
+    said = ty.text.slice(0, Math.min(ty.n, cut)) + (ty.n > cut ? ' …' : ''), // a long line: its beginning in the bubble, all of it in the box
     waiting = ty.n === 0 && performance.now() < ty.start;
   if (line && line.firstChild.textContent !== text) {
     line.firstChild.textContent = text;
     line.lastChild.textContent = ty.text.slice(ty.n); // the rest keeps its place: the box does not grow as it types
   }
-  if (them && them.textContent !== text) them.textContent = text;
+  if (them && them.textContent !== said) them.textContent = said;
   if (them) them.hidden = !text;
   if (me) me.hidden = !waiting;
   place(el);
 }
+
+/* a speech bubble keeps to a few lines: a long line shows its first sentences there (the box has all of it) */
+const BUBBLE_MAX = 110;
+function cutAt(line) {
+  if (line.length <= BUBBLE_MAX) return line.length;
+  const head = line.slice(0, BUBBLE_MAX),
+    m = head.match(/^.*[.!?…](?=\s)/),
+    sp = head.lastIndexOf(' ');
+  return m && m[0].length >= 24 ? m[0].length : sp > 40 ? sp : BUBBLE_MAX;
+}
+const bubbleSize = (n) => (n > 100 ? ' xlong' : n > 45 ? ' long' : ''); // as the stage sizes its bubbles
 
 /** Called on every render: puts the box over the stage, keeps it up to date, or takes it away. */
 export function renderDialogue() {
@@ -194,8 +206,20 @@ function face(sp) {
   if (!sp) return null;
   return isDoll(sp.asset) ? dollNode(sp.asset, 'dlgdoll', null, sp.feel) : glyphNode(app.code, sp.asset, '', sp.view, sp.used);
 }
-const nameOf = (sp, tree) => (sp ? sp.name || assetLabel(sp.asset) : tree.name);
+const nameOf = (sp, tree) => (sp && sp.name) || tree.name;
 
+/** The bubbles and the box: made once while the box is open, then only their contents change (no flicker). */
+function parts(el) {
+  if (!el._parts) {
+    el._parts = {
+      them: h('div', { class: 'bubble dlgbubble them', hidden: true }),
+      me: h('div', { class: 'bubble dlgbubble me', hidden: true }),
+      box: h('div', { class: 'dlgbox' }),
+    };
+    el.replaceChildren(el._parts.them, el._parts.me, el._parts.box);
+  }
+  return el._parts;
+}
 function build(el, v, sp) {
   const { tree, node, mode } = v,
     S = app.S,
@@ -208,9 +232,9 @@ function build(el, v, sp) {
   el.onclick = (ev) => {
     if (ev.target === el && mode === 'play') toast('You are talking — choose an answer, or Leave');
   };
-  const box = h(
-    'div',
-    { class: 'dlgbox', onclick: (ev) => ty.timer && !ev.target.closest('button,input') && finish(el) },
+  const { them, me, box } = parts(el);
+  box.onclick = (ev) => ty.timer && !ev.target.closest('button,input') && finish(el); // a click: the whole line at once
+  box.replaceChildren(
     h(
       'div',
       { class: 'dlghead' },
@@ -259,11 +283,11 @@ function build(el, v, sp) {
           ),
   );
   const heroEnt = v.scene.heroId && v.scene.entities.find((e) => e.id === v.scene.heroId);
-  el.replaceChildren(
-    h('div', { class: 'bubble dlgbubble them', 'data-for': sp ? sp.id : '', hidden: true }),
-    h('div', { class: 'bubble dlgbubble me', 'data-for': heroEnt ? heroEnt.id : '', hidden: true }, v.heard),
-    box,
-  );
+  them.className = 'bubble dlgbubble them' + bubbleSize(cutAt(line));
+  me.className = 'bubble dlgbubble me' + bubbleSize(cutAt(v.heard));
+  them.dataset.for = sp ? sp.id : '';
+  me.dataset.for = heroEnt ? heroEnt.id : '';
+  me.textContent = v.heard.slice(0, cutAt(v.heard)) + (cutAt(v.heard) < v.heard.length ? ' …' : '');
   if (mode === 'wait') {
     stopTyping();
     Object.assign(ty, { key: '', text: line, n: line.length, start: 0, done: true });
@@ -370,19 +394,24 @@ function place(el) {
   const st = stage.getBoundingClientRect(),
     wr = wrap.getBoundingClientRect();
   el.style.cssText = `left:${st.left - wr.left}px;top:${st.top - wr.top}px;width:${st.width}px;height:${st.height}px;--u:${stage.style.getPropertyValue('--u') || '45px'}`;
-  for (const b of el.querySelectorAll('.dlgbubble')) if (!b.hidden) over(b, st);
+  const box = el._parts && el._parts.box,
+    floor = Math.min(st.bottom, box ? box.getBoundingClientRect().top : st.bottom) - 4; // bubbles stay above the box
+  for (const b of el.querySelectorAll('.dlgbubble')) if (!b.hidden) over(b, st, floor);
 }
-/** A bubble over the head of the thing it belongs to, kept on the stage. */
-function over(b, st) {
+/** A bubble over the head of the thing it belongs to — or, where the box hides it, over the box — kept on the stage. */
+function over(b, st, floor) {
   const ent = b.dataset.for && stage.querySelector(`.ent[data-id="${CSS.escape(b.dataset.for)}"] .fxw`);
   if (!ent) return void (b.hidden = true);
   const r = ent.getBoundingClientRect(),
     w = b.offsetWidth,
+    tall = b.offsetHeight,
     cx = r.left + r.width / 2 - st.left,
-    x = clamp(cx, w / 2 + 4, st.width - w / 2 - 4);
+    x = clamp(cx, w / 2 + 4, st.width - w / 2 - 4),
+    low = Math.min(r.top, floor) - 10, // its lower edge: over the head, never over the box
+    top = Math.max(st.top + 4, low - tall);
   b.style.left = x + 'px';
-  b.style.bottom = Math.min(st.height - b.offsetHeight - 4, st.bottom - r.top + 6) + 'px';
-  b.classList.toggle('moved', Math.abs(x - cx) > w / 2 - 12);
+  b.style.top = top - st.top + 'px';
+  b.classList.toggle('moved', Math.abs(x - cx) > w / 2 - 12 || top > low - tall + 1); // its pointer would point at the wrong place
 }
 
 /* number keys choose an answer, as in the old games */
