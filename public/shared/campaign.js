@@ -16,7 +16,7 @@
  *     endings     ways the story can end: { id, name, title, text, image, mood, kind }
  *     vars        the campaign's variables: { id, name, kind: num | flag | text, value (the starting value), show }
  *     cast        cast set-ups that travel with the campaign: { id, name, at, things }
- *     dialogue    dialogue trees (cleaned by their own cleaner, see cleanDialogue)
+ *     dialogue    dialogue trees: what beings say and the answers to choose from (shared/dialogue.js)
  *
  * The same campaign as one object — in the library on the device, in a file, sent to start a story:
  *   { twofoldCampaign: 2, id, name, rev, at, type, info, rules, settings, scenes, closeups,
@@ -48,6 +48,7 @@ import {
 import { walkable, equipHands } from './scene-model.js';
 import { cleanRules } from './rules.js';
 import { cleanCloseups } from './closeups.js';
+import { cleanDialogue } from './dialogue.js';
 import { cleanInfo, cleanSettings, cleanMapScenes, cleanAssets, SETTINGS } from './save.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -161,10 +162,8 @@ export function cleanCastSets(list) {
     .slice(0, MAX_CAST_SETS)
     .map((c) => ({ id: c.id, name: str(c.name, 40) || 'Cast', at: TIME(c.at, 0), things: cleanEntities(c.things).entities }));
 }
-/** Dialogue trees are cleaned by their own cleaner (the dialogue workstream fills this in); until then they are kept as they are. */
-export function cleanDialogue(v) {
-  return Array.isArray(v) ? v : [];
-}
+/** Dialogue trees are cleaned by their own cleaner (shared/dialogue.js). */
+export { cleanDialogue };
 /** Saved versions of a scene of the map ("Hall — after the fire"): { id, name, at, scene }. */
 export function cleanVariants(list) {
   return unique(list)

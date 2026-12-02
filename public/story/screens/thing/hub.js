@@ -8,6 +8,7 @@ import { G } from '../../guided.js';
 import { shineSelect } from '../scene/mood.js';
 import { openSpriteEditor } from '../../../build/spriteed.js';
 import { isBeing } from './fight.js';
+import { treeOfThing } from '../../../shared/dialogue.js';
 
 export function screenThing(kit) {
   const { p, c, d, S, sel, lab, enter, done, head, doneBtn, lookRow, sayInput, pickSel, edit, field, toggle, seg, note } = kit;
@@ -112,6 +113,16 @@ export function screenThing(kit) {
       !isHero && btn(sel.active ? 'Clickable ✓' : 'Make it clickable', () => enter('active'), !!sel.active),
       !isHero && btn(sel.weapon ? 'Weapon ✓' : 'Weapon', () => enter('fight'), !!sel.weapon),
       !isHero && isBeing(sel) && btn(sel.stats ? 'Battle stats ✓' : 'Battle stats', () => enter('fight'), !!sel.stats),
+      !isHero &&
+        isBeing(sel) &&
+        btn(
+          treeOfThing(sel) ? 'Dialogue ✓' : 'Dialogue',
+          () => {
+            G.step.dlg = treeOfThing(sel); // what it says, and the answers to choose from (screens/dialogue.js)
+            enter('dialogue');
+          },
+          !!treeOfThing(sel),
+        ),
       btn(sel.tie ? 'Tied — change' : 'Tie to…', () => enter('tie'), !!sel.tie),
       c.mods().inventory &&
         !isHero &&

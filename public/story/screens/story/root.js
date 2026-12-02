@@ -66,10 +66,11 @@ export function screenRoot(kit) {
       opt('pencil', 'Draw on the stage', 'Freehand, in colour', () => enter('draw')),
       section('The place'),
       opt('hammer', 'Build this room', 'Walls and floor in one press, paint tiles', () => enter('room')),
-      (step || adventure) && section(`For ${S.names.player}`),
+      section(`For ${S.names.player}`),
       step && sheet && opt('backpack', `${S.names.player}’s sheet`, 'Items, stats, dice', () => enter('sheet')),
       adventure &&
         opt('magnifier', 'Close-ups', `${(S.closeups || []).length} pictures to investigate — hot spots, things, actions`, () => enter('closeup')),
+      opt('feather', 'Dialogue trees', `${(S.dialogue || []).length} conversations — lines, answers, own words`, () => enter('dialogue')),
       step && opt('question', `Ask ${S.names.player}`, 'Choices, a roll, a place, a target…', () => enter('ask')),
       step && opt('camera', 'Camera', 'Zoom in on something', () => enter('camera')),
       step &&

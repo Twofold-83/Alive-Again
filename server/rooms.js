@@ -163,6 +163,7 @@ function view(room, role) {
     claude: directorAI.available(),
     scenes: r.scenes,
     closeups: r.closeups,
+    dialogue: r.dialogue, // dialogue trees: all of them for the Director, those of the beings they can meet for the Player
     historyLen: room.history.length,
     bot: room.bot || null,
     rpg: r.rpg,

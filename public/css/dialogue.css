@@ -1,0 +1,386 @@
+/* Dialogue trees: the dialogue box over the stage (story/dialogue-ui.js) and the Director's editor
+ * (story/screens/dialogue.js). Its phone rules are at the end of this file. */
+
+/* ---- the box: over the stage (its own rect, set by dialogue-ui.js), the answers listed as in the old games ---- */
+#talk {
+  position: absolute;
+  z-index: var(--z-reaction);
+}
+#talk.try {
+  pointer-events: none; /* the Director's test-read: the stage and the tools behind it still work */
+}
+#talk.try .dlgbox {
+  pointer-events: auto;
+}
+#talk .dlgbox {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 3%;
+  max-height: 60%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px 6px;
+  background: var(--scrim);
+  border: 2px solid;
+  border-color: var(--bevel-up);
+  box-shadow: 4px 4px 0 var(--black);
+  font-size: var(--fs-18);
+  animation: dlgin 0.18s ease-out;
+}
+@keyframes dlgin {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+#talk .dlghead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+}
+#talk .dlghead .dlgtag {
+  flex: 1;
+  color: var(--dim);
+  text-align: right;
+}
+#talk .dlghead .dlgname {
+  flex: 1;
+}
+#talk .dlghead .dlgtag ~ .dlgleave,
+#talk .dlghead .dlgname + .dlgleave {
+  margin-left: auto;
+}
+#talk .dlgface {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #2a2631, #050506 75%);
+  border: 2px solid;
+  border-color: var(--bevel-down);
+}
+#talk .dlgface:empty {
+  display: none;
+}
+#talk .dlgface > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#talk .dlgface > span:not(.doll) {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 34px;
+}
+/* a paper doll: its head fills the frame */
+#talk .dlgface .dlgdoll {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  font-size: 72px;
+  translate: -50% 0;
+}
+#talk .dlgname {
+  color: var(--accent);
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1.05em;
+}
+#talk .dlgheard {
+  margin: 0;
+  color: var(--dim);
+}
+#talk .dlgheard span {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85em;
+}
+#talk .dlgline {
+  margin: 0;
+  color: var(--paper);
+  font-size: 1.24em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+#talk .dlgline .dlgrest {
+  visibility: hidden;
+  font-style: normal;
+}
+#talk:not(.ready) .dlganswers,
+#talk:not(.ready) .dlgown {
+  visibility: hidden;
+}
+#talk .dlganswers {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px 0 0;
+  border-top: 1px dotted var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#talk .dlganswers button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 1.12em;
+  line-height: 1.05;
+  text-shadow: none;
+}
+#talk .dlganswers button:hover:not(:disabled),
+#talk .dlganswers button:focus-visible {
+  background: #2a1f08;
+  color: var(--gold);
+  outline: 0;
+}
+#talk .dlganswers button.asked {
+  color: var(--dim); /* said already in this conversation */
+}
+#talk .dlganswers .dlgno {
+  flex: none;
+  color: #8c7340;
+}
+#talk .dlganswers .dlgfree {
+  color: #b9c7e6;
+  font-style: normal;
+}
+#talk .dlganswers .dlgfree:disabled {
+  opacity: 0.55;
+}
+#talk .dlgown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px dotted var(--line);
+}
+#talk .dlgown input {
+  width: 100%;
+  font-size: 1.1em;
+}
+#talk .dlgwait {
+  margin: 2px 0 0;
+  color: var(--dim);
+  animation: dlgwait 1.6s ease-in-out infinite;
+}
+@keyframes dlgwait {
+  50% {
+    opacity: 0.45;
+  }
+}
+#talk .dlgleave {
+  flex: none;
+  min-width: 84px;
+  min-height: 28px;
+  padding: 1px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+/* the line as a speech bubble over whoever says it (the stage's own bubble look, placed by dialogue-ui.js) */
+#talk .dlgbubble {
+  transform: translateX(-50%);
+  bottom: auto;
+  z-index: 1;
+}
+#talk .dlgbubble[hidden] {
+  display: none;
+}
+#talk .dlgbubble.me {
+  background: #dfe6d0;
+}
+#talk .dlgbubble.me::after {
+  border-top-color: #dfe6d0;
+}
+
+/* ---- the Director's editor ---- */
+.mapdoc i.dlgicon {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--black);
+  font-style: normal;
+}
+.mapdoc i.dlgicon img {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+.mapdoc i.dlgicon .doll {
+  font-size: 21px;
+}
+.dlgtrees {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dlgnode {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+}
+.dlgnode.start {
+  border-left-color: var(--accent);
+}
+.dlgnode.trying {
+  outline: 1px dashed var(--gold);
+}
+.dlgnode.open {
+  background: #1b1720;
+  border-left-color: var(--gold);
+}
+.dlgnode .dlgnodehead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dlgnode .dlgnodehead > button.grow {
+  text-align: left;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  text-shadow: none;
+}
+.dlgnode .dlgnodehead .dlgtag {
+  flex: none;
+  color: var(--accent);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.dlgnode .dlgpreview {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--paper);
+}
+.dlgnode .dlgsub {
+  color: var(--dim);
+  font-size: 0.86em;
+}
+.dlgnode textarea {
+  min-height: 3.2em;
+}
+.dlganswer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 4px;
+  padding: 4px 0 4px 8px;
+  border-left: 2px dotted #8c7340;
+}
+.dlganswer input {
+  min-width: 0;
+}
+.dlganswer select {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.dlganswer .dlgans-tools {
+  display: flex;
+  gap: 2px;
+}
+.dlganswer .dlgans-tools button,
+.dlgnode .dlgnodehead button:not(.grow) {
+  min-width: 30px;
+  padding: 2px 6px;
+}
+/* what was said, in the told card (stage/render.js actionParts) */
+.toldrow.asks p,
+.toldrow.talks p {
+  color: #f6eccf;
+}
+/* an answer on offer only while a variable holds, or changing one */
+.dlganswer .dlgvar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+}
+.dlganswer .dlgvar select:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.dlganswer .dlgvar > :nth-child(2) {
+  flex: none;
+  width: 6.5em;
+}
+/* the Player's own words, waiting for the Director */
+.card.dlgroute {
+  border-color: var(--gold);
+}
+.dlglog {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--black);
+  border: 1px solid var(--line);
+}
+.dlglog p {
+  margin: 0;
+  line-height: 1.08;
+}
+.dlglog p b {
+  color: var(--accent);
+  font-weight: normal;
+}
+.dlglog p.hero b {
+  color: #b9c7e6;
+}
+.dlglog p.own {
+  color: #fff;
+}
+.dlgroutes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dlgroutes button {
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- phone: the box is a sheet at the bottom of the screen, the stage above it stays in view ---- */
+body.phone #talk:not(.try) .dlgbox {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 58dvh;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-width: 2px 0 0;
+  background: #0b0a10; /* opaque: the controls under it are not for now */
+  box-shadow: 0 -4px 0 var(--black);
+  font-size: var(--fs-19);
+}
+body.phone #talk .dlganswers button {
+  min-height: 40px;
+}
+body.phone #talk.try .dlgbox {
+  left: 1%;
+  right: 1%;
+  bottom: 1%;
+  max-height: 80%;
+  font-size: var(--fs-16);
+}

@@ -24,9 +24,10 @@ import {
   camFrame,
   worldToScreen,
 } from '../core/geom.js';
+import { talkRows } from '../shared/dialogue.js';
 
 /** What the Player did this turn, as rows of [kind, text]: says, does, goes, gives, rolls. */
-export function actionParts(scene, pendingRoll) {
+export function actionParts(scene, pendingRoll, brief) {
   const parts = [];
   const name = called;
   if (scene.said) parts.push(['says', `“${scene.said}”`]);
@@ -45,6 +46,7 @@ export function actionParts(scene, pendingRoll) {
     const e = scene.entities.find((x) => x.id === r.id);
     if (e) parts.push(['does', `${r.verb}: ${name(e)}`]);
   }
+  for (const r of scene.talked || []) parts.push(...talkRows(r, brief)); // conversations held at once (shared/dialogue.js)
   const trap = scene.tripped && scene.entities.find((x) => x.id === scene.tripped);
   if (trap) parts.push(['does', `came too close to ${name(trap)} — something happened!`]);
   const ex = scene.exit && (scene.exits || []).find((x) => x.id === scene.exit);
@@ -59,7 +61,7 @@ export function actionParts(scene, pendingRoll) {
 }
 /** The same as one line, for the strip on the stage. */
 export function actionText(scene, names, pendingRoll) {
-  const parts = actionParts(scene, pendingRoll);
+  const parts = actionParts(scene, pendingRoll, true); // a conversation in short: who they talked with
   return parts.length ? `${names.player}: ${parts.map((x) => x[1]).join(' · ')}` : '';
 }
 

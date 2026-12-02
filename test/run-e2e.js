@@ -28,6 +28,7 @@ const ALL = [
   'saveload',
   'bench',
   'endings',
+  'dialogue',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

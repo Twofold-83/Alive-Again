@@ -98,7 +98,7 @@ export function resetSession() {
  *   - a value replaced on this screen by other code is noticed, and held until the server sends something new for it
  *     (or for a while, if it never does).
  * And what arrives the same as what is here does not replace it: the Director's screens keep working on the same objects. */
-const PENDING = ['rules', 'info', 'scenes', 'closeups'];
+const PENDING = ['rules', 'info', 'scenes', 'closeups', 'dialogue'];
 const HOLD_MS = 10000;
 const served = {}; // what the screen took from the server for each of them
 const json = (v) => JSON.stringify(v ?? null);

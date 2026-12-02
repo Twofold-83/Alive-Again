@@ -3,6 +3,7 @@
  * (the live state, the history) passes through redactFor. */
 import { playerView } from '../public/shared/scene-model.js';
 import { closeupForPlayer } from '../public/shared/closeups.js';
+import { playerDialogue } from './dialogue.js';
 
 /** Holds the Director's seat: the Director, or the one person playing both sides (whoever's turn it is). */
 export function isDirector(room, who) {
@@ -25,6 +26,7 @@ export function redactFor(room, role) {
     before: scene(before),
     fight: !room.fight || all ? room.fight || null : fightForPlayer(room.fight, view), // the latest round of a battle (or a line spoken in it): { n, before, events }
     closeups: all ? room.closeups || [] : playerCloseups(room),
+    dialogue: all ? (room.camp && room.camp.dialogue) || [] : playerDialogue(room), // the trees of the beings they can meet
     scenes: all ? room.scenes || [] : undefined, // the map is the Director's
     camp: all ? room.camp || null : undefined, // so is the campaign as a whole
     bench: all ? room.bench || null : undefined, // and the stage on the workbench, and the copies kept for later

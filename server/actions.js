@@ -7,6 +7,7 @@
  * A handler takes (room, body, who) with who = { role, token } and returns the answer; it may still refuse (fail).
  */
 import { fail } from './util.js';
+import { actDialogue } from './dialogue.js';
 import { roleOf, touch, broadcast } from './rooms.js';
 import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
@@ -33,6 +34,7 @@ const ACTIONS = {
   saveScenes: { fn: actSaveScenes, who: 'director', effect: 'broadcast' }, // the whole map at once (older browsers; loading)
   mapOp: { fn: actMapOp, who: 'director', effect: 'broadcast' }, // one change of the map (server/campaign.js)
   closeups: { fn: actCloseups, who: 'director', effect: 'broadcast' },
+  dialogue: { fn: actDialogue, who: 'director', effect: 'broadcast' }, // dialogue trees, kept with the campaign (server/dialogue.js)
   randomScene: { fn: actRandomScene, who: 'director' },
   end: { fn: actEnd, who: 'director', effect: 'broadcast' },
   roll: { fn: actRoll, stale: 'player', effect: 'touch' }, // only the Player sees the die, until the turn ends

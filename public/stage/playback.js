@@ -266,7 +266,7 @@ function cut(root, before, after, o, end) {
     /* what the Player did is told once, in the first picture of their turn (a battle adds one picture per enemy's blow) */
     if (o.by !== 'player' || o.frameNo > 1) return;
     const did = { action: after.action, target: after.target, point: after.point, use: after.use, exit: after.exit, answer: after.answer },
-      all = { ...did, reacted: after.reacted, tripped: after.tripped, felt: after.felt };
+      all = { ...did, reacted: after.reacted, tripped: after.tripped, felt: after.felt, talked: after.talked };
     if (!Object.values(all).some((v) => (Array.isArray(v) ? v.length : v))) return;
     const battle = after.answer && after.answer.kind === 'battle';
     if (battle) {

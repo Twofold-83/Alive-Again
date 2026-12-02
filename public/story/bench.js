@@ -23,6 +23,7 @@ import { initDraft, flushDraft, stashUndo, restoreUndo, saveDraft } from './draf
 import { inOrder, settled, flush as flushSave, toLibrary, benchSaved, forgetSave } from './autosave.js';
 import { playCut } from './cuts.js';
 import { resetGuided, guidedStart } from './guided.js';
+import { talkStart } from './screens/dialogue.js';
 import { invalidate, redraw } from './redraw.js';
 
 let busy = false, // a request of the workbench is on its way: the states that arrive meanwhile do not open or close it
@@ -220,7 +221,10 @@ function backToLive(b) {
   } else initDraft();
   app.selId = null;
   resetGuided();
-  if (directing()) guidedStart(app.draft);
+  if (directing()) {
+    guidedStart(app.draft);
+    talkStart(app.draft); // the Player's own words in a conversation: the turn opens on where they lead
+  }
   invalidate('panel', 'prep');
   redraw('chrome');
 }

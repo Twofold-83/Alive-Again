@@ -15,6 +15,7 @@ import { playCut, skipCut, clearCuts } from './cuts.js';
 import { stageOpts } from './stage-opts.js';
 import { initDraft, dropSavedDraft, saveDraft, flushDraft, settleWalk } from './draft.js';
 import { finalScene } from './steps.js';
+import { talkStart } from './screens/dialogue.js';
 import { render, invalidate } from './redraw.js';
 import { afterState, flush as flushSave, mirror, keepPlayed } from './autosave.js';
 import { refreshOverview } from '../build/overview.js';
@@ -46,7 +47,10 @@ export function onState(s) {
       benchGone(); // (a story that ended put the workbench away: its copy is kept for later)
       initDraft();
     }
-    if (directing()) guidedStart(app.draft);
+    if (directing()) {
+      guidedStart(app.draft);
+      talkStart(app.draft); // their own words in a conversation: the turn opens on where they lead
+    }
     if (benchWaits) benchAtTurnEnd();
     if (prev && s.lastTimeout && prev.turn !== s.turn && prev.you === prev.whose && !isHotseat())
       toast('Time ran out — your turn was sent as it was');
@@ -156,6 +160,7 @@ export async function submit() {
           pose: me ? me.pose : null,
           feel: me ? me.feel || '' : '',
           reacted: d.reacted || [],
+          talked: d.talkLog || [], // the conversation held this turn, step by step (shared/dialogue.js)
           tripped: d.tripped || '',
           action: d.action,
           target: d.target,

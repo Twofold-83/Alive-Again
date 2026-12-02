@@ -137,6 +137,20 @@ function reaction(kit, a, v) {
         h('option', { value: '' }, 'and open no close-up'),
         S.closeups.map((x) => h('option', { value: x.id, selected: now.closeup === x.id ? '' : null }, `and open the close-up “${x.name}”`)),
       ),
+    (S.dialogue || []).length > 0 &&
+      h(
+        'select',
+        {
+          'data-re-dlg': v,
+          title: 'Begin a conversation (see Dialogue trees)',
+          onchange: (ev) => {
+            re().dialogue = ev.target.value;
+            c.changed();
+          },
+        },
+        h('option', { value: '' }, 'and begin no conversation'),
+        S.dialogue.map((t) => h('option', { value: t.id, selected: now.dialogue === t.id ? '' : null }, `and begin the conversation “${t.name}”`)),
+      ),
   );
 }
 

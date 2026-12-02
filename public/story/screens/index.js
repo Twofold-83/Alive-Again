@@ -8,7 +8,7 @@
  *   add.js      "Add something"            exit.js   a way out to another scene
  *   scene/      how the place feels (mood), the room itself (room), camera, narration and drawing (stage)
  *   player/     what to ask of the Player (ask), their sheet, points and gifts (sheet), a battle (battle)
- *   closeup.js  pictures to investigate
+ *   closeup.js  pictures to investigate        dialogue.js  dialogue trees: what beings say, the Player's answers
  *   ui.js       the widgets they are all built of
  */
 import { screenRoot } from './story/root.js';
@@ -38,6 +38,7 @@ import { screenAsk } from './player/ask.js';
 import { screenSheet, screenAward, screenGive, pickGive } from './player/sheet.js';
 import { screenBattle } from './player/battle.js';
 import { screenCloseup } from './closeup.js';
+import { screenDialogue } from './dialogue.js';
 
 export const SCREENS = {
   root: screenRoot,
@@ -89,6 +90,7 @@ export const SCREENS = {
   give: screenGive,
   battle: screenBattle,
   closeup: screenCloseup,
+  dialogue: screenDialogue,
 };
 
 /** Screens that take a tap on the stage as their answer: (id of what was tapped, { c, d, sel, setup, done }). */
