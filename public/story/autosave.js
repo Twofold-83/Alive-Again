@@ -24,7 +24,7 @@
  * the story keeps aside (benchSave): nothing of it reaches the map or the library until the Director saves it.
  */
 import { app, hero, markPending, settlePending } from '../core/state.js';
-import { act, TAB } from '../core/net.js';
+import { act, connect, TAB } from '../core/net.js';
 import { clone, toast, h, rid } from '../core/dom.js';
 import { askText } from '../core/ask.js';
 import { kept, workingOn, workOn, hasPicture, syncedWith, syncWith, freeName, keepWith, campaignEntry, initKept } from '../core/kept.js';
@@ -199,26 +199,33 @@ export function retry() {
 }
 
 /** Leaving the story or closing the page: what is not saved yet is sent now, while the page still can (this tab's
- * stage version stays the last one the story confirmed: draft.js keeps the draft for a reload that finds it missing). */
+ * stage version stays the last one the story confirmed: draft.js keeps the draft for a reload that finds it missing).
+ * A page that was only hidden (another tab, another app on a phone) and is still here when the story has taken it goes
+ * on from that save — else its next save would build on an older stage, and be refused. */
 export function sendNow() {
   clearTimeout(timer);
   timer = 0;
   if (!dirty || !autosaving()) return;
   dirty = false;
-  const body = JSON.stringify({
-    token: app.token,
-    tab: TAB,
-    type: onBench() ? 'benchSave' : 'prepSave',
-    v: rid(),
-    base: flyingV || myV,
-    ...saveBody(),
-  });
-  fetch(`/api/rooms/${app.code}/act`, {
+  const bench = onBench(),
+    code = app.code,
+    v = rid(),
+    base = flyingV || myV,
+    sent = saveBody();
+  const body = JSON.stringify({ token: app.token, tab: TAB, type: bench ? 'benchSave' : 'prepSave', v, base, ...sent });
+  fetch(`/api/rooms/${code}/act`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
     keepalive: body.length < KEEPALIVE_MAX, // beyond that the tab's own copy of the draft covers a reload
-  }).catch(() => {});
+  })
+    .then((r) => {
+      if (!r.ok || bench || app.code !== code || !preparing()) return;
+      myV = v;
+      lastSent = JSON.stringify(sent);
+      app.S.stageV = v;
+    })
+    .catch(() => {});
 }
 
 /* ---------- the copy in the library ---------- */
@@ -556,7 +563,7 @@ function fromOtherTab(S, lost = false) {
 }
 let moved = false; // the story refused a save: another window's newer stage is on its way here
 /** The story refused this window's save of the stage: another window saved it first. That stage is shown here (now, or
- * as soon as the story's state with it arrives). */
+ * as soon as the story's state with it arrives — asked for at once: a stream opened again is sent the story as it is). */
 function movedMeanwhile() {
   clearTimeout(timer);
   timer = 0;
@@ -564,7 +571,10 @@ function movedMeanwhile() {
   dirty = false;
   fails = 0;
   if (app.S && app.S.stageV && app.S.stageV !== myV) fromOtherTab(app.S, true);
-  else moved = true;
+  else {
+    moved = true;
+    connect();
+  }
   return true;
 }
 /** Leaving the story: what is not saved yet goes now, and nothing of this story is waited for any more. */
