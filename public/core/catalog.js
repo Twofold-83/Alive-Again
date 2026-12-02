@@ -183,22 +183,26 @@ export function spriteTitle(asset) {
   const words = asset.replace(/^[a-z]:/, '').replace(/-/g, ' ');
   return words ? words[0].toUpperCase() + words.slice(1) : 'Thing';
 }
-const JOINS = new Set(['of', 'in', 'on', 'a', 'an', 'the']), // may sit inside a name: "ring of fire", "message in a bottle"
-  BREAKS = new Set(['with', 'and', 'as', 'for', 'from', 'to', 'at', 'by', 'or', 'that', 'is']); // never: "knight with sword"
-/** A readable name for a library sprite, as an item given to the Player is called: the words of its search keywords up to
- * the last one its file name shares (at most four) — 'key-brass-ornate', "ornate brass key trefoil bow" → "Ornate brass key". */
+/* words that never end a name */
+const SMALL_WORDS = new Set(['a', 'an', 'the', 'of', 'with', 'in', 'on', 'and', 'at', 'to', 'into', 'for', 'from', 'by', 'one', 'two', 'three']);
+/** What an item given to the Player is called when the Director gave it no name: the thing as a person would call it —
+ * "Ornate brass key", "Stack of gold coins", "Wooden treasure chest" (the Ordinary things come named). Its library
+ * description is a list of words to search by, so it is read up to the last of its first five words that its id
+ * shares (the id says what it is), four words at most. (The same reading as the Director's names for things.) */
 export function assetName(asset) {
   const it = libItem(asset);
-  if (!it) return '';
-  const w = it.name.split(' '),
-    slug = asset.slice(2).toLowerCase().split('-'),
-    low = w.map((x) => x.toLowerCase()),
-    shares = (x) => x.length > 1 && !JOINS.has(x) && slug.some((s) => x === s || x === s + 's' || (s.length > 3 && x.startsWith(s)));
-  let k = 0;
-  for (let j = 0; j < Math.min(4, w.length) && !BREAKS.has(low[j]) && !low.slice(0, j).some((y) => low[j].startsWith(y)); j++)
-    if (shares(low[j])) k = j + 1;
-  const name = w.slice(0, k || 2).join(' ');
-  return name && name[0].toUpperCase() + name.slice(1);
+  if (!it || !it.name) return '';
+  if (it.glyph) return it.name.split(' ').slice(0, 2).join(' '); // the first library
+  if (/^[A-Z]/.test(it.name)) return it.name;
+  const words = it.name.split(/\s+/),
+    id = asset.slice(2).split('-'),
+    shares = (w) => id.some((x) => w === x || (x.length > 2 && w.startsWith(x) && w.length - x.length <= 2)); // (lockers: locker)
+  let end = 0;
+  for (let i = 0; i < Math.min(5, words.length); i++) if (shares(words[i])) end = i;
+  const out = words.slice(0, Math.min(end, 3) + 1);
+  while (out.length > 1 && SMALL_WORDS.has(out[out.length - 1])) out.pop();
+  const name = out.join(' ');
+  return name[0].toUpperCase() + name.slice(1);
 }
 
 export function backdropCss(code, id) {

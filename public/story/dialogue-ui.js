@@ -434,7 +434,12 @@ function place(el) {
 const world = () => stage.querySelector('.world');
 function tilt(px) {
   const w = world();
-  if (w) w.style.translate = px ? `0 ${-px}px` : '';
+  if (!w) return;
+  const from = getComputedStyle(w).translate,
+    to = px ? `0px ${-px}px` : '';
+  w.style.translate = to;
+  if (from !== (to || 'none') && w.animate)
+    w.animate([{ translate: from === 'none' ? '0px 0px' : from }, { translate: to || '0px 0px' }], { duration: 450, easing: 'ease' });
 }
 function lift(el, st, floor) {
   const w = world();
