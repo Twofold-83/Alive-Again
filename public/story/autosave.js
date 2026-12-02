@@ -320,7 +320,7 @@ async function takeLibrary(lib) {
   try {
     const ok = await loadCampaign(lib, { at: app.draft ? app.draft.sceneId : '', quiet: true, newer: true });
     if (!ok || app.code !== code) return;
-    toast(`“${lib.name}” was changed elsewhere since this story last had it — it is shown as your library has it now`);
+    toast(`“${lib.name}” was changed elsewhere since you were last here — you see it as your library has it now`);
   } finally {
     taking = false;
   }
