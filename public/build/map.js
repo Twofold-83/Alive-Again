@@ -93,6 +93,7 @@ function flushRename() {
   op({ op: 'rename', id: r.id, name: r.name });
 }
 function renameSoon(id, name) {
+  if (M.renameT && M.renameT.id !== id) flushRename(); // another scene's new name is sent first: every name typed is kept
   if (M.renameT) clearTimeout(M.renameT.t);
   M.renameT = { id, name, t: setTimeout(flushRename, 700) };
 }
@@ -170,6 +171,7 @@ function place(name, scene, at) {
 /** Select a scene on the map (and say something about it). */
 function show(id, text) {
   if (!id) return;
+  if (id !== M.node) flushRename(); // (a name typed for the one selected before is sent first)
   M.node = id;
   draw();
   if (text) M.c.toast(text);
@@ -523,7 +525,10 @@ function nodeOf(d, here) {
         if (M.linking && from && from.id !== d.id) {
           M.linking = false;
           if (connect(from, d)) M.c.toast(`“${from.name}” and “${d.name}” are now connected`);
-        } else M.node = M.node === d.id && !M.linking ? null : d.id;
+        } else {
+          flushRename(); // a name typed for the scene selected before is sent first
+          M.node = M.node === d.id && !M.linking ? null : d.id;
+        }
       }
       draw();
     },
@@ -724,6 +729,7 @@ function overviewCard() {
             {
               class: 'mapdoc',
               onclick: () => {
+                flushRename();
                 M.node = d.id;
                 draw();
               },

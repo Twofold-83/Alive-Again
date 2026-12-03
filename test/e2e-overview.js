@@ -60,6 +60,16 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
     'the sign in A that leads to C to be renamed with it',
   );
   assert.equal((await draft()).exits.find((e) => e.to === C).label, 'Cellar', 'on the stage too');
+  /* bug T3: two scenes renamed one right after the other (the first name not sent yet): both names are kept */
+  await pick(B);
+  await p.fill('#mapName', 'Study X');
+  await pick(C);
+  await p.fill('#mapName', 'Cellar X');
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === C).name === 'Cellar X', 'the second name');
+  s = await x.state();
+  assert.equal(s.scenes.find((d) => d.id === B).name, 'Study X', 'the first name is kept too');
+  await p.fill('#mapName', 'Cellar');
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === C).name === 'Cellar', 'Cellar again');
   /* deleting: never the scene on the stage; another is asked first, and for a while ↶ Undo brings it back, ways and all */
   await pick(A);
   await p.click('#mapDel');
