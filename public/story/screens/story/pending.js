@@ -24,10 +24,13 @@ function walked(S, lab) {
   return `walks ${Math.hypot(dx, dy) > 0.3 ? 'across the room' : 'a few steps'} ${way}`;
 }
 /** The Player's last turn, read out like the log of an old adventure game. */
-function toldCard({ d, S, code, lab }) {
-  const walk = S.turn > 1 && walked(S, lab),
-    parts = [...(walk ? [['goes', walk]] : []), ...actionParts(d)],
-    hero = d.entities.find((e) => e.id === d.heroId);
+function toldCard({ S, code, lab }) {
+  /* told from the Player's turn as it came, not from the stage being made: that may be another scene by now (the story
+     travelled), where nothing of it is left */
+  const turn = S.scene,
+    hero = turn.entities.find((e) => e.id === turn.heroId),
+    walk = S.turn > 1 && walked(S, lab),
+    parts = [...(walk ? [['goes', walk]] : []), ...actionParts({ ...turn, said: hero ? hero.say : '' })];
   return h(
     'div',
     { class: 'card told' },
@@ -84,7 +87,7 @@ function exitCard(kit) {
       label: 'Yes, travel there',
       onclick: () => {
         const doc = c.travelTo(ex.to, ex); // through the exit they headed for: they arrive by the end it comes in by
-        if (doc) done(`Traveling to “${doc.name}”`);
+        if (doc) done(`Travelling to “${doc.name}”`);
       },
     },
     { label: 'Not now', onclick: edit(() => (d.exit = null)) },
@@ -96,7 +99,7 @@ function laterCard({ c, d, S, done, edit }, ex) {
   const go = (useThem) => async () => {
     if (useThem && !(await c.useLater(ex.to, 'save'))) return; // the changes become the scene first: the story arrives in it
     const doc = c.travelTo(ex.to, ex);
-    if (doc) done(`Traveling to “${doc.name}”`);
+    if (doc) done(`Travelling to “${doc.name}”`);
   };
   const doc = (S.scenes || []).find((x) => x.id === ex.to);
   return h(

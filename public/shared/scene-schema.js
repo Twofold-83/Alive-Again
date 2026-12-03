@@ -369,7 +369,7 @@ export const SCENE = [
         ? { x: r3(num(v.x, 0, 1, 0.5)), y: r3(num(v.y, 0, 1, 0.5)), z: r3(num(v.z, 1, 4, 1)) }
         : null,
   },
-  { key: 'travel', def: '', life: 'step', clean: line(60) }, // "Traveling to ..." between two places
+  { key: 'travel', def: '', life: 'step', clean: line(60) }, // "Travelling to ..." between two places
   {
     key: 'award',
     def: null,

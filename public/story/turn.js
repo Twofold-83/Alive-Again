@@ -18,13 +18,13 @@ import { finalScene } from './steps.js';
 import { talkStart } from './screens/dialogue.js';
 import { render, invalidate } from './redraw.js';
 import { afterState, flush as flushSave, mirror, keepPlayed } from './autosave.js';
-import { refreshOverview } from '../build/overview.js';
+import { refreshOverview, turnWaits } from '../build/overview.js';
 import { refreshSaveLoad } from '../build/saveload.js';
 import { benchAtTurnEnd, benchGone, syncBench } from './bench.js';
 import { showEnding, endingGone } from './ending.js';
 import { flushTrees } from './dialogue-ui.js';
 import { flushCloseups } from './closeup-ui.js';
-import { flushInfo } from './director.js';
+import { flushInfo, storyCovered } from './director.js';
 
 /** A state of the story from the server. (Dungeon mode has its own screen: shell/modes.js sends its states there.) */
 export function onState(s) {
@@ -56,6 +56,7 @@ export function onState(s) {
       talkStart(app.draft); // their own words in a conversation: the turn opens on where they lead
     }
     if (benchWaits) benchAtTurnEnd();
+    if (prev && prev.whose === 'player' && s.whose === 'director' && s.you === 'director' && !isHotseat()) holdWhileCovered(s);
     if (prev && s.lastTimeout && prev.turn !== s.turn && prev.you === prev.whose && !isHotseat())
       toast('Time ran out — your turn was sent as it was');
     if (prev && !prev.ended && s.ended && !s.ending) audio.sfx('theend'); // (an ending has a tune of its own)
@@ -108,6 +109,24 @@ function playLastTurn(s) {
       if (navigator.vibrate) navigator.vibrate(120);
     },
   );
+}
+
+/** The Player ended their turn while a full-screen screen covers the story (the Campaign Overview, Save / Load, a maker):
+ * the turn waits to be played until the Director is back on the stage — told so meanwhile (the Overview says it until
+ * then). Their clock waits too (director.js syncAside). */
+function holdWhileCovered(s) {
+  playCut('held', (done) => {
+    if (!storyCovered()) return void done();
+    toast(`${s.names.player} has ended their turn — it plays when you are back on the stage`);
+    turnWaits(true);
+    const t = setInterval(() => storyCovered() || stop(), 200),
+      stop = () => {
+        clearInterval(t);
+        turnWaits(false);
+        done();
+      };
+    return { hold: true, skip: stop };
+  });
 }
 
 /** A batch of battle events, played after whatever is on the stage now; the panels follow the stage (app.fight). */

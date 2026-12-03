@@ -188,16 +188,23 @@ it is Save Scene to Campaign; directing, it opens Save / Load; in a test it says
 **Preparing another stage while directing — the workbench.** While the Player takes their turn (or on the Director's
 own), the Director can prepare another scene: the PREPARATION side of the banner's switch, "Prepare another stage" in
 the menu or while waiting, or **Prepare it** on a scene of the map or in Save / Load's list of stages. That scene goes
-on a workbench: a copy of it, with the building tools, saved by itself as it is changed — and the Player sees
-nothing of it. The banner reads "Preparing “Cellar” — Sam is in “Hall”", with a small live picture of the real stage
-and the Player's clock; the scene the Player is in cannot be opened there (it is changed on the live stage), and
-neither can any scene during a battle. When the Player ends their turn — or the Director presses **◀ Back to
-Directing** — they are asked first what becomes of the changes: **Save to campaign** (the scene in this game and the
-campaign in the library get them), **Keep for later** (nothing changes now; the map marks the scene EDITED, Save /
-Load lists it under "Kept for later", and opening it again goes on from there; when the story travels into it, the
-Director is asked whether to use the changes) or **Discard**. Only then does the Player's turn play; the Director's
-clock waits meanwhile. One person playing both sides gets the workbench on the Director's turn; a computer playing
-the hero waits while it is open. The turn the Director was making waits aside, Undo and all.
+on a workbench: a copy of it, with the building tools, saved by itself as it is changed — and the Player sees nothing
+of it. The banner reads "Preparing “Cellar” — Sam is in “Hall”", with a small live picture of the real stage and the
+Player's clock (a phone puts "Sam is in “Hall” · 0:52 left" on a line of its own); the scene the Player is in cannot
+be opened there (it is changed on the live stage), and neither can any scene during a battle. When the Player ends
+their turn — or the Director presses **◀ Back to Directing** — they are asked first what becomes of the changes:
+**Save to campaign** (the scene in this game and the campaign in the library get them), **Keep for later** (nothing
+changes now; the map marks the scene EDITED, Save / Load lists it under "Kept for later", and opening it again goes on
+from there; when the story travels into it, the Director is asked whether to use the changes) or **Discard**. Only
+then does the Player's turn play; the Director's clock waits meanwhile. A reload brings the workbench back as it was:
+it still knows what was changed, and if the Player ended their turn meanwhile the question is back by itself. One
+person playing both sides gets the workbench on the Director's turn, and can end that turn from it too (**End
+Director's turn**: asked first what becomes of the changes); a computer playing the hero waits while it is open. The
+turn the Director was making waits aside, Undo and all.
+
+If the Player ends their turn while the Director is in the Campaign Overview (or Save / Load, or a maker), the turn
+waits to be played until the Director is back on the stage: the Overview's head says "Sam has ended their turn —
+◀ Watch it", and the Director's clock waits meanwhile.
 
 #### The Campaign Overview
 
@@ -208,35 +215,47 @@ whole, in tabs; its name is changed in the header.
   "Copy the stage as a new scene"); scenes are arranged, renamed, duplicated, deleted and **connected** (a way in
   both directions, lockable); "Room next door" builds a connected room of a chosen kind; ready-made places (several
   furnished, connected rooms) can be dropped in. A START badge marks the scene a story begins in ("Start here"
-  changes it). "Edit" or a double-click opens a scene (preparing) or moves the story there (directing); "Save the
-  stage into it" updates a scene; "Prepare it" puts it on the workbench.
+  changes it). "Edit" or a double-click opens a scene (preparing) or moves the story there (directing: it travels
+  there, see Travelling); "Save the stage into it" updates a scene; "Prepare it" puts it on the workbench. Renaming a
+  scene renames the signs that lead to it. A ready-made place is dropped where the board is free (scenes in its way
+  step aside). Deleting a scene asks first, in the game's own question card, and for a while after **↶ Undo** in the
+  Overview's head brings it back with its ways — the same for removing a way, an ending or a variable. The scene the
+  story is in (or that is on the stage) cannot be deleted: travel elsewhere first.
 - **Title** — the title screen: a title, a few lines for the Player and a picture of your own.
 - **Hero** — the hero a story starts with: their look ("Change look" opens the character maker), their stats and
-  what they carry; while playing, "Use the hero as they are now" makes the game's hero the campaign's.
+  what they carry ("Starting stats and items" opens them right there in the tab); while playing, "Use the hero as they
+  are now" makes the game's hero the campaign's.
 - **Settings** — what a story started from the campaign takes (layers, how the Player plays, time per turn, the line
   on top, the Player's controls in an adventure, changes kept or undone), each of which can be **Locked in**: a story
   started from the campaign then cannot change it (it shows greyed, "Locked by the campaign"). Story settings keeps
   what belongs to the story itself and has a button to the Overview.
-- **Ways between scenes**, **Endings**, **Variables** (below) and **Close-ups** (adventures).
+- **Ways between scenes**, **Endings**, **Variables** (below) and **Close-ups** (adventures; **＋ Close-up** makes one
+  in the close-up maker).
 
 **Ways between scenes.** A way between two scenes has two ends: an exit sign in each scene, kept together. Connecting
 scenes on the map, "Room next door", or choosing where an exit **Leads to** makes both ends at once — with **Way back:
-Both ways / One way** in the exit's screen (one way: the end it comes in by is hidden and locked); **Remove exit**
-removes the way from both scenes. Whatever is saved or undone on a stage, a way never ends up with only one end, and a
-change made on the map shows on the stage at once. Each end has its own **arrival point**: where whoever comes in
-through it stands. It is beside the sign unless the Director drags its mark ("in from …") somewhere else — in an
-exit's screen (**Arrival point: Beside the sign / Here**) or from the Ways tab, where every way is one row with both
-its ends: sign shown or hidden, open or locked, both ways or one way, and "Show on stage". In Preparation and on the
-workbench the marks are always on the stage; while directing only in an exit's screen, or with **Show arrival
-points** on. The Player never sees them, nor a hidden sign. Scenes from older versions had one "starting point"; it
-became the arrival point of every way in.
+Both ways / One way** in the exit's screen (one way: the end it comes in by is hidden and locked, and nobody comes in
+by this one, so it has no arrival point); **Remove exit** removes the way from both scenes. Whatever is saved or
+undone on a stage, a way never ends up with only one end — Undo takes back an exit led to a scene together with its
+far end — and a change made on the map shows on the stage at once, and Undo on the stage never takes it back (nor
+after travelling in the step being made, nor once back from the workbench). A way out that leads to an ending is
+signed "Way out" until the Director names it: the ending's name is theirs. Each end has its own **arrival point**:
+where whoever comes in through it stands. It is beside the sign unless the Director drags its mark ("in from …")
+somewhere else — in an exit's screen (**Arrival point: Beside the sign / Here**) or from the Ways tab, where every way
+is one row with both its ends: sign shown or hidden, unlocked or locked, both ways or one way ("A → B"; the end nobody
+comes in by says it has no arrival point), and "Show on stage" (while a story is played, a scene other than the one on
+the stage opens on the workbench; where it cannot, the button says why). In Preparation and on the workbench the marks
+are always on the stage; while directing only in an exit's screen, or with **Show arrival points** on. The Player
+never sees them, nor a hidden sign. Scenes from older versions had one "starting point"; it became the arrival point
+of every way in.
 
-**Travelling.** When the Player walks to an exit and the Director agrees, a "Traveling to…" card plays and the story
-continues in that scene. The hero arrives **by the door they came through** — beside its sign, or at that way's
-arrival point — and what the hero carries comes along, and so does anything marked **Goes along with the hero** (a
-switch on a thing's screen): it stands beside the hero when they arrive, and is never left twice in a scene. Where a
-level exists the hero can only stand on floor tiles, and the base of a solid thing blocks the way; the server enforces
-the same rule.
+**Travelling.** When the Player walks to an exit and the Director agrees, a "Travelling to…" card plays and the story
+continues in that scene (moving the story to a scene from the map while directing is travelling too: the same card,
+the same arrival). The hero arrives **by the door they came through** — just inside it beside its sign (clear of the
+sign), or at that way's arrival point — and what the hero carries comes along, and so does anything marked **Goes
+along with the hero** (a switch on a thing's screen): it stands beside the hero when they arrive, and is never left
+twice in a scene. Where a level exists the hero can only stand on floor tiles, and the base of a solid thing blocks
+the way; the server enforces the same rule.
 
 **Endings** are the ways a story can end, each a screen of its own: a name, a title, words, a picture, a tune and a
 tint (good: warm, bad: cold, or plain), with **Preview** for the Director. A story ends on one in three ways: a step —
@@ -250,8 +269,9 @@ it. A story that ends without one says "The End." as before.
 **Variables** are what the story keeps count of: a number (gold), a yes / no (the lantern is lit) or a word or two (a
 name), each with a starting value — a story started from the campaign, and a test, begin with those — and **Shown to
 the Player** or not. Their values now are part of the Director's turn: changed in the Overview or with **Variables**
-in the Director's menu, taken back with Undo, sent with the turn. The Player sees the shown ones in their side panel
-("Gold 12 · Lantern lit: yes") once the turn that changed them has played, and is never told the others.
+in the Director's menu, taken back with Undo, sent with the turn. The Player sees the shown ones just above their
+controls ("Gold 12 · Lantern lit: yes"; on a phone at the top, above them) once the turn that changed them has played,
+and is never told the others.
 
 #### Saving and loading
 

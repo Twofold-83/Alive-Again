@@ -118,6 +118,7 @@ export function actRoll(room) {
 }
 export function actSubmit(room, body, who) {
   const ending = who.role === 'director' ? submitDirector(room, body) : (submitPlayer(room, body), '');
+  if (who.role === 'player' && room.bench) room.bench.turnEnded = true; // the Director is asked what becomes of it first (also after a reload)
   advance(room, false);
   if (ending) endOn(room, ending); // both sides watch the turn, then the ending
   return { ok: true };

@@ -1,7 +1,7 @@
 /* The campaign of a story on the server (the model is public/shared/campaign.js): a story started from a campaign, a
  * campaign loaded into a story, and the pictures a campaign brings along — under their own ids, so every 'c:<id>' in
  * its scenes, close-ups, title and inventories works as it is. */
-import { fail, clone } from './util.js';
+import { fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
@@ -12,6 +12,7 @@ import {
   applyCampaign,
   applyHero,
   sceneForStage,
+  benchStart,
   startScene,
   startVars,
   placeOf,
@@ -256,7 +257,7 @@ export function actBenchOpen(room, body) {
   if (room.bench && room.bench.sceneId !== id) throw fail(409, BENCH_OPEN);
   if (!room.bench) {
     const later = room.later && room.later[id];
-    room.bench = { sceneId: id, scene: benchScene(later ? clone(later.scene) : sceneForStage(doc, room.camp), id), at: Date.now() };
+    room.bench = { sceneId: id, scene: benchStart(doc, room.camp, later), at: Date.now() };
     syncClock(room); // on the Director's turn their clock waits while the workbench is open
   }
   return { ok: true, bench: room.bench };

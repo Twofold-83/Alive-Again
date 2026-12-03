@@ -45,15 +45,17 @@ function next() {
   app.cut = me;
   try {
     handle = c.start(finished);
+    if (handle && handle.hold && !over) me.hold = true; // it waits for an answer: a press on the stage does not skip it
   } catch (e) {
     finished(); // a cut that could not start must not hold the stage
     throw e;
   }
 }
 
-/** Skip what is playing; the next waiting cut starts. With `hush`, nothing is drawn — the caller draws. */
+/** Skip what is playing; the next waiting cut starts. With `hush`, nothing is drawn — the caller draws. A cut that waits
+ * for the Director (a question, the story covered by the Campaign Overview) is not skipped: only a new turn ends it. */
 export function skipCut(hush) {
-  if (!app.cut) return;
+  if (!app.cut || app.cut.hold) return;
   quiet += hush ? 1 : 0;
   try {
     app.cut.skip();

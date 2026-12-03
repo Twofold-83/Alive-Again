@@ -142,7 +142,7 @@ export function canUndo() {
 }
 /** Undo as it stands, to be put back later (the workbench puts the turn being made aside, story/bench.js). */
 export function stashUndo() {
-  return { past: [...history.past], future: [...history.future] };
+  return Object.assign(new History(history.limit), { past: [...history.past], future: [...history.future] });
 }
 /** Undo put back as it was — or, with nothing, started over from the draft as it is now. */
 export function restoreUndo(st) {
@@ -152,11 +152,31 @@ export function restoreUndo(st) {
     noteChange();
   }
 }
+let undoAlso = null;
+/** What else an Undo takes back with the stage: fn(stage) (story/view.js gives story/director.js waysAfterUndo: the ways
+ * between scenes stay whole on the map). */
+export function onUndo(fn) {
+  undoAlso = fn;
+}
+/** A change of the map reached the ways out of scene `sceneId`, and is no step of the stage: every stage Undo remembers
+ * of that scene gets it too (fn(exits) -> exits), so Undo never takes it back, nor brings back half a way — the stages
+ * of the Director's turn put aside while the workbench is open too (`asideOnly`: only those, the change being a step of
+ * the workbench's own, or its Undo). */
+export function carryIntoUndo(sceneId, fn, asideOnly = false) {
+  const fix = (st) => (st && st.sceneId === sceneId ? { ...st, exits: fn(st.exits || []) } : st),
+    aside = app.bench && app.bench.live && app.bench.live.undo;
+  if (!asideOnly) history.amendAll(fix, sceneId);
+  if (aside && aside.amendAll) aside.amendAll(fix, sceneId);
+}
 export function undo() {
   const earlier = history.undo();
   if (!earlier) return;
   const sameStep = earlier.steps.length === app.draft.steps.length;
   app.draft = earlier;
+  if (undoAlso) {
+    undoAlso(app.draft);
+    history.amend(app.draft); // (what came with it belongs to the stage Undo went back to)
+  }
   if (!sameStep || !screenStays(earlier)) selectNone(); // the open screen stays while what it is about is still there
   invalidate('panel');
   saveDraft();

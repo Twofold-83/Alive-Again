@@ -266,17 +266,19 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   await p.click('#mapDup');
   assert.equal(await p.locator('.mapboard .node').count(), 3, 'duplicated on the map');
   await p.click('#mapDel');
+  await p.click('#askYes'); // asked first, in the game's own question card (and for a while after, ↶ Undo brings it back)
+  await p.waitForFunction(() => document.querySelectorAll('.mapboard .node').length === 2);
   assert.equal(await p.locator('.mapboard .node').count(), 2, 'and deleted again');
   await p.click('.mapboard .node >> nth=0');
   await p.click('#mapLink');
   await p.click('.mapboard .node >> nth=1');
   await p.waitForSelector('.mapboard line', { state: 'attached' });
   assert.match(await p.textContent('.benchtools'), /Connections \(1\).*Scene [12] ⇄ Scene [12]/s);
-  await p.click('.conn button:has-text("Open")');
+  await p.click('.conn button:has-text("Unlocked")');
   await p.waitForSelector('.mapboard line.locked', { state: 'attached' });
   await p.click('.conn button:has-text("Locked")');
   await x.shot('a-1-workshop-exit');
-  await p.click('#mapEdit'); // "Edit" goes there: scenes are changed on the stage
+  await p.click('#mapUse'); // directing, the story goes there in the step being made (preparing: "Edit")
   await p.waitForSelector('#storymap', { state: 'hidden' });
   assert.match(await p.textContent('#stage .exit'), /Scene 2/);
   await toPlayer();
@@ -287,7 +289,8 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   await toDirector();
   assert.match(await p.textContent('.card.ask'), /heads for “Scene 2”/);
   await p.click('#travelYes');
-  assert.match(await p.textContent('.gevents'), /Traveling to “Scene 2”/);
+  assert.match(await p.textContent('.gevents'), /Travelling to “Scene 2”/);
+  assert.match(await p.textContent('.card.told'), /heads for Scene 2/, 'the last-turn card still says what the Player did');
   await p.evaluate(() => {
     window.__travel = '';
     setInterval(() => {
@@ -300,13 +303,14 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   if (t.shots) await p.waitForTimeout(900); // the travel card, for the picture
   await x.shot('a-2-traveling');
   await x.cutDone();
-  assert.match(await p.evaluate(() => window.__travel), /Traveling to\s+Scene 2/);
+  assert.match(await p.evaluate(() => window.__travel), /Travelling to\s+Scene 2/);
   sc = await x.last();
   assert.equal(sc.travel, 'Scene 2');
   assert.equal(sc.exits.length, 1);
   assert.equal(sc.exits[0].label, 'Scene 1');
   const hero = () => sc.entities.find((e) => e.id === sc.heroId);
-  assert(Math.hypot(hero().x - sc.exits[0].x, hero().y - sc.exits[0].y) < 0.25, 'the hero arrives at the way back');
+  const beside = await p.evaluate(async (x) => (await import('/shared/campaign.js')).besideSign(x), sc.exits[0]);
+  assert(Math.hypot(hero().x - beside.x, hero().y - beside.y) < 0.08, 'the hero arrives at the way back, beside its sign (clear of it)');
   assert(
     sc.entities.some((e) => e.tie),
     'the tied sword travelled along',

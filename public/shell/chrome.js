@@ -2,7 +2,7 @@
 import { toggleFilterMenu } from './display.js';
 import { h, $, fmt, fill, toast } from '../core/dom.js';
 import { audio } from '../core/audio.js';
-import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel, watching } from '../core/state.js';
+import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel, watching, playerWord } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
 import { setDevice, isPhone } from './device.js';
@@ -161,7 +161,7 @@ export function renderChrome(force) {
   if (!app.connected) content = ['Reconnecting…'];
   else if (app.S.ended && app.S.ending)
     content = [
-      h('span', { class: 'grow' }, `The End — “${app.S.ending.title || app.S.ending.name}”`),
+      h('span', { class: 'grow endtitle' }, `The End — “${app.S.ending.title || app.S.ending.name}”`), // (one line: a long title is cut)
       h(
         'button',
         { id: 'endingShow', class: 'primary', onclick: () => showEnding(app.S.ending, { endTest: tester() ? () => testPlay(true) : null }) },
@@ -232,20 +232,19 @@ export function renderChrome(force) {
       ),
     ];
   } else if (app.bench && directorBar()) {
-    /* the workbench: another stage being prepared while the story is played (story/bench.js) */
+    /* the workbench: another stage being prepared while the story is played (story/bench.js); a phone has no room for
+       the live picture: where the Player is and their clock go on a line of their own (.benchline) */
+    const where = (start) => `${playerWord(start)} is ${liveName() ? `in “${liveName()}”` : 'elsewhere'}`;
     content = [
       directRow(),
-      h(
-        'span',
-        { class: 'grow benchname' },
-        `Preparing “${benchName()}” — ${app.S.names.player} is ${liveName() ? `in “${liveName()}”` : 'elsewhere'}`,
-      ),
+      h('span', { class: 'grow benchname' }, `Preparing “${benchName()}”`, h('span', { class: 'benchwhere' }, ` — ${where()}`)),
       h(
         'span',
         { id: 'benchLive', class: 'benchlive', title: 'The live stage, as it is now' },
         liveThumb(),
         h('span', { id: 'benchClock' }, benchClock()),
       ),
+      h('span', { class: 'benchline' }, `${where(true)} · `, h('span', { id: 'benchClock2' }, benchClock(true))),
       saveChip(),
       h(
         'button',
@@ -317,13 +316,13 @@ function directRow() {
     ),
   );
 }
-/** The workbench's live picture: whose turn it is, and the clock. */
-function benchClock() {
+/** The workbench's live picture: whose turn it is, and the clock (`short`: after where the Player is, on a phone). */
+function benchClock(short = false) {
   const S = app.S;
   if (S.whose === 'director') return 'your turn';
-  if (S.remainingMs == null) return `${S.names.player}’s turn`;
+  if (S.remainingMs == null) return short ? 'their turn' : `${S.names.player}’s turn`;
   const r = S.paused ? S.remainingMs : Math.max(0, app.localDeadline - performance.now());
-  return `${S.names.player} ${fmt(r)}`;
+  return short ? `${fmt(r)} left` : `${S.names.player} ${fmt(r)}`;
 }
 /** Whether a stage keeps what happened on it when the story leaves it ("changes kept"), or is as the campaign has it
  * again the next time ("changes undone when left"). Greyed when the campaign locked it in. */
@@ -375,8 +374,10 @@ let warned = -1; // the turn the last ten seconds were announced in
 export function tick() {
   if (!app.S || !app.code) return;
   syncAside(); // the clock holds while the Director works on the campaign, aside from the turn
-  const bc = app.bench && $('#benchClock');
+  const bc = app.bench && $('#benchClock'),
+    bc2 = app.bench && $('#benchClock2');
   if (bc) bc.textContent = benchClock();
+  if (bc2) bc2.textContent = benchClock(true);
   const bar = $('#clock i'),
     lab = $('#tlabel');
   if (app.S.remainingMs == null || app.S.ended) {

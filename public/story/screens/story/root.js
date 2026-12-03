@@ -1,6 +1,7 @@
 /* The menu a step starts from: what the Player's turn asks first, then everything the Director can do, by kind. On the
  * workbench (another stage prepared while the story is played) only what a scene keeps: no lines, moves or moments. */
 import { h, add } from '../../../core/dom.js';
+import { playerWord } from '../../../core/state.js';
 import { G, short } from '../../guided.js';
 import { section } from '../scene/mood.js';
 import { pendingCards } from './pending.js';
@@ -37,7 +38,7 @@ export function screenRoot(kit) {
           'small',
           { class: 'dim' },
           bench
-            ? `A scene ${S.names.player} is not in — they see nothing of it until you save it`
+            ? `A scene ${playerWord()} is not in — they see nothing of it until you save it`
             : setup
               ? 'Build the opening scene, then begin.'
               : 'All of it plays at the same time.',

@@ -17,7 +17,7 @@
  *   bench(), prepare(id), benchWhyNot(id), useLater(id, how)   the workbench (story/bench.js): what is open there, putting
  *                              a scene on it, why one cannot go there, a copy kept for later into the campaign or forgotten
  */
-import { h, $, rid, download, day, fill, hideToast } from '../core/dom.js';
+import { h, $, rid, download, day, fill, dropToast } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { glyphNode } from '../core/picture.js';
 import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignEntry, freeName } from '../core/kept.js';
@@ -65,7 +65,7 @@ const root = () => {
 
 /** Open Save / Load on a tab ('stage', 'rooms', 'cast', 'places', 'campaigns', 'games', 'files'). */
 export function openSaveLoad(c, tab = 'stage') {
-  hideToast(); // (a note about the screen behind does not stay over this one)
+  dropToast(); // (a note about the screen behind does not stay over this one)
   Object.assign(SL, { c, open: true, ask: null, typed: {}, play: '', picked: null, file: null });
   SL.tab = TABS.some(([id]) => id === tab) ? tab : 'stage';
   const el = root();
@@ -142,7 +142,7 @@ function drawTabs() {
   );
 }
 function tabTo(id) {
-  hideToast();
+  dropToast();
   SL.tab = id;
   SL.ask = null;
   SL.play = '';

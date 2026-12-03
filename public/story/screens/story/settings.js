@@ -131,7 +131,7 @@ function endCard({ c, S, note, view }) {
       'div',
       { class: 'chips wrap' },
       h('button', { id: 'endPlain', onclick: () => end('') }, 'The End.'),
-      endings.map((e) => h('button', { class: 'danger', 'data-ending': e.id, onclick: () => end(e.id) }, e.name)),
+      endings.map((e) => h('button', { 'data-ending': e.id, onclick: () => end(e.id) }, e.name)), // (one style: all three end the story)
     ),
     h('button', { class: 'link', onclick: view(() => (endAsk = false)) }, 'Not now'),
   );

@@ -325,15 +325,17 @@ body:not(.phone) #talk:not(.try) .dlgbox {
 .dlganswer .dlgvar {
   grid-column: 1 / -1;
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 3px 4px;
 }
+/* the whole "Only if Gold coins is at least…" stays readable: the value goes under it when the line is too short */
 .dlganswer .dlgvar select:first-child {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: 100%;
 }
 .dlganswer .dlgvar > :nth-child(2) {
-  flex: none;
-  width: 6.5em;
+  flex: 1 0 4.5em;
+  max-width: 8em;
 }
 /* the Player's own words, waiting for the Director */
 .card.dlgroute {

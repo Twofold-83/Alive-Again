@@ -373,6 +373,13 @@ export function sceneForStage(doc, camp) {
   return sc;
 }
 
+/** The copy of a scene of the map the workbench starts from (DESIGN-C 3.8): the one kept for later (`later`), else the
+ * scene as the map has it, with the campaign's hero. The story makes it when the workbench opens (server/campaign.js
+ * actBenchOpen); the Director's screen makes it again after a reload, to tell what has changed since (story/bench.js). */
+export function benchStart(doc, camp, later) {
+  return Object.assign(cleanScene(later ? clone(later.scene) : sceneForStage(doc, camp), newScene(), true), { sceneId: doc.id });
+}
+
 /** Every picture of the story's own that something uses (a scene, a close-up, a title, a whole campaign...), with the
  * other views of those pictures (`assets`: the pictures, as a story or the library keeps them). */
 export function picsOf(x, assets = []) {
@@ -455,9 +462,17 @@ export function adoptWays(scenes, stage) {
     }
   return pairExits(scenes);
 }
-/** Just inside the way in, beside its sign. */
+/**
+ * Just inside the way in, beside its sign — clear of it: a sign's box stands on its spot by the same share of its width
+ * as the spot is of the stage's (stage/render.js), so it never leaves the stage; the hero stands a step past its inner
+ * edge (by a side wall), under it (at the back) or above it (at the front).
+ */
 export function besideSign(x) {
-  return { x: clamp(x.x + (x.x < 0.5 ? 0.08 : -0.08), 0.04, 0.96), y: clamp(x.y + (x.y < 0.3 ? 0.14 : 0.05), 0.1, 1) };
+  const w = Math.min(0.5, 0.06 + 0.019 * String(x.label || 'Exit').length), // (about how wide the sign is drawn)
+    left = x.x - x.x * w,
+    right = left + w;
+  if (x.x < 0.3 || x.x > 0.7) return { x: clamp(x.x < 0.5 ? right + 0.07 : left - 0.07, 0.04, 0.96), y: clamp(x.y + 0.06, 0.1, 0.98) };
+  return { x: clamp(x.x, 0.04, 0.96), y: clamp(x.y < 0.5 ? x.y + 0.32 : x.y - 0.1, 0.1, 0.98) };
 }
 /** Where the scene's own hero stands. */
 export function heroSpot(scene) {
@@ -572,6 +587,9 @@ function mapDoc(d, id) {
  *   { op: 'rename', id, name }  { op: 'move', id, mx, my }  { op: 'start', id }
  *   { op: 'dup', id, newId, mx, my }         a copy, unconnected
  *   { op: 'delete', id }                     and every way leading to it
+ *   { op: 'restore', doc, ends, start }      what a delete (or the removal of a way) took, back: the scene { id, name,
+ *                                            mx, my, scene, variants } (if any; `start`: it was where a story begins) and
+ *                                            ends of ways in other scenes [{ id, exit }]
  *   { op: 'connect', a, b, ends: { a, b } }  a way in both directions: two ends, paired
  *   { op: 'link', from, exit, to, back, far }   an exit of scene `from` leads to `to` (a scene, 'end:<ending>', or '' for
  *                                            nowhere): the end in `to` is made (id `far`; back 'one': hidden and locked,
@@ -645,9 +663,17 @@ export function applyMapOp(scenes, op, ctx = {}) {
       pairExits(scenes);
       break;
     }
-    case 'rename':
-      need(o.id).name = str(o.name, 40) || 'Untitled scene';
+    case 'rename': {
+      /* a sign that leads there and was named after the scene takes the new name too (one the Director wrote stays) */
+      const d = need(o.id),
+        was = d.name,
+        named = (y) => y.to === d.id && y.label === was;
+      d.name = str(o.name, 40) || 'Untitled scene';
+      for (const x of scenes)
+        if (x !== d && (exitsOf(x).some(named) || stages.some((st) => st.sceneId === x.id && (st.exits || []).some(named))))
+          ways(x.id, set(named, { label: d.name }));
       break;
+    }
     case 'move': {
       const d = need(o.id);
       d.mx = r3(num(o.mx, 0, 1, d.mx));
@@ -682,6 +708,29 @@ export function applyMapOp(scenes, op, ctx = {}) {
         }
       if (ctx.camp && ctx.camp.start === d.id) ctx.camp.start = '';
       touched.add(d.id);
+      break;
+    }
+    case 'restore': {
+      /* taken back a moment after it was deleted: the scene as it was, and the ends of its ways in the other scenes */
+      const d = o.doc && typeof o.doc === 'object' ? o.doc : null,
+        ends = arr(o.ends).filter((e) => e && typeof e === 'object' && e.exit && typeof e.exit === 'object');
+      if (d) {
+        roomFor(1);
+        const back = new Set([...scenes.map((x) => x.id), d.id]),
+          nd = mapDoc(d, fresh(newId(d.id)));
+        nd.scene.exits = nd.scene.exits.filter((x) => !connected(x) || back.has(x.to)); // (not to a scene deleted meanwhile)
+        nd.variants = clone(arr(d.variants)).slice(-MAX_VARIANTS);
+        scenes.push(nd);
+        touched.add(nd.id);
+        if (ctx.camp && o.start) ctx.camp.start = nd.id;
+      }
+      for (const e of ends) {
+        const S = doc(e.id),
+          x = cleanEnd(e.exit);
+        if (!S || !x || !okId(x.id) || endIn(S, x.id) || (connected(x) && !doc(x.to)) || exitsOf(S).length >= MAX_EXITS) continue;
+        ways(S.id, put(x));
+      }
+      pairExits(scenes);
       break;
     }
     case 'connect': {

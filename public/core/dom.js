@@ -50,10 +50,11 @@ export function toast(msg) {
     t.hidden = true;
   }, 3400);
 }
-/** The note goes at once — another screen opens, and what it said was about the one before. */
-export function hideToast() {
+/** The note shown at the bottom goes at once (its moment has passed: a question opened over it, another tab...). */
+export function dropToast() {
   clearTimeout(toastTimer);
-  $('#toast').hidden = true;
+  const t = $('#toast');
+  if (t) t.hidden = true;
 }
 /** Like replaceChildren / append, but nothing is drawn for null, false or '' (so `cond && h(...)` can be passed straight in). */
 export function fill(el, ...kids) {
