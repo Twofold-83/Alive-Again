@@ -21,6 +21,10 @@
 #top .who.turn {
   outline: 2px solid var(--accent);
 }
+#top .who.empty b {
+  color: var(--dim);
+  font-weight: 400;
+}
 #top .who.me b::after {
   content: ' (you)';
   font-weight: 400;

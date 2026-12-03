@@ -185,7 +185,14 @@ function buildPanel() {
   if (myTurn() && S.you === 'director') return buildGuided(p, guidedCtx); // the Director's turn: their menu
   const tips =
     S.you === 'spectator'
-      ? null
+      ? S.prep
+        ? [
+            `“${(S.camp && S.camp.name) || 'New campaign'}” is being ${S.testing ? 'tried out' : 'prepared'}`,
+            S.testing
+              ? 'You are watching a test of the campaign: nothing done in it is kept.'
+              : 'You are watching it being made: the stage changes as its scenes are built. Nothing can be changed from here.',
+          ]
+        : ['You are watching', 'You see the story as it is played. Nothing can be changed from here.']
       : myTurn()
         ? ['Your turn', playerTip()]
         : S.you === 'player'

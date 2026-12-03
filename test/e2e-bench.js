@@ -11,9 +11,6 @@ suite(
   async (t) => {
     const x = await t.open(),
       p = x.p;
-    /* the first change of a campaign the library lacks asks for its name there: “Night shift” */
-    p.removeAllListeners('dialog');
-    p.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Night shift' : undefined));
     /** Something new on the stage (by name, the first found); back at the menu. Its id. */
     const put = async (name) => {
       await x.opt('Add something');

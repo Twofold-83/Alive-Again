@@ -382,6 +382,33 @@ export function workOn(code, id) {
       .catch(() => {}); // only a pointer: without it the next Save asks for a name again
 }
 
+/* Which version of its campaign in the library a story preparing it last matched, on this device: story code ->
+ * { id, ver, rev } — the campaign's id, the library's version (an entry's `ver`, new with every write) and the story's
+ * revision of the campaign at that moment (story/autosave.js tells from it which of the two changed since). */
+const SYNCED_MAX = 100;
+export const syncedWith = (code) => (meta.synced || {})[code] || null;
+export function syncWith(code, rec) {
+  const all = Object.entries({ ...(meta.synced || {}), [code]: { ...rec, at: Date.now() } })
+    .sort((a, b) => b[1].at - a[1].at)
+    .slice(0, SYNCED_MAX); // stories expire: the latest hundred are plenty
+  meta.synced = Object.fromEntries(all);
+  version++;
+  if (back)
+    back
+      .metaPut('synced', meta.synced)
+      .then(() => tell('meta'))
+      .catch(() => {});
+}
+/** A name not taken in list `l` yet: `name` itself, else "name 2", "name 3"... (Keep both, a copy of a campaign). */
+export function freeName(l, name) {
+  const taken = new Set(mem[l].map((x) => x.name));
+  if (!taken.has(name)) return name;
+  const numbered = (n) => `${name.slice(0, 39 - String(n).length)} ${n}`; // (a name holds 40 letters)
+  let n = 2;
+  while (taken.has(numbered(n))) n++;
+  return numbered(n);
+}
+
 /* ---------- how much room, and how safe ---------- */
 /** { used, quota } in bytes (0 when the browser does not say). */
 export async function keptSpace() {

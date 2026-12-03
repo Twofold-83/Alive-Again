@@ -21,7 +21,7 @@
  *   previewEnding(e)   the ending screen, for the Director only
  *   toast(text), closed()
  */
-import { h, $, rid, fill, clone } from '../core/dom.js';
+import { h, $, rid, fill, clone, hideToast } from '../core/dom.js';
 import { assetUrl } from '../core/catalog.js';
 import { glyphNode } from '../core/picture.js';
 import { segButtons, toggle, note, stepper, makeUi } from '../story/screens/ui.js';
@@ -54,6 +54,7 @@ const root = () => {
 
 /** Open the Overview on a tab ('map', 'title', 'hero', 'settings', 'ways', 'endings', 'vars', 'closeups'). */
 export function openOverview(c, tab = 'map') {
+  hideToast(); // (a note about the screen behind does not stay over this one)
   Object.assign(O, { c, open: true, sheetOpen: false });
   O.tab = tabs().some(([id]) => id === tab) ? tab : 'map';
   holdStory(true);

@@ -92,11 +92,22 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
 
   /* ---- (1) a new two-player story, started with it ---- */
   await p.goto(t.base);
+  /* the whole menu can be reached on a 1366×768 screen: its top is not above the window */
+  assert((await p.locator('#devicePick').boundingBox()).y >= 0, 'the top of the start menu is on the screen');
   await p.click('#typeFree');
   await p.waitForSelector('#startRow:not([hidden])');
   await p.selectOption('#startWith', kept.id);
   assert.match(await p.getAttribute('#typeAdventure', 'class'), /\bon\b/, 'the kind of story follows the campaign');
   assert.match(await p.textContent('#startNote'), /Idol hunt/);
+  /* the Player's starts never take the campaign, and say so */
+  assert.match(await p.textContent('#soloPlayer small'), /on an empty stage/);
+  assert.match(await p.textContent('#newPlayer small'), /on an empty stage/);
+  /* another kind of story, chosen by hand, lets go of the campaign */
+  await p.click('#typeFree');
+  assert.equal(await p.inputValue('#startWith'), '', 'Free play: no Adventure campaign picked');
+  assert.doesNotMatch(await p.textContent('#soloPlayer small'), /empty stage/);
+  await p.selectOption('#startWith', kept.id);
+  assert.match(await p.getAttribute('#typeAdventure', 'class'), /\bon\b/);
   await p.click('#newDirector');
   await p.waitForSelector('.gopts');
   let s = await same('a story started with it');
@@ -114,6 +125,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     await p.click('#saveLoadBtn');
     await p.click('#slTab-campaigns');
     await p.click(`#campList .myroom:has-text("${name}") button:has-text("Load here")`);
+    await p.click('#askYes'); // the campaign of this story is replaced: asked first
   };
   await loadHere('Idol hunt');
   await p.waitForFunction(() => /Idol hunt/.test(document.querySelector('#banner').textContent));
@@ -126,7 +138,19 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   assert.equal(again.hero.asset, hero, 'still the hero from the character maker');
   assert.equal(again.hero.sheet.attrs.str, 13);
   assert.equal((await x.kept('campaigns')).length, 1);
-  /* loading it again adds no copies of its pictures */
+  /* the campaign this story prepares is not prepared, tested or loaded into it a second time from Save / Load */
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
+  const self = '#campList .myroom:has-text("Idol hunt (this story)")';
+  await p.waitForSelector(self);
+  for (const b of ['Prepare', 'Test', 'Load here', 'Add its scenes to the map'])
+    assert.equal(await p.locator(`${self} button:has-text("${b}")`).count(), 0, `no ${b} for the campaign of this story`);
+  await p.click('#slClose');
+  /* loading it again (into another story preparing a campaign) adds no copies of its pictures */
+  await p.goto(t.base);
+  await p.click('#prepCampaign');
+  await p.click('#prepNew');
+  await p.waitForSelector('.gopts');
   await loadHere('Idol hunt');
   await x.stateWhere((st) => st.camp.id === kept.id && st.scene.sheet.attrs.str === 13, 'loaded again');
   assert.equal((await x.state()).assets.length, pictures, 'the same pictures, not new copies');
@@ -330,6 +354,7 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   await p.selectOption('#startWith', two.id);
   await p.click('#newDirector');
   await p.waitForSelector('.gopts');
+  assert.equal((await p.textContent('#top .who.empty')).trim(), 'Player', 'a side nobody has taken yet is named (dim), not “…”');
   const P = await t.open();
   await P.join(await p.evaluate(() => location.hash.slice(1)));
   await P.p.waitForSelector('#foot .status');
@@ -411,4 +436,56 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
   );
   await p.click('#mapClose');
   assert.equal((await P.state()).camp, undefined, 'the Player is told nothing of it');
+
+  /* ================= a story of one's own: Ctrl+S, and Save Scene to Campaign asking once for both names ================= */
+  const ctrlS = async () => {
+    await p.evaluate(() => {
+      window.__prevented = null;
+      if (!window.__seesKeys) window.addEventListener('keydown', (e) => e.key === 's' && (window.__prevented = e.defaultPrevented));
+      window.__seesKeys = true;
+    });
+    await p.keyboard.press('Control+s');
+    assert.equal(await p.evaluate(() => window.__prevented), true, 'never the browser’s own “Save page as”');
+  };
+  await x.start({ type: 'adventure', as: 'both' });
+  await x.add('crate');
+  await x.done();
+  assert.match(await p.textContent('#toast'), /^Wooden crate is on the stage/, 'a note starts as a sentence does');
+  await ctrlS(); // Directing: Save / Load opens, where saving is
+  await p.waitForSelector('#slTab-stage');
+  assert(await p.isHidden('#toast'), 'and the note about the stage does not stay over it');
+  await p.click('#saveScene');
+  await p.waitForSelector('.askcard #askInput');
+  assert.equal(await p.locator('.askcard input').count(), 3, 'one question: the name on the map, the library, the name there');
+  await p.fill('#askInput', 'Cellar');
+  await p.fill('#askInput3', 'Cold cellar');
+  await p.click('#askYes');
+  await p.waitForFunction(() =>
+    /“Cellar” is a scene of “.+” now — in this game, and in your library/.test(document.querySelector('#toast').textContent),
+  );
+  const cold = (await x.kept('campaigns')).find((c) => c.name === 'Cold cellar');
+  assert(
+    cold && cold.scenes.some((sc) => sc.name === 'Cellar' && sc.scene.entities.some((e) => /crate/.test(e.asset))),
+    'the library has it when the word says so',
+  );
+  await p.click('#slClose');
+  /* another: Keep it in my library, plainly; an empty map says why no place can be saved */
+  await x.start({ type: 'adventure', as: 'both' });
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-places');
+  assert(await p.isDisabled('#placeSave'));
+  assert.match(await p.getAttribute('#placeSave', 'title'), /no scenes yet/);
+  await p.click('#slTab-campaigns');
+  const had = (await x.kept('campaigns')).length;
+  await p.click('#campKeep');
+  await p.waitForFunction(() => /is in your library/.test(document.querySelector('#toast').textContent));
+  assert.equal((await x.kept('campaigns')).length, had + 1, 'kept in the library');
+  await p.waitForSelector('#campKeep', { state: 'detached' });
+  await p.click('#slClose');
+  /* a test: Ctrl+S says a test changes nothing */
+  await x.start({ type: 'adventure', as: 'prep' });
+  await p.click('#testStart');
+  await p.waitForSelector('#testStop');
+  await ctrlS();
+  await p.waitForFunction(() => /A test changes nothing/.test(document.querySelector('#toast').textContent));
 });

@@ -199,7 +199,14 @@ suite('E2E-PREP', 3136, async (t) => {
   await p.waitForFunction(() => /is saved in “Night shift”/.test(document.querySelector('#toast').textContent));
   await p.click('#slClose');
 
-  /* Save as a second campaign with a title of its own, then load the first again */
+  /* Save as a second campaign, which gets a title of its own and a lantern (every change goes into the campaign the
+     story works on: from then on, the copy), then load the first again */
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
+  await p.fill('#campAsName', 'Day shift');
+  await p.click('#campSaveAs');
+  await p.waitForFunction(() => /“Day shift”/.test(document.querySelector('#banner').textContent));
+  await p.click('#slClose');
   await x.add('lantern');
   await x.done();
   await p.click('#overviewBtn');
@@ -208,17 +215,21 @@ suite('E2E-PREP', 3136, async (t) => {
   await p.fill('#infoText', '');
   await x.stateWhere((st) => st.info.title === 'Day Shift' && st.info.text === '', 'the title screen to be kept');
   await p.click('#mapClose');
-  await p.click('#saveLoadBtn');
-  await p.click('#slTab-campaigns');
-  await p.fill('#campAsName', 'Day shift');
-  await p.click('#campSaveAs');
-  await p.waitForFunction(() => /“Day shift”/.test(document.querySelector('#banner').textContent));
+  const day = async () => (await campaigns()).find((c) => c.name === 'Day shift');
+  await x.until(
+    async () => (await day()).info.title === 'Day Shift' && (await day()).scenes.find((sc) => sc.id === A.sceneId).scene.entities.length === 4,
+    { what: 'the copy to have its title and the lantern' },
+  );
   all = await campaigns();
   assert.equal(all.length, 2);
-  assert.equal(all.find((c) => c.name === 'Day shift').info.title, 'Day Shift');
-  assert.equal(all.find((c) => c.name === 'Day shift').scenes.find((sc) => sc.id === A.sceneId).scene.entities.length, 4, 'the copy has the lantern');
+  const night = all.find((c) => c.name === 'Night shift');
+  assert.equal(night.info.title, 'The Night Shift', 'the first campaign keeps its own title');
+  assert.equal(night.scenes.find((sc) => sc.id === A.sceneId).scene.entities.length, 3, 'and has no lantern');
   assert.equal(await things(), 4);
+  await p.click('#saveLoadBtn');
+  await p.click('#slTab-campaigns');
   await p.click('#campList .myroom:has-text("Night shift") button:has-text("Load here")');
+  await p.click('#askYes'); // the campaign of this story is replaced: asked first
   await p.waitForFunction(() => /“Night shift”/.test(document.querySelector('#banner').textContent));
   assert.equal((await x.state()).camp.id, campId, 'the story works on it again');
   await x.until(async () => (await things()) === 3, { what: 'the stage to show the loaded campaign' });

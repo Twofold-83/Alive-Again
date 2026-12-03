@@ -106,6 +106,80 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert.deepEqual(await outOfReach(sp), [], 'sideways, no option is out of reach');
   await sp.context().close();
 
+  /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */
+  const cx = await t.open({ device: 'iPhone 13' }),
+    cp = cx.p;
+  const whole = (sel) =>
+    cp.evaluate(
+      (s) => [...document.querySelectorAll(s)].every((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1),
+      sel,
+    );
+  const sticksOut = (sel) =>
+    cp.evaluate(
+      (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.textContent),
+      sel,
+    );
+  await cx.start({ type: 'adventure', as: 'prep' });
+  await cp.evaluate(async () => (await import('/core/net.js')).act('campaignMeta', { name: 'The lighthouse keeper' }));
+  await cp.waitForFunction(() => /The lighthouse keeper/.test(document.querySelector('#banner .campname').textContent));
+  assert(await whole('#banner .campname'), 'preparing: the campaign and its scene are not cut');
+  assert.deepEqual(await sticksOut('#banner *'), [], 'preparing: the banner fits');
+  await cp.tap('#testStart');
+  await cp.waitForSelector('#testStop');
+  assert.match(await cp.textContent('#banner .testsay'), /turn — nothing kept$/, 'testing: a short word on a phone');
+  assert((await cp.locator('#banner').boundingBox()).height < 100, 'testing: the banner is two rows at most');
+  await cp.tap('#testStop');
+  await cp.waitForSelector('#testStart');
+  await cx.add('crate');
+  await cx.done();
+  await cp.tap('#overviewBtn');
+  await cp.waitForSelector('#overview .mapboard');
+  assert.deepEqual(await sticksOut('#overview button:not(.ovtabs button)'), [], 'the Overview: no button is cut at the edge');
+  assert(await whole('#ovName'), 'the Overview: the campaign’s name shows whole');
+  assert.match(await cp.textContent('.mapdoc'), /1 thing ·/, 'the map shows the stage as it is now');
+  assert(
+    await cp.evaluate(() => {
+      const pic = document.querySelector('.mapdoc .stage.ovthumb'),
+        tile = pic && pic.querySelector('.level i');
+      return !!tile && tile.getBoundingClientRect().width < pic.getBoundingClientRect().width / 4;
+    }),
+    'a scene’s row shows its place, drawn small (not a black box)',
+  );
+  await cx.shot('ph-5-overview');
+  await cp.tap('#mapClose');
+  await cx.start({ type: 'adventure', as: 'both' });
+  await cp.waitForSelector('#banner.directing');
+  assert.equal(await cp.textContent('#banner .modes button.on'), 'DIRECTING', 'directing: the banner names the mode');
+  assert(await cp.locator('#banner .modes button.on').isVisible());
+  assert.deepEqual(await sticksOut('#banner .modes, #banner .keepmode'), [], 'directing: the mode and the keep switch fit');
+  await cx.shot('ph-6-directing');
+  await cp.context().close();
+
+  /* held sideways, preparing and testing keep the banner to one row (the stage needs the height), the name whole */
+  const lx = await t.open({ device: 'iPhone 13 landscape' }),
+    lp = lx.p;
+  const oneRow = () =>
+    lp.evaluate(() => {
+      const kids = [...document.querySelector('#banner').children].filter((e) => e.getClientRects().length),
+        bottom = Math.min(...kids.map((e) => e.getBoundingClientRect().bottom));
+      return kids.every((e) => e.getBoundingClientRect().top < bottom);
+    });
+  await lx.start({ type: 'adventure', as: 'prep' });
+  await lp.evaluate(async () => (await import('/core/net.js')).act('campaignMeta', { name: 'The lighthouse keeper’s daughter' }));
+  await lp.waitForFunction(() => /daughter/.test(document.querySelector('#banner .campname').textContent));
+  assert(await oneRow(), 'sideways, preparing: the banner is one row');
+  assert(
+    await lp.evaluate(() => {
+      const e = document.querySelector('#banner .campname');
+      return e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1;
+    }),
+    'sideways, preparing: the campaign and its scene are not cut',
+  );
+  await lp.tap('#testStart');
+  await lp.waitForSelector('#testStop');
+  assert(await oneRow(), 'sideways, testing: End test stays beside the turn');
+  await lp.context().close();
+
   /* dungeon mode: a thumb pad and three buttons */
   await p.goto(t.base);
   await p.waitForSelector('#typeRpg');

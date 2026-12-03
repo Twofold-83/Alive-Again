@@ -215,8 +215,6 @@ export function walkable(scene, x, y) {
   }
   return true;
 }
-/** Where to put something new: the freest spot, not on top of someone. `top` is how far up the stage it may land
- * (a backdrop has its ground in the lower part; a tile level can be used all over). */
 /** Where a copy of `e` goes: just beside it on free ground — to the right, or the left when there is no room there,
  * further out if both are taken — on the floor of a room (or on its wall, for a thing on the wall), never off the stage. */
 export function besideSpot(scene, e) {
@@ -230,15 +228,23 @@ export function besideSpot(scene, e) {
   }
   return freeSpot(scene, 0.62);
 }
+/** Where to put something new: the freest spot, not on top of someone. `top` is how far up the stage it may land
+ * (a backdrop has its ground in the lower part; a tile level can be used all over). */
 export function freeSpot(scene, top = 0.3) {
-  const onFloor = (x, y) => !scene.level || (scene.level.pal[parseInt(scene.level.cells[cellAt(x, y)], 36) - 1] || {}).k === 'f';
-  let best = null;
-  for (let i = 0; i < 60; i++) {
+  const onFloor = (x, y) => !scene.level || (scene.level.pal[parseInt(scene.level.cells[cellAt(x, y)], 36) - 1] || {}).k === 'f',
+    /* a thing stands on (x, y) and reaches up about a fifth of the stage: never behind the sign of a way out, where a
+       press opens the way instead of the thing */
+    clearOfSigns = (x, y) => (scene.exits || []).every((s) => Math.abs(s.x - x) > 0.15 || s.y < y - 0.22 || s.y > y + 0.05);
+  let best = null,
+    fallback = null;
+  for (let i = 0; i < 80; i++) {
     const x = 0.1 + Math.random() * 0.8,
-      y = top + Math.random() * (0.9 - top);
-    if (!onFloor(x, y) && i < 50) continue; // in a room, things stand on the floor
-    const gap = Math.min(9, ...scene.entities.map((o) => Math.hypot(o.x - x, (o.y - y) * 0.75)));
+      y = top + Math.random() * (0.9 - top),
+      gap = Math.min(9, ...scene.entities.map((o) => Math.hypot(o.x - x, (o.y - y) * 0.75)));
+    if (!fallback || gap > fallback.gap) fallback = { x, y, gap }; // (a stage with no free floor at all)
+    if (!onFloor(x, y) || !clearOfSigns(x, y)) continue; // in a room, things stand on the floor
     if (!best || gap > best.gap) best = { x, y, gap };
   }
-  return { x: best.x, y: best.y };
+  const at = best || fallback;
+  return { x: at.x, y: at.y };
 }

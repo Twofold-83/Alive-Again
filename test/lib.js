@@ -79,6 +79,17 @@ exports.setup = async (port, env = {}) => {
       if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) t.errors.push(m.text());
     });
     p.on('dialog', (d) => d.accept());
+    /* as the browser's own dialogs are accepted, the library's question about a campaign it does not have yet (asked
+       once, at the first change of the campaign of a story being played: story/autosave.js) is answered Keep it */
+    await p.addInitScript(() =>
+      new MutationObserver(() => {
+        const c = document.querySelector('.askcard');
+        if (c && !c.dataset.auto && /is not in your library yet/.test(c.textContent)) {
+          c.dataset.auto = '1';
+          document.querySelector('#askYes').click();
+        }
+      }).observe(document, { childList: true, subtree: true }),
+    );
     return helpers(t, p);
   };
   t.close = async () => {
@@ -275,7 +286,7 @@ function helpers(t, p) {
     add: async (name) => {
       await x.opt('Add something');
       await x.opt('Search by name');
-      await p.fill('input[type=search]', name);
+      await p.fill('#game input[type=search]', name); // (not the start screen's filter of a long list, hidden behind the story)
       await p.click('.grid button');
       // the list stays open; pressing the new thing on the stage opens its settings
       const id = await p.evaluate(() => window.__lastAdded);

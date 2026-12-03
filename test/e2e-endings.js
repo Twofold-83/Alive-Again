@@ -9,8 +9,6 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR
 suite('E2E-ENDINGS', 3166, async (t) => {
   const x = await t.open(),
     p = x.p;
-  p.removeAllListeners('dialog');
-  p.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Night shift' : undefined));
   const draft = () => p.evaluate(async () => (await import('/core/state.js')).app.draft);
 
   /* ================= a story with a Player: an ending, two variables ================= */

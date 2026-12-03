@@ -61,6 +61,10 @@ body.phone .homebox {
   flex: none;
   max-width: none;
 }
+body.phone #home > .titlecol,
+body.phone #home > .homebox {
+  margin-block: 0;
+}
 body.phone .titlecol {
   gap: 2px;
 }
@@ -168,14 +172,54 @@ body.phone #banner:has(.modes) {
 body.phone #banner .modes button {
   padding: 2px 7px;
 }
-/* directing on a phone: one row — the keep switch, short, then the message (cut if it must be); the mode is plain (another
-   stage is prepared from the panel: "Prepare another stage") */
+/* directing on a phone: one row — the mode (DIRECTING only: another stage is prepared from the panel, "Prepare another
+   stage"), the keep switch, short, then the message (cut if it must be) */
 body.phone #banner.directing:has(.modes) {
   flex-wrap: nowrap;
 }
-body.phone #banner.directing .modes,
+body.phone #banner.directing .modes {
+  flex: none;
+}
+body.phone #banner.directing .modes button:not(.on),
 body.phone #banner .keepmode .long {
   display: none;
+}
+/* preparing on a phone: the modes and the save chip on the first row; the campaign and its scene, whole (on two lines if
+   need be), beside Save Scene to Campaign on the second. Testing: the turn and End test on the second row */
+body.phone #banner .savechip {
+  margin-left: auto;
+}
+body.phone #banner:has(.modes) .savechip {
+  order: 1;
+}
+body.phone #banner:has(.modes) .campname {
+  order: 2;
+  flex: 1 1 40%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+body.phone #banner:has(.modes) #campQuickSave {
+  order: 3;
+}
+body.phone #banner .testsay {
+  flex: 1 1 auto; /* (upright it goes under the modes, beside End test; held sideways all of it is one row) */
+}
+/* held sideways there is room for one row, and the stage needs the height: the campaign and its scene take what the
+   row leaves (on two lines if need be), the save chip after them, as on a computer */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #banner:has(.modes) .savechip,
+  body.phone #banner:has(.modes) .campname,
+  body.phone #banner:has(.modes) #campQuickSave {
+    order: 0;
+  }
+  body.phone #banner:has(.modes) .campname {
+    flex: 1 1 0;
+    min-width: 120px;
+  }
+  body.phone #banner .savechip {
+    margin-left: 0;
+  }
 }
 body.phone #banner .keepmode .short {
   display: inline;
@@ -494,13 +538,12 @@ body.phone .mapacts {
   order: 9;
   width: 100%;
   gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap; /* every action whole, on a row of its own if it must: none cut at the edge */
   align-items: center;
   padding-bottom: 2px;
 }
 body.phone .mapacts > * {
-  flex: none;
-  white-space: nowrap;
+  flex: 0 1 auto;
 }
 body.phone .mapacts .grow {
   display: none;
@@ -977,6 +1020,9 @@ body.phone #ovName {
   width: auto;
   flex: 1;
   min-width: 0;
+}
+body.phone #ovName + .grow {
+  display: none; /* the campaign's name has the room, the chip goes to the end */
 }
 body.phone .bench > header .ovtitle {
   display: none;

@@ -168,6 +168,7 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   border: 1px solid var(--line);
   pointer-events: none; /* a note, never in the way of a press */
+  text-wrap: balance; /* lines of even length: never one word alone on the last */
 }
 
 /* the game's own question (core/ask.js): a small card over everything, the rest dimmed behind it */
@@ -196,6 +197,21 @@
   margin: 0;
   white-space: pre-line;
   line-height: 1.25;
+}
+.askfields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.askfields label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.askfields label.askcheck {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
 
 /* the kind-of-story picker (start screen and story settings) */

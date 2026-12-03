@@ -156,12 +156,15 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   await p.click('#nameAsk button:has-text("Cancel")');
   assert.equal(await p.locator('#nameAsk').count(), 0);
   await p.click('#campList .myroom:has-text("Night shift") button:has-text("Load here")');
+  await p.click('#askYes'); // the campaign of this story is replaced: asked first
   await x.stateWhere((st) => st.camp.id === camp1, 'Night shift loaded');
   await hub('campaigns');
   const n = (await x.state()).scenes.length;
   await p.click('#campList .myroom:has-text("Day shift") button:has-text("Add its scenes to the map")');
   await x.stateWhere((st) => st.scenes.length === n + 4, 'its scenes on the map');
   await p.click('#campList .myroom:has-text("Day shift") button.danger');
+  assert.match(await p.textContent('.askcard'), /Forget “Day shift”\? It is deleted from this device/); // asked with the game's own card
+  await p.click('#askYes');
   await x.until(async () => !(await x.kept('campaigns')).some((c) => c.name === 'Day shift'), { what: 'Day shift to be forgotten', timeout: 20000 });
 
   /* ---- Games: saved, then continued in a new story ---- */
@@ -212,13 +215,13 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   );
   await ctx.close();
 
-  /* ---- Continue on the start screen: the stories still open, with their titles ---- */
+  /* ---- Continue on the start screen: the stories still open — a preparation by the name of its campaign ---- */
   await close();
   await act('settings', { info: { title: 'The long night', text: '' } });
   await p.goto(t.base);
   await p.click('#continueGame');
   await p.waitForSelector(`#savedGames .row[data-code="${code}"]`);
-  assert.match(await p.textContent(`#savedGames .row[data-code="${code}"]`), /The long night/);
+  assert.match(await p.textContent(`#savedGames .row[data-code="${code}"]`), /“Night shift”.*preparing a campaign/);
   await p.click(`#savedGames .row[data-code="${code}"] button:has-text("Continue")`);
   await p.waitForSelector('.gopts');
   assert.equal(await p.evaluate(() => location.hash.slice(1)), code, 'back in the story');

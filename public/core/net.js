@@ -2,7 +2,11 @@
  * The stream reconnects by itself; the checks below also catch a stream that died silently.
  * What to do with what comes in is given once, by main.js (initNet): this module knows no screen. */
 import { app } from './state.js';
-import { toast } from './dom.js';
+import { toast, rid } from './dom.js';
+
+/** This window of the browser: its event stream and its requests say so (a change this window made is not sent back
+ * to it, and another window of the same story is told — preparing a campaign in two tabs, both show the last save). */
+export const TAB = rid();
 
 const handlers = { state() {}, rpg() {}, gone() {}, status() {} };
 
@@ -12,11 +16,13 @@ export async function api(path, body) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), { status: r.status });
   return j;
 }
-/** POST an action; network hiccups and 5xx are retried, real refusals (4xx) are thrown. */
+/** POST an action; network hiccups and 5xx are retried, real refusals (4xx) are thrown. Every try carries the same id
+ * (rq): a request whose answer was lost on the way gets that answer when it is sent again, and is not done twice. */
 export async function act(type, data = {}, tries = 1) {
+  const rq = rid();
   for (let i = 0; ; i++) {
     try {
-      return await api(`/api/rooms/${app.code}/act`, { token: app.token, type, ...data });
+      return await api(`/api/rooms/${app.code}/act`, { token: app.token, type, tab: TAB, rq, ...data });
     } catch (e) {
       if ((e.status && e.status < 500) || i >= tries - 1) throw e.status ? e : new Error('No connection — please try again');
       await new Promise((ok) => setTimeout(ok, Math.min(4000, 500 * 2 ** i)));
@@ -36,7 +42,7 @@ export function connect(on) {
   if (on) Object.assign(handlers, on);
   if (app.es) app.es.close();
   app.lastMsg = Date.now();
-  const mine = (app.es = new EventSource(`/api/rooms/${app.code}/events?token=${app.token}`));
+  const mine = (app.es = new EventSource(`/api/rooms/${app.code}/events?token=${app.token}&tab=${TAB}`));
   mine.onopen = () => {
     app.connected = true;
     handlers.status();

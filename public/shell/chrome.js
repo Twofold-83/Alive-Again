@@ -2,7 +2,7 @@
 import { toggleFilterMenu } from './display.js';
 import { h, $, fmt, fill, toast } from '../core/dom.js';
 import { audio } from '../core/audio.js';
-import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
+import { other, roleName, myTurn, app, isHotseat, isPrep, isTesting, turnLabel, watching } from '../core/state.js';
 import { openStory } from '../story/viewer.js';
 import { leave } from './home.js';
 import { setDevice, isPhone } from './device.js';
@@ -16,12 +16,18 @@ import { shareLink, copyLink } from './invite.js';
 
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
 const directorBar = () => !app.S.rpg && (app.S.you === 'director' || isHotseat());
+/** What the link of this story does: it invites the other side — or, when both sides are taken, lets someone watch. */
+const linkSays = () => (app.S.hotseat || app.S.bot || watching() ? 'Copy a link to let someone watch this story' : 'Copy the invite link');
 /** The scene of the map the stage shows (preparing a campaign: the one being worked on). */
 function sceneName() {
   const sc = myTurn() && app.draft ? app.draft : app.S.scene,
     d = sc && (app.S.scenes || []).find((x) => x.id === sc.sceneId);
   return d ? d.name : '';
 }
+/** The campaign being prepared, by its name. */
+const campName = () => (app.S.camp && app.S.camp.name) || 'New campaign';
+/** The one who tries the campaign out (not someone watching the test). */
+const tester = () => isTesting() && !watching();
 /** Everything the top bar and the banner show: they are drawn again only when this changes (or with `force`). */
 function chromeKey() {
   const S = app.S;
@@ -59,15 +65,20 @@ export function renderChrome(force) {
   const key = chromeKey();
   if (key === chromeFor && !force) return;
   chromeFor = key;
+  /* a side nobody has taken yet is shown by what it is, dim: "Player" — the link brings someone in */
   const who = (role) =>
     h(
       'span',
       {
-        title: roleName(role),
-        class: 'who' + (app.S.you === role && !isHotseat() ? ' me' : '') + (!app.S.ended && app.S.whose === role ? ' turn' : ''),
+        title: app.S.joined[role] ? roleName(role) : `No ${roleName(role)} yet — the invite link (LINK) brings one in`,
+        class:
+          'who' +
+          (app.S.you === role && !isHotseat() ? ' me' : '') +
+          (!app.S.ended && app.S.whose === role ? ' turn' : '') +
+          (app.S.joined[role] ? '' : ' empty'),
       },
       h('i', { class: 'dot' + (app.S.online[role] ? ' on' : '') }),
-      h('b', {}, app.S.joined[role] ? app.S.names[role] : '…'),
+      h('b', {}, app.S.joined[role] ? app.S.names[role] : roleName(role)),
       app.S.bot === role ? h('small', {}, ' cpu') : null,
     );
   $('#top').classList.toggle('both', isHotseat()); // one person on both sides: a phone shows only whose turn it is
@@ -76,12 +87,14 @@ export function renderChrome(force) {
     who('director'),
     who('player'),
     h('span', { class: 'grow storyname' }, app.S.info.title ? `“${app.S.info.title}”` : ''),
-    h(
-      'button',
-      { class: 'code', 'aria-label': 'Copy the invite link', title: 'Copy the invite link', onclick: copyLink },
-      'LINK',
-      h('span', { class: 'codetxt' }, ' ' + app.code),
-    ),
+    /* (a campaign being prepared has nobody to invite: whoever opened its link could only watch it being made) */
+    !isPrep() &&
+      h(
+        'button',
+        { class: 'code', 'aria-label': linkSays(), title: linkSays(), onclick: copyLink },
+        'LINK',
+        h('span', { class: 'codetxt' }, ' ' + app.code),
+      ),
     app.S.rpg
       ? h('button', { onclick: () => leave(), 'aria-label': 'Leave', title: 'Back to the title screen' }, 'EXIT')
       : h('button', { onclick: openStory, 'aria-label': 'Story so far', title: 'Story so far' }, 'LOG'),
@@ -151,10 +164,10 @@ export function renderChrome(force) {
       h('span', { class: 'grow' }, `The End — “${app.S.ending.title || app.S.ending.name}”`),
       h(
         'button',
-        { id: 'endingShow', class: 'primary', onclick: () => showEnding(app.S.ending, { endTest: isTesting() ? () => testPlay(true) : null }) },
+        { id: 'endingShow', class: 'primary', onclick: () => showEnding(app.S.ending, { endTest: tester() ? () => testPlay(true) : null }) },
         'The ending',
       ), // ("Read the story" is the big button with the tools: once on the screen)
-      isTesting() &&
+      tester() &&
         h(
           'button',
           { id: 'testStop', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },
@@ -164,7 +177,7 @@ export function renderChrome(force) {
   else if (app.S.ended)
     content = [
       'The End.', // ("Read the story" is the big button with the tools)
-      isTesting() &&
+      tester() &&
         h(
           'button',
           { id: 'testStop', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },
@@ -177,21 +190,35 @@ export function renderChrome(force) {
         ? 'Both sides: the pad moves the hero, the Overlord’s powers are below'
         : 'You play both sides — the keyboard moves the hero, the panel on the right is the Overlord',
     ];
+  else if (watching() && isPrep())
+    content = [
+      h(
+        'span',
+        { class: 'grow campname' },
+        `“${campName()}” is being ${isTesting() ? 'tried out' : 'prepared'} — you are watching. Nothing can be changed from here.`,
+      ),
+    ];
   else if (isTesting())
     content = [
       modeRow(),
-      h('span', { class: 'grow' }, `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`),
+      h(
+        'span',
+        { class: 'grow testsay' },
+        isPhone() // (a phone's banner is narrow: TEST CAMPAIGN beside it says the rest)
+          ? `${turnLabel()} — nothing kept`
+          : `Test play — now you are the ${roleName(app.S.whose)}. Nothing you do here is kept.`,
+      ),
       h(
         'button',
         { id: 'testStop', class: 'primary', title: 'Back to preparing: everything is as it was before the test', onclick: () => testPlay(true) },
         '■ End test',
       ),
     ];
-  else if (isPrep() && app.S.you !== 'spectator') {
+  else if (isPrep()) {
     const scene = sceneName();
     content = [
       modeRow(),
-      h('span', { class: 'grow campname' }, `“${(app.S.camp && app.S.camp.name) || 'New campaign'}”${scene ? ' — ' + scene : ''}`),
+      h('span', { class: 'grow campname' }, `“${campName()}”${scene ? ' — ' + scene : ''}`),
       saveChip(),
       h(
         'button',
@@ -236,7 +263,7 @@ export function renderChrome(force) {
     let msg = null;
     if (isHotseat())
       msg = [`${turnLabel()} — you play both sides`]; // the side first: a phone cuts the end of the line
-    else if (app.S.you === 'spectator') msg = ['You are watching this story.'];
+    else if (watching()) msg = ['You are watching this story.'];
     else if (!app.S.joined[other()])
       msg = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];
     else if (!app.S.online[other()]) msg = [`${app.S.names[other()]} is offline${app.S.paused ? ' — the clock is paused' : ''}`];

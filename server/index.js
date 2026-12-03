@@ -73,7 +73,7 @@ function serveStatic(req, res, pathname) {
   });
 }
 
-function openStream(req, res, room, token) {
+function openStream(req, res, room, token, tab) {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
@@ -85,7 +85,7 @@ function openStream(req, res, room, token) {
     res.end('event: gone\ndata: 1\n\n');
     return;
   }
-  const s = { res, token };
+  const s = { res, token, tab: /^[a-z0-9]{1,16}$/.test(tab || '') ? tab : '' }; // tab: which window of the browser listens
   if (!streams.has(room.code)) streams.set(room.code, new Set());
   streams.get(room.code).add(s);
   syncClock(room);
@@ -127,7 +127,7 @@ async function handle(req, res) {
   const room = rooms.get(m[1].toUpperCase());
   const what = m[2];
 
-  if (what === 'events' && req.method === 'GET') return openStream(req, res, room, url.searchParams.get('token'));
+  if (what === 'events' && req.method === 'GET') return openStream(req, res, room, url.searchParams.get('token'), url.searchParams.get('tab'));
   if (!room) throw fail(404, 'No story with that code');
 
   if (what === 'join' && req.method === 'POST') {
@@ -144,16 +144,24 @@ async function handle(req, res) {
   }
   if (what === 'summary' && req.method === 'GET') {
     /* "Continue" on the start screen: a story of this browser, in one line (nothing of what happens in it) */
-    const you = roleOf(room, url.searchParams.get('token'));
+    const you = roleOf(room, url.searchParams.get('token')),
+      other = you === 'player' ? 'director' : 'player';
     return json(res, 200, {
       code: room.code,
       title: (room.info && room.info.title) || (room.camp && room.camp.name) || '',
+      story: (room.info && room.info.title) || '', // its title screen
+      name: (room.camp && room.camp.name) || '', // its campaign
+      kind: room.rules.type,
+      how: room.hotseat ? 'both' : room.bot ? 'solo' : 'pair',
+      other: room.tokens[other] ? room.names[other] : '', // who plays the other side
+      open: !room.tokens.director || !room.tokens.player, // a side is still free to take (else whoever joins watches)
       turn: room.turn,
       whose: room.whose,
       you,
       mode: room.rpg ? 'rpg' : modeOf(room),
       updatedAt: room.updatedAt,
       ended: !!room.ended,
+      ...(room.prep && room.camp && you !== 'spectator' ? { camp: room.camp.id } : {}), // the campaign it prepares (shell/home.js)
     });
   }
   if (what === 'history' && req.method === 'GET') {

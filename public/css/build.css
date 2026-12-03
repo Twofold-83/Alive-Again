@@ -161,7 +161,8 @@
   text-align: left;
   padding: 4px;
 }
-.mapdoc i {
+/* (the row's own swatch only: a picture of a scene in a row is drawn with <i> tiles of its own) */
+.mapdoc > i {
   width: 44px;
   height: 33px;
   flex: none;

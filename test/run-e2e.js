@@ -29,6 +29,7 @@ const ALL = [
   'bench',
   'endings',
   'dialogue',
+  'prepsync',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

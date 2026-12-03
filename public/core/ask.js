@@ -3,6 +3,7 @@
  *
  *   await ask(text, { yes, no, danger })            -> true | false
  *   await askText(text, { value, placeholder, yes, maxlength })  -> the words typed (trimmed) | null when cancelled
+ *   await askFields(text, [{ key, label, value, maxlength, check }], { yes, no })  -> { [key]: words | ticked } | null
  *
  * A new question while one is open answers the open one "no"; a new turn or leaving the story closes it ("no"). */
 import { h } from './dom.js';
@@ -39,7 +40,9 @@ function card(text, body, { yes = 'Yes', no = 'No', danger = false }, value) {
         h('div', { class: 'row' }, h('button', { id: 'askNo', class: 'grow', onclick: () => settle(null) }, no), yesBtn),
       ),
     );
-    el.onclick = (ev) => ev.target === el && settle(null); // a press beside the card: no
+    el.onclick = (ev) => {
+      if (ev.target === el) settle(null); // a press beside the card: no (and no `false` returned: that would undo a tick)
+    };
     (el.querySelector('input') || yesBtn).focus();
   });
 }
@@ -61,4 +64,37 @@ export function askText(text, { value = '', placeholder = '', maxlength = 60, ye
     onkeydown: (ev) => ev.key === 'Enter' && (ev.preventDefault(), settle(input.value.trim())),
   });
   return card(text, input, { yes, no }, () => input.value.trim());
+}
+
+/** A few things at once, in one question (the names of a scene and of its campaign, say): { [key]: what was typed,
+ * trimmed — or, for a box to tick (`check`), whether it is ticked }, or null when cancelled. Enter goes to the next
+ * field, and in the last one answers. */
+export function askFields(text, fields, { yes = 'OK', no = 'Cancel' } = {}) {
+  const last = fields.length - 1;
+  const inputs = fields.map((f, i) =>
+    f.check
+      ? h('input', { id: `askInput${i + 1}`, type: 'checkbox', checked: !!f.value })
+      : h('input', {
+          id: i ? `askInput${i + 1}` : 'askInput',
+          value: f.value || '',
+          placeholder: f.placeholder || '',
+          maxlength: f.maxlength || 60,
+          enterkeyhint: i < last ? 'next' : 'done',
+          onkeydown: (ev) => {
+            if (ev.key !== 'Enter') return;
+            ev.preventDefault();
+            if (i < last) inputs[i + 1].focus();
+            else settle(values());
+          },
+        }),
+  );
+  const values = () => Object.fromEntries(fields.map((f, i) => [f.key, f.check ? inputs[i].checked : inputs[i].value.trim()]));
+  const body = h(
+    'div',
+    { class: 'askfields' },
+    fields.map((f, i) =>
+      f.check ? h('label', { class: 'askcheck' }, inputs[i], ' ', f.label) : h('label', {}, h('small', { class: 'dim' }, f.label), inputs[i]),
+    ),
+  );
+  return card(text, body, { yes, no }, values);
 }

@@ -428,7 +428,8 @@ export function buildFoot() {
       h('button', { class: 'go primary', onclick: openStory }, 'Read the story'),
       h('button', { class: 'link', onclick: () => leave() }, 'Back to the start screen'), // as the ending screen calls it
     ];
-  else if (S.you === 'spectator') kids = [status(`${S.names[S.whose]}'s turn`, turnClock())];
+  else if (S.you === 'spectator')
+    kids = [S.prep ? status(S.testing ? 'Watching a test' : 'Watching it being prepared') : status(`${S.names[S.whose]}'s turn`, turnClock())];
   else if (app.fight && app.fight.mine)
     [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // a round of my battle is playing (the last one, too, when the turn has already moved on)
   else if (app.fight)
