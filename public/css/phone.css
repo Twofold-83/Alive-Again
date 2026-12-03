@@ -412,6 +412,16 @@ body.phone .stepbar .stepadd {
 body.phone .stepbar .stepchip {
   min-width: 40px;
 }
+body.phone .stepbar .stepadd {
+  min-width: var(--tap);
+}
+/* a narrow phone (an SE, most Androids): "＋ Next step" is its sign alone, its words in its title, so that the step
+   being made keeps its place beside it */
+@media (max-width: 380px) {
+  body.phone .stepbar .stepword {
+    display: none;
+  }
+}
 body.phone .stepbar .row button,
 body.phone .setupbar #undoBtn {
   flex: none;
@@ -876,6 +886,14 @@ body.phone #rpgPad {
   }
   body.phone :is(.stepbar .row button, .stepbar .stepchip, .stepbar .stepadd, .setupbar #undoBtn) {
     min-height: 38px;
+  }
+  /* the steps' row in the narrow column: the tools a little narrower and "＋ Next step" its sign alone, so that no
+     button is cut and the step being made keeps its place */
+  body.phone :is(.stepbar .row button, .stepbar .stepadd) {
+    min-width: 40px;
+  }
+  body.phone .stepbar .stepword {
+    display: none;
   }
   body.phone #foot .go {
     min-height: 44px;

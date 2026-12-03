@@ -273,7 +273,8 @@ function stepBar(c, d, stepNo) {
     h(
       'button',
       { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
-      '＋ Next step',
+      '＋',
+      h('span', { class: 'stepword' }, ' Next step'), // (a narrow phone: the sign alone, css/phone.css)
     ),
   );
   requestAnimationFrame(() => (steps.scrollLeft = steps.scrollWidth)); // a row too long for a phone shows its end: the step being made
