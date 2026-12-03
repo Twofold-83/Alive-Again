@@ -169,6 +169,13 @@ suite('E2E-BATTLE', 3134, async (t) => {
   await x.add('ghoul');
   await x.done();
   await x.opt('Battle');
+  /* two ghouls now (the one escaped from, and a new one): the fight numbers them, from left to right */
+  const tags = await p.$$eval('#panel > .grid button', (bs) => bs.map((b) => [b.title, (b.querySelector('.gtag') || {}).textContent]));
+  assert.deepEqual(tags.map(([name]) => name).sort(), ['Ghoul 1', 'Ghoul 2'], 'look-alikes are told apart');
+  assert(
+    tags.every(([name, n]) => name === 'Ghoul ' + n),
+    'each picture carries its number',
+  );
   await p.click('#panel > .grid button >> nth=0');
   await p.click('[data-level=veryeasy]');
   assert.match(await p.textContent('#btHealth'), /no health left/);
@@ -187,6 +194,12 @@ suite('E2E-BATTLE', 3134, async (t) => {
   if (film.cut) assert.doesNotMatch(film.panel, /Got away!|Defeated…|Victory!/, 'no old result beside the film');
   await x.cutDone();
   assert.match(await p.textContent('#battleHud .bar.hero'), /10 \/ 10/, 'the battle begins, the hero at full health');
+  assert.deepEqual(await p.locator('#battleHud .bar.foe b').allTextContents(), [tags[0][0]], 'the bar names the ghoul as the Battle screen did');
+  assert.deepEqual(
+    (await p.locator('#liveSayWho option').allTextContents()).filter((name) => /^Ghoul/.test(name)),
+    ['Ghoul 1', 'Ghoul 2'],
+    'so does the list of who speaks (left to right)',
+  );
   /* called off: the panel says so, not "decided" */
   await p.click('#liveOff');
   await p.click('#askYes');

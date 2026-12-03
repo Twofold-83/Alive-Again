@@ -13,16 +13,26 @@ import { send } from '../core/net.js';
 import { app, isHotseat } from '../core/state.js';
 import { glyphNode } from '../core/picture.js';
 import { BATTLE_LEVELS, FOE_MOVES, livingFoes, heroHealth, weaponOf, itemHeals } from '../shared/battle.js';
-import { plainName, assetLabel } from '../core/catalog.js';
+import { plainName } from '../core/catalog.js';
+import { thingKind, numberAlike, fightLabel } from '../shared/names.js';
 import { isPhone } from '../shell/device.js';
 
-/** What the fight calls a thing, as its lines do (server/sprites.js thingName) but with a capital: "Ghoul". */
-const nameOf = (e) =>
-  e.name ||
-  plainName(e.asset) ||
-  (e.asset.startsWith('d:') && 'Figure') ||
-  (e.asset.startsWith('c:') && (app.S.assets.find((a) => 'c:' + a.id === e.asset) || {}).name) ||
-  'Enemy';
+/** What a thing nobody named looks like, read as the server reads it for the fight's lines (server/sprites.js kindIn). */
+const kindOf = (e) => thingKind(e.asset, (a) => (app.S.assets.find((x) => 'c:' + x.id === a) || {}).name, plainName);
+/** What the fight calls each thing of scene `sc` on its health bar and in every list — as its lines do: "Gerald",
+ * "Ghoul 2", "Ghoul" (shared/names.js). The Battle screen names its enemies with it too; name.number(e) is a
+ * look-alike's number alone ('2'), '' for a thing that has none. */
+export function fightNames(sc) {
+  const nth = numberAlike(sc, kindOf, sc.battle && sc.battle.nth),
+    name = (e) => fightLabel(e, kindOf, nth);
+  name.number = (e) => (!e.name && nth[e.id] ? nth[e.id].slice(nth[e.id].lastIndexOf(' ') + 1) : '');
+  return name;
+}
+/** Enemies in the order they stand on the stage, from left to right — as their numbers go ("Ghoul 1", "Ghoul 2"). */
+function leftToRight(list) {
+  const at = (e) => (app.S.scene.entities.find((x) => x.id === e.id) || e).x || 0; // where it stands, not where a blow carries it
+  return [...list].sort((a, b) => at(a) - at(b));
+}
 const levelName = (b) => (BATTLE_LEVELS.find((l) => l[0] === b.level) || [0, ''])[1];
 /** The fight as the stage shows it right now. */
 const fightScene = () => (app.fight && app.fight.frame) || app.S.scene;
@@ -41,12 +51,13 @@ const bar = (cls, name, hp, max, id) =>
   );
 function hud(sc) {
   const hp = heroHealth(sc),
-    weapon = weaponOf(sc);
+    weapon = weaponOf(sc),
+    nameOf = fightNames(sc);
   return h(
     'div',
     { class: 'battlehud' },
     bar('hero', app.S.names.player + (weapon ? ' (armed)' : ''), hp.get(), hp.max, sc.heroId),
-    livingFoes(sc).map((e) => bar('foe', nameOf(e), e.hp, e.maxHp, e.id)),
+    leftToRight(livingFoes(sc)).map((e) => bar('foe', nameOf(e), e.hp, e.maxHp, e.id)),
   );
 }
 /** A blow has landed on the stage: move the bars and the message, without redrawing the panels. */
@@ -87,6 +98,7 @@ export function battleBox(rebuild) {
     b = sc.battle || app.S.scene.battle,
     live = app.S.scene.battle, // null once the fight is decided: then only its last round is still playing
     foes = livingFoes(sc),
+    nameOf = fightNames(sc),
     menu = app.ui.battleMenu || '',
     busy = playing() || app.battle.busy || !live;
   const ready = !busy && !(live && live.paused);
@@ -144,7 +156,9 @@ export function battleBox(rebuild) {
       h(
         'div',
         { class: 'battlepick' },
-        foes.map((e) => h('button', { 'data-foe': e.id, onclick: () => battleCmd('attack', { id: e.id }) }, `${nameOf(e)}  ${e.hp}/${e.maxHp}`)),
+        leftToRight(foes).map((e) =>
+          h('button', { 'data-foe': e.id, onclick: () => battleCmd('attack', { id: e.id }) }, `${nameOf(e)}  ${e.hp}/${e.maxHp}`),
+        ),
       ),
     !busy &&
       menu === 'item' &&
@@ -184,12 +198,19 @@ export function watchCard() {
       : h('div', { class: 'card', id: 'liveCard' }, h('h3', {}, 'The battle is decided'), h('p', { class: 'dim' }, 'Watch the last round…'));
   const both = isHotseat(), // one person plays both sides: the Player's panel already shows the fight
     foes = live ? livingFoes(app.S.scene) : [],
+    nameOf = fightNames(app.S.scene),
     who = h(
       'select',
       { id: 'liveSayWho', title: 'Who speaks' },
-      app.S.scene.entities
-        .filter((e) => !e.tie)
-        .map((e) => h('option', { value: e.id }, e.id === app.S.scene.heroId ? app.S.names.player : e.name || assetLabel(e.asset))),
+      leftToRight(app.S.scene.entities.filter((e) => !e.tie))
+        .sort((a, b) => (b.id === app.S.scene.heroId) - (a.id === app.S.scene.heroId)) // the hero first, then the rest as they stand
+        .map((e) =>
+          h(
+            'option',
+            { value: e.id },
+            e.id === app.S.scene.heroId ? app.S.names.player : nameOf(e) + (e.hidden ? ' (invisible)' : ''), // the Player does not hear it
+          ),
+        ),
     ),
     line = h('input', {
       id: 'liveSayText',
@@ -252,7 +273,7 @@ export function watchCard() {
         h('b', { class: 'actlab' }, 'Someone speaks'),
         h('div', { class: 'row' }, who, line, h('button', { id: 'liveSay', onclick: speak }, 'Say')),
         foes.length > 0 && h('b', { class: 'actlab' }, 'Next move of the enemies'),
-        foes.map((e) =>
+        leftToRight(foes).map((e) =>
           h(
             'div',
             { class: 'row liveplan' },

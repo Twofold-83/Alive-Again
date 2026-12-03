@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PUBLIC } from './config.js';
 import { SPRITE_WIDTH } from '../public/shared/scene-model.js';
-import { readName, theName, cap } from '../public/shared/names.js';
+import { readName, cap, thingKind, fightLine } from '../public/shared/names.js';
 
 let index;
 /** The categories of the library, or none when there is no library. */
@@ -36,16 +36,12 @@ export function libName(asset) {
   const slug = asset.slice(2);
   return readName(described.get(slug), slug) || cap(slug.replace(/-/g, ' '));
 }
+/** What a thing nobody named looks like, as the browser reads it (shared/names.js thingKind): ['Ghoul', false],
+ * ['Figure', false] (a paper doll), a picture of the story's own by the name it was given (room.assets): ['Gerald', true]. */
+export const kindIn = (room) => (e) =>
+  thingKind(e && e.asset, (a) => (((room && room.assets) || []).find((x) => 'c:' + x.id === a) || {}).name, libName);
 /** A thing in a sentence: its own name, else what it looks like — 'the ghoul', 'the figure' (a paper doll), a picture
- * of the story's own by the name it was given (room.assets). 'it' when nothing is known. */
+ * of the story's own by the name it was given ('Gerald'; one nobody named is 'the object'). 'it' without a thing. */
 export function thingName(e, room) {
-  if (!e) return 'it';
-  if (e.name) return e.name;
-  const a = e.asset || '';
-  if (a.startsWith('d:')) return 'the figure';
-  if (a.startsWith('c:')) {
-    const own = room && (room.assets || []).find((x) => 'c:' + x.id === a);
-    return theName(String((own && own.name) || '').replace(/^My (object|character)$/, '$1')) || 'it'; // (a drawing nobody named: "the object", not "the my object")
-  }
-  return theName(libName(a)) || 'it';
+  return e ? fightLine(e, kindIn(room), {}) : 'it';
 }

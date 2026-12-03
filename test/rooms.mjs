@@ -263,6 +263,68 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
     assert(eventTime(ev, true) > eventTime(ev, false) + 700, 'and a dramatic strike takes its time');
   }
 }
+/* in a fight a thing is called one way — on its bar, in every list and in the lines — and look-alikes are numbered */
+{
+  const { fightRound, cleanBattle, planBattle } = await import('../public/shared/battle.js');
+  const { newScene, newEntity } = await import('../public/shared/scene-model.js');
+  const { numberAlike, fightLabel, fightLine } = await import('../public/shared/names.js');
+  const { kindIn, thingName } = await import('../server/sprites.js');
+  const room = {
+      assets: [
+        { id: 'a1', name: 'Gerald' },
+        { id: 'a2', name: 'My object' },
+      ],
+    },
+    kind = kindIn(room),
+    sc = newScene();
+  sc.entities.push(
+    newEntity('p:ghoul', { id: 'g1', x: 0.8, hp: 1, maxHp: 1 }),
+    newEntity('p:ghoul', { id: 'g2', x: 0.4, hp: 9, maxHp: 9 }),
+    newEntity('p:ghoul', { id: 'g3', x: 0.6, hp: 9, maxHp: 9 }),
+    newEntity('p:ghoul', { id: 'gh', x: 0.1, hidden: true }),
+    newEntity('p:ghoul', { id: 'gn', x: 0.2, name: 'Old Tom' }),
+    newEntity('c:a1', { id: 'd1', x: 0.3 }),
+    newEntity('c:a2', { id: 'd2', x: 0.35 }),
+  );
+  let nth = numberAlike(sc, kind);
+  assert.deepEqual(nth, { g2: 'Ghoul 1', g3: 'Ghoul 2', g1: 'Ghoul 3' }, 'look-alikes from left to right; the invisible and the named not counted');
+  const one = (id) => sc.entities.find((e) => e.id === id),
+    ids = ['g2', 'gn', 'd1', 'd2', 'gh'];
+  assert.deepEqual(
+    ids.map((id) => fightLabel(one(id), kind, nth)),
+    ['Ghoul 1', 'Old Tom', 'Gerald', 'Object', 'Ghoul'],
+    'on a bar and in a list',
+  );
+  assert.deepEqual(
+    ids.map((id) => fightLine(one(id), kind, nth)),
+    ['Ghoul 1', 'Old Tom', 'Gerald', 'the object', 'the ghoul'],
+    'in a line: a name stays as written, a drawing goes by the name it was given',
+  );
+  assert.deepEqual([thingName(one('d1'), room), thingName(one('d2'), room)], ['Gerald', 'the object'], 'not "the gerald", not "the my object"');
+  /* a round: its lines call them as the bars do; the beaten one is gone, the others keep their numbers */
+  sc.battle = cleanBattle({ ...planBattle('veryeasy', { heroHp: 10, weapon: false, foes: 3 }), round: 1, nth });
+  const r = fightRound(
+    sc,
+    { move: 'attack', id: 'g1' },
+    { player: 'Hero' },
+    (e) => fightLine(e, kind, nth),
+    () => 0.5,
+  );
+  assert.match(r.lines[0], /^Hero hits Ghoul 3/);
+  assert.equal(r.lines[1], 'Ghoul 3 is beaten');
+  assert(
+    r.lines.slice(2).every((l) => /^Ghoul [12] /.test(l)),
+    'the others answer by their numbers: ' + r.lines.join(' / '),
+  );
+  assert.deepEqual(cleanBattle(sc.battle).nth, nth, 'the battle keeps its numbers');
+  sc.entities.push(newEntity('p:ghoul', { id: 'g4', x: 0.05 }), newEntity('p:bat', { id: 'b1', x: 0.5 }));
+  nth = numberAlike(sc, kind, sc.battle.nth);
+  assert.deepEqual(
+    [nth.g2, nth.g3, nth.g4, nth.b1],
+    ['Ghoul 1', 'Ghoul 2', 'Ghoul 4', undefined],
+    'one beaten: the others keep theirs, a newcomer gets the next; a thing alone of its kind has none',
+  );
+}
 /* every hand-drawn view named in the index is a file */
 {
   const fs = await import('node:fs');

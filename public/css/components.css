@@ -91,6 +91,18 @@
 .grid button.heroopt {
   outline: 2px solid var(--accent);
 }
+.grid button:has(> .gtag) {
+  position: relative;
+}
+.grid button .gtag {
+  /* a look-alike's number ("Ghoul 2"), in the picture's corner */
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: var(--fs-16);
+  line-height: 1;
+  pointer-events: none;
+}
 .list button.on {
   outline: 3px solid var(--accent);
 }

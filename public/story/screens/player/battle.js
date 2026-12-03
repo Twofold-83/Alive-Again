@@ -2,6 +2,7 @@
 import { BATTLE_LEVELS, planBattle } from '../../../shared/battle.js';
 import { h, add } from '../../../core/dom.js';
 import { G } from '../../guided.js';
+import { fightNames } from '../../battle-ui.js';
 
 const levelName = (id) => (BATTLE_LEVELS.find((l) => l[0] === id) || [0, ''])[1];
 
@@ -53,7 +54,8 @@ function battleSetup(kit, { hpStat, heroHp, heroMax, heal, armed }) {
   const level = G.keep.level,
     cand = d.entities.filter((e) => e.id !== d.heroId && !e.tie),
     chosen = cand.filter((e) => G.step.foes.includes(e.id)),
-    plan = planBattle(level, { heroHp: heroHp(), weapon: armed, foes: chosen.length });
+    plan = planBattle(level, { heroHp: heroHp(), weapon: armed, foes: chosen.length }),
+    called = fightNames(d);
   const foes = G.step.foes,
     spent = heroHp() <= 0; // a lost fight left the hero with no health: a battle could not even begin
   add(
@@ -76,6 +78,8 @@ function battleSetup(kit, { hpStat, heroHp, heroMax, heal, armed }) {
       ? entityGrid(cand, {
           on: (e) => foes.includes(e.id),
           pick: view((e) => (G.step.foes = foes.includes(e.id) ? foes.filter((x) => x !== e.id) : [...foes, e.id])),
+          name: called, // as the fight will call it: look-alikes numbered from left to right ("Ghoul 2")
+          tag: called.number,
         })
       : h('p', { class: 'dim' }, 'Put an enemy on the stage first.'),
     label('How hard is it?'),
@@ -137,8 +141,9 @@ function battleSetup(kit, { hpStat, heroHp, heroMax, heal, armed }) {
 
 /** The battle is paused (or about to begin): it is the Director's turn. */
 function battlePaused(kit, { heroHp, armed }) {
-  const { p, d, S, me, title, done, head, doneBtn, edit, label } = kit;
-  const foes = d.entities.filter((e) => e.hp != null && e.hp > 0 && e.id !== d.heroId);
+  const { p, d, S, me, done, head, doneBtn, edit, label } = kit;
+  const foes = d.entities.filter((e) => e.hp != null && e.hp > 0 && e.id !== d.heroId),
+    called = fightNames(d); // as the fight calls them ("Ghoul 2")
   head(
     d.battle.paused ? 'The battle is paused' : 'The battle is about to begin',
     `Stage whatever you like with the usual tools. When you end your turn the fight is ${S.names.player}’s again.`,
@@ -150,7 +155,7 @@ function battlePaused(kit, { heroHp, armed }) {
       { class: 'card' },
       h('b', {}, `${levelName(d.battle.level)} — round ${d.battle.round}`),
       h('div', { class: 'row statrow' }, h('span', { class: 'grow' }, S.names.player), h('b', {}, `${heroHp()} health`)),
-      foes.map((e) => h('div', { class: 'row statrow' }, h('span', { class: 'grow' }, title(e)), h('b', {}, `${e.hp} / ${e.maxHp}`))),
+      foes.map((e) => h('div', { class: 'row statrow' }, h('span', { class: 'grow' }, called(e)), h('b', {}, `${e.hp} / ${e.maxHp}`))),
       d.battle.log.length > 0 &&
         h(
           'div',

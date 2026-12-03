@@ -20,7 +20,8 @@ import {
 import { newAsk, endStep } from '../public/shared/scene-model.js';
 import { advance, extendClock, syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
-import { thingName } from './sprites.js';
+import { kindIn } from './sprites.js';
+import { numberAlike, fightLine } from '../public/shared/names.js';
 
 const battleAsk = (sc) => newAsk('battle', { text: `Battle — round ${sc.battle.round}` });
 
@@ -47,13 +48,16 @@ export function actBattle(room, body) {
   if (!BATTLE_CMDS.some((c) => c[0] === body.move)) throw fail(400, 'That is not possible in a battle');
   const fought = sc.answer && sc.answer.kind === 'battle' ? sc.answer.rounds || 1 : 0; // rounds fought before, in this turn
   endStep(sc, { did: true, steps: true, lines: 'all', once: true, temp: true }); // what was said before the round is not left hanging over it
+  const kind = kindIn(room),
+    nth = numberAlike(sc, kind, b.nth); // look-alikes keep their numbers for the whole fight, also once one is beaten
+  if (Object.keys(nth).length) b.nth = nth;
   const before = clone(sc);
   const foe = livingFoes(sc).find((e) => e.id === body.id);
   const { events, lines, over } = fightRound(
     sc,
     { move: body.move, id: foe ? foe.id : null, item: typeof body.item === 'string' ? body.item : '' },
     room.names,
-    (e) => thingName(e, room), // 'the ghoul', as the browser names it
+    (e) => fightLine(e, kind, nth), // 'the ghoul', 'Ghoul 2' — as the browser names it on the bars
   );
   showFight(room, before, events);
   sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over, rounds: fought + 1 };

@@ -11,7 +11,7 @@
  * While the fight lasts the Director can pause it, give anyone a line (it is spoken at once, as an event of its
  * own), and decide what an enemy does next (FOE_MOVES) instead of leaving it to chance.
  *
- *   scene.battle = { level, round, atk, hit, foeAtk, foeHit, flee, guard, paused, plan, wards, log, foes?, heroHp?, dramatic? }
+ *   scene.battle = { level, round, atk, hit, foeAtk, foeHit, flee, guard, paused, plan, wards, log, foes?, heroHp?, dramatic?, nth? }
  *     level    one of BATTLE_LEVELS; it decides every number below
  *     atk      the hero's strength (a thing tied to the hero is a weapon and adds WEAPON)
  *     hit      the hero's chance to hit, in percent        foeAtk, foeHit   the same for an enemy
@@ -21,6 +21,7 @@
  *     foes     the ids given health for this battle      heroHp           the hero was given health for it
  *     dramatic the Director's Dramatic Battle Effects: the camera swoops in, blows land with a flash and a freeze,
  *              the beaten break up — a round takes longer to watch (eventTime)
+ *     nth      { id: 'Ghoul 2' } things that look alike, numbered for the whole fight (shared/names.js numberAlike)
  *
  *   an event = { t, who, text, ... }                                         text: the line for the message window
  *     attack   { who, target, heavy, thrown (asset), hit, crit, dmg, guard, hp, max, down, style }
@@ -176,13 +177,15 @@ export function cleanBattle(b) {
     ...(Array.isArray(b.foes) && { foes: b.foes.filter(okId).slice(0, 40) }),
     ...(b.heroHp && { heroHp: true }),
     ...(b.dramatic && { dramatic: true }),
+    ...(b.nth && typeof b.nth === 'object' && { nth: ids(b.nth, (v) => typeof v === 'string' && /^.{1,40} \d{1,3}$/.test(v)) }),
   };
 }
 
 /**
  * One round: the hero's command, then every enemy still standing.
  * move = { move: 'attack' | 'defend' | 'item' | 'escape', id (target), item (inventory id) }
- * names = { player } (the hero's name); label(e) says what a thing nobody named is called in a sentence ('the ghoul').
+ * names = { player } (the hero's name); label(e) says what a thing nobody named is called in a sentence ('the ghoul',
+ * 'Ghoul 2' — shared/names.js fightLine).
  * Changes the scene to how it stands after the round; returns { events, lines, over } — the events in the order
  * they happen (see the top of this file), their lines, and over: '' | 'won' | 'lost' | 'fled'.
  */
