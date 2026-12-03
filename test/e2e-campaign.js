@@ -266,6 +266,9 @@ suite('E2E-CAMPAIGN', 3162, async (t) => {
     [front.id, back.id].sort(),
     'B has the end of each door',
   );
+  /* bug T1: both ends face A, on one side of B — each on a spot of its own, or one sign would hide the other */
+  const [inA, inB] = s.scenes.find((e) => e.id === B2).scene.exits;
+  assert(Math.abs(inA.x - inB.x) > 0.1 || Math.abs(inA.y - inB.y) > 0.08, `two signs on one spot in B: ${JSON.stringify([inA, inB])}`);
   /* signs apart, where nobody stands; where whoever comes in through each door of B stands */
   const IN = { [front.pair]: { x: 0.3, y: 0.85 }, [back.pair]: { x: 0.7, y: 0.85 } };
   for (const [id, exitId, fields] of [
