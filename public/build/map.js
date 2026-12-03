@@ -25,6 +25,7 @@
  *                      workbench (null when that is not possible) and why a scene cannot go there; the scene the Player is
  *                      in; copies of scenes kept for later (their scenes show "EDITED"); the Player's name; `pick`: the map
  *                      was opened to pick the stage to prepare
+ *   waits              what a button that waits for the Director's own turn says (default "Possible during your own turn")
  *   toast(text), closed()   closed(): the map was left (Esc, or the story moved to a scene)
  * The map draws itself into `host`, the Map tab of the Campaign Overview (build/overview.js), which has the way back.
  */
@@ -566,6 +567,8 @@ function drawBoard() {
       : 'Click a scene to select it, double-click to go there, drag to arrange.';
 }
 
+/** What a button that waits for the Director's own turn says. */
+const waits = () => M.c.waits || 'Possible during your own turn';
 const big = (id, label, sub, fn, cls = '') => h('button', { id, class: 'mapact ' + cls, onclick: fn }, h('b', {}, label), h('small', {}, sub));
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const about = (d) =>
@@ -597,18 +600,12 @@ function goAct(node) {
   if (M.c.prep)
     return here
       ? big('mapEdit', 'On the stage now ✓', 'Back to the stage to change it', back, 'on')
-      : big(
-          'mapEdit',
-          'Edit',
-          M.c.use ? 'Open it on the stage to change it' : 'Possible during your own turn',
-          () => goThere(node),
-          M.c.use ? '' : 'off',
-        );
+      : big('mapEdit', 'Edit', M.c.use ? 'Open it on the stage to change it' : waits(), () => goThere(node), M.c.use ? '' : 'off');
   if (here) return big('mapUse', 'The story is here ✓', M.c.use ? 'Back to the stage to change it' : `${who(true)} is here`, back, 'on');
   return big(
     'mapUse',
     '▶ Go there in the story now',
-    M.c.use ? 'The story travels there in the step you are making' : 'Possible during your own turn',
+    M.c.use ? 'The story travels there in the step you are making' : waits(),
     () => goThere(node),
     M.c.use ? 'primary' : 'off',
   );
@@ -641,7 +638,7 @@ function benchAct(node) {
   );
 }
 function nodeCard(node) {
-  const turn = 'Possible during your own turn',
+  const turn = waits(),
     isStart = node.id === startOf();
   return h(
     'div',

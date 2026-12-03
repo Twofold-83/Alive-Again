@@ -140,6 +140,9 @@ function dropUndo() {
 }
 /** The Player as a sentence names them (`start`: at its start). */
 const who = (start) => (O.c.who ? O.c.who(start) : O.c.S().names.player);
+/** What a button that changes the stage says when it is not the Director's turn (one person playing both sides is the
+ * Player now: their Director's turn is the one it waits for). */
+const ownTurn = () => (O.c.S().hotseat ? 'On the Director’s turn' : 'Possible during your own turn');
 
 /* ---------- drawing ---------- */
 function draw() {
@@ -212,7 +215,7 @@ function drawBody() {
   if (O.tab === 'map') {
     const at = h('div', { id: 'storymap', class: 'ovmap' });
     O.el.body.replaceChildren(at);
-    openMap({ ...O.c.map(), closed: closeOverview, undoable: offerUndo }, at);
+    openMap({ ...O.c.map(), closed: closeOverview, undoable: offerUndo, waits: ownTurn() }, at);
     return;
   }
   const page = { title: titleTab, hero: heroTab, settings: settingsTab, ways: waysTab, endings: endingsTab, vars: varsTab, closeups: closeupsTab }[
@@ -1216,7 +1219,7 @@ function closeupsTab() {
             id: 'cuOvNew',
             class: 'primary',
             disabled: !can,
-            title: can ? 'A new close-up, in the close-up maker' : 'Possible during your own turn',
+            title: can ? 'A new close-up, in the close-up maker' : ownTurn(),
             onclick: () => O.c.newCloseup(),
           },
           '＋ Close-up',
@@ -1235,11 +1238,7 @@ function closeupsTab() {
                 h('b', {}, cu.name || 'Close-up'),
                 h('small', { class: 'dim' }, ` ${cu.things.length} thing${cu.things.length === 1 ? '' : 's'} · ${(cu.spots || []).length} hot spots`),
               ),
-              h(
-                'button',
-                { disabled: !can, title: can ? 'Edit it' : 'Possible during your own turn', onclick: () => O.c.editCloseup(cu.id) },
-                'Edit',
-              ),
+              h('button', { disabled: !can, title: can ? 'Edit it' : ownTurn(), onclick: () => O.c.editCloseup(cu.id) }, 'Edit'),
               !O.c.prep() &&
                 !O.c.testing() &&
                 h(
