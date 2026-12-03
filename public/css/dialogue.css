@@ -394,6 +394,9 @@ body.phone #talk:not(.try) .dlgbox {
 body.phone #talk .dlganswers button {
   min-height: 40px;
 }
+body.phone #talk .dlgleave {
+  min-height: var(--tap); /* as tall as the face beside it */
+}
 body.phone #talk.try .dlgbox {
   left: 1%;
   right: 1%;

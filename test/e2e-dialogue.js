@@ -244,6 +244,7 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   const top = await P.locator('#stage').boundingBox();
   assert(sheet.y > top.y + top.height * 0.5, 'the stage stays in view above it');
   assert(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing sticks out sideways');
+  assert((await P.locator('#talkLeave').boundingBox()).height >= 40, 'Leave is a thumb high');
   await ph.shot('dlg-phone');
   await P.tap('#talk [data-answer]:has-text("Who are you?")');
   await P.waitForFunction(() => /Nobody, now/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));

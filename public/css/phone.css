@@ -228,7 +228,7 @@ body.phone #banner.directing {
   padding-bottom: 4px;
 }
 body.phone #banner .keepmode {
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 8px;
 }
 body.phone #banner.directing > span:not(.modes) {
@@ -340,6 +340,7 @@ body.phone #prep > b {
   letter-spacing: 0.04em;
 }
 body.phone #prep #prepAdd {
+  min-height: 32px;
   padding: 2px 7px;
 }
 body.phone.typing #prep {
@@ -1243,6 +1244,14 @@ body.phone .abar[data-size='l'] {
 body.phone .abar u {
   border-bottom: 0;
 }
+/* the line is a thumb high, for its ✕ (take the choice back) */
+body.phone .abar .abline {
+  min-height: 32px;
+}
+body.phone .abar .abline .abclear {
+  height: 32px;
+  min-width: 44px;
+}
 body.phone .abar .abverbs.ab3 {
   grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
@@ -1319,7 +1328,7 @@ body.phone #actionDock .abar.ab-side {
   border-top: 2px solid var(--ab-hi);
 }
 body.phone .abar.ab-side .abline {
-  min-height: calc(var(--ab-fs) * 1.25);
+  min-height: 32px;
 }
 body.phone .abar .abverbs.abcol {
   display: grid;

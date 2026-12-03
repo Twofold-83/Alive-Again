@@ -15,6 +15,16 @@ suite('E2E-PHONE', 3132, async (t) => {
     return b;
   };
   const typing = (on) => p.waitForFunction((o) => document.body.classList.contains('typing') === o, on);
+  /* a thumb's size: no touch target under 32 px (the README promises 44 where the row allows) */
+  const thin = (pg, sel) =>
+    pg.evaluate(
+      (s) =>
+        [...document.querySelectorAll(s)]
+          .filter((e) => e.getClientRects().length)
+          .map((e) => [e.id || e.textContent.trim(), ...['width', 'height'].map((k) => Math.round(e.getBoundingClientRect()[k]))])
+          .filter(([, w, hh]) => Math.min(w, hh) < 32),
+      sel,
+    );
 
   await p.goto(t.base);
   await p.waitForFunction(() => document.body.classList.contains('phone')); // a phone gets the phone layout by itself
@@ -178,6 +188,7 @@ suite('E2E-PHONE', 3132, async (t) => {
   const go1 = await inView('#foot button.go');
   for (const sel of ['#previewBtn', '#undoBtn', '#resetStep', '#clearSteps'])
     assert((await inView(`#foot .stepbar ${sel}`)).y < go1.y, `${sel}: the steps' row fits the phone, over the turn's button`);
+  assert.deepEqual(await thin(p, '#foot .stepbar button'), [], 'the steps’ row: the step chips and tools are a thumb’s size');
   assert.deepEqual(await outOfReach(p), [], 'no option of the menu is out of reach');
   assert.match(await p.textContent('#top .who.turn'), /Director/, 'the top bar says whose turn it is, in full');
   await p.tap('.gopt:has-text("Someone speaks")');
@@ -254,6 +265,12 @@ suite('E2E-PHONE', 3132, async (t) => {
   await sp.setViewportSize({ width: 390, height: 664 });
   await sp.waitForSelector('#actionDock:not([hidden]) .abar.ab-grid');
   assert.equal(await sp.locator('#foot .abar').count(), 0, 'upright, the bar is under the stage again');
+  /* the ✕ that takes back what was chosen is a thumb's size too */
+  await sp.tap('#actionDock .abverbs button:has-text("Look at")');
+  const st3 = await sp.locator('#stage').boundingBox();
+  await sp.touchscreen.tap(st3.x + st3.width * 0.15, st3.y + st3.height * 0.5);
+  await sp.waitForSelector('#actionDock .abline .abclear');
+  assert.deepEqual(await thin(sp, '#actionDock .abline button'), [], 'the action line’s ✕ is a thumb’s size');
   await sp.context().close();
 
   /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */
@@ -270,6 +287,7 @@ suite('E2E-PHONE', 3132, async (t) => {
       sel,
     );
   await cx.start({ type: 'adventure', as: 'prep' });
+  assert.deepEqual(await thin(cp, '#prepAdd'), [], 'preparing: the shelf’s “Keep for later” is a thumb’s size');
   await cp.evaluate(async () => (await import('/core/net.js')).act('campaignMeta', { name: 'The lighthouse keeper' }));
   await cp.waitForFunction(() => /The lighthouse keeper/.test(document.querySelector('#banner .campname').textContent));
   assert(await whole('#banner .campname'), 'preparing: the campaign and its scene are not cut');
@@ -302,6 +320,7 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert.equal(await cp.textContent('#banner .modes button.on'), 'DIRECTING', 'directing: the banner names the mode');
   assert(await cp.locator('#banner .modes button.on').isVisible());
   assert.deepEqual(await sticksOut('#banner .modes, #banner .keepmode'), [], 'directing: the mode and the keep switch fit');
+  assert.deepEqual(await thin(cp, '#keepMode'), [], 'directing: the keep switch is a thumb’s size');
   await cx.shot('ph-6-directing');
   await cp.context().close();
 
