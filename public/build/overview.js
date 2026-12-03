@@ -460,7 +460,7 @@ function sheetCard(hero) {
         )
       : note(
           O.c.prep()
-            ? 'No items. Give the hero something on the stage (a thing’s tools: Give to the hero).'
+            ? `No items. Give the hero something on the stage (a thing’s tools: “Give to ${O.c.S().names.player}”).` // (the button's own words)
             : 'No items. Give the hero something on the stage, then “Use the hero as they are now”.',
         ),
   );

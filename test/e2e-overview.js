@@ -132,6 +132,10 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   await p.click('#heroSheet');
   await p.waitForSelector('#heroSheetCard');
   assert.doesNotMatch(await p.textContent('#heroSheetCard'), /Level up/);
+  assert(
+    (await p.textContent('#heroSheetCard')).includes(`“Give to ${(await x.state()).names.player}”`),
+    'no items yet: the note quotes the thing’s button as it reads',
+  );
   await p.click('#heroSheetCard [data-attr=str] button:has-text("+")');
   await p.waitForFunction(() => document.querySelector('#heroSheetCard [data-attr=str] .attrval').textContent === '11');
   await x.until(async () => (await draft()).sheet.attrs.str === 11, { what: 'the hero to start with Strength 11' });
