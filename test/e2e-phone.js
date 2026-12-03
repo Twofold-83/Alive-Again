@@ -155,6 +155,31 @@ suite('E2E-PHONE', 3132, async (t) => {
   await cx.shot('ph-6-directing');
   await cp.context().close();
 
+  /* held sideways, preparing and testing keep the banner to one row (the stage needs the height), the name whole */
+  const lx = await t.open({ device: 'iPhone 13 landscape' }),
+    lp = lx.p;
+  const oneRow = () =>
+    lp.evaluate(() => {
+      const kids = [...document.querySelector('#banner').children].filter((e) => e.getClientRects().length),
+        bottom = Math.min(...kids.map((e) => e.getBoundingClientRect().bottom));
+      return kids.every((e) => e.getBoundingClientRect().top < bottom);
+    });
+  await lx.start({ type: 'adventure', as: 'prep' });
+  await lp.evaluate(async () => (await import('/core/net.js')).act('campaignMeta', { name: 'The lighthouse keeper’s daughter' }));
+  await lp.waitForFunction(() => /daughter/.test(document.querySelector('#banner .campname').textContent));
+  assert(await oneRow(), 'sideways, preparing: the banner is one row');
+  assert(
+    await lp.evaluate(() => {
+      const e = document.querySelector('#banner .campname');
+      return e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1;
+    }),
+    'sideways, preparing: the campaign and its scene are not cut',
+  );
+  await lp.tap('#testStart');
+  await lp.waitForSelector('#testStop');
+  assert(await oneRow(), 'sideways, testing: End test stays beside the turn');
+  await lp.context().close();
+
   /* dungeon mode: a thumb pad and three buttons */
   await p.goto(t.base);
   await p.waitForSelector('#typeRpg');

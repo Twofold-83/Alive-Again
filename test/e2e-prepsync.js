@@ -23,6 +23,14 @@ suite('E2E-PREPSYNC', 3177, async (t) => {
     }));
   const saved = (pg = p) => pg.waitForFunction(() => /✓ Saved/.test(document.querySelector('#saveState').textContent));
   const toastSays = (re, pg = p) => pg.waitForFunction((s) => new RegExp(s).test(document.querySelector('#toast').textContent), re.source);
+  /* every note shown from now on (notes() reads them) */
+  const notesFrom = (pg) =>
+    pg.evaluate(() => {
+      const el = document.querySelector('#toast');
+      window.__notes = [];
+      new MutationObserver(() => !el.hidden && window.__notes.push(el.textContent)).observe(el, { childList: true, subtree: true, attributes: true });
+    });
+  const notes = (pg) => pg.evaluate(() => window.__notes);
 
   /* ---- ✓ Saved means the library has it — also when the page is left at once ---- */
   const s1 = await x.start({ type: 'adventure', as: 'prep' });
@@ -58,11 +66,14 @@ suite('E2E-PREPSYNC', 3177, async (t) => {
   await p.click('#prepNew');
   await p.waitForSelector('.gopts');
   const s2 = await code();
+  await notesFrom(p);
   await p.click('#saveLoadBtn');
   await p.click('#slTab-campaigns');
   await p.click('#campList .myroom:has-text("Ghost ship") button:has-text("Load here")');
   await p.click('#askYes');
   await p.waitForFunction(() => /Ghost ship/.test(document.querySelector('#banner').textContent));
+  await toastSays(/Working on “Ghost ship”/);
+  assert(!(await notes(p)).some((n) => /another window/.test(n)), 'a campaign loaded here is no other window’s doing');
   await x.add('lantern');
   await x.done();
   await saved();
@@ -111,6 +122,39 @@ suite('E2E-PREPSYNC', 3177, async (t) => {
   assert.equal(await y.p.evaluate(() => window.__refused), 409, 'a save from an outdated stage is refused');
   assert.equal((await x.state()).scene.entities.length, s.scene.entities.length, 'and changes nothing');
   await y.p.close();
+
+  /* ---- a page hidden while a save is on its way sends its newest change on top of it; that answer comes back first,
+     the slower one after it: the page goes on from the newest (its next change is saved, not refused) ---- */
+  const crateTo = (v) =>
+    p.evaluate(async (xx) => {
+      const { app } = await import('/core/state.js');
+      app.draft.entities.find((e) => e.asset === 'p:crate').x = xx;
+      (await import('/story/draft.js')).changed();
+    }, v);
+  const hidden = (on) =>
+    p.evaluate((hd) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hd });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, on);
+  let slow = true;
+  await p.route('**/act', async (route) => {
+    if (!slow || JSON.parse(route.request().postData() || '{}').type !== 'prepSave') return route.continue();
+    slow = false;
+    const res = await route.fetch(); // the story takes it at once; its answer comes late
+    await p.waitForTimeout(1500);
+    return route.fulfill({ response: res });
+  });
+  await notesFrom(p);
+  await crateTo(0.3);
+  await p.waitForTimeout(1000); // the save of 0.3 is on its way
+  await crateTo(0.4);
+  await hidden(true);
+  await p.waitForTimeout(2000);
+  await hidden(false);
+  await crateTo(0.5);
+  await x.until(async () => (await x.state()).scene.entities.find((e) => e.asset === 'p:crate').x === 0.5, { what: 'the change after it saved' });
+  assert(!(await notes(p)).some((n) => /another window/.test(n)), 'and nothing said about another window');
+  await p.unroute('**/act');
 
   /* ---- an answer lost on the way: the resend gets it, nothing is done twice and nothing is refused ---- */
   await p.evaluate(async () => {
