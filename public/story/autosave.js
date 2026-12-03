@@ -150,17 +150,12 @@ async function save() {
       if (!dirty) setState('saved');
       return true;
     }
-    const v = rid();
+    const v = rid(),
+      base = myV;
     flyingV = v;
-    const r = await act('prepSave', { ...body, v, base: myV }, 3);
+    const r = await act('prepSave', { ...body, v, base }, 3);
     fails = 0;
-    lastSent = json;
-    myV = v;
-    if (app.S && app.S.camp) {
-      if (body.hero) app.S.camp.hero = { ...body.hero, sheet: body.sheet };
-      Object.assign(app.S.camp, { rev: r.rev, at: r.at || app.S.camp.at });
-      app.S.stageV = v;
-    }
+    if (myV === base) took(v, body, r); // (else a page being hidden sent a newer save on top of this one meanwhile: sendNow)
     if (!dirty) await mirror(); // the library gets it at once: "✓ Saved" means the story and the library both have it
     return true;
   } catch (e) {
@@ -174,6 +169,15 @@ async function save() {
     flyingV = '';
     if (shown) settlePending('scenes', scenes);
   }
+}
+/** The story took save `v` of the stage (`body`, answered `r`): this tab goes on from it. */
+function took(v, body, r) {
+  lastSent = JSON.stringify(body);
+  myV = v;
+  if (!app.S || !app.S.camp) return;
+  if (body.hero) app.S.camp.hero = { ...body.hero, sheet: body.sheet };
+  Object.assign(app.S.camp, { rev: r.rev, at: r.at || app.S.camp.at });
+  app.S.stageV = v;
 }
 /** The workbench was opened: the story has the copy as it is now (nothing to save until it changes). */
 export function benchSaved() {
@@ -219,12 +223,8 @@ export function sendNow() {
     body,
     keepalive: body.length < KEEPALIVE_MAX, // beyond that the tab's own copy of the draft covers a reload
   })
-    .then((r) => {
-      if (!r.ok || bench || app.code !== code || !preparing()) return;
-      myV = v;
-      lastSent = JSON.stringify(sent);
-      app.S.stageV = v;
-    })
+    .then((r) => (r.ok && !bench ? r.json() : null))
+    .then((r) => r && app.code === code && preparing() && took(v, sent, r))
     .catch(() => {});
 }
 
