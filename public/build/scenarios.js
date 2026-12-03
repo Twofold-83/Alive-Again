@@ -2,7 +2,7 @@
  * A Director can drop one onto the Map and start telling a story at once, or use it as a base to change.
  *
  * rooms:  [key, name, theme, shape, [map x, map y], props]
- * props:  [sprite, column, row, name shown to the Player, verbs]   (column and row are level cells; verbs default to Look at / Use / Take)
+ * props:  [sprite, column, row, name shown to the Player, verbs]   (column and row are level cells; verbs default to Look at / Use / Pick up)
  * links:  [room, room, locked?] */
 export const SCENARIOS = [
   {
