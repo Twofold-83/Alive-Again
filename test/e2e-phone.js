@@ -83,6 +83,22 @@ suite('E2E-PHONE', 3132, async (t) => {
     await pc.p.context().close();
   }
 
+  /* the start screen's stories still open: on a phone each row shows its name and its code whole (two stories of one
+     kind are told apart by their codes) */
+  await p.tap('#continueGame');
+  await p.waitForSelector('#savedGames .row[data-code]');
+  const open = await p.$$eval('#savedGames .row[data-code]', (rows) =>
+    rows.map((r) => {
+      const b = r.querySelector('b');
+      return [r.dataset.code, b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1, b.querySelector('small').textContent];
+    }),
+  );
+  assert(
+    open.length && open.every(([code, whole, said]) => whole && said.includes(code)),
+    'each story still open shows whole: ' + JSON.stringify(open),
+  );
+  await p.tap('#continueGame');
+
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
   await p.tap('#hotseat');

@@ -138,11 +138,16 @@ async function campaignToSend(entry) {
   return c;
 }
 const TYPE_NAMES = { free: 'Free play', adventure: 'Adventure' };
-/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved) */
+/** A day or a turn in a row's details is never cut in two at the end of a line ("3 Dec", "turn 2"). */
+const whole = (s) => s.replace(/ /g, '\u00a0');
+/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved; 'time': "2 Dec, 14:05") */
 function aboutCampaign(c, when) {
   const n = (c.scenes || []).length,
-    title = c.info && (c.info.title || c.info.text || c.info.image);
-  return [`${n} scene${n === 1 ? '' : 's'}`, title && 'title screen', TYPE_NAMES[c.type], when && c.at && day(c.at)].filter(Boolean).join(' · ');
+    title = c.info && (c.info.title || c.info.text || c.info.image),
+    d = c.at && new Date(c.at),
+    at =
+      d && whole(when === 'time' ? `${day(c.at)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : day(c.at));
+  return [`${n} scene${n === 1 ? '' : 's'}`, title && 'title screen', TYPE_NAMES[c.type], when && at].filter(Boolean).join(' · ');
 }
 /** The campaign chosen under "Start with" (null: an empty stage; a Dungeon builds its own castle). */
 const chosen = () => (storyType === 'rpg' ? null : kept.campaigns.get($('#startWith').value));
@@ -275,11 +280,13 @@ async function prepChooser() {
       }
     },
   });
+  /* two campaigns of one name that read the same (kept the same day) are told apart by the time they were kept */
+  const twin = (c) => all.some((o) => o !== c && o.name === c.name && aboutCampaign(o, true) === aboutCampaign(c, true));
   const rows = all.map((c) =>
     h(
       'div',
       { class: 'row myroom' },
-      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, true))),
+      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, twin(c) ? 'time' : true))),
       h(
         'button',
         { title: `Prepare “${c.name}”: its scenes, hero and title screen, as you left them`, onclick: () => create('director', 'prep', c) },
@@ -393,23 +400,27 @@ async function savedGames() {
     h(
       'div',
       { class: 'row' },
-      h('b', { title: name }, name, h('small', { class: 'dim' }, at ? '  ' + day(at) : '')),
-      h('button', { title: 'Your Player joins with the link', onclick: () => resume(save, 'pair') }, 'As Director'),
-      h('button', { title: 'You take every turn yourself', onclick: () => resume(save, 'hotseat') }, 'Both sides'),
-      forget &&
-        h(
-          'button',
-          {
-            class: 'danger',
-            title: 'Forget this saved game',
-            onclick: async () => {
-              if (!(await ask(`Forget “${name}”? It is deleted from this device.`, { yes: 'Forget it', danger: true }))) return;
-              await forget();
-              savedGames();
+      h('b', { title: name }, name, h('small', { class: 'dim' }, at ? '  ' + whole(day(at)) : '')),
+      h(
+        'span',
+        { class: 'rowbtns' }, // (together: beside the name, or under it on a narrow screen)
+        h('button', { title: 'Your Player joins with the link', onclick: () => resume(save, 'pair') }, 'As Director'),
+        h('button', { title: 'You take every turn yourself', onclick: () => resume(save, 'hotseat') }, 'Both sides'),
+        forget &&
+          h(
+            'button',
+            {
+              class: 'danger',
+              title: 'Forget this saved game',
+              onclick: async () => {
+                if (!(await ask(`Forget “${name}”? It is deleted from this device.`, { yes: 'Forget it', danger: true }))) return;
+                await forget();
+                savedGames();
+              },
             },
-          },
-          '✕',
-        ),
+            '✕',
+          ),
+      ),
     );
   const file = h('input', {
     type: 'file',
@@ -435,7 +446,7 @@ async function savedGames() {
           'small',
           { class: 'dim' },
           '  ' +
-            [x.code, MODE_NAMES[x.mode], x.ended ? 'the end' : x.mode === 'direct' && x.turn ? `turn ${x.turn}` : '', day(x.updatedAt)]
+            [x.code, MODE_NAMES[x.mode], x.ended ? 'the end' : x.mode === 'direct' && x.turn ? whole(`turn ${x.turn}`) : '', whole(day(x.updatedAt))]
               .filter(Boolean)
               .join(' · '),
         ),
