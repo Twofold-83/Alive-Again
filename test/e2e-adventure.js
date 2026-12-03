@@ -156,14 +156,20 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   await p.click('#panel .grid button >> nth=1');
   await x.opt('Enter from the left');
   await p.evaluate(() => {
-    window.__seen = { award: false, zoom: false };
+    window.__seen = { award: false, zoom: false, cardInFilm: false };
     setInterval(() => {
       if (document.querySelector('#stage .awardov').textContent.includes('+10')) window.__seen.award = true;
       if (/scale\(2\)/.test(document.querySelector('#stage .world').style.transform)) window.__seen.zoom = true;
+      const card = document.querySelector('#check .checkcard');
+      if (card && card.offsetParent && /\bcut\b/.test(document.querySelector('#stage').className)) window.__seen.cardInFilm = true;
     }, 40);
   });
   await toPlayer();
-  assert.deepEqual(await p.evaluate(() => window.__seen), { award: true, zoom: true }, 'the award and the zoom were shown');
+  assert.deepEqual(
+    await p.evaluate(() => window.__seen),
+    { award: true, zoom: true, cardInFilm: false },
+    'the award and the zoom were shown; the skill check waited until the turn had played',
+  );
   sc = await x.last();
   assert.equal(sc.steps.length, 1);
   assert.equal(sc.steps[0].entities.find((e) => e.say).say, 'It is locked.');

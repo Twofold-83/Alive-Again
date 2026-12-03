@@ -24,6 +24,7 @@ import { render, redraw } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
 import { footActions } from './actionbar.js';
+import { cutWaiting } from './cuts.js';
 import { benchFoot } from './bench.js';
 
 /* ---------- what the Director asked for ---------- */
@@ -102,10 +103,15 @@ function askBox(ask) {
       },
       label,
     );
+  /* the turn is played back first: the card waits until the film has ended or was skipped (the footer is drawn again
+     then), as the close-up and the dialogue box do */
   const once = (flag, fn) => {
-    if (app.ui.seen[flag]) return;
+    if (app.ui.seen[flag] || app.cut || cutWaiting()) return;
     app.ui.seen[flag] = true;
-    setTimeout(fn, 350);
+    setTimeout(() => {
+      if (!app.cut) return fn();
+      app.ui.seen[flag] = false; // something began to play meanwhile: it opens after that
+    }, 350);
   };
   let body,
     answered = true;
