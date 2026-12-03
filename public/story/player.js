@@ -26,6 +26,7 @@ import { leave } from '../shell/home.js';
 import { footActions } from './actionbar.js';
 import { cutWaiting } from './cuts.js';
 import { benchFoot } from './bench.js';
+import { isPhone } from '../shell/device.js';
 
 /* ---------- what the Director asked for ---------- */
 /** A picture the Director shows: over the whole stage; a click closes it — and, if the Director said so, ends the turn. */
@@ -451,6 +452,11 @@ export function buildFoot() {
     [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // locked in battle: nothing but its commands until it is over
   else if (S.you === 'director') [kids, tight] = [directorFoot(), true];
   else kids = playerFoot();
+  kids = kids.flat().filter(Boolean);
+  /* on a phone the steps of the Director's turn (setting a stage: the Undo, beside the button) come down from the menu to
+     the turn's button: the menu, drawn just before (story/guided.js), then ends above them, and no option lies under them */
+  const bar = isPhone() && $('#panel > :is(.stepbar, .setupbar)');
+  if (bar) kids = bar.classList.contains('setupbar') ? [h('div', { class: 'row barrow' }, bar, ...kids)] : [bar, ...kids];
   f.classList.toggle('tight', tight);
-  f.replaceChildren(...kids.flat().filter(Boolean));
+  f.replaceChildren(...kids);
 }

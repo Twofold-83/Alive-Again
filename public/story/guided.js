@@ -233,50 +233,57 @@ export function short(s, n = 28) {
 
 /** The steps of this turn, the one being worked on, and what can be done with them: next, preview, undo, reset, clear. */
 function stepBar(c, d, stepNo) {
+  const steps = h(
+    'div',
+    { class: 'steps' },
+    h('span', { class: 'dim small' }, 'Steps'),
+    d.steps.map((_, i) =>
+      h(
+        'button',
+        {
+          class: 'stepchip',
+          title: 'Go back to this step (later steps are removed)',
+          onclick: async () => {
+            if (await ask(`Go back to step ${i + 1}? The steps after it are removed.`, { yes: 'Go back' })) c.gotoStep(i);
+          },
+        },
+        String(i + 1),
+      ),
+    ),
+    h('button', { class: 'stepchip on', title: 'The step you are working on' }, String(stepNo)),
+    h(
+      'button',
+      { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
+      '＋ Next step',
+    ),
+  );
+  requestAnimationFrame(() => (steps.scrollLeft = steps.scrollWidth)); // a row too long for a phone shows its end: the step being made
   return h(
     'div',
     { class: 'stepbar' },
-    h(
-      'div',
-      { class: 'steps' },
-      h('span', { class: 'dim small' }, 'Steps'),
-      d.steps.map((_, i) =>
-        h(
-          'button',
-          {
-            class: 'stepchip',
-            title: 'Go back to this step (later steps are removed)',
-            onclick: async () => {
-              if (await ask(`Go back to step ${i + 1}? The steps after it are removed.`, { yes: 'Go back' })) c.gotoStep(i);
-            },
-          },
-          String(i + 1),
-        ),
-      ),
-      h('button', { class: 'stepchip on', title: 'The step you are working on' }, String(stepNo)),
-      h(
-        'button',
-        { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
-        '＋ Next step',
-      ),
-    ),
+    steps,
     h(
       'div',
       { class: 'row' },
+      /* (on a phone the tools are their signs alone, the words in their titles: the whole row fits) */
       h(
         'button',
-        { class: 'grow', id: 'previewBtn', onclick: c.preview },
-        c.cutting() ? '■ Stop' : ['▶ Preview', h('span', { class: 'long' }, ' turn')],
+        { class: 'grow', id: 'previewBtn', title: c.cutting() ? 'Stop the preview' : 'Play the turn as it stands', onclick: c.preview },
+        c.cutting()
+          ? ['■', h('span', { class: 'wide' }, ' Stop')]
+          : ['▶', h('span', { class: 'wide' }, ' Preview'), h('span', { class: 'long' }, ' turn')],
       ),
       h(
         'button',
         { class: 'grow', id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
-        '↶ Undo',
+        '↶',
+        h('span', { class: 'wide' }, ' Undo'),
       ),
       h(
         'button',
         { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() },
-        '⟲ Reset',
+        '⟲',
+        h('span', { class: 'wide' }, ' Reset'),
         h('span', { class: 'long' }, ' step'),
       ),
       h(
@@ -290,7 +297,8 @@ function stepBar(c, d, stepNo) {
               c.clearSteps();
           },
         },
-        'Clear',
+        '✕',
+        h('span', { class: 'wide' }, ' Clear'),
         h('span', { class: 'long' }, ' steps'),
       ),
     ),
@@ -306,7 +314,12 @@ function setupBar(c, S) {
     'div',
     { class: 'setupbar' },
     h('small', { class: 'dim' }, what),
-    h('button', { id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo'),
+    h(
+      'button',
+      { id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
+      '↶',
+      h('span', { class: 'wide' }, ' Undo'),
+    ),
   );
 }
 

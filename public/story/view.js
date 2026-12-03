@@ -24,6 +24,7 @@ import { benchOffered } from './bench.js';
 import { endingMood } from './ending.js';
 import { renderDock, actionTip } from './actionbar.js';
 import { varValue } from '../shared/campaign.js';
+import { isPhone } from '../shell/device.js';
 
 /** The story screen draws itself from here on; after every cut too. */
 export function initView() {
@@ -72,6 +73,7 @@ function panelKey() {
     d = (myTurn() || app.bench) && app.draft;
   return [
     S.you,
+    isPhone(), // (a phone puts the Director's steps in the footer: story/player.js buildFoot)
     app.bench && app.bench.sceneId, // another stage on the workbench (story/bench.js)
     S.turn,
     S.whose,

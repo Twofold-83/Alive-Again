@@ -88,7 +88,20 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('#hotseat');
   await p.waitForSelector('.gopt');
   await fits('director');
-  await inView('#foot button.go');
+  /* setting the stage, the Undo sits beside the turn's button: the menu ends above them, a row of options in sight */
+  const go0 = await inView('#foot button.go'),
+    undo0 = await inView('#foot .barrow #undoBtn');
+  assert(Math.abs(undo0.y - go0.y) < 2 && undo0.x < go0.x, 'the Undo shares the row of the turn’s button');
+  assert(
+    await p.evaluate(() => {
+      const pr = document.querySelector('#panel').getBoundingClientRect();
+      return [...document.querySelectorAll('.gopt')].some((o) => {
+        const r = o.getBoundingClientRect();
+        return r.top >= pr.top && r.bottom <= pr.bottom + 1 && o.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    }),
+    'a row of options in sight, nothing over it',
+  );
   const stage = await p.locator('#stage').boundingBox();
   assert(Math.abs(stage.width - p.viewportSize().width) < 2, 'the stage is as wide as the phone');
   for (const sel of ['#top button >> nth=0', '.gopt >> nth=0', '#foot button.go']) {
@@ -146,7 +159,9 @@ suite('E2E-PHONE', 3132, async (t) => {
   await x.side('Director');
   await x.cutDone();
   await inView('#nextStep');
-  await inView('#foot button.go');
+  const go1 = await inView('#foot button.go');
+  for (const sel of ['#previewBtn', '#undoBtn', '#resetStep', '#clearSteps'])
+    assert((await inView(`#foot .stepbar ${sel}`)).y < go1.y, `${sel}: the steps' row fits the phone, over the turn's button`);
   assert.deepEqual(await outOfReach(p), [], 'no option of the menu is out of reach');
   assert.match(await p.textContent('#top .who.turn'), /Director/, 'the top bar says whose turn it is, in full');
   await p.tap('.gopt:has-text("Someone speaks")');
