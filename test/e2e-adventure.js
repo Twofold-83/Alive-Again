@@ -208,9 +208,24 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
     new RegExp(`on Old chest.*rolls ${sc.roll.value} \\(d6\\) — ${sc.roll.value >= 4 ? 'success' : 'fails'}`, 's'),
   );
   assert(!sc.entities.some((e) => e.say), 'no speech bubble survives the turn change');
+  /* the key used ON the chest: the Director is asked about the use, and what it does to the chest is staged — never
+     whether the hero takes the chest; nor once the use is answered */
+  assert.match(await p.textContent('.card.ask:has-text("is it used up")'), /What it does to Old chest: show it on the stage/);
+  const takeIt = () => p.locator('.card.ask button:has-text("Yes, they take it")').count();
+  assert.equal(await takeIt(), 0, 'no offer to give the chest to the hero');
+  /* a thing nobody named is told by its picture: "Pick up the key rack", not "Pick up this" */
+  assert.deepEqual(
+    await p.evaluate(async () =>
+      (await import('/stage/render.js'))
+        .actionParts({ entities: [{ id: 'k', asset: 'p:key-rack' }], sheet: { inv: [] }, point: { verb: 'Pick up', id: 'k' } })
+        .map((r) => r[1]),
+    ),
+    ['Pick up the key rack'],
+  );
 
   /* ---- ask: go to a place ---- */
   await p.click('.card.ask button:has-text("No, they keep it")');
+  assert.equal(await takeIt(), 0, 'the use answered, the chest is still not offered');
   await x.opt('Camera');
   await p.click('[data-zoom="1"]');
   await x.done();

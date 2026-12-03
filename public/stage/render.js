@@ -1,12 +1,12 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
 import { isDoll, poseDoll, feelDoll, dollSocket, heldAt, heldPlace, swingPose } from '../core/dolls.js';
-import { assetLabel, backdropCss } from '../core/catalog.js';
+import { assetLabel, backdropCss, plainName } from '../core/catalog.js';
 import { glyphNode, spriteUrl } from '../core/picture.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
 import { rollTotal, rollText, attrName } from '../shared/stats.js';
-import { baseOf, nameOf, called, pointText } from '../shared/scene-model.js';
+import { baseOf, nameOf, pointText } from '../shared/scene-model.js';
 import { besideSign, connected } from '../shared/campaign.js';
 import {
   UNITS,
@@ -28,6 +28,7 @@ import {
   worldToScreen,
 } from '../core/geom.js';
 import { talkRows } from '../shared/dialogue.js';
+import { theName } from '../shared/names.js';
 
 /**
  * What the Player did this turn, as rows of [kind, text]: says, does, tries, goes, gives, rolls. An action reads the
@@ -37,7 +38,7 @@ import { talkRows } from '../shared/dialogue.js';
  */
 export function actionParts(scene, pendingRoll, brief, say = (v) => v) {
   const parts = [];
-  const name = called;
+  const name = (e) => nameOf(e) || theName(plainName(e.asset)) || 'this'; // a thing nobody named: what its picture shows, “the key rack”
   if (scene.said) parts.push(['says', `“${scene.said}”`]);
   if (scene.felt) parts.push(['feels', 'feels ' + scene.felt]);
   const item = scene.use && scene.sheet.inv.find((i) => i.id === scene.use);
@@ -61,7 +62,7 @@ export function actionParts(scene, pendingRoll, brief, say = (v) => v) {
   if (trap) parts.push(['does', `came too close to ${name(trap)} — something happened!`]);
   const ex = scene.exit && (scene.exits || []).find((x) => x.id === scene.exit);
   if (ex) parts.push(['goes', 'heads for ' + ex.label]);
-  if (scene.point) parts.push(['does', pointText({ ...scene, point: { ...scene.point, verb: say(scene.point.verb) } })]);
+  if (scene.point) parts.push(['does', pointText({ ...scene, point: { ...scene.point, verb: say(scene.point.verb) } }, name)]);
   if (scene.action) parts.push(['does', scene.action]);
   if (scene.roll && scene.roll.by === 'player') {
     const need = a && a.kind === 'roll' && a.dc ? (rollTotal(scene.roll) >= a.dc ? ` — success (needed ${a.dc})` : ` — fails (needed ${a.dc})`) : '';

@@ -41,14 +41,16 @@ function toldCard({ S, code, lab }) {
   );
 }
 
-/** They reached for something (or picked it up from the Actions list): do they get it? */
+/** They reached for something (or picked it up from the Actions list): do they get it? (An item used ON a thing is
+ * not a reach for it: usedCard asks about that.) */
 function reachCard(kit) {
   const { c, d, S, code, lab, done, edit, askCard } = kit;
-  const wants = d.target || (d.point && d.point.verb === 'Pick up' && d.point.id),
+  const reach = !d.use && d.target,
+    wants = reach || (d.point && d.point.verb === 'Pick up' && d.point.id),
     tgt = wants && d.entities.find((e) => e.id === wants && e.id !== d.heroId);
   if (!tgt || !c.mods().inventory) return null;
   return askCard(
-    [`${S.names.player} ${d.target ? 'reaches for' : 'wants to pick up'} `, glyphNode(code, tgt.asset, 'mini'), ' — do they get it?'],
+    [`${S.names.player} ${reach ? 'reaches for' : 'wants to pick up'} `, glyphNode(code, tgt.asset, 'mini'), ' — do they get it?'],
     {
       label: 'Yes, they take it',
       onclick: () => {
@@ -132,23 +134,26 @@ function battleCard({ d, enter, label }) {
   );
 }
 
-/** They used an item: is it used up? */
+/** They used an item — on a thing, if they aimed it at one: is it used up? What it does to the thing is staged. */
 function usedCard(kit) {
-  const { d, S, code, done, edit, askCard } = kit;
-  const used = d.use && d.sheet.inv.find((i) => i.id === d.use);
+  const { d, S, code, lab, done, edit, askCard, note } = kit;
+  const used = d.use && d.sheet.inv.find((i) => i.id === d.use),
+    on = used && d.target && d.entities.find((e) => e.id === d.target && e.id !== d.heroId);
   if (!used) return null;
-  return askCard(
-    [`${S.names.player} uses `, glyphNode(code, used.asset, 'mini'), ' — is it used up?'],
+  const card = askCard(
+    [`${S.names.player} uses `, glyphNode(code, used.asset, 'mini'), ...(on ? [' on ', glyphNode(code, on.asset, 'mini')] : []), ' — is it used up?'],
     {
       label: 'Yes, it is gone',
       onclick: () => {
         d.sheet.inv = d.sheet.inv.filter((i) => i !== used);
-        d.use = null;
+        Object.assign(d, { use: null, target: null }); // (the thing it was used on stays where it is)
         done(`${assetLabel(used.asset, used.name)} is used up`);
       },
     },
-    { label: 'No, they keep it', onclick: edit(() => (d.use = null)) },
+    { label: 'No, they keep it', onclick: edit(() => Object.assign(d, { use: null, target: null })) },
   );
+  if (on) card.insertBefore(note(`What it does to ${lab(on)}: show it on the stage.`), card.lastChild);
+  return card;
 }
 
 /** A limited will: without options for next turn, the Player can act freely. */
