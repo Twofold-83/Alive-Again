@@ -282,6 +282,12 @@ body.look-vhs::before {
   border: 2px solid;
   border-color: var(--bevel-up);
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6);
+  overflow-y: auto; /* a low window: it scrolls (its max-height, down to the window's foot, is set where it opens) */
+  overscroll-behavior: contain;
+}
+#lookMenu > *,
+#topMenu > * {
+  flex: none;
 }
 #lookMenu b,
 #topMenu b {

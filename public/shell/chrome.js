@@ -36,7 +36,7 @@ function phoneMenu(anchor) {
       if (!menu.contains(ev.target) && !anchor.contains(ev.target)) close();
     };
   const menu = openOverlay('topMenu', { onEscape: close, onClose: () => document.removeEventListener('pointerdown', away) });
-  menu.style.cssText = `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px`;
+  menu.style.cssText = `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px;max-height:${Math.max(160, Math.round(innerHeight - r.bottom - 10))}px`; // (a low window: it scrolls)
   const item = (attrs, name, hint, fn) =>
     h(
       'button',

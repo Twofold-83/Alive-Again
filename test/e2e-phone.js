@@ -225,6 +225,17 @@ suite('E2E-PHONE', 3132, async (t) => {
   const [ban, stg, col] = await Promise.all(['#banner', '#stage', '#left'].map((s) => sp.locator(s).boundingBox()));
   assert(stg.y >= ban.y + ban.height - 1 && stg.y + stg.height <= col.y + col.height + 1, 'the stage keeps to its column');
   assert.deepEqual(await outOfReach(sp), [], 'sideways, no option is out of reach');
+  /* MENU → Screen filter: all nine fit the low window (three rows of three) */
+  await sp.tap('#menuBtn');
+  await sp.tap('#fxBtn');
+  await sp.waitForSelector('#lookMenu [data-look=vhs]');
+  const looks = await sp.evaluate(
+    () => [...document.querySelectorAll('#lookMenu button')].filter((b) => b.getBoundingClientRect().bottom > innerHeight).length,
+  );
+  assert.equal(looks, 0, 'no screen filter is below the bottom of the window');
+  await side.shot('ph-1d-filters-sideways');
+  await sp.tap('#lookMenu [data-look=vhs]');
+  assert(await sp.evaluate(() => document.body.classList.contains('look-vhs')), 'the last one can be picked');
   await sp.context().close();
 
   /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */

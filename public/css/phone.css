@@ -953,6 +953,18 @@ body.phone #lookMenu button,
 body.phone #topMenu button {
   min-height: 44px;
 }
+/* sideways the nine screen filters are three rows of three, to fit the low window */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #lookMenu {
+    width: min(720px, 94vw);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+  }
+  body.phone #lookMenu b {
+    grid-column: 1 / -1;
+  }
+}
 
 /* the character maker. Upright: one column that scrolls under the figure, which stays in sight at the top; the rows
    of poses and buttons wrap; the header is the title and Close, then the figure's own buttons. Sideways: the figure
