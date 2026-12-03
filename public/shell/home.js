@@ -203,7 +203,12 @@ function homeList(rows, what) {
     'aria-label': `Find ${what} by name`,
     oninput: () => {
       const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
-      for (const r of rows) r.hidden = !words.every((w) => r.textContent.toLowerCase().includes(w));
+      for (const r of rows) {
+        /* by its name (and a story by its code) — not by what is said under it: "copy 1" is not every "1 scene" */
+        const b = r.querySelector('b[title]'),
+          said = `${b ? b.title : r.textContent} ${r.dataset.code || ''}`.toLowerCase();
+        r.hidden = !words.every((w) => said.includes(w));
+      }
     },
   });
   return [filter, list];
