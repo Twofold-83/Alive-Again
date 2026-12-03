@@ -108,14 +108,15 @@ const newName = () => uniqueName(`Scene ${M.list.length + 1}`);
 /**
  * How far apart two scenes must stand so that neither covers the other: a scene's size on the board, as a share of the
  * board's field (the part of the board the middles of the scenes stand on: a scene at its edge is still whole on it).
+ * At most half the field (`most`), so that a small board still has spots — where scenes cover each other a little.
  */
-function room() {
+function room(most = 0.5) {
   const f = M.el && M.el.field.getBoundingClientRect(),
     nodes = M.el ? [...M.el.field.querySelectorAll('.node')] : [];
   if (!f || f.width < 50 || f.height < 50 || !nodes.length) return { w: 0.24, h: 0.36 };
   return {
-    w: Math.min(0.5, (Math.max(...nodes.map((n) => n.offsetWidth)) + 10) / f.width),
-    h: Math.min(0.5, (Math.max(...nodes.map((n) => n.offsetHeight)) + 14) / f.height),
+    w: Math.min(most, (Math.max(...nodes.map((n) => n.offsetWidth)) + 10) / f.width),
+    h: Math.min(most, (Math.max(...nodes.map((n) => n.offsetHeight)) + 14) / f.height),
   };
 }
 /** No scene of `taken` (default: the map's) covers a scene standing at (mx, my). (A scene exactly one room away is free
@@ -132,22 +133,24 @@ function spot(near, taken = M.list, apart = 1) {
   const r = room(),
     free = (mx, my) => freeAt(mx, my, taken, r);
   if (near)
-    for (const [dx, dy] of [
-      [1, 0],
-      [0, 1],
-      [-1, 0],
-      [0, -1],
-      [1, 1],
-      [-1, 1],
-      [1, -1],
-      [-1, -1],
-      [2, 0],
-      [-2, 0],
-    ]) {
-      const mx = clamp(near.mx + dx * r.w * apart, 0, 1),
-        my = clamp(near.my + dy * r.h * apart, 0, 1);
-      if (free(mx, my)) return { mx: r3(mx), my: r3(my) };
-    }
+    /* (on a small board, a phone held sideways: a spot where the scene covers none first, then one where it may a little) */
+    for (const fits of [room(1), r])
+      for (const [dx, dy] of [
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+        [0, -1],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+        [2, 0],
+        [-2, 0],
+      ]) {
+        const mx = clamp(near.mx + dx * r.w * apart, 0, 1),
+          my = clamp(near.my + dy * r.h * apart, 0, 1);
+        if (freeAt(mx, my, taken, fits)) return { mx: r3(mx), my: r3(my) };
+      }
   /* a grid of scene-sized steps over the whole field */
   const cols = Math.floor(1 / r.w) + 1,
     rows = Math.floor(1 / r.h) + 1;
