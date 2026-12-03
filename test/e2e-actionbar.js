@@ -103,6 +103,13 @@ suite('E2E-ACTIONBAR', 3152, async (t) => {
   await p.click(chest);
   await p.waitForSelector('#verbs.verbcoin .coinbtn');
   assert.equal(await p.locator('#verbs.verbcoin .coinbtn').count(), 3, 'a clickable thing: its own actions on the coin');
+  /* a click that did not start on the coin (a phone's click after the tap that opened it, under the finger) chooses nothing */
+  await p.evaluate(() =>
+    document
+      .querySelector('#verbs.verbcoin [data-verb="Open"]')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })),
+  );
+  assert.equal(await p.locator('#verbs.verbcoin').count(), 1, 'the coin stays');
   await p.click('#verbs.verbcoin [data-verb="Open"]');
   assert.equal(await p.locator('#verbs').count(), 0, 'the coin closes');
   assert.match(await act(), /Open Old chest/);
@@ -144,6 +151,12 @@ suite('E2E-ACTIONBAR', 3152, async (t) => {
   assert.match(await act(), /Look at Old chest/, 'a right click looks');
   await p.click(chest);
   await p.waitForSelector('#verbs.ctxmenu');
+  await p.evaluate(() =>
+    document
+      .querySelector('#verbs.ctxmenu [data-verb="Open"]')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })),
+  );
+  assert.equal(await p.locator('#verbs.ctxmenu').count(), 1, 'nor does the context menu choose for a click that did not start on it');
   await p.click('#verbs.ctxmenu button:has-text("Open")');
   assert.match(await act(), /Open Old chest/);
 

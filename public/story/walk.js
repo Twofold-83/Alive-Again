@@ -140,6 +140,20 @@ export function setReply(r) {
 export function hideVerbs() {
   closeOverlay('verbs');
 }
+/** A menu that opens under the finger (a clickable thing's menu, the verb coin, the context menu): its buttons act only
+ * for a press that started on it, or from the keyboard. The click a phone sends after the tap that opened the menu lands
+ * on whatever is under the finger by then, and is not one (as note() below). */
+export function pressedFirst(menu) {
+  let pressed = false;
+  menu.onpointerdown = () => (pressed = true);
+  menu.addEventListener(
+    'click',
+    (ev) => {
+      if (!pressed && ev.detail) ev.stopPropagation(); // (detail 0: Enter or Space on a button)
+    },
+    true,
+  );
+}
 /** Where the hero ends up for a click at x, y: on the spot if one can stand there, else straight below it (a click high on a wall). */
 function standBelow(x, y) {
   for (let yy = clamp(y, 0.08, 0.98); yy <= 0.985; yy += 0.01) if (walkable(app.draft, x, yy)) return yy;
@@ -231,6 +245,7 @@ export function showThingMenu(what, p, ev) {
   const menu = openOverlay('verbs', { parent: 'stage', class: 'clickmenu', closeOn: ['turn'], onEscape: hideVerbs }),
     r = menu.parentElement.getBoundingClientRect();
   menu.style.cssText = `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`;
+  pressedFirst(menu);
   add(
     menu,
     h('b', {}, called(what)),

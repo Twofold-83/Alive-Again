@@ -223,6 +223,14 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   );
   /* the Player, on a phone: the box is a sheet at the bottom of the screen */
   await P.locator(`#stage .ent[data-id="${ghost}"]`).tap({ force: true });
+  /* the tap opens the menu and nothing else: the click a phone sends after it lands on whatever opened under the
+     finger, and is not a choice (only a press that starts on the menu is) */
+  await P.waitForSelector('.clickmenu');
+  await P.evaluate(() =>
+    document.querySelector('.clickmenu button').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })),
+  );
+  assert.equal(await P.locator('.clickmenu').count(), 1, 'the menu stays: the tap’s own click chose nothing');
+  assert.equal(await P.locator('#talk.play').count(), 0);
   await P.tap('.clickmenu button:has-text("Talk to")');
   await P.waitForSelector('#talk.play.ready');
   const sheet = await P.locator('#talk .dlgbox').boundingBox(),

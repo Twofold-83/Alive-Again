@@ -7,7 +7,7 @@
  */
 import { h } from '../core/dom.js';
 import { openOverlay } from '../core/overlay.js';
-import { hideVerbs } from './walk.js';
+import { hideVerbs, pressedFirst } from './walk.js';
 import { pxIcon } from './actionbar-parts.js';
 
 /** Where the pointer is, in the box the overlay sits in (#stageWrap), and that box. */
@@ -63,16 +63,18 @@ export function showCoin(ev, title, verbs, pick) {
     cx = Math.min(Math.max(room, at.x), Math.max(room, at.w - room)),
     cy = Math.min(Math.max(room, at.y), Math.max(room, at.h - room));
   coin.style.cssText = `left:${cx}px;top:${cy}px`;
+  pressedFirst(coin);
   const choose = (v) => {
     hideVerbs();
     pick(v);
   };
   fillCoin(coin, title, verbs, choose, R, btn);
-  /* hold, slide onto an action and let go: that one (the press that opened the coin is still down) */
+  /* hold, slide onto an action and let go: that one (the press that opened the coin is still down). Let go where it
+     began, it was a tap, whatever lies under the finger now: the coin stays to be chosen from. */
   const t0 = performance.now(),
     up = (e) => {
       document.removeEventListener('pointerup', up, true);
-      if (!coin.isConnected || performance.now() - t0 < 120) return;
+      if (!coin.isConnected || performance.now() - t0 < 120 || Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 12) return;
       const b = document.elementFromPoint(e.clientX, e.clientY),
         hit = b && b.closest && b.closest('.verbcoin .coinbtn');
       if (hit) {
@@ -97,6 +99,7 @@ export function showContext(ev, title, verbs, pick) {
   const menu = openOverlay('verbs', { parent: 'stage', class: 'ctxmenu', closeOn: ['turn'], onEscape: hideVerbs }),
     at = spot(ev);
   menu.style.cssText = `left:${Math.min(Math.max(4, at.x + 6), at.w - 196)}px;top:${Math.max(4, Math.min(at.y - 12, at.h - 40 - verbs.length * 34))}px`;
+  pressedFirst(menu);
   fillMenu(
     menu,
     title,
