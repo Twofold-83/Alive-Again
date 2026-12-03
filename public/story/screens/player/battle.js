@@ -12,9 +12,10 @@ export function screenBattle(kit) {
     hpStat,
     heroHp: () => (hpStat ? hpStat.value : me && me.hp != null ? me.hp : 10),
     heroMax: () => (hpStat ? (hpStat.max ?? hpStat.value) : me && me.hp != null ? me.maxHp : 10),
-    /** Health back in full (after a lost fight the hero has none left, and no battle can begin). */
+    /** Health back in full (after a lost fight the hero has none left, and no battle can begin); a Health stat with no
+     * maximum gets as much as a new hero has. */
     heal: () => {
-      if (hpStat) hpStat.value = hpStat.max ?? hpStat.value;
+      if (hpStat) hpStat.value = hpStat.max ?? Math.max(hpStat.value, 10);
       else if (me && me.hp != null) me.hp = me.maxHp;
     },
     armed: d.entities.some((e) => e.tie && e.tie.to === d.heroId),
@@ -57,7 +58,7 @@ function battleSetup(kit, { hpStat, heroHp, heroMax, heal, armed }) {
     spent = heroHp() <= 0; // a lost fight left the hero with no health: a battle could not even begin
   add(
     p,
-    heroHp() < heroMax() &&
+    (spent || heroHp() < heroMax()) &&
       h(
         'div',
         { class: 'row', id: 'btHealth' },
