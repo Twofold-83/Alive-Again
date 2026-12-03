@@ -1,7 +1,7 @@
 /* Playing a finished turn as a small film: things glide, recorded moves replay, lines are typed out,
  * the camera leans in. A Director's turn plays its steps in order; a Player's turn plays in the order they acted. */
 import { playerFields, called } from '../shared/scene-model.js';
-import { clone, h } from '../core/dom.js';
+import { clone, h, taps } from '../core/dom.js';
 import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
@@ -419,7 +419,8 @@ export function playTurn(root, before, after, o, done) {
   renderStage(root, before || frames[0], o); // make sure the stage exists before the bars are labelled
   void root.offsetWidth; // the stage stands as the turn began, at once: nothing glides into the film from what was shown before
   root.classList.add('cine');
-  if (bars()[0]) bars()[0].textContent = o.who ? `${o.who}${frames.length > 1 ? `  ·  ${frames.length} moments` : ''}  ·  click to skip` : '';
+  if (bars()[0])
+    bars()[0].textContent = o.who ? `${o.who}${frames.length > 1 ? `  ·  ${frames.length} moments` : ''}  ·  ${taps('click to skip')}` : '';
   next();
   return {
     skip() {

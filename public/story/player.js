@@ -5,14 +5,15 @@
  * Which of these are offered depends on the story's rules (rules.player: 'free', 'limited' or 'tell').
  */
 import { isDoll, poseEditor, heldPlace, dollSocket } from '../core/dolls.js';
-import { assetUrl } from '../core/catalog.js';
-import { h, $ } from '../core/dom.js';
+import { assetUrl, plainName } from '../core/catalog.js';
+import { h, $, taps } from '../core/dom.js';
 import { openCheck, checkOpen } from './dice.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { battleBox } from './battle-ui.js';
 import { openInventory } from './inventory.js';
 import { glyphNode } from '../core/picture.js';
 import { nameOf, pointText } from '../shared/scene-model.js';
+import { theName } from '../shared/names.js';
 import { EMOTES } from '../shared/options.js';
 import { rollTotal, rollText } from '../shared/stats.js';
 import { audio } from '../core/audio.js';
@@ -24,7 +25,9 @@ import { render, redraw } from './redraw.js';
 import { openStory } from './viewer.js';
 import { leave } from '../shell/home.js';
 import { footActions } from './actionbar.js';
+import { cutWaiting } from './cuts.js';
 import { benchFoot } from './bench.js';
+import { isPhone } from '../shell/device.js';
 
 /* ---------- what the Director asked for ---------- */
 /** A picture the Director shows: over the whole stage; a click closes it — and, if the Director said so, ends the turn. */
@@ -37,7 +40,7 @@ function showPicture(ask) {
     h('img', { src: assetUrl(app.code, ask.image), alt: '' }),
     ask.text ? h('p', {}, ask.text) : '',
     ask.narr ? narr : '',
-    h('small', {}, 'Click to go on'),
+    h('small', {}, taps('Click to go on')),
   );
   /* the narration is typed out, as on the stage */
   const text = ask.narr || '';
@@ -102,10 +105,15 @@ function askBox(ask) {
       },
       label,
     );
+  /* the turn is played back first: the card waits until the film has ended or was skipped (the footer is drawn again
+     then), as the close-up and the dialogue box do */
   const once = (flag, fn) => {
-    if (app.ui.seen[flag]) return;
+    if (app.ui.seen[flag] || app.cut || cutWaiting()) return;
     app.ui.seen[flag] = true;
-    setTimeout(fn, 350);
+    setTimeout(() => {
+      if (!app.cut) return fn();
+      app.ui.seen[flag] = false; // something began to play meanwhile: it opens after that
+    }, 350);
   };
   let body,
     answered = true;
@@ -209,7 +217,7 @@ function freeAction() {
   const adventure = isAdventure();
   return h('input', {
     id: 'freeAction',
-    placeholder: adventure ? 'Free Action… (instead of an action)' : 'Free Action… (“open the drawer”)',
+    placeholder: isPhone() ? 'Free Action…' : adventure ? 'Free Action… (instead of an action)' : 'Free Action… (“open the drawer”)', // (a phone: beside Say)
     maxlength: 160,
     value: app.draft.action,
     enterkeyhint: 'done',
@@ -271,9 +279,12 @@ function actionBar(verbs, name) {
       uiToggle(
         { id: 'actionsBtn', class: 'grow' + (open ? ' on' : '') },
         app.ui.verb
-          ? `${name(app.ui.verb)} — now click on the stage…`
+          ? taps(`${name(app.ui.verb)} — now click on the stage…`)
           : app.draft.point
-            ? pointText({ ...app.draft, point: { ...app.draft.point, verb: name(app.draft.point.verb) } })
+            ? pointText(
+                { ...app.draft, point: { ...app.draft.point, verb: name(app.draft.point.verb) } },
+                (e) => theName(plainName(e.asset)) || 'this', // a thing nobody named, as the act line says it: “the key rack”
+              )
             : 'Actions',
         () => {
           app.ui.actionsOpen = !app.ui.actionsOpen;
@@ -308,7 +319,7 @@ function walkButton() {
         render();
       },
     },
-    app.ui.walkMode ? 'Click on the stage where to go…' : 'Walk',
+    app.ui.walkMode ? taps('Click on the stage where to go…') : 'Walk',
   );
 }
 /** A paper-doll hero: "Act" opens the poses and feelings. How the hero looks is the Director's to decide. */
@@ -393,6 +404,8 @@ function invButton() {
   if (!isAdventure() && !app.S.rules.modules.inventory) return null;
   return h('button', { id: 'invBtn', class: 'grow', onclick: () => openInventory(rebuild) }, `Inventory (${app.draft.sheet.inv.length})`);
 }
+/** Two side by side (on a phone: Say beside Free Action, Inventory beside Walk); one alone takes the row. */
+const pair = (a, b) => (a && b ? h('div', { class: 'row pair' }, a, b) : a || b);
 function playerFoot() {
   const me = hero(app.draft),
     mode = playerMode(),
@@ -416,6 +429,9 @@ function playerFoot() {
       end(!app.draft.choices.includes(app.draft.action) || must),
     ];
   if (mode === 'limited' && app.draft.ask) return [ask.node, sayInput(me), app.draft.ask.kind === 'place' ? null : walk, end(must)]; // do exactly what was asked
+  if (isPhone())
+    /* a phone: the main buttons first, two to a row, so that all are in sight over the turn's button; the looks after them */
+    return [ask.node, choices && choiceChips(), pair(sayInput(me), freeAction()), aim, doll, pair(invButton(), walk), me && emoteChips(me), end()];
   return [ask.node, choices && choiceChips(), me && emoteChips(me), sayInput(me), freeAction(), aim, doll, invButton(), walk, end()];
 }
 export function buildFoot() {
@@ -445,6 +461,11 @@ export function buildFoot() {
     [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // locked in battle: nothing but its commands until it is over
   else if (S.you === 'director') [kids, tight] = [directorFoot(), true];
   else kids = playerFoot();
+  kids = kids.flat().filter(Boolean);
+  /* on a phone the steps of the Director's turn (setting a stage: the Undo, beside the button) come down from the menu to
+     the turn's button: the menu, drawn just before (story/guided.js), then ends above them, and no option lies under them */
+  const bar = isPhone() && $('#panel > :is(.stepbar, .setupbar)');
+  if (bar) kids = bar.classList.contains('setupbar') ? [h('div', { class: 'row barrow' }, bar, ...kids)] : [bar, ...kids];
   f.classList.toggle('tight', tight);
-  f.replaceChildren(...kids.flat().filter(Boolean));
+  f.replaceChildren(...kids);
 }

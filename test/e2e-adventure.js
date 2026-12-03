@@ -156,14 +156,20 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
   await p.click('#panel .grid button >> nth=1');
   await x.opt('Enter from the left');
   await p.evaluate(() => {
-    window.__seen = { award: false, zoom: false };
+    window.__seen = { award: false, zoom: false, cardInFilm: false };
     setInterval(() => {
       if (document.querySelector('#stage .awardov').textContent.includes('+10')) window.__seen.award = true;
       if (/scale\(2\)/.test(document.querySelector('#stage .world').style.transform)) window.__seen.zoom = true;
+      const card = document.querySelector('#check .checkcard');
+      if (card && card.offsetParent && /\bcut\b/.test(document.querySelector('#stage').className)) window.__seen.cardInFilm = true;
     }, 40);
   });
   await toPlayer();
-  assert.deepEqual(await p.evaluate(() => window.__seen), { award: true, zoom: true }, 'the award and the zoom were shown');
+  assert.deepEqual(
+    await p.evaluate(() => window.__seen),
+    { award: true, zoom: true, cardInFilm: false },
+    'the award and the zoom were shown; the skill check waited until the turn had played',
+  );
   sc = await x.last();
   assert.equal(sc.steps.length, 1);
   assert.equal(sc.steps[0].entities.find((e) => e.say).say, 'It is locked.');
@@ -202,9 +208,24 @@ suite('E2E-ADVENTURE', 3128, async (t) => {
     new RegExp(`on Old chest.*rolls ${sc.roll.value} \\(d6\\) — ${sc.roll.value >= 4 ? 'success' : 'fails'}`, 's'),
   );
   assert(!sc.entities.some((e) => e.say), 'no speech bubble survives the turn change');
+  /* the key used ON the chest: the Director is asked about the use, and what it does to the chest is staged — never
+     whether the hero takes the chest; nor once the use is answered */
+  assert.match(await p.textContent('.card.ask:has-text("is it used up")'), /What it does to Old chest: show it on the stage/);
+  const takeIt = () => p.locator('.card.ask button:has-text("Yes, they take it")').count();
+  assert.equal(await takeIt(), 0, 'no offer to give the chest to the hero');
+  /* a thing nobody named is told by its picture: "Pick up the key rack", not "Pick up this" */
+  assert.deepEqual(
+    await p.evaluate(async () =>
+      (await import('/stage/render.js'))
+        .actionParts({ entities: [{ id: 'k', asset: 'p:key-rack' }], sheet: { inv: [] }, point: { verb: 'Pick up', id: 'k' } })
+        .map((r) => r[1]),
+    ),
+    ['Pick up the key rack'],
+  );
 
   /* ---- ask: go to a place ---- */
   await p.click('.card.ask button:has-text("No, they keep it")');
+  assert.equal(await takeIt(), 0, 'the use answered, the chest is still not offered');
   await x.opt('Camera');
   await p.click('[data-zoom="1"]');
   await x.done();

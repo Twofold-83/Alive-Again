@@ -2,6 +2,7 @@
  * The Player's action bar in an adventure, in the style the Director chose (settings.actionUi, shared/actionui.js).
  *
  *   renderDock()      the bar under, over or beside the stage (#actionDock in #left); drawn by story/view.js render()
+ *                     (a phone held sideways has no room there: the bar goes with the tools, see placed())
  *   footActions()     the bar with the tools (#foot), for the styles placed there — and the Minimal style, as it was
  *   stageDown()       story/input.js asks first on a press on the stage: a right click, a long press
  *   thingClick()      story/input.js asks when a thing is clicked with no action picked: the coin, the context menu
@@ -12,7 +13,7 @@
  */
 import { h, $, toast, keepFocus } from '../core/dom.js';
 import { assetLabel, spriteTitle, pixelInfo } from '../core/catalog.js';
-import { app, myTurn, heroTurn, shown, isAdventure, playerMode, stage } from '../core/state.js';
+import { app, myTurn, heroTurn, shown, isAdventure, playerMode, stage, isHotseat } from '../core/state.js';
 import { topModal } from '../core/overlay.js';
 import { nameOf } from '../shared/scene-model.js';
 import { cleanActionUi, offeredVerbs, verbName, VERB_LIST } from '../shared/actionui.js';
@@ -25,6 +26,7 @@ import { itemHeals } from '../shared/battle.js';
 import { openInventory } from './inventory.js';
 import { rebuild, changed } from './draft.js';
 import { render, redraw } from './redraw.js';
+import { isPhone } from '../shell/device.js';
 
 /* ---------- the controls the Director chose ---------- */
 let uiSrc = null,
@@ -181,7 +183,10 @@ function command(text) {
     }
     d.action = text.trim().slice(0, 160);
     oneAction('words');
-    toast(`Your Free Action: “${d.action}” — ${app.S.names.director} reads it when you end the turn`);
+    const reads = isHotseat() // one person on both sides: as the dialogue box says it
+      ? 'you decide where it leads on your Director’s turn'
+      : `${app.S.names.director} reads it when you end the turn`;
+    toast(`Your Free Action: “${d.action}” — ${reads}`);
   } else if (r.kind === 'walk') {
     typedDone();
     return intend('Walk', null, at(r.what.e));
@@ -212,13 +217,19 @@ function typedDone() {
 }
 
 /* ---------- where the bar is drawn ---------- */
+/* a phone held sideways (as css/phone.css says it) has no room for a bar over, under or beside the stage: the stage
+   would be a strip. The bar goes with the tools there, as when the Director places it so; turned upright, it is back */
+const SIDEWAYS = matchMedia('(orientation: landscape) and (max-height: 520px)');
+SIDEWAYS.addEventListener('change', () => app.S && isPhone() && redraw('panel'));
+/** The bar as it is drawn on this screen: where the Director placed it, or with the tools on a phone held sideways. */
+const placed = (ui) => (ui.place !== 'panel' && isPhone() && SIDEWAYS.matches ? { ...ui, place: 'panel' } : ui);
 let dockKey = '';
 /** The bar under, over or beside the stage. Drawn again only when what it shows changed. */
 export function renderDock() {
   init();
   const dock = $('#actionDock'),
     left = $('#left'),
-    ui = actionUi(),
+    ui = placed(actionUi()),
     show = barShown() && drawsBar(ui) && ui.place !== 'panel';
   stage.classList.toggle('aiming', heroTurn() && !!app.ui.verb);
   const d = canAim() && app.draft,
@@ -243,7 +254,8 @@ export function renderDock() {
     ui.place === 'above' ? wrap.before(dock) : wrap.after(dock);
   keepFocus(dock, () => dock.replaceChildren(buildBar(model(ui), on)));
 }
-/** The bar under, over or beside the stage holds the things carried: the sheet under the stage then leaves them out. */
+/** The bar under, over or beside the stage holds the things carried: the sheet under the stage then leaves them out (also
+ * when a phone held sideways has put it with the tools). */
 export function barHoldsItems() {
   const ui = actionUi();
   return barShown() && drawsBar(ui) && ui.place !== 'panel' && !!ui.inv;
@@ -252,7 +264,7 @@ export function barHoldsItems() {
 export const pickItem = (id) => on.item(id);
 /** For the footer (story/player.js): the Minimal style's own bar, or a bar placed with the tools, or nothing. */
 export function footActions(minimal) {
-  const ui = actionUi();
+  const ui = placed(actionUi());
   if (ui.style === 'minimal') return minimal(offeredVerbs(ui), (v) => verbName(ui, v));
   if (ui.place !== 'panel' || !drawsBar(ui)) return null;
   return h('div', { id: 'actionFoot' }, buildBar(model(ui), on));

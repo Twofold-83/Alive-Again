@@ -1,5 +1,5 @@
 /* Tools that work on the stage as a picture: the camera, narration under it, drawing on it. */
-import { h, clamp, add } from '../../../core/dom.js';
+import { h, clamp, add, taps } from '../../../core/dom.js';
 import { G, short, endOnEnter } from '../../guided.js';
 
 /* ================= camera ================= */
@@ -92,7 +92,7 @@ export function screenDraw(kit) {
         id: 'penPick',
         grow: true,
         on: G.pickPen,
-        yes: 'Click a line…',
+        yes: taps('Click a line…'),
         no: 'Pick a colour',
         title: 'Click a line on the stage to draw in its colour',
         onclick: view(() => (G.pickPen = !G.pickPen)),

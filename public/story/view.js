@@ -7,7 +7,7 @@ import { renderDialogue } from './dialogue-ui.js';
 import { refreshInventory } from './inventory.js';
 import { assetUrl } from '../core/catalog.js';
 import { audio } from '../core/audio.js';
-import { h, add, fill, $, keepFocus } from '../core/dom.js';
+import { h, add, fill, $, keepFocus, taps } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
 import { mapOpen } from '../build/map.js';
 import { guidedKey, buildGuided } from './guided.js';
@@ -24,6 +24,7 @@ import { benchOffered } from './bench.js';
 import { endingMood } from './ending.js';
 import { renderDock, actionTip } from './actionbar.js';
 import { varValue } from '../shared/campaign.js';
+import { isPhone } from '../shell/device.js';
 
 /** The story screen draws itself from here on; after every cut too. */
 export function initView() {
@@ -72,6 +73,7 @@ function panelKey() {
     d = (myTurn() || app.bench) && app.draft;
   return [
     S.you,
+    isPhone(), // (a phone puts the Director's steps in the footer, the Player's buttons two to a row: story/player.js)
     app.bench && app.bench.sceneId, // another stage on the workbench (story/bench.js)
     S.turn,
     S.whose,
@@ -214,7 +216,7 @@ function buildPanel() {
               `Nobody is directing yet. Send them the invite link, or the code ${app.code} — the story begins as soon as they join.`,
             ]
           : myTurn()
-            ? ['Your turn', playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip()]
+            ? ['Your turn', taps(playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip())]
             : S.you === 'player'
               ? [
                   S.turn === 0 ? `${S.names.director} is setting the stage…` : `${S.names.director} is deciding what happens…`,

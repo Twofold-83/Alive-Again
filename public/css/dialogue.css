@@ -212,6 +212,9 @@ body:not(.phone) #talk:not(.try) .dlgbox {
 #talk .dlgbubble[hidden] {
   display: none;
 }
+#talk .dlgbubble.noroom {
+  visibility: hidden; /* no room for it above the box (a phone's keyboard is up): the box has the line (still measured) */
+}
 #talk .dlgbubble.me {
   background: #dfe6d0;
 }
@@ -390,6 +393,9 @@ body.phone #talk:not(.try) .dlgbox {
 }
 body.phone #talk .dlganswers button {
   min-height: 40px;
+}
+body.phone #talk .dlgleave {
+  min-height: var(--tap); /* as tall as the face beside it */
 }
 body.phone #talk.try .dlgbox {
   left: 1%;

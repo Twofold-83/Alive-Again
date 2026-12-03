@@ -14,6 +14,16 @@ suite('E2E-ORDINARY', 3146, async (t) => {
   assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /^Air fryer/, 'an Ordinary thing by its name, words in any order');
   await p.fill('input[type=search]', 'old chest');
   assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /chest/, 'a chest first for “old chest”');
+  /* the thing called so comes first: candles before walls with candle sconces, a key before the key rack and the
+     telegraph key, a sword before the swordswoman */
+  for (const [q, first] of [
+    ['candle', /^(?!.*wall).*candle/],
+    ['key', /^skeleton key/],
+    ['sword', /^(?!swordswoman).*sword/],
+  ]) {
+    await p.fill('input[type=search]', q);
+    assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), first, `the first thing found for “${q}”`);
+  }
   for (let i = 0; i < 3 && (await p.locator('.gback').count()); i++) await p.click('.gback');
   await x.opt('Add something');
   await x.opt('Environment');

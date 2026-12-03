@@ -15,6 +15,16 @@ suite('E2E-PHONE', 3132, async (t) => {
     return b;
   };
   const typing = (on) => p.waitForFunction((o) => document.body.classList.contains('typing') === o, on);
+  /* a thumb's size: no touch target under 32 px (the README promises 44 where the row allows) */
+  const thin = (pg, sel) =>
+    pg.evaluate(
+      (s) =>
+        [...document.querySelectorAll(s)]
+          .filter((e) => e.getClientRects().length)
+          .map((e) => [e.id || e.textContent.trim(), ...['width', 'height'].map((k) => Math.round(e.getBoundingClientRect()[k]))])
+          .filter(([, w, hh]) => Math.min(w, hh) < 32),
+      sel,
+    );
 
   await p.goto(t.base);
   await p.waitForFunction(() => document.body.classList.contains('phone')); // a phone gets the phone layout by itself
@@ -104,7 +114,20 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('#hotseat');
   await p.waitForSelector('.gopt');
   await fits('director');
-  await inView('#foot button.go');
+  /* setting the stage, the Undo sits beside the turn's button: the menu ends above them, a row of options in sight */
+  const go0 = await inView('#foot button.go'),
+    undo0 = await inView('#foot .barrow #undoBtn');
+  assert(Math.abs(undo0.y - go0.y) < 2 && undo0.x < go0.x, 'the Undo shares the row of the turn’s button');
+  assert(
+    await p.evaluate(() => {
+      const pr = document.querySelector('#panel').getBoundingClientRect();
+      return [...document.querySelectorAll('.gopt')].some((o) => {
+        const r = o.getBoundingClientRect();
+        return r.top >= pr.top && r.bottom <= pr.bottom + 1 && o.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    }),
+    'a row of options in sight, nothing over it',
+  );
   const stage = await p.locator('#stage').boundingBox();
   assert(Math.abs(stage.width - p.viewportSize().width) < 2, 'the stage is as wide as the phone');
   for (const sel of ['#top button >> nth=0', '.gopt >> nth=0', '#foot button.go']) {
@@ -135,11 +158,37 @@ suite('E2E-PHONE', 3132, async (t) => {
   await fits('paint tiles');
   await x.shot('ph-2-build');
   await p.tap('.gdone');
+  /* what the hints say while the turn plays: on a touch screen "tap", never "click" */
+  await p.evaluate(() => {
+    const seen = (window.__hints = new Set()),
+      keep = () => {
+        for (const el of document.querySelectorAll('#stage .bar, #banner, #panel .card')) if (el.textContent) seen.add(el.textContent);
+        for (const el of document.querySelectorAll('#stage .bar')) if (el.textContent) window.__barPx = parseFloat(getComputedStyle(el).fontSize);
+      };
+    window.__hintsSeen = new MutationObserver(keep);
+    window.__hintsSeen.observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await p.tap('#foot button.go');
   await x.side('Player');
   await x.cutDone();
+  const hints = await p.evaluate(() => {
+    window.__hintsSeen.disconnect();
+    return [...window.__hints].join(' | ');
+  });
+  assert.match(hints, /tap to skip/, 'the film’s bar');
+  assert.match(hints, /Watch what happened first — tap the stage to skip ahead/, 'the turn’s line while it plays');
+  assert.doesNotMatch(hints, /click/i);
+  assert((await p.evaluate(() => window.__barPx)) >= 14, 'the film’s bar is big enough to read on a phone');
   await inView('#foot button.go');
   await fits('player');
+  /* the Player's main buttons, two to a row, are all in sight over the turn's button without scrolling */
+  {
+    const end = await p.locator('#foot .endrow').boundingBox();
+    for (const sel of ['#sayInput', '#freeAction', '#actionsBtn', '#invBtn', '#walkBtn']) {
+      const b = await p.locator(sel).boundingBox();
+      assert(b && b.y >= 0 && b.y + b.height <= end.y + 1, `${sel} is in sight over End turn (${b && b.y + b.height} > ${end.y})`);
+    }
+  }
   await p.tap('#walkBtn');
   const st2 = await p.locator('#stage').boundingBox();
   await p.touchscreen.tap(st2.x + st2.width * 0.8, st2.y + st2.height * 0.8);
@@ -162,7 +211,10 @@ suite('E2E-PHONE', 3132, async (t) => {
   await x.side('Director');
   await x.cutDone();
   await inView('#nextStep');
-  await inView('#foot button.go');
+  const go1 = await inView('#foot button.go');
+  for (const sel of ['#previewBtn', '#undoBtn', '#resetStep', '#clearSteps'])
+    assert((await inView(`#foot .stepbar ${sel}`)).y < go1.y, `${sel}: the steps' row fits the phone, over the turn's button`);
+  assert.deepEqual(await thin(p, '#foot .stepbar button'), [], 'the steps’ row: the step chips and tools are a thumb’s size');
   assert.deepEqual(await outOfReach(p), [], 'no option of the menu is out of reach');
   assert.match(await p.textContent('#top .who.turn'), /Director/, 'the top bar says whose turn it is, in full');
   await p.tap('.gopt:has-text("Someone speaks")');
@@ -195,6 +247,61 @@ suite('E2E-PHONE', 3132, async (t) => {
   const [ban, stg, col] = await Promise.all(['#banner', '#stage', '#left'].map((s) => sp.locator(s).boundingBox()));
   assert(stg.y >= ban.y + ban.height - 1 && stg.y + stg.height <= col.y + col.height + 1, 'the stage keeps to its column');
   assert.deepEqual(await outOfReach(sp), [], 'sideways, no option is out of reach');
+  /* the Player's controls: Classic verbs, placed under the stage */
+  await side.opt('Story settings');
+  await sp.click('#actionUiOpen');
+  await sp.click('[data-abstyle="grid"]');
+  await side.stateWhere((st) => st.settings.actionUi.style === 'grid', 'Classic verbs');
+  await sp.click('.gdone');
+  await side.done();
+  /* sideways, the Player's inventory: the hands, what is carried and the buttons side by side, no box on a button */
+  await side.add('brass key');
+  await sp.click('.thingbtns button:has-text("Give to")');
+  await side.end();
+  await side.side('Player');
+  await side.cutDone();
+  await sp.tap('#invBtn');
+  await sp.waitForSelector('.invscreen .invgrid .invslot[data-item]');
+  assert.deepEqual(
+    await sp.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.invscreen .invslot, .invscreen .invinfo, .invscreen .invstat, .invscreen h4')],
+        over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+      return [...document.querySelectorAll('.invbtns button')]
+        .filter(
+          (b) => b.getBoundingClientRect().bottom > innerHeight + 1 || boxes.some((x) => over(b.getBoundingClientRect(), x.getBoundingClientRect())),
+        )
+        .map((b) => b.textContent);
+    }),
+    [],
+    'sideways, the inventory: every button on screen, no box lying on one',
+  );
+  await sp.tap('.invgrid .invslot[data-item]');
+  await sp.tap('#invEquipL');
+  await sp.waitForSelector('.invslot.hand[data-hand="l"] .invpic');
+  assert.deepEqual(
+    await sp.evaluate(() => [...document.querySelectorAll('.invslot.hand small')].map((e) => parseFloat(getComputedStyle(e).fontSize) >= 14)),
+    [true, true],
+    '“Left hand” and “Right hand” are big enough to read',
+  );
+  await side.shot('ph-3d-inventory-sideways');
+  /* sideways there is no room for a bar under the stage: it goes with the tools, the stage keeps its height; turned
+     upright, the bar is under the stage again */
+  await sp.tap('#invExit');
+  await sp.waitForSelector('#foot .abar.ab-grid');
+  assert(await sp.locator('#actionDock').isHidden(), 'sideways, no bar under the stage');
+  await sleep(500); // (the stage eases to its new size)
+  const tall = (await sp.locator('#stage').boundingBox()).height;
+  assert(tall > 200, `sideways, the stage keeps its height (${tall})`);
+  await side.shot('ph-3e-bar-sideways');
+  await sp.setViewportSize({ width: 390, height: 664 });
+  await sp.waitForSelector('#actionDock:not([hidden]) .abar.ab-grid');
+  assert.equal(await sp.locator('#foot .abar').count(), 0, 'upright, the bar is under the stage again');
+  /* the ✕ that takes back what was chosen is a thumb's size too */
+  await sp.tap('#actionDock .abverbs button:has-text("Look at")');
+  const st3 = await sp.locator('#stage').boundingBox();
+  await sp.touchscreen.tap(st3.x + st3.width * 0.15, st3.y + st3.height * 0.5);
+  await sp.waitForSelector('#actionDock .abline .abclear');
+  assert.deepEqual(await thin(sp, '#actionDock .abline button'), [], 'the action line’s ✕ is a thumb’s size');
   await sp.context().close();
 
   /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */
@@ -211,6 +318,7 @@ suite('E2E-PHONE', 3132, async (t) => {
       sel,
     );
   await cx.start({ type: 'adventure', as: 'prep' });
+  assert.deepEqual(await thin(cp, '#prepAdd'), [], 'preparing: the shelf’s “Keep for later” is a thumb’s size');
   await cp.evaluate(async () => (await import('/core/net.js')).act('campaignMeta', { name: 'The lighthouse keeper' }));
   await cp.waitForFunction(() => /The lighthouse keeper/.test(document.querySelector('#banner .campname').textContent));
   assert(await whole('#banner .campname'), 'preparing: the campaign and its scene are not cut');
@@ -243,6 +351,7 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert.equal(await cp.textContent('#banner .modes button.on'), 'DIRECTING', 'directing: the banner names the mode');
   assert(await cp.locator('#banner .modes button.on').isVisible());
   assert.deepEqual(await sticksOut('#banner .modes, #banner .keepmode'), [], 'directing: the mode and the keep switch fit');
+  assert.deepEqual(await thin(cp, '#keepMode'), [], 'directing: the keep switch is a thumb’s size');
   await cx.shot('ph-6-directing');
   await cp.context().close();
 

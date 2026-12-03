@@ -97,6 +97,11 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   /* their own words: the turn goes to the Director */
   await p.click('#talkFree');
   await p.fill('#talkSay', 'Can I borrow your boat?');
+  assert.match(
+    await p.textContent('#talk'),
+    /your action for the turn: you decide where it leads on your Director’s turn/,
+    'one person on both sides',
+  );
   await x.shot('dlg-own');
   await p.click('#talkSend');
   await side('Director');
@@ -223,6 +228,14 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   );
   /* the Player, on a phone: the box is a sheet at the bottom of the screen */
   await P.locator(`#stage .ent[data-id="${ghost}"]`).tap({ force: true });
+  /* the tap opens the menu and nothing else: the click a phone sends after it lands on whatever opened under the
+     finger, and is not a choice (only a press that starts on the menu is) */
+  await P.waitForSelector('.clickmenu');
+  await P.evaluate(() =>
+    document.querySelector('.clickmenu button').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })),
+  );
+  assert.equal(await P.locator('.clickmenu').count(), 1, 'the menu stays: the tap’s own click chose nothing');
+  assert.equal(await P.locator('#talk.play').count(), 0);
   await P.tap('.clickmenu button:has-text("Talk to")');
   await P.waitForSelector('#talk.play.ready');
   const sheet = await P.locator('#talk .dlgbox').boundingBox(),
@@ -231,6 +244,7 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   const top = await P.locator('#stage').boundingBox();
   assert(sheet.y > top.y + top.height * 0.5, 'the stage stays in view above it');
   assert(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing sticks out sideways');
+  assert((await P.locator('#talkLeave').boundingBox()).height >= 40, 'Leave is a thumb high');
   await ph.shot('dlg-phone');
   await P.tap('#talk [data-answer]:has-text("Who are you?")');
   await P.waitForFunction(() => /Nobody, now/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
@@ -238,7 +252,26 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await P.waitForFunction(() => /candle/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
   await P.tap('#talkFree');
   await P.fill('#talkSay', 'Where is your ring?');
+  assert.match(await P.textContent('#talk'), /your action for the turn: Mia decides where it leads/, 'the Player alone: the Director decides');
   await ph.shot('dlg-phone-own');
+  /* the on-screen keyboard up (the window shrinks, the field scrolled into view): no bubble lies over the box */
+  const full = P.viewportSize();
+  await P.setViewportSize({ width: full.width, height: Math.round(full.height * 0.58) });
+  await P.evaluate(() => document.activeElement.scrollIntoView({ block: 'nearest' }));
+  await P.waitForTimeout(400);
+  await ph.shot('dlg-phone-keyboard');
+  const overBox = () =>
+    P.evaluate(() => {
+      const box = document.querySelector('#talk .dlgbox').getBoundingClientRect();
+      return [...document.querySelectorAll('#talk .dlgbubble')]
+        .filter((b) => !b.hidden && getComputedStyle(b).visibility !== 'hidden')
+        .map((b) => [b.textContent, Math.round(b.getBoundingClientRect().bottom - box.top)])
+        .filter(([, over]) => over > 1);
+    });
+  assert.deepEqual(await overBox(), [], 'no bubble over the dialogue box while typing');
+  await P.setViewportSize(full);
+  await P.waitForTimeout(300);
+  assert.deepEqual(await overBox(), [], 'nor once the keyboard is down');
   await P.tap('#talkSend');
   await P.waitForSelector('#talk.wait');
   assert.match(await P.textContent('#talk .dlgwait'), /Mia is deciding how Pale lady answers/);

@@ -1,5 +1,5 @@
 /* What the Player does on the stage: walking (once per turn), answering what the Director asked, verbs on active objects. */
-import { clamp, h, add, toast } from '../core/dom.js';
+import { clamp, h, add, toast, taps } from '../core/dom.js';
 import { findWalk, sample } from '../stage/level.js';
 import { hero, heroStart, heroTurn, app, isAdventure, playerMode } from '../core/state.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
@@ -10,7 +10,6 @@ import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
 import { render } from './redraw.js';
 import { openTalk } from './dialogue-ui.js';
-import { isPhone } from '../shell/device.js';
 import { actionUi } from './actionbar.js';
 import { verbName } from '../shared/actionui.js';
 
@@ -140,6 +139,20 @@ export function setReply(r) {
 export function hideVerbs() {
   closeOverlay('verbs');
 }
+/** A menu that opens under the finger (a clickable thing's menu, the verb coin, the context menu): its buttons act only
+ * for a press that started on it, or from the keyboard. The click a phone sends after the tap that opened the menu lands
+ * on whatever is under the finger by then, and is not one (as note() below). */
+export function pressedFirst(menu) {
+  let pressed = false;
+  menu.onpointerdown = () => (pressed = true);
+  menu.addEventListener(
+    'click',
+    (ev) => {
+      if (!pressed && ev.detail) ev.stopPropagation(); // (detail 0: Enter or Space on a button)
+    },
+    true,
+  );
+}
 /** Where the hero ends up for a click at x, y: on the spot if one can stand there, else straight below it (a click high on a wall). */
 function standBelow(x, y) {
   for (let yy = clamp(y, 0.08, 0.98); yy <= 0.985; yy += 0.01) if (walkable(app.draft, x, yy)) return yy;
@@ -181,8 +194,7 @@ export function note(title, text) {
   let pressed = false;
   box.onpointerdown = () => (pressed = true);
   box.onclick = () => pressed && closeNote();
-  const touch = isPhone() || matchMedia('(pointer: coarse)').matches;
-  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, touch ? 'tap to close' : 'click to close'));
+  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, taps('click to close')));
   noteTimer = setTimeout(closeNote, Math.min(14000, 3500 + 55 * (title.length + text.length)));
 }
 export function closeNote() {
@@ -231,6 +243,7 @@ export function showThingMenu(what, p, ev) {
   const menu = openOverlay('verbs', { parent: 'stage', class: 'clickmenu', closeOn: ['turn'], onEscape: hideVerbs }),
     r = menu.parentElement.getBoundingClientRect();
   menu.style.cssText = `left:${Math.min(Math.max(4, ev.clientX - r.left), r.width - 190)}px;top:${Math.max(4, Math.min(ev.clientY - r.top - 20, r.height - 190))}px`;
+  pressedFirst(menu);
   add(
     menu,
     h('b', {}, called(what)),

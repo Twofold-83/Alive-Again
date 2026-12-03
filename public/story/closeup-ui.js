@@ -4,7 +4,7 @@
  * open: the same picture, where things and hot spots are dragged into place and hot spots sized by their corner.
  * Data: shared/closeups.js; drawing: stage/closeup.js; the Director's tools: screens/closeup.js.
  */
-import { h, clamp, toast, capture, fill } from '../core/dom.js';
+import { h, clamp, toast, capture, fill, taps } from '../core/dom.js';
 import { app, directing, myTurn, shown, markPending, settlePending } from '../core/state.js';
 import { renderCloseup } from '../stage/closeup.js';
 import { G, guidedTool } from './guided.js';
@@ -155,7 +155,9 @@ function drawPlayer(el, cu, sc, rebuild) {
       h(
         'small',
         { class: 'dim cuhint' },
-        app.ui.inspectVerb ? `${app.ui.inspectVerb} — now click what it is about` : 'Click a hot spot or a named thing — or pick an action first.',
+        taps(
+          app.ui.inspectVerb ? `${app.ui.inspectVerb} — now click what it is about` : 'Click a hot spot or a named thing — or pick an action first.',
+        ),
       ),
     menu, // (an open menu stays open while the close-up is drawn again)
   );

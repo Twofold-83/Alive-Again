@@ -27,6 +27,20 @@ suite('E2E-CLOSEUP', 3138, async (t) => {
   await p.fill('#cuName', 'Inside the fridge');
   await p.setInputFiles('#panel input[type=file]', { name: 'fridge.png', mimeType: 'image/png', buffer: PNG });
   await p.waitForSelector('#cuPics button.on img');
+  /* a small pixel picture (2×2: red, green above) is enlarged pixel by pixel and kept as a PNG, not smoothed into a blur */
+  assert.deepEqual(
+    await p.evaluate(async () => {
+      const img = document.querySelector('#cuPics button.on img');
+      await img.decode();
+      const c = document.createElement('canvas');
+      [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const at = (x, y) => [...g.getImageData(x, y, 1, 1).data].join();
+      return [c.width, c.height, (await fetch(img.src)).headers.get('content-type'), at(300, 230) === at(10, 10), at(10, 10) !== at(630, 10)];
+    }),
+    [640, 480, 'image/png', true, true],
+  );
   await p.click('#cuAddThing');
   await p.fill('#panel input[type=search]', 'bottle');
   await p.click('#panel .grid:not(#cuPics) button >> nth=0');

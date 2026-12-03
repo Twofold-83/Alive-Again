@@ -25,7 +25,7 @@
  */
 import { allItems, assetLabel, plainName } from '../core/catalog.js';
 import { inStory } from '../build/spriteed.js';
-import { h, clamp, add } from '../core/dom.js';
+import { h, clamp, add, taps } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
 import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
@@ -197,7 +197,10 @@ export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** The library things a search finds: every word typed, in any order and with any spaces between (a plural finds the
  * thing too), the best first — all the words found before some of them, a word in what it is (its id) before one only
  * in its description, a word as a word begins ("chair": chairs) before one inside a word (armchair, wheelchair: found
- * too, after them). At most 150. */
+ * too, after them). Between those as good, what its name says it is: such a thing ("Melted candle", "Sword in the
+ * stone") before a name that starts with the word ("Key rack"), then the word anywhere in the name ("Pile of old
+ * books"); things before walls and floors; one the library files under the word (key-skeleton) before one it files
+ * under another (telegraph-key); then the library's order. At most 150. */
 export function findItems(typed) {
   const words = (typed || '')
     .toLowerCase()
@@ -207,7 +210,16 @@ export function findItems(typed) {
   if (!words.length) return [];
   const scored = [],
     begins = (list, w) => list.some((x) => x.startsWith(w)),
-    inside = (list, w) => list.some((x) => x.includes(w));
+    inside = (list, w) => list.some((x) => x.includes(w)),
+    is = (x, w) => x === w || x === w + 's' || x === w + 'es', // the word, or more of it
+    /* what its name says it is: 3 such a thing, 2 a name that starts with the word, 1 the word in it, 0 not */
+    calledSo = (name) => {
+      const all = name.split(/[\s,]+/),
+        what = name.split(/ (?:with|in|on|from) /)[0].split(' '); // a skull with a candle is a skull
+      if (words.some((w) => is(what[what.length - 1], w))) return 3;
+      if (words.some((w) => is(all[0], w))) return 2;
+      return words.some((w) => all.some((x) => is(x, w))) ? 1 : 0;
+    };
   for (const i of allItems()) {
     const desc = i.name.toLowerCase().split(/[\s,]+/),
       id = i.asset.slice(2).split('-');
@@ -220,12 +232,19 @@ export function findItems(typed) {
         start++;
         if (begins(id, w)) named++;
       } else if (inside(desc, w)) found++;
-    if (found) scored.push([found * 10 + start * 3 + named * 15, i]); // what it is counts most: "big door" finds doors first
+    if (!found) continue;
+    scored.push([
+      found * 10 + start * 3 + named * 15, // what it is counts most: "big door" finds doors first
+      calledSo((plainName(i.asset) || i.name).toLowerCase()),
+      i.group === 'tile' ? 0 : 1,
+      words.some((w) => is(id[0], w)) ? 1 : 0,
+      i,
+    ]);
   }
   return scored
-    .sort((a, b) => b[0] - a[0])
+    .sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2] || b[3] - a[3])
     .slice(0, 150)
-    .map(([, i]) => i);
+    .map((x) => x[4]);
 }
 export function short(s, n = 28) {
   return s.length > n ? s.slice(0, n) + '…' : s;
@@ -233,50 +252,58 @@ export function short(s, n = 28) {
 
 /** The steps of this turn, the one being worked on, and what can be done with them: next, preview, undo, reset, clear. */
 function stepBar(c, d, stepNo) {
+  const steps = h(
+    'div',
+    { class: 'steps' },
+    h('span', { class: 'dim small' }, 'Steps'),
+    d.steps.map((_, i) =>
+      h(
+        'button',
+        {
+          class: 'stepchip',
+          title: 'Go back to this step (later steps are removed)',
+          onclick: async () => {
+            if (await ask(`Go back to step ${i + 1}? The steps after it are removed.`, { yes: 'Go back' })) c.gotoStep(i);
+          },
+        },
+        String(i + 1),
+      ),
+    ),
+    h('button', { class: 'stepchip on', title: 'The step you are working on' }, String(stepNo)),
+    h(
+      'button',
+      { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
+      '＋',
+      h('span', { class: 'stepword' }, ' Next step'), // (a narrow phone: the sign alone, css/phone.css)
+    ),
+  );
+  requestAnimationFrame(() => (steps.scrollLeft = steps.scrollWidth)); // a row too long for a phone shows its end: the step being made
   return h(
     'div',
     { class: 'stepbar' },
-    h(
-      'div',
-      { class: 'steps' },
-      h('span', { class: 'dim small' }, 'Steps'),
-      d.steps.map((_, i) =>
-        h(
-          'button',
-          {
-            class: 'stepchip',
-            title: 'Go back to this step (later steps are removed)',
-            onclick: async () => {
-              if (await ask(`Go back to step ${i + 1}? The steps after it are removed.`, { yes: 'Go back' })) c.gotoStep(i);
-            },
-          },
-          String(i + 1),
-        ),
-      ),
-      h('button', { class: 'stepchip on', title: 'The step you are working on' }, String(stepNo)),
-      h(
-        'button',
-        { class: 'stepadd', id: 'nextStep', title: 'Finish this step and start what happens after it', onclick: () => c.nextStep() },
-        '＋ Next step',
-      ),
-    ),
+    steps,
     h(
       'div',
       { class: 'row' },
+      /* (on a phone the tools are their signs alone, the words in their titles: the whole row fits) */
       h(
         'button',
-        { class: 'grow', id: 'previewBtn', onclick: c.preview },
-        c.cutting() ? '■ Stop' : ['▶ Preview', h('span', { class: 'long' }, ' turn')],
+        { class: 'grow', id: 'previewBtn', title: c.cutting() ? 'Stop the preview' : 'Play the turn as it stands', onclick: c.preview },
+        c.cutting()
+          ? ['■', h('span', { class: 'wide' }, ' Stop')]
+          : ['▶', h('span', { class: 'wide' }, ' Preview'), h('span', { class: 'long' }, ' turn')],
       ),
       h(
         'button',
         { class: 'grow', id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
-        '↶ Undo',
+        '↶',
+        h('span', { class: 'wide' }, ' Undo'),
       ),
       h(
         'button',
         { class: 'grow', id: 'resetStep', title: 'Undo everything in this step', onclick: () => c.resetStep() },
-        '⟲ Reset',
+        '⟲',
+        h('span', { class: 'wide' }, ' Reset'),
         h('span', { class: 'long' }, ' step'),
       ),
       h(
@@ -290,7 +317,8 @@ function stepBar(c, d, stepNo) {
               c.clearSteps();
           },
         },
-        'Clear',
+        '✕',
+        h('span', { class: 'wide' }, ' Clear'),
         h('span', { class: 'long' }, ' steps'),
       ),
     ),
@@ -306,7 +334,12 @@ function setupBar(c, S) {
     'div',
     { class: 'setupbar' },
     h('small', { class: 'dim' }, what),
-    h('button', { id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() }, '↶ Undo'),
+    h(
+      'button',
+      { id: 'undoBtn', title: 'Undo the last change (Ctrl+Z)', disabled: !c.canUndo(), onclick: () => c.undo() },
+      '↶',
+      h('span', { class: 'wide' }, ' Undo'),
+    ),
   );
 }
 
@@ -398,7 +431,7 @@ export function buildGuided(p, c) {
         'div',
         { class: 'ghead' },
         h('button', { class: 'gback', onclick: back, 'aria-label': 'Back' }, '◀ Back'),
-        h('div', {}, h('b', {}, title), sub && h('small', {}, sub)),
+        h('div', {}, h('b', {}, title), sub && h('small', {}, typeof sub === 'string' ? taps(sub) : sub)),
       ),
     );
   const opt = (icon, label, hint, fn, on) =>

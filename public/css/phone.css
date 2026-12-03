@@ -228,7 +228,7 @@ body.phone #banner.directing {
   padding-bottom: 4px;
 }
 body.phone #banner .keepmode {
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 8px;
 }
 body.phone #banner.directing > span:not(.modes) {
@@ -281,16 +281,25 @@ body.phone #foot {
 }
 body.phone #right.pl #foot {
   position: static;
-  order: -1;
+  order: -2;
   margin-top: 0;
   box-shadow: none;
   border-top: 0;
   border-bottom: 1px solid var(--line);
   padding-bottom: 0;
 }
+/* the variables shown to the Player come after their buttons (the buttons first, in sight over End turn) */
 body.phone #right.pl #pvars {
-  order: -2;
+  order: -1;
   padding: 8px 10px 0;
+}
+/* two to a row (story/player.js playerFoot): Say beside Free Action, Inventory beside Walk */
+body.phone #foot .pair {
+  align-items: stretch;
+}
+body.phone #foot .pair > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 body.phone #right.pl #foot > :last-child {
   position: sticky;
@@ -340,13 +349,15 @@ body.phone #prep > b {
   letter-spacing: 0.04em;
 }
 body.phone #prep #prepAdd {
+  min-height: 32px;
   padding: 2px 7px;
 }
 body.phone.typing #prep {
   display: none;
 }
-/* the Director's tools on a phone: the menu scrolls on its own between the stage and the turn's button, and the
-   steps of the turn are one row at its foot, always within reach of the thumb */
+/* the Director's tools on a phone: the menu scrolls on its own between the stage and the turn's button; the steps of
+   the turn are one row over that button, in the footer (story/player.js buildFoot), so the menu ends above them —
+   setting a stage, the Undo sits beside the button */
 body.phone #right:not(.pl) {
   overflow: hidden;
 }
@@ -355,46 +366,83 @@ body.phone #right:not(.pl) #panel {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-bottom: 64px; /* what is scrolled into view (a field that gets the keyboard) clears the steps */
+  padding-top: 6px;
 }
 body.phone #right:not(.pl) #foot {
   position: static;
+  padding-top: 6px;
 }
 body.phone .stepbar,
 body.phone .setupbar {
-  order: 99;
   flex-direction: row;
   align-items: center;
   gap: 4px;
-  position: sticky;
-  top: auto;
-  bottom: -10px;
-  margin: auto -10px -10px;
-  padding: 6px 10px;
-  border-top: 1px solid var(--line);
-  border-bottom: 0;
-  overflow-x: auto;
-  box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.4);
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
 }
-body.phone .stepbar .steps,
+/* the steps take what the tools leave and scroll on their own (story/guided.js keeps the step being made in sight);
+   the tools are their signs alone, their words in their titles */
+body.phone .stepbar .steps {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+}
 body.phone .stepbar .row {
   flex: none;
   flex-wrap: nowrap;
   gap: 4px;
 }
 body.phone .stepbar .steps > span,
-body.phone .stepbar .long {
+body.phone .stepbar .long,
+body.phone .stepbar .wide,
+body.phone .setupbar .wide,
+body.phone .setupbar small {
   display: none;
+}
+body.phone .stepbar .stepchip,
+body.phone .stepbar .stepadd {
+  flex: none;
+  white-space: nowrap;
+}
+body.phone .stepbar .stepchip {
+  min-width: 40px;
+}
+body.phone .stepbar .stepadd {
+  min-width: var(--tap);
+}
+/* a narrow phone (an SE, most Androids): "＋ Next step" is its sign alone, its words in its title, so that the step
+   being made keeps its place beside it */
+@media (max-width: 380px) {
+  body.phone .stepbar .stepword {
+    display: none;
+  }
 }
 body.phone .stepbar .row button,
 body.phone .setupbar #undoBtn {
   flex: none;
+  min-width: var(--tap);
   min-height: var(--tap);
-  padding: 2px 9px;
+  padding: 2px 6px;
   white-space: nowrap;
 }
-body.phone .setupbar {
-  justify-content: space-between;
+body.phone #foot .barrow {
+  align-items: stretch;
+}
+body.phone #foot .barrow > .setupbar {
+  align-items: stretch;
+  flex: none;
+}
+body.phone #foot .barrow > :not(.setupbar) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+body.phone #foot .barrow > .row {
+  align-items: stretch;
 }
 body.phone #foot .go.alt {
   font-size: 18px;
@@ -415,15 +463,19 @@ body.phone.typing #sheet,
 body.phone.typing #banner {
   display: none;
 }
-/* the options: two to a row, the picture beside the words — low tiles, so a row or two fit over the steps */
+/* the options: two to a row, the picture beside the words — low tiles (one line of what it is for), so the rows that
+   fit between the stage and the steps show as many as they can */
 body.phone .gopts {
   gap: 6px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+body.phone .gopts > .gsec:first-child {
+  margin-top: 0;
+}
 body.phone .gopt {
   gap: 7px;
-  min-height: 56px;
-  padding: 5px 7px;
+  min-height: 46px;
+  padding: 4px 7px;
 }
 body.phone .gopt .gi,
 body.phone .gopt .gi img {
@@ -438,7 +490,7 @@ body.phone .gopt small {
   font-size: 14px;
   line-height: 1.15;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -501,6 +553,11 @@ body.phone #toast {
 /* on a phone every name is shown under its thing, all the time */
 body.phone .stage .names {
   display: none;
+}
+/* the film's bar ("Mia · tap to skip") on a phone's small stage: big enough to read, within the bar (7% of 6u) */
+body.phone .stage .bar {
+  font-size: max(calc(var(--u) * 0.256), min(14px, calc(var(--u) * 0.34)));
+  line-height: calc(var(--u) * 0.42);
 }
 body.phone .ent.named::after {
   content: attr(data-name);
@@ -823,18 +880,20 @@ body.phone #rpgPad {
   body.phone #right {
     flex: 1;
   }
-  /* the tool column is short: one option to a row (the words fit on one line), lower bars */
+  /* the tool column is narrow: one option to a row, lower bars */
   body.phone .gopts {
     grid-template-columns: minmax(0, 1fr);
   }
-  body.phone .gopt {
-    min-height: 46px;
-  }
-  body.phone .gopt small {
-    -webkit-line-clamp: 1;
-  }
   body.phone :is(.stepbar .row button, .stepbar .stepchip, .stepbar .stepadd, .setupbar #undoBtn) {
     min-height: 38px;
+  }
+  /* the steps' row in the narrow column: the tools a little narrower and "＋ Next step" its sign alone, so that no
+     button is cut and the step being made keeps its place */
+  body.phone :is(.stepbar .row button, .stepbar .stepadd) {
+    min-width: 40px;
+  }
+  body.phone .stepbar .stepword {
+    display: none;
   }
   body.phone #foot .go {
     min-height: 44px;
@@ -1069,6 +1128,9 @@ body.phone .invgrid {
 body.phone .invslot .invpic {
   font-size: 28px;
 }
+body.phone .invslot.hand small {
+  font-size: 14px;
+}
 body.phone .invhero {
   display: none;
 }
@@ -1123,6 +1185,43 @@ body.phone .invbtns {
 }
 body.phone .invfoot {
   grid-template-columns: 1fr;
+}
+/* held sideways: the bar on top; under it the hands and stats, what is carried, and the picked thing with its buttons,
+   side by side — a column that holds more than the height scrolls on its own, nothing lies on a button */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone .invscreen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+  body.phone .invbar {
+    grid-column: 1 / -1;
+  }
+  body.phone .invbody {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body.phone .invgrid {
+    grid-auto-rows: max-content; /* square tiles that scroll, not rows squeezed into the height */
+  }
+  body.phone .invleft,
+  body.phone .invfoot {
+    overflow-y: auto;
+  }
+  body.phone .invfoot {
+    align-content: start;
+  }
+  body.phone .invbtns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.phone .invbtns button {
+    padding-inline: 4px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  body.phone .invbtns #invExit {
+    grid-column: 1 / -1;
+  }
 }
 body.phone #prep {
   min-height: 46px;
@@ -1200,6 +1299,14 @@ body.phone .abar[data-size='l'] {
 body.phone .abar u {
   border-bottom: 0;
 }
+/* the line is a thumb high, for its ✕ (take the choice back) */
+body.phone .abar .abline {
+  min-height: 32px;
+}
+body.phone .abar .abline .abclear {
+  height: 32px;
+  min-width: 44px;
+}
 body.phone .abar .abverbs.ab3 {
   grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
@@ -1211,8 +1318,21 @@ body.phone .abar .ab3 button {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* held sideways the bar is with the tools (story/actionbar.js placed()): a narrower column, the words still whole */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #foot .abar .ab3 button {
+    padding: 0 1px;
+    font-size: 0.9em;
+    letter-spacing: 0;
+  }
+}
 body.phone .abar.ab-wide .abverbs {
   font-size: 0.88em;
+}
+/* Classic wide's usual ten verbs in two rows on a phone, as Classic verbs, so that Say and Free Action keep a place in
+   the tools (more than ten keep three rows) */
+body.phone .abar.ab-wide .abverbs.ab3:not(:has(> :nth-child(11))) {
+  grid-template-rows: repeat(2, auto);
 }
 body.phone .abar.ab-grid .abbody,
 body.phone .abar.ab-row .abbody {
@@ -1246,13 +1366,17 @@ body.phone .abar .abicons {
 }
 body.phone .abar .abicons > button {
   flex: 1 1 0;
-  min-width: 44px;
+  min-width: 48px; /* (room for a caption of seven letters) */
   width: auto;
   max-width: calc(var(--ab-tap) * 1.6);
   height: calc(var(--ab-tap) * 1.4);
 }
 body.phone .abar .abicons .abheld {
   margin-left: 4px;
+}
+body.phone .abar .abcap {
+  font-size: 14px; /* a caption a phone can read */
+  letter-spacing: 0;
 }
 /* beside the stage there is no room on a phone: the column lies down under it */
 body.phone #left.ab-left,
@@ -1268,7 +1392,7 @@ body.phone #actionDock .abar.ab-side {
   border-top: 2px solid var(--ab-hi);
 }
 body.phone .abar.ab-side .abline {
-  min-height: calc(var(--ab-fs) * 1.25);
+  min-height: 32px;
 }
 body.phone .abar .abverbs.abcol {
   display: grid;
@@ -1276,6 +1400,14 @@ body.phone .abar .abverbs.abcol {
 }
 body.phone .abar .abcol button {
   text-align: center;
+}
+/* under the stage five to a row, two rows as Classic verbs, so that Say, Free Action and End turn keep a place in the
+   tools */
+body.phone #actionDock .abar .abverbs.abcol {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+body.phone #actionDock .abar .abcol button {
+  padding: 0 4px;
 }
 body.phone .abar.ab-side .abslots {
   grid-auto-flow: column;
@@ -1302,7 +1434,7 @@ body.phone .verbcoin .coincap {
   top: calc(100% + 1px);
   left: 50%;
   translate: -50% 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   white-space: nowrap;
   color: var(--ink-hi);

@@ -8,7 +8,7 @@
  * The trees and the steps of a conversation: shared/dialogue.js.
  */
 import { h, toast, clamp, clone } from '../core/dom.js';
-import { app, myTurn, directing, playerMode, markPending, settlePending, stage } from '../core/state.js';
+import { app, myTurn, directing, playerMode, markPending, settlePending, stage, isHotseat } from '../core/state.js';
 import { openOverlay, closeOverlay, overlayOpen } from '../core/overlay.js';
 import { send } from '../core/net.js';
 import { audio } from '../core/audio.js';
@@ -357,7 +357,13 @@ function ownField(v) {
       h('button', { id: 'talkSend', class: 'primary grow', onclick: say }, 'Say it ▶'),
       h('button', { onclick: () => own(false) }, 'Back'),
     ),
-    h('small', { class: 'dim' }, `This is your action for the turn: ${app.S.names.director} decides where it leads.`),
+    h(
+      'small',
+      { class: 'dim' },
+      isHotseat() // one person on both sides
+        ? 'This is your action for the turn: you decide where it leads on your Director’s turn.'
+        : `This is your action for the turn: ${app.S.names.director} decides where it leads.`,
+    ),
   );
 }
 function own(on) {
@@ -463,7 +469,8 @@ function lift(el, st, floor) {
   };
   requestAnimationFrame(follow);
 }
-/** A bubble over the head of the thing it belongs to — or, where the box hides it, over the box — kept on the stage. */
+/** A bubble over the head of the thing it belongs to — or, where the box hides it, over the box — kept on the stage.
+ * A stage too low for it above the box (a phone's keyboard is up) shows none: the box has the line. */
 function over(b, st, floor) {
   const ent = b.dataset.for && stage.querySelector(`.ent[data-id="${CSS.escape(b.dataset.for)}"] .fxw`);
   if (!ent) return void (b.hidden = true);
@@ -477,6 +484,7 @@ function over(b, st, floor) {
   b.style.left = x + 'px';
   b.style.top = top - st.top + 'px';
   b.classList.toggle('moved', Math.abs(x - cx) > w / 2 - 12 || top > low - tall + 1); // its pointer would point at the wrong place
+  b.classList.toggle('noroom', top + tall > floor - 9); // it would lie over the box
 }
 
 /* number keys choose an answer, as in the old games */
