@@ -820,7 +820,6 @@ body.phone #sheet button.chip.item img {
   height: 30px;
 }
 
-/* the screen-filter menu */
 /* the title screen: the title in the stage, the instructions in the panel right under it (#howto) */
 body.phone #titleScreen {
   padding: 12px 16px;
@@ -836,6 +835,7 @@ body.phone #titleScreen p {
   display: none;
 }
 
+/* the screen-filter menu and MENU */
 body.phone #lookMenu,
 body.phone #topMenu {
   width: min(280px, 92vw);
