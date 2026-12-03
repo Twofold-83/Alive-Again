@@ -299,4 +299,21 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert(!(await phone()), 'the top bar switches layouts');
   assert(await p.locator('#rpgPad').isHidden());
   await p.tap('#devBtn');
+
+  /* held sideways, the castle keeps the height under the hearts: the stick on its left, the buttons on its right */
+  const dside = await t.open({ device: 'iPhone 13 landscape' }),
+    dp = dside.p;
+  await dp.goto(t.base);
+  await dp.tap('#typeRpg');
+  await dp.tap('#soloPlayer');
+  await dp.waitForSelector('#rpgEnter');
+  await dp.tap('#rpgEnter');
+  await dp.waitForSelector('#rpgPad:not([hidden])');
+  const [dcv, dhud, dstick, dbtns] = await Promise.all(['#rpgCanvas', '#rpgHud', '#rpgStick', '#rpgBtns'].map((s) => dp.locator(s).boundingBox()));
+  const low = dp.viewportSize().height - (dhud.y + dhud.height);
+  assert(dcv.height >= low * 0.9, `sideways, the castle takes the height under the hearts (${Math.round(dcv.height)} of ${Math.round(low)} px)`);
+  assert(dstick.x + dstick.width <= dcv.x + 1 && dbtns.x >= dcv.x + dcv.width - 1, 'the stick and the buttons lie beside the castle, not on it');
+  for (const b of [dstick, dbtns]) assert(b.y + b.height <= dp.viewportSize().height + 1, 'and on the screen');
+  await dside.shot('ph-4b-dungeon-sideways');
+  await dp.context().close();
 });

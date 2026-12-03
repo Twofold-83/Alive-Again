@@ -563,7 +563,7 @@ targets are at least 44 px, text fields do not make iOS zoom, the layout respect
 notch and the home bar, and while you type the stage shrinks to leave room for the
 keyboard. Named things show their names without hovering. The Map and the makers
 stack their picture above the tools. Dungeon mode gets a thumb pad and sword, potion and bomb
-buttons (drawn with the pixel icons). Held sideways, the stage sits on the left and the tools on the right.
+buttons (drawn with the pixel icons); sideways they sit either side of the castle. Held sideways, the stage sits on the left and the tools on the right.
 On the Director's turn the menu scrolls on its own between the stage and the turn's button, its options two to a
 row (one sideways), with the steps of the turn — Next step, Preview, Undo — in one row just above the button; the
 shelf and the items share one row under the stage. With one person on both sides, the top bar names whose turn it is.
