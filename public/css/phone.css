@@ -524,6 +524,36 @@ body.phone .overlay header {
 }
 body.phone #story {
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-y: auto; /* whatever does not fit the window can be scrolled to */
+}
+/* the story so far, sideways: the picture as high as the window allows, the page's line and its buttons beside it */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #story {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    gap: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  body.phone #story > header {
+    grid-column: 1 / -1;
+  }
+  body.phone #story > .stageWrap {
+    grid-area: 2 / 1 / -1;
+    margin-left: env(safe-area-inset-left);
+  }
+  body.phone #story .stage {
+    width: calc((100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 4 / 3);
+  }
+  body.phone #storyCap {
+    grid-area: 3 / 2;
+  }
+  body.phone #story > .row {
+    grid-area: 4 / 2;
+  }
+  body.phone #storySave {
+    grid-area: 5 / 2;
+  }
 }
 
 /* the map and the makers */

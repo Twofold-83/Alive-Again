@@ -236,6 +236,21 @@ suite('E2E-PHONE', 3132, async (t) => {
   await side.shot('ph-1d-filters-sideways');
   await sp.tap('#lookMenu [data-look=vhs]');
   assert(await sp.evaluate(() => document.body.classList.contains('look-vhs')), 'the last one can be picked');
+  /* LOG: the picture as high as the window allows, the page's line and every button beside it, on screen */
+  await side.toPlayer();
+  await sp.tap('#top button[aria-label="Story so far"]');
+  await sp.waitForSelector('#story:not([hidden])');
+  const offLog = await sp.evaluate(() =>
+    ['#storyStage', '#storyCap', '#storyPrev', '#storyPlay', '#storyNext', '#storySave', '#storyClose'].filter((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1;
+    }),
+  );
+  assert.deepEqual(offLog, [], 'the story so far: everything on screen');
+  await side.shot('ph-1e-log-sideways');
+  await sp.tap('#storyNext');
+  await sp.tap('#storyClose');
+  await sp.waitForSelector('#story', { state: 'hidden' });
   await sp.context().close();
 
   /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */
