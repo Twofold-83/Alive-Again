@@ -141,6 +141,15 @@ suite('E2E-ENDINGS', 3166, async (t) => {
   assert.deepEqual([ps.ended, ps.ending && ps.ending.name], [true, 'Escaped']);
   await q.waitForTimeout(1500); // (faded in)
   await P.shot('player-ending');
+  /* bug T5: on a low window the ending scrolls — nothing is cut off above, and every button can be reached */
+  await q.setViewportSize({ width: 844, height: 300 });
+  const low = await q.evaluate(() => {
+    const e = document.querySelector('#ending');
+    return [document.querySelector('#ending .endkind').getBoundingClientRect().top >= 0, e.scrollHeight > e.clientHeight];
+  });
+  assert.deepEqual(low, [true, true], '“The End” shows at the top, the rest is scrolled to');
+  await q.locator('#endingLeave').scrollIntoViewIfNeeded();
+  assert.ok(await q.evaluate(() => document.querySelector('#endingLeave').getBoundingClientRect().bottom <= innerHeight));
   await q.click('#endingClose');
   await q.waitForSelector('#endingShow'); // the banner brings it back
   assert.match(await q.textContent('#banner'), /The End — “You made it out”/);

@@ -1353,6 +1353,15 @@ body.phone #ending h2 {
 body.phone #ending {
   padding: 8% 5%;
 }
+/* held sideways: a smaller title, and less room above and below it */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #ending h2 {
+    font-size: 30px;
+  }
+  body.phone #ending {
+    padding: 3% 5%;
+  }
+}
 /* a variable on a phone: its name on a line of its own, the kind and ✕ under it */
 body.phone .ovvar > .row:first-child {
   flex-wrap: wrap;
