@@ -73,7 +73,10 @@ enough, playback ending on the real scene).
 The story type (Free play or Adventure) is chosen once, on the start screen. The
 Director can give the story a **title screen and instructions** in the Campaign Overview (Title):
 the Player sees them while the stage is being set, the story opens on the title, and
-the instructions stay in the Player's side panel.
+the instructions stay in the Player's side panel. A long title is set in smaller letters and the
+rest scrolls inside the stage; on a phone the stage shows the title and the instructions wait in
+the panel right under it. The title holds 60 letters and the instructions 800 — a counter under
+each field says how many are used.
 
 ### How the Director builds a turn
 
