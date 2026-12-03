@@ -651,8 +651,9 @@ function waysTab() {
     showable = (sceneId) => prep || onStage(sceneId) || O.c.benchable(sceneId),
     /* why it cannot now (the Player is there, a battle is fought...): said on the button, which stays in sight */
     whyNot = (sceneId) => (showable(sceneId) ? '' : (O.c.benchWhy && O.c.benchWhy(sceneId)) || '');
-  /** One end of a way: its sign, its lock, where whoever comes in through it stands. */
-  const end = (sc, x, from) =>
+  /** One end of a way: its sign, its lock, where whoever comes in through it stands (`noWayIn`: one way, nobody comes in
+   * by it — it has no arrival point, as its exit's screen says). */
+  const end = (sc, x, from, noWayIn = false) =>
     h(
       'div',
       { class: 'ovend', 'data-end': x.id },
@@ -660,7 +661,7 @@ function waysTab() {
         'div',
         { class: 'col grow' },
         h('b', {}, `In “${sc.name}”: ${x.label || 'Exit'}`),
-        h('small', { class: 'dim' }, `the way in from “${from.name}”`),
+        h('small', { class: 'dim' }, noWayIn ? `the way to “${from.name}”, no way back` : `the way in from “${from.name}”`),
       ),
       h(
         'div',
@@ -679,17 +680,23 @@ function waysTab() {
           title: x.locked ? 'A locked way refuses the Player — press to unlock it' : 'Press to lock it: a locked way refuses the Player',
           onclick: () => edit(sc, x, { locked: !x.locked }),
         }),
-        x.arrive
+        noWayIn
           ? h(
-              'button',
-              {
-                class: 'on',
-                title: 'Arrivals through it stand where the mark was put — press to have them stand beside the sign',
-                onclick: () => edit(sc, x, { arrive: null }),
-              },
-              'Arrival: set ✕',
+              'span',
+              { class: 'dim small ovarrive', title: `One way: nobody comes into “${sc.name}” from “${from.name}” by it` },
+              'Arrival: none, one way',
             )
-          : h('span', { class: 'dim small ovarrive' }, 'Arrival: beside the sign'),
+          : x.arrive
+            ? h(
+                'button',
+                {
+                  class: 'on',
+                  title: 'Arrivals through it stand where the mark was put — press to have them stand beside the sign',
+                  onclick: () => edit(sc, x, { arrive: null }),
+                },
+                'Arrival: set ✕',
+              )
+            : h('span', { class: 'dim small ovarrive' }, 'Arrival: beside the sign'),
         (showable(sc.id) || whyNot(sc.id)) &&
           h(
             'button',
@@ -780,7 +787,7 @@ function waysTab() {
             'Remove',
           ),
         ),
-        end(a, x, b),
+        end(a, x, b, one),
         end(b, y, a),
       );
     }),

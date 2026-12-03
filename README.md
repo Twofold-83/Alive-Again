@@ -221,15 +221,17 @@ scenes on the map, "Room next door", or choosing where an exit **Leads to** make
 Both ways / One way** in the exit's screen (one way: the end it comes in by is hidden and locked, and nobody comes in
 by this one, so it has no arrival point); **Remove exit** removes the way from both scenes. Whatever is saved or
 undone on a stage, a way never ends up with only one end — Undo takes back an exit led to a scene together with its
-far end — and a change made on the map shows on the stage at once. A way out that leads to an ending is signed "Way
-out" until the Director names it: the ending's name is theirs. Each end has its own **arrival point**: where whoever
-comes in through it stands. It is beside the sign unless the Director drags its mark ("in from …") somewhere else — in
-an exit's screen (**Arrival point: Beside the sign / Here**) or from the Ways tab, where every way is one row with
-both its ends: sign shown or hidden, unlocked or locked, both ways or one way ("A → B"), and "Show on stage" (while a
-story is played, a scene other than the one on the stage opens on the workbench; where it cannot, the button says
-why). In Preparation and on the workbench the marks are always on the stage; while directing only in an exit's screen,
-or with **Show arrival points** on. The Player never sees them, nor a hidden sign. Scenes from older versions had one
-"starting point"; it became the arrival point of every way in.
+far end — and a change made on the map shows on the stage at once, and Undo on the stage never takes it back (nor
+after travelling in the step being made, nor once back from the workbench). A way out that leads to an ending is
+signed "Way out" until the Director names it: the ending's name is theirs. Each end has its own **arrival point**:
+where whoever comes in through it stands. It is beside the sign unless the Director drags its mark ("in from …")
+somewhere else — in an exit's screen (**Arrival point: Beside the sign / Here**) or from the Ways tab, where every way
+is one row with both its ends: sign shown or hidden, unlocked or locked, both ways or one way ("A → B"; the end nobody
+comes in by says it has no arrival point), and "Show on stage" (while a story is played, a scene other than the one on
+the stage opens on the workbench; where it cannot, the button says why). In Preparation and on the workbench the marks
+are always on the stage; while directing only in an exit's screen, or with **Show arrival points** on. The Player
+never sees them, nor a hidden sign. Scenes from older versions had one "starting point"; it became the arrival point
+of every way in.
 
 **Travelling.** When the Player walks to an exit and the Director agrees, a "Travelling to…" card plays and the story
 continues in that scene (moving the story to a scene from the map while directing is travelling too: the same card,
