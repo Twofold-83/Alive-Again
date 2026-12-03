@@ -457,9 +457,11 @@ function drawBar() {
           id: 'mapNew',
           class: 'primary',
           disabled: !M.c.stage,
-          title: M.c.prep
-            ? 'A copy of the stage as a new scene on the map (the stage stays on its own)'
-            : 'Keep what is on the stage now as a scene on the map',
+          title: !M.c.stage
+            ? waits() // (not the Director's turn: the stage is not theirs to keep now)
+            : M.c.prep
+              ? 'A copy of the stage as a new scene on the map (the stage stays on its own)'
+              : 'Keep what is on the stage now as a scene on the map',
           onclick: addStage,
         },
         M.c.prep ? '＋ Copy the stage' : '＋ Add the stage',
