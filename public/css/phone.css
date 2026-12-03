@@ -871,11 +871,31 @@ body.phone #rpgPad {
   body.phone .benchbody {
     flex-direction: row;
   }
-  body.phone .mapmid {
-    flex: 1.2;
+  /* the Overview's map: the board has the whole height under the tabs on the left (sized by the room it gets, never
+     over the bar); the bar, on one row, heads the tools on the right */
+  body.phone .ovmap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
-  body.phone .mapboard {
-    width: min(100%, calc((100dvh - 70px) * 4 / 3));
+  body.phone .ovmap .benchbody {
+    display: contents;
+  }
+  body.phone .ovmap .mapmid {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    container-type: size;
+  }
+  body.phone .ovmap .mapbar,
+  body.phone .ovmap .benchtools {
+    grid-column: 2;
+    border-left: 1px solid var(--line);
+  }
+  body.phone .ovmap .mapacts {
+    width: auto;
+  }
+  body.phone .ovmap .mapboard {
+    width: min(100cqw - 8px, (100cqh - 8px) * 4 / 3);
     aspect-ratio: 4 / 3;
   }
 }
