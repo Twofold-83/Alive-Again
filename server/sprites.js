@@ -45,7 +45,7 @@ export function thingName(e, room) {
   if (a.startsWith('d:')) return 'the figure';
   if (a.startsWith('c:')) {
     const own = room && (room.assets || []).find((x) => 'c:' + x.id === a);
-    return (own && theName(own.name)) || 'it';
+    return theName(String((own && own.name) || '').replace(/^My (object|character)$/, '$1')) || 'it'; // (a drawing nobody named: "the object", not "the my object")
   }
   return theName(libName(a)) || 'it';
 }
