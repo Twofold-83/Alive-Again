@@ -197,7 +197,10 @@ export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** The library things a search finds: every word typed, in any order and with any spaces between (a plural finds the
  * thing too), the best first — all the words found before some of them, a word in what it is (its id) before one only
  * in its description, a word as a word begins ("chair": chairs) before one inside a word (armchair, wheelchair: found
- * too, after them). At most 150. */
+ * too, after them). Between those as good, what its name says it is: such a thing ("Melted candle", "Sword in the
+ * stone") before a name that starts with the word ("Key rack"), then the word anywhere in the name ("Pile of old
+ * books"); things before walls and floors; one the library files under the word (key-skeleton) before one it files
+ * under another (telegraph-key); then the library's order. At most 150. */
 export function findItems(typed) {
   const words = (typed || '')
     .toLowerCase()
@@ -207,7 +210,16 @@ export function findItems(typed) {
   if (!words.length) return [];
   const scored = [],
     begins = (list, w) => list.some((x) => x.startsWith(w)),
-    inside = (list, w) => list.some((x) => x.includes(w));
+    inside = (list, w) => list.some((x) => x.includes(w)),
+    is = (x, w) => x === w || x === w + 's' || x === w + 'es', // the word, or more of it
+    /* what its name says it is: 3 such a thing, 2 a name that starts with the word, 1 the word in it, 0 not */
+    calledSo = (name) => {
+      const all = name.split(/[\s,]+/),
+        what = name.split(/ (?:with|in|on|from) /)[0].split(' '); // a skull with a candle is a skull
+      if (words.some((w) => is(what[what.length - 1], w))) return 3;
+      if (words.some((w) => is(all[0], w))) return 2;
+      return words.some((w) => all.some((x) => is(x, w))) ? 1 : 0;
+    };
   for (const i of allItems()) {
     const desc = i.name.toLowerCase().split(/[\s,]+/),
       id = i.asset.slice(2).split('-');
@@ -220,12 +232,19 @@ export function findItems(typed) {
         start++;
         if (begins(id, w)) named++;
       } else if (inside(desc, w)) found++;
-    if (found) scored.push([found * 10 + start * 3 + named * 15, i]); // what it is counts most: "big door" finds doors first
+    if (!found) continue;
+    scored.push([
+      found * 10 + start * 3 + named * 15, // what it is counts most: "big door" finds doors first
+      calledSo((plainName(i.asset) || i.name).toLowerCase()),
+      i.group === 'tile' ? 0 : 1,
+      words.some((w) => is(id[0], w)) ? 1 : 0,
+      i,
+    ]);
   }
   return scored
-    .sort((a, b) => b[0] - a[0])
+    .sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2] || b[3] - a[3])
     .slice(0, 150)
-    .map(([, i]) => i);
+    .map((x) => x[4]);
 }
 export function short(s, n = 28) {
   return s.length > n ? s.slice(0, n) + '…' : s;
