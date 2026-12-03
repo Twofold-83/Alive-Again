@@ -1104,6 +1104,43 @@ body.phone .invbtns {
 body.phone .invfoot {
   grid-template-columns: 1fr;
 }
+/* held sideways: the bar on top; under it the hands and stats, what is carried, and the picked thing with its buttons,
+   side by side — a column that holds more than the height scrolls on its own, nothing lies on a button */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone .invscreen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+  body.phone .invbar {
+    grid-column: 1 / -1;
+  }
+  body.phone .invbody {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body.phone .invgrid {
+    grid-auto-rows: max-content; /* square tiles that scroll, not rows squeezed into the height */
+  }
+  body.phone .invleft,
+  body.phone .invfoot {
+    overflow-y: auto;
+  }
+  body.phone .invfoot {
+    align-content: start;
+  }
+  body.phone .invbtns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.phone .invbtns button {
+    padding-inline: 4px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  body.phone .invbtns #invExit {
+    grid-column: 1 / -1;
+  }
+}
 body.phone #prep {
   min-height: 46px;
   padding: 3px 6px;

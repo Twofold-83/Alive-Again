@@ -179,6 +179,31 @@ suite('E2E-PHONE', 3132, async (t) => {
   const [ban, stg, col] = await Promise.all(['#banner', '#stage', '#left'].map((s) => sp.locator(s).boundingBox()));
   assert(stg.y >= ban.y + ban.height - 1 && stg.y + stg.height <= col.y + col.height + 1, 'the stage keeps to its column');
   assert.deepEqual(await outOfReach(sp), [], 'sideways, no option is out of reach');
+  /* sideways, the Player's inventory: the hands, what is carried and the buttons side by side, no box on a button */
+  await side.add('brass key');
+  await sp.click('.thingbtns button:has-text("Give to")');
+  await side.end();
+  await side.side('Player');
+  await side.cutDone();
+  await sp.tap('#invBtn');
+  await sp.waitForSelector('.invscreen .invgrid .invslot[data-item]');
+  assert.deepEqual(
+    await sp.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.invscreen .invslot, .invscreen .invinfo, .invscreen .invstat, .invscreen h4')],
+        over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+      return [...document.querySelectorAll('.invbtns button')]
+        .filter(
+          (b) => b.getBoundingClientRect().bottom > innerHeight + 1 || boxes.some((x) => over(b.getBoundingClientRect(), x.getBoundingClientRect())),
+        )
+        .map((b) => b.textContent);
+    }),
+    [],
+    'sideways, the inventory: every button on screen, no box lying on one',
+  );
+  await sp.tap('.invgrid .invslot[data-item]');
+  await sp.tap('#invEquipL');
+  await sp.waitForSelector('.invslot.hand[data-hand="l"] .invpic');
+  await side.shot('ph-3d-inventory-sideways');
   await sp.context().close();
 
   /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */
