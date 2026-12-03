@@ -535,7 +535,9 @@ from tired faces to plague doctors and drowned girls, 417 torsos, 255 arms, 262 
   Sprawl). The Director poses anyone ("Pose" on a selected figure); the Player poses their
   own hero. Within a turn the figure swings from the old pose into the new one, and its
   legs and arms move when it walks.
-- **My cast.** Characters you keep are stored in the browser and offered in every story.
+- **My cast.** Characters you keep are stored in the browser and offered in every story (on the Director's shelf as
+  soon as the maker closes). Closing the maker on a figure that was changed and not kept asks first, and a character
+  leaves the cast only after a yes.
 - On the stage a figure is an ordinary thing: `asset: 'd:h012.t033.a005.l010'` plus
   `pose: [head, left arm, right arm, left leg, right leg]` in degrees. See `public/core/dolls.js`.
 

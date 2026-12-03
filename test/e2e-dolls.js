@@ -189,6 +189,38 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.click('#panel [data-feel="scared"]');
   assert.equal(await p.locator('#stage .ent .doll .dpart.h .face').count(), 1, 'the feeling shows on the face');
   await x.done();
+  /* nothing made in the character maker is lost without a word: a changed figure is asked about before Close or Escape,
+     a character leaves the cast only after a yes, and the shelf shows the cast as soon as the maker closes */
+  for (let i = 0; i < 3 && !(await p.locator('.gopt:has-text("Character maker")').count()); i++) await p.click('.gback');
+  const tiles = () => p.locator('#prep .preptile').count(),
+    shelf0 = await tiles();
+  await x.opt('Character maker');
+  await p.waitForSelector('.castitem');
+  await p.click('#dollClose'); // nothing changed: it closes at once
+  await p.waitForSelector('#dollmaker', { state: 'hidden' });
+  await x.opt('Character maker');
+  await p.click('#dollRandom');
+  await p.click('#dollClose');
+  await p.waitForSelector('#askCard');
+  assert.match(await p.textContent('#askCard'), /not kept yet/, 'a changed figure is asked about');
+  await p.keyboard.press('Escape'); // "Go on making it"
+  assert(await p.isVisible('#dollmaker'), 'the maker stays open, the figure with it');
+  await p.click('#dollKeep');
+  await p.waitForSelector('#dollKeep.done');
+  await p.keyboard.press('Escape'); // kept: no question
+  await p.waitForSelector('#dollmaker', { state: 'hidden' });
+  assert.equal(await tiles(), shelf0 + 1, 'the shelf shows the character just kept');
+  await x.opt('Character maker');
+  await p.click('.castitem .castx >> nth=0');
+  await p.waitForSelector('#askCard');
+  await p.click('#askNo');
+  assert.equal(await p.locator('.castitem').count(), 2, 'not removed without a yes');
+  await p.click('.castitem .castx >> nth=0');
+  await p.click('#askYes');
+  await p.waitForFunction(() => document.querySelectorAll('.castitem').length === 1);
+  await p.click('#dollClose');
+  await p.waitForSelector('#dollmaker', { state: 'hidden' });
+  assert.equal(await tiles(), shelf0, 'and the shelf follows');
   // how the hero looks is the Director's to decide: the character from the cast becomes the Player's hero
   for (let i = 0; i < 3 && !(await p.locator('.gopt:has-text("Character maker")').count()); i++) await p.click('.gback');
   await x.opt('Character maker');

@@ -169,7 +169,9 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('.dollgrid button >> nth=2');
   assert(!(await p.locator('#dollUndo').isDisabled()), 'a part picked can be taken back');
   await x.shot('ph-3c-maker');
-  await p.tap('#dollClose');
+  await p.tap('#dollClose'); // a part picked and not kept: asked before it is lost
+  await p.tap('#askYes');
+  await p.waitForSelector('#dollmaker', { state: 'hidden' });
 
   /* held sideways: the stage keeps to its column under the banner, and the menu is in reach there too */
   const side = await t.open({ device: 'iPhone 13 landscape' }),

@@ -2,13 +2,14 @@
  * It is a tool of its own (a full-screen overlay) that anyone may open: the Director to cast a scene,
  * the Player to decide how their own hero looks.
  *
- *   openDollMaker({ asset, pose, title, actions: [{ label, primary, run(asset, pose) }] })
+ *   openDollMaker({ asset, pose, title, actions: [{ label, primary, run(asset, pose) }], onClose() })
  *
  * "My cast" is kept in this browser, so favourite characters are there in every story. */
 import { h, fill, toast } from '../core/dom.js';
 import { kept } from '../core/kept.js';
 import { History } from '../core/history.js';
 import { topModal } from '../core/overlay.js';
+import { ask } from '../core/ask.js';
 import { ENVIRONMENTS } from '../shared/environments.js';
 import {
   DOLLS,
@@ -34,14 +35,32 @@ const TABS = [
   ['a', 'Arms', 'arms'],
   ['l', 'Legs', 'legs'],
 ];
-// theme: only the parts made for one setting; hist: the figure as it was, for Undo; kept: the figure just kept
-const M = { o: null, parts: null, pose: REST, tab: 'h', q: '', theme: '', hist: new History(60), kept: null };
+// theme: only the parts made for one setting; hist: the figure as it was, for Undo; kept: the figure just kept;
+// start: the figure the maker opened on
+const M = { o: null, parts: null, pose: REST, tab: 'h', q: '', theme: '', hist: new History(60), kept: null, start: '' };
 const ov = overlay('#dollmaker', draw),
   root = () => ov.el,
   close = () => {
     ov.close();
     document.removeEventListener('keydown', keys, true);
+    if (M.o && M.o.onClose) M.o.onClose(); // (the shelf under the stage shows the cast as it is now)
   };
+/** The figure as it stands: its parts (mutations too) and its pose. */
+const figure = (asset, pose) => `${asset}|${JSON.stringify(pose || REST)}`;
+/** Would closing lose the figure? Not when it is the one the maker opened on, nor when My cast has it, pose and all. */
+function unkept() {
+  const now = figure(dollAsset(M.parts), M.pose);
+  return now !== M.start && !kept.cast.all().some((c) => figure(c.asset, c.pose) === now);
+}
+/** Close, or Escape: a figure changed and not kept is asked about first, as the sprite editor asks about a drawing. */
+async function leave() {
+  if (
+    unkept() &&
+    !(await ask('Leave the character maker? This character is not kept yet.', { yes: 'Leave without it', no: 'Go on making it', danger: true }))
+  )
+    return;
+  close();
+}
 /** Escape closes the character maker, like Close (in a field it only leaves the field); Ctrl+Z (⌘Z) takes back the
  * last change. Nothing behind it hears these keys; the sprite editor or a question open over it hears them first. */
 function keys(ev) {
@@ -57,7 +76,7 @@ function keys(ev) {
   ev.preventDefault();
   ev.stopImmediatePropagation();
   if (typing) return void a.blur();
-  close();
+  leave();
 }
 
 /* ---------- undo: every change to the figure (a part, a pose, a drag, a mutation, Surprise me) can be taken back ---------- */
@@ -84,6 +103,7 @@ export function openDollMaker(o) {
   M.tab = 'h';
   M.q = '';
   M.kept = null;
+  M.start = figure(dollAsset(M.parts), M.pose);
   M.hist.reset(look());
   const el = root();
   if (!el.noting) {
@@ -242,7 +262,7 @@ function draw() {
         'Surprise me',
       ),
       h('button', { id: 'dollBare', title: 'Undress: bare skin and small white shorts, in the skin of this head', onclick: bare }, 'Bare skin'),
-      h('button', { id: 'dollClose', onclick: close }, 'Close'),
+      h('button', { id: 'dollClose', onclick: leave }, 'Close'),
     ),
     h(
       'div',
@@ -384,9 +404,10 @@ function draw() {
                     {
                       class: 'castx',
                       title: 'Remove this character from my cast',
-                      onclick: () => {
+                      onclick: async () => {
+                        if (!(await ask('Remove this character from your cast?', { yes: 'Remove', no: 'Keep it', danger: true }))) return;
                         kept.cast.remove(c.asset, 'asset');
-                        draw();
+                        if (!root().hidden) draw();
                       },
                     },
                     '✕ Remove',
