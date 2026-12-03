@@ -11,6 +11,7 @@ suite('E2E-RPG', 3131, async (t) => {
   await P.join(code, 'Link-ish');
   await P.p.waitForSelector('#rpgCard:not([hidden])');
   assert.match(await P.p.textContent('#rpgCard'), /building the castle/);
+  assert.equal(await P.p.locator('#rpg .rkeys:visible').count(), 1, 'how to play is shown once (in the side panel)');
   // the Overlord edits: paints a slime into the start room, picks turn-based and back
   const before = await D.rpg('JSON.stringify(def)');
   await D.p.click('[data-tool="1"]');
@@ -69,6 +70,8 @@ suite('E2E-RPG', 3131, async (t) => {
   });
   await P.p.waitForSelector('#rpgCard:not([hidden])');
   assert.match(await P.p.textContent('#rpgCard'), /You lose/);
+  const rooms = await P.rpg('st.stats.rooms');
+  assert.match(await P.p.textContent('#rpgCard'), new RegExp(`${rooms}\\s${rooms === 1 ? 'room' : 'rooms'}\\sexplored`), 'one room, two rooms');
   await D.p.waitForSelector('#rpgAgain');
   assert.match(await D.p.textContent('#rpgCard'), /You win/);
   await D.p.click('#rpgAgain');
