@@ -51,6 +51,38 @@ suite('E2E-PHONE', 3132, async (t) => {
     await pc.p.context().close();
   }
 
+  /* the Player waits on a long title screen: it keeps to the stage, the instructions wait in the panel under it */
+  {
+    const pc = await t.open(),
+      code = await pc.start({ type: 'adventure', as: 'director', name: 'Dee' });
+    await pc.p.click('#overviewBtn');
+    await pc.p.click('#ovTab-title');
+    await pc.p.fill('#infoTitle', 'The Lighthouse Keeper of Saint Wenceslas-on-the-Marsh and Other Long Names');
+    assert.equal(await pc.p.textContent('#titleCard .fieldcount.full'), '60 / 60', 'the title field says it is full');
+    await pc.p.fill(
+      '#infoText',
+      'Find the way out before the tide comes in.\nBe kind to the keeper.\nNever open the red door.\nLine four.\nLine five.\nLine six.',
+    );
+    await pc.stateWhere((s) => /Line six/.test(s.info.text), 'the title screen to be kept');
+    await x.join(code, 'Pat');
+    await p.waitForSelector('#titleScreen:not([hidden])');
+    const out = await p.evaluate(() => {
+      const st = document.querySelector('#stageWrap').getBoundingClientRect();
+      return [...document.querySelectorAll('#titleScreen > *')]
+        .filter((e) => e.getClientRects().length)
+        .filter((e) => e.getBoundingClientRect().top < st.top - 1 || e.getBoundingClientRect().bottom > st.bottom + 1)
+        .map((e) => e.tagName);
+    });
+    assert.deepEqual(out, [], 'the title screen keeps to the stage');
+    assert.match(await p.textContent('#howto'), /Line six/);
+    await fits('a long title screen');
+    await x.shot('ph-0c-title');
+    await p.tap('#menuBtn');
+    await p.tap('#exitBtn');
+    await p.waitForSelector('#home:not([hidden])');
+    await pc.p.context().close();
+  }
+
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
   await p.tap('#hotseat');

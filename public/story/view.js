@@ -120,6 +120,7 @@ function renderTitle() {
   ts.hidden = !showTitle;
   ts.style.backgroundImage = showTitle && i.image ? `linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.6)), url("${assetUrl(app.code, i.image)}")` : '';
   ts.classList.toggle('pic', !!i.image);
+  ts.classList.toggle('long', (i.title || '').length > 30); // a long title in smaller letters
   if (showTitle)
     fill(
       ts,

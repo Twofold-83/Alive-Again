@@ -311,6 +311,16 @@ input::placeholder,
 textarea::placeholder {
   color: #6c665b;
 }
+/* how many letters a field holds of the most it may ("42 / 60", under it): red once it is full */
+.fieldcount {
+  margin-top: -4px;
+  text-align: right;
+  font-size: var(--fs-16);
+  color: var(--dim);
+}
+.fieldcount.full {
+  color: var(--bad-hi);
+}
 /* the search box's clear button: an × in the palette, not the browser's blue */
 input[type='search']::-webkit-search-cancel-button {
   -webkit-appearance: none;

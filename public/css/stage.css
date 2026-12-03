@@ -956,16 +956,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
   padding: 8%;
+  overflow-y: auto; /* a long title screen scrolls inside the stage, never over the page */
   text-align: center;
   background: radial-gradient(ellipse at 50% 40%, #272530, var(--bg));
+}
+/* centred while it fits; from the top when it does not (justify-content: center would cut its top off) */
+#titleScreen > :first-child {
+  margin-top: auto;
+}
+#titleScreen > :last-child {
+  margin-bottom: auto;
 }
 #titleScreen h2 {
   margin: 0;
   font: 700 58px/1.1 var(--font);
   letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+#titleScreen.long h2 {
+  font-size: 40px;
 }
 #titleScreen p {
   margin: 0;

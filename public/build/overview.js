@@ -202,6 +202,15 @@ function titlePreview(code, info) {
       : h('small', { class: 'dim' }, 'No title screen: the story opens straight on the stage.'),
   );
 }
+/** How many letters a field holds of the most it may: "42 / 60", in the warning colour once it is full. */
+function letters(max) {
+  const n = h('small', { class: 'fieldcount' });
+  n.show = (v) => {
+    n.textContent = `${v.length} / ${max}`;
+    n.classList.toggle('full', v.length >= max);
+  };
+  return n;
+}
 /**
  * Title, instructions, a picture of your own: the campaign's title screen. What is typed is sent a moment after the
  * typing stops; c.info() has it meanwhile, so a page drawn again in between shows every letter. `kit`: the widgets'
@@ -212,6 +221,10 @@ export function titleCard(kit, heading = 'Title screen and instructions', text =
   const was = c.info(),
     info = { title: was.title, text: was.text, image: was.image || '', onTop: !!was.onTop };
   let preview = titlePreview(code, info);
+  const titleCount = letters(60),
+    textCount = letters(800);
+  titleCount.show(info.title || '');
+  textCount.show(info.text || '');
   const typed = () => {
     const now = titlePreview(code, info); // the preview follows every letter
     preview.replaceWith(now);
@@ -236,9 +249,11 @@ export function titleCard(kit, heading = 'Title screen and instructions', text =
       value: info.title,
       oninput: (ev) => {
         info.title = ev.target.value;
+        titleCount.show(info.title);
         typed();
       },
     }),
+    titleCount,
     h(
       'textarea',
       {
@@ -248,11 +263,13 @@ export function titleCard(kit, heading = 'Title screen and instructions', text =
         placeholder: 'A few lines for the Player: what the story is about, how to play, what the goal is…',
         oninput: (ev) => {
           info.text = ev.target.value;
+          textCount.show(info.text);
           typed();
         },
       },
       info.text,
     ),
+    textCount,
     h(
       'p',
       { class: 'dim small' },
