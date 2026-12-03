@@ -78,10 +78,12 @@ const sizeOf = (e) => {
 };
 /** Someone rather than something: a person, an animal, a creature (or a paper doll). */
 const being = (e) => sizeOf(e)[2] === 'char';
+/** Marks on the ground: small, but nothing to pick up. */
+const MARKS = ['footprints'];
 /** A thing small enough to pick up and carry: no taller than half the hero, as it stands on the stage. */
 function portable(e) {
   const [w, h, group] = sizeOf(e);
-  return group === 'thing' && h * (e.scale || 1) <= 16 && w * (e.scale || 1) <= 20;
+  return group === 'thing' && !MARKS.includes(sprite(e)) && h * (e.scale || 1) <= 16 && w * (e.scale || 1) <= 20;
 }
 function dist(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -739,7 +741,10 @@ function directorMove({ scene, memory, turn, rules, trees = [], assets = [] }) {
         scene.narration = `You take ${the(o)}. It is yours now.`;
       } else scene.narration = `You take ${the(o)}. It is heavier than it looks.`;
       speak(['I saw that.', 'Keep it safe. You will need it.', 'That does not belong to you… but fine.']);
-    } else scene.narration = tgt ? `${cap(the(tgt))} will not budge.` : 'There is nothing here you can carry.';
+    } else
+      scene.narration = tgt
+        ? `${cap(the(tgt))} ${MARKS.includes(sprite(tgt)) ? 'cannot be picked up' : 'will not budge'}.`
+        : 'There is nothing here you can carry.';
   } else if (has(/\b(run|flee|escape|leave|go|walk|exit|follow|climb|swim|travel|continue|north|south|east|west|away|outside|jump|fly|sail|ride)/)) {
     travel(pick(['You press on.', 'You do not look back.', 'A long walk later:']));
     moved = true;

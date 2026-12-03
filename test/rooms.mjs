@@ -345,6 +345,16 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
             assert(!t.includes(slug), `turn ${turn}: "${t}" calls a thing by its file name`);
       }
     }
+    /* footprints are found, but never picked up or offered to take */
+    let marks = newScene();
+    marks.entities.push({ id: 'obj-f', asset: 'p:footprints', x: 0.5, y: 0.85, scale: 0.7 });
+    marks.action = 'I take the footprints';
+    marks = (await botMove({ role: 'director', scene: marks, rules, names: {}, turn: 2, memory: { place: 'forest' }, history: [] })).scene;
+    assert(
+      marks.entities.some((e) => e.id === 'obj-f'),
+      'the footprints stay where they are',
+    );
+    assert(!marks.sheet.inv.length && !marks.choices.some((c) => /footprints/.test(c)), JSON.stringify([marks.narration, marks.choices]));
   } finally {
     Math.random = random;
   }
