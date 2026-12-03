@@ -138,11 +138,17 @@ async function campaignToSend(entry) {
   return c;
 }
 const TYPE_NAMES = { free: 'Free play', adventure: 'Adventure' };
-/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved) */
+/** A day or a turn in a row's details is never cut in two at the end of a line ("3 Dec", "turn 2"). */
+const whole = (s) => s.replace(/ /g, '\u00a0');
+/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved; 'time': "2 Dec, 14:05";
+ * 'secs': "2 Dec, 14:05:09") */
 function aboutCampaign(c, when) {
   const n = (c.scenes || []).length,
-    title = c.info && (c.info.title || c.info.text || c.info.image);
-  return [`${n} scene${n === 1 ? '' : 's'}`, title && 'title screen', TYPE_NAMES[c.type], when && c.at && day(c.at)].filter(Boolean).join(' · ');
+    title = c.info && (c.info.title || c.info.text || c.info.image),
+    d = c.at && new Date(c.at),
+    clock = d && [d.getHours(), d.getMinutes(), ...(when === 'secs' ? [d.getSeconds()] : [])].map((v) => String(v).padStart(2, '0')).join(':'),
+    at = d && whole(when === 'time' || when === 'secs' ? `${day(c.at)}, ${clock}` : day(c.at));
+  return [`${n} scene${n === 1 ? '' : 's'}`, title && 'title screen', TYPE_NAMES[c.type], when && at].filter(Boolean).join(' · ');
 }
 /** The campaign chosen under "Start with" (null: an empty stage; a Dungeon builds its own castle). */
 const chosen = () => (storyType === 'rpg' ? null : kept.campaigns.get($('#startWith').value));
@@ -275,11 +281,15 @@ async function prepChooser() {
       }
     },
   });
+  /* two campaigns of one name that read the same (kept the same day) are told apart by the time they were kept (to the
+   * second when it was the same minute) */
+  const twin = (c, when) => all.some((o) => o !== c && o.name === c.name && aboutCampaign(o, when) === aboutCampaign(c, when)),
+    about = (c) => aboutCampaign(c, !twin(c, true) ? true : twin(c, 'time') ? 'secs' : 'time');
   const rows = all.map((c) =>
     h(
       'div',
       { class: 'row myroom' },
-      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, true))),
+      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, about(c))),
       h(
         'button',
         { title: `Prepare “${c.name}”: its scenes, hero and title screen, as you left them`, onclick: () => create('director', 'prep', c) },
@@ -300,8 +310,14 @@ async function prepChooser() {
   );
   showBox(box);
 }
+/** A story code out of what was typed or pasted: spaces gone, an invite link ("…/#FRVYU") reduced to its code. */
+function codeOf(text) {
+  const t = String(text || ''),
+    link = t.match(/#([a-z]{5})(?![a-z])/i);
+  return (link ? link[1] : t).replace(/\s+/g, '').toUpperCase();
+}
 async function join(c, quiet) {
-  c = (c || '').trim().toUpperCase();
+  c = codeOf(c);
   if (!/^[A-Z]{5}$/.test(c)) {
     homeError('Enter the 5-letter story code');
     return;
@@ -393,23 +409,27 @@ async function savedGames() {
     h(
       'div',
       { class: 'row' },
-      h('b', { title: name }, name, h('small', { class: 'dim' }, at ? '  ' + day(at) : '')),
-      h('button', { title: 'Your Player joins with the link', onclick: () => resume(save, 'pair') }, 'As Director'),
-      h('button', { title: 'You take every turn yourself', onclick: () => resume(save, 'hotseat') }, 'Both sides'),
-      forget &&
-        h(
-          'button',
-          {
-            class: 'danger',
-            title: 'Forget this saved game',
-            onclick: async () => {
-              if (!(await ask(`Forget “${name}”? It is deleted from this device.`, { yes: 'Forget it', danger: true }))) return;
-              await forget();
-              savedGames();
+      h('b', { title: name }, name, h('small', { class: 'dim' }, at ? '  ' + whole(day(at)) : '')),
+      h(
+        'span',
+        { class: 'rowbtns' }, // (together: beside the name, or under it on a narrow screen)
+        h('button', { title: 'Your Player joins with the link', onclick: () => resume(save, 'pair') }, 'As Director'),
+        h('button', { title: 'You take every turn yourself', onclick: () => resume(save, 'hotseat') }, 'Both sides'),
+        forget &&
+          h(
+            'button',
+            {
+              class: 'danger',
+              title: 'Forget this saved game',
+              onclick: async () => {
+                if (!(await ask(`Forget “${name}”? It is deleted from this device.`, { yes: 'Forget it', danger: true }))) return;
+                await forget();
+                savedGames();
+              },
             },
-          },
-          '✕',
-        ),
+            '✕',
+          ),
+      ),
     );
   const file = h('input', {
     type: 'file',
@@ -435,7 +455,7 @@ async function savedGames() {
           'small',
           { class: 'dim' },
           '  ' +
-            [x.code, MODE_NAMES[x.mode], x.ended ? 'the end' : x.mode === 'direct' && x.turn ? `turn ${x.turn}` : '', day(x.updatedAt)]
+            [x.code, MODE_NAMES[x.mode], x.ended ? 'the end' : x.mode === 'direct' && x.turn ? whole(`turn ${x.turn}`) : '', whole(day(x.updatedAt))]
               .filter(Boolean)
               .join(' · '),
         ),
@@ -521,6 +541,11 @@ export function initHome() {
   initKept().then(campaignChoice);
   $('#continueGame').onclick = () => ($('#savedGames').hidden ? savedGames() : ($('#savedGames').hidden = true));
   $('#joinBtn').onclick = () => join(codeEl.value);
+  /* a code pasted with a space, or a whole invite link, becomes the code (as long as a code, as typing allows) */
+  codeEl.addEventListener('input', () => {
+    const c = codeOf(codeEl.value).slice(0, 5);
+    if (c !== codeEl.value.toUpperCase()) codeEl.value = c;
+  });
   codeEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') join(codeEl.value);
   });

@@ -433,10 +433,11 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
   const ctx = { stages: [stage], camp: newCamp({ start: 'b' }) };
   /* bug B2: a room next door, then the stage (which knew nothing of it) is saved into its scene: the way stays whole */
   applyMapOp(map, { op: 'add', doc: { id: 'c', name: 'Cellar', mx: 0.2, my: 0.9, scene: scene() } }, ctx);
+  const facing = endsFacing(map[0], map[2]); // (worked out before the way is made: then its spots are taken)
   const t = applyMapOp(map, { op: 'connect', a: 'a', b: 'c', ends: { a: { id: 'ac' }, b: { id: 'ca' } } }, ctx);
   assert.deepEqual([...t].sort(), ['a', 'c']);
   assert.deepEqual([ends('a')[0].to, ends('a')[0].pair, ends('c')[0].to, ends('c')[0].pair, ends('a')[0].label], ['c', 'ca', 'a', 'ac', 'Cellar']);
-  near(ends('a')[0], endsFacing(map[0], map[2]).a, 'the end faces the other scene on the map');
+  near(ends('a')[0], facing.a, 'the end faces the other scene on the map');
   assert.deepEqual(
     stage.exits.map((x) => [x.id, x.to, x.pair]),
     [['ac', 'c', 'ca']],
@@ -565,6 +566,50 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
     /no room for another way out/,
   );
   assert.equal(ends('a').length, 0, 'and nothing is half done');
+}
+/* ---------- bug T1: two ways on one side of a scene never share a spot (the sign on top would hide the other) ---------- */
+{
+  const doc = (id, name, mx, my) => ({ id, name, mx, my, scene: scene({ sceneId: id }), variants: [] });
+  const map = [doc('hall', 'Hall', 0.5, 0.5), doc('cellar', 'Cellar', 0.75, 0.5), doc('camp', 'Camp', 0.3, 0.6), doc('mine', 'Mine', 0.1, 0.55)];
+  const signs = (id) => map.find((d) => d.id === id).scene.exits;
+  const apart = (xs, what) =>
+    xs.forEach((a, i) =>
+      xs
+        .slice(i + 1)
+        .forEach((b) => assert(Math.abs(a.x - b.x) > 0.1 || Math.abs(a.y - b.y) > 0.08, `${what}: “${a.label}” and “${b.label}” share a spot`)),
+    );
+  applyMapOp(map, { op: 'connect', a: 'hall', b: 'cellar', ends: { a: { id: 'hc' }, b: { id: 'ch' } } });
+  applyMapOp(map, { op: 'connect', a: 'cellar', b: 'camp', ends: { a: { id: 'ck' }, b: { id: 'kc' } } });
+  applyMapOp(map, { op: 'link', from: 'mine', exit: { id: 'm1', label: 'Down' }, to: 'cellar', back: 'both', far: 'cm' });
+  assert.deepEqual(
+    signs('cellar').map((x) => x.x),
+    [0.06, 0.06, 0.06],
+    'all three ways of the Cellar face the scenes to its left on the map',
+  );
+  apart(signs('cellar'), 'the Cellar');
+  /* the browser works out the ends before it sends the change (build/map.js): the same spots as the server's */
+  const twin = [doc('a', 'A', 0.2, 0.5), doc('b', 'B', 0.8, 0.5), doc('c', 'C', 0.8, 0.6)];
+  const spots = endsFacing(twin[0], twin[1]);
+  applyMapOp(twin, { op: 'connect', a: 'a', b: 'b', ends: { a: { id: 'ab', ...spots.a }, b: { id: 'ba', ...spots.b } } });
+  const next = endsFacing(twin[0], twin[2]);
+  assert(next.a.x === 0.94 && next.a.y !== spots.a.y, 'the next end on that side goes higher or lower');
+  /* stories made before: two signs on one spot are spread when the scene is cleaned or brought up to date */
+  const old = () => [
+    { id: 'w1', to: 'hall', label: 'Hall', x: 0.06, y: 0.6 },
+    { id: 'w2', to: 'camp', label: 'Camp', x: 0.06, y: 0.6 },
+    { id: 'w3', to: '', label: 'Painted door', x: 0.4, y: 0.5 },
+  ];
+  for (const [how, out] of [
+    ['cleaned', scene({ exits: old() }).exits],
+    ['brought up to date', migrate({ ...newScene(), exits: old() }).exits],
+    ['on the map', cleanMapScenes([{ id: 'x', name: 'X', scene: { ...newScene(), exits: old() } }])[0].scene.exits],
+  ]) {
+    apart(out, how);
+    assert.deepEqual([out[0].x, out[0].y, out[2].x, out[2].y], [0.06, 0.6, 0.4, 0.5], `${how}: only the sign under the other moves`);
+    assert.equal(out[1].x, 0.06, `${how}: by the same wall`);
+  }
+  const again = scene({ exits: scene({ exits: old() }).exits }).exits;
+  assert.deepEqual(again, scene({ exits: old() }).exits, 'spreading twice changes nothing more');
 }
 
 /* ---------- the stage goes to another scene: the place comes whole; who goes along with the hero ---------- */

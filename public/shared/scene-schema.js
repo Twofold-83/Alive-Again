@@ -265,7 +265,7 @@ export function cleanVarValues(v) {
  * leads to (`pair`), and where whoever comes in through it stands (`arrive`, null: beside the sign). */
 export function cleanExits(v) {
   const seen = new Set();
-  return arr(v)
+  const out = arr(v)
     .slice(0, MAX_EXITS)
     .filter((x) => x && typeof x === 'object')
     .map((x) => {
@@ -284,6 +284,86 @@ export function cleanExits(v) {
         arrive: cleanSpot(x.arrive),
       };
     });
+  return spreadSigns(out);
+}
+
+/* ---------- where the sign of a way out stands ---------- */
+/** About how wide a sign is drawn, as a share of the stage's width (stage.css .exit: as wide as its words). */
+export const signWidth = (label) => Math.min(0.5, 0.06 + 0.019 * String(label || 'Exit').length);
+const SIGN_TALL = 0.09; // ...and about how tall, as a share of its height
+/** About the box a sign is drawn in: held at its spot by the same share of its size as the spot is of the stage's
+ * (stage/render.js signStyle). `pad`: a little room kept around it. */
+function signBox(x, y, label, pad = 0) {
+  const w = signWidth(label),
+    l = x - x * w,
+    t = y - y * SIGN_TALL;
+  return { l: l - pad, r: l + w + pad, t: t - pad, b: t + SIGN_TALL + pad };
+}
+/** How much of the smaller of two boxes lies under the other: 0 (none of it) to 1 (all of it). */
+function covered(a, b) {
+  const w = Math.min(a.r, b.r) - Math.max(a.l, b.l),
+    h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+  return w > 0 && h > 0 ? (w * h) / Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t)) : 0;
+}
+const hasSpot = (x) => !!x && Number.isFinite(x.x) && Number.isFinite(x.y);
+/** The spots for a sign by each wall of the stage, the usual one first: higher and lower by a side wall; along the back
+ * and the front, then a row nearer the middle. */
+const WALL_SPOTS = {
+  right: [0.6, 0.45, 0.75, 0.3, 0.88].map((y) => [0.94, y]),
+  left: [0.6, 0.45, 0.75, 0.3, 0.88].map((y) => [0.06, y]),
+  back: [0.16, 0.28].flatMap((y) => [0.5, 0.2, 0.8].map((x) => [x, y])),
+  front: [0.95, 0.84].flatMap((y) => [0.5, 0.2, 0.8].map((x) => [x, y])),
+};
+const NEXT_WALLS = {
+  right: ['back', 'front', 'left'],
+  left: ['back', 'front', 'right'],
+  back: ['right', 'left', 'front'],
+  front: ['right', 'left', 'back'],
+};
+/** The wall a sign at (x, y) stands by. */
+const wallOf = (x, y) => (x <= 0.2 ? 'left' : x >= 0.8 ? 'right' : y < 0.5 ? 'back' : 'front');
+/** The first spot by `wall` (else by the next wall round) where a sign called `label` covers none of the signs of `exits`;
+ * with none free anywhere, the one least covered. { x, y, worst } (worst: how much of it the most covering sign covers) */
+function signSpot(exits, wall, label) {
+  const others = arr(exits)
+    .filter(hasSpot)
+    .map((o) => signBox(o.x, o.y, o.label));
+  let best = null;
+  for (const w of [wall, ...NEXT_WALLS[wall]])
+    for (const [x, y] of WALL_SPOTS[w]) {
+      const box = signBox(x, y, label, 0.008),
+        worst = Math.max(0, ...others.map((o) => covered(box, o)));
+      if (!worst) return { x, y, worst };
+      if (!best || worst < best.worst) best = { x, y, worst };
+    }
+  return best;
+}
+/**
+ * Where the sign of a new end of a way goes, by the wall `wall` of its stage ('left', 'right', 'back' or 'front'): its usual
+ * spot there — or, when a sign of `exits` is on it, another height on that wall, or the next wall round. Chosen the same
+ * way by the server and the browser. { x, y }
+ */
+export function freeSignSpot(exits, wall, label) {
+  const { x, y } = signSpot(exits, WALL_SPOTS[wall] ? wall : 'right', label);
+  return { x, y };
+}
+/**
+ * No sign lies on another: the one under it could be neither seen nor clicked. A sign that lies mostly under a sign before
+ * it (stories made before a new way looked for a free spot have both ends on one side of a scene on one spot) moves to a
+ * free spot by its wall. Changes the exits, and returns them.
+ */
+export function spreadSigns(exits) {
+  const list = arr(exits);
+  list.forEach((x, i) => {
+    if (!hasSpot(x)) return;
+    const box = signBox(x.x, x.y, x.label);
+    if (!list.slice(0, i).some((o) => hasSpot(o) && covered(box, signBox(o.x, o.y, o.label)) > 0.5)) return;
+    const others = list.filter((o) => o !== x),
+      now = Math.max(0, ...others.filter(hasSpot).map((o) => covered(signBox(x.x, x.y, x.label, 0.008), signBox(o.x, o.y, o.label)))),
+      to = signSpot(others, wallOf(x.x, x.y), x.label);
+    if (to.worst < now) Object.assign(x, { x: to.x, y: to.y });
+  });
+  return exits;
 }
 
 /* ---------- the scene ---------- */
@@ -449,6 +529,7 @@ export function migrate(sc) {
     x.pair ||= '';
     x.arrive ||= null;
   }
+  spreadSigns(sc.exits); // older stories may have two signs on one spot
   /* older stories told an aimed action in two other ways: a verb with a target, and a written action with a bare point */
   if (sc.verb && sc.target) Object.assign(sc, { point: { verb: sc.verb, id: sc.target }, target: null });
   else if (sc.point && !sc.point.verb) Object.assign(sc, { point: { ...sc.point, verb: sc.action || 'Look at' }, action: '' });

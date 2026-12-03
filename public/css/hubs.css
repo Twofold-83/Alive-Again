@@ -444,8 +444,7 @@ body:not(.phone) .ovmap .mapboard {
   inset: 0;
   z-index: calc(var(--z-overlay) - 10); /* under the story so far (Read the story opens over it) */
   display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow-y: auto; /* taller than the window (a low screen, many words): it scrolls */
   padding: 6%;
   text-align: center;
   background: radial-gradient(ellipse at 50% 40%, #272530, var(--bg));
@@ -455,7 +454,7 @@ body:not(.phone) .ovmap .mapboard {
   animation: endfade 1.4s ease-out;
 }
 #ending .endtint {
-  position: absolute;
+  position: fixed; /* (over the whole window while the ending scrolls) */
   inset: 0;
   pointer-events: none;
   background: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.7));
@@ -471,6 +470,7 @@ body:not(.phone) .ovmap .mapboard {
 #ending .endbody {
   position: relative;
   max-width: 46em;
+  margin: auto; /* in the middle — or, when it does not fit, from the top: nothing is cut off above */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -495,6 +495,11 @@ body:not(.phone) .ovmap .mapboard {
 }
 #ending.bad h2 {
   color: #b9c8ee;
+}
+@media (max-height: 600px) {
+  #ending h2 {
+    font-size: 44px; /* a low screen: a smaller title */
+  }
 }
 #ending .endwords {
   margin: 0;

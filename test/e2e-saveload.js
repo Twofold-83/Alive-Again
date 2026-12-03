@@ -233,4 +233,32 @@ suite('E2E-SAVELOAD', 3164, async (t) => {
   assert.notEqual(await p.evaluate(() => location.hash.slice(1)), code, 'a new story');
   s = await x.state();
   assert.equal(s.camp.name, 'Night shift', 'with its campaign');
+
+  /* ---- bug T2: playing both sides, on the Player's turn: kept after that turn too, saved under the name typed (a file
+     after it is named alike), and a refusal keeps the name in the field ---- */
+  const both = await p.evaluate(() => location.hash.slice(1));
+  await x.toPlayer();
+  s = await x.state();
+  await x.until(async () => (await x.kept('games')).some((g) => g.auto === both && g.turn === s.turn), {
+    what: 'the game kept after the Director’s turn',
+    timeout: 20000,
+  });
+  await hub('games');
+  await p.fill('#saveGameName', 'Night one at the lighthouse');
+  await p.click('#saveGameBtn');
+  await p.waitForSelector('#gameList .myroom:has-text("Night one at the lighthouse")');
+  assert.equal(await p.inputValue('#saveGameName'), 'Night one at the lighthouse', 'the name it was saved under stays');
+  const [kept] = await Promise.all([p.waitForEvent('download'), p.click('#saveGameFile')]);
+  assert.equal(kept.suggestedFilename(), 'Night one at the lighthouse.twofold.json', 'the file is named after the game');
+  await p.waitForFunction(() => /under Continue, “Load a save file…”/.test(document.querySelector('#toast').textContent));
+  await p.route('**/act', (r) =>
+    r.request().postDataJSON().type === 'saveGame'
+      ? r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"Not this time"}' })
+      : r.continue(),
+  );
+  await p.fill('#saveGameName', 'Night two');
+  await p.click('#saveGameBtn');
+  await p.waitForFunction(() => /Not this time/.test(document.querySelector('#toast').textContent));
+  assert.equal(await p.inputValue('#saveGameName'), 'Night two', 'refused: the name typed stays');
+  await p.unroute('**/act');
 });

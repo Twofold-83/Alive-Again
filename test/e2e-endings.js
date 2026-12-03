@@ -141,6 +141,15 @@ suite('E2E-ENDINGS', 3166, async (t) => {
   assert.deepEqual([ps.ended, ps.ending && ps.ending.name], [true, 'Escaped']);
   await q.waitForTimeout(1500); // (faded in)
   await P.shot('player-ending');
+  /* bug T5: on a low window the ending scrolls — nothing is cut off above, and every button can be reached */
+  await q.setViewportSize({ width: 844, height: 300 });
+  const low = await q.evaluate(() => {
+    const e = document.querySelector('#ending');
+    return [document.querySelector('#ending .endkind').getBoundingClientRect().top >= 0, e.scrollHeight > e.clientHeight];
+  });
+  assert.deepEqual(low, [true, true], '“The End” shows at the top, the rest is scrolled to');
+  await q.locator('#endingLeave').scrollIntoViewIfNeeded();
+  assert.ok(await q.evaluate(() => document.querySelector('#endingLeave').getBoundingClientRect().bottom <= innerHeight));
   await q.click('#endingClose');
   await q.waitForSelector('#endingShow'); // the banner brings it back
   assert.match(await q.textContent('#banner'), /The End — “You made it out”/);
@@ -194,14 +203,20 @@ suite('E2E-ENDINGS', 3166, async (t) => {
   s = await x.stateWhere((st) => st.camp.vars.length === 1, 'a variable');
   const coins = s.camp.vars[0].id;
   assert.equal(await p.locator(`#var-${coins}-now`).count(), 0, 'preparing: only starting values');
+  await p.fill(`#var-${coins}-name`, 'Coins');
   await p.fill(`#var-${coins}-start`, '3');
   await p.press(`#var-${coins}-start`, 'Tab');
-  await x.stateWhere((st) => st.camp.vars[0].value === 3, 'its starting value');
+  await p.click(`#var-${coins}-show`);
+  await x.stateWhere((st) => st.camp.vars[0].value === 3 && st.camp.vars[0].show, 'its starting value, shown to the Player');
   await p.click('#mapClose');
   await p.click('#testStart');
   await p.waitForSelector('#testStop');
   s = await x.stateWhere((st) => st.mode === 'test', 'the test');
   assert.equal(s.scene.vars[coins], 3, 'a test begins with the starting values');
+  /* bug T4: the Player's side of the test shows the variables shown to the Player, as a Player sees them */
+  await p.waitForSelector('#varsShown');
+  assert.match(await p.textContent('#varsShown'), /Coins 3/);
+  await x.shot('test-player-vars');
   await x.toDirector(); // (the stage was the Director's first turn: the Player's comes first)
   await x.opt('Variables');
   await p.click('.varrow .varstep button:has-text("+")');

@@ -936,7 +936,7 @@ async function saveGame(name, toFile) {
   const { save } = await act('saveGame', { name }, 2);
   if (toFile) {
     download(`${save.name.replace(/[^\w -]+/g, '') || 'twofold'}.twofold.json`, save);
-    return toast('The save file is downloading — open it from the start screen, under “Continue a saved game”');
+    return toast('The save file is downloading — open it from the start screen, under Continue, “Load a save file…”');
   }
   const ok = await keepGame(save);
   toast(

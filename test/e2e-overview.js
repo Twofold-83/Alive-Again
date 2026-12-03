@@ -26,6 +26,20 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   }
   s = await x.stateWhere((st) => st.scenes.length === 3, 'two rooms next door');
   const [B, C] = s.scenes.filter((d) => d.id !== A).map((d) => d.id);
+  /* bug T6: a room next door keeps a gap from its neighbour, so the way between them shows */
+  const boxes = () =>
+      p.$$eval('.mapboard .node', (ns) =>
+        ns.map((n) => {
+          const b = n.getBoundingClientRect();
+          return { id: n.dataset.node, l: b.left, t: b.top, r: b.right, b: b.bottom };
+        }),
+      ),
+    gap = (a, b) => Math.max(b.l - a.r, a.l - b.r, b.t - a.b, a.t - b.b);
+  {
+    const at = await boxes(),
+      [a, b, c] = [A, B, C].map((id) => at.find((n) => n.id === id));
+    assert(gap(a, b) >= 40 && gap(a, c) >= 40, `the rooms next door stand ${gap(a, b)} and ${gap(a, c)} px from their neighbour`);
+  }
   await p.click(`.mapboard .node[data-node="${B}"]`);
   if (!(await p.locator(`.mapboard .node.on[data-node="${B}"]`).count())) await p.click(`.mapboard .node[data-node="${B}"]`);
   await p.click('#mapStart');
@@ -60,6 +74,16 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
     'the sign in A that leads to C to be renamed with it',
   );
   assert.equal((await draft()).exits.find((e) => e.to === C).label, 'Cellar', 'on the stage too');
+  /* bug T3: two scenes renamed one right after the other (the first name not sent yet): both names are kept */
+  await pick(B);
+  await p.fill('#mapName', 'Study X');
+  await pick(C);
+  await p.fill('#mapName', 'Cellar X');
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === C).name === 'Cellar X', 'the second name');
+  s = await x.state();
+  assert.equal(s.scenes.find((d) => d.id === B).name, 'Study X', 'the first name is kept too');
+  await p.fill('#mapName', 'Cellar');
+  await x.stateWhere((st) => st.scenes.find((d) => d.id === C).name === 'Cellar', 'Cellar again');
   /* deleting: never the scene on the stage; another is asked first, and for a while ↶ Undo brings it back, ways and all */
   await pick(A);
   await p.click('#mapDel');
@@ -108,6 +132,10 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   await p.click('#heroSheet');
   await p.waitForSelector('#heroSheetCard');
   assert.doesNotMatch(await p.textContent('#heroSheetCard'), /Level up/);
+  assert(
+    (await p.textContent('#heroSheetCard')).includes(`“Give to ${(await x.state()).names.player}”`),
+    'no items yet: the note quotes the thing’s button as it reads',
+  );
   await p.click('#heroSheetCard [data-attr=str] button:has-text("+")');
   await p.waitForFunction(() => document.querySelector('#heroSheetCard [data-attr=str] .attrval').textContent === '11');
   await x.until(async () => (await draft()).sheet.attrs.str === 11, { what: 'the hero to start with Strength 11' });
@@ -341,5 +369,25 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
     await x.end();
     await P.stateWhere((st) => st.whose === 'player' && st.scene.sceneId === B, 'the Player in B');
     assert.equal((await P.last()).travel, name);
+  }
+  await P.p.close();
+
+  /* ---- bug T6: a ready-made place keeps its distance from the scenes already there (the ways between them show) ---- */
+  await p.setViewportSize({ width: 1920, height: 1080 }); // (a board with room for it)
+  await x.start({ type: 'adventure', as: 'prep' });
+  await p.click('#overviewBtn');
+  await p.waitForSelector('#overview .mapboard');
+  {
+    await pick((await x.state()).scenes[0].id);
+    await p.click('.mapact:has-text("Room next door")');
+    await x.stateWhere((st) => st.scenes.length === 2, 'a room next door');
+    if (await p.locator('.mapboard .node.on').count()) await p.click('.mapboard .node.on');
+    const there = (await x.state()).scenes.map((d) => d.id);
+    await p.click('#scn-mine');
+    await p.waitForFunction(() => document.querySelectorAll('.mapboard .node').length === 6);
+    const at = await boxes(),
+      was = at.filter((n) => there.includes(n.id)),
+      near = Math.min(...at.filter((n) => !was.includes(n)).flatMap((n) => was.map((w) => gap(n, w))));
+    assert(near >= 40, `the lost mine stands ${near} px from the scenes already there`);
   }
 });

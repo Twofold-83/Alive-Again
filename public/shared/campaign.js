@@ -44,6 +44,8 @@ import {
   migrate,
   migrateStart,
   endStep,
+  freeSignSpot,
+  signWidth,
 } from './scene-schema.js';
 import { walkable, equipHands } from './scene-model.js';
 import { cleanRules } from './rules.js';
@@ -468,7 +470,7 @@ export function adoptWays(scenes, stage) {
  * edge (by a side wall), under it (at the back) or above it (at the front).
  */
 export function besideSign(x) {
-  const w = Math.min(0.5, 0.06 + 0.019 * String(x.label || 'Exit').length), // (about how wide the sign is drawn)
+  const w = signWidth(x.label), // (about how wide the sign is drawn)
     left = x.x - x.x * w,
     right = left + w;
   if (x.x < 0.3 || x.x > 0.7) return { x: clamp(x.x < 0.5 ? right + 0.07 : left - 0.07, 0.04, 0.96), y: clamp(x.y + 0.06, 0.1, 0.98) };
@@ -536,14 +538,16 @@ export function travellers(scene, followers = true) {
 }
 
 /* ---------- changes of the map ---------- */
-/** Where the two ends of a way between scenes `a` and `b` stand on their stages: on the side that faces the other scene
- * on the map ({ a: { x, y }, b: { x, y } }). */
+/** Where the two ends of a new way between scenes `a` and `b` of the map stand on their stages: on the side that faces the
+ * other scene on the map, on a spot no sign of theirs is on yet (another height on that side, or the next side round), so
+ * every way can be seen and taken ({ a: { x, y }, b: { x, y } }). */
 export function endsFacing(a, b) {
   const dx = b.mx - a.mx,
     dy = b.my - a.my,
     side = Math.abs(dx) >= Math.abs(dy),
-    at = (far) => (side ? { x: far ? 0.94 : 0.06, y: 0.6 } : { x: 0.5, y: far ? 0.95 : 0.16 });
-  return { a: at(side ? dx > 0 : dy > 0), b: at(side ? dx <= 0 : dy <= 0) };
+    wall = (far) => (side ? (far ? 'right' : 'left') : far ? 'front' : 'back'),
+    signs = (d) => (d.scene && d.scene.exits) || [];
+  return { a: freeSignSpot(signs(a), wall(side ? dx > 0 : dy > 0), b.name), b: freeSignSpot(signs(b), wall(side ? dx <= 0 : dy <= 0), a.name) };
 }
 const refuse = (why) => {
   throw new Error(why);

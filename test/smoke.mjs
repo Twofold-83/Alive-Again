@@ -132,6 +132,13 @@ try {
       o = listen(one.code, T);
     await sleep(300);
     assert.deepEqual([o.state.settings.turnSeconds, o.state.remainingMs], [0, null], 'one person on both sides: no clock');
+    /* bug T2: on the Player's turn too, the one person playing both sides saves the game (it changes nothing in the story) */
+    const oact = (type, data) => post(`/api/rooms/${one.code}/act`, { token: T, type, ...data });
+    await oact('submit', { turn: o.state.turn, scene: { heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero' }] } });
+    await sleep(200);
+    assert.equal(o.state.whose, 'player');
+    const kept = await oact('saveGame', { name: 'Night one' });
+    assert.deepEqual([kept.status, kept.save && kept.save.name], [200, 'Night one'], 'saved on the Player’s turn');
     o.ctl.abort();
   }
   await act(D, 'end', {});

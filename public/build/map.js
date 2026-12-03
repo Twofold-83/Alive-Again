@@ -25,6 +25,7 @@
  *                      workbench (null when that is not possible) and why a scene cannot go there; the scene the Player is
  *                      in; copies of scenes kept for later (their scenes show "EDITED"); the Player's name; `pick`: the map
  *                      was opened to pick the stage to prepare
+ *   waits              what a button that waits for the Director's own turn says (default "Possible during your own turn")
  *   toast(text), closed()   closed(): the map was left (Esc, or the story moved to a scene)
  * The map draws itself into `host`, the Map tab of the Campaign Overview (build/overview.js), which has the way back.
  */
@@ -92,6 +93,7 @@ function flushRename() {
   op({ op: 'rename', id: r.id, name: r.name });
 }
 function renameSoon(id, name) {
+  if (M.renameT && M.renameT.id !== id) flushRename(); // another scene's new name is sent first: every name typed is kept
   if (M.renameT) clearTimeout(M.renameT.t);
   M.renameT = { id, name, t: setTimeout(flushRename, 700) };
 }
@@ -106,14 +108,15 @@ const newName = () => uniqueName(`Scene ${M.list.length + 1}`);
 /**
  * How far apart two scenes must stand so that neither covers the other: a scene's size on the board, as a share of the
  * board's field (the part of the board the middles of the scenes stand on: a scene at its edge is still whole on it).
+ * At most half the field (`most`), so that a small board still has spots — where scenes cover each other a little.
  */
-function room() {
+function room(most = 0.5) {
   const f = M.el && M.el.field.getBoundingClientRect(),
     nodes = M.el ? [...M.el.field.querySelectorAll('.node')] : [];
   if (!f || f.width < 50 || f.height < 50 || !nodes.length) return { w: 0.24, h: 0.36 };
   return {
-    w: Math.min(0.5, (Math.max(...nodes.map((n) => n.offsetWidth)) + 10) / f.width),
-    h: Math.min(0.5, (Math.max(...nodes.map((n) => n.offsetHeight)) + 14) / f.height),
+    w: Math.min(most, (Math.max(...nodes.map((n) => n.offsetWidth)) + 10) / f.width),
+    h: Math.min(most, (Math.max(...nodes.map((n) => n.offsetHeight)) + 14) / f.height),
   };
 }
 /** No scene of `taken` (default: the map's) covers a scene standing at (mx, my). (A scene exactly one room away is free
@@ -123,29 +126,31 @@ function freeAt(mx, my, taken = M.list, r = room()) {
   return !taken.some((d) => Math.abs(d.mx - mx) < r.w - NEAR && Math.abs(d.my - my) < r.h - NEAR);
 }
 /**
- * A free spot for a scene, where no scene of `taken` lies: next to `near` (beside it, below, above...) — or the free spot
- * nearest to it, or (no `near`) the first free one from the top left.
+ * A free spot for a scene, where no scene of `taken` lies: next to `near` (beside it, below, above...; `apart` rooms from
+ * it) — or the free spot nearest to it, or (no `near`) the first free one from the top left.
  */
-function spot(near, taken = M.list) {
+function spot(near, taken = M.list, apart = 1) {
   const r = room(),
     free = (mx, my) => freeAt(mx, my, taken, r);
   if (near)
-    for (const [dx, dy] of [
-      [1, 0],
-      [0, 1],
-      [-1, 0],
-      [0, -1],
-      [1, 1],
-      [-1, 1],
-      [1, -1],
-      [-1, -1],
-      [2, 0],
-      [-2, 0],
-    ]) {
-      const mx = clamp(near.mx + dx * r.w, 0, 1),
-        my = clamp(near.my + dy * r.h, 0, 1);
-      if (free(mx, my)) return { mx: r3(mx), my: r3(my) };
-    }
+    /* (on a small board, a phone held sideways: a spot where the scene covers none first, then one where it may a little) */
+    for (const fits of [room(1), r])
+      for (const [dx, dy] of [
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+        [0, -1],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+        [2, 0],
+        [-2, 0],
+      ]) {
+        const mx = clamp(near.mx + dx * r.w * apart, 0, 1),
+          my = clamp(near.my + dy * r.h * apart, 0, 1);
+        if (freeAt(mx, my, taken, fits)) return { mx: r3(mx), my: r3(my) };
+      }
   /* a grid of scene-sized steps over the whole field */
   const cols = Math.floor(1 / r.w) + 1,
     rows = Math.floor(1 / r.h) + 1;
@@ -169,6 +174,7 @@ function place(name, scene, at) {
 /** Select a scene on the map (and say something about it). */
 function show(id, text) {
   if (!id) return;
+  if (id !== M.node) flushRename(); // (a name typed for the one selected before is sent first)
   M.node = id;
   draw();
   if (text) M.c.toast(text);
@@ -305,10 +311,10 @@ function wayEnds(a, b, props = {}) {
 function connect(a, b) {
   return op({ op: 'connect', a: a.id, b: b.id, ends: wayEnds(a, b) });
 }
-/** A new room beside this one, with a way through in both directions. */
+/** A new room beside this one, with a way through in both directions (half a scene between them: the way shows). */
 function nextDoor(from) {
   const name = uniqueName(themeOf(M.theme).name),
-    id = place(name, roomOf(M.theme), spot(from));
+    id = place(name, roomOf(M.theme), spot(from, M.list, 1.5));
   if (!id) return;
   connect(docOf(from.id), docOf(id));
   show(id, `“${name}” is next to “${from.name}”`);
@@ -370,9 +376,10 @@ function addScenario(sc) {
 }
 /**
  * Where the rooms of a ready-made place go (it lays them out over the whole board): as it lays them out, moved — and if
- * need be drawn a little closer together — to a part of the board where no scene stands yet, the nearer its own spot the
- * better. Changes the places of `docs`. When no part of the board is free for it, it keeps its own spot and the few
- * scenes it would cover step aside: returns those, with where they go ([{ d, at }]).
+ * need be drawn a little closer together — to a part of the board where no scene stands yet (a scene's gap from them when
+ * there is room for it), the nearer its own spot the better. Changes the places of `docs`. When no part of the board is
+ * free for it, it keeps its own spot and the few scenes it would cover step aside: returns those, with where they go
+ * ([{ d, at }]).
  */
 function fitPlace(docs) {
   if (!M.list.length || !docs.length) return [];
@@ -382,21 +389,27 @@ function fitPlace(docs) {
     x0 = Math.min(...xs),
     y0 = Math.min(...ys),
     mid = { mx: (x0 + Math.max(...xs)) / 2, my: (y0 + Math.max(...ys)) / 2 };
-  for (const s of [1, 0.9, 0.8, 0.7]) {
-    const at = docs.map((d) => ({ mx: (d.mx - x0) * s, my: (d.my - y0) * s })),
-      W = Math.max(...at.map((a) => a.mx)),
-      H = Math.max(...at.map((a) => a.my));
-    if (W > 1 || H > 1 || at.some((a, i) => !freeAt(a.mx, a.my, at.slice(i + 1), r))) continue; // (so close they cover each other)
-    let best = null;
-    for (let ox = 0; ox <= 1 - W + 1e-9; ox += 0.02)
-      for (let oy = 0; oy <= 1 - H + 1e-9; oy += 0.02) {
-        if (!at.every((a) => freeAt(a.mx + ox, a.my + oy, M.list, r))) continue;
-        const far = Math.hypot(ox + W / 2 - mid.mx, oy + H / 2 - mid.my);
-        if (!best || far < best.far) best = { ox, oy, far };
+  /* a scene's gap from the scenes already there, or half of one (the ways between them show, and theirs do not seem to
+     end on its rooms), its own rooms half a scene apart too — or, when the board has no room for that, none under another */
+  for (const k of [2, 1.5, 1]) {
+    const apart = { w: k * r.w, h: k * r.h },
+      own = k > 1 ? { w: 1.5 * r.w, h: 1.5 * r.h } : r;
+    for (const s of [1, 0.9, 0.8, 0.7]) {
+      const at = docs.map((d) => ({ mx: (d.mx - x0) * s, my: (d.my - y0) * s })),
+        W = Math.max(...at.map((a) => a.mx)),
+        H = Math.max(...at.map((a) => a.my));
+      if (W > 1 || H > 1 || at.some((a, i) => !freeAt(a.mx, a.my, at.slice(i + 1), own))) continue; // (so close they cover each other)
+      let best = null;
+      for (let ox = 0; ox <= 1 - W + 1e-9; ox += 0.02)
+        for (let oy = 0; oy <= 1 - H + 1e-9; oy += 0.02) {
+          if (!at.every((a) => freeAt(a.mx + ox, a.my + oy, M.list, apart))) continue;
+          const far = Math.hypot(ox + W / 2 - mid.mx, oy + H / 2 - mid.my);
+          if (!best || far < best.far) best = { ox, oy, far };
+        }
+      if (best) {
+        docs.forEach((d, i) => Object.assign(d, { mx: r3(at[i].mx + best.ox), my: r3(at[i].my + best.oy) }));
+        return [];
       }
-    if (best) {
-      docs.forEach((d, i) => Object.assign(d, { mx: r3(at[i].mx + best.ox), my: r3(at[i].my + best.oy) }));
-      return [];
     }
   }
   const moved = [],
@@ -447,9 +460,11 @@ function drawBar() {
           id: 'mapNew',
           class: 'primary',
           disabled: !M.c.stage,
-          title: M.c.prep
-            ? 'A copy of the stage as a new scene on the map (the stage stays on its own)'
-            : 'Keep what is on the stage now as a scene on the map',
+          title: !M.c.stage
+            ? waits() // (not the Director's turn: the stage is not theirs to keep now)
+            : M.c.prep
+              ? 'A copy of the stage as a new scene on the map (the stage stays on its own)'
+              : 'Keep what is on the stage now as a scene on the map',
           onclick: addStage,
         },
         M.c.prep ? '＋ Copy the stage' : '＋ Add the stage',
@@ -522,7 +537,10 @@ function nodeOf(d, here) {
         if (M.linking && from && from.id !== d.id) {
           M.linking = false;
           if (connect(from, d)) M.c.toast(`“${from.name}” and “${d.name}” are now connected`);
-        } else M.node = M.node === d.id && !M.linking ? null : d.id;
+        } else {
+          flushRename(); // a name typed for the scene selected before is sent first
+          M.node = M.node === d.id && !M.linking ? null : d.id;
+        }
       }
       draw();
     },
@@ -566,6 +584,8 @@ function drawBoard() {
       : 'Click a scene to select it, double-click to go there, drag to arrange.';
 }
 
+/** What a button that waits for the Director's own turn says. */
+const waits = () => M.c.waits || 'Possible during your own turn';
 const big = (id, label, sub, fn, cls = '') => h('button', { id, class: 'mapact ' + cls, onclick: fn }, h('b', {}, label), h('small', {}, sub));
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const about = (d) =>
@@ -597,18 +617,12 @@ function goAct(node) {
   if (M.c.prep)
     return here
       ? big('mapEdit', 'On the stage now ✓', 'Back to the stage to change it', back, 'on')
-      : big(
-          'mapEdit',
-          'Edit',
-          M.c.use ? 'Open it on the stage to change it' : 'Possible during your own turn',
-          () => goThere(node),
-          M.c.use ? '' : 'off',
-        );
+      : big('mapEdit', 'Edit', M.c.use ? 'Open it on the stage to change it' : waits(), () => goThere(node), M.c.use ? '' : 'off');
   if (here) return big('mapUse', 'The story is here ✓', M.c.use ? 'Back to the stage to change it' : `${who(true)} is here`, back, 'on');
   return big(
     'mapUse',
     '▶ Go there in the story now',
-    M.c.use ? 'The story travels there in the step you are making' : 'Possible during your own turn',
+    M.c.use ? 'The story travels there in the step you are making' : waits(),
     () => goThere(node),
     M.c.use ? 'primary' : 'off',
   );
@@ -641,7 +655,7 @@ function benchAct(node) {
   );
 }
 function nodeCard(node) {
-  const turn = 'Possible during your own turn',
+  const turn = waits(),
     isStart = node.id === startOf();
   return h(
     'div',
@@ -727,6 +741,7 @@ function overviewCard() {
             {
               class: 'mapdoc',
               onclick: () => {
+                flushRename();
                 M.node = d.id;
                 draw();
               },

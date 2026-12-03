@@ -48,13 +48,13 @@ const ACTIONS = {
   battle: { fn: actBattle, stale: 'player', effect: 'broadcast' },
   battlePause: { fn: actBattlePause, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },
   battleDirect: { fn: actBattleDirect, who: 'directorSeat', stale: 'battle', effect: 'broadcast' },
-  saveGame: { fn: actSaveGame, who: 'director' },
+  saveGame: { fn: actSaveGame, who: 'directorSeat' }, // it changes nothing in the story: one person playing both sides saves on either turn
   test: { fn: actTest, effect: 'broadcast' }, // anyone in the story may stop a test; only the Director starts one
   prepSave: { fn: actPrepSave, who: 'director', effect: 'others' }, // preparing: the stage, its scene of the map, the hero (autosave); another tab follows
   keepStage: { fn: actPrepSave, who: 'director', effect: 'touch' }, // the same, by its older name
-  addAsset: { fn: actAddAsset, who: 'director', effect: 'broadcast' },
+  addAsset: { fn: actAddAsset, who: 'directorSeat', effect: 'broadcast' }, // a picture of the story's own (pictures change no turn)
   /* campaigns (server/campaign.js): pictures with their ids first, then the campaign that uses them */
-  assetsPut: { fn: actAssetsPut, who: 'director', effect: 'broadcast' },
+  assetsPut: { fn: actAssetsPut, who: 'directorSeat', effect: 'broadcast' },
   campaignLoad: { fn: actCampaignLoad, who: 'director', effect: 'broadcast' },
   campaignMeta: { fn: actCampaignMeta, who: 'directorSeat', effect: 'broadcast' }, // the campaign's name, start, hero, locks...
   /* the workbench: another stage prepared while the story is played, unseen by the Player until it is saved */
@@ -62,7 +62,7 @@ const ACTIONS = {
   benchSave: { fn: actBenchSave, who: 'director', effect: 'touch' }, // it saves itself as it is changed
   benchClose: { fn: actBenchClose, who: 'director', effect: 'broadcast' }, // save to campaign, keep for later, discard
   laterUse: { fn: actLaterUse, who: 'director', effect: 'broadcast' }, // a copy kept for later: into the campaign, or forgotten
-  generate: { fn: actGenerate, who: 'director', effect: 'broadcast' },
+  generate: { fn: actGenerate, who: 'directorSeat', effect: 'broadcast' },
   /* dungeon mode keeps its own rules about who does what (the Overlord, the browser running the game); live
      commands and snapshots go straight to the other side's browser, and a snapshot is kept only now and then */
   rpgDef: { fn: actRpgDef, effect: 'touch' },

@@ -199,9 +199,6 @@ button.big small {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.savedgames .myroom small {
-  margin-left: 6px;
-}
 .savedgames {
   display: flex;
   flex-direction: column;
@@ -214,6 +211,7 @@ button.big small {
 .savedgames .row {
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap; /* buttons that leave the name too little room go on a line of their own under it */
 }
 /* a long list (many campaigns, many games) scrolls in its own box, under a filter */
 .savedgames .homelist {
@@ -229,12 +227,23 @@ button.big small {
 .savedgames .err {
   margin: 0;
 }
+/* a row's name, and on a line of its own under it what it is (a story's code first): both whole, on more lines when the
+   row is narrow (a phone), so that two rows never look the same */
 .savedgames b {
-  flex: 1;
+  flex: 1 1 180px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+.savedgames b small {
+  display: block;
+}
+/* a row's buttons stay together (as wide as they need, never wider than the row) */
+.savedgames .rowbtns {
+  flex: none;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .or {
   grid-column: 1 / -1;

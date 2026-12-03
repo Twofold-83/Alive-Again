@@ -83,6 +83,22 @@ suite('E2E-PHONE', 3132, async (t) => {
     await pc.p.context().close();
   }
 
+  /* the start screen's stories still open: on a phone each row shows its name and its code whole (two stories of one
+     kind are told apart by their codes) */
+  await p.tap('#continueGame');
+  await p.waitForSelector('#savedGames .row[data-code]');
+  const open = await p.$$eval('#savedGames .row[data-code]', (rows) =>
+    rows.map((r) => {
+      const b = r.querySelector('b');
+      return [r.dataset.code, b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1, b.querySelector('small').textContent];
+    }),
+  );
+  assert(
+    open.length && open.every(([code, whole, said]) => whole && said.includes(code)),
+    'each story still open shows whole: ' + JSON.stringify(open),
+  );
+  await p.tap('#continueGame');
+
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
   await p.tap('#hotseat');
@@ -250,6 +266,23 @@ suite('E2E-PHONE', 3132, async (t) => {
     }),
     'sideways, preparing: the campaign and its scene are not cut',
   );
+  /* sideways, the Overview's map keeps off its own bar: "Map (0)" and its button can be seen and pressed */
+  await lp.tap('#overviewBtn');
+  await lp.waitForSelector('#overview .mapboard');
+  const [board, mapbar] = await Promise.all(['#overview .mapboard', '#overview .mapbar'].map((s) => lp.locator(s).boundingBox()));
+  const apart = (a, b) => a.x >= b.x + b.width - 1 || a.x + a.width <= b.x + 1 || a.y >= b.y + b.height - 1 || a.y + a.height <= b.y + 1;
+  assert(apart(board, mapbar), 'sideways, the map does not lie over its bar');
+  assert(board.y + board.height <= lp.viewportSize().height + 1, 'sideways, the whole map shows');
+  assert(
+    await lp.evaluate(() => {
+      const b = document.querySelector('#mapNew'),
+        r = b.getBoundingClientRect();
+      return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }),
+    'sideways, the map’s bar button can be pressed',
+  );
+  await lp.tap('#mapClose');
+  await lp.waitForSelector('#overview', { state: 'hidden' });
   await lp.tap('#testStart');
   await lp.waitForSelector('#testStop');
   assert(await oneRow(), 'sideways, testing: End test stays beside the turn');

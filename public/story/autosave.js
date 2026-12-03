@@ -451,10 +451,11 @@ export const setKeepsGames = (on) => localStorage.setItem(KEEP_KEY, on ? '1' : '
 /**
  * A turn of a game being played has ended: the game as it stands goes into the library in place of the copy kept after
  * the turn before — continued from the start screen, or Save / Load, if the story is gone. Its pictures are sent once.
- * The Director's browser does it (one person playing both sides: when the turn comes to the Director).
+ * The Director's browser does it (one person playing both sides: after every turn, either side's).
  */
 export async function keepPlayed(prev, s) {
-  if (!prev || prev.turn === s.turn || s.mode !== 'direct' || s.rpg || s.ended || s.you !== 'director' || !keepsGames()) return;
+  const seat = s.you === 'director' || (s.hotseat && s.you === 'player');
+  if (!prev || prev.turn === s.turn || s.mode !== 'direct' || s.rpg || s.ended || !seat || !keepsGames()) return;
   const code = app.code,
     title = (s.info && s.info.title) || (s.camp && s.camp.name) || 'A story';
   try {

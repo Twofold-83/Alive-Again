@@ -57,6 +57,15 @@ const TABS = [
   ['files', 'Files'],
 ];
 const NOT_IN_TEST = 'Not during a test — a test changes nothing';
+/** What a button that changes the stage says when it is not the Director's turn (one person playing both sides is the
+ * Player now: their Director's turn is the one it waits for). */
+const ownTurn = () => (SL.c.S().hotseat ? 'On the Director’s turn' : 'Possible during your own turn');
+/** Why a campaign cannot be loaded into this story now ('' when it can): a story being played takes one on the Director's
+ * own turn (server/campaign.js actCampaignLoad). */
+const loadWhy = () => {
+  const S = SL.c.S();
+  return SL.c.prep() || (S.whose === 'director' && !S.ended) ? '' : S.ended ? 'The story has ended' : ownTurn();
+};
 const root = () => {
   let el = $('#saveload');
   if (!el) document.body.append((el = h('div', { id: 'saveload', class: 'bench', hidden: true })));
@@ -345,7 +354,7 @@ function stageTab() {
               {
                 id: 'variantSave',
                 disabled: !d,
-                title: d ? 'The stage as it is now, kept as a variation of this scene' : 'Possible during your own turn',
+                title: d ? 'The stage as it is now, kept as a variation of this scene' : ownTurn(),
                 onclick: async () => {
                   const n = typedName('variantName', `${doc.name} — ${variants.length + 1}`);
                   if (
@@ -373,6 +382,7 @@ function stageTab() {
               btn('Put on the stage', () => SL.c.putPlace(v.scene, true) && SL.c.toast(`“${v.name}” is on the stage`), {
                 disabled: !d,
                 class: 'primary',
+                title: d ? null : ownTurn(),
               }),
               btn('Export', () => download(fileName(v.name, 'twofold-room'), roomFile(v.name, v.scene))),
               lockedInTest(
@@ -418,7 +428,7 @@ function stageTab() {
               if (SL.c.mapOp({ op: 'add', doc: { id: rid(), name: n, ...at, scene } })) SL.c.toast(`“${n}” is on the map`);
               drawBody();
             },
-            { id: 'saveAsScene', class: 'grow', disabled: !d },
+            { id: 'saveAsScene', class: 'grow', disabled: !d, title: d ? null : ownTurn() },
           ),
         ),
       ),
@@ -446,14 +456,7 @@ function stageTab() {
                     closeSaveLoad();
                     SL.c.open(x);
                   },
-                  {
-                    disabled: !d,
-                    title: d
-                      ? prep
-                        ? 'Open it, as it was saved'
-                        : 'The story goes there, in the step you are making'
-                      : 'Possible during your own turn',
-                  },
+                  { disabled: !d, title: d ? (prep ? 'Open it, as it was saved' : 'The story goes there, in the step you are making') : ownTurn() },
                 ),
               playing &&
                 x.id !== sc.sceneId &&
@@ -573,11 +576,7 @@ function roomsTab() {
                     await SL.c.bringPictures(r.pics || []);
                     if (SL.c.putPlace(r.scene)) SL.c.toast(`“${r.name}” is on the stage`);
                   },
-                  {
-                    class: 'primary',
-                    disabled: !d,
-                    title: d ? 'The room comes on the stage; the hero stays who they are' : 'Possible during your own turn',
-                  },
+                  { class: 'primary', disabled: !d, title: d ? 'The room comes on the stage; the hero stays who they are' : ownTurn() },
                 ),
                 lockedInTest(
                   btn('Add to the map', async () => {
@@ -659,11 +658,7 @@ function castTab() {
         { class: 'row' },
         name,
         lockedInTest(
-          h(
-            'button',
-            { id: 'castSave', class: 'primary', disabled: !d, title: d ? '' : 'Possible during your own turn', onclick: save },
-            'Save the cast on the stage',
-          ),
+          h('button', { id: 'castSave', class: 'primary', disabled: !d, title: d ? '' : ownTurn(), onclick: save }, 'Save the cast on the stage'),
         ),
       ),
       toggle({
@@ -705,7 +700,7 @@ function castTab() {
               name: x.name,
               sub: `${plural(x.things.length, 'thing')} · ${when(x.at)}`,
               actions: [
-                btn('Put on the stage', () => put(x.things, `“${x.name}”`), { class: 'primary', disabled: !d }),
+                btn('Put on the stage', () => put(x.things, `“${x.name}”`), { class: 'primary', disabled: !d, title: d ? null : ownTurn() }),
                 lockedInTest(
                   btn('Copy to my library', () =>
                     named('casts', x.name, async (nm, same) => {
@@ -747,7 +742,7 @@ function castTab() {
                     await SL.c.bringPictures(x.pics || []);
                     put(x.things, `“${x.name}”`);
                   },
-                  { class: 'primary', disabled: !d },
+                  { class: 'primary', disabled: !d, title: d ? null : ownTurn() },
                 ),
                 lockedInTest(
                   btn('Copy to this campaign', async () => {
@@ -783,11 +778,7 @@ function castTab() {
           'div',
           { class: 'grid' },
           people.map((x) =>
-            h(
-              'button',
-              { title: d ? 'Put on the stage' : 'Possible during your own turn', disabled: !d, onclick: () => SL.c.putKept(x) },
-              glyphNode(SL.c.code, x.asset),
-            ),
+            h('button', { title: d ? 'Put on the stage' : ownTurn(), disabled: !d, onclick: () => SL.c.putKept(x) }, glyphNode(SL.c.code, x.asset)),
           ),
         ),
       ),
@@ -803,7 +794,7 @@ function castTab() {
           shelf.map((x) =>
             h(
               'button',
-              { title: (x.name || 'It') + ' — put on the stage', disabled: !d, onclick: () => SL.c.putKept(x) },
+              { title: d ? (x.name || 'It') + ' — put on the stage' : ownTurn(), disabled: !d, onclick: () => SL.c.putKept(x) },
               glyphNode(SL.c.code, x.asset),
             ),
           ),
@@ -1082,7 +1073,13 @@ function campActions(c, camp, prep, S) {
       { class: SL.play === c.id ? 'on' : '', title: 'A new story from it' },
     ),
     !(self && prep) && btn('Test', () => SL.c.start(c, 'test'), { title: 'Try it out from the start, as the Player' }),
-    !self && lockedInTest(btn('Load here', load, { title: 'This story works on it from now on: its map, title, hero and settings' })),
+    !self &&
+      lockedInTest(
+        btn('Load here', load, {
+          disabled: !!loadWhy(),
+          title: loadWhy() || 'This story works on it from now on: its map, title, hero and settings',
+        }),
+      ),
     !self &&
       lockedInTest(
         btn('Add its scenes to the map', async () => {
@@ -1096,6 +1093,9 @@ function campActions(c, camp, prep, S) {
 }
 
 /* ================= Games ================= */
+const lastGame = new Map(); // story code -> the name its game was last saved under (on this device or as a file)
+/** The name a save of this game gets unless another is typed: the last one used, else the story's title. */
+const gameName = (S) => lastGame.get(SL.c.code) || S.info.title || '';
 function gamesTab() {
   const S = SL.c.S(),
     all = kept.games.all(),
@@ -1110,15 +1110,25 @@ function gamesTab() {
     btn('As Director', () => SL.c.resume(() => savedGame(g), 'pair'), { title: 'A new story at that turn; your Player joins with the link' }),
     btn('Both sides', () => SL.c.resume(() => savedGame(g), 'hotseat'), { title: 'A new story at that turn; you take every turn yourself' }),
   ];
-  const name = nameField('saveGameName', S.info.title || 'Name of the save', S.info.title || '');
+  const was = gameName(S);
+  const name = nameField('saveGameName', was || 'Name of the save', was);
+  /* a save under the name typed (else the last one used, else the story's title); refused, the name stays in the field;
+     saved, it is the name of the next save too (a file after a save on this device is named alike) */
   const go = (toFile) => {
-    const n = typedName('saveGameName', S.info.title || 'Saved game');
-    if (toFile) return SL.c.saveGame(n, true).catch((e) => SL.c.toast(e.message));
-    named('games', n, async (nm, same) => {
-      if (same) await kept.games.remove(same.id);
-      await SL.c.saveGame(nm, false).catch((e) => SL.c.toast(e.message));
+    const n = typedName('saveGameName', was || 'Saved game');
+    const save = async (nm) => {
+      let ok = false;
+      try {
+        ok = (await SL.c.saveGame(nm, toFile)) !== false; // (false: this device could not keep it, and said so)
+      } catch (e) {
+        SL.c.toast(e.message);
+      }
+      if (ok) lastGame.set(SL.c.code, nm);
+      else SL.typed.saveGameName = nm;
       drawBody();
-    });
+    };
+    if (toFile) return save(n);
+    named('games', n, (nm) => save(nm)); // (one of the same name is replaced by it: kept.add)
   };
   return [
     h(
@@ -1315,7 +1325,7 @@ function filesTab() {
         'div',
         { class: 'col' },
         btn('This campaign', () => SL.c.campaignFile(null), { id: 'expCampaign' }),
-        btn('This game', () => SL.c.saveGame(camp.name, true).catch((e) => SL.c.toast(e.message)), { id: 'expGame' }),
+        btn('This game', () => SL.c.saveGame(gameName(S) || camp.name, true).catch((e) => SL.c.toast(e.message)), { id: 'expGame' }),
         btn(
           'This stage as a room',
           async () => {
@@ -1325,7 +1335,7 @@ function filesTab() {
               assets: await filePictures(picsOf(scene, S.assets)),
             });
           },
-          { id: 'expRoom', disabled: !d },
+          { id: 'expRoom', disabled: !d, title: d ? null : ownTurn() },
         ),
         btn(
           'The map as a place',
@@ -1358,7 +1368,8 @@ function filesTab() {
             'div',
             { class: 'row' },
             lockedInTest(btn('Add to my library', () => add(false), { id: 'slAdd', class: 'primary grow' })),
-            f.campaign && lockedInTest(btn('… and load it here', () => add(true), { id: 'slAddLoad', class: 'grow' })),
+            f.campaign &&
+              lockedInTest(btn('… and load it here', () => add(true), { id: 'slAddLoad', class: 'grow', disabled: !!loadWhy(), title: loadWhy() })),
           ),
           askCard(),
         ),
