@@ -459,9 +459,11 @@ function sheetCard(hero) {
           ),
         )
       : note(
-          O.c.prep()
-            ? `No items. Give the hero something on the stage (a thing’s tools: “Give to ${O.c.S().names.player}”).` // (the button's own words)
-            : 'No items. Give the hero something on the stage, then “Use the hero as they are now”.',
+          /* (the button's own words; a thing has it while the Inventory layer is on, which Free play starts without) */
+          (O.c.S().rules.modules.inventory ? 'No items. Give' : 'No items. With the Inventory layer on (Settings), give') +
+            (O.c.prep()
+              ? ` the hero something on the stage (a thing’s tools: “Give to ${O.c.S().names.player}”).`
+              : ' the hero something on the stage, then “Use the hero as they are now”.'),
         ),
   );
 }
