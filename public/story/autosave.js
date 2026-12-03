@@ -253,7 +253,7 @@ function mirrorSoon() {
 function allSaved() {
   if (!dirty && !timer && !mirrorTimer && (app.saveState.now !== 'error' || app.saveState.why === SHELF)) setState('saved');
 }
-let taking = false; // the library's copy is being taken into this story (nothing is written into the library meanwhile)
+let taking = false; // a campaign is being loaded into this story from here (nothing is written into the library meanwhile)
 /**
  * The library on this device gets this story's campaign, as it is now (a campaign being prepared only, never during a
  * test). `force`: even when nothing changed since the last copy. o.over: written over the library's copy whatever
@@ -338,6 +338,18 @@ async function takeLibrary(lib) {
     toast(`“${lib.name}” was changed elsewhere since you were last here — you see it as your library has it now`);
   } finally {
     taking = false;
+  }
+}
+/** A campaign is being loaded into this story from this window (director.js loadCampaign: Load here, or the library's
+ * newer copy): the story's state that comes back with its new stage is this window's own doing — not another window's
+ * save of the stage — and loadedFrom takes its version. */
+export async function ownStage(fn) {
+  const was = taking;
+  taking = true;
+  try {
+    return await fn();
+  } finally {
+    taking = was;
   }
 }
 /** A campaign was loaded into this story (director.js loadCampaign; the draft is its stage already): the story has

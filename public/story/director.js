@@ -45,6 +45,7 @@ import {
   libraryWants,
   keepInLibrary,
   loadedFrom,
+  ownStage,
 } from './autosave.js';
 import { shareLink } from '../shell/invite.js';
 import { setRules, typeCard } from './rules-ui.js';
@@ -817,7 +818,7 @@ export async function loadCampaign(entry, o = {}) {
     const c = { ...entry, twofoldCampaign: 2 };
     delete c.pics;
     delete c.ver;
-    const r = await act('campaignLoad', { campaign: c, how: 'replace', ...(o.at ? { at: o.at } : {}) }, 3);
+    const r = await ownStage(() => act('campaignLoad', { campaign: c, how: 'replace', ...(o.at ? { at: o.at } : {}) }, 3)); // (its new stage is no other window's)
     Object.assign(app.S, { scenes: r.scenes, info: r.info, rules: r.rules, settings: r.settings, closeups: r.closeups, camp: r.camp }); // (the new state is on its way)
     if (r.stageV != null) app.S.stageV = r.stageV;
     app.selId = null;
