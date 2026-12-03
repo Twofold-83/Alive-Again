@@ -30,6 +30,12 @@ suite('E2E-RPG', 3131, async (t) => {
   await D.p.click('#rpgStart');
   await P.p.waitForSelector('#rpgHearts');
   await D.p.waitForSelector('#rpgDread');
+  // the Overlord's panel starts at its top, and every monster and power is named in full (a long name takes two lines)
+  assert.equal(await D.p.evaluate(() => document.querySelector('#rpgSide').scrollTop), 0, 'the panel starts at its top');
+  const cut = await D.p.evaluate(() =>
+    [...document.querySelectorAll('.rpow button span')].filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
+  );
+  assert.deepEqual(cut, [], 'no name is cut');
   assert.equal(await P.rpg('st.mode'), 'live');
   // the hero walks; the Overlord sees it
   const steps0 = await P.rpg('st.stats.steps');

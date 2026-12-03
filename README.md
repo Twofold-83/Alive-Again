@@ -397,7 +397,10 @@ The Director chooses one of three modes under Story settings, and can change it 
   on the Player is locked into the fight — Attack, Defend, Item, Escape — and each round is *played* on both
   screens, blow by blow: the attacker winds up and darts in, the blow lands with a burst, the number flies up and
   the health bar drains at that moment, the beaten fall, and only after the last blow comes "Victory!". Nothing
-  is shown before it has happened on the stage.
+  is shown before it has happened on the stage. A thing in the fight is called the same on its health bar, in
+  every list and in the lines — its own name as written, else what it looks like ("the ghoul") — and enemies that
+  look alike are numbered from left to right as they stand ("Ghoul 1", "Ghoul 2"; the Battle screen shows each
+  picture's number), keeping their numbers for the whole fight.
 - **The Director's hand on a fight.** While it lasts the Director can pause it, give anyone a line (spoken at
   once, then taken down again), decide an enemy's next move (attack, heavy blow, guard, hold back, run away),
   change how hard it is, give each enemy its own Strength, Physique and Speed, step in with every tool, or call it off.
@@ -535,7 +538,9 @@ from tired faces to plague doctors and drowned girls, 417 torsos, 255 arms, 262 
   Sprawl). The Director poses anyone ("Pose" on a selected figure); the Player poses their
   own hero. Within a turn the figure swings from the old pose into the new one, and its
   legs and arms move when it walks.
-- **My cast.** Characters you keep are stored in the browser and offered in every story.
+- **My cast.** Characters you keep are stored in the browser and offered in every story (on the Director's shelf as
+  soon as the maker closes). Closing the maker on a figure that was changed and not kept asks first, and a character
+  leaves the cast only after a yes.
 - On the stage a figure is an ordinary thing: `asset: 'd:h012.t033.a005.l010'` plus
   `pose: [head, left arm, right arm, left leg, right leg]` in degrees. See `public/core/dolls.js`.
 
@@ -561,7 +566,7 @@ targets are at least 44 px, text fields do not make iOS zoom, the layout respect
 notch and the home bar, and while you type the stage shrinks to leave room for the
 keyboard. Named things show their names without hovering. The Map and the makers
 stack their picture above the tools. Dungeon mode gets a thumb pad and sword, potion and bomb
-buttons (drawn with the pixel icons). Held sideways, the stage sits on the left and the tools on the right.
+buttons (drawn with the pixel icons); sideways they sit either side of the castle. Held sideways, the stage sits on the left and the tools on the right.
 On the Director's turn the menu scrolls on its own between the stage and the turn's button, its options two to a
 row (one sideways), with the steps of the turn — Next step, Preview, Undo — in one row just above the button; the
 shelf and the items share one row under the stage. With one person on both sides, the top bar names whose turn it is.

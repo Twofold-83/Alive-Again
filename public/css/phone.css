@@ -111,13 +111,15 @@ body.phone #joinBtn {
 
 /* top bar: names, then icons */
 body.phone #top {
-  padding: calc(4px + env(safe-area-inset-top)) 8px 4px;
-  gap: 4px;
+  padding: calc(4px + env(safe-area-inset-top)) 6px 4px;
+  gap: 3px;
 }
 body.phone #top .who {
-  padding: 4px 8px;
+  padding: 4px 5px;
+  gap: 4px;
   font-size: var(--fs-17);
-  max-width: 36vw;
+  flex: 1 1 0; /* the two names share what the buttons leave, a short one only what it needs */
+  max-width: max-content;
   min-width: 3.6em; /* a name keeps a few letters: the bar holds few buttons (the rest is under MENU) */
 }
 body.phone #top .who.me b::after {
@@ -125,6 +127,9 @@ body.phone #top .who.me b::after {
 }
 body.phone #top .who.me {
   background: #2e2c38;
+}
+body.phone #top .who.me .dot {
+  display: none; /* you are here: only the other side's dot has something to say, and your name gets its room */
 }
 body.phone #top .storyname {
   display: none;
@@ -137,6 +142,7 @@ body.phone #top.both:has(.who.turn) .who:not(.turn) {
   display: none;
 }
 body.phone #top.both .who.turn {
+  flex: 0 1 auto;
   max-width: 40vw;
   margin-right: auto;
   padding: 4px 6px;
@@ -148,7 +154,7 @@ body.phone #top button {
   flex: none; /* the buttons keep their size: the names give way when the bar is full */
   min-width: 0;
   min-height: 40px;
-  padding: 0 5px;
+  padding: 0 4px;
   font-size: var(--fs-17);
   white-space: nowrap;
 }
@@ -236,6 +242,17 @@ body.phone #banner.directing > span:not(.modes) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* one person on both sides: whose turn it is, in short — on two lines if need be, never cut in the middle of a word */
+body.phone #banner .turnsay .long {
+  display: none;
+}
+body.phone #banner .turnsay .short {
+  display: inline;
+}
+body.phone #banner.directing > span.turnsay {
+  white-space: normal;
+  line-height: 1;
 }
 
 /* a story: stage on top, tools below, the turn button at the bottom */
@@ -581,6 +598,36 @@ body.phone .overlay header {
 }
 body.phone #story {
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-y: auto; /* whatever does not fit the window can be scrolled to */
+}
+/* the story so far, sideways: the picture as high as the window allows, the page's line and its buttons beside it */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #story {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    gap: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  body.phone #story > header {
+    grid-column: 1 / -1;
+  }
+  body.phone #story > .stageWrap {
+    grid-area: 2 / 1 / -1;
+    margin-left: env(safe-area-inset-left);
+  }
+  body.phone #story .stage {
+    width: calc((100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 4 / 3);
+  }
+  body.phone #storyCap {
+    grid-area: 3 / 2;
+  }
+  body.phone #story > .row {
+    grid-area: 4 / 2;
+  }
+  body.phone #storySave {
+    grid-area: 5 / 2;
+  }
 }
 
 /* the map and the makers */
@@ -898,14 +945,20 @@ body.phone #rpgPad {
   body.phone #foot .go {
     min-height: 44px;
   }
+  /* dungeon: the castle keeps the whole height under the hearts — the hero's stick on its left, the buttons on its
+     right — and the side panel narrows while the pad is out */
   body.phone #rpgLeft {
     flex: 1.3;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  body.phone #rpgHud {
+    grid-column: 1 / -1;
   }
   body.phone #rpgWrap {
-    flex: 1;
+    grid-area: 2 / 2;
     min-height: 0;
   }
   body.phone #rpgCanvas {
@@ -916,16 +969,44 @@ body.phone #rpgPad {
   body.phone #rpgSide {
     flex: 1;
   }
+  body.phone #rpg:has(#rpgPad:not([hidden])) #rpgSide {
+    flex: 0 0 clamp(150px, 24vw, 240px);
+  }
+  /* one person on both sides: the Overlord's powers share the panel, one to a row */
+  body.phone #rpg:has(#rpgPad:not([hidden])):has(#rpgDread) #rpgSide {
+    flex-basis: clamp(200px, 32vw, 320px);
+  }
+  body.phone #rpg:has(#rpgPad:not([hidden])) .rpow {
+    grid-template-columns: minmax(0, 1fr);
+  }
   body.phone #rpgPad {
-    padding: 4px 14px;
+    display: contents; /* (its stick and buttons take the columns beside the castle) */
   }
   body.phone #rpgStick {
-    width: 96px;
-    height: 96px;
+    grid-area: 2 / 1;
+    align-self: end;
+    width: 88px;
+    height: 88px;
+    margin: 0 6px 14px 10px;
   }
   body.phone #rpgStick i {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
+  }
+  body.phone #rpgBtns {
+    grid-area: 2 / 3;
+    align-self: end;
+    grid-template-columns: 52px 52px;
+    grid-template-rows: 52px 76px;
+    margin: 0 10px 8px 6px;
+  }
+  body.phone #rpgBtns button {
+    width: 50px;
+    height: 50px;
+  }
+  body.phone #rpgBtns #padSword {
+    width: 76px;
+    height: 76px;
   }
   body.phone .benchbody {
     flex-direction: row;
@@ -997,6 +1078,18 @@ body.phone #topMenu {
 body.phone #lookMenu button,
 body.phone #topMenu button {
   min-height: 44px;
+}
+/* sideways the nine screen filters are three rows of three, to fit the low window */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #lookMenu {
+    width: min(720px, 94vw);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+  }
+  body.phone #lookMenu b {
+    grid-column: 1 / -1;
+  }
 }
 
 /* the character maker. Upright: one column that scrolls under the figure, which stays in sight at the top; the rows

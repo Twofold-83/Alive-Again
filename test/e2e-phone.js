@@ -38,7 +38,7 @@ suite('E2E-PHONE', 3132, async (t) => {
 
   /* a story for two: the names in the top bar keep their letters, the rarer buttons wait under MENU */
   {
-    const code = await x.start({ as: 'director', name: 'Dorothea' }),
+    const code = await x.start({ as: 'director', name: 'Dorothea Wilhelmina' }),
       pc = await t.open();
     await pc.join(code, 'Bartholomew');
     await p.waitForFunction(() => document.querySelectorAll('#top .dot.on').length === 2);
@@ -52,6 +52,14 @@ suite('E2E-PHONE', 3132, async (t) => {
       buttons = boxes.filter((b) => b[0] === 'BUTTON');
     assert(names.length === 2 && names.every(([, l, r]) => r - l >= 30), 'each name keeps a few letters: ' + JSON.stringify(boxes));
     assert(names[1][2] <= buttons[0][1], 'no name runs under a button: ' + JSON.stringify(boxes));
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const me = document.querySelector('#top .who.me');
+        return [me.querySelector('b').textContent, me.querySelector('b').scrollWidth <= me.querySelector('b').clientWidth, me.title];
+      }),
+      ['Dorothea', true, 'Dorothea Wilhelmina — Director'],
+      'a phone shows the first name, whole (the whole name is its title)',
+    );
     await fits('a story for two');
     await p.tap('#menuBtn');
     for (const id of ['#menuLink', '#fxBtn', '#devBtn', '#exitBtn']) await inView(id);
@@ -108,6 +116,49 @@ suite('E2E-PHONE', 3132, async (t) => {
     'each story still open shows whole: ' + JSON.stringify(open),
   );
   await p.tap('#continueGame');
+  /* a battle on a phone: "Attack whom?" lists the foes under the commands, past the bottom edge — they are brought into
+     sight, with the question above them (also when the column was scrolled already) */
+  {
+    const pc = await t.open(),
+      code = await pc.start({ type: 'adventure', as: 'director', name: 'Dee' });
+    await x.join(code, 'Pat');
+    for (let i = 0; i < 2; i++) {
+      await pc.add('ghoul');
+      await pc.done();
+    }
+    await pc.opt('Battle');
+    for (const b of await pc.p.locator('#panel > .grid button').all()) await b.click();
+    await pc.p.click('[data-level=veryeasy]');
+    await pc.p.click('#battleStart');
+    await pc.end();
+    await p.waitForSelector('.battlecmds');
+    await x.cutDone();
+    const whole = (sel) =>
+      p.evaluate((s) => {
+        const e = document.querySelector(s);
+        return !!e && e.getBoundingClientRect().bottom <= Math.min(document.querySelector('#right').getBoundingClientRect().bottom, innerHeight) + 1;
+      }, sel);
+    await p.waitForFunction(() => document.querySelector('#right').scrollTop > 0); // the box is taller than the room under the stage
+    assert(await whole('.battlecmds'), 'the four commands come into sight whole');
+    for (let i = 0; i < 2; i++) {
+      await p.tap('[data-cmd=attack]');
+      await p.waitForSelector('.battlepick');
+      const msg = await p.evaluate(
+        () => document.querySelector('#battleMsg').getBoundingClientRect().top >= document.querySelector('#right').getBoundingClientRect().top - 1,
+      );
+      assert.deepEqual(
+        { pick: await whole('.battlepick'), msg },
+        { pick: true, msg: true },
+        'the foes to pick from are in sight, and the question above them',
+      );
+      if (!i) await x.shot('ph-0d-battle-pick');
+      await p.tap('[data-cmd=attack]'); // closes the list again
+    }
+    await p.tap('#menuBtn');
+    await p.tap('#exitBtn');
+    await p.waitForSelector('#home:not([hidden])');
+    await pc.p.context().close();
+  }
 
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
@@ -237,7 +288,9 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('.dollgrid button >> nth=2');
   assert(!(await p.locator('#dollUndo').isDisabled()), 'a part picked can be taken back');
   await x.shot('ph-3c-maker');
-  await p.tap('#dollClose');
+  await p.tap('#dollClose'); // a part picked and not kept: asked before it is lost
+  await p.tap('#askYes');
+  await p.waitForSelector('#dollmaker', { state: 'hidden' });
 
   /* held sideways: the stage keeps to its column under the banner, and the menu is in reach there too */
   const side = await t.open({ device: 'iPhone 13 landscape' }),
@@ -293,6 +346,32 @@ suite('E2E-PHONE', 3132, async (t) => {
   const tall = (await sp.locator('#stage').boundingBox()).height;
   assert(tall > 200, `sideways, the stage keeps its height (${tall})`);
   await side.shot('ph-3e-bar-sideways');
+  /* MENU → Screen filter: all nine fit the low window (three rows of three) */
+  await sp.tap('#menuBtn');
+  await sp.tap('#fxBtn');
+  await sp.waitForSelector('#lookMenu [data-look=vhs]');
+  const looks = await sp.evaluate(
+    () => [...document.querySelectorAll('#lookMenu button')].filter((b) => b.getBoundingClientRect().bottom > innerHeight).length,
+  );
+  assert.equal(looks, 0, 'no screen filter is below the bottom of the window');
+  await side.shot('ph-1d-filters-sideways');
+  await sp.tap('#lookMenu [data-look=vhs]');
+  assert(await sp.evaluate(() => document.body.classList.contains('look-vhs')), 'the last one can be picked');
+  /* LOG: the picture as high as the window allows, the page's line and every button beside it, on screen (the
+     Player's turn already, the Director's turn in the story so far) */
+  await sp.tap('#top button[aria-label="Story so far"]');
+  await sp.waitForSelector('#story:not([hidden])');
+  const offLog = await sp.evaluate(() =>
+    ['#storyStage', '#storyCap', '#storyPrev', '#storyPlay', '#storyNext', '#storySave', '#storyClose'].filter((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1;
+    }),
+  );
+  assert.deepEqual(offLog, [], 'the story so far: everything on screen');
+  await side.shot('ph-1e-log-sideways');
+  await sp.tap('#storyNext');
+  await sp.tap('#storyClose');
+  await sp.waitForSelector('#story', { state: 'hidden' });
   await sp.setViewportSize({ width: 390, height: 664 });
   await sp.waitForSelector('#actionDock:not([hidden]) .abar.ab-grid');
   assert.equal(await sp.locator('#foot .abar').count(), 0, 'upright, the bar is under the stage again');
@@ -352,6 +431,8 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert(await cp.locator('#banner .modes button.on').isVisible());
   assert.deepEqual(await sticksOut('#banner .modes, #banner .keepmode'), [], 'directing: the mode and the keep switch fit');
   assert.deepEqual(await thin(cp, '#keepMode'), [], 'directing: the keep switch is a thumb’s size');
+  assert.equal(await cp.locator('#banner .turnsay').innerText(), 'Director’s turn', 'both sides: whose turn it is, in short');
+  assert(await whole('#banner .turnsay'), 'both sides: not cut in the middle of a word');
   await cx.shot('ph-6-directing');
   await cp.context().close();
 
@@ -439,4 +520,21 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert(!(await phone()), 'the top bar switches layouts');
   assert(await p.locator('#rpgPad').isHidden());
   await p.tap('#devBtn');
+
+  /* held sideways, the castle keeps the height under the hearts: the stick on its left, the buttons on its right */
+  const dside = await t.open({ device: 'iPhone 13 landscape' }),
+    dp = dside.p;
+  await dp.goto(t.base);
+  await dp.tap('#typeRpg');
+  await dp.tap('#soloPlayer');
+  await dp.waitForSelector('#rpgEnter');
+  await dp.tap('#rpgEnter');
+  await dp.waitForSelector('#rpgPad:not([hidden])');
+  const [dcv, dhud, dstick, dbtns] = await Promise.all(['#rpgCanvas', '#rpgHud', '#rpgStick', '#rpgBtns'].map((s) => dp.locator(s).boundingBox()));
+  const low = dp.viewportSize().height - (dhud.y + dhud.height);
+  assert(dcv.height >= low * 0.9, `sideways, the castle takes the height under the hearts (${Math.round(dcv.height)} of ${Math.round(low)} px)`);
+  assert(dstick.x + dstick.width <= dcv.x + 1 && dbtns.x >= dcv.x + dcv.width - 1, 'the stick and the buttons lie beside the castle, not on it');
+  for (const b of [dstick, dbtns]) assert(b.y + b.height <= dp.viewportSize().height + 1, 'and on the screen');
+  await dside.shot('ph-4b-dungeon-sideways');
+  await dp.context().close();
 });

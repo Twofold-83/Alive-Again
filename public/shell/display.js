@@ -32,7 +32,7 @@ export function toggleFilterMenu(anchor) {
     if (!menu.contains(ev.target)) close();
   };
   const menu = openOverlay('lookMenu', { onEscape: close, onClose: () => document.removeEventListener('pointerdown', away) });
-  menu.style.cssText = `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px`;
+  menu.style.cssText = `top:${Math.round(r.bottom + 4)}px;right:${Math.max(4, Math.round(innerWidth - r.right))}px;max-height:${Math.max(160, Math.round(innerHeight - r.bottom - 10))}px`; // (a low window: it scrolls)
   menu.replaceChildren(
     h('b', {}, 'Screen filter'),
     ...FILTERS.map(([id, name, hint]) =>

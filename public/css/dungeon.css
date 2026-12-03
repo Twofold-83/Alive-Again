@@ -273,9 +273,8 @@
 .rpow button span {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.05; /* a long name ("Fire the arrow traps") takes two lines rather than an ellipsis */
+  overflow-wrap: break-word;
 }
 .rpow button b {
   color: var(--lord-ink);

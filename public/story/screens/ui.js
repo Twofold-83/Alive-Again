@@ -102,16 +102,23 @@ export function makeUi(kit) {
       ? h('textarea', { ...props, ...typed(set) }, value || '') // a textarea shows its text as content, not as a value attribute
       : h('input', { ...props, value: value ?? '', ...typed(set) });
 
-  /** Things on the stage to pick from, as their pictures: { on(e) (shown pressed), pick(e), hero (mark the hero) }. */
-  const entityGrid = (list, { on, pick, hero } = {}) =>
+  /** Things on the stage to pick from, as their pictures: { on(e) (shown pressed), pick(e), hero (mark the hero),
+   * name(e) (said when pointed at), tag(e) (a number in a corner, to tell look-alikes apart) }. */
+  const entityGrid = (list, { on, pick, hero, name, tag } = {}) =>
     h(
       'div',
       { class: 'grid' },
       list.map((e) =>
         h(
           'button',
-          { class: on ? (on(e) ? 'on' : '') : hero && e.id === d.heroId ? 'heroopt' : null, onclick: () => pick(e) },
+          {
+            class: on ? (on(e) ? 'on' : '') : hero && e.id === d.heroId ? 'heroopt' : null,
+            title: name ? name(e) : null,
+            'aria-label': name ? name(e) : null,
+            onclick: () => pick(e),
+          },
           glyphNode(code, e.asset),
+          tag && tag(e) ? h('small', { class: 'gtag' }, tag(e)) : null,
         ),
       ),
     );

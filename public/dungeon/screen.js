@@ -58,6 +58,10 @@ function side() {
     fill(card, ...kids);
   };
   p.replaceChildren();
+  if (p.dataset.at !== `${g.phase}:${g.run}`) {
+    p.dataset.at = `${g.phase}:${g.run}`;
+    p.scrollTop = 0; // the gates opened, or the game ended: the panel starts at its top, not where "Open the gates" was
+  }
   if (g.phase === 'build') {
     if (isLord() && D.def) editorPanel(p);
     else showCard(waitingCard());

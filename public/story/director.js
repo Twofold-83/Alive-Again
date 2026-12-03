@@ -743,6 +743,7 @@ function changeHeroLook(then) {
   openDollMaker({
     asset: isDoll(h0.asset) ? h0.asset : null,
     pose: h0.pose,
+    onClose: () => redraw('prep'), // a character kept meanwhile is on the shelf at once
     actions: [
       {
         label: 'Use this look',
@@ -1000,6 +1001,7 @@ function showDollMaker(edit, then) {
   openDollMaker({
     asset: edit && isDoll(edit.asset) ? edit.asset : null,
     pose: edit && edit.pose,
+    onClose: () => redraw('prep'), // a character kept meanwhile is on the shelf at once
     actions: edit
       ? [
           {

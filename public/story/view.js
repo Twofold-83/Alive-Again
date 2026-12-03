@@ -148,14 +148,16 @@ function varsCard(S) {
   return h('div', { class: 'card', id: 'varsShown' }, h('p', { class: 'varsline' }, defs.map(say).join(' · ')));
 }
 /** What was said and narrated last: kept here once the stage has let it go (stage/talk.js) — every step of the turn
- * in order, each with its title card, its narration and its lines. */
-function recap(scene) {
-  const lines = [];
+ * in order, each with its title card, its narration and its lines. `film`: the next turn plays on the stage meanwhile —
+ * a battle's result ("Victory!") was the fight's last word then, and is not shown beside a film it is no part of. */
+function recap(scene, film) {
+  const lines = [],
+    ended = film && !!scene.answer && scene.answer.kind === 'battle' && !!scene.answer.over; // its card is the result
   if (scene.roll && scene.roll.by === 'director')
     lines.push(h('div', { class: 'dim' }, `${app.S.names.director} rolled ${scene.roll.value} (d${scene.roll.sides})`));
   let told = ''; // (an older story carried a step's narration into the steps after it: listed once)
   for (const f of [...(scene.steps || []), scene]) {
-    if (f.card) lines.push(h('div', { class: 'dim' }, '— ' + f.card + ' —'));
+    if (f.card && !(ended && f === scene)) lines.push(h('div', { class: 'dim' }, '— ' + f.card + ' —'));
     if (f.narration && f.narration !== told) lines.push(h('div', {}, h('i', {}, f.narration)));
     told = f.narration || '';
     for (const e of f.entities) if (e.say) lines.push(h('div', {}, glyphNode(app.code, e.asset, 'mini'), ' “' + e.say + '”'));
@@ -252,6 +254,6 @@ function buildPanel() {
         h('button', { id: 'mapOpen', class: 'grow', onclick: showMap }, 'Campaign overview — while you wait'),
       ),
     );
-  const r = recap(playing && S.before ? S.before : S.scene); // what the stage has shown so far, not what it is about to
+  const r = playing && S.before ? recap(S.before, true) : recap(S.scene); // what the stage has shown so far, not what it is about to
   if (r) add(p, r);
 }
