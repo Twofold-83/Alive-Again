@@ -307,8 +307,14 @@ async function prepChooser() {
   );
   showBox(box);
 }
+/** A story code out of what was typed or pasted: spaces gone, an invite link ("…/#FRVYU") reduced to its code. */
+function codeOf(text) {
+  const t = String(text || ''),
+    link = t.match(/#([a-z]{5})(?![a-z])/i);
+  return (link ? link[1] : t).replace(/\s+/g, '').toUpperCase();
+}
 async function join(c, quiet) {
-  c = (c || '').trim().toUpperCase();
+  c = codeOf(c);
   if (!/^[A-Z]{5}$/.test(c)) {
     homeError('Enter the 5-letter story code');
     return;
@@ -532,6 +538,11 @@ export function initHome() {
   initKept().then(campaignChoice);
   $('#continueGame').onclick = () => ($('#savedGames').hidden ? savedGames() : ($('#savedGames').hidden = true));
   $('#joinBtn').onclick = () => join(codeEl.value);
+  /* a code pasted with a space, or a whole invite link, becomes the code (as long as a code, as typing allows) */
+  codeEl.addEventListener('input', () => {
+    const c = codeOf(codeEl.value).slice(0, 5);
+    if (c !== codeEl.value.toUpperCase()) codeEl.value = c;
+  });
   codeEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') join(codeEl.value);
   });

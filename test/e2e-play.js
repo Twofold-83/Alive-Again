@@ -47,7 +47,13 @@ suite('E2E-PLAY', 3123, async (t) => {
     const V = await t.open();
     await V.p.goto(t.base);
     await V.p.fill('#name', 'Vic');
-    await V.p.fill('#joinCode', code);
+    /* a code pasted with spaces around it (as copied out of a chat), or a whole invite link, is the code */
+    await V.p.focus('#joinCode');
+    await V.p.keyboard.insertText(` ${code} `);
+    assert.equal(await V.p.inputValue('#joinCode'), code, 'a pasted code loses its spaces');
+    await V.p.fill('#joinCode', '');
+    await V.p.keyboard.insertText(`${t.base}/#${code}`);
+    assert.equal(await V.p.inputValue('#joinCode'), code, 'a pasted invite link becomes its code');
     await V.p.click('#joinBtn');
     await V.p.waitForSelector('#askCard');
     assert.match(await V.p.textContent('#askCard'), /Both seats of this story are taken/);
