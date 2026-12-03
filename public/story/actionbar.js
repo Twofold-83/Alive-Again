@@ -13,7 +13,7 @@
  */
 import { h, $, toast, keepFocus } from '../core/dom.js';
 import { assetLabel, spriteTitle, pixelInfo } from '../core/catalog.js';
-import { app, myTurn, heroTurn, shown, isAdventure, playerMode, stage } from '../core/state.js';
+import { app, myTurn, heroTurn, shown, isAdventure, playerMode, stage, isHotseat } from '../core/state.js';
 import { topModal } from '../core/overlay.js';
 import { nameOf } from '../shared/scene-model.js';
 import { cleanActionUi, offeredVerbs, verbName, VERB_LIST } from '../shared/actionui.js';
@@ -183,7 +183,10 @@ function command(text) {
     }
     d.action = text.trim().slice(0, 160);
     oneAction('words');
-    toast(`Your Free Action: “${d.action}” — ${app.S.names.director} reads it when you end the turn`);
+    const reads = isHotseat() // one person on both sides: as the dialogue box says it
+      ? 'you decide where it leads on your Director’s turn'
+      : `${app.S.names.director} reads it when you end the turn`;
+    toast(`Your Free Action: “${d.action}” — ${reads}`);
   } else if (r.kind === 'walk') {
     typedDone();
     return intend('Walk', null, at(r.what.e));

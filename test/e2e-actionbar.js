@@ -135,6 +135,12 @@ suite('E2E-ACTIONBAR', 3152, async (t) => {
   /* ---- typed commands ---- */
   await style('parser');
   await x.toPlayer();
+  /* words it does not know, entered again, are the turn's Free Action: one person on both sides decides on its own
+     Director's turn (as the dialogue box says it) */
+  await p.fill('#abParse', 'click my heels');
+  await p.press('#abParse', 'Enter');
+  await p.press('#abParse', 'Enter');
+  assert.match(await p.textContent('#toast'), /Your Free Action: “click my heels” — you decide where it leads on your Director’s turn/);
   await p.fill('#abParse', 'open the chest');
   await p.press('#abParse', 'Enter');
   assert.match(await act(), /Open Old chest/, 'a typed command is an action like any other');
