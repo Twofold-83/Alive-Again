@@ -223,22 +223,24 @@ export const mapSent = () => settled();
  * every stage Undo remembers, so Undo neither takes it back nor brings back half a way. (`o.undone`: Undo's own.)
  */
 function mapOp(op, o = {}) {
-  const scenes = clone(app.S.scenes || []),
+  const was = app.S.scenes || [],
+    scenes = clone(was),
     d = directing() && app.draft ? app.draft : null,
     aside = app.bench && app.bench.live ? app.bench.live.draft : null, // the Director's turn, put aside while the workbench is open
-    before = d && clone(d.exits);
+    stages = [o.keepStage ? null : d, aside].filter(Boolean),
+    before = stages.map((st) => clone(st.exits));
   try {
-    applyMapOp(scenes, op, { camp: app.S.camp, stages: [o.keepStage ? null : d, aside].filter(Boolean) });
+    applyMapOp(scenes, op, { camp: app.S.camp, stages });
   } catch (e) {
     toast(e.message);
     return false;
   }
   app.S.scenes = scenes;
   markPending('scenes', scenes); // shown at once; a state already on its way must not take it back
-  if (d && JSON.stringify(d.exits) !== JSON.stringify(before)) {
+  intoUndo(was, scenes, stages, before, o);
+  if (d && stages[0] === d && JSON.stringify(d.exits) !== JSON.stringify(before[0])) {
     if (o.step) changed();
     else {
-      if (!o.undone) carryWays(d.sceneId, before, d.exits);
       saveDraft();
       render(); // the stage shows the ways its scene has now
     }
@@ -252,9 +254,31 @@ function mapOp(op, o = {}) {
   return true;
 }
 
-/** A change of the map changed the ways out of the stage (`was` -> `now`), and is no step of the stage's own: every stage
- * Undo remembers of that scene gets the same change — ends gone, ends made, what changed of an end. */
-function carryWays(sceneId, was, now) {
+/**
+ * What a change of the map did to the ways of the scenes reaches every stage Undo remembers — of any scene, for the stage
+ * may have travelled in the step being made — unless it is a step of the stage's own or Undo's own: so Undo neither takes
+ * it back nor brings back half a way. The Director's turn put aside while the workbench is open takes every change (the
+ * workbench's own steps and Undos are made elsewhere, for it). The ways of a scene on a stage are as that stage has them
+ * (its own signs), those of the other scenes as the map has them (`was` -> `now`; `before`: the ways of the `stages`).
+ */
+function intoUndo(was, now, stages, before, o) {
+  const elsewhere = !o.step && !o.undone;
+  if (!elsewhere && !(app.bench && app.bench.live)) return;
+  const onStage = new Set();
+  stages.forEach((st, i) => {
+    onStage.add(st.sceneId);
+    if (JSON.stringify(st.exits) !== JSON.stringify(before[i])) carryWays(st.sceneId, before[i], st.exits, !elsewhere);
+  });
+  for (const doc of now) {
+    const old = !onStage.has(doc.id) && was.find((x) => x.id === doc.id),
+      a = old && (old.scene.exits || []),
+      b = doc.scene.exits || [];
+    if (a && JSON.stringify(a) !== JSON.stringify(b)) carryWays(doc.id, a, b, !elsewhere);
+  }
+}
+/** A change of the map changed the ways out of a scene (`was` -> `now`): every stage Undo remembers of that scene gets the
+ * same change — ends gone, ends made, what changed of an end (`asideOnly`: see carryIntoUndo). */
+function carryWays(sceneId, was, now, asideOnly = false) {
   const before = new Map(was.map((x) => [x.id, x])),
     after = new Map(now.map((x) => [x.id, x])),
     fields = new Map();
@@ -264,10 +288,14 @@ function carryWays(sceneId, was, now) {
     if (y) for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) f[k] = clone(x[k]);
     if (y && Object.keys(f).length) fields.set(id, f);
   }
-  carryIntoUndo(sceneId, (exits) => [
-    ...exits.filter((x) => after.has(x.id) || !before.has(x.id)).map((x) => (fields.has(x.id) ? { ...x, ...fields.get(x.id) } : x)),
-    ...now.filter((x) => !before.has(x.id) && !exits.some((y) => y.id === x.id)).map((x) => clone(x)),
-  ]);
+  carryIntoUndo(
+    sceneId,
+    (exits) => [
+      ...exits.filter((x) => after.has(x.id) || !before.has(x.id)).map((x) => (fields.has(x.id) ? { ...x, ...fields.get(x.id) } : x)),
+      ...now.filter((x) => !before.has(x.id) && !exits.some((y) => y.id === x.id)).map((x) => clone(x)),
+    ],
+    asideOnly,
+  );
 }
 /**
  * Undo took the stage back: a way out it took away (or brought back) goes (or comes back) on the map too, with its

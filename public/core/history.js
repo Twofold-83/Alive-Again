@@ -30,9 +30,15 @@ export class History {
   amend(value) {
     if (this.past.length) this.past[this.past.length - 1] = JSON.stringify(value);
   }
-  /** Every value remembered goes through fn(value) -> value (a change that reaches them all). */
-  amendAll(fn) {
-    const fix = (j) => JSON.stringify(fn(JSON.parse(j)));
+  /** Every value remembered goes through fn(value) -> value (a change that reaches them all; fn returns the value itself
+   * when it is not concerned). With `has`, only the values whose JSON holds it are read at all. */
+  amendAll(fn, has) {
+    const fix = (j) => {
+      if (has && !j.includes(has)) return j;
+      const v = JSON.parse(j),
+        w = fn(v);
+      return w === v ? j : JSON.stringify(w);
+    };
     this.past = this.past.map(fix);
     this.future = this.future.map(fix);
   }
