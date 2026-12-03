@@ -382,6 +382,7 @@ function stageTab() {
               btn('Put on the stage', () => SL.c.putPlace(v.scene, true) && SL.c.toast(`“${v.name}” is on the stage`), {
                 disabled: !d,
                 class: 'primary',
+                title: d ? null : ownTurn(),
               }),
               btn('Export', () => download(fileName(v.name, 'twofold-room'), roomFile(v.name, v.scene))),
               lockedInTest(
@@ -427,7 +428,7 @@ function stageTab() {
               if (SL.c.mapOp({ op: 'add', doc: { id: rid(), name: n, ...at, scene } })) SL.c.toast(`“${n}” is on the map`);
               drawBody();
             },
-            { id: 'saveAsScene', class: 'grow', disabled: !d },
+            { id: 'saveAsScene', class: 'grow', disabled: !d, title: d ? null : ownTurn() },
           ),
         ),
       ),
@@ -699,7 +700,7 @@ function castTab() {
               name: x.name,
               sub: `${plural(x.things.length, 'thing')} · ${when(x.at)}`,
               actions: [
-                btn('Put on the stage', () => put(x.things, `“${x.name}”`), { class: 'primary', disabled: !d }),
+                btn('Put on the stage', () => put(x.things, `“${x.name}”`), { class: 'primary', disabled: !d, title: d ? null : ownTurn() }),
                 lockedInTest(
                   btn('Copy to my library', () =>
                     named('casts', x.name, async (nm, same) => {
@@ -741,7 +742,7 @@ function castTab() {
                     await SL.c.bringPictures(x.pics || []);
                     put(x.things, `“${x.name}”`);
                   },
-                  { class: 'primary', disabled: !d },
+                  { class: 'primary', disabled: !d, title: d ? null : ownTurn() },
                 ),
                 lockedInTest(
                   btn('Copy to this campaign', async () => {
@@ -793,7 +794,7 @@ function castTab() {
           shelf.map((x) =>
             h(
               'button',
-              { title: (x.name || 'It') + ' — put on the stage', disabled: !d, onclick: () => SL.c.putKept(x) },
+              { title: d ? (x.name || 'It') + ' — put on the stage' : ownTurn(), disabled: !d, onclick: () => SL.c.putKept(x) },
               glyphNode(SL.c.code, x.asset),
             ),
           ),
@@ -1334,7 +1335,7 @@ function filesTab() {
               assets: await filePictures(picsOf(scene, S.assets)),
             });
           },
-          { id: 'expRoom', disabled: !d },
+          { id: 'expRoom', disabled: !d, title: d ? null : ownTurn() },
         ),
         btn(
           'The map as a place',
