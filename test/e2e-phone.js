@@ -147,6 +147,7 @@ suite('E2E-PHONE', 3132, async (t) => {
     const seen = (window.__hints = new Set()),
       keep = () => {
         for (const el of document.querySelectorAll('#stage .bar, #banner, #panel .card')) if (el.textContent) seen.add(el.textContent);
+        for (const el of document.querySelectorAll('#stage .bar')) if (el.textContent) window.__barPx = parseFloat(getComputedStyle(el).fontSize);
       };
     window.__hintsSeen = new MutationObserver(keep);
     window.__hintsSeen.observe(document.body, { subtree: true, childList: true, characterData: true });
@@ -161,6 +162,7 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert.match(hints, /tap to skip/, 'the film’s bar');
   assert.match(hints, /Watch what happened first — tap the stage to skip ahead/, 'the turn’s line while it plays');
   assert.doesNotMatch(hints, /click/i);
+  assert((await p.evaluate(() => window.__barPx)) >= 14, 'the film’s bar is big enough to read on a phone');
   await inView('#foot button.go');
   await fits('player');
   /* the Player's main buttons, two to a row, are all in sight over the turn's button without scrolling */
@@ -260,6 +262,11 @@ suite('E2E-PHONE', 3132, async (t) => {
   await sp.tap('.invgrid .invslot[data-item]');
   await sp.tap('#invEquipL');
   await sp.waitForSelector('.invslot.hand[data-hand="l"] .invpic');
+  assert.deepEqual(
+    await sp.evaluate(() => [...document.querySelectorAll('.invslot.hand small')].map((e) => parseFloat(getComputedStyle(e).fontSize) >= 14)),
+    [true, true],
+    '“Left hand” and “Right hand” are big enough to read',
+  );
   await side.shot('ph-3d-inventory-sideways');
   /* sideways there is no room for a bar under the stage: it goes with the tools, the stage keeps its height; turned
      upright, the bar is under the stage again */

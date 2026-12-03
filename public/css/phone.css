@@ -544,6 +544,11 @@ body.phone #toast {
 body.phone .stage .names {
   display: none;
 }
+/* the film's bar ("Mia · tap to skip") on a phone's small stage: big enough to read, within the bar (7% of 6u) */
+body.phone .stage .bar {
+  font-size: max(calc(var(--u) * 0.256), min(14px, calc(var(--u) * 0.34)));
+  line-height: calc(var(--u) * 0.42);
+}
 body.phone .ent.named::after {
   content: attr(data-name);
   position: absolute;
@@ -1085,6 +1090,9 @@ body.phone .invgrid {
 body.phone .invslot .invpic {
   font-size: 28px;
 }
+body.phone .invslot.hand small {
+  font-size: 14px;
+}
 body.phone .invhero {
   display: none;
 }
@@ -1320,13 +1328,17 @@ body.phone .abar .abicons {
 }
 body.phone .abar .abicons > button {
   flex: 1 1 0;
-  min-width: 44px;
+  min-width: 48px; /* (room for a caption of seven letters) */
   width: auto;
   max-width: calc(var(--ab-tap) * 1.6);
   height: calc(var(--ab-tap) * 1.4);
 }
 body.phone .abar .abicons .abheld {
   margin-left: 4px;
+}
+body.phone .abar .abcap {
+  font-size: 14px; /* a caption a phone can read */
+  letter-spacing: 0;
 }
 /* beside the stage there is no room on a phone: the column lies down under it */
 body.phone #left.ab-left,
@@ -1384,7 +1396,7 @@ body.phone .verbcoin .coincap {
   top: calc(100% + 1px);
   left: 50%;
   translate: -50% 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   white-space: nowrap;
   color: var(--ink-hi);
