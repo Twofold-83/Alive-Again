@@ -397,7 +397,10 @@ The Director chooses one of three modes under Story settings, and can change it 
   on the Player is locked into the fight — Attack, Defend, Item, Escape — and each round is *played* on both
   screens, blow by blow: the attacker winds up and darts in, the blow lands with a burst, the number flies up and
   the health bar drains at that moment, the beaten fall, and only after the last blow comes "Victory!". Nothing
-  is shown before it has happened on the stage.
+  is shown before it has happened on the stage. A thing in the fight is called the same on its health bar, in
+  every list and in the lines — its own name as written, else what it looks like ("the ghoul") — and enemies that
+  look alike are numbered from left to right as they stand ("Ghoul 1", "Ghoul 2"; the Battle screen shows each
+  picture's number), keeping their numbers for the whole fight.
 - **The Director's hand on a fight.** While it lasts the Director can pause it, give anyone a line (spoken at
   once, then taken down again), decide an enemy's next move (attack, heavy blow, guard, hold back, run away),
   change how hard it is, give each enemy its own Strength, Physique and Speed, step in with every tool, or call it off.
