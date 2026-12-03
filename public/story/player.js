@@ -16,7 +16,7 @@ import { nameOf, pointText } from '../shared/scene-model.js';
 import { EMOTES } from '../shared/options.js';
 import { rollTotal, rollText } from '../shared/stats.js';
 import { audio } from '../core/audio.js';
-import { myTurn, other, hero, app, isAdventure, playerMode, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
+import { myTurn, other, roleName, hero, app, isAdventure, playerMode, isHotseat, isPrep, isTesting, turnLabel } from '../core/state.js';
 import { saveDraft, changedQuiet, rebuild } from './draft.js';
 import { submit, testPlay } from './turn.js';
 import { walkHero, undoWalk, setReply, oneAction } from './walk.js';
@@ -436,8 +436,11 @@ export function buildFoot() {
     kids = [status('The battle…')]; // watching a round: nothing to press until it has been played
   else if (app.bench)
     [kids, tight] = [benchFoot({ label: endLabel(), send: submit }), true]; // another stage on the workbench: the way back to the live one
-  else if (!myTurn()) kids = [status(`Waiting for ${S.joined[other()] ? S.names[other()] : 'your partner'}`, turnClock())];
+  else if (!myTurn())
+    kids = [status(S.joined[other()] ? `Waiting for ${S.names[other()]}` : `Waiting for your ${roleName(other())} to join…`, turnClock())];
   else if (app.submitting) kids = [status('Sending…')];
+  else if (S.you === 'player' && S.scene.battle && app.cut)
+    kids = [status(S.scene.battle.round > 1 ? 'The battle goes on…' : 'The battle begins…')]; // the turn that leads into it is still playing: nothing of the fight before the stage shows it
   else if (S.you === 'player' && S.scene.battle)
     [kids, tight] = [[battleBox(() => redraw('panel'))], true]; // locked in battle: nothing but its commands until it is over
   else if (S.you === 'director') [kids, tight] = [directorFoot(), true];

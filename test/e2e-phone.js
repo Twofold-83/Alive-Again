@@ -26,6 +26,63 @@ suite('E2E-PHONE', 3132, async (t) => {
   await fits('start screen');
   await x.shot('ph-0-home');
 
+  /* a story for two: the names in the top bar keep their letters, the rarer buttons wait under MENU */
+  {
+    const code = await x.start({ as: 'director', name: 'Dorothea' }),
+      pc = await t.open();
+    await pc.join(code, 'Bartholomew');
+    await p.waitForFunction(() => document.querySelectorAll('#top .dot.on').length === 2);
+    const boxes = await p.evaluate(() =>
+      [...document.querySelectorAll('#top .who b, #top button')].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [e.tagName, Math.round(r.left), Math.round(r.right)];
+      }),
+    );
+    const names = boxes.filter((b) => b[0] === 'B'),
+      buttons = boxes.filter((b) => b[0] === 'BUTTON');
+    assert(names.length === 2 && names.every(([, l, r]) => r - l >= 30), 'each name keeps a few letters: ' + JSON.stringify(boxes));
+    assert(names[1][2] <= buttons[0][1], 'no name runs under a button: ' + JSON.stringify(boxes));
+    await fits('a story for two');
+    await p.tap('#menuBtn');
+    for (const id of ['#menuLink', '#fxBtn', '#devBtn', '#exitBtn']) await inView(id);
+    await x.shot('ph-0b-menu');
+    await p.tap('#exitBtn'); // every role can leave: back to the start screen
+    await p.waitForSelector('#home:not([hidden])');
+    await pc.p.context().close();
+  }
+
+  /* the Player waits on a long title screen: it keeps to the stage, the instructions wait in the panel under it */
+  {
+    const pc = await t.open(),
+      code = await pc.start({ type: 'adventure', as: 'director', name: 'Dee' });
+    await pc.p.click('#overviewBtn');
+    await pc.p.click('#ovTab-title');
+    await pc.p.fill('#infoTitle', 'The Lighthouse Keeper of Saint Wenceslas-on-the-Marsh and Other Long Names');
+    assert.equal(await pc.p.textContent('#titleCard .fieldcount.full'), '60 / 60', 'the title field says it is full');
+    await pc.p.fill(
+      '#infoText',
+      'Find the way out before the tide comes in.\nBe kind to the keeper.\nNever open the red door.\nLine four.\nLine five.\nLine six.',
+    );
+    await pc.stateWhere((s) => /Line six/.test(s.info.text), 'the title screen to be kept');
+    await x.join(code, 'Pat');
+    await p.waitForSelector('#titleScreen:not([hidden])');
+    const out = await p.evaluate(() => {
+      const st = document.querySelector('#stageWrap').getBoundingClientRect();
+      return [...document.querySelectorAll('#titleScreen > *')]
+        .filter((e) => e.getClientRects().length)
+        .filter((e) => e.getBoundingClientRect().top < st.top - 1 || e.getBoundingClientRect().bottom > st.bottom + 1)
+        .map((e) => e.tagName);
+    });
+    assert.deepEqual(out, [], 'the title screen keeps to the stage');
+    assert.match(await p.textContent('#howto'), /Line six/);
+    await fits('a long title screen');
+    await x.shot('ph-0c-title');
+    await p.tap('#menuBtn');
+    await p.tap('#exitBtn');
+    await p.waitForSelector('#home:not([hidden])');
+    await pc.p.context().close();
+  }
+
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
   await p.tap('#hotseat');
@@ -95,6 +152,24 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('.gopt:has-text("Someone speaks")');
   await p.waitForSelector('.ghead');
   await x.shot('ph-3b-director');
+
+  /* the character maker: Close on the title's line, every row wraps, every button in reach, the figure in sight */
+  for (let i = 0; i < 3 && !(await p.locator('.gopt:has-text("Character maker")').count()); i++) await p.tap('.gback');
+  await p.tap('.gopt:has-text("Character maker")');
+  await p.waitForSelector('.dollgrid button');
+  await fits('character maker');
+  const [ttl, cls] = await Promise.all(['#dollmaker > header > b', '#dollClose'].map((s) => p.locator(s).boundingBox()));
+  assert(Math.abs(ttl.y + ttl.height / 2 - (cls.y + cls.height / 2)) < 12, 'Close stays on the line of the title');
+  for (const sel of ['[data-pose="Stagger"]', '#dollAct0', '#dollAct1', '#dollEdit', '#dollKeep']) {
+    await p.locator(sel).scrollIntoViewIfNeeded();
+    await inView(sel);
+  }
+  await p.locator('.dollgrid').scrollIntoViewIfNeeded();
+  await inView('#dollmaker .poserstage'); // picking parts, the figure stays in sight above them
+  await p.tap('.dollgrid button >> nth=2');
+  assert(!(await p.locator('#dollUndo').isDisabled()), 'a part picked can be taken back');
+  await x.shot('ph-3c-maker');
+  await p.tap('#dollClose');
 
   /* held sideways: the stage keeps to its column under the banner, and the menu is in reach there too */
   const side = await t.open({ device: 'iPhone 13 landscape' }),
@@ -217,6 +292,7 @@ suite('E2E-PHONE', 3132, async (t) => {
   await p.tap('#padSword');
   await p.waitForFunction((a) => window.rpgDebug.st.hero.atk > a, atk); // the sword button swings
   await x.shot('ph-4-dungeon');
+  await p.tap('#menuBtn'); // the layout switch is under MENU on a phone
   await p.tap('#devBtn');
   assert(!(await phone()), 'the top bar switches layouts');
   assert(await p.locator('#rpgPad').isHidden());

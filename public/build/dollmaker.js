@@ -7,9 +7,24 @@
  * "My cast" is kept in this browser, so favourite characters are there in every story. */
 import { h, fill, toast } from '../core/dom.js';
 import { kept } from '../core/kept.js';
+import { History } from '../core/history.js';
+import { topModal } from '../core/overlay.js';
 import { ENVIRONMENTS } from '../shared/environments.js';
-import { DOLLS, dollNode, dollParts, dollAsset, randomDoll, poseEditor, REST, MAX_EXTRA, DOLL_W, dollDataUrl, dollPartUrl } from '../core/dolls.js';
-import { openSpriteEditor } from './spriteed.js';
+import {
+  DOLLS,
+  dollNode,
+  dollParts,
+  dollAsset,
+  randomDoll,
+  poseEditor,
+  REST,
+  MAX_EXTRA,
+  DOLL_W,
+  fitDoll,
+  dollDataUrl,
+  dollPartUrl,
+} from '../core/dolls.js';
+import { openSpriteEditor, spriteEditorOpen } from './spriteed.js';
 import { overlay, actBtn, dragOn } from './overlay.js';
 import { audio } from '../core/audio.js';
 
@@ -19,21 +34,47 @@ const TABS = [
   ['a', 'Arms', 'arms'],
   ['l', 'Legs', 'legs'],
 ];
-const M = { o: null, parts: null, pose: REST, tab: 'h', q: '', theme: '' }; // theme: only the parts made for one setting
+// theme: only the parts made for one setting; hist: the figure as it was, for Undo; kept: the figure just kept
+const M = { o: null, parts: null, pose: REST, tab: 'h', q: '', theme: '', hist: new History(60), kept: null };
 const ov = overlay('#dollmaker', draw),
   root = () => ov.el,
   close = () => {
     ov.close();
     document.removeEventListener('keydown', keys, true);
   };
-/** Escape closes the character maker, like Close (in a field it only leaves the field); nothing behind it hears the key. */
+/** Escape closes the character maker, like Close (in a field it only leaves the field); Ctrl+Z (⌘Z) takes back the
+ * last change. Nothing behind it hears these keys; the sprite editor or a question open over it hears them first. */
 function keys(ev) {
-  if (ev.key !== 'Escape' || root().hidden || ev.defaultPrevented) return; // (a question over it took the key: core/overlay.js)
+  if (root().hidden || topModal() || spriteEditorOpen() || ev.defaultPrevented) return;
+  const a = document.activeElement,
+    typing = a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'z' && !typing) {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    return undo();
+  }
+  if (ev.key !== 'Escape') return;
   ev.preventDefault();
   ev.stopImmediatePropagation();
-  const a = document.activeElement;
-  if (a && root().contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return void a.blur();
+  if (typing) return void a.blur();
   close();
+}
+
+/* ---------- undo: every change to the figure (a part, a pose, a drag, a mutation, Surprise me) can be taken back ---------- */
+const look = () => ({ parts: M.parts, pose: M.pose });
+/** Remember the figure as it is now, if it changed: after every redraw, every press and every drag in the maker. */
+function note() {
+  if (!M.o || !M.hist.note(look())) return;
+  const b = root().querySelector('#dollUndo');
+  if (b) b.disabled = !M.hist.canUndo;
+}
+function undo() {
+  const was = M.hist.undo();
+  if (!was) return;
+  M.parts = was.parts;
+  M.pose = was.pose;
+  audio.sfx('pop');
+  draw();
 }
 
 export function openDollMaker(o) {
@@ -42,6 +83,14 @@ export function openDollMaker(o) {
   M.pose = Array.isArray(o.pose) && o.pose.length === 5 ? [...o.pose] : [...REST];
   M.tab = 'h';
   M.q = '';
+  M.kept = null;
+  M.hist.reset(look());
+  const el = root();
+  if (!el.noting) {
+    el.noting = true; // a pose chip, a dragged limb or mutation: the change is noted once the press is over
+    el.addEventListener('click', note);
+    el.addEventListener('pointerup', note);
+  }
   ov.open();
   document.removeEventListener('keydown', keys, true);
   document.addEventListener('keydown', keys, true);
@@ -61,7 +110,11 @@ function mutations() {
     'div',
     { class: 'card mutcard', id: 'mutations' },
     h('h3', {}, 'Mutations'),
-    h('small', { class: 'dim' }, 'Grow more heads, arms and legs (they use the part chosen on the right). Drag one on the figure to move it.'),
+    h(
+      'small',
+      { class: 'dim' },
+      'Grow more heads, arms and legs (each like the head, arm or leg chosen in the parts). Drag one on the figure to move it.',
+    ),
     h(
       'div',
       { class: 'row' },
@@ -100,7 +153,13 @@ function dragMutations() {
       cur.part.style.left = `calc(var(--dp) * ${cur.e.x})`;
       cur.part.style.top = `calc(var(--dp) * ${cur.e.y})`;
     },
+    up: fitFigure,
   });
+}
+/** The big figure stays inside its box, however far its mutations reach (core/dolls.js fitDoll). */
+function fitFigure() {
+  const fig = root().querySelector('.poserstage .doll');
+  if (fig) fitDoll(fig, M.parts);
 }
 
 const inThemeOf = (theme) => (p) => !theme || (theme === 'classic' ? !p.theme : p.theme === theme);
@@ -161,6 +220,7 @@ function draw() {
       h('b', {}, M.o.title || 'Character maker'),
       h('span', { class: 'dim small' }, 'Pick the parts, drag the limbs, keep who you like.'),
       h('span', { class: 'grow' }),
+      h('button', { id: 'dollUndo', disabled: !M.hist.canUndo, title: 'Take back the last change (Ctrl+Z)', onclick: undo }, '↶ Undo'),
       h(
         'button',
         {
@@ -227,14 +287,23 @@ function draw() {
             'button',
             {
               id: 'dollKeep',
+              class: M.kept === asset ? 'done' : '',
               onclick: async () => {
-                const keeping = kept.cast.add({ asset: dollAsset(M.parts), pose: [...M.pose] }, 'asset');
+                const now = dollAsset(M.parts), // (a mutation dragged since the last redraw is where it was dropped)
+                  keeping = kept.cast.add({ asset: now, pose: [...M.pose] }, 'asset');
                 draw(); // in the cast at once
-                if (await keeping) toast('Kept in your cast');
+                M.kept = (await keeping) ? now : null;
                 draw(); // (a device that refused has said why, and the cast shows what it really keeps)
+                setTimeout(() => {
+                  if (M.kept !== now) return;
+                  M.kept = null; // (no redraw: a search being typed keeps its place)
+                  for (const el of root().querySelectorAll('#dollKeep.done, .castitem.new')) el.classList.remove('done', 'new');
+                  const b = root().querySelector('#dollKeep');
+                  if (b) b.textContent = 'Keep in my cast';
+                }, 2400);
               },
             },
-            'Keep in my cast',
+            M.kept === asset ? 'Kept in your cast' : 'Keep in my cast', // said here, not in a note over the buttons
           ),
         ),
       ),
@@ -297,7 +366,7 @@ function draw() {
               mine.map((c) =>
                 h(
                   'span',
-                  { class: 'castitem' },
+                  { class: 'castitem' + (c.asset === M.kept ? ' new' : '') },
                   h(
                     'button',
                     {
@@ -308,19 +377,19 @@ function draw() {
                         draw();
                       },
                     },
-                    dollNode(c.asset, '', c.pose),
+                    fitDoll(dollNode(c.asset, 'fit', c.pose), dollParts(c.asset)),
                   ),
                   h(
                     'button',
                     {
-                      class: 'link',
-                      title: 'Remove from my cast',
+                      class: 'castx',
+                      title: 'Remove this character from my cast',
                       onclick: () => {
                         kept.cast.remove(c.asset, 'asset');
                         draw();
                       },
                     },
-                    'x',
+                    '✕ Remove',
                   ),
                 ),
               ),
@@ -331,4 +400,6 @@ function draw() {
   );
   root().querySelector('.dollgrid').scrollTop = keepScroll;
   dragMutations();
+  fitFigure();
+  note();
 }

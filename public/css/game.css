@@ -18,12 +18,21 @@
   text-overflow: ellipsis;
   min-width: 0;
 }
+#top .who b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis; /* a long name ends in … */
+}
 #top .who.turn {
   outline: 2px solid var(--accent);
 }
 #top .who.empty b {
   color: var(--dim);
   font-weight: 400;
+}
+#top button {
+  flex: none;
+  white-space: nowrap; /* a label never breaks onto two lines: the bar makes room instead (narrow windows, below) */
 }
 #top .who.me b::after {
   content: ' (you)';
@@ -178,6 +187,32 @@ small.grp {
     width: auto;
     border-left: 0;
   }
+  /* the top bar of the computer layout: the code and the long words go, and what still does not fit goes on a second
+     row on the right — a name is never squeezed to nothing (the phone layout has its own bar: css/phone.css) */
+  body:not(.phone) #top {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 6px;
+    gap: 6px;
+  }
+  body:not(.phone) #top button {
+    padding: 3px 8px;
+  }
+  body:not(.phone) #top .codetxt,
+  body:not(.phone) #top .wide {
+    display: none;
+  }
+  /* the banner under it: the keep switch in its short words, and a button goes under the line rather than off it */
+  body:not(.phone) #banner {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  body:not(.phone) #banner .keepmode .long {
+    display: none;
+  }
+  body:not(.phone) #banner .keepmode .short {
+    display: inline;
+  }
 }
 
 /* ---- screen filters: how the picture looks on this device (shell/display.js) ---- */
@@ -234,7 +269,8 @@ body.look-vhs::before {
     top: 110vh;
   }
 }
-#lookMenu {
+#lookMenu,
+#topMenu {
   position: fixed;
   z-index: var(--z-menu);
   width: 250px;
@@ -247,17 +283,20 @@ body.look-vhs::before {
   border-color: var(--bevel-up);
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6);
 }
-#lookMenu b {
+#lookMenu b,
+#topMenu b {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
 }
-#lookMenu button {
+#lookMenu button,
+#topMenu button {
   text-align: left;
   padding: 3px 8px;
   min-height: 0;
 }
-#lookMenu button small {
+#lookMenu button small,
+#topMenu button small {
   display: block;
   color: var(--dim);
   font-size: var(--fs-15);
@@ -282,6 +321,10 @@ body.look-vhs::before {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
+}
+#prep .hint {
+  white-space: normal; /* the shelf's hint wraps in a narrow window rather than running off the edge */
+  min-width: 12em;
 }
 #prep #prepAdd {
   min-height: 30px;

@@ -37,7 +37,12 @@ mount a persistent disk there if stories should survive redeploys.
    - **Player:** walk, speak, act on things, strike a pose, answer what was asked, roll, fight.
    - **Director:** everything else — see below.
 4. Ten seconds before the clock runs out a note says so; then the turn is sent as it stands.
-5. LOG in the top bar replays the whole story and can download it as a file.
+5. LOG in the top bar replays the whole story and can download it as a file (← → turn its pages, Space plays and
+   pauses, Escape closes it).
+6. EXIT in the top bar, for everyone, goes back to the start screen: the story goes on, and Continue there brings you
+   back (a turn not yet sent is kept). Someone who joins a story whose two seats are taken is asked first whether to
+   watch it; a watcher's panel says who directs and who plays. A story started as the Player waits with "Waiting for
+   your Director" until one joins.
 
 ### How a finished turn is shown
 
@@ -71,7 +76,10 @@ enough, playback ending on the real scene).
 The story type (Free play or Adventure) is chosen once, on the start screen. The
 Director can give the story a **title screen and instructions** in the Campaign Overview (Title):
 the Player sees them while the stage is being set, the story opens on the title, and
-the instructions stay in the Player's side panel.
+the instructions stay in the Player's side panel. A long title is set in smaller letters and the
+rest scrolls inside the stage; on a phone the stage shows the title and the instructions wait in
+the panel right under it. The title holds 60 letters and the instructions 800 — a counter under
+each field says how many are used.
 
 ### How the Director builds a turn
 
@@ -533,7 +541,8 @@ from tired faces to plague doctors and drowned girls, 417 torsos, 255 arms, 262 
 
 ## Screen filters
 
-The **FX** button in the top bar (and the start screen) changes how the picture looks on
+The **FX** button in the top bar (and the same button, with the same menu, in the start screen's corner beside the
+sound) changes how the picture looks on
 your own device: Old monitor, Clean, Green screen, Amber screen, Black and white, Old
 photograph, Moonlight, Fever, Worn tape. It is remembered in the browser and changes
 nothing for the other person. (`public/shell/display.js`, the looks are CSS.)
@@ -541,7 +550,10 @@ nothing for the other person. (`public/shell/display.js`, the looks are CSS.)
 ## Phone or computer
 
 The start screen asks what you are playing on (it guesses the first time and remembers).
-The PHONE/PC button in the top bar switches at any time.
+The PC button in the top bar (on a phone: MENU, Computer layout) switches at any time. In a narrow window the top
+bar drops the story code and puts what does not fit on a second row rather than squeezing a name; on a phone it keeps
+the names, LOG, the Director's SAVE and CAMP and the sound, and MENU holds the invite link, the screen filter, the
+layout and Leave.
 
 **Phone mode** is laid out for one thumb in portrait: the stage fills the width on top,
 the tools scroll under it, and the button that ends your turn stays at the bottom. Touch
@@ -739,9 +751,15 @@ helpers in `test/lib.js`. Each runs its own server on its own port;
 ## Solo play
 
 "Solo as Player" and "Solo as Director" on the start screen fill the other seat with
-a built-in bot. The bots are scripted: the Director bot picks one of a few opening
-scenes and reacts to keywords in what the Player says and does; the Player bot
-answers questions, walks up to things and pokes at them. They cost nothing and need
+a built-in bot. The bots are scripted: the Director bot picks one of nine places — each
+laid out as a room of the room builder (the moon has its own sky), everything standing
+on the floor — and reacts to keywords in what the Player says and does. It calls things
+by their names (the Director's own, else the library's: "the brown mushroom"), puts
+what it brings in on free floor, answers a question whatever else the Player did, and
+in a conversation answers the Player's own words with the line that fits them best (or
+ends it politely). The Player bot answers what the Director asks — rolling the die only
+when asked —, holds the conversations a being offers, tries clickable things, answers a
+question by what it asks, walks up to things and pokes at them. They cost nothing and need
 no network. To put a language model behind either seat, export `playerMove(ctx)`
 and/or `directorMove(ctx)` from a module and start with `BOT_PROVIDER=./my-bot.js`
 (the contract is documented at the top of `server/bots.js`).

@@ -3,6 +3,7 @@ import { normScene } from '../shared/scene-model.js';
 import { renderStage } from '../stage/render.js';
 import { playTurn } from '../stage/playback.js';
 import { $, toast, download } from '../core/dom.js';
+import { openOverlay, closeOverlay, overlayOpen, topModal } from '../core/overlay.js';
 import { api } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { app } from '../core/state.js';
@@ -28,7 +29,8 @@ export async function openStory() {
   if (!story.history.length) return toast('The story has not begun yet');
   story.history.forEach((x) => normScene(x.scene));
   storyAt = story.history.length - 1;
-  $('#story').hidden = false;
+  openOverlay('story', { modal: true, keep: true, onEscape: closeStory, onClose: stopPlay }); // over everything: Escape closes it
+  $('#storyPlay').focus({ preventScroll: true }); // (not the button behind it that opened it)
   showFrame();
 }
 function showFrame() {
@@ -61,7 +63,18 @@ function playFrom(i) {
 /** Close the story so far (also when the story is left). */
 export function closeStory() {
   if (story) stopPlay();
-  $('#story').hidden = true;
+  if (overlayOpen('story')) closeOverlay('story');
+  else $('#story').hidden = true;
+}
+/** Its keys, while it is on top: ← and → turn the pages, Space plays or pauses — whichever button has the focus
+ * (Escape closes it: core/overlay.js). */
+function keys(ev) {
+  if (topModal() !== 'story' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const press = { ArrowLeft: '#storyPrev', ArrowRight: '#storyNext', ' ': '#storyPlay' }[ev.key];
+  if (!press) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  if (ev.type === 'keydown' && !(ev.repeat && ev.key === ' ')) $(press).click(); // (the keyup of Space would press the focused button too)
 }
 /** The viewer's buttons. */
 export function initViewer() {
@@ -85,5 +98,7 @@ export function initViewer() {
     playFrom(storyAt >= story.history.length - 1 ? 0 : storyAt);
   };
   $('#storyClose').onclick = closeStory;
+  document.addEventListener('keydown', keys, true);
+  document.addEventListener('keyup', keys, true);
   $('#storySave').onclick = () => download(`twofold-${app.code}.json`, JSON.stringify(story, null, 1));
 }

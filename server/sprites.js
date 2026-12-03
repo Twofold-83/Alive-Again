@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PUBLIC } from './config.js';
 import { SPRITE_WIDTH } from '../public/shared/scene-model.js';
+import { readName, theName, cap } from '../public/shared/names.js';
 
 let index;
 /** The categories of the library, or none when there is no library. */
@@ -24,4 +25,27 @@ export function loadSpriteWidths() {
       SPRITE_WIDTH.set('p:' + i.slug, i.w || 16);
       if (i.v && i.v.side) SPRITE_WIDTH.set('p:' + i.slug + '|side', i.v.side[0]);
     }
+}
+
+let described; // slug -> the description of a library sprite
+/** What a library sprite is called, as the browser calls it (shared/names.js): 'p:hospital-cot-child' -> 'Hospital
+ * cot'; a sprite the index does not know goes by the words of its id; '' for anything else. */
+export function libName(asset) {
+  if (!/^p:/.test(asset || '')) return '';
+  if (!described) described = new Map(spriteIndex().flatMap((c) => c.items.map((i) => [i.slug, i.name])));
+  const slug = asset.slice(2);
+  return readName(described.get(slug), slug) || cap(slug.replace(/-/g, ' '));
+}
+/** A thing in a sentence: its own name, else what it looks like — 'the ghoul', 'the figure' (a paper doll), a picture
+ * of the story's own by the name it was given (room.assets). 'it' when nothing is known. */
+export function thingName(e, room) {
+  if (!e) return 'it';
+  if (e.name) return e.name;
+  const a = e.asset || '';
+  if (a.startsWith('d:')) return 'the figure';
+  if (a.startsWith('c:')) {
+    const own = room && (room.assets || []).find((x) => 'c:' + x.id === a);
+    return theName(String((own && own.name) || '').replace(/^My (object|character)$/, '$1')) || 'it'; // (a drawing nobody named: "the object", not "the my object")
+  }
+  return theName(libName(a)) || 'it';
 }

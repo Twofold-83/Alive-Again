@@ -38,6 +38,7 @@ function onKey(e) {
     if (dir) {
       const i = held.indexOf(dir);
       if (i >= 0) held.splice(i, 1);
+      if (D.tap && D.tap.dir === dir) D.tap.until = D.clock + 0.25; // let go before it took a step (a quick tap, between two frames): it still takes one
     }
     return;
   }
@@ -52,6 +53,7 @@ function onKey(e) {
       const i = held.indexOf(dir);
       if (i >= 0) held.splice(i, 1);
       held.push(dir);
+      D.tap = { dir, until: 0 };
     }
   } else if (!e.repeat) D.want[actn] = D.clock + 0.22;
 }

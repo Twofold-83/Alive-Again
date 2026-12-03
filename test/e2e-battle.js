@@ -39,6 +39,13 @@ suite('E2E-BATTLE', 3134, async (t) => {
   await p.click('#battleStart');
   await x.end();
   await side('Player');
+  /* while the turn that starts it still plays, nothing of the fight is shown: no bars, no commands to press in vain */
+  const opening = await p.evaluate(() => ({
+    cut: /\bcut\b/.test(document.querySelector('#stage').className),
+    cmds: document.querySelectorAll('.battlecmds button').length,
+    foot: document.querySelector('#foot').textContent,
+  }));
+  if (opening.cut) assert.deepEqual([opening.cmds, /The battle begins/.test(opening.foot)], [0, true], 'the battle begins when the stage shows it');
   await x.cutDone();
   /* the Player is locked into the fight: only the battle's commands */
   assert.equal(await p.locator('#foot input').count(), 0, 'no speaking, no free action');
@@ -150,6 +157,35 @@ suite('E2E-BATTLE', 3134, async (t) => {
     'the health bars are gone',
   );
   assert.equal(await p.locator('#battleBox').count(), 0, 'and so are the battle panels');
+  await x.cutDone();
+  assert.equal(await p.locator('#stage .ent.hero .hp').evaluate((el) => getComputedStyle(el).display), 'none', 'the hero’s bar is for battles');
+
+  /* a hero left with no health (a lost fight): the Director is told, and gives it back before the next battle */
+  await p.evaluate(async () => {
+    const { app } = await import('/core/state.js');
+    app.draft.entities.find((e) => e.id === app.draft.heroId).hp = 0;
+  });
+  await x.add('ghoul');
+  await x.done();
+  await x.opt('Battle');
+  await p.click('#panel > .grid button >> nth=0');
+  await p.click('[data-level=veryeasy]');
+  assert.match(await p.textContent('#btHealth'), /no health left/);
+  assert(await p.isDisabled('#battleStart'), 'no battle with a hero who cannot stand');
+  await p.click('#btHeal');
+  await p.waitForSelector('#battleStart:not([disabled])');
+  assert.equal(await p.locator('#btHealth').count(), 0, 'health is full again');
+  await p.click('#battleStart');
+  await x.end();
+  await side('Player');
+  await x.cutDone();
+  assert.match(await p.textContent('#battleHud .bar.hero'), /10 \/ 10/, 'the battle begins, the hero at full health');
+  /* called off: the panel says so, not "decided" */
+  await p.click('#liveOff');
+  await p.click('#askYes');
+  await p.waitForFunction(() => /called off/.test((document.querySelector('#liveCard h3') || {}).textContent || ''));
+  await x.cutDone();
+  await side('Director');
 
   /* ---- two people, two screens: the Director watches every blow as it falls, and keeps a hand on the fight ---- */
   {

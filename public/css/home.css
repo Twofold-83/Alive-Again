@@ -62,11 +62,17 @@ h1 {
   color: #928ba7;
   animation: breathe 2.4s ease-in-out infinite;
 }
-#homeSound {
+/* sound and the screen filter, in the corner as in a story's top bar */
+#home > .homecorner {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: var(--z-raised);
+  display: flex;
+  gap: 8px;
+}
+.homecorner button {
+  white-space: nowrap;
 }
 .homebox {
   flex: 1 1 0;
@@ -273,7 +279,4 @@ button.big small {
   #newBtns {
     grid-template-columns: 1fr;
   }
-}
-#lookPick {
-  max-width: 300px;
 }

@@ -2,10 +2,10 @@
 import { h, $, day, toast } from '../core/dom.js';
 import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
+import { ask } from '../core/ask.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { kept, initKept, savedGame, getPictures, syncWith, campaignEntry } from '../core/kept.js';
-import { ask } from '../core/ask.js';
 import { keepCampaignFile } from '../story/library.js';
 import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
@@ -309,7 +309,16 @@ async function join(c, quiet) {
   errEl.textContent = '';
   try {
     await initKept();
-    await api(`/api/rooms/${c}/join`, { token: app.token, name: myName() });
+    const { role } = await api(`/api/rooms/${c}/join`, { token: app.token, name: myName() });
+    /* both seats are taken: told before going in, unless the invite has said so already (nothing is kept of a watcher
+     * who goes back) */
+    if (
+      role === 'spectator' &&
+      !quiet &&
+      watchTold !== c &&
+      !(await ask('Both seats of this story are taken. Watch it instead?', { yes: 'Watch', no: 'Back' }))
+    )
+      return;
     enter(c);
   } catch (e) {
     const msg = e.status === 404 ? 'No story with that code' : e.message;
@@ -471,6 +480,8 @@ export function boot() {
   $('#joinBtn').classList.add('primary');
   watchOnlyNote(c);
 }
+/** The code of the story whose invite has said that whoever joins it watches (Join then asks nothing more). */
+let watchTold = '';
 /** The invite says so when the story has no side left to take: whoever joins it watches. */
 async function watchOnlyNote(c) {
   const s = await fetch(`/api/rooms/${c}/summary?token=${encodeURIComponent(app.token)}`)
@@ -486,6 +497,7 @@ async function watchOnlyNote(c) {
           ? 'is played against the computer — you can watch it'
           : 'has its Director and its Player — you can watch it';
   $('#invite').textContent = `Story ${c} ${what}. Tap Join to watch.`;
+  watchTold = c;
 }
 
 /** The start screen comes alive: its buttons, the name kept from last time, spooky music. */

@@ -8,9 +8,15 @@ const path = require('path');
 const { loadPlans } = require('./index.js');
 const by = {};
 for (const p of loadPlans()) for (const e of p.fits) (by[e] = by[e] || []).push(p.slug);
+/* written the way prettier writes it (printWidth 150): a key and its list on one line while they fit, else the list
+ * on the next line — but a very short key (under 5 letters) always keeps its list beside it, as prettier does */
 const body = Object.keys(by)
   .sort()
-  .map((e) => `  ${/^[a-z]+$/.test(e) ? e : `'${e}'`}: '${by[e].sort().join(' ')}',`)
+  .map((e) => {
+    const key = /^[a-z]+$/.test(e) ? e : `'${e}'`,
+      list = `'${by[e].sort().join(' ')}',`;
+    return 2 + key.length + 2 + list.length <= 150 || key.length < 5 ? `  ${key}: ${list}` : `  ${key}:\n    ${list}`;
+  })
   .join('\n');
 fs.writeFileSync(
   path.join(__dirname, '..', '..', '..', 'public', 'shared', 'ordinary-fits.js'),

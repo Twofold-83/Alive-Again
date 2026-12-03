@@ -127,7 +127,7 @@ export function message() {
   }
 }
 
-/** The card over the game while the castle is built, for whoever is not building it. */
+/** The card over the game while the castle is built, for whoever is not building it (how to play is in the side panel). */
 export function waitingCard() {
   if (soloHero())
     return [
@@ -146,14 +146,15 @@ export function waitingCard() {
         },
         'Enter the castle ▶',
       ),
-      controls(),
     ];
   return [
     h('h2', {}, 'The Overlord is building the castle…'),
     h('p', {}, `${D.S.names.director} is laying traps, hiding keys and feeding the monsters.`),
-    D.S.you === 'player' ? controls() : null,
   ];
 }
+
+/** "1 room", "3 rooms", "0 coins". */
+const count = (n, what) => `${n || 0} ${what}${n === 1 ? '' : 's'}`;
 
 /** The card when the game is over: who won, how it went, and what next. */
 export function overCard() {
@@ -165,7 +166,14 @@ export function overCard() {
   return [
     h('h2', {}, heroWon ? 'The hero takes the crown!' : 'The castle claims another hero'),
     h('p', {}, mine == null ? '' : mine ? 'You win!' : 'You lose — this time.'),
-    st && h('p', { class: 'dim' }, `${s.kills || 0} monsters slain · ${s.rooms || 0} rooms explored · ${st.hero.coins} coins · level ${st.hero.lvl}`),
+    st &&
+      h(
+        'p',
+        { class: 'dim' },
+        [count(s.kills, 'monster') + ' slain', count(s.rooms, 'room') + ' explored', count(st.hero.coins, 'coin'), `level ${st.hero.lvl}`]
+          .map((x) => x.replace(/ /g, '\u00a0')) // each piece kept on one line
+          .join(' · '),
+      ),
     isLord()
       ? again('Back to the castle workshop')
       : soloHero()

@@ -7,7 +7,19 @@ suite('E2E-DOLLS', 3133, async (t) => {
   const x = await t.open(),
     p = x.p;
   await p.goto(t.base);
-  assert.equal(await p.locator('#lookPick option').count(), 9, 'nine screen filters on the start screen');
+  /* the start screen has the same FX button and menu as a story's top bar */
+  await p.click('#homeFx');
+  assert.equal(await p.locator('#lookMenu button').count(), 9, 'nine screen filters on the start screen');
+  await p.click('[data-look=amber]');
+  assert(
+    await p.evaluate(() => document.body.classList.contains('look-amber') && !document.getElementById('lookMenu')),
+    'chosen, and the menu closes',
+  );
+  await p.click('#homeFx');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('#lookMenu').count(), 0, 'Escape closes it');
+  await p.click('#homeFx');
+  await p.click('[data-look=crt]');
   await x.start({ type: 'adventure', as: 'both' });
   const angle = (sel) => p.evaluate((s) => document.querySelector(s).style.transform, sel);
 
@@ -49,6 +61,37 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.mouse.down();
   await p.mouse.move(cvb.x + cvb.width * 0.7, cvb.y + cvb.height * 0.5, { steps: 5 });
   await p.mouse.up();
+  // what was drawn shows on its tab at once and can be taken back at once: the button, or Ctrl+Z
+  assert.equal(await p.isDisabled('#spriteUndo'), false, 'Undo is ready after the first stroke');
+  assert.equal(await p.locator('[data-pic=main] img').count(), 1, 'the tab shows the drawing at once');
+  const diagonal = () =>
+    p.evaluate(() => {
+      const cv = document.querySelector('#spriteCanvas'),
+        g = cv.getContext('2d'),
+        c = cv.width / 16;
+      let n = 0;
+      for (let i = 0; i < 16; i++) {
+        const d = g.getImageData(i * c + c / 2, i * c + c / 2, 1, 1).data;
+        if (d[0] + d[1] + d[2] > 300) n++; // the pen starts bone white, bright on the dark squares
+      }
+      return n;
+    });
+  await p.mouse.move(cvb.x + cvb.width * 0.03, cvb.y + cvb.height * 0.03);
+  await p.mouse.down();
+  await p.mouse.move(cvb.x + cvb.width * 0.97, cvb.y + cvb.height * 0.97, { steps: 2 }); // a quick stroke
+  await p.mouse.up();
+  assert.equal(await diagonal(), 16, 'a quick stroke is one unbroken line');
+  await p.keyboard.press('Control+z');
+  assert((await diagonal()) < 3, 'Ctrl+Z takes it back');
+  // Close (or Escape) asks before a drawing that is not saved is lost
+  await p.click('#spriteClose');
+  assert.match(await p.textContent('#askCard'), /not saved/);
+  await p.click('#askNo');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#askCard');
+  await p.keyboard.press('Escape'); // answers the question: no
+  await p.waitForSelector('#askCard', { state: 'detached' });
+  assert(await p.isVisible('#spriteCanvas'), 'still drawing');
   // its used picture: a second line, on the "used" tab
   await p.click('[data-pic=used]');
   await p.mouse.move(cvb.x + cvb.width * 0.3, cvb.y + cvb.height * 0.2);
@@ -102,6 +145,25 @@ suite('E2E-DOLLS', 3133, async (t) => {
   await p.click('#mutHead');
   await p.click('#mutArm');
   assert.equal(await p.locator('#dollmaker .poserstage .dpart.x').count(), 2);
+  const outside = () =>
+    p.evaluate(() => {
+      const box = document.querySelector('#dollmaker .poserstage').getBoundingClientRect();
+      return Math.max(
+        ...[...document.querySelectorAll('#dollmaker .poserstage .dpart')].map((d) => {
+          const b = d.getBoundingClientRect();
+          return Math.max(box.top - b.top, b.bottom - box.bottom, box.left - b.left, b.right - box.right);
+        }),
+      );
+    });
+  assert((await outside()) <= 1, 'the figure is shrunk to keep its mutations inside its box');
+  // every change can be taken back: Surprise me, then Ctrl+Z (or the Undo button)
+  const look = () => p.evaluate(() => [...document.querySelectorAll('#dollmaker .poserstage .dpart img')].map((i) => i.getAttribute('src')).join());
+  const mutant = await look();
+  await p.click('#dollRandom');
+  assert.notEqual(await look(), mutant);
+  await p.keyboard.press('Control+z');
+  assert.equal(await look(), mutant, 'Ctrl+Z gives the figure back');
+  assert(!(await p.isDisabled('#dollUndo')), 'and Undo can go further back');
   // drag the right arm up: it turns about the shoulder
   const arm = await p.locator('#dollmaker .dpart.ar').boundingBox();
   await p.mouse.move(arm.x + arm.width / 2, arm.y + arm.height * 0.8);
@@ -112,6 +174,9 @@ suite('E2E-DOLLS', 3133, async (t) => {
   assert.match(turned, /rotate\(-1\d\d(\.\d+)?deg\)/, 'dragging turns the arm: ' + turned);
   await p.click('#dollKeep');
   await p.waitForSelector('.castitem');
+  await p.waitForSelector('#dollKeep.done'); // (once the device has kept it)
+  assert.equal(await p.textContent('#dollKeep'), 'Kept in your cast', 'the button says so (no note over the buttons)');
+  assert.match(await p.innerText('.castitem'), /Remove/, 'a kept character says how to take it out of the cast');
   await x.shot('d-1-maker');
   await p.click('#dollAct0');
   await p.waitForSelector('.thingbtns');

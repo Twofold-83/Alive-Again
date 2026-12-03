@@ -2,8 +2,10 @@
  * one answer to "what is open?". Escape closes the top one that can be closed, the keyboard leaves the stage alone
  * behind a modal one, and a new turn or leaving the story closes whatever belonged to it.
  *
- *   openOverlay(id, { parent, modal, onEscape, closeOn, onClose, class })   -> the element (made once, then reused)
+ *   openOverlay(id, { parent, modal, onEscape, closeOn, onClose, class, keep })   -> the element (made once, then reused)
  *   closeOverlay(id, reason)   closeAll(reason)   overlayOpen(id)   topModal()
+ *
+ * keep: the element is written into the page (index.html): closing hides it instead of taking it away.
  *
  * parent 'stage' puts it over the stage, which shows through; anything else puts it on black over everything. */
 import { h, dropToast } from './dom.js';
@@ -41,7 +43,8 @@ export function closeOverlay(id, reason = '') {
   const o = open.get(id);
   open.delete(id);
   const el = (o && o.el) || document.getElementById(id);
-  if (el) el.remove();
+  if (el && o && o.keep) el.hidden = true;
+  else if (el) el.remove();
   if (o && o.onClose) o.onClose(reason);
 }
 

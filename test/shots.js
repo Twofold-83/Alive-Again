@@ -18,7 +18,7 @@ if (!out) {
 }
 fs.mkdirSync(out, { recursive: true });
 
-const SEED = fs.readFileSync(path.join(__dirname, 'seed-random.js'), 'utf8').match(/function seeded[\s\S]*?\n}\n/)[0];
+const SEED = fs.readFileSync(path.join(__dirname, 'seeded.js'), 'utf8').match(/function seeded[\s\S]*?\n}\n/)[0];
 const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
 
 (async () => {

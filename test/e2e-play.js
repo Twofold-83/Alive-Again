@@ -5,6 +5,16 @@ const { suite } = require('./lib');
 suite('E2E-PLAY', 3123, async (t) => {
   const D = await t.open(),
     P = await t.open();
+  /* a story started as the Player: it waits for a Director, and every role can leave it from the top bar */
+  {
+    const Q = await t.open();
+    await Q.start({ as: 'player', name: 'Quinn' });
+    assert.match(await Q.p.textContent('#panel'), /Waiting for your Director.*the story begins as soon as they join/s);
+    assert.equal(await Q.p.locator('#top .who.turn').count(), 0, 'the empty Director seat is not shown as playing');
+    await Q.p.click('#exitBtn');
+    await Q.p.waitForSelector('#home:not([hidden])');
+    await Q.p.context().close();
+  }
   const code = await D.start({ as: 'director', name: 'Mia' });
   assert.equal(await D.p.locator('#titleArt, .subtitle').count(), 0, 'the start screen has no four-armed boy any more');
   assert.match(code, /^[A-Z]{5}$/);
@@ -31,6 +41,32 @@ suite('E2E-PLAY', 3123, async (t) => {
   // the Player joins by link and sees nothing of the draft
   await P.join(code, 'Sam');
   await P.p.waitForSelector('#foot .status');
+  /* a third person: told that both seats are taken (by the invite, or by a question when the code is typed in), then
+     watches — with a card that says who plays — and can leave */
+  {
+    const V = await t.open();
+    await V.p.goto(t.base);
+    await V.p.fill('#name', 'Vic');
+    await V.p.fill('#joinCode', code);
+    await V.p.click('#joinBtn');
+    await V.p.waitForSelector('#askCard');
+    assert.match(await V.p.textContent('#askCard'), /Both seats of this story are taken/);
+    await V.p.click('#askYes');
+    await V.p.waitForSelector('#game:not([hidden])');
+    await V.p.context().close();
+    const W = await t.open();
+    await W.p.goto(`${t.base}/#${code}`);
+    await W.p.waitForFunction(() => /has its Director and its Player — you can watch it/.test(document.querySelector('#invite').textContent));
+    await W.p.fill('#name', 'Wes');
+    await W.p.click('#joinBtn');
+    await W.p.waitForSelector('#game:not([hidden])');
+    assert.equal(await W.p.locator('#askCard').count(), 0, 'the invite has said so: Join asks nothing more');
+    await W.p.waitForFunction(() => /You are watching/.test(document.querySelector('#panel').textContent));
+    assert.match(await W.p.textContent('#panel'), /Mia directs and Sam plays the hero/);
+    await W.p.click('#exitBtn');
+    await W.p.waitForSelector('#home:not([hidden])');
+    await W.p.context().close();
+  }
   await P.p.waitForSelector('#titleScreen:not([hidden])');
   assert.match(await P.p.textContent('#titleScreen'), /The Dark Forest.*Find the way out/s);
   assert.match(await P.p.textContent('#howto'), /Be kind to wizards/);
@@ -139,8 +175,22 @@ suite('E2E-PLAY', 3123, async (t) => {
     null,
     { timeout: 15000 },
   );
-  // the story so far
+  // the story so far: the arrow keys turn its pages, Space plays and pauses, Escape closes it
   await P.p.click('#top button[aria-label="Story so far"]');
   await P.p.waitForSelector('#story:not([hidden])');
   assert.match(await P.p.textContent('#storyCap'), /Page 3 of 3/);
+  await P.p.keyboard.press('ArrowLeft');
+  assert.match(await P.p.textContent('#storyCap'), /Page 2 of 3/);
+  await P.p.keyboard.press('ArrowRight');
+  assert.match(await P.p.textContent('#storyCap'), /Page 3 of 3/);
+  await P.p.keyboard.press('Space');
+  assert.equal(await P.p.textContent('#storyPlay'), 'Pause');
+  await P.p.keyboard.press('Space');
+  assert.equal(await P.p.textContent('#storyPlay'), '▶ Play');
+  await P.p.keyboard.press('Escape');
+  await P.p.waitForSelector('#story', { state: 'hidden' });
+  await P.p.click('#top button[aria-label="Story so far"]'); // and it opens again
+  await P.p.waitForSelector('#story:not([hidden])');
+  await P.p.click('#storyClose');
+  await P.p.waitForSelector('#story', { state: 'hidden' });
 });

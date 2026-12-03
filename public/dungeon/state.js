@@ -39,6 +39,7 @@ export const D = {
   swingAt: 0,
   lastKey: 0,
   held: [], // arrow keys held down, the newest last
+  tap: null, // the arrow key pressed last, until it has taken a step: { dir, until } — let go before that, it still takes one
   want: {}, // an action key pressed a moment ago: tried again until it works or the moment passes
   queue: [], // turn-based: the hero's next moves
   disp: new Map(), // where things are drawn while they glide from tile to tile

@@ -11,6 +11,7 @@ suite('E2E-RPG', 3131, async (t) => {
   await P.join(code, 'Link-ish');
   await P.p.waitForSelector('#rpgCard:not([hidden])');
   assert.match(await P.p.textContent('#rpgCard'), /building the castle/);
+  assert.equal(await P.p.locator('#rpg .rkeys:visible').count(), 1, 'how to play is shown once (in the side panel)');
   // the Overlord edits: paints a slime into the start room, picks turn-based and back
   const before = await D.rpg('JSON.stringify(def)');
   await D.p.click('[data-tool="1"]');
@@ -69,6 +70,8 @@ suite('E2E-RPG', 3131, async (t) => {
   });
   await P.p.waitForSelector('#rpgCard:not([hidden])');
   assert.match(await P.p.textContent('#rpgCard'), /You lose/);
+  const rooms = await P.rpg('st.stats.rooms');
+  assert.match(await P.p.textContent('#rpgCard'), new RegExp(`${rooms}\\s${rooms === 1 ? 'room' : 'rooms'}\\sexplored`), 'one room, two rooms');
   await D.p.waitForSelector('#rpgAgain');
   assert.match(await D.p.textContent('#rpgCard'), /You win/);
   await D.p.click('#rpgAgain');
@@ -85,21 +88,23 @@ suite('E2E-RPG', 3131, async (t) => {
   await H.p.waitForSelector('#rpgTurnInfo');
   assert.equal(await H.rpg('st.mode'), 'turn');
   assert.equal(await H.rpg('st.turn.ap'), 5);
-  // a step with the arrow keys (the first way that is open), then swings of the sword for the rest of the turn
-  const acted = (ap) => H.until(() => H.rpg(`st.turn.ap !== ${ap} || st.turn.who !== 'hero'`), { timeout: 1500, what: 'the hero to act' });
+  // a step with the arrow keys (the first way that is open), then swings of the sword for the rest of the turn; each
+  // press is waited for until the game has carried it out (however busy the machine), then the next one comes
+  const handled = () => H.until(() => H.rpg('window.rpgDebug.queued === 0'), { timeout: 20000, what: 'the move to be carried out' });
   let stepped = false;
   for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown']) {
     const ap = await H.rpg('st.turn.ap');
     await H.p.keyboard.press(k);
-    if ((stepped = await acted(ap).catch(() => false))) break; // a wall: a step that costs nothing
+    await handled();
+    if ((stepped = (await H.rpg('st.turn.ap')) !== ap)) break; // a wall: a step that costs nothing
   }
   assert(stepped, 'the hero took a step');
   assert.equal(await H.rpg('st.turn.ap'), 4);
-  while (await H.rpg("st.turn.who === 'hero'")) {
-    const ap = await H.rpg('st.turn.ap');
+  for (let i = 0; i < 8 && (await H.rpg("st.turn.who === 'hero'")); i++) {
     await H.p.click('#rpgSword');
-    await acted(ap);
+    await handled();
   }
+  assert.equal(await H.rpg("st.turn.who === 'hero' && st.turn.ap === 4"), false, 'the sword swings used up the turn');
   await H.p.waitForFunction(() => window.rpgDebug.st.turn.who === 'hero' && window.rpgDebug.st.turn.ap === 5 && window.rpgDebug.st.t > 1, null, {
     timeout: 8000,
   }); // the Overlord took its turn

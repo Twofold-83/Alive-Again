@@ -114,7 +114,7 @@
   position: absolute;
   left: 50%;
   top: -0.5em;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--nudge, 0px)));
   font: 800 0.5em/1 var(--font);
   text-shadow:
     0 0 3px var(--black),
@@ -127,14 +127,14 @@
 }
 @keyframes floatup {
   from {
-    transform: translate(-50%, 0.4em);
+    transform: translate(calc(-50% + var(--nudge, 0px)), 0.4em);
     opacity: 0;
   }
   15% {
     opacity: 1;
   }
   to {
-    transform: translate(-50%, -0.9em);
+    transform: translate(calc(-50% + var(--nudge, 0px)), -0.9em);
     opacity: 0;
   }
 }
@@ -956,16 +956,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
   padding: 8%;
+  overflow-y: auto; /* a long title screen scrolls inside the stage, never over the page */
   text-align: center;
   background: radial-gradient(ellipse at 50% 40%, #272530, var(--bg));
+}
+/* centred while it fits; from the top when it does not (justify-content: center would cut its top off) */
+#titleScreen > :first-child {
+  margin-top: auto;
+}
+#titleScreen > :last-child {
+  margin-bottom: auto;
 }
 #titleScreen h2 {
   margin: 0;
   font: 700 58px/1.1 var(--font);
   letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+#titleScreen.long h2 {
+  font-size: 40px;
 }
 #titleScreen p {
   margin: 0;
@@ -1011,6 +1022,9 @@
   height: calc(var(--dp) * 33);
   vertical-align: bottom;
   flex: none;
+}
+.doll.fit {
+  font-size: calc(1em * var(--fit, 1)); /* shrunk to keep its mutations inside the box it is shown in (dolls.js fitDoll) */
 }
 .dpart {
   position: absolute;
@@ -1648,21 +1662,21 @@
 }
 @keyframes floatcrit {
   from {
-    transform: translate(-50%, 0.2em) scale(2.2);
+    transform: translate(calc(-50% + var(--nudge, 0px)), 0.2em) scale(2.2);
     opacity: 0;
   }
   12% {
-    transform: translate(-50%, -0.2em) scale(0.9);
+    transform: translate(calc(-50% + var(--nudge, 0px)), -0.2em) scale(0.9);
     opacity: 1;
   }
   22% {
-    transform: translate(-50%, -0.35em) scale(1.15);
+    transform: translate(calc(-50% + var(--nudge, 0px)), -0.35em) scale(1.15);
   }
   80% {
     opacity: 1;
   }
   to {
-    transform: translate(-50%, -1em) scale(1);
+    transform: translate(calc(-50% + var(--nudge, 0px)), -1em) scale(1);
     opacity: 0;
   }
 }

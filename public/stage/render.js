@@ -304,6 +304,7 @@ export function renderStage(root, scene, o = {}) {
     return { x: p.x + e.tie.dx * p.scale * (faces(p) ? -1 : 1), y: p.y + e.tie.dy * p.scale, held: p };
   };
   const live = new Set(),
+    fresh = [], // numbers that just came up over a head: [element, where its figure stands]
     inside = new Map(), // tied things: drawn inside what carries them { held, hand, front }
     floatOf = new Map(),
     named = new Map(); // where the name of each named thing goes
@@ -364,14 +365,16 @@ export function renderStage(root, scene, o = {}) {
     put(fxw.firstChild, 'scale', faces(e) !== !!(at.held && !at.hand && faces(at.held)) ? '-1 1' : ''); // mirrored at once: nobody is seen turning round (a hand mirrors what it holds)
     if (name && !heroHolds(at)) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
     setText(emote, e.emote || '');
-    put(hp, 'display', e.hp == null ? 'none' : 'block');
-    if (e.hp != null) put(hp.firstChild, 'width', clamp((e.hp / (e.maxHp || 1)) * 100, 0, 100) + '%');
+    const bar = e.hp != null && (e.id !== scene.heroId || !!scene.battle); // the hero's health shows over the head in a battle only (the inventory has it)
+    put(hp, 'display', bar ? 'block' : 'none');
+    if (bar) put(hp.firstChild, 'width', clamp((e.hp / (e.maxHp || 1)) * 100, 0, 100) + '%');
     const f = floatOf.get(e.id),
       ft = f ? f.text : '';
     if (fl.textContent !== ft) {
       fl.textContent = ft;
       fl.style.color = f ? f.c : '';
       fl.className = f && f.big ? 'float big' : 'float'; // a critical or heavy blow, with Dramatic Battle Effects
+      if (ft && !at.held) fresh.push([fl, at.x]);
     }
     if (at.hand) {
       /* in a hand: placed in the hand's socket (core/dolls.js) */
@@ -400,6 +403,7 @@ export function renderStage(root, scene, o = {}) {
     put(el, 'fontSize', spriteFont(e.scale));
     if (at.held) inside.set(e.id, { held: at.held.id, hand: at.hand && e.tie.hand, front: e.tie.front });
   }
+  keepFloatsIn(root, fresh, camView);
   /* names: of whatever the pointer is over, and of everything the Player may choose from */
   root._named = named;
   root._hot = o.hot || null;
@@ -593,6 +597,17 @@ function drawLights(root, st, scene, spot, faces) {
     });
 }
 
+/** A number over a head (a blow, a heal) stays on the stage, as speech bubbles do: near an edge it is pushed in
+ * (--nudge, in the world's pixels; the camera's zoom is the one it is moving to, so a swoop does not throw it off). */
+function keepFloatsIn(root, fresh, view) {
+  const W = root.clientWidth;
+  for (const [fl, x] of fresh) {
+    const half = (fl.offsetWidth * view.zoom * 1.15) / 2, // (a big one swells to 1.15 on its way up)
+      mid = (worldToScreen(view, x, 0).x / 100) * W,
+      push = Math.max(0, 4 + half - mid) - Math.max(0, mid + half - (W - 4));
+    fl.style.setProperty('--nudge', `${push / view.zoom}px`);
+  }
+}
 /** Place speech bubbles: always fully on the stage, clear of the narration, and not on top of each other. */
 function layoutBubbles(root, layer, narrEl) {
   if (!layer.children.length) return;

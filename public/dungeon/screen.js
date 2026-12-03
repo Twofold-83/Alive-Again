@@ -146,6 +146,9 @@ window.rpgDebug = {
   get def() {
     return D.def;
   },
+  get queued() {
+    return D.queue.length; // turn-based: moves pressed and not yet carried out
+  },
 }; // for the tests and for the curious
 export function rpgInit() {
   const cv = $('#rpgCanvas');

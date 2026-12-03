@@ -1061,6 +1061,7 @@ async function randomScene() {
     app.draft.entities = [...place.entities, ...(me ? [me] : [])];
     Object.assign(app.draft, {
       backdrop: place.backdrop,
+      level: place.level || null, // the place's own room (none: its backdrop alone)
       mood: place.mood,
       weather: place.weather,
       card: place.card,
