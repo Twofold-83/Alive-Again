@@ -163,6 +163,14 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert.doesNotMatch(hints, /click/i);
   await inView('#foot button.go');
   await fits('player');
+  /* the Player's main buttons, two to a row, are all in sight over the turn's button without scrolling */
+  {
+    const end = await p.locator('#foot .endrow').boundingBox();
+    for (const sel of ['#sayInput', '#freeAction', '#actionsBtn', '#invBtn', '#walkBtn']) {
+      const b = await p.locator(sel).boundingBox();
+      assert(b && b.y >= 0 && b.y + b.height <= end.y + 1, `${sel} is in sight over End turn (${b && b.y + b.height} > ${end.y})`);
+    }
+  }
   await p.tap('#walkBtn');
   const st2 = await p.locator('#stage').boundingBox();
   await p.touchscreen.tap(st2.x + st2.width * 0.8, st2.y + st2.height * 0.8);

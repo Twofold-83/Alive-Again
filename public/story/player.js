@@ -216,7 +216,7 @@ function freeAction() {
   const adventure = isAdventure();
   return h('input', {
     id: 'freeAction',
-    placeholder: adventure ? 'Free Action… (instead of an action)' : 'Free Action… (“open the drawer”)',
+    placeholder: isPhone() ? 'Free Action…' : adventure ? 'Free Action… (instead of an action)' : 'Free Action… (“open the drawer”)', // (a phone: beside Say)
     maxlength: 160,
     value: app.draft.action,
     enterkeyhint: 'done',
@@ -400,6 +400,8 @@ function invButton() {
   if (!isAdventure() && !app.S.rules.modules.inventory) return null;
   return h('button', { id: 'invBtn', class: 'grow', onclick: () => openInventory(rebuild) }, `Inventory (${app.draft.sheet.inv.length})`);
 }
+/** Two side by side (on a phone: Say beside Free Action, Inventory beside Walk); one alone takes the row. */
+const pair = (a, b) => (a && b ? h('div', { class: 'row pair' }, a, b) : a || b);
 function playerFoot() {
   const me = hero(app.draft),
     mode = playerMode(),
@@ -423,6 +425,9 @@ function playerFoot() {
       end(!app.draft.choices.includes(app.draft.action) || must),
     ];
   if (mode === 'limited' && app.draft.ask) return [ask.node, sayInput(me), app.draft.ask.kind === 'place' ? null : walk, end(must)]; // do exactly what was asked
+  if (isPhone())
+    /* a phone: the main buttons first, two to a row, so that all are in sight over the turn's button; the looks after them */
+    return [ask.node, choices && choiceChips(), pair(sayInput(me), freeAction()), aim, doll, pair(invButton(), walk), me && emoteChips(me), end()];
   return [ask.node, choices && choiceChips(), me && emoteChips(me), sayInput(me), freeAction(), aim, doll, invButton(), walk, end()];
 }
 export function buildFoot() {

@@ -281,16 +281,25 @@ body.phone #foot {
 }
 body.phone #right.pl #foot {
   position: static;
-  order: -1;
+  order: -2;
   margin-top: 0;
   box-shadow: none;
   border-top: 0;
   border-bottom: 1px solid var(--line);
   padding-bottom: 0;
 }
+/* the variables shown to the Player come after their buttons (the buttons first, in sight over End turn) */
 body.phone #right.pl #pvars {
-  order: -2;
+  order: -1;
   padding: 8px 10px 0;
+}
+/* two to a row (story/player.js playerFoot): Say beside Free Action, Inventory beside Walk */
+body.phone #foot .pair {
+  align-items: stretch;
+}
+body.phone #foot .pair > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 body.phone #right.pl #foot > :last-child {
   position: sticky;
@@ -1274,6 +1283,11 @@ body.phone .abar .ab3 button {
 body.phone .abar.ab-wide .abverbs {
   font-size: 0.88em;
 }
+/* Classic wide's usual ten verbs in two rows on a phone, as Classic verbs, so that Say and Free Action keep a place in
+   the tools (more than ten keep three rows) */
+body.phone .abar.ab-wide .abverbs.ab3:not(:has(> :nth-child(11))) {
+  grid-template-rows: repeat(2, auto);
+}
 body.phone .abar.ab-grid .abbody,
 body.phone .abar.ab-row .abbody {
   flex-direction: column;
@@ -1336,6 +1350,14 @@ body.phone .abar .abverbs.abcol {
 }
 body.phone .abar .abcol button {
   text-align: center;
+}
+/* under the stage five to a row, two rows as Classic verbs, so that Say, Free Action and End turn keep a place in the
+   tools */
+body.phone #actionDock .abar .abverbs.abcol {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+body.phone #actionDock .abar .abcol button {
+  padding: 0 4px;
 }
 body.phone .abar.ab-side .abslots {
   grid-auto-flow: column;

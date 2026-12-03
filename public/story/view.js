@@ -73,7 +73,7 @@ function panelKey() {
     d = (myTurn() || app.bench) && app.draft;
   return [
     S.you,
-    isPhone(), // (a phone puts the Director's steps in the footer: story/player.js buildFoot)
+    isPhone(), // (a phone puts the Director's steps in the footer, the Player's buttons two to a row: story/player.js)
     app.bench && app.bench.sceneId, // another stage on the workbench (story/bench.js)
     S.turn,
     S.whose,
