@@ -25,7 +25,7 @@
  */
 import { allItems, assetLabel, plainName } from '../core/catalog.js';
 import { inStory } from '../build/spriteed.js';
-import { h, clamp, add } from '../core/dom.js';
+import { h, clamp, add, taps } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
 import { SCREENS, PICKS, TOOLS } from './screens/index.js';
 import { makeUi } from './screens/ui.js';
@@ -430,7 +430,7 @@ export function buildGuided(p, c) {
         'div',
         { class: 'ghead' },
         h('button', { class: 'gback', onclick: back, 'aria-label': 'Back' }, '◀ Back'),
-        h('div', {}, h('b', {}, title), sub && h('small', {}, sub)),
+        h('div', {}, h('b', {}, title), sub && h('small', {}, typeof sub === 'string' ? taps(sub) : sub)),
       ),
     );
   const opt = (icon, label, hint, fn, on) =>

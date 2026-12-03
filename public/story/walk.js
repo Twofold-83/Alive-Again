@@ -1,5 +1,5 @@
 /* What the Player does on the stage: walking (once per turn), answering what the Director asked, verbs on active objects. */
-import { clamp, h, add, toast } from '../core/dom.js';
+import { clamp, h, add, toast, taps } from '../core/dom.js';
 import { findWalk, sample } from '../stage/level.js';
 import { hero, heroStart, heroTurn, app, isAdventure, playerMode } from '../core/state.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
@@ -10,7 +10,6 @@ import { audio } from '../core/audio.js';
 import { walkable, called, withinReach } from '../shared/scene-model.js';
 import { render } from './redraw.js';
 import { openTalk } from './dialogue-ui.js';
-import { isPhone } from '../shell/device.js';
 import { actionUi } from './actionbar.js';
 import { verbName } from '../shared/actionui.js';
 
@@ -195,8 +194,7 @@ export function note(title, text) {
   let pressed = false;
   box.onpointerdown = () => (pressed = true);
   box.onclick = () => pressed && closeNote();
-  const touch = isPhone() || matchMedia('(pointer: coarse)').matches;
-  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, touch ? 'tap to close' : 'click to close'));
+  box.replaceChildren(h('b', {}, title), h('p', {}, text), h('small', {}, taps('click to close')));
   noteTimer = setTimeout(closeNote, Math.min(14000, 3500 + 55 * (title.length + text.length)));
 }
 export function closeNote() {

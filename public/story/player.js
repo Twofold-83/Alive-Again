@@ -6,7 +6,7 @@
  */
 import { isDoll, poseEditor, heldPlace, dollSocket } from '../core/dolls.js';
 import { assetUrl } from '../core/catalog.js';
-import { h, $ } from '../core/dom.js';
+import { h, $, taps } from '../core/dom.js';
 import { openCheck, checkOpen } from './dice.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { battleBox } from './battle-ui.js';
@@ -39,7 +39,7 @@ function showPicture(ask) {
     h('img', { src: assetUrl(app.code, ask.image), alt: '' }),
     ask.text ? h('p', {}, ask.text) : '',
     ask.narr ? narr : '',
-    h('small', {}, 'Click to go on'),
+    h('small', {}, taps('Click to go on')),
   );
   /* the narration is typed out, as on the stage */
   const text = ask.narr || '';
@@ -278,7 +278,7 @@ function actionBar(verbs, name) {
       uiToggle(
         { id: 'actionsBtn', class: 'grow' + (open ? ' on' : '') },
         app.ui.verb
-          ? `${name(app.ui.verb)} — now click on the stage…`
+          ? taps(`${name(app.ui.verb)} — now click on the stage…`)
           : app.draft.point
             ? pointText({ ...app.draft, point: { ...app.draft.point, verb: name(app.draft.point.verb) } })
             : 'Actions',
@@ -315,7 +315,7 @@ function walkButton() {
         render();
       },
     },
-    app.ui.walkMode ? 'Click on the stage where to go…' : 'Walk',
+    app.ui.walkMode ? taps('Click on the stage where to go…') : 'Walk',
   );
 }
 /** A paper-doll hero: "Act" opens the poses and feelings. How the hero looks is the Director's to decide. */

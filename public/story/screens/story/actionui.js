@@ -4,7 +4,7 @@
  * carried show in it, and which actions are offered, in what order and under what names. A live preview on top plays
  * like the real thing: pick an action, click the chest.
  */
-import { h } from '../../../core/dom.js';
+import { h, taps } from '../../../core/dom.js';
 import { glyphNode } from '../../../core/picture.js';
 import {
   STYLES,
@@ -161,7 +161,7 @@ function previewParts(code, ui, redraw) {
           h(
             'button',
             { class: 'grow' + (P.verb ? ' on' : ''), onclick: () => set({ folder: P.folder ? '' : 'open' }) },
-            P.verb ? `${name(P.verb)} — now click on the stage…` : P.done || 'Actions',
+            P.verb ? taps(`${name(P.verb)} — now click on the stage…`) : P.done || 'Actions',
           ),
           P.folder &&
             h(

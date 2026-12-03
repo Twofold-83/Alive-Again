@@ -7,17 +7,19 @@
  * A widget never changes anything by itself: what a press does is the function handed to it, already wrapped
  * in edit() (a change to the turn), view() (only what the panel shows) or whatever the screen needs.
  */
-import { h } from '../../core/dom.js';
+import { h, taps } from '../../core/dom.js';
 import { assetUrl } from '../../core/catalog.js';
 import { glyphNode } from '../../core/picture.js';
 
 /** Class names from the parts that apply. */
 export const cls = (...xs) => xs.filter(Boolean).join(' ');
 
+/** Words for the eye: on a touch screen "click" reads "tap" (core/dom.js taps). */
+const read = (text) => (typeof text === 'string' ? taps(text) : text);
 /** A small dim label over a group of controls. */
-export const label = (text, props = {}) => h('small', { ...props, class: cls('dim', props.class) }, text);
+export const label = (text, props = {}) => h('small', { ...props, class: cls('dim', props.class) }, read(text));
 /** A line or two that explains what the controls above do. */
-export const note = (text, props = {}) => h('p', { ...props, class: cls('dim small', props.class) }, text);
+export const note = (text, props = {}) => h('p', { ...props, class: cls('dim small', props.class) }, read(text));
 
 /** An on/off button whose words say how it stands now: { id, on, yes, no, title, grow, onclick }. */
 export const toggle = ({ id, on, yes, no, title, grow, onclick }) =>

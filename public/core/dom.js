@@ -39,10 +39,19 @@ export function fmt(ms) {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+/** A touch screen (phone mode, or a finger for a pointer): a person taps there, where a mouse clicks. */
+export const touchScreen = () => document.body.classList.contains('phone') || matchMedia('(pointer: coarse)').matches;
+/** A hint as it reads on this screen: on a touch screen "click the stage" is "tap the stage" (a right click stays). */
+export const taps = (text) =>
+  touchScreen()
+    ? text.replace(/(right )?\b([Cc])lick(s|ed|ing)?\b/g, (m, right, c, end) =>
+        right ? m : `${c === 'C' ? 'T' : 't'}ap${{ s: 's', ed: 'ped', ing: 'ping' }[end] || ''}`,
+      )
+    : text;
 let toastTimer;
 export function toast(msg) {
   const t = $('#toast');
-  msg = String(msg);
+  msg = taps(String(msg));
   t.textContent = msg.charAt(0).toUpperCase() + msg.slice(1); // a sentence, whatever name it starts with
   t.hidden = false;
   clearTimeout(toastTimer);

@@ -132,9 +132,25 @@ suite('E2E-PHONE', 3132, async (t) => {
   await fits('paint tiles');
   await x.shot('ph-2-build');
   await p.tap('.gdone');
+  /* what the hints say while the turn plays: on a touch screen "tap", never "click" */
+  await p.evaluate(() => {
+    const seen = (window.__hints = new Set()),
+      keep = () => {
+        for (const el of document.querySelectorAll('#stage .bar, #banner, #panel .card')) if (el.textContent) seen.add(el.textContent);
+      };
+    window.__hintsSeen = new MutationObserver(keep);
+    window.__hintsSeen.observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await p.tap('#foot button.go');
   await x.side('Player');
   await x.cutDone();
+  const hints = await p.evaluate(() => {
+    window.__hintsSeen.disconnect();
+    return [...window.__hints].join(' | ');
+  });
+  assert.match(hints, /tap to skip/, 'the film’s bar');
+  assert.match(hints, /Watch what happened first — tap the stage to skip ahead/, 'the turn’s line while it plays');
+  assert.doesNotMatch(hints, /click/i);
   await inView('#foot button.go');
   await fits('player');
   await p.tap('#walkBtn');

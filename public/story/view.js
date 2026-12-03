@@ -7,7 +7,7 @@ import { renderDialogue } from './dialogue-ui.js';
 import { refreshInventory } from './inventory.js';
 import { assetUrl } from '../core/catalog.js';
 import { audio } from '../core/audio.js';
-import { h, add, fill, $, keepFocus } from '../core/dom.js';
+import { h, add, fill, $, keepFocus, taps } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
 import { mapOpen } from '../build/map.js';
 import { guidedKey, buildGuided } from './guided.js';
@@ -216,7 +216,7 @@ function buildPanel() {
               `Nobody is directing yet. Send them the invite link, or the code ${app.code} — the story begins as soon as they join.`,
             ]
           : myTurn()
-            ? ['Your turn', playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip()]
+            ? ['Your turn', taps(playing ? 'Watch what happened first — click the stage to skip ahead.' : playerTip())]
             : S.you === 'player'
               ? [
                   S.turn === 0 ? `${S.names.director} is setting the stage…` : `${S.names.director} is deciding what happens…`,
