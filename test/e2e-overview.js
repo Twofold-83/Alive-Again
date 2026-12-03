@@ -3,9 +3,10 @@
 // where arrivals stand; a story started from the campaign keeps what the campaign locked in. The map: one way to go
 // to a scene, Enter on a card's button presses that button, renaming renames the signs, deleting asks (never the
 // scene on the stage or in play) and can be undone, a ready-made place lands where the board is free; Undo keeps a
-// way whole; one way has no arrival point; the Player's turn waits behind the Overview; going to a scene travels.
+// way whole, and never takes back a change of the map (even after travelling); one way has no arrival point; the
+// Player's turn waits behind the Overview; going to a scene travels.
 const assert = require('assert');
-const { suite } = require('./lib');
+const { suite, sleep } = require('./lib');
 
 suite('E2E-OVERVIEW', 3163, async (t) => {
   const x = await t.open(),
@@ -279,6 +280,49 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   await p.waitForSelector('#overview', { state: 'hidden' });
   await p.waitForFunction(() => /\bcut\b/.test(document.querySelector('#stage').className)); // the Player's turn plays now
   await x.cutDone();
+
+  /* ---- directing: a change of the map is no step of the stage — Undo back across a travel keeps it (the way between A
+     and B removed on the map while the stage is in C, neither of its scenes) ---- */
+  {
+    const named = (st, id) => st.scenes.find((d) => d.id === id).name,
+      ab = (scenes) => [
+        scenes.find((d) => d.id === A).scene.exits.some((e) => e.to === B),
+        scenes.find((d) => d.id === B).scene.exits.some((e) => e.to === A),
+      ];
+    await p.click('#overviewBtn');
+    await p.click('#ovTab-map');
+    await pick(C);
+    await p.click('#mapUse');
+    await p.waitForSelector('#overview', { state: 'hidden' });
+    await x.until(async () => (await draft()).sceneId === C, { what: 'the stage in C' });
+    await p.click('#overviewBtn');
+    await p.click('#ovTab-map');
+    await pick(A);
+    s = await x.state();
+    const row = new RegExp(`^(${named(s, A)} ⇄ ${named(s, B)}|${named(s, B)} ⇄ ${named(s, A)})$`);
+    await p
+      .locator('.conn')
+      .filter({ has: p.locator('span.grow', { hasText: row }) })
+      .locator('button.danger')
+      .click();
+    await x.stateWhere((st) => !ab(st.scenes).some(Boolean), 'the way between A and B removed on the map');
+    await p.click('#mapClose');
+    await p.click('#undoBtn'); // the travel taken back: the stage in A again
+    await x.until(async () => (await draft()).sceneId === A, { what: 'the stage back in A' });
+    assert(!(await draft()).exits.some((e) => e.to === B), 'the way removed on the map is not back on the stage');
+    const mine = await p.evaluate(async () => (await import('/core/state.js')).app.S.scenes);
+    assert.deepEqual(ab(mine), [false, false], 'nor on the map: Undo brought back no end of it');
+    await sleep(500);
+    assert.deepEqual(ab((await x.state()).scenes), [false, false], 'nor in the story');
+    /* the way again, for what follows */
+    await p.click('#overviewBtn');
+    await p.click('#ovTab-map');
+    await pick(A);
+    await p.click('#mapLink');
+    await p.click(`.mapboard .node[data-node="${B}"]`);
+    await x.stateWhere((st) => ab(st.scenes).every(Boolean), 'A and B connected again');
+    await p.click('#mapClose');
+  }
 
   /* ---- directing: going to a scene from the map travels there — the "Travelling to" card, the hero by the way in ---- */
   await p.click('#overviewBtn');
