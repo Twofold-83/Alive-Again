@@ -14,6 +14,7 @@ import { app, isHotseat } from '../core/state.js';
 import { glyphNode } from '../core/picture.js';
 import { BATTLE_LEVELS, FOE_MOVES, livingFoes, heroHealth, weaponOf, itemHeals } from '../shared/battle.js';
 import { plainName, assetLabel } from '../core/catalog.js';
+import { isPhone } from '../shell/device.js';
 
 /** What the fight calls a thing, as its lines do (server/sprites.js thingName) but with a capital: "Ghoul". */
 const nameOf = (e) =>
@@ -88,11 +89,28 @@ export function battleBox(rebuild) {
     foes = livingFoes(sc),
     menu = app.ui.battleMenu || '',
     busy = playing() || app.battle.busy || !live;
+  const ready = !busy && !(live && live.paused);
+  /* when the commands come (the turn begins, a round has been played), a phone brings them into sight: with two foes
+     or more the box is taller than the room under the stage */
+  if (ready && !app.battle.shown && isPhone())
+    requestAnimationFrame(() => {
+      const c = document.querySelector('#battleBox .battlecmds');
+      if (c) c.scrollIntoView({ block: 'nearest' });
+    });
+  app.battle.shown = ready; // (app.battle starts over with every turn)
   const cmd = (id, label, fn, on, off) =>
     h('button', { 'data-cmd': id, class: on ? 'on' : '', disabled: !!off, title: off || null, onclick: fn }, label);
   const open = (id) => () => {
     app.ui.battleMenu = menu === id ? '' : id;
+    const col = document.getElementById('right'),
+      top = col ? col.scrollTop : 0;
     rebuild();
+    const pick = document.querySelector('#battleBox .battlepick');
+    if (!pick) return;
+    /* on a phone the list comes under the commands, past the bottom edge: it is brought into sight, and the question
+       above it stays in sight too (the browser's own scroll anchoring would carry it off the top) */
+    if (col) col.scrollTop = top;
+    pick.scrollIntoView({ block: 'nearest' });
   };
   const idle = live && live.paused ? `${app.S.names.director} has paused the battle…` : '…';
   const message = playing()
@@ -112,8 +130,7 @@ export function battleBox(rebuild) {
     h('b', { class: 'actlab' }, `Battle — round ${b ? b.round : ''}${b ? ' · ' + levelName(b) : ''}`),
     h('div', { id: 'battleHud' }, hud(sc)),
     h('div', { class: 'battlemsg', id: 'battleMsg', 'data-idle': idle }, message),
-    !busy &&
-      !(live && live.paused) &&
+    ready &&
       h(
         'div',
         { class: 'battlecmds' },

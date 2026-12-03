@@ -83,6 +83,50 @@ suite('E2E-PHONE', 3132, async (t) => {
     await pc.p.context().close();
   }
 
+  /* a battle on a phone: "Attack whom?" lists the foes under the commands, past the bottom edge — they are brought into
+     sight, with the question above them (also when the column was scrolled already) */
+  {
+    const pc = await t.open(),
+      code = await pc.start({ type: 'adventure', as: 'director', name: 'Dee' });
+    await x.join(code, 'Pat');
+    for (let i = 0; i < 2; i++) {
+      await pc.add('ghoul');
+      await pc.done();
+    }
+    await pc.opt('Battle');
+    for (const b of await pc.p.locator('#panel > .grid button').all()) await b.click();
+    await pc.p.click('[data-level=veryeasy]');
+    await pc.p.click('#battleStart');
+    await pc.end();
+    await p.waitForSelector('.battlecmds');
+    await x.cutDone();
+    const whole = (sel) =>
+      p.evaluate((s) => {
+        const e = document.querySelector(s);
+        return !!e && e.getBoundingClientRect().bottom <= Math.min(document.querySelector('#right').getBoundingClientRect().bottom, innerHeight) + 1;
+      }, sel);
+    await p.waitForFunction(() => document.querySelector('#right').scrollTop > 0); // the box is taller than the room under the stage
+    assert(await whole('.battlecmds'), 'the four commands come into sight whole');
+    for (let i = 0; i < 2; i++) {
+      await p.tap('[data-cmd=attack]');
+      await p.waitForSelector('.battlepick');
+      const msg = await p.evaluate(
+        () => document.querySelector('#battleMsg').getBoundingClientRect().top >= document.querySelector('#right').getBoundingClientRect().top - 1,
+      );
+      assert.deepEqual(
+        { pick: await whole('.battlepick'), msg },
+        { pick: true, msg: true },
+        'the foes to pick from are in sight, and the question above them',
+      );
+      if (!i) await x.shot('ph-0d-battle-pick');
+      await p.tap('[data-cmd=attack]'); // closes the list again
+    }
+    await p.tap('#menuBtn');
+    await p.tap('#exitBtn');
+    await p.waitForSelector('#home:not([hidden])');
+    await pc.p.context().close();
+  }
+
   /* a story, one person on both sides */
   await p.tap('#typeAdventure');
   await p.tap('#hotseat');
