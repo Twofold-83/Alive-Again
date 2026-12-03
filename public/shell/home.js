@@ -140,13 +140,14 @@ async function campaignToSend(entry) {
 const TYPE_NAMES = { free: 'Free play', adventure: 'Adventure' };
 /** A day or a turn in a row's details is never cut in two at the end of a line ("3 Dec", "turn 2"). */
 const whole = (s) => s.replace(/ /g, '\u00a0');
-/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved; 'time': "2 Dec, 14:05") */
+/** "12 scenes · title screen · Adventure · 2 Dec" (when: with the day it was last saved; 'time': "2 Dec, 14:05";
+ * 'secs': "2 Dec, 14:05:09") */
 function aboutCampaign(c, when) {
   const n = (c.scenes || []).length,
     title = c.info && (c.info.title || c.info.text || c.info.image),
     d = c.at && new Date(c.at),
-    at =
-      d && whole(when === 'time' ? `${day(c.at)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : day(c.at));
+    clock = d && [d.getHours(), d.getMinutes(), ...(when === 'secs' ? [d.getSeconds()] : [])].map((v) => String(v).padStart(2, '0')).join(':'),
+    at = d && whole(when === 'time' || when === 'secs' ? `${day(c.at)}, ${clock}` : day(c.at));
   return [`${n} scene${n === 1 ? '' : 's'}`, title && 'title screen', TYPE_NAMES[c.type], when && at].filter(Boolean).join(' · ');
 }
 /** The campaign chosen under "Start with" (null: an empty stage; a Dungeon builds its own castle). */
@@ -280,13 +281,15 @@ async function prepChooser() {
       }
     },
   });
-  /* two campaigns of one name that read the same (kept the same day) are told apart by the time they were kept */
-  const twin = (c) => all.some((o) => o !== c && o.name === c.name && aboutCampaign(o, true) === aboutCampaign(c, true));
+  /* two campaigns of one name that read the same (kept the same day) are told apart by the time they were kept (to the
+   * second when it was the same minute) */
+  const twin = (c, when) => all.some((o) => o !== c && o.name === c.name && aboutCampaign(o, when) === aboutCampaign(c, when)),
+    about = (c) => aboutCampaign(c, !twin(c, true) ? true : twin(c, 'time') ? 'secs' : 'time');
   const rows = all.map((c) =>
     h(
       'div',
       { class: 'row myroom' },
-      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, aboutCampaign(c, twin(c) ? 'time' : true))),
+      h('b', { title: c.name }, c.name, h('small', { class: 'dim' }, about(c))),
       h(
         'button',
         { title: `Prepare “${c.name}”: its scenes, hero and title screen, as you left them`, onclick: () => create('director', 'prep', c) },
