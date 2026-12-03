@@ -28,7 +28,7 @@ suite('E2E-PHONE', 3132, async (t) => {
 
   /* a story for two: the names in the top bar keep their letters, the rarer buttons wait under MENU */
   {
-    const code = await x.start({ as: 'director', name: 'Dorothea' }),
+    const code = await x.start({ as: 'director', name: 'Dorothea Wilhelmina' }),
       pc = await t.open();
     await pc.join(code, 'Bartholomew');
     await p.waitForFunction(() => document.querySelectorAll('#top .dot.on').length === 2);
@@ -42,6 +42,14 @@ suite('E2E-PHONE', 3132, async (t) => {
       buttons = boxes.filter((b) => b[0] === 'BUTTON');
     assert(names.length === 2 && names.every(([, l, r]) => r - l >= 30), 'each name keeps a few letters: ' + JSON.stringify(boxes));
     assert(names[1][2] <= buttons[0][1], 'no name runs under a button: ' + JSON.stringify(boxes));
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const me = document.querySelector('#top .who.me');
+        return [me.querySelector('b').textContent, me.querySelector('b').scrollWidth <= me.querySelector('b').clientWidth, me.title];
+      }),
+      ['Dorothea', true, 'Dorothea Wilhelmina — Director'],
+      'a phone shows the first name, whole (the whole name is its title)',
+    );
     await fits('a story for two');
     await p.tap('#menuBtn');
     for (const id of ['#menuLink', '#fxBtn', '#devBtn', '#exitBtn']) await inView(id);
@@ -299,6 +307,8 @@ suite('E2E-PHONE', 3132, async (t) => {
   assert.equal(await cp.textContent('#banner .modes button.on'), 'DIRECTING', 'directing: the banner names the mode');
   assert(await cp.locator('#banner .modes button.on').isVisible());
   assert.deepEqual(await sticksOut('#banner .modes, #banner .keepmode'), [], 'directing: the mode and the keep switch fit');
+  assert.equal(await cp.locator('#banner .turnsay').innerText(), 'Director’s turn', 'both sides: whose turn it is, in short');
+  assert(await whole('#banner .turnsay'), 'both sides: not cut in the middle of a word');
   await cx.shot('ph-6-directing');
   await cp.context().close();
 

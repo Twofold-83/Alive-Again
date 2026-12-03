@@ -113,7 +113,8 @@ small.grp {
 #banner .keepmode.kept {
   color: var(--good-hi);
 }
-#banner .keepmode .short {
+#banner .keepmode .short,
+#banner .turnsay .short {
   display: none;
 }
 #banner .campname {

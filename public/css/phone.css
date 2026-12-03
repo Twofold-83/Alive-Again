@@ -111,13 +111,15 @@ body.phone #joinBtn {
 
 /* top bar: names, then icons */
 body.phone #top {
-  padding: calc(4px + env(safe-area-inset-top)) 8px 4px;
-  gap: 4px;
+  padding: calc(4px + env(safe-area-inset-top)) 6px 4px;
+  gap: 3px;
 }
 body.phone #top .who {
-  padding: 4px 8px;
+  padding: 4px 5px;
+  gap: 4px;
   font-size: var(--fs-17);
-  max-width: 36vw;
+  flex: 1 1 0; /* the two names share what the buttons leave, a short one only what it needs */
+  max-width: max-content;
   min-width: 3.6em; /* a name keeps a few letters: the bar holds few buttons (the rest is under MENU) */
 }
 body.phone #top .who.me b::after {
@@ -125,6 +127,9 @@ body.phone #top .who.me b::after {
 }
 body.phone #top .who.me {
   background: #2e2c38;
+}
+body.phone #top .who.me .dot {
+  display: none; /* you are here: only the other side's dot has something to say, and your name gets its room */
 }
 body.phone #top .storyname {
   display: none;
@@ -137,6 +142,7 @@ body.phone #top.both:has(.who.turn) .who:not(.turn) {
   display: none;
 }
 body.phone #top.both .who.turn {
+  flex: 0 1 auto;
   max-width: 40vw;
   margin-right: auto;
   padding: 4px 6px;
@@ -148,7 +154,7 @@ body.phone #top button {
   flex: none; /* the buttons keep their size: the names give way when the bar is full */
   min-width: 0;
   min-height: 40px;
-  padding: 0 5px;
+  padding: 0 4px;
   font-size: var(--fs-17);
   white-space: nowrap;
 }
@@ -236,6 +242,17 @@ body.phone #banner.directing > span:not(.modes) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* one person on both sides: whose turn it is, in short — on two lines if need be, never cut in the middle of a word */
+body.phone #banner .turnsay .long {
+  display: none;
+}
+body.phone #banner .turnsay .short {
+  display: inline;
+}
+body.phone #banner.directing > span.turnsay {
+  white-space: normal;
+  line-height: 1;
 }
 
 /* a story: stage on top, tools below, the turn button at the bottom */

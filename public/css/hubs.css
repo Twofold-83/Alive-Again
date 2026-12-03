@@ -386,10 +386,18 @@ body:not(.phone) .ovmap .mapboard {
   box-shadow: inset 0 -2px 0 var(--lord);
 }
 #banner .benchname {
+  display: flex;
+  min-width: 0;
+  white-space: pre; /* on one line, and the space before " — where the Player is" kept */
+}
+#banner .benchname > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+#banner .benchwhat {
+  flex-shrink: 0; /* a narrow banner cuts where the Player is first: the name of the stage being prepared stays whole */
+  max-width: 100%;
 }
 #banner .benchline {
   display: none;

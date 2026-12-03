@@ -118,12 +118,18 @@ export function renderChrome(force) {
   const key = chromeKey();
   if (key === chromeFor && !force) return;
   chromeFor = key;
-  /* a side nobody has taken yet is shown by what it is, dim: "Player" — the link brings someone in */
+  /* a side nobody has taken yet is shown by what it is, dim: "Player" — the link brings someone in. A phone's bar has
+     room for a first name: "Dorothea", not "Dor…" (the whole name is the chip's title) */
+  const named = (role) => (isPhone() && app.S.names[role].trim().split(/\s+/)[0]) || app.S.names[role];
   const who = (role) =>
     h(
       'span',
       {
-        title: app.S.joined[role] ? roleName(role) : `No ${roleName(role)} yet — the invite link brings one in`,
+        title: !app.S.joined[role]
+          ? `No ${roleName(role)} yet — the invite link brings one in`
+          : app.S.names[role] === roleName(role)
+            ? roleName(role)
+            : `${app.S.names[role]} — ${roleName(role)}`,
         class:
           'who' +
           (app.S.you === role && !isHotseat() ? ' me' : '') +
@@ -131,7 +137,7 @@ export function renderChrome(force) {
           (app.S.joined[role] ? '' : ' empty'),
       },
       h('i', { class: 'dot' + (app.S.online[role] ? ' on' : '') }),
-      h('b', {}, app.S.joined[role] ? app.S.names[role] : roleName(role)),
+      h('b', {}, app.S.joined[role] ? named(role) : roleName(role)),
       app.S.bot === role ? h('small', {}, ' cpu') : null,
     );
   $('#top').classList.toggle('both', isHotseat()); // one person on both sides: a phone shows only whose turn it is
@@ -299,7 +305,12 @@ export function renderChrome(force) {
     const where = (start) => `${playerWord(start)} is ${liveName() ? `in “${liveName()}”` : 'elsewhere'}`;
     content = [
       directRow(),
-      h('span', { class: 'grow benchname' }, `Preparing “${benchName()}”`, h('span', { class: 'benchwhere' }, ` — ${where()}`)),
+      h(
+        'span',
+        { class: 'grow benchname' },
+        h('span', { class: 'benchwhat' }, `Preparing “${benchName()}”`),
+        h('span', { class: 'benchwhere' }, ` — ${where()}`), // (it gives way first: the live picture beside it says it too)
+      ),
       h(
         'span',
         { id: 'benchLive', class: 'benchlive', title: 'The live stage, as it is now' },
@@ -323,7 +334,14 @@ export function renderChrome(force) {
     /* a story being played: the one message there is (if any), after the Director's mode and keep switch */
     let msg = null;
     if (isHotseat())
-      msg = [`${turnLabel()} — you play both sides`]; // the side first: a phone cuts the end of the line
+      msg = [
+        h(
+          'span',
+          { class: 'turnsay' },
+          h('span', { class: 'long' }, `${turnLabel()} — you play both sides`),
+          h('span', { class: 'short' }, turnLabel()), // a phone's narrow banner: whose turn it is, whole (the top bar names the side too)
+        ),
+      ];
     else if (watching()) msg = ['You are watching this story.'];
     else if (!app.S.joined[other()])
       msg = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];
