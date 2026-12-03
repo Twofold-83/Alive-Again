@@ -1254,6 +1254,14 @@ body.phone .abar .ab3 button {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* held sideways the bar is with the tools (story/actionbar.js placed()): a narrower column, the words still whole */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #foot .abar .ab3 button {
+    padding: 0 1px;
+    font-size: 0.9em;
+    letter-spacing: 0;
+  }
+}
 body.phone .abar.ab-wide .abverbs {
   font-size: 0.88em;
 }

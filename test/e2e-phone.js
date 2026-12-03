@@ -210,6 +210,13 @@ suite('E2E-PHONE', 3132, async (t) => {
   const [ban, stg, col] = await Promise.all(['#banner', '#stage', '#left'].map((s) => sp.locator(s).boundingBox()));
   assert(stg.y >= ban.y + ban.height - 1 && stg.y + stg.height <= col.y + col.height + 1, 'the stage keeps to its column');
   assert.deepEqual(await outOfReach(sp), [], 'sideways, no option is out of reach');
+  /* the Player's controls: Classic verbs, placed under the stage */
+  await side.opt('Story settings');
+  await sp.click('#actionUiOpen');
+  await sp.click('[data-abstyle="grid"]');
+  await side.stateWhere((st) => st.settings.actionUi.style === 'grid', 'Classic verbs');
+  await sp.click('.gdone');
+  await side.done();
   /* sideways, the Player's inventory: the hands, what is carried and the buttons side by side, no box on a button */
   await side.add('brass key');
   await sp.click('.thingbtns button:has-text("Give to")');
@@ -235,6 +242,18 @@ suite('E2E-PHONE', 3132, async (t) => {
   await sp.tap('#invEquipL');
   await sp.waitForSelector('.invslot.hand[data-hand="l"] .invpic');
   await side.shot('ph-3d-inventory-sideways');
+  /* sideways there is no room for a bar under the stage: it goes with the tools, the stage keeps its height; turned
+     upright, the bar is under the stage again */
+  await sp.tap('#invExit');
+  await sp.waitForSelector('#foot .abar.ab-grid');
+  assert(await sp.locator('#actionDock').isHidden(), 'sideways, no bar under the stage');
+  await sleep(500); // (the stage eases to its new size)
+  const tall = (await sp.locator('#stage').boundingBox()).height;
+  assert(tall > 200, `sideways, the stage keeps its height (${tall})`);
+  await side.shot('ph-3e-bar-sideways');
+  await sp.setViewportSize({ width: 390, height: 664 });
+  await sp.waitForSelector('#actionDock:not([hidden]) .abar.ab-grid');
+  assert.equal(await sp.locator('#foot .abar').count(), 0, 'upright, the bar is under the stage again');
   await sp.context().close();
 
   /* a campaign on a phone: each banner names its mode and says what it says whole; the Overview's map fits the phone */
