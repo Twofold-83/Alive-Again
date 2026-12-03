@@ -45,6 +45,7 @@ export function actBattle(room, body) {
   if (!b) throw fail(400, 'There is no battle');
   if (b.paused) throw fail(409, 'The Director has paused the battle');
   if (!BATTLE_CMDS.some((c) => c[0] === body.move)) throw fail(400, 'That is not possible in a battle');
+  const fought = sc.answer && sc.answer.kind === 'battle' ? sc.answer.rounds || 1 : 0; // rounds fought before, in this turn
   endStep(sc, { did: true, steps: true, lines: 'all', once: true, temp: true }); // what was said before the round is not left hanging over it
   const before = clone(sc);
   const foe = livingFoes(sc).find((e) => e.id === body.id);
@@ -55,7 +56,7 @@ export function actBattle(room, body) {
     (e) => thingName(e, room), // 'the ghoul', as the browser names it
   );
   showFight(room, before, events);
-  sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over };
+  sc.answer = { kind: 'battle', move: body.move, lines: lines.slice(0, 8), over, rounds: fought + 1 };
   if (over) return endBattle(room, over === 'won' ? 'Victory!' : over === 'fled' ? 'Got away!' : 'Defeated…');
   sc.ask = battleAsk(sc);
   extendClock(room, watchTime(room.fight));
@@ -121,8 +122,11 @@ export function actBattleDirect(room, body) {
 }
 /** The Director steps into the battle with every tool: the turn comes over at once. Ending that turn gives the fight back. */
 export function actBattlePause(room) {
-  const sc = room.scene;
+  const sc = room.scene,
+    a = sc.answer && sc.answer.kind === 'battle' ? sc.answer : null;
   endStep(sc, { did: true, steps: true }); // the last round was already seen
+  /* the Director is still told the rounds fought in this turn — how many, and the last — not "nothing done" */
+  if (a) sc.answer = { ...a, lines: a.rounds > 1 ? [`${a.rounds} rounds fought — the last:`, ...a.lines] : a.lines };
   sc.battle.paused = true;
   sc.ask = null;
   advance(room, false);
