@@ -26,6 +26,20 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
   }
   s = await x.stateWhere((st) => st.scenes.length === 3, 'two rooms next door');
   const [B, C] = s.scenes.filter((d) => d.id !== A).map((d) => d.id);
+  /* bug T6: a room next door keeps a gap from its neighbour, so the way between them shows */
+  const boxes = () =>
+      p.$$eval('.mapboard .node', (ns) =>
+        ns.map((n) => {
+          const b = n.getBoundingClientRect();
+          return { id: n.dataset.node, l: b.left, t: b.top, r: b.right, b: b.bottom };
+        }),
+      ),
+    gap = (a, b) => Math.max(b.l - a.r, a.l - b.r, b.t - a.b, a.t - b.b);
+  {
+    const at = await boxes(),
+      [a, b, c] = [A, B, C].map((id) => at.find((n) => n.id === id));
+    assert(gap(a, b) >= 40 && gap(a, c) >= 40, `the rooms next door stand ${gap(a, b)} and ${gap(a, c)} px from their neighbour`);
+  }
   await p.click(`.mapboard .node[data-node="${B}"]`);
   if (!(await p.locator(`.mapboard .node.on[data-node="${B}"]`).count())) await p.click(`.mapboard .node[data-node="${B}"]`);
   await p.click('#mapStart');
@@ -351,5 +365,25 @@ suite('E2E-OVERVIEW', 3163, async (t) => {
     await x.end();
     await P.stateWhere((st) => st.whose === 'player' && st.scene.sceneId === B, 'the Player in B');
     assert.equal((await P.last()).travel, name);
+  }
+  await P.p.close();
+
+  /* ---- bug T6: a ready-made place keeps its distance from the scenes already there (the ways between them show) ---- */
+  await p.setViewportSize({ width: 1920, height: 1080 }); // (a board with room for it)
+  await x.start({ type: 'adventure', as: 'prep' });
+  await p.click('#overviewBtn');
+  await p.waitForSelector('#overview .mapboard');
+  {
+    await pick((await x.state()).scenes[0].id);
+    await p.click('.mapact:has-text("Room next door")');
+    await x.stateWhere((st) => st.scenes.length === 2, 'a room next door');
+    if (await p.locator('.mapboard .node.on').count()) await p.click('.mapboard .node.on');
+    const there = (await x.state()).scenes.map((d) => d.id);
+    await p.click('#scn-mine');
+    await p.waitForFunction(() => document.querySelectorAll('.mapboard .node').length === 6);
+    const at = await boxes(),
+      was = at.filter((n) => there.includes(n.id)),
+      near = Math.min(...at.filter((n) => !was.includes(n)).flatMap((n) => was.map((w) => gap(n, w))));
+    assert(near >= 40, `the lost mine stands ${near} px from the scenes already there`);
   }
 });

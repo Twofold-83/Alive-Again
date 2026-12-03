@@ -125,10 +125,10 @@ function freeAt(mx, my, taken = M.list, r = room()) {
   return !taken.some((d) => Math.abs(d.mx - mx) < r.w - NEAR && Math.abs(d.my - my) < r.h - NEAR);
 }
 /**
- * A free spot for a scene, where no scene of `taken` lies: next to `near` (beside it, below, above...) — or the free spot
- * nearest to it, or (no `near`) the first free one from the top left.
+ * A free spot for a scene, where no scene of `taken` lies: next to `near` (beside it, below, above...; `apart` rooms from
+ * it) — or the free spot nearest to it, or (no `near`) the first free one from the top left.
  */
-function spot(near, taken = M.list) {
+function spot(near, taken = M.list, apart = 1) {
   const r = room(),
     free = (mx, my) => freeAt(mx, my, taken, r);
   if (near)
@@ -144,8 +144,8 @@ function spot(near, taken = M.list) {
       [2, 0],
       [-2, 0],
     ]) {
-      const mx = clamp(near.mx + dx * r.w, 0, 1),
-        my = clamp(near.my + dy * r.h, 0, 1);
+      const mx = clamp(near.mx + dx * r.w * apart, 0, 1),
+        my = clamp(near.my + dy * r.h * apart, 0, 1);
       if (free(mx, my)) return { mx: r3(mx), my: r3(my) };
     }
   /* a grid of scene-sized steps over the whole field */
@@ -308,10 +308,10 @@ function wayEnds(a, b, props = {}) {
 function connect(a, b) {
   return op({ op: 'connect', a: a.id, b: b.id, ends: wayEnds(a, b) });
 }
-/** A new room beside this one, with a way through in both directions. */
+/** A new room beside this one, with a way through in both directions (half a scene between them: the way shows). */
 function nextDoor(from) {
   const name = uniqueName(themeOf(M.theme).name),
-    id = place(name, roomOf(M.theme), spot(from));
+    id = place(name, roomOf(M.theme), spot(from, M.list, 1.5));
   if (!id) return;
   connect(docOf(from.id), docOf(id));
   show(id, `“${name}” is next to “${from.name}”`);
@@ -373,9 +373,10 @@ function addScenario(sc) {
 }
 /**
  * Where the rooms of a ready-made place go (it lays them out over the whole board): as it lays them out, moved — and if
- * need be drawn a little closer together — to a part of the board where no scene stands yet, the nearer its own spot the
- * better. Changes the places of `docs`. When no part of the board is free for it, it keeps its own spot and the few
- * scenes it would cover step aside: returns those, with where they go ([{ d, at }]).
+ * need be drawn a little closer together — to a part of the board where no scene stands yet (a scene's gap from them when
+ * there is room for it), the nearer its own spot the better. Changes the places of `docs`. When no part of the board is
+ * free for it, it keeps its own spot and the few scenes it would cover step aside: returns those, with where they go
+ * ([{ d, at }]).
  */
 function fitPlace(docs) {
   if (!M.list.length || !docs.length) return [];
@@ -385,21 +386,27 @@ function fitPlace(docs) {
     x0 = Math.min(...xs),
     y0 = Math.min(...ys),
     mid = { mx: (x0 + Math.max(...xs)) / 2, my: (y0 + Math.max(...ys)) / 2 };
-  for (const s of [1, 0.9, 0.8, 0.7]) {
-    const at = docs.map((d) => ({ mx: (d.mx - x0) * s, my: (d.my - y0) * s })),
-      W = Math.max(...at.map((a) => a.mx)),
-      H = Math.max(...at.map((a) => a.my));
-    if (W > 1 || H > 1 || at.some((a, i) => !freeAt(a.mx, a.my, at.slice(i + 1), r))) continue; // (so close they cover each other)
-    let best = null;
-    for (let ox = 0; ox <= 1 - W + 1e-9; ox += 0.02)
-      for (let oy = 0; oy <= 1 - H + 1e-9; oy += 0.02) {
-        if (!at.every((a) => freeAt(a.mx + ox, a.my + oy, M.list, r))) continue;
-        const far = Math.hypot(ox + W / 2 - mid.mx, oy + H / 2 - mid.my);
-        if (!best || far < best.far) best = { ox, oy, far };
+  /* a scene's gap from the scenes already there, or half of one (the ways between them show, and theirs do not seem to
+     end on its rooms), its own rooms half a scene apart too — or, when the board has no room for that, none under another */
+  for (const k of [2, 1.5, 1]) {
+    const apart = { w: k * r.w, h: k * r.h },
+      own = k > 1 ? { w: 1.5 * r.w, h: 1.5 * r.h } : r;
+    for (const s of [1, 0.9, 0.8, 0.7]) {
+      const at = docs.map((d) => ({ mx: (d.mx - x0) * s, my: (d.my - y0) * s })),
+        W = Math.max(...at.map((a) => a.mx)),
+        H = Math.max(...at.map((a) => a.my));
+      if (W > 1 || H > 1 || at.some((a, i) => !freeAt(a.mx, a.my, at.slice(i + 1), own))) continue; // (so close they cover each other)
+      let best = null;
+      for (let ox = 0; ox <= 1 - W + 1e-9; ox += 0.02)
+        for (let oy = 0; oy <= 1 - H + 1e-9; oy += 0.02) {
+          if (!at.every((a) => freeAt(a.mx + ox, a.my + oy, M.list, apart))) continue;
+          const far = Math.hypot(ox + W / 2 - mid.mx, oy + H / 2 - mid.my);
+          if (!best || far < best.far) best = { ox, oy, far };
+        }
+      if (best) {
+        docs.forEach((d, i) => Object.assign(d, { mx: r3(at[i].mx + best.ox), my: r3(at[i].my + best.oy) }));
+        return [];
       }
-    if (best) {
-      docs.forEach((d, i) => Object.assign(d, { mx: r3(at[i].mx + best.ox), my: r3(at[i].my + best.oy) }));
-      return [];
     }
   }
   const moved = [],
