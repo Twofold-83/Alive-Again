@@ -5,7 +5,7 @@
  * Which of these are offered depends on the story's rules (rules.player: 'free', 'limited' or 'tell').
  */
 import { isDoll, poseEditor, heldPlace, dollSocket } from '../core/dolls.js';
-import { assetUrl } from '../core/catalog.js';
+import { assetUrl, plainName } from '../core/catalog.js';
 import { h, $, taps } from '../core/dom.js';
 import { openCheck, checkOpen } from './dice.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
@@ -13,6 +13,7 @@ import { battleBox } from './battle-ui.js';
 import { openInventory } from './inventory.js';
 import { glyphNode } from '../core/picture.js';
 import { nameOf, pointText } from '../shared/scene-model.js';
+import { theName } from '../shared/names.js';
 import { EMOTES } from '../shared/options.js';
 import { rollTotal, rollText } from '../shared/stats.js';
 import { audio } from '../core/audio.js';
@@ -280,7 +281,10 @@ function actionBar(verbs, name) {
         app.ui.verb
           ? taps(`${name(app.ui.verb)} — now click on the stage…`)
           : app.draft.point
-            ? pointText({ ...app.draft, point: { ...app.draft.point, verb: name(app.draft.point.verb) } })
+            ? pointText(
+                { ...app.draft, point: { ...app.draft.point, verb: name(app.draft.point.verb) } },
+                (e) => theName(plainName(e.asset)) || 'this', // a thing nobody named, as the act line says it: “the key rack”
+              )
             : 'Actions',
         () => {
           app.ui.actionsOpen = !app.ui.actionsOpen;
