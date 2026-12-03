@@ -203,7 +203,23 @@ body.phone #banner:has(.modes) #campQuickSave {
   order: 3;
 }
 body.phone #banner .testsay {
-  flex: 1 1 55%;
+  flex: 1 1 auto; /* (upright it goes under the modes, beside End test; held sideways all of it is one row) */
+}
+/* held sideways there is room for one row, and the stage needs the height: the campaign and its scene take what the
+   row leaves (on two lines if need be), the save chip after them, as on a computer */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #banner:has(.modes) .savechip,
+  body.phone #banner:has(.modes) .campname,
+  body.phone #banner:has(.modes) #campQuickSave {
+    order: 0;
+  }
+  body.phone #banner:has(.modes) .campname {
+    flex: 1 1 0;
+    min-width: 120px;
+  }
+  body.phone #banner .savechip {
+    margin-left: 0;
+  }
 }
 body.phone #banner .keepmode .short {
   display: inline;
