@@ -212,6 +212,9 @@ body:not(.phone) #talk:not(.try) .dlgbox {
 #talk .dlgbubble[hidden] {
   display: none;
 }
+#talk .dlgbubble.noroom {
+  visibility: hidden; /* no room for it above the box (a phone's keyboard is up): the box has the line (still measured) */
+}
 #talk .dlgbubble.me {
   background: #dfe6d0;
 }

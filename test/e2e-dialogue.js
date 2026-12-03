@@ -97,6 +97,11 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   /* their own words: the turn goes to the Director */
   await p.click('#talkFree');
   await p.fill('#talkSay', 'Can I borrow your boat?');
+  assert.match(
+    await p.textContent('#talk'),
+    /your action for the turn: you decide where it leads on your Director’s turn/,
+    'one person on both sides',
+  );
   await x.shot('dlg-own');
   await p.click('#talkSend');
   await side('Director');
@@ -246,7 +251,26 @@ suite('E2E-DIALOGUE', 3168, async (t) => {
   await P.waitForFunction(() => /candle/.test(document.querySelector('#talk .dlgline').textContent) && document.querySelector('#talk.ready'));
   await P.tap('#talkFree');
   await P.fill('#talkSay', 'Where is your ring?');
+  assert.match(await P.textContent('#talk'), /your action for the turn: Mia decides where it leads/, 'the Player alone: the Director decides');
   await ph.shot('dlg-phone-own');
+  /* the on-screen keyboard up (the window shrinks, the field scrolled into view): no bubble lies over the box */
+  const full = P.viewportSize();
+  await P.setViewportSize({ width: full.width, height: Math.round(full.height * 0.58) });
+  await P.evaluate(() => document.activeElement.scrollIntoView({ block: 'nearest' }));
+  await P.waitForTimeout(400);
+  await ph.shot('dlg-phone-keyboard');
+  const overBox = () =>
+    P.evaluate(() => {
+      const box = document.querySelector('#talk .dlgbox').getBoundingClientRect();
+      return [...document.querySelectorAll('#talk .dlgbubble')]
+        .filter((b) => !b.hidden && getComputedStyle(b).visibility !== 'hidden')
+        .map((b) => [b.textContent, Math.round(b.getBoundingClientRect().bottom - box.top)])
+        .filter(([, over]) => over > 1);
+    });
+  assert.deepEqual(await overBox(), [], 'no bubble over the dialogue box while typing');
+  await P.setViewportSize(full);
+  await P.waitForTimeout(300);
+  assert.deepEqual(await overBox(), [], 'nor once the keyboard is down');
   await P.tap('#talkSend');
   await P.waitForSelector('#talk.wait');
   assert.match(await P.textContent('#talk .dlgwait'), /Mia is deciding how Pale lady answers/);
