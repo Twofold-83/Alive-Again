@@ -875,6 +875,23 @@ try {
     const qs = await until(Q.p, (x) => x.ended, 'a plain end');
     assert.equal(qs.ending, null, 'an ending the campaign does not have: the story ends plainly');
     Q.close();
+    /* bug T4: one person playing both sides is shown the variables a Player is shown — on the Player's turns */
+    const T = 'end-both-sides-01',
+      one = await post('/api/rooms', { token: T, mode: 'hotseat', type: 'adventure' }),
+      o = listen(one.code, T),
+      oact = (type, data) => post(`/api/rooms/${one.code}/act`, { token: T, type, ...data });
+    await until(o, (x) => x.code === one.code, 'the story played on both sides');
+    await oact('campaignMeta', {
+      vars: [
+        { id: 'gold', name: 'Gold', kind: 'num', value: 5, show: true },
+        { id: 'lit', name: 'Lit', kind: 'flag' },
+      ],
+    });
+    assert.equal((await until(o, (x) => x.camp.vars.length === 2, 'the variables')).varsShown, undefined, 'not on the Director’s turn');
+    await oact('submit', { turn: 0, scene: { heroId: 'hero', entities: [{ id: 'hero', asset: 'p:hero' }] } });
+    const os = await until(o, (x) => x.turn === 1, 'the Player’s turn');
+    assert.deepEqual(os.varsShown, [{ id: 'gold', name: 'Gold', kind: 'num', value: 5 }], 'on the Player’s turn, as a Player sees them');
+    o.ctl.abort();
   }
   console.log('PROTOCOL OK');
 } finally {
