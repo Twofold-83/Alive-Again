@@ -28,7 +28,7 @@ import {
   freshScenes,
   picsOf,
 } from '../shared/campaign.js';
-import { MAX_SCENES } from '../shared/limits.js';
+import { MAX_SCENES, MAX_ASSET_BYTES } from '../shared/limits.js';
 import { uid } from '../shared/clean.js';
 import { keepCampaign, keepGame, filePictures } from './library.js';
 import { saveCloseups } from './closeup-ui.js';
@@ -1140,13 +1140,29 @@ async function fileToDataUrl(f, kind) {
   if (kind === 'backdrop') {
     c.width = 640;
     c.height = 480;
-    const s = Math.max(640 / img.width, 480 / img.height);
-    c.getContext('2d').drawImage(img, (640 - img.width * s) / 2, (480 - img.height * s) / 2, img.width * s, img.height * s);
-    return c.toDataURL('image/jpeg', 0.8);
+    const s = Math.max(640 / img.width, 480 / img.height),
+      g = c.getContext('2d'),
+      pixels = s > 1 && fewColours(img); // a small pixel picture is enlarged pixel by pixel, crisp; a photo stays smooth
+    g.imageSmoothingEnabled = !pixels;
+    g.drawImage(img, (640 - img.width * s) / 2, (480 - img.height * s) / 2, img.width * s, img.height * s);
+    const png = pixels && c.toDataURL('image/png'); // (flat colours: small as a PNG, and without a JPEG's smudges)
+    return png && png.length * 0.75 <= MAX_ASSET_BYTES ? png : c.toDataURL('image/jpeg', 0.8);
   }
   const s = Math.min(1, 200 / Math.max(img.width, img.height));
   c.width = Math.max(1, Math.round(img.width * s));
   c.height = Math.max(1, Math.round(img.height * s));
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/png');
+}
+/** Whether a picture is drawn in a few flat colours, as pixel art is, not in the thousands of a photo. */
+function fewColours(img) {
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, c.width, c.height).data,
+    seen = new Set();
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] && seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]).size > 256) return false;
+  return true;
 }
