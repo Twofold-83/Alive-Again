@@ -141,8 +141,9 @@ export function screenExit(kit) {
         id: 'exitLock',
         grow: true,
         on: ex.locked,
-        yes: 'Locked — press to unlock',
-        no: 'Open — press to lock',
+        yes: 'Locked',
+        no: 'Unlocked',
+        title: ex.locked ? 'A locked way refuses the Player — press to unlock it' : 'Press to lock it: a locked way refuses the Player',
         onclick: edit(() => {
           ex.locked = !ex.locked;
           if (!setup) G.log.push(`“${ex.label}” is ${ex.locked ? 'locked' : 'unlocked'}`);
