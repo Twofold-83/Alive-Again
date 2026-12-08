@@ -398,13 +398,13 @@ module.exports = (kit) => {
       c.row(sy + 1, sx - 1, sx + 3, STAIN);
       // crown: higher at the back, dipping to the pinch at the front
       const by = used ? 11 : 12;
-      c.poly([[8, by], [9, 5], [12, 3], [16, 4], [20, 2], [23, 3], [25, by]], Cr[2]);
+      c.poly([[8, by], [9, 6], [11, 4], [14, 3], [21, 2], [24, 4], [25, by]], Cr[2]);
       relight(c, Cr, { hi: 0.7, lite: 0.3 });
       // the crease along the top and the pinch at the front
-      c.line(11, 5, 15, 6, Cr[1]);
-      c.line(15, 6, 22, 4, Cr[1]);
-      c.line(12, 6, 15, 7, Cr[4]);
+      c.line(12, 5, 22, 4, Cr[1]);
+      c.line(13, 6, 20, 5, Cr[4]);
       c.line(10, 6, 12, 8, Cr[0]);
+      c.line(11, 6, 13, 8, Cr[1]);
       remap(c, 7, by - 3, 26, by - 1, Cr, BAND, -1);
       over(c, 7, by - 3, 17, by - 3, (x, y, p) => (idx(BAND, p) >= 0 ? BAND[4] : null));
       c.rect(15, by - 4, 18, by - 1, BAND[1]);
@@ -551,44 +551,44 @@ module.exports = (kit) => {
           top = used ? 2 : 5;
         if (used) {
           // the ear-flaps let down, their ties dangling
-          c.rect(4, top + 6, 9, top + 15, F[2]);
-          c.rect(23, top + 6, 28, top + 15, F[2]);
-          c.row(top + 16, 5, 8, F[2]);
-          c.row(top + 16, 24, 27, F[2]);
+          c.rect(2, top + 6, 8, top + 15, F[2]);
+          c.rect(24, top + 6, 30, top + 15, F[2]);
+          c.row(top + 16, 3, 7, F[2]);
+          c.row(top + 16, 25, 29, F[2]);
           relight(c, F, { hi: 2 });
           check(c, F, Fg);
-          c.col(9, top + 9, top + 15, F[0]);
-          c.col(23, top + 9, top + 15, F[0]);
-          c.rect(6, top + 17, 7, top + 19, RIB[2]);
-          c.rect(25, top + 17, 26, top + 19, RIB[2]);
-          c.set(6, top + 17, RIB[4]);
-          c.set(25, top + 17, RIB[4]);
-          c.set(7, top + 19, RIB[0]);
-          c.set(26, top + 19, RIB[0]);
+          c.col(8, top + 10, top + 15, F[0]);
+          c.col(24, top + 10, top + 15, F[0]);
+          c.rect(5, top + 17, 6, top + 19, RIB[2]);
+          c.rect(27, top + 17, 28, top + 19, RIB[2]);
+          c.set(5, top + 17, RIB[4]);
+          c.set(27, top + 17, RIB[4]);
+          c.set(6, top + 19, RIB[0]);
+          c.set(28, top + 19, RIB[0]);
         }
         // the front peak
-        c.poly([[6, top + 7], [26, top + 7], [23, top + 10], [9, top + 10]], P[2]);
+        c.poly([[4, top + 7], [28, top + 7], [25, top + 10], [7, top + 10]], P[2]);
         relight(c, P, { lite: 0.1, hi: 2 });
         check(c, P, Pg);
-        c.row(top + 10, 10, 22, P[0]);
+        c.row(top + 10, 8, 24, P[0]);
         // the crown
-        dome(c, 7, top, 25, top + 8, T[2], 2.2);
+        dome(c, 5, top, 27, top + 8, T[2], 2.2);
         relight(c, T, { hi: 0.75 });
         check(c, T, Gy);
-        over(c, 7, top + 8, 25, top + 8, (x, y, p) => (idx(T, p) >= 0 || idx(Gy, p) >= 0 ? T[0] : null));
+        over(c, 5, top + 8, 27, top + 8, (x, y, p) => (idx(T, p) >= 0 || idx(Gy, p) >= 0 ? T[0] : null));
         if (!used) {
           // the flaps tied up over the crown: their edges, the ribbons, the bow
-          c.line(9, top + 7, 12, top + 2, T[0]);
-          c.line(23, top + 7, 20, top + 2, T[0]);
-          c.line(10, top + 7, 13, top + 2, F[4]);
-          c.line(12, top + 1, 15, top, RIB[2]);
-          c.line(20, top + 1, 17, top, RIB[2]);
+          c.line(7, top + 7, 11, top + 2, T[0]);
+          c.line(25, top + 7, 21, top + 2, T[0]);
+          c.line(8, top + 7, 12, top + 2, F[4]);
+          c.line(11, top + 1, 15, top, RIB[2]);
+          c.line(21, top + 1, 17, top, RIB[2]);
           bow(c, 16, 2);
         } else {
           c.rect(15, top, 17, top + 1, T[0]);
           c.set(15, top, F[4]);
-          c.line(9, top + 7, 11, top + 3, T[0]);
-          c.line(23, top + 7, 21, top + 3, T[0]);
+          c.line(8, top + 7, 10, top + 3, T[0]);
+          c.line(24, top + 7, 22, top + 3, T[0]);
         }
       },
       s(c, used) {
@@ -718,11 +718,16 @@ module.exports = (kit) => {
       c.row(y + 1, x + 1, x + 4, SALT);
       c.set(x + 2, y + 1, mix(SALT, 0.85));
     };
-    const tie = (c, x, y0, y1) => {
-      c.col(x, y0, y1, TIE[2]);
-      c.set(x, y0, TIE[3]);
-      c.rect(x, y1 - 1, x + 1, y1, TIE[1]);
-      c.set(x, y1 + 1, TIE[2]);
+    const tie = (c, x, y0, y1, sway = 1) => {
+      for (let y = y0; y <= y1; y++) {
+        const o = Math.round(Math.sin((y - y0) / 2.4) * sway);
+        c.set(x + o, y, TIE[3]);
+        c.set(x + o + 1, y, TIE[1]);
+        if (y === y1) {
+          c.rect(x + o - 1, y - 1, x + o + 1, y, TIE[2]);
+          c.set(x + o, y + 1, TIE[1]);
+        }
+      }
     };
     add('sou-wester-oilskin', {
       res: 3,
@@ -757,7 +762,7 @@ module.exports = (kit) => {
         c.row(9, 25, 28, SALT);
         if (used) {
           tie(c, 6, 14, 22);
-          tie(c, 26, 14, 20);
+          tie(c, 25, 14, 19, -1);
           drop(c, 12, 16, 2);
           drop(c, 20, 15, 1);
           drop(c, 16, 21, 3);
@@ -847,13 +852,14 @@ module.exports = (kit) => {
       over(c, 0, 0, 32, 18, (x, y, p) => (mesh(x, y, 3) ? blend(p, NETG, 0.7) : blend(p, NETG, 0.12)));
       over(c, cx - 9, 12, cx + 9, 12, () => hex('#5a5e50'));
       const m = (l + r) >> 1;
-      netFill(c, l, 19, r, 30, (x, y) => Math.abs(x - m - 0.5) <= (r - l) / 2 - (y - 19) * 0.25 - Math.max(0, (y - 27) * 2.6), NETG, NETGD, 3);
-      over(c, l, 19, r, 30, (x, y, p) => (p === NETG && Math.abs(x - m) % 6 === 3 ? hex('#5e6456') : null));
-      c.rect(m - 2, 30, m + 3, 31, hex('#6c7264'));
-      c.row(30, m - 2, m, NETG);
-      c.rect(m - 1, 32, m + 2, 33, NETGD);
-      c.set(m - 1, 32, NETG);
-      c.set(m + 1, 33, NETG);
+      netFill(c, l, 19, r, 33, (x, y) => Math.abs(x - m - 0.5) <= (r - l) / 2 - (y - 19) * 0.3 - (y >= 27 && y <= 29 ? 4 : y > 29 ? 2.5 - (y - 30) * 0.6 : 0), NETG, NETGD, 3);
+      over(c, l, 19, r, 33, (x, y, p) => (p === NETG && Math.abs(x - m) % 6 === 3 ? hex('#5e6456') : null));
+      // the draw-cord that gathers it at the neck
+      over(c, l, 28, r, 28, () => hex('#b0a88e'));
+      over(c, l, 28, m - 3, 28, () => hex('#d8d0b4'));
+      c.rect(m + 4, 29, m + 5, 31, hex('#b0a88e'));
+      c.set(m + 4, 29, hex('#d8d0b4'));
+      over(c, l, 33, r, 33, (x, y, p) => (p === NETGD ? NETG : null));
     };
     add('pith-helmet', {
       res: 3,
@@ -1413,7 +1419,7 @@ module.exports = (kit) => {
       },
       s(c, used) {
         if (!used) return disc(c, 6, true);
-        worn(c, [[9, 16], [6, 11], [8, 6], [14, 3], [21, 4], [24, 8], [25, 13], [19, 16]], 9, 19, 9, 12);
+        worn(c, [[7, 16], [4, 11], [6, 6], [12, 3], [19, 4], [22, 8], [23, 13], [17, 16]], 7, 17, 7, 12);
       },
     });
   }
@@ -1599,12 +1605,16 @@ module.exports = (kit) => {
       s(c, used) {
         const L = lin(),
           T = lin();
-        c.poly([[7, 5], [12, 2], [19, 2], [24, 6], [25, 12], [24, 17], [20, 20], [9, 20], [6, 16]], L[2]);
+        c.poly([[6, 5], [12, 2], [19, 2], [24, 5], [25, 11], [25, 15], [22, 18], [20, 20], [9, 20], [6, 17]], L[2]);
         relight(c, L, { hi: 0.74 });
         // the edge that frames the face (left), the seam over the crown, gathers at the nape
-        c.line(7, 5, 6, 16, L[4]);
-        c.line(8, 5, 7, 16, L[1]);
-        c.line(6, 16, 9, 20, L[1]);
+        c.poly([[5, 7], [8, 6], [10, 11], [9, 16], [6, 17], [5, 15]], INSIDE);
+        c.clearRect(0, 0, 5, 27);
+        c.line(8, 5, 10, 11, L[4]);
+        c.line(10, 11, 9, 17, L[4]);
+        c.line(9, 5, 11, 11, L[1]);
+        c.line(11, 11, 10, 17, L[1]);
+        c.line(7, 17, 9, 20, L[1]);
         for (let x = 9; x <= 24; x++) {
           const y = 5 - Math.round(2.4 * Math.sin(((x - 8) / 17) * Math.PI));
           if (idx(L, c.get(x, y)) >= 0) c.set(x, y, L[1]);
@@ -1642,6 +1652,40 @@ module.exports = (kit) => {
         c.col(x, y, y + (k === 1 ? 2 : 1), R[k === 0 ? 3 : k === 1 ? 2 : 1]);
       }
     };
+    // wound into a turban: folds crossing over the brow, the dagged cape hanging at one side, the tail's end at the other
+    const turban = (c, side) => {
+      const R = ramp(RD, 0.25),
+        Tl = ramp(mix(RD, 0.88), 0.25),
+        Cp = ramp(mix(RD, 1.14), 0.2),
+        x0 = side ? 6 : 5,
+        x1 = side ? 23 : 24,
+        vx = side ? 11 : 14;
+      // the tongues of the cape
+      const fx = side ? 3 : 2;
+      c.rect(fx, 9, fx + 7, 15, Cp[2]);
+      for (const k of [0, 3, 6]) c.rect(fx + k, 15, fx + k + 1, 18 - (k === 3 ? 0 : 1), Cp[2]);
+      relight(c, Cp, { hi: 0.7, lite: 0.15 });
+      c.col(fx + 2, 12, 15, Cp[0]);
+      c.col(fx + 5, 12, 15, Cp[0]);
+      // the end of the tail
+      tube(c, [[x1 - 2, 9], [x1 + 2, 12], [x1 + 2.5, 17.4]], 1.9, 1.1, Tl[2]);
+      relight(c, Tl, { hi: 2 });
+      // the wound cloth
+      c.oval(x0, 2, x1, 17, R[2]);
+      c.rect(x0 + 3, 15, x1 - 3, 18, R[2]);
+      relight(c, R, { hi: 0.72 });
+      for (const y0 of [7, 11, 15, 19]) {
+        for (let x = x0; x <= x1; x++) {
+          const y = y0 - Math.round(Math.abs(x - vx) * 0.55),
+            k = idx(R, c.get(x, y));
+          if (k < 0) continue;
+          c.set(x, y, R[Math.max(0, k - 1)]);
+          const k2 = idx(R, c.get(x, y + 1));
+          if (k2 >= 0 && k2 < 4 && x < vx + 4) c.set(x, y + 1, R[k2 + 1]);
+        }
+      }
+      c.row(18, x0 + 4, x1 - 4, R[0]);
+    };
     add('chaperon-hood', {
       res: 3,
       w: 30,
@@ -1653,22 +1697,7 @@ module.exports = (kit) => {
         const R = ramp(RD, 0.25),
           Tl = ramp(mix(RD, 0.9), 0.25),
           Cp = ramp(mix(RD, 0.95), 0.25);
-        if (used) {
-          // wound into a turban: the roll, the cape standing up as a cockscomb, the tail's end let fall
-          for (const [x, yT] of [[5, 5], [8, 3], [11, 2], [14, 3], [17, 5]]) c.poly([[x, yT], [x + 2, yT], [x + 3, 10], [x - 1, 10]], Cp[2]);
-          relight(c, Cp, { hi: 0.7 });
-          for (const x of [8, 11, 14, 17]) c.col(x - 1, 5, 9, Cp[0]);
-          tube(c, [[22, 9], [26, 11], [26.5, 17]], 1.8, 1.2, Tl[2]);
-          relight(c, Tl, { hi: 2 });
-          c.oval(2, 8, 25, 18, R[2]);
-          relight(c, R, { hi: 0.72 });
-          for (let x = 3; x <= 28; x += 5) {
-            c.line(x, 18, x + 4, 8, null);
-            over(c, x - 1, 8, x + 5, 18, (px, py, p) => (idx(R, p) > 0 && Math.round(x + ((18 - py) * 4) / 10) === px ? R[idx(R, p) - 1] : null));
-          }
-          c.row(18, 8, 19, R[0]);
-          return;
-        }
+        if (used) return turban(c, 0);
         // the tail, hanging from the point of the hood
         tube(c, [[20, 4], [25, 6], [26.5, 13], [26, 21], [25, 27]], 2.2, 1, Tl[2]);
         relight(c, Tl, { hi: 2, lite: 0.3 });
@@ -1693,20 +1722,7 @@ module.exports = (kit) => {
         const R = ramp(RD, 0.25),
           Tl = ramp(mix(RD, 0.9), 0.25),
           Cp = ramp(mix(RD, 0.95), 0.25);
-        if (used) {
-          for (const [x, yT] of [[9, 4], [12, 2], [15, 2], [18, 4]]) c.poly([[x, yT], [x + 2, yT], [x + 3, 10], [x - 1, 10]], Cp[2]);
-          relight(c, Cp, { hi: 0.7 });
-          for (const x of [12, 15, 18]) c.col(x - 1, 5, 9, Cp[0]);
-          tube(c, [[21, 9], [25, 11], [26.5, 17]], 1.8, 1.2, Tl[2]);
-          relight(c, Tl, { hi: 2 });
-          c.oval(4, 8, 23, 18, R[2]);
-          relight(c, R, { hi: 0.72 });
-          for (let x = 5; x <= 26; x += 5) over(c, x - 1, 8, x + 5, 18, (px, py, p) => (idx(R, p) > 0 && Math.round(x + ((18 - py) * 4) / 10) === px ? R[idx(R, p) - 1] : null));
-          c.row(18, 9, 18, R[0]);
-          // the opening it was once worn by, turned to the side
-          c.oval(4, 11, 7, 15, HOLE);
-          return;
-        }
+        if (used) return turban(c, 1);
         tube(c, [[17, 4], [23, 5], [26, 10], [26, 18], [23, 23], [24.5, 27]], 2.4, 1, Tl[2]);
         relight(c, Tl, { hi: 2, lite: 0.3 });
         c.poly([[5, 13], [19, 13], [22, 21], [3, 21]], Cp[2]);
@@ -1764,8 +1780,8 @@ module.exports = (kit) => {
           for (const [x, y] of [[7, 4], [13, 3], [19, 5], [10, 7], [17, 8]]) c.set(x, y, hex('#8a8896'));
         } else {
           // lowered: the net falls from the crown over the eyes
-          over(c, 3, top + 4, 24, top + 14, (x, y, p) => (mesh(x, y) ? NET : null));
-          netFill(c, 3, top + 6, 24, 29, (x, y) => !c.get(x, y) && y > top + 8 && y <= 28 + ((x + 1) % 6 < 3 ? 1 : 0) && Math.abs(x - 13.5) <= 10.5);
+          over(c, 3, top + 9, 24, top + 14, (x, y, p) => (mesh(x, y) ? NET : blend(p, NETD, 0.45)));
+          netFill(c, 3, top + 9, 24, 29, (x, y) => !c.get(x, y) && y > top + 9 && y <= 28 + ((x + 1) % 6 < 3 ? 1 : 0) && Math.abs(x - 13.5) <= 10.5);
           for (const [x, y] of [[6, 20], [11, 24], [16, 19], [21, 23], [9, 27], [18, 27]]) c.rect(x, y, x + 1, y + 1, hex('#8a8896'));
         }
       },
@@ -1802,9 +1818,10 @@ module.exports = (kit) => {
       return F;
     };
     const tuft = (c, x, y) => {
-      c.set(x, y, mix(FUR, 1.2));
-      c.set(x + 1, y, FUR);
-      c.set(x + 1, y + 1, mix(FUR, 0.72));
+      c.rect(x, y, x + 2, y + 1, FUR);
+      c.set(x, y, mix(FUR, 1.25));
+      c.set(x + 1, y, mix(FUR, 1.25));
+      c.set(x + 2, y + 1, mix(FUR, 0.72));
     };
     add('fur-earmuffs', {
       res: 3,
@@ -1838,34 +1855,27 @@ module.exports = (kit) => {
         c.line(27, 15, 26, 18, hex('#a89a7c'));
         c.line(26, 18, 28, 21, hex('#c8bea3'));
         c.set(28, 16, F[0]);
-        tuft(c, 32, 17);
+        tuft(c, 32, 16);
         tuft(c, 34, 20);
-        tuft(c, 31, 20);
-        c.set(35, 15, FUR);
-        c.set(33, 13, mix(FUR, 1.2));
       },
       s(c, used) {
-        // one pad before the other, the band edge-on between them
-        pad(c, 7, 10, 17, 21, 2);
-        over(c, 7, 10, 17, 21, (x, y, p) => mix(p, 0.72));
-        c.rect(9, 2, 11, 12, WIRE[1]);
-        c.col(9, 2, 12, WIRE[2]);
-        c.col(11, 3, 12, WIRE[0]);
-        c.clear(9, 2);
-        c.rect(9, 8, 11, 9, hex('#34343e'));
-        const F = pad(c, 3, 10, 14, 21, 1);
+        // one pad before the other, the thin band edge-on between them
+        pad(c, 8, 9, 18, 20, 2);
+        over(c, 8, 9, 18, 20, (x, y, p) => mix(p, 0.7));
+        c.line(11, 2, 10, 11, WIRE[2]);
+        c.line(12, 2, 11, 11, WIRE[0]);
+        c.rect(10, 7, 11, 8, hex('#34343e'));
+        const F = pad(c, 2, 10, 13, 21, 1);
         if (!used) return;
-        c.line(8, 10, 10, 14, kit.K);
-        c.line(10, 14, 8, 18, kit.K);
-        c.line(8, 18, 10, 21, kit.K);
-        c.line(9, 10, 11, 14, hex('#c8bea3'));
-        c.line(11, 14, 9, 18, hex('#a89a7c'));
-        c.line(9, 18, 11, 21, hex('#c8bea3'));
-        c.set(12, 16, F[0]);
-        tuft(c, 20, 18);
+        c.line(7, 10, 9, 14, kit.K);
+        c.line(9, 14, 7, 18, kit.K);
+        c.line(7, 18, 9, 21, kit.K);
+        c.line(8, 10, 10, 14, hex('#c8bea3'));
+        c.line(10, 14, 8, 18, hex('#a89a7c'));
+        c.line(8, 18, 10, 21, hex('#c8bea3'));
+        c.set(11, 16, F[0]);
+        tuft(c, 21, 16);
         tuft(c, 22, 20);
-        tuft(c, 19, 20);
-        c.set(23, 16, FUR);
       },
     });
   }
@@ -1931,6 +1941,491 @@ module.exports = (kit) => {
         if (!used) return;
         // one long hair caught under the rim
         wire(c, [[15, 14], [16, 17], [15, 20], [17, 23]], hex('#3a2c24'), null);
+      },
+    });
+  }
+
+  /* ---------- glass: a lens with a streak of light and a darker foot ---------- */
+  const GL = [hex('#5d7f8c'), hex('#7fa0a8'), LENS, hex('#cfe0e0'), hex('#eef4ee')];
+  const lens = (c, x0, y0, x1, y1, G = GL) => {
+    c.oval(x0, y0, x1, y1, G[2]);
+    const w = x1 - x0,
+      h = y1 - y0;
+    over(c, x0, y0, x1, y1, (x, y, p) => {
+      if (p !== G[2]) return null;
+      const u = (x - x0) / w,
+        v = (y - y0) / h;
+      if (u + v > 1.35) return G[1];
+      const d = Math.round((x - x0) + (y - y0) - (w + h) * 0.32);
+      return d === 0 && v > 0.12 && u > 0.12 ? G[4] : d === 2 && v > 0.2 && u > 0.2 ? G[3] : null;
+    });
+  };
+  /** A ring: the rim of a lens, lit from the upper left. */
+  const ring = (c, x0, y0, x1, y1, R, t = 1) => {
+    const todo = [],
+      cx = (x0 + x1) / 2,
+      cy = (y0 + y1) / 2,
+      rx = (x1 - x0 + 1) / 2,
+      ry = (y1 - y0 + 1) / 2,
+      inside = (x, y, k) => ((x - cx) / (rx - k)) ** 2 + ((y - cy) / (ry - k)) ** 2 <= 1;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++)
+        if (inside(x, y, 0) && !inside(x, y, t)) {
+          const L = -((x - cx) / rx) * 0.55 - ((y - cy) / ry) * 0.7;
+          todo.push([x, y, L > 0.55 ? R[2] : L > -0.3 ? R[1] : R[0]]);
+        }
+    for (const [x, y, p] of todo) c.set(x, y, p);
+  };
+  const GOLD = [hex('#7a5e26'), hex('#b8963a'), hex('#e6cf7a')];
+
+  /* ---------- monocle ---------- */
+  {
+    const CORD = hex('#3a3842');
+    const flare = (c, x, y, n) => {
+      // a four-pointed glint
+      for (let i = 1; i <= n; i++) {
+        const col = i > n - 2 ? hex('#d9d38a') : C.white;
+        c.set(x - i, y, col);
+        c.set(x + i, y, col);
+        if (i <= n - 1) {
+          c.set(x, y - i, col);
+          c.set(x, y + i, col);
+        }
+      }
+      c.rect(x - 1, y - 1, x + 1, y + 1, C.white);
+    };
+    add('monocle-on-cord', {
+      res: 3,
+      w: 18,
+      h: 24,
+      sw: 9,
+      need: 'side used sideUsed',
+      u: [24, 24],
+      su: [15, 24],
+      f(c, used) {
+        const ox = used ? 5 : 0;
+        // the little loop for the cord, the rim, the glass
+        c.rect(ox + 7, 7, ox + 9, 9, GOLD[1]);
+        c.set(ox + 8, 8, CORD);
+        c.set(ox + 7, 7, GOLD[2]);
+        c.set(ox + 9, 9, GOLD[0]);
+        ring(c, ox + 2, 9, ox + 14, 21, GOLD, 2);
+        if (used) {
+          const G = [hex('#9ebcc2'), hex('#cfe0e0'), hex('#e6efe6'), C.white, C.white];
+          lens(c, ox + 4, 11, ox + 12, 19, G);
+        } else lens(c, ox + 4, 11, ox + 12, 19);
+        // the gallery: a second fine rim inside
+        c.set(ox + 3, 15, GOLD[2]);
+        c.set(ox + 8, 20, GOLD[0]);
+      },
+      s(c, used) {
+        const ox = used ? 3 : 0;
+        c.rect(ox + 3, 7, ox + 5, 9, GOLD[1]);
+        c.set(ox + 3, 7, GOLD[2]);
+        c.set(ox + 4, 8, CORD);
+        c.rect(ox + 3, 10, ox + 5, 20, GOLD[1]);
+        c.col(ox + 3, 10, 20, GOLD[2]);
+        c.col(ox + 5, 11, 20, GOLD[0]);
+        c.set(ox + 4, 21, GOLD[0]);
+        c.set(ox + 4, 9, GOLD[1]);
+        c.col(ox + 4, 12, 18, used ? C.white : LENS);
+        c.clear(ox + 3, 10);
+        c.clear(ox + 5, 10);
+        c.clear(ox + 3, 20);
+        c.clear(ox + 5, 20);
+      },
+      after(c, view, used) {
+        const side = view === 'side' || view === 'sideUsed',
+          ox = used ? (side ? 3 : 5) : 0;
+        if (side) wire(c, [[ox + 4, 6], [ox + 3, 4], [ox + 4, 1]], CORD);
+        else wire(c, [[ox + 8, 6], [ox + 7, 4], [ox + 9, 2], [ox + 12, 1]], CORD);
+        if (used) flare(c, side ? ox + 4 : ox + 6, side ? 14 : 13, side ? 5 : 9);
+      },
+    });
+  }
+
+  /* ---------- pince-nez ---------- */
+  {
+    const RIM = [hex('#6e5e30'), hex('#a08a4a'), hex('#d6c486')],
+      RIBBON = hex('#3a3842');
+    const crack = (c, x, y) => {
+      // a star of cracks from one point: dark lines, a bright splinter beside the longest
+      for (const [dx, dy, n] of [[1, -1, 3], [-1, -1, 3], [-1, 1, 2], [1, 1, 3], [1, 0, 3], [0, 1, 3], [-1, 0, 3], [0, -1, 3]])
+        for (let i = 1; i <= n; i++) {
+          const p = c.get(x + dx * i, y + dy * i);
+          if (p && GL.includes(p)) c.set(x + dx * i, y + dy * i, hex('#34505c'));
+        }
+      c.set(x, y, hex('#1c262c'));
+      c.set(x + 1, y - 2, C.white);
+      c.set(x - 2, y - 1, C.white);
+      c.set(x + 2, y + 1, C.white);
+      c.set(x - 1, y + 2, C.white);
+    };
+    add('pince-nez-ribbon', {
+      res: 3,
+      w: 30,
+      h: 15,
+      sw: 15,
+      need: 'side used sideUsed',
+      f(c, used) {
+        // the spring between the lenses, the two small pads for the nose
+        for (let x = 10; x <= 15; x++) {
+          const y = 2 + Math.round(3.2 * ((x - 12.5) / 2.5) ** 2);
+          c.set(x, y, x < 13 ? STEEL[2] : STEEL[1]);
+          c.set(x, y + 1, STEEL[0]);
+        }
+        c.rect(11, 7, 11, 10, RIM[1]);
+        c.rect(14, 7, 14, 10, RIM[0]);
+        c.set(11, 7, RIM[2]);
+        ring(c, 2, 3, 10, 12, RIM, 1.4);
+        ring(c, 15, 3, 23, 12, RIM, 1.4);
+        lens(c, 3, 4, 9, 11);
+        lens(c, 16, 4, 22, 11);
+        // the eyelet for the ribbon
+        c.rect(24, 7, 25, 8, RIM[1]);
+        c.set(24, 7, RIM[2]);
+        if (used) crack(c, 19, 8);
+      },
+      s(c, used) {
+        // one lens edge-on; the steel spring standing out beside it
+        c.rect(4, 3, 6, 12, RIM[1]);
+        c.col(4, 4, 11, RIM[2]);
+        c.col(6, 4, 11, RIM[0]);
+        c.clear(4, 3);
+        c.clear(6, 3);
+        c.clear(4, 12);
+        c.clear(6, 12);
+        c.col(5, 5, 10, LENS);
+        c.set(5, 5, GL[4]);
+        c.set(5, 10, GL[1]);
+        c.rect(7, 4, 11, 5, STEEL[1]);
+        c.row(4, 7, 10, STEEL[2]);
+        c.rect(10, 5, 11, 9, STEEL[1]);
+        c.col(11, 5, 9, STEEL[0]);
+        c.rect(8, 8, 10, 9, STEEL[0]);
+        c.set(8, 8, STEEL[1]);
+        if (used) {
+          c.set(5, 6, hex('#1c262c'));
+          c.set(5, 7, C.white);
+          c.set(5, 8, hex('#1c262c'));
+          c.set(5, 9, hex('#34505c'));
+        }
+      },
+      after(c, view) {
+        if (view === 'side' || view === 'sideUsed') wire(c, [[8, 11], [10, 12], [12, 12], [13, 10]], RIBBON);
+        else wire(c, [[26, 8], [27, 10], [28, 12], [26, 13], [24, 13]], RIBBON);
+      },
+    });
+  }
+
+  /* ---------- horn rims ---------- */
+  {
+    const tort = () => [hex('#2c1e18'), hex('#4a3426'), hex('#6e4a2e'), hex('#9a6a3a'), hex('#c08e52')];
+    // mottle the shell: amber flecks in the dark horn
+    const mottle = (c, T) => over(c, 0, 0, c.w - 1, c.h - 1, (x, y, p) => (p === T[1] && (x * 3 + y * 5) % 7 === 0 ? T[2] : p === T[1] && (x * 5 + y * 3) % 11 === 0 ? T[3] : null));
+    // the front of the frame at x, y: heavy brow bar, two lenses
+    const face = (c, y, folded) => {
+      const T = tort();
+      for (const x of [2, 15]) {
+        c.rect(x, y + 1, x + 9, y + 8, T[1]);
+        c.clear(x, y + 8);
+        c.clear(x + 9, y + 8);
+        c.clear(x, y + 7);
+        c.clear(x + 9, y + 7);
+        c.set(x + 1, y + 7, T[1]);
+      }
+      c.rect(2, y, 24, y + 2, T[1]);
+      c.clearRect(12, y, 14, y);
+      c.rect(11, y + 1, 15, y + 3, T[1]);
+      c.clear(13, y + 3);
+      mottle(c, T);
+      c.row(y, 3, 10, T[4]);
+      c.row(y, 16, 21, T[3]);
+      c.set(2, y, T[3]);
+      for (const x of [2, 15]) {
+        c.rect(x + 2, y + 3, x + 7, y + 6, LENS);
+        c.row(y + 7, x + 3, x + 6, LENS);
+        c.row(y + 7, x + 3, x + 6, GL[1]);
+        c.col(x + 7, y + 4, y + 6, GL[1]);
+        c.line(x + 2, y + 5, x + 4, y + 3, GL[4]);
+        c.line(x + 3, y + 6, x + 6, y + 3, GL[3]);
+        if (folded) {
+          // the folded arms, seen through the glass
+          c.row(y + 5, x + 2, x + 7, hex('#5a5048'));
+          c.row(y + 6, x + 2, x + 7, hex('#7c7468'));
+        }
+        c.row(y + 8, x + 2, x + 7, T[0]);
+      }
+      // the pins of the hinges
+      c.set(3, y + 1, C.steel);
+      c.set(23, y + 1, C.steel);
+      return T;
+    };
+    add('horn-rimmed-glasses', {
+      res: 3,
+      w: 27,
+      h: 15,
+      sw: 18,
+      need: 'side used sideUsed',
+      u: [27, 18],
+      su: [30, 15],
+      f(c, used) {
+        if (!used) return void face(c, 4, true);
+        // standing open on its arms: their ends curve down behind
+        const T = tort();
+        c.rect(2, 8, 3, 15, T[0]);
+        c.rect(23, 8, 24, 15, T[0]);
+        c.set(2, 14, T[1]);
+        c.set(23, 14, T[1]);
+        c.set(4, 15, T[0]);
+        c.set(22, 15, T[0]);
+        face(c, 2, false);
+      },
+      s(c, used) {
+        const T = tort();
+        if (!used) {
+          // the front edge-on at the left, the two arms folded flat behind it
+          c.rect(6, 6, 15, 7, T[1]);
+          c.rect(6, 9, 14, 10, T[1]);
+          c.set(15, 7, T[0]);
+          c.rect(3, 4, 6, 12, T[1]);
+          c.clear(3, 12);
+          mottle(c, T);
+          c.col(3, 4, 11, T[4]);
+          c.row(6, 7, 13, T[3]);
+          c.row(10, 6, 14, T[0]);
+          c.col(2, 7, 10, LENS);
+          c.set(2, 7, GL[4]);
+          c.set(6, 5, C.steel);
+          return;
+        }
+        // open, from the side: the front, one long arm, the hook for the ear
+        c.rect(5, 3, 23, 4, T[1]);
+        c.poly([[22, 3], [26, 4], [27, 8], [27, 12], [25, 12], [25, 8], [23, 5]], T[1]);
+        c.rect(3, 2, 6, 12, T[1]);
+        c.clear(3, 12);
+        mottle(c, T);
+        c.col(3, 2, 11, T[4]);
+        c.row(3, 7, 22, T[3]);
+        c.row(4, 7, 23, T[0]);
+        c.col(27, 8, 12, T[0]);
+        c.col(2, 5, 10, LENS);
+        c.set(2, 5, GL[4]);
+        c.set(6, 3, C.steel);
+        // the far arm, a shade behind
+        c.line(8, 6, 22, 6, T[0]);
+        c.line(22, 6, 24, 12, T[0]);
+      },
+    });
+  }
+
+  /* ---------- wire spectacles ---------- */
+  {
+    const WR = [hex('#5e616c'), hex('#9a9ca2'), hex('#d0d2d4')],
+      DK = [hex('#141c1c'), hex('#1f2a2a'), hex('#2c3a3a'), hex('#46585a'), hex('#8fa6a6')];
+    const eyes = (c, y, folded) => {
+      // the bridge, the rims, the dark glass
+      for (let x = 11; x <= 16; x++) c.set(x, y + 3 - Math.round(1.6 * (1 - ((x - 13.5) / 2.5) ** 2)), x < 14 ? WR[2] : WR[1]);
+      for (const x of [2, 16]) {
+        ring(c, x, y, x + 9, y + 9, WR, 1.2);
+        c.oval(x + 1, y + 1, x + 8, y + 8, DK[1]);
+        c.oval(x + 3, y + 3, x + 8, y + 8, DK[0]);
+        c.oval(x + 1, y + 1, x + 6, y + 6, DK[1]);
+        c.line(x + 2, y + 4, x + 4, y + 2, DK[4]);
+        c.set(x + 3, y + 5, DK[3]);
+        c.set(x + 4, y + 4, DK[3]);
+        c.set(x + 6, y + 7, DK[2]);
+      }
+      if (folded) {
+        // the folded arms cross behind the glass; one is bent and sticks out
+        c.row(y + 5, 12, 15, WR[0]);
+        c.rect(26, y + 4, 27, y + 4, WR[1]);
+      }
+    };
+    add('spectacles-wire-round', {
+      res: 3,
+      w: 30,
+      h: 15,
+      sw: 18,
+      need: 'side used sideUsed',
+      u: [30, 18],
+      su: [30, 15],
+      f(c, used) {
+        eyes(c, used ? 2 : 3, !used);
+      },
+      s(c, used) {
+        if (!used) {
+          ring(c, 2, 3, 5, 12, WR, 1.2);
+          c.col(3, 5, 10, DK[1]);
+          c.col(4, 5, 10, DK[0]);
+          c.set(3, 5, DK[4]);
+          return;
+        }
+        ring(c, 2, 3, 5, 12, WR, 1.2);
+        c.col(3, 5, 10, DK[1]);
+        c.col(4, 5, 10, DK[0]);
+        c.set(3, 5, DK[4]);
+      },
+      after(c, view, used) {
+        const w = (i, n) => (i < n / 3 ? WR[2] : WR[1]);
+        if (view === 'front') wire(c, [[25, 6], [27, 4], [28, 1]], w);
+        else if (view === 'used') {
+          // open: the arms run back and hook down; the right one is bent out of true
+          wire(c, [[2, 7], [1, 9], [1, 14], [2, 15]], w);
+          wire(c, [[27, 7], [28, 9], [27, 12], [29, 14], [28, 16]], w);
+        } else if (view === 'side') {
+          wire(c, [[6, 6], [15, 6]], w);
+          wire(c, [[6, 9], [13, 9], [16, 7]], w);
+        } else {
+          wire(c, [[6, 5], [22, 5], [25, 6], [27, 9], [27, 13]], w);
+          wire(c, [[8, 8], [16, 7], [22, 3], [26, 2]], () => WR[0]);
+        }
+      },
+    });
+  }
+
+  /* ---------- cat-eye glasses ---------- */
+  {
+    const BL = [hex('#465a70'), hex('#6a849c'), hex('#8aa6bc'), hex('#b4cad8'), hex('#e6efee')],
+      CHAIN = [hex('#7c7658'), hex('#b8b08a'), hex('#e0d9b4')];
+    const bead = (i) => CHAIN[i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 0];
+    // the front at x, y: 23 wide, the outer corners swept up into points
+    const face = (c, y) => {
+      for (const m of [0, 1]) {
+        const X = (x) => (m ? 26 - x : x);
+        c.poly([[X(3), y + 3], [X(11), y + 3], [X(11), y + 7], [X(9), y + 9], [X(5), y + 9], [X(3), y + 7]], BL[2]);
+        c.poly([[X(2), y], [X(3), y], [X(7), y + 3], [X(3), y + 4]], BL[2]);
+      }
+      c.rect(11, y + 3, 15, y + 4, BL[2]);
+      over(c, 2, y, 24, y + 9, (x, yy, p) => (p !== BL[2] ? null : yy <= y + 3 && x < 13 ? BL[3] : yy >= y + 8 || x >= 22 ? BL[1] : null));
+      c.row(y + 9, 5, 9, BL[0]);
+      c.row(y + 9, 17, 21, BL[0]);
+      for (const x of [5, 17]) {
+        c.rect(x - 1, y + 4, x + 5, y + 8, BL[0]);
+        c.rect(x, y + 5, x + 4, y + 7, GL[3]);
+        c.row(y + 8, x + 1, x + 3, GL[1]);
+        c.col(x + 4, y + 6, y + 7, GL[2]);
+        c.line(x, y + 7, x + 2, y + 5, C.white);
+        c.set(x + 3, y + 7, GL[2]);
+      }
+      // rhinestones at the points
+      c.set(2, y, C.white);
+      c.set(4, y + 2, hex('#eef4ee'));
+      c.set(24, y, C.white);
+      c.set(22, y + 2, hex('#cfe0e0'));
+      c.set(3, y + 1, BL[4]);
+      c.set(23, y + 1, BL[3]);
+    };
+    const profile = (c, y, open) => {
+      // edge-on: the front with its upswept point, the arm folded or run back
+      c.rect(3, y + 3, 5, y + 9, BL[2]);
+      c.poly([[2, y], [3, y], [5, y + 3], [3, y + 4]], BL[2]);
+      c.col(3, y + 2, y + 8, BL[3]);
+      c.col(5, y + 4, y + 9, BL[1]);
+      c.set(2, y, C.white);
+      c.set(3, y + 1, BL[4]);
+      c.col(2, y + 5, y + 7, LENS);
+      c.set(2, y + 5, GL[4]);
+      if (open) {
+        c.rect(6, y + 4, 13, y + 5, BL[2]);
+        c.row(y + 4, 6, 12, BL[3]);
+        c.poly([[12, y + 4], [15, y + 5], [15, y + 9], [14, y + 9], [13, y + 6]], BL[1]);
+      } else {
+        c.rect(6, y + 4, 13, y + 5, BL[2]);
+        c.row(y + 4, 6, 12, BL[3]);
+        c.rect(6, y + 7, 12, y + 8, BL[1]);
+        c.row(y + 8, 6, 12, BL[0]);
+      }
+    };
+    add('cat-eye-glasses-chain', {
+      res: 3,
+      w: 27,
+      h: 21,
+      sw: 18,
+      need: 'side used sideUsed',
+      u: [27, 30],
+      su: [18, 30],
+      f: (c, used) => face(c, used ? 18 : 2),
+      s: (c, used) => profile(c, used ? 18 : 2, used),
+      after(c, view, used) {
+        if (view === 'front') wire(c, [[3, 11], [4, 15], [8, 18], [14, 19], [19, 18], [22, 15], [23, 11]], bead);
+        else if (view === 'used') {
+          wire(c, [[2, 21], [3, 15], [8, 7], [13, 2]], bead);
+          wire(c, [[24, 21], [23, 15], [18, 7], [14, 2]], bead);
+        } else if (view === 'side') wire(c, [[13, 9], [14, 13], [12, 17], [8, 19], [5, 17], [5, 12]], bead);
+        else {
+          wire(c, [[14, 22], [13, 14], [10, 7], [9, 2]], bead);
+          wire(c, [[11, 22], [9, 14], [8, 7], [8, 2]], (i) => CHAIN[i % 2 ? 0 : 1]);
+        }
+      },
+    });
+  }
+
+  /* ---------- eye patch ---------- */
+  {
+    const LEA = hex('#3b3843'),
+      CORD = hex('#4a4852');
+    const shape = [[4, 14], [6, 11], [11, 9], [16, 9], [21, 11], [23, 14], [22, 18], [19, 22], [15, 25], [12, 25], [8, 22], [5, 18]];
+    add('eye-patch-leather', {
+      res: 4,
+      w: 28,
+      h: 28,
+      sw: 16,
+      need: 'side used sideUsed',
+      f(c, used) {
+        if (!used) {
+          const B = ramp(LEA, 0.3);
+          B[3] = hex('#585562');
+          B[4] = hex('#7a7786');
+          c.poly(shape, B[2]);
+          relight(c, B, { hi: 0.66, lite: 0.2 });
+          // the stitched edge
+          for (let y = 9; y <= 25; y++) for (let x = 4; x <= 23; x++) if (idx(B, c.get(x, y)) >= 0 && (x + y) % 2 === 0 && [c.get(x - 2, y), c.get(x + 2, y), c.get(x, y - 2), c.get(x, y + 2)].some((p) => !p) && ![c.get(x - 1, y), c.get(x + 1, y), c.get(x, y - 1), c.get(x, y + 1)].some((p) => !p)) c.set(x, y, B[4]);
+          // cracks of age
+          c.line(9, 15, 12, 17, B[0]);
+          c.line(12, 17, 11, 20, B[0]);
+          c.line(12, 17, 16, 18, B[0]);
+          c.line(17, 14, 19, 16, B[0]);
+          c.line(10, 14, 13, 16, B[4]);
+          c.set(15, 21, B[0]);
+          c.set(16, 22, B[0]);
+          // the slots for the string
+          c.rect(6, 13, 7, 13, hex('#14131a'));
+          c.rect(20, 13, 21, 13, hex('#14131a'));
+        } else {
+          // the inside: pale flesh-side leather, rubbed dark where it lay on the brow
+          const B = ramp(hex('#a08a6c'), 0.2);
+          c.poly(shape, B[2]);
+          relight(c, B, { hi: 0.8, lite: 0.3 });
+          for (let y = 9; y <= 25; y++) for (let x = 4; x <= 23; x++) if (idx(B, c.get(x, y)) >= 0 && [c.get(x - 1, y), c.get(x + 1, y), c.get(x, y - 1), c.get(x, y + 1)].some((p) => !p)) c.set(x, y, hex('#3b3843'));
+          for (let y = 9; y <= 25; y++) for (let x = 4; x <= 23; x++) if (idx(B, c.get(x, y)) >= 0 && (x + y) % 2 === 0 && [c.get(x - 2, y), c.get(x + 2, y), c.get(x, y - 2), c.get(x, y + 2)].some((p) => p && idx(B, p) < 0) && [c.get(x - 1, y), c.get(x + 1, y), c.get(x, y - 1), c.get(x, y + 1)].every((p) => idx(B, p) >= 0)) c.set(x, y, hex('#d2c2a0'));
+          c.oval(9, 13, 18, 20, hex('#8a745a'));
+          c.oval(11, 15, 16, 18, hex('#7a6650'));
+          c.row(13, 11, 15, hex('#b8a484'));
+          c.line(10, 21, 13, 22, B[0]);
+          c.rect(6, 13, 7, 13, hex('#14131a'));
+          c.rect(20, 13, 21, 13, hex('#14131a'));
+        }
+      },
+      s(c, used) {
+        // edge-on: a shallow dish of leather
+        const B = used ? ramp(hex('#a08a6c'), 0.2) : ramp(LEA, 0.3),
+          m = used ? (x) => 15 - x : (x) => x;
+        if (!used) {
+          B[3] = hex('#585562');
+          B[4] = hex('#7a7786');
+        }
+        for (let y = 11; y <= 25; y++) {
+          const t = (y - 11) / 14,
+            x = 5 + Math.round(3.2 * (1 - Math.sin(t * Math.PI)) + t * 2);
+          c.set(m(x), y, B[4]);
+          c.set(m(x + 1), y, B[2]);
+          c.set(m(x + 2), y, used ? hex('#3b3843') : B[0]);
+        }
+      },
+      after(c, view) {
+        if (view === 'front' || view === 'used') wire(c, [[6, 13], [3, 10], [2, 6], [5, 3], [10, 4], [13, 7], [17, 5], [20, 2], [24, 3], [25, 7], [23, 11], [21, 13]], CORD);
+        else wire(c, view === 'side' ? [[9, 11], [11, 7], [13, 4], [13, 2]] : [[6, 11], [4, 7], [3, 4], [3, 2]], CORD);
       },
     });
   }
