@@ -61,7 +61,7 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
 
 ## 5. Asked for by the release polish
 
-- [ ] **Hand-held weapons at the house scale** (QA, director area, D15b). To put in a hand, tie to a hand or make a
+- [x] **Hand-held weapons at the house scale** (QA, director area, D15b). To put in a hand, tie to a hand or make a
   weapon, the library offers only knives, daggers, axes and hammers: searching "sword", "staff", "pistol" or "club"
   finds people carrying one, wall trophies and an electric drill. The old 16-px `weapons` icons (`p:sword`,
   `p:sword-gold`, `p:staff-blue`…) are legacy and no longer offered (`LEGACY` in `tools/make-big.js`): draw new ones
@@ -71,3 +71,7 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
   staff, a wand, a wooden club, a flintlock pistol, a revolver, a hunting rifle, a hand crossbow. Their search
   words must hold the word the battle rules guess the kind from (`KIND_LOOKS` in `public/shared/stats.js`: sword,
   staff, wand, club, pistol, revolver, rifle, crossbow), so each fights the right way when put in the hero's hand.
+  *Done:* twelve in `tools/big/_rest-arms.js` (category `arms`, "Weapons"): the ten asked for, a hunting spear
+  and a yew bow. They stand **upright with the grip at the foot**, not diagonally: the ways of holding
+  (`HOLDS` in `public/shared/scene-model.js`) turn an upright thing — "forward" lays a sword or a gun ahead, so a
+  gun stands on its breech with its grip to the right. Draw any further weapon the same way.

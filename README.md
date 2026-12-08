@@ -418,6 +418,9 @@ The Director chooses one of three modes under Story settings, and can change it 
     **polearm** lunges from far off with a long thrust; a **dagger** goes in close for three quick stabs; a **bow
     or gun** aims and shoots from where the hero stands (an arrow, or a bullet with a muzzle flash); a **staff or
     wand** raises a magic circle and sends a spell; **bare hands** throw a jab and an uppercut.
+    The library has a weapon of each kind to put in a hand — **Weapons**, under Objects (and in the settings they
+    belong to): an iron sword, a rusty sword, a sabre, a club, a spear, a staff, a wand, a flintlock pistol, a
+    revolver, a rifle, a hand crossbow and a bow, each with a used picture (bloodied, snapped, glowing, smoking).
   - **Luck decides criticals.** 1% at Luck 1, rising evenly to 25% at Luck 18 (about 14% at 10), and a critical
     does 2.5 times the damage, with its banner and quake. (Without Dramatic Battle Effects a critical stays as it
     was: 8% of the blows that land, twice the damage.)

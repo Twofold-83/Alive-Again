@@ -147,6 +147,7 @@ module.exports = ({ C, K, hex, dark, lite }) => {
   require('./_rest-eerie.js')({ D, T, vary, V });
   require('./_rest-tech.js')({ D, T, vary, V });
   require('./_rest-finds.js')({ D, T, vary, V });
+  require('./_rest-arms.js')({ D, T, vary, V });
   for (const k of Object.keys(out)) delete out[k].rows;
   return out;
 };
