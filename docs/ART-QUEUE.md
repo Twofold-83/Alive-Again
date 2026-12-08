@@ -64,9 +64,9 @@ at a time), or any dense sheet of `public/px/` with the names under the pictures
 
 ## 3. Creatures of the settings
 
-The owner asked for 1000 creatures "for all the themes"; 682 are drawn and in the game (22 settings x 31, the
-library categories `be-<setting>`). **Ten settings have none yet: childroom, attic, school, electronics,
-graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
+The owner asked for 1000 creatures "for all the themes": **992 are drawn and in the game** (32 settings x 31, the
+library categories `be-<setting>`). The last ten settings (childroom, attic, school, electronics, graveyard,
+rural, gothic, apothecary, hell, nightmare) were drawn in December. Nothing is waiting here.
 
 - They are drawn in `tools/big/be-<group>.js`, each of which loads helper files `_be-<group>-<setting>.js` and a
   shared `_be-<group>-kit.js` (limbs, eyes, jaws, a figure in the paper doll's proportions). A creature is
