@@ -205,15 +205,30 @@ module.exports = (kit, add, H) => {
   {
     const pal = { f: hex('#b3ae9c'), F: hex('#cdc8b4'), d: hex('#8a8676'), k: TWINE, i: hex('#ddd6c0'), I: hex('#c4b49a') };
     add('stockfish-bundle', {
+      w: 13,
+      h: 14,
       f(c, used) {
-        if (used) {
-          art(c, 1, 1, ['f.f..k..', '.fkkkk..', 'fFfdd...', 'fFddd...', 'fFddd...', 'fFd.d...', 'fFd.....', 'fFd.....', '.fd.....', '.f......'], pal);
-          art(c, 8, 9, ['.FiIiiF.', 'ffFIiFdd'], pal); // the one taken down, split and laid flat
-          return;
-        }
-        art(c, 1, 1, ['f.f..f.f', '.fkkkkf.', 'fFfddfFf', 'fFdddfFd', 'fFdddfFd', 'fFd.dfFd', 'fFd..fFd', 'fFd..fFd', '.fd...fd', '.f....f.'], pal);
+        /* stiff split cod hung by the tails: each a board widening from the tied tail down to the shoulders */
+        const fish = (x0, x1, y1) => {
+          for (let y = 4; y <= y1; y++) {
+            const t = (y - 4) / (y1 - 4),
+              cx = Math.round(x0 + (x1 - x0) * t),
+              w = t < 0.2 ? 1 : y === y1 ? 2 : 3;
+            if (w === 1) c.set(cx, y, pal.f);
+            else if (w === 2) (c.set(cx - 1, y, pal.f), c.set(cx, y, pal.d));
+            else (c.set(cx - 1, y, pal.F), c.set(cx, y, t > 0.4 && t < 0.9 ? pal.i : pal.f), c.set(cx + 1, y, pal.d));
+          }
+          c.set(x0 - 1, 1, pal.f); // the forked tail above the twine
+          c.set(x0 + 1, 1, pal.f);
+          c.set(x0, 2, pal.f);
+        };
+        fish(4, 2, 11);
+        if (!used) fish(8, 10, 11);
+        fish(6, 6, 12);
+        c.row(3, 4, used ? 6 : 8, pal.k);
+        if (used) art(c, 9, 11, ['.FiIiiF.', 'ffFIiFdd'], pal); // the one taken down, split and laid flat
       },
-      us: [17, 12],
+      us: [19, 14],
       s(c, used) {
         art(
           c,
@@ -226,6 +241,7 @@ module.exports = (kit, add, H) => {
         );
       },
       sw: 5,
+      sh: 12,
     });
   }
   {
@@ -381,15 +397,17 @@ module.exports = (kit, add, H) => {
       o: hex('#9a8438'),
     };
     add('sardine-tins-stack', {
+      w: 11,
       h: 8,
+      // three flat tins, lid edge and label by turns, the key soldered on the top one
       f(c, used) {
-        art(c, 1, 1, ['.LLLLLk', '.tyyyt.', 'LLLLLk.', 'trrrt..', '.LLLLLk', '.tbbbt.'], pal);
-        if (used) art(c, 1, 0, ['.....Lk', '.sosoLL'], pal); // the lid wound back on its key
+        if (used) return art(c, 1, 0, ['......LL.', 'sosos.LkL', 'tyyyyyLL.', '.LLLLLLL.', '.trrrrrt.', 'LLLLLLL..', 'tbbbbbt..'], pal); // the lid wound back on its key
+        art(c, 1, 1, ['LLLLLLLk.', 'tyyyyyt..', '.LLLLLLL.', '.trrrrrt.', 'LLLLLLL..', 'tbbbbbt..'], pal);
       },
       u: [0, 1, 0],
       s(c, used) {
-        art(c, 1, 1, ['.LLL', '.tyt', 'LLL.', 'trt.', '.LLL', '.tbt'], pal);
-        if (used) art(c, 1, 0, ['..kk', '.sos'], pal);
+        if (used) return art(c, 1, 0, ['.LL.', 'sLkL', 'tyLL', 'LLL.', 'trt.', 'LLL.', 'tbt.'], pal);
+        art(c, 1, 1, ['LLLk', 'tyt.', 'LLL.', 'trt.', 'LLL.', 'tbt.'], pal);
       },
       sw: 6,
       su: [0, 1, 0],

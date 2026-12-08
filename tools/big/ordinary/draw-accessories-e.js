@@ -234,11 +234,12 @@ module.exports = (kit, add, H) => {
     const I = hex('#62626c');
     thing(
       'spurs-pair',
-      { i: I, l: hex('#80808a'), s: hex('#5a3c28'), r: C.rust, R: hex('#a86a3c'), a: C.ash, A: hex('#b0aea8') },
+      { i: I, l: hex('#8c8c96'), d: hex('#4a4a54'), D: hex('#6a4030'), s: hex('#5a3c28'), r: C.rust, R: hex('#a86a3c'), a: C.ash, A: hex('#b0aea8') },
       {
-        f: ['s.s.s.s', 'l.i.l.i', 'iii.iii', '.i...i.', 'rRr.rRr', '.r...r.'],
+        // one spur in full: the U of the heel band, the neck, the star rowel; the other half hidden behind it
+        f: ['..dddd.....', '......d..d.', 'slli...ddDd', '...li....d.', '....i..r...', '....iiiRr..', '....i..r...', '...li......', 'slli.......'],
         s: ['slii.r.', '...irRr', '.....r.'],
-        u: ['s.s.s.s..', 'l.i.l.i..', 'iii.iii.a', '.i...i...', 'rRr.aAa..', '.r..ARA.a', '....aAa..'],
+        u: ['..dddd.....', '......d..d.', 'slli...ddDd', '...li....d.', '....i.aAa..', '....iiARA.a', '....i.aAa..', '...li....a.', 'slli.......'],
         su: ['......a.', 'slii.aAa', '...iARAa', '.....aAa'],
       },
     );
@@ -247,12 +248,13 @@ module.exports = (kit, add, H) => {
     const G = hex('#8a8a8e');
     thing(
       'spats-grey-pair',
-      { g: G, l: hex('#a6a6aa'), d: hex('#6e6e74'), b: INK, s: hex('#4a3a30'), G: hex('#b4b0a4') },
+      { g: G, l: hex('#a6a6aa'), d: hex('#6e6e74'), b: INK, s: hex('#6a4a34'), G: hex('#b4b0a4') },
       {
-        f: ['.lg..lg', '.gb..gb', 'ggg.ggg', 'ggb.ggb', '.s...s.'],
-        s: ['.lg', '.bg', 'ggg', 'gbg', '.s.'],
-        u: ['.lg.....', '.gb.....', 'ggg.....', 'ggb.gGGg', '.s..bgbg'],
-        su: ['.lg..', '.bg..', 'ggg..', 'gbgGg', '.s.bg'],
+        // the ankle tube flaring over the instep, buttons down the side, the strap under the foot
+        f: ['..lgg....lgg', '..gbg....gbg', '..lgg....lgg', '.lgbg...lgbg', 'lgggd..lgggd', '..ss.....ss.'],
+        s: ['.lgg.', '.gbg.', '.lbg.', 'lgbgg', 'ggbgd', '.ss..'],
+        u: ['..lgg........', '..gbg........', '..lgg........', '.lgbg..gGGGg.', 'lgggd.bgGGgbs', '..ss.........'],
+        su: ['.lgg....', '.gbg....', '.lbg....', 'lgbg.GGg', 'ggbdbgGg', '.ss.....'],
       },
     );
   }

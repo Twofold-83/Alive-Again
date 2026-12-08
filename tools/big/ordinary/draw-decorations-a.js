@@ -642,32 +642,26 @@ module.exports = (kit, add, H) => {
     add('deco-dancer-figurine-bronze', { w: 7, f: draw(front, side), u: [0, 0, 6], s: draw(side, front), su: [0, 0, 6] });
   }
   {
-    const dull = { b: hex('#8a6e30'), B: hex('#a88a40'), d: hex('#6a5224'), k: K },
+    const dull = { b: hex('#8a6e30'), B: hex('#b8984a'), d: hex('#5e4820'), k: K },
       bright = { b: hex('#b8963a'), B: hex('#e0cc7a'), d: hex('#8a6e30'), k: K };
-    const herd = [
-      [0, 0, ['b....', 'b.BBb', 'bbBbb', '.bbbd', '.b..d']],
-      [6, 1, ['b...', 'bBBb', '.bbd', '.b.d']],
-      [11, 2, ['b..', 'bBb', '.bd']],
-      [15, 2, ['b.', 'bB', 'bd']],
-      [18, 3, ['b.', 'bd']],
-    ];
     add('brass-elephants-graduated', {
-      w: 22,
-      h: 7,
+      w: 27,
+      h: 8,
+      // three elephants, big to small, each with its trunk up and a clear gap to the next
       f(c, used) {
         const pal = used ? bright : dull;
-        herd.forEach(([x, y, lines], i) => {
-          if (used && i === 4) return put(c, ['bBd'], pal, 18, 5); // the smallest, on its side
-          put(c, lines, pal, x + 1, y + 1);
-        });
+        put(c, ['B..bBBBb.', 'B.BBBBBBb', 'bBBkdBBbb', '.bbBdbbbd', '..bb..bbd', '..bb..bd.'], pal, 1, 1);
+        put(c, ['B..BBb.', 'B.BBBBb', 'bBkdbbd', '.bb.bbd', '.bb.bd.'], pal, 12, 2);
+        if (used) return put(c, ['.bBbd', 'bkbb.'], pal, 21, 5); // the smallest, on its side
+        put(c, ['B.BBb', 'bBkbd', '.bbbd', '.b.bd'], pal, 21, 3);
       },
       s(c, used) {
         const pal = used ? bright : dull;
-        put(c, ['..b..', 'bBBbb', 'bkbkb', '.bbd.', '.b.d.'], pal);
-        if (used) put(c, ['bBd'], pal, 7, 5);
+        put(c, ['...B...', '...b...', 'dbBBBbd', 'dbkBkbd', '.bbBbd.', '.bb.bd.'], pal);
+        if (used) put(c, ['bBd'], pal, 9, 6);
       },
-      sw: 7,
-      sus: [11, 7],
+      sw: 9,
+      sus: [13, 8],
     });
   }
 

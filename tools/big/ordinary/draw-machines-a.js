@@ -974,17 +974,30 @@ module.exports = (kit, add, H) => {
     const RED = hex('#9a3a30'),
       pal = { g: C.iron, d: C.steel, i: C.ironDark, k: C.woodPale, R: L(RED), r: RED, D: D(RED), a: hex('#cfc49a'), A: hex('#e0d8b4') };
     add('apple-peeler-crank', {
+      w: 15,
+      h: 11,
+      // the geared wheel and its crank on the left, the shaft, the apple on its fork; all on a post clamped to the table
       f(c, used) {
-        if (!used) return art(c, 1, 1, ['.gg..Rr', 'gdgiirr', 'kgg..rD', 'k..i...', '..iii..'], pal);
-        art(c, 1, 1, ['kgg..Aa', 'gdgiiar', '.gg..rD', '...i.R.', '..iii.r', '.....R.', '....r..', '.....rR', '......r'], pal); // the peel curling off
+        const p = { ...pal, G: hex('#74747f'), g: hex('#565662'), S: C.steel, i: C.iron };
+        if (!used)
+          return art(c, 1, 1, ['k..gGg.......', 'kgGgggG..Rr..', '.ggdSdgiiRRr.', '..GgdggiirRrD', '...gGg.i.rrD.', '.......i.....', '.....iiiii...', '.....i...i...', '.....i.d.....'], p);
+        art(
+          c,
+          1,
+          1,
+          ['...gGg.......', '..GgggG..Aa..', '.ggdSdgiiAar.', 'kgGgdggiiarrD', 'k..gGg.i.rrDR', '.......i....r', '.....iiiii.R.', '.....i...i.r.', '.....i.d...R.', '..........r..', '...........R.'],
+          p,
+        ); // the peel curling off
       },
-      us: [9, 11],
+      us: [15, 13],
       s(c, used) {
-        if (!used) return art(c, 1, 1, ['.Rr..', 'Rrrgk', 'rrDg.', '..i..', '.iii.'], pal);
-        art(c, 1, 1, ['.Aa.k', 'Aaag.', 'arDg.', '.Ri..', 'riii.', '.R...', '..r..', '.R...', 'r....'], pal);
+        const p = { ...pal, g: hex('#565662'), i: C.iron };
+        if (!used) return art(c, 1, 1, ['..Rr...', '.RRrrgk', '.RrrDg.', '..rD.g.', '...i...', '.iiiii.', '.i...i.'], p);
+        art(c, 1, 1, ['..Aa..k', '.Aaarg.', '.arrDg.', '..rDRg.', '...i.r.', '.iiiiiR', '.i...ir', '......R', '.....r.'], p);
       },
-      sw: 7,
-      sus: [7, 11],
+      sw: 9,
+      sh: 9,
+      sus: [9, 11],
     });
   }
 
@@ -992,20 +1005,24 @@ module.exports = (kit, add, H) => {
     const CH = hex('#7a2030'),
       pal = { r: hex('#9a2a38'), R: hex('#c04a50'), i: C.iron, I: C.steel, s: hex('#6a2a30'), k: C.woodPale, o: C.bone, j: C.blood };
     add('cherry-stoner-clamp', {
+      w: 10,
+      h: 12,
+      // a funnel of cherries on three splayed legs, the plunger with its wooden knob, the stained spout
       f(c, used) {
-        if (!used) return art(c, 1, 1, ['...k', 'rRri', 'iIii', 'siii', '.i.i', 'i..i'], pal);
-        art(c, 1, 1, ['....', 'rRrk', 'iIii', 'siii', '.i.i', 'i..i'], pal);
-        dots(c, pal.R, [0, 5]); // the cherry one way...
-        dots(c, C.blood, [1, 5, -1, 6]);
-        c.set(3, 6, C.bone); // ...the stone the other
+        const p = { ...pal, i: hex('#5a5a66'), d: C.iron };
+        if (!used) return art(c, 1, 1, ['.....kk.', '......I.', '.rRr..I.', 'IrRrRiId', '.IiiiiId', '..Iiiid.', '.sIiid..', 's..Ii...', '..i.i.i.', '.i..i..i'], p);
+        art(c, 1, 1, ['........', '........', '.rRr.kk.', 'IrRrRiId', '.IiiiiId', '..Iiiid.', '.sIiid..', 'j..Ii...', '..i.i.i.', '.i..io.i'], p);
+        dots(c, pal.R, [0, 9]); // the cherry one way, the stone the other
+        dots(c, C.blood, [0, 10, -1, 10]);
       },
       u: [2, 0, 0],
       s(c, used) {
-        if (!used) return art(c, 1, 1, ['...k', '.rRi', '.iIi', 'siii', '.i.i', '.i.i'], pal);
-        art(c, 1, 1, ['....', '.rRk', '.iIi', 'siii', '.i.i', '.i.i'], pal);
-        dots(c, C.blood, [1, 5, 0, 6, 1, 6]);
+        const p = { ...pal, i: hex('#5a5a66'), d: C.iron };
+        if (!used) return art(c, 1, 1, ['....kk', '.....I', 'rRr..I', 'IRrRiI', '.Iiiid', '.Iisid', '..ssi.', '.i..i.', '.i..i.'], p);
+        art(c, 1, 1, ['......', '......', 'rRr.kk', 'IRrRiI', '.Iiiid', '.Iisid', '..sji.', '.i.ji.', '.i.j.i'], p);
       },
-      su: [1, 0, 0],
+      sw: 8,
+      sh: 11,
     });
   }
 

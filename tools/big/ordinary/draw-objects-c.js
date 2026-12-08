@@ -222,10 +222,11 @@ module.exports = (kit, add, H) => {
       r = hex('#8a3230'),
       pal = { l, L: hex('#86603e'), d: D(l), r, R: hex('#a44840'), y: C.brass, t: hex('#b4b6b8'), s: hex('#8f9296') };
     thing('dog-lead-leather', pal, {
-      f: ['.rRr.', 'r...y', 'r...r', '.rtr.', '.lLl.', 'lLlLd'],
-      s: ['..R..', '..y..', '..r..', '.lLl.', 'lLlLd'],
-      u: ['..........Rr.', '.L.......r..y', 'l.l..Ll..r..r', '.lLll..lLsrt.'],
-      su: ['.L.', '..l', '.l.', '.l.', 'rRr', 'r.y', 'rtr'],
+      // the red collar an open ring with its buckle and tag, lying on the brown coil of the lead
+      f: ['..rRRRr..', '.r.....y.', '.r.....r.', '..rrtrr..', '.lLLtLLl.', 'lLllllLLd', '.lLLLLld.'],
+      s: ['..rRr..', '.r...y.', '..rtr..', '.lLLLl.', 'lLlllLd'],
+      u: ['..........rRRr.', '.lL......r....y', 'l..l..LL.r....r', 'L...lL..lsrrtr.'],
+      su: ['..L..', '...l.', '..l..', '..l..', '.rRr.', 'r...y', 'r...r', '.rtr.'],
     });
   }
   {

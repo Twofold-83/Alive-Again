@@ -58,18 +58,33 @@ module.exports = (kit, add, H) => {
       pal = { g, G: hex('#a8a8ae'), k: hex('#34323c'), n: hex('#a06a2c'), N: hex('#c48e46'), B: hex('#a2a2a8'), b: hex('#6e6e78') };
     const yarn = hex('#a6a6aa');
     thing('knitting-on-needles', pal, {
+      // the work in plain rows, two amber needles crossed through its top, the ball apart with its strand
       f: {
-        a: ['N....n....', '.N..n.....', 'gGNnGg....', 'GgGgGg..BB', 'gGkGgG.BbB', 'GgGgG..bBb'],
-        post: (c, y, x) => dots(c, yarn, [x + 6, y + 5], [x + 5, y + 5]),
+        a: ['N......n........', '.N....n.........', '..N..n..........', '.GGNnGGG........', '.ggnNggg....BBb.', '.GGGGkGG...BBbBb', '.ggggggg...BbBbb', '.GGGGGGG....bbb.'],
+        post: (c, y, x) => dots(c, yarn, [x + 8, y + 6], [x + 9, y + 7], [x + 10, y + 7], [x + 11, y + 7]),
       },
-      s: { a: ['.Nn.....', 'gNnG....', 'GgGg..BB', 'gGkG.BbB', 'GgGg.bBb'], post: (c, y, x) => dots(c, yarn, [x + 4, y + 4]) },
+      s: {
+        a: ['.N.n........', '..Nn........', '.GnNG.......', '.ggnN....BBb', '.GGkG...BBbB', '.gggg...BbBb', '.GGGG....bb.'],
+        post: (c, y, x) => dots(c, yarn, [x + 5, y + 6], [x + 6, y + 6], [x + 7, y + 6], [x + 8, y + 6]),
+      },
       u: {
-        a: ['N....n........', '.N..n.........', '..Nn..........', '.gnNGg........', 'gGgGgG........', 'GgkGgG......BB', 'gGgGg.......Bb'],
-        post: (c, y, x) => dots(c, yarn, [x + 6, y + 6], [x + 7, y + 6], [x + 8, y + 5], [x + 9, y + 6], [x + 10, y + 6], [x + 11, y + 6]),
+        a: [
+          'N........n............',
+          '.N......n.............',
+          '..N....n..............',
+          '...N..n...............',
+          '..GGNnGGG.............',
+          '..ggnNggg.............',
+          '..GGGGkGG..........BBb',
+          '..ggggggg.........BBbB',
+          '..GGGGGGG..........bb.',
+        ],
+        post: (c, y, x) =>
+          dots(c, yarn, [x + 9, y + 8], [x + 10, y + 8], [x + 11, y + 7], [x + 12, y + 8], [x + 13, y + 8], [x + 14, y + 7], [x + 15, y + 8], [x + 16, y + 8], [x + 17, y + 8]),
       },
       su: {
-        a: ['N..n.......', '.Nn........', '.nNG.......', 'GgGg.......', 'gGkG.....BB', 'GgGg.....Bb'],
-        post: (c, y, x) => dots(c, yarn, [x + 4, y + 5], [x + 5, y + 4], [x + 6, y + 5], [x + 7, y + 5], [x + 8, y + 5]),
+        a: ['.N..n.........', '..Nn..........', '..nN..........', '.GnGNG........', '.gggg.........', '.GGkG......BBb', '.gggg.....BBbB', '.GGGG......bb.'],
+        post: (c, y, x) => dots(c, yarn, [x + 5, y + 7], [x + 6, y + 7], [x + 7, y + 6], [x + 8, y + 7], [x + 9, y + 7]),
       },
     });
   }
@@ -113,10 +128,11 @@ module.exports = (kit, add, H) => {
       s: hex('#9a9cac'),
     };
     thing('shoe-polish-tin-brush', pal, {
-      f: ['.TTt..WWWw', 'TtttY.wwwd', 'kkkk..bBbB'],
-      s: ['.TTt.Ww', 'Tttt.wd', 'kkkk.bB'],
-      u: ['.LLl......', 'LLLl..WWWw', 'tPsPY.wwwd', 'kkkk..PsPP'],
-      su: ['.LLl...', 'LLLl.Ww', 'tPsP.wd', 'kkkk.Ps'],
+      // a flat round tin with its brass twist, a wood-backed brush on its bristles; a gap between them
+      f: ['.TTTT...WWWWw', 'TLTTtt..wwwwd', 'ttttkY..BbBbB', '.kkkk...bBbBb'],
+      s: ['.TTT..Ww', 'TLTt..wd', 'tttY..Bb', '.kk...bB'],
+      u: ['.LLLL........', 'LLLLl...WWWWw', 'tPsPPt..wwwwd', 'ttttkY..PsPPP', '.kkkk...PPsPP'],
+      su: ['.LLL....', 'LLLl..Ww', 'tPsP..wd', 'tttY..Ps', '.kk...PP'],
     });
   }
   {
@@ -445,15 +461,16 @@ module.exports = (kit, add, H) => {
       Y: hex('#b8963a'),
     };
     thing('wind-up-mouse-tin', pal, {
-      f: ['....yY...', 't..GyGE..', '.tGGGGGkp', '..gggggd.'],
-      s: ['eE.Ee.', '.GGG.y', 'GkGkGY', '.gpg..'],
+      // a teardrop body to its pale nose, one round pink ear, the wire tail, the brass key standing on its back
+      f: ['..YYY......', '...y..EE...', 't.GGGGeEG..', '.tGGGGGGkGp', '..ggggggdd.'],
+      s: ['EE...EE.', 'eEGGGEe.', '.GkGkGyY', '.gGpGg..', '..ggg...'],
       u: {
-        a: ['......Y....', '......y....', 'tt...GyGE..', '..ttGGGGGkp', '....gggggd.'],
-        post: (c, y, x) => dots(c, BLUR, [x, y + 4], [x + 2, y + 4], [x + 1, y]),
+        a: ['.....Y.......', '.....Y..EE...', 'tt..GGGGeEG..', '..ttGGGGGGkGp', '....ggggggdd.'],
+        post: (c, y, x) => dots(c, BLUR, [x, y + 4], [x + 2, y + 4], [x + 1, y + 1]),
       },
       su: {
-        a: ['.eE.Ee...', '..GGG....', '.GkGkGyY.', '..gpg....'],
-        post: (c, y, x) => dots(c, BLUR, [x - 1, y + 3], [x + 7, y + 3], [x - 1, y + 1]),
+        a: ['.EE...EE..', '.eEGGGEe.Y', '..GkGkGyY.', '..gGpGg...', '...ggg....'],
+        post: (c, y, x) => dots(c, BLUR, [x, y + 4], [x + 8, y + 4], [x, y + 2]),
       },
     });
   }
