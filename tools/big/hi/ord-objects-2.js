@@ -979,7 +979,7 @@ module.exports = (kit) => {
       c.clear(x0, y1);
       c.clear(x1, y1);
     };
-    const spade = (c, x, y, col) => {
+    const pip = (c, x, y, col) => {
       c.set(x + 1, y, col);
       c.row(y + 1, x, x + 2, col);
       c.set(x + 1, y + 2, col);
@@ -1018,18 +1018,17 @@ module.exports = (kit) => {
           if (i) c.col(x - 1, y + 1, y + 20, WT.dd);
           (i < 4 ? back : face)(c, x, y, x + 15, y + 21);
         }
-        spade(c, 23, 4, PIPR); // the corners of two cards under the last
-        c.set(24, 8, PIPR);
-        c.set(24, 9, PIPR);
-        dots(c, '28,5 29,5 28,6 29,7 28,8', PIP);
-        spade(c, 27, 10, PIP);
-        spade(c, 32, 6, PIP); // the last one whole: a five of spades
-        c.col(33, 10, 11, PIP);
-        spade(c, 42, 21, PIP);
-        for (const [x, y] of [[34, 8], [40, 8], [37, 13], [34, 18], [40, 18]]) {
-          spade(c, x, y, PIP);
-          c.set(x + 1, y + 3, PIP);
+        dots(c, '23,4 24,4 23,5 24,6 23,7 24,7', PIP); // the corners of two cards under the last
+        pip(c, 23, 9, PIP);
+        c.set(24, 12, PIP);
+        dots(c, '28,5 29,5 28,6 28,7 29,7 28,8', PIPR);
+        pip(c, 27, 10, PIPR);
+        dots(c, '32,6 33,6 32,7 32,8 33,8 33,9 32,9', PIPR); // the last one whole: a five of diamonds
+        for (const [x, y] of [[34, 6], [40, 6], [37, 12], [34, 18], [40, 18]]) {
+          pip(c, x, y, PIPR);
+          c.set(x + 1, y + 1, hex('#b85a50'));
         }
+        dots(c, '42,20 43,20 43,21 42,22 43,22', PIPR);
         dots(c, '36,22 41,11 33,15', WT.d);
       },
       s(c, used) {
@@ -1088,16 +1087,20 @@ module.exports = (kit) => {
           dots(c, '17,2 17,6 17,7 17,13 17,19 17,20 17,25', GN.d);
           c.rect(4, 4, 15, 5, PG.l); // the title
           dots(c, '6,4 9,5 10,4 13,5 13,4', GN.m);
-          c.row(7, 6, 13, PG.d);
-          art(c, 4, 9, ['..ww........', '.www........', '...w.#...###', '.....#...#:#', '.#########:#', '############', '#.##.##..##.', '..##.##..##.'], { '#': BK, w: SMK, ':': GN.hi });
-          dots(c, '7,15 10,15 14,15', hex('#55525a')); // hubs
-          c.row(17, 3, 16, GN.dd);
-          c.rect(3, 20, 16, 23, PG.m); // a cream panel for the season
-          c.row(20, 3, 16, PG.l);
-          print(c, 5, 14, 21, 6, GN.d);
-          print(c, 6, 12, 23, 9, PG.dd);
-          c.row(13, 2, 17, GN.l); // creased soft across the middle
-          art(c, 4, 13, ['.....#...#.#'], { '#': BK });
+          c.rect(3, 8, 16, 18, PG.l); // a cream panel with a little engine
+          c.row(18, 3, 16, PG.d);
+          art(c, 3, 9, ['...ww.w.......', '..www.........', '..#......####.', '..#..##..#::#.', '.#########::#.', '#############.', '.##.##....##..', '.##.##....##..', '--------------'], {
+            '#': BK,
+            w: SMK,
+            ':': PG.d,
+            '-': PG.dd,
+          });
+          dots(c, '5,15 8,15 14,15', TIME); // hubs
+          print(c, 4, 15, 21, 6, GN.hi);
+          print(c, 6, 13, 23, 9, GN.l);
+          c.row(19, 3, 16, GN.d);
+          c.row(13, 2, 2, GN.hi); // creased soft across the middle
+          c.row(13, 17, 17, GN.hi);
           dots(c, '2,2 3,2 16,2 2,25 3,25', GN.hi);
           return;
         }
@@ -1111,13 +1114,14 @@ module.exports = (kit) => {
           c.col(x0 + 11, up ? 2 : 3, up ? 25 : 24, up ? PG.d : PG.dd); // the creases
           c.rect(x0 + 1, 4, x0 + 10, 5, up ? GN.l : GN.m); // the heading of each
           print(c, x0 + 2, x0 + 9, 5, p + 2, PG.l);
+          const r = rnd(p + 11);
           for (let k = 0; k < 3; k++) {
             const x = x0 + 2 + k * 3;
-            for (let y = 8; y <= 22; y += 2) {
-              const r = rnd(p * 50 + k * 9 + y)();
-              if (r < 0.18) continue;
+            for (let y = 9; y <= 23; y += 2) {
+              const q = r();
+              if (q < 0.15) continue;
               c.set(x, y, TIME);
-              c.set(x + 1, y, r < 0.6 ? TIME : PG.d);
+              c.set(x + 1, y, q < 0.7 ? TIME : PG.d);
             }
           }
           c.row(7, x0 + 1, x0 + 10, PG.d);
@@ -1137,21 +1141,15 @@ module.exports = (kit) => {
       s(c, used) {
         const b = c.h - 3;
         if (!used) {
-          /* edge-on: the folds, pinched at the foot and springing apart at the top */
-          for (let i = 0; i < 5; i++) {
-            const xb = 6 + i * 1.75,
-              xt = 4 + i * 2.75,
-              col = i === 0 ? GN.l : i === 4 ? GN.d : PG.l;
-            for (let y = 2; y <= b; y++) {
-              const x = Math.round(xt + ((xb - xt) * (y - 2)) / (b - 2));
-              c.set(x, y, col);
-              if (i > 0 && i < 4) c.set(x + 1, y, y > 14 ? PG.d : c.get(x + 1, y) || null);
-            }
-          }
-          c.row(b, 6, 13, PG.d);
-          c.set(6, b, GN.m);
-          c.set(13, b, GN.d);
-          dots(c, '5,2 6,2 10,2 11,2', PG.hi); // the folds at the top
+          /* edge-on: five leaves folded tight, the folds turn about at top and foot */
+          const cols = [GN.l, GN.d, PG.l, PG.dd, PG.hi, PG.dd, PG.l, PG.dd, GN.m, GN.d];
+          for (let i = 0; i < 10; i++) c.col(5 + i, 2, b, cols[i]);
+          for (const x of [6, 10]) c.clearRect(x, 2, x, 4);
+          for (const x of [8, 12]) c.clearRect(x, b - 2, x, b);
+          dots(c, '8,2 12,2', PG.l);
+          dots(c, `6,${b} 10,${b}`, PG.d);
+          dots(c, '5,2 5,13', GN.hi);
+          dots(c, '7,9 9,15 11,8 11,20 7,19', PG.d);
           return;
         }
         /* half open: a zigzag */
