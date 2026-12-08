@@ -989,23 +989,26 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     c.line(43, 22, 45, 26, C.straw);
     c.row(26, 2, 43, D(GD));
   }, { shade: false });
-  sp('camp-stove', 15, 16, (c) => {
-    const B = hex('#3f5f9f');
-    c.oval(3, 7, 10, 11, B);
-    c.rect(3, 9, 10, 14, B);
-    c.col(3, 9, 14, L(B));
-    c.col(4, 8, 14, L(B));
-    c.rect(3, 11, 10, 12, WHITE);
-    c.row(14, 3, 10, D(B));
-    c.rect(6, 5, 7, 6, STEEL);
-    c.rect(11, 6, 12, 7, hex('#d2392c'));
-    c.row(6, 8, 10, IRON);
-    c.rect(3, 4, 10, 4, IRON);
-    pts(c, [[2, 3], [11, 3]], IRON);
-    c.row(3, 5, 8, hex('#5f9fe0'));
-    c.row(2, 5, 8, hex('#5f9fe0'));
-    pts(c, [[6, 1], [7, 1], [5, 2], [8, 2]], hex('#a9d6f0'));
-    pts(c, [[6, 2], [7, 2]], hex('#e8f0f0'));
+  sp('camp-stove', 16, 19, (c) => {
+    const B = hex('#3f5f9f'),
+      F = hex('#5f9fe0');
+    c.rect(3, 11, 12, 17, B); // the gas canister
+    c.row(10, 4, 11, B);
+    c.row(9, 6, 9, B);
+    c.col(3, 11, 17, L(B));
+    c.col(4, 10, 17, L(B));
+    c.rect(3, 13, 12, 14, WHITE);
+    c.row(17, 3, 12, D(B));
+    c.rect(7, 7, 8, 8, STEEL);
+    c.rect(9, 8, 11, 8, IRON);
+    c.rect(12, 7, 13, 9, hex('#d2392c'));
+    c.rect(4, 6, 11, 6, IRON); // the burner and the arms a pot stands on
+    c.rect(2, 4, 2, 5, IRON);
+    c.rect(13, 4, 13, 5, IRON);
+    c.row(5, 2, 13, STEEL);
+    c.rect(5, 3, 10, 4, F);
+    pts(c, [[6, 2], [9, 2], [7, 1], [8, 2]], F);
+    pts(c, [[7, 3], [8, 3], [7, 4], [8, 4]], hex('#cfe6f6'));
   }, { shade: false });
   /** A leafy mass: the base colour, lit from the upper left, dark at the lower right, a few stray leaves. */
   function leaves(c, x0, y0, x1, y1, col, seed = 1) {
@@ -1021,7 +1024,7 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
         const u = (x - cx) / (w / 2 + 0.5),
           v = (y - cy) / (h / 2 + 0.5);
         if (u * u + v * v > 1) continue;
-        const s = (u + v) * 0.7 + (r() - 0.5) * 0.5;
+        const s = (u + v) * 0.7 + (r() - 0.5) * 0.16;
         c.set(x, y, s < -0.35 ? lt : s > 0.45 ? dk : col);
       }
   }
@@ -1091,7 +1094,6 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     leaves(c, 13, 14, 28, 27, LF, 6);
     const r = rnd(12);
     for (let i = 0; i < 26; i++) c.clear(3 + Math.floor(r() * 36), 4 + Math.floor(r() * 26));
-    c.line(20, 24, 20, 29, T);
   }, { shade: false });
   sp('willow-tree', 62, 60, (c) => {
     const LF = hex('#5f7a3e'),
@@ -1122,6 +1124,998 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     leaves(c, 1, 1, 30, 30, LF, 8);
     c.oval(6, 4, 15, 11, L(LF));
   }, { shade: false });
+
+  /* =====================================================================================================
+   * buildings: scenery seen from the street, much smaller than life
+   * ===================================================================================================== */
+  const WG = hex('#3c5560'),
+    WGL = hex('#8fb0b8');
+  const bricks = (g, x0, y0, x1, y1, col, bw = 6, bh = 3) => {
+    const m = mix(col, 0.8);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const r = Math.floor((y - y0) / bh);
+        g.set(x, y, (y - y0) % bh === bh - 1 || (x - x0 + (r % 2 ? bw >> 1 : 0)) % bw === bw - 1 ? m : col);
+      }
+  };
+  /** A window: a frame, dark glass with a glint, or lit. o.cross: glazing bars; o.sill: a sill of that colour. */
+  const win = (g, x, y, w, h, o = {}) => {
+    const f = o.frame || CREAM;
+    g.rect(x, y, x + w - 1, y + h - 1, f);
+    g.rect(x + 1, y + 1, x + w - 2, y + h - 2, o.lit ? LIT : o.glass || WG);
+    if (o.lit) g.row(y + h - 2, x + 1, x + w - 2, D(LIT));
+    else {
+      g.set(x + 1, y + 1, WGL);
+      if (w > 4 && h > 4) {
+        g.set(x + 2, y + 1, WGL);
+        g.set(x + 1, y + 2, WGL);
+      }
+    }
+    if (o.cross) {
+      g.col(x + (w >> 1), y + 1, y + h - 2, f);
+      if (h > 7) g.row(y + (h >> 1), x + 1, x + w - 2, f);
+    }
+    if (o.bars) for (let i = x + 2; i < x + w - 1; i += 2) g.col(i, y + 1, y + h - 2, IRON);
+    if (o.sill) g.row(y + h, x - 1, x + w, o.sill);
+  };
+  const grid = (g, x0, y0, nx, ny, w, h, sx, sy, o = {}) => {
+    const r = rnd(o.seed || 1);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) win(g, x0 + i * sx, y0 + j * sy, w, h, { ...o, lit: r() < (o.p == null ? 0.2 : o.p) });
+  };
+  const door = (g, x, y, w, h, col, o = {}) => {
+    g.rect(x, y, x + w - 1, y + h - 1, col);
+    g.col(x, y, y + h - 1, L(col));
+    g.col(x + w - 1, y, y + h - 1, D(col));
+    if (o.glass) g.rect(x + 1, y + 1, x + w - 2, y + (h >> 1), WG), g.set(x + 1, y + 1, WGL);
+    if (o.double) g.col(x + (w >> 1), y, y + h - 1, D(col));
+    g.set(x + w - 2 - (o.double ? (w >> 1) - 1 : 0), y + (h >> 1) + 2, C.brass);
+  };
+  const awning = (g, x0, y0, x1, h, cols, sw = 3) => {
+    for (let x = x0; x <= x1; x++) {
+      const k = cols[Math.floor((x - x0) / sw) % cols.length];
+      g.col(x, y0, y0 + h - 2, k);
+      g.set(x, y0, L(k));
+      if ((x - x0) % sw !== sw - 1) g.set(x, y0 + h - 1, D(k));
+    }
+  };
+  const slab = (g, x0, y0, x1, y1, col) => {
+    g.rect(x0, y0, x1, y1, col);
+    g.row(y0, x0, x1, L(col));
+    if (y1 > y0) g.row(y1, x0, x1, D(col));
+  };
+  const hands = (g, cx, cy) => {
+    g.line(cx, cy, cx, cy - 3, K);
+    g.line(cx, cy, cx + 2, cy + 1, K);
+  };
+  /**
+   * The ground floor of a shop, 26 high, standing on row B: a sign board, an awning, two display windows and a
+   * door. o: wall, sign, trim, door, awn [colours], doorX, fill(g, x0, y0, x1, y1) the goods, mark(g, cx, cy).
+   */
+  function front(g, x0, x1, B, o) {
+    const tr = o.trim || CREAM,
+      dw = 9,
+      dx = o.doorX == null ? Math.round((x0 + x1) / 2) - 4 : o.doorX;
+    slab(g, x0, B - 25, x1, B - 20, o.sign);
+    g.rect(x0, B - 19, x1, B, o.wall);
+    const panel = (a, b) => {
+      if (b - a < 5) return;
+      g.rect(a, B - 14, b, B - 3, tr);
+      g.rect(a + 1, B - 13, b - 1, B - 4, WG);
+      g.line(a + 2, B - 10, a + 4, B - 12, WGL);
+      if (o.fill) o.fill(g, a + 1, B - 13, b - 1, B - 4);
+    };
+    panel(x0 + 2, dx - 2);
+    panel(dx + dw + 1, x1 - 2);
+    g.rect(dx, B - 15, dx + dw - 1, B, tr);
+    g.rect(dx + 1, B - 14, dx + dw - 2, B, o.door);
+    g.rect(dx + 2, B - 12, dx + dw - 3, B - 6, WG);
+    g.set(dx + 2, B - 12, WGL);
+    g.set(dx + dw - 3, B - 4, C.brass);
+    g.rect(x0, B - 2, dx - 1, B, o.plinth || D(o.wall));
+    g.rect(dx + dw, B - 2, x1, B, o.plinth || D(o.wall));
+    if (o.awn) awning(g, x0 - 1, B - 19, x1 + 1, 5, o.awn);
+    if (o.mark) o.mark(g, Math.round((x0 + x1) / 2), B - 23);
+  }
+  /* goods in a window: (g, x0, y0, x1, y1) the glass */
+  const shelfOf = (cols) => (g, x0, y0, x1, y1) => {
+    g.row(y1 - 4, x0, x1, C.wood);
+    let i = 0;
+    for (let x = x0 + 1; x < x1; x += 3) {
+      g.rect(x, y1 - 2, x + 1, y1, cols[i++ % cols.length]);
+      g.rect(x, y1 - 7, x + 1, y1 - 5, cols[(i + 1) % cols.length]);
+    }
+  };
+
+  sp('cafe', 50, 46, (c) => {
+    const WALL = hex('#b89a5a'),
+      B = 45;
+    c.rect(2, 6, 47, 20, WALL);
+    slab(c, 1, 3, 48, 5, C.wood);
+    for (const x of [6, 36]) win(c, x, 9, 8, 9, { cross: true, sill: CREAM });
+    c.col(24, 6, 8, IRON); // the hanging sign: a cup
+    disc(c, 24, 13, 5, C.woodDark);
+    disc(c, 24, 13, 4, CREAM);
+    c.rect(22, 12, 25, 15, RED);
+    c.rect(26, 13, 27, 14, RED);
+    c.set(26, 13, CREAM);
+    pts(c, [[23, 10], [24, 9]], CONC);
+    front(c, 2, 47, B, {
+      wall: WALL, sign: C.woodDark, door: C.wood, awn: [RED, WHITE],
+      fill: (g, x0, y0, x1, y1) => {
+        g.row(y1 - 2, x0, x1, C.wood);
+        g.rect(x0 + 2, y1 - 5, x0 + 4, y1 - 3, WHITE);
+        g.rect(x0 + 8, y1 - 4, x0 + 11, y1 - 3, hex('#c79f7c'));
+        g.row(y1 - 5, x0 + 8, x0 + 11, PINK);
+      },
+      mark: (g, cx, cy) => {
+        g.rect(cx - 8, cy, cx + 8, cy, CREAM);
+      },
+    });
+  });
+  sp('bakery', 50, 50, (c) => {
+    const WALL = hex('#c2b48c'),
+      B = 49;
+    c.rect(36, 2, 40, 12, BRICK);
+    c.row(2, 35, 41, D(BRICK));
+    c.poly([[2, 24], [2, 20], [24, 3], [25, 3], [47, 20], [47, 24]], WALL);
+    c.line(1, 20, 24, 2, C.woodDark);
+    c.line(48, 20, 25, 2, C.woodDark);
+    c.line(1, 21, 24, 3, C.wood);
+    c.line(48, 21, 25, 3, C.wood);
+    c.row(23, 2, 47, C.wood);
+    c.col(13, 13, 23, C.wood);
+    c.col(36, 13, 23, C.wood);
+    win(c, 20, 10, 10, 10, { cross: true, frame: C.wood });
+    c.line(5, 19, 12, 23, C.wood);
+    c.line(44, 19, 37, 23, C.wood);
+    front(c, 2, 47, B, {
+      wall: WALL, sign: C.wood, trim: C.woodDark, door: C.woodLight, awn: [hex('#8a5a34'), CREAM],
+      fill: (g, x0, y0, x1, y1) => {
+        g.row(y1 - 4, x0, x1, C.woodLight);
+        g.oval(x0 + 1, y1 - 3, x0 + 6, y1, TAN);
+        g.oval(x0 + 8, y1 - 3, x0 + 13, y1, hex('#c79a54'));
+        g.rect(x0 + 2, y1 - 7, x0 + 8, y1 - 5, hex('#c79a54'));
+        g.rect(x0 + 10, y1 - 7, x0 + 13, y1 - 5, TAN);
+      },
+      mark: (g, cx, cy) => {
+        g.oval(cx - 5, cy - 1, cx + 5, cy + 2, TAN); // a loaf
+        pts(g, [[cx - 3, cy], [cx, cy], [cx + 3, cy]], D(TAN));
+      },
+    });
+  });
+  sp('toy-shop', 48, 48, (c) => {
+    const WALL = PINK,
+      B = 47;
+    c.rect(2, 8, 45, 22, WALL);
+    c.rect(2, 5, 45, 7, BLUE);
+    c.rect(16, 2, 31, 4, BLUE);
+    c.row(2, 16, 31, L(BLUE));
+    c.row(5, 2, 45, L(BLUE));
+    for (let i = 0; i < 7; i++) c.poly([[4 + i * 6, 9], [8 + i * 6, 9], [6 + i * 6, 12]], [RED, YEL, SKY, GREEN][i % 4]); // bunting
+    for (const x of [5, 35]) win(c, x, 13, 8, 8, { cross: true, frame: WHITE, lit: x === 35 });
+    disc(c, 23, 16, 4, YEL); // a ball for a sign
+    c.poly([[20, 14], [23, 16], [20, 19]], RED);
+    c.poly([[26, 14], [23, 16], [26, 19]], SKY);
+    front(c, 2, 45, B, {
+      wall: WALL, sign: BLUE, trim: WHITE, door: RED, awn: [SKY, WHITE],
+      fill: (g, x0, y0, x1, y1) => {
+        g.rect(x0 + 1, y1 - 2, x0 + 3, y1, RED);
+        g.rect(x0 + 4, y1 - 2, x0 + 6, y1, YEL);
+        g.rect(x0 + 2, y1 - 5, x0 + 5, y1 - 3, SKY);
+        disc(g, x1 - 3, y1 - 4, 2, hex('#9a6a3c')); // a bear
+        g.rect(x1 - 5, y1 - 2, x1 - 1, y1, hex('#9a6a3c'));
+        pts(g, [[x1 - 5, y1 - 6], [x1 - 1, y1 - 6]], hex('#9a6a3c'));
+      },
+      mark: (g, cx, cy) => {
+        for (let i = -2; i <= 2; i++) disc(g, cx + i * 7, cy, 1, [YEL, RED, WHITE, SKY, YEL][i + 2]);
+      },
+    });
+  });
+  sp('book-shop', 42, 56, (c) => {
+    const WALL = hex('#3f6a66'),
+      B = 55;
+    c.poly([[4, 14], [7, 4], [34, 4], [37, 14]], SLATE); // the mansard and its dormer
+    c.row(4, 7, 34, L(SLATE));
+    for (let y = 7; y <= 13; y += 3) c.row(y, 5, 36, D(SLATE));
+    c.rect(28, 1, 32, 5, BRICK);
+    win(c, 16, 6, 9, 8, { cross: true, lit: true });
+    c.rect(2, 14, 39, 30, WALL);
+    slab(c, 1, 14, 40, 15, CREAM);
+    c.rect(12, 17, 29, 29, CREAM); // the bay window
+    c.rect(13, 18, 28, 28, WG);
+    c.col(18, 18, 28, CREAM);
+    c.col(23, 18, 28, CREAM);
+    c.row(22, 13, 28, CREAM);
+    pts(c, [[14, 19], [15, 19], [14, 20]], WGL);
+    c.rect(4, 19, 8, 27, hex('#2f5450'));
+    c.rect(33, 19, 37, 27, hex('#2f5450'));
+    front(c, 2, 39, B, {
+      wall: hex('#2f4a3c'), sign: hex('#243a30'), trim: C.woodLight, door: C.wood, doorX: 27,
+      fill: (g, x0, y0, x1, y1) => {
+        for (const y of [y1, y1 - 5]) {
+          g.row(y, x0, x1, C.wood);
+          for (let x = x0; x <= x1; x++) g.col(x, y - 3 - ((x * 7) % 3 === 0 ? 0 : 0), y - 1, [RED, CREAM, BLUE, YEL, hex('#5a7a4a'), hex('#7a4a6a')][(x * 5 + y) % 6]);
+        }
+      },
+      mark: (g, cx, cy) => {
+        g.rect(cx - 5, cy - 1, cx + 5, cy + 2, CREAM); // an open book
+        g.col(cx, cy - 1, cy + 2, D(CREAM));
+        g.row(cy + 2, cx - 5, cx + 5, C.gold);
+        pts(g, [[cx - 3, cy], [cx - 2, cy], [cx + 2, cy], [cx + 3, cy]], CONC);
+      },
+    });
+  });
+  sp('flower-shop', 52, 46, (c) => {
+    const WALL = hex('#cfcab4'),
+      G = hex('#3f6a48'),
+      B = 45;
+    c.rect(3, 7, 48, 20, WALL);
+    slab(c, 2, 4, 49, 6, G);
+    const bloom = (x, y, k) => {
+      c.set(x, y, k);
+      c.set(x, y + 1, hex('#4f7a48'));
+    };
+    for (const x of [7, 22, 37]) {
+      win(c, x, 9, 8, 8, { cross: true, frame: G });
+      c.rect(x - 1, 17, x + 8, 18, C.wood); // a window box
+      for (let i = 0; i < 5; i++) bloom(x - 1 + i * 2, 15, [PINK, hex('#d2392c'), YEL, WHITE, PINK][i]);
+    }
+    front(c, 3, 48, B, {
+      wall: WALL, sign: G, trim: G, door: G, awn: [PINK, WHITE],
+      fill: (g, x0, y0, x1, y1) => {
+        for (let x = x0 + 1; x < x1; x += 2) {
+          g.col(x, y1 - 4, y1, hex('#4f7a48'));
+          g.set(x, y1 - 5 - (x % 3), [PINK, YEL, hex('#d2392c'), WHITE, hex('#9a78c0')][x % 5]);
+          g.set(x, y1 - 4 - (x % 3), hex('#4f7a48'));
+        }
+      },
+      mark: (g, cx, cy) => {
+        disc(g, cx, cy, 2, PINK);
+        g.set(cx, cy, YEL);
+        g.row(cy, cx - 9, cx - 4, hex('#6f9a5a'));
+        g.row(cy, cx + 4, cx + 9, hex('#6f9a5a'));
+      },
+    });
+    for (const [x, k] of [[5, RED], [10, YEL], [41, hex('#9a78c0')], [46, PINK]]) {
+      c.rect(x - 1, 41, x + 1, 45, STEEL); // buckets on the pavement
+      c.rect(x - 2, 37, x + 2, 40, hex('#4f7a48'));
+      pts(c, [[x - 2, 37], [x, 36], [x + 2, 37], [x - 1, 38], [x + 1, 39]], k);
+    }
+  });
+  sp('pizzeria', 50, 48, (c) => {
+    const WALL = hex('#cbbf9a'),
+      TILE = hex('#8a4034'),
+      B = 47;
+    c.rect(8, 2, 12, 10, BRICK);
+    c.row(2, 7, 13, D(BRICK));
+    c.poly([[1, 10], [5, 4], [44, 4], [48, 10]], TILE);
+    c.row(4, 5, 44, L(TILE));
+    for (let x = 4; x <= 46; x += 3) c.col(x, 6, 10, D(TILE));
+    c.rect(2, 11, 47, 22, WALL);
+    for (const x of [6, 36]) {
+      win(c, x, 12, 8, 9, { cross: true, frame: hex('#4f7a48') });
+      c.rect(x - 2, 12, x - 1, 20, hex('#4f7a48'));
+      c.rect(x + 8, 12, x + 9, 20, hex('#4f7a48'));
+    }
+    disc(c, 24, 16, 5, TAN); // the pizza over the door
+    disc(c, 24, 16, 4, hex('#c2552c'));
+    pts(c, [[22, 15], [25, 14], [26, 17], [23, 18]], hex('#d9c36a'));
+    pts(c, [[24, 16], [21, 17], [26, 15]], hex('#7a2a20'));
+    front(c, 2, 47, B, {
+      wall: WALL, sign: hex('#7a2a20'), trim: C.woodDark, door: hex('#4f7a48'), awn: [hex('#4f7a48'), WHITE, RED],
+      fill: (g, x0, y0, x1, y1) => {
+        for (let x = x0; x <= x1; x++) for (let y = y1 - 2; y <= y1; y++) g.set(x, y, (x + y) % 2 ? RED : WHITE);
+        g.col(x0 + 3, y1 - 6, y1 - 3, hex('#35603f'));
+        g.col(x0 + 9, y1 - 5, y1 - 3, C.wine);
+      },
+      mark: (g, cx, cy) => {
+        g.rect(cx - 9, cy, cx - 4, cy, hex('#4f7a48'));
+        g.rect(cx - 3, cy, cx + 3, cy, WHITE);
+        g.rect(cx + 4, cy, cx + 9, cy, RED);
+      },
+    });
+  });
+  sp('post-office', 56, 46, (c) => {
+    const WALL = hex('#c9a53a'),
+      B = 45;
+    c.rect(2, 7, 47, 20, WALL);
+    slab(c, 1, 4, 48, 6, BLUE);
+    grid(c, 5, 9, 4, 1, 8, 9, 11, 0, { cross: true, frame: WHITE, p: 0, sill: WHITE });
+    front(c, 2, 47, B, {
+      wall: WALL, sign: BLUE, trim: WHITE, door: BLUE,
+      mark: (g, cx, cy) => {
+        g.rect(cx - 4, cy - 2, cx + 4, cy + 2, WHITE); // an envelope
+        g.line(cx - 4, cy - 2, cx, cy + 1, CONC);
+        g.line(cx + 4, cy - 2, cx, cy + 1, CONC);
+      },
+      fill: (g, x0, y0, x1, y1) => {
+        g.rect(x0 + 2, y1 - 6, x0 + 6, y1 - 1, TAN);
+        g.row(y1 - 4, x0 + 2, x0 + 6, CREAM);
+        g.rect(x0 + 8, y1 - 3, x0 + 12, y1 - 1, TAN);
+      },
+    });
+    c.rect(2, 26, 47, 26, YEL);
+    c.rect(50, 30, 54, 43, RED); // the pillar box
+    c.row(29, 50, 54, D(RED));
+    c.row(28, 51, 53, RED);
+    c.col(50, 30, 43, L(RED));
+    c.rect(51, 33, 53, 33, UNDER);
+    c.rect(51, 36, 53, 38, CREAM);
+    c.rect(49, 44, 55, 45, DD(RED));
+  });
+  sp('pharmacy', 48, 46, (c) => {
+    const WALL = hex('#d6d4c6'),
+      G = hex('#3f8a5a'),
+      B = 45;
+    c.rect(2, 7, 41, 20, WALL);
+    slab(c, 1, 4, 42, 6, G);
+    for (const x of [5, 17, 29]) win(c, x, 9, 8, 9, { cross: true, frame: WHITE, sill: G, lit: x === 17 });
+    front(c, 2, 41, B, {
+      wall: WALL, sign: WHITE, trim: G, door: WHITE, awn: [G, WHITE],
+      fill: shelfOf([hex('#8a5a34'), WHITE, SKY, hex('#6f9a5a')]),
+      mark: (g, cx, cy) => {
+        g.rect(cx - 1, cy - 2, cx + 1, cy + 2, G);
+        g.rect(cx - 2, cy - 1, cx + 2, cy + 1, G);
+      },
+    });
+    c.row(13, 42, 43, IRON); // the lit cross that juts out
+    c.rect(42, 9, 46, 17, UNDER);
+    c.rect(43, 9, 45, 17, hex('#6fd28a'));
+    c.rect(42, 12, 46, 14, hex('#6fd28a'));
+    c.rect(44, 11, 44, 15, hex('#c8f0c8'));
+  });
+
+  sp('modern-house', 66, 44, (c) => {
+    const W = hex('#d6d4c6'),
+      W2 = hex('#c2c0b2');
+    c.oval(1, 36, 9, 43, hex('#3f6a40'));
+    c.oval(2, 36, 6, 39, hex('#4f7a48'));
+    c.rect(4, 16, 36, 43, W);
+    c.rect(30, 5, 62, 43, W2);
+    slab(c, 2, 13, 38, 15, SLATE);
+    slab(c, 28, 2, 64, 4, SLATE);
+    c.rect(40, 24, 62, 43, C.woodLight); // the timber cladding
+    for (let x = 42; x <= 62; x += 3) c.col(x, 24, 43, C.wood);
+    c.rect(44, 29, 59, 43, hex('#6a6c76'));
+    for (let y = 31; y <= 43; y += 3) c.row(y, 44, 59, hex('#50525c'));
+    c.rect(6, 19, 27, 36, IRON); // the wall of glass
+    c.rect(7, 20, 26, 35, WG);
+    c.col(13, 20, 35, IRON);
+    c.col(20, 20, 35, IRON);
+    c.line(8, 27, 12, 21, WGL);
+    c.line(15, 30, 19, 24, WGL);
+    c.rect(21, 28, 26, 35, LIT);
+    c.rect(21, 34, 26, 35, D(LIT));
+    c.rect(34, 8, 58, 17, IRON);
+    c.rect(35, 9, 57, 16, WG);
+    c.col(42, 9, 16, IRON);
+    c.col(50, 9, 16, IRON);
+    c.line(36, 14, 40, 10, WGL);
+    door(c, 30, 26, 7, 18, TEAL);
+    c.rect(32, 28, 32, 36, WG);
+    c.row(43, 4, 62, CONC);
+  });
+  sp('town-house', 36, 66, (c) => {
+    const B = 65;
+    c.rect(23, 1, 28, 8, BRICK);
+    c.row(1, 22, 29, D(BRICK));
+    c.rect(24, 0, 25, 0, hex('#8a4034'));
+    c.poly([[2, 15], [6, 6], [29, 6], [33, 15]], SLATE);
+    c.row(6, 6, 29, L(SLATE));
+    for (let y = 9; y <= 14; y += 3) c.row(y, 3, 32, D(SLATE));
+    win(c, 11, 8, 7, 7, { cross: true, lit: true });
+    bricks(c, 3, 16, 32, B, BRICK);
+    c.col(3, 16, B, L(BRICK));
+    slab(c, 2, 15, 33, 16, CREAM);
+    for (const y of [20, 33]) for (const x of [6, 21]) win(c, x, y, 8, 10, { cross: true, sill: CREAM, lit: y === 33 && x === 21 });
+    c.row(46, 3, 32, hex('#b0aa98'));
+    win(c, 19, 49, 10, 10, { cross: true, sill: CREAM });
+    c.rect(6, 47, 14, 62, CREAM);
+    c.oval(7, 46, 13, 52, CREAM);
+    c.oval(8, 47, 12, 51, WG);
+    door(c, 7, 50, 7, 13, hex('#2f4a3c'));
+    c.rect(4, 63, 16, B, hex('#b0aa98'));
+    c.row(63, 4, 16, hex('#cfcab4'));
+    for (let x = 18; x <= 32; x += 2) c.col(x, 60, B, UNDER); // the area railings
+    c.row(60, 18, 32, UNDER);
+  });
+  sp('apartment-block', 54, 90, (c) => {
+    const W = hex('#8f8c88'),
+      B = 89;
+    c.rect(8, 2, 17, 7, hex('#6a6870'));
+    c.row(2, 8, 17, L(hex('#6a6870')));
+    c.rect(32, 4, 43, 7, W);
+    c.col(41, 0, 4, IRON);
+    c.row(1, 40, 42, IRON);
+    c.rect(3, 8, 50, B, W);
+    c.col(3, 8, B, L(W));
+    c.rect(47, 8, 50, B, D(W));
+    slab(c, 2, 7, 51, 8, hex('#6a6870'));
+    const r = rnd(4);
+    for (let f = 0; f < 9; f++) {
+      const y = 11 + f * 8;
+      for (let i = 0; i < 4; i++) {
+        const x = 6 + i * 10,
+          bal = i === 1 || i === 2;
+        win(c, x, y, 8, 5, { frame: hex('#6a6870'), lit: r() < 0.22 });
+        if (bal) {
+          c.rect(x - 1, y + 5, x + 8, y + 6, hex('#a9a6a0'));
+          c.row(y + 6, x - 1, x + 8, hex('#6a6870'));
+          if (r() < 0.3) c.rect(x + 1, y + 4, x + 3, y + 5, [RED, SKY, CREAM][f % 3]); // washing over a rail
+        }
+      }
+    }
+    c.rect(3, 82, 50, B, hex('#6a6870'));
+    slab(c, 19, 81, 34, 82, hex('#4f4d56'));
+    c.rect(22, 83, 31, B, WG);
+    c.col(26, 83, B, IRON);
+    c.col(27, 83, B, IRON);
+    pts(c, [[23, 84], [28, 84]], WGL);
+    for (const x of [7, 12, 38, 43]) c.rect(x, 84, x + 2, 86, UNDER);
+  });
+  sp('school', 82, 58, (c) => {
+    const BR = hex('#8a4a3a'),
+      B = 57;
+    c.poly([[1, 26], [5, 18], [76, 18], [80, 26]], SLATE);
+    c.row(18, 5, 76, L(SLATE));
+    for (let y = 21; y <= 25; y += 2) c.row(y, 3, 78, D(SLATE));
+    bricks(c, 3, 26, 78, B, BR);
+    c.rect(3, 52, 78, B, hex('#9a968a'));
+    c.row(52, 3, 78, hex('#b0aa98'));
+    for (const x of [6, 15, 60, 69]) win(c, x, 30, 7, 14, { cross: true, sill: CREAM, lit: x === 15 });
+    c.col(40, 0, 4, IRON); // the bell turret and its vane
+    c.row(1, 40, 43, RED);
+    c.row(2, 40, 42, RED);
+    c.poly([[28, 12], [40, 4], [41, 4], [53, 12]], SLATE);
+    c.line(28, 12, 40, 4, L(SLATE));
+    bricks(c, 30, 12, 51, B, hex('#9a5a44'));
+    c.col(30, 12, B, L(hex('#9a5a44')));
+    c.col(51, 12, B, D(BR));
+    c.oval(35, 14, 46, 25, C.brass);
+    c.oval(36, 15, 45, 24, hex('#e4dfd0'));
+    hands(c, 40, 20);
+    pts(c, [[40, 16], [44, 20], [40, 23], [37, 20]], CONC);
+    win(c, 33, 28, 6, 8, { cross: true });
+    win(c, 43, 28, 6, 8, { cross: true });
+    c.rect(34, 39, 47, B, CREAM);
+    c.oval(34, 36, 47, 44, CREAM);
+    c.oval(36, 38, 45, 44, WG);
+    door(c, 35, 43, 12, 15, hex('#2f4a3c'), { double: true });
+    c.rect(31, 55, 50, B, hex('#b0aa98'));
+    c.row(55, 31, 50, hex('#cfcab4'));
+  });
+  sp('hospital', 78, 68, (c) => {
+    const W = hex('#d0d0c8'),
+      W2 = hex('#b9bab4'),
+      GLS = hex('#4f7088'),
+      B = 67;
+    c.rect(32, 1, 45, 10, WHITE); // the cross on the roof
+    c.rect(37, 2, 40, 9, hex('#c2392c'));
+    c.rect(35, 4, 42, 7, hex('#c2392c'));
+    c.rect(2, 32, 12, B, W2);
+    c.rect(65, 32, 75, B, W2);
+    slab(c, 1, 30, 13, 31, SLATE);
+    slab(c, 64, 30, 76, 31, SLATE);
+    c.rect(12, 12, 65, B, W);
+    c.col(12, 12, B, L(W));
+    slab(c, 11, 10, 66, 12, hex('#5a7a8a'));
+    grid(c, 16, 16, 5, 5, 8, 5, 10, 8, { frame: WHITE, glass: GLS, p: 0.2, seed: 6 });
+    for (let j = 0; j < 4; j++) for (const x of [4, 67]) win(c, x, 35 + j * 8, 7, 5, { frame: WHITE, glass: GLS, lit: j === 1 && x === 4 });
+    for (let y = 22; y <= 54; y += 8) c.row(y, 13, 64, W2);
+    slab(c, 24, 55, 53, 57, hex('#c2392c'));
+    c.col(26, 58, B, STEEL);
+    c.col(51, 58, B, STEEL);
+    c.rect(31, 58, 46, B, STEEL);
+    c.rect(32, 59, 38, B, GLS);
+    c.rect(40, 59, 45, B, GLS);
+    pts(c, [[33, 60], [41, 60]], WGL);
+    c.rect(2, 65, 75, B, W2);
+    c.rect(32, 65, 45, B, GLS);
+    c.rect(55, 60, 61, 64, WHITE);
+    c.rect(57, 61, 59, 63, hex('#c2392c'));
+  });
+  sp('police-station', 62, 50, (c) => {
+    const W = hex('#6f7f96'),
+      N = C.navy,
+      B = 49;
+    c.rect(3, 10, 58, B, W);
+    c.col(3, 10, B, L(W));
+    slab(c, 2, 7, 59, 9, N);
+    c.poly([[20, 7], [30, 1], [31, 1], [41, 7]], N);
+    c.line(20, 7, 30, 1, L(N));
+    c.rect(29, 3, 32, 6, C.gold);
+    pts(c, [[30, 2], [31, 2], [28, 4], [33, 4], [29, 7], [32, 7]], C.gold);
+    for (const y of [14, 30]) for (const x of [7, 17, 39, 49]) win(c, x, y, 7, 9, { frame: hex('#c2c8d0'), bars: y === 30, sill: N, lit: y === 14 && x === 39 });
+    c.row(26, 3, 58, D(W));
+    c.poly([[27, 13], [34, 13], [34, 19], [31, 22], [30, 22], [27, 19]], N); // the badge over the door
+    c.rect(29, 15, 32, 18, C.gold);
+    pts(c, [[30, 14], [31, 14], [28, 16], [33, 16], [30, 19], [31, 19], [29, 15], [32, 15], [29, 18], [32, 18]], C.gold);
+    c.rect(29, 15, 29, 15, N), c.rect(32, 15, 32, 15, N);
+    c.rect(24, 27, 37, B, hex('#c2c8d0'));
+    door(c, 26, 29, 10, 18, N, { double: true, glass: true });
+    for (const x of [22, 39]) {
+      c.rect(x, 29, x, 31, IRON); // the blue lamps
+      c.rect(x - 1, 32, x + 1, 35, hex('#4f7fd0'));
+      c.set(x - 1, 32, hex('#a9cdf0'));
+    }
+    c.rect(21, 47, 40, B, hex('#9a968a'));
+    c.row(47, 21, 40, hex('#b0aa98'));
+    c.rect(3, 46, 20, B, D(W));
+    c.rect(41, 46, 58, B, D(W));
+  });
+  sp('fire-station', 74, 54, (c) => {
+    const BR = hex('#8a4034'),
+      B = 53;
+    c.poly([[56, 7], [63, 1], [64, 1], [71, 7]], SLATE); // the hose tower
+    bricks(c, 58, 7, 69, B, hex('#7d3a30'));
+    c.rect(60, 10, 67, 16, UNDER);
+    for (let y = 11; y <= 15; y += 2) c.row(y, 60, 67, hex('#4f4d56'));
+    win(c, 61, 22, 6, 8, { cross: true });
+    door(c, 61, 39, 6, 15, hex('#2f2e38'));
+    bricks(c, 2, 14, 57, B, BR);
+    c.col(2, 14, B, L(BR));
+    slab(c, 1, 11, 58, 13, CREAM);
+    for (const x of [6, 17, 36, 47]) win(c, x, 16, 7, 7, { cross: true, lit: x === 17 });
+    disc(c, 30, 19, 4, C.gold); // the badge
+    disc(c, 30, 19, 3, RED);
+    pts(c, [[30, 17], [30, 18], [29, 19], [30, 19], [31, 19], [30, 20]], LIT);
+    for (const x of [5, 32]) {
+      c.rect(x, 26, x + 22, B, CREAM); // an engine door
+      c.rect(x + 1, 27, x + 21, B, RED);
+      for (let y = 34; y <= B; y += 5) c.row(y, x + 1, x + 21, D(RED));
+      for (let i = 0; i < 4; i++) win(c, x + 2 + i * 5, 28, 4, 5, { frame: D(RED) });
+      c.row(27, x + 1, x + 21, L(RED));
+    }
+    c.rect(2, 52, 4, B, hex('#9a968a'));
+    c.rect(28, 40, 31, B, D(BR));
+  });
+  sp('supermarket', 84, 44, (c) => {
+    const W = hex('#cfcab4'),
+      G = hex('#4f8a4a'),
+      B = 43;
+    c.rect(10, 2, 18, 4, STEEL);
+    c.rect(60, 1, 70, 4, STEEL);
+    c.row(3, 61, 69, D(STEEL));
+    slab(c, 2, 5, 81, 6, CONC);
+    c.rect(3, 7, 80, B, W);
+    slab(c, 1, 8, 82, 16, RED);
+    c.rect(1, 14, 82, 15, G);
+    c.rect(34, 7, 49, 17, WHITE); // its sign: a full basket
+    c.rect(37, 12, 46, 15, G);
+    c.row(11, 36, 47, D(G));
+    disc(c, 39, 10, 1, hex('#d2392c'));
+    disc(c, 42, 9, 1, YEL);
+    disc(c, 45, 10, 1, ORANGE);
+    c.rect(4, 20, 79, 40, STEEL);
+    for (let x = 5; x <= 70; x += 15) {
+      if (x === 35) continue;
+      c.rect(x, 21, x + 13, 39, WG);
+      c.line(x + 1, 27, x + 5, 22, WGL);
+      for (const y of [29, 34, 39]) {
+        c.row(y, x, x + 13, CONC);
+        for (let i = x + 1; i < x + 13; i += 2) c.rect(i, y - 2, i, y - 1, [RED, YEL, G, ORANGE, SKY, CREAM][(i * 3 + y) % 6]);
+      }
+    }
+    c.rect(5, 22, 12, 27, YEL); // an offer in the window
+    c.rect(6, 23, 11, 24, RED);
+    c.rect(35, 21, 48, B, hex('#9fbcc2'));
+    c.rect(36, 22, 41, B, WG);
+    c.rect(43, 22, 47, B, WG);
+    pts(c, [[37, 23], [38, 23], [37, 24], [44, 23]], WGL);
+    c.rect(3, 41, 34, B, D(W));
+    c.rect(49, 41, 80, B, D(W));
+    awning(c, 33, 18, 50, 4, [G, WHITE]);
+  });
+  sp('bank', 70, 58, (c) => {
+    const ST = hex('#b0aa98'),
+      SD = hex('#8f8a7c'),
+      B = 57;
+    c.poly([[4, 15], [34, 2], [35, 2], [65, 15]], ST);
+    c.poly([[12, 14], [34, 5], [35, 5], [57, 14]], SD);
+    c.line(4, 15, 34, 2, L(ST));
+    disc(c, 34, 10, 3, C.gold); // a coin in the pediment
+    c.set(33, 9, LIT);
+    c.col(34, 9, 11, D(C.gold));
+    slab(c, 5, 15, 64, 19, ST);
+    c.row(17, 6, 63, SD);
+    c.rect(8, 20, 61, 50, SD);
+    c.rect(29, 28, 40, 50, C.woodDark);
+    door(c, 30, 29, 10, 22, C.wood, { double: true });
+    c.rect(30, 25, 39, 27, C.gold);
+    for (const x of [15, 22, 47, 54]) win(c, x - 2, 26, 5, 12, { frame: SD, lit: x === 47 });
+    for (const x of [9, 18, 25, 42, 49, 58]) {
+      c.rect(x, 21, x + 3, 49, ST); // the columns
+      c.col(x, 21, 49, L(ST));
+      c.col(x + 2, 22, 48, SD);
+      c.rect(x - 1, 20, x + 4, 21, ST);
+      c.rect(x - 1, 49, x + 4, 50, ST);
+    }
+    slab(c, 6, 51, 63, 53, ST);
+    slab(c, 3, 54, 66, B, ST);
+  });
+  sp('hotel', 48, 92, (c) => {
+    const W = hex('#7a3f3a'),
+      N = C.navy,
+      B = 91;
+    c.rect(14, 1, 31, 5, N);
+    c.row(1, 14, 31, L(N));
+    c.col(22, 0, 0, IRON);
+    slab(c, 2, 5, 41, 8, N);
+    c.rect(3, 9, 40, B, W);
+    c.col(3, 9, B, L(W));
+    grid(c, 6, 12, 4, 8, 6, 6, 9, 8, { p: 0.3, seed: 11, sill: CREAM });
+    for (const y of [26, 42, 58]) c.row(y + 1, 3, 40, D(W));
+    c.rect(41, 16, 45, 44, N); // the sign down its side, all bulbs
+    c.col(41, 16, 44, L(N));
+    for (let y = 18; y <= 42; y += 3) c.rect(43, y, 43, y, LIT);
+    c.rect(41, 20, 41, 20, IRON);
+    c.rect(3, 76, 40, B, hex('#5a2f2c'));
+    slab(c, 12, 77, 31, 79, C.gold);
+    for (let x = 12; x <= 31; x += 2) c.set(x, 80, C.gold);
+    c.rect(16, 81, 27, B, CREAM);
+    door(c, 17, 82, 10, 10, C.brass, { double: true, glass: true });
+    for (const x of [9, 33]) {
+      c.oval(x - 2, 80, x + 2, 86, hex('#3f6a40')); // bay trees in tubs
+      c.rect(x - 1, 87, x + 1, B, hex('#8a4034'));
+    }
+    win(c, 5, 80, 4, 6, { frame: C.gold });
+    win(c, 35, 80, 4, 6, { frame: C.gold, lit: true });
+  });
+  sp('cinema', 66, 56, (c) => {
+    const P = PURPLE,
+      B = 55;
+    c.rect(24, 2, 41, 5, L(P));
+    c.rect(15, 6, 50, 10, P);
+    c.rect(3, 11, 62, B, P);
+    c.col(3, 11, B, L(P));
+    c.row(6, 15, 50, L(P));
+    c.rect(31, 0, 34, 24, hex('#c2392c')); // the fin
+    c.col(31, 0, 24, hex('#e0584a'));
+    for (let y = 2; y <= 22; y += 3) c.rect(32, y, 33, y, LIT);
+    for (let i = 0; i < 5; i++) {
+      c.line(29, 24, 8 + i * 4, 13 + (i > 2 ? (i - 2) * 3 : 0), mix(P, 1.35)); // rays in the plaster
+      c.line(36, 24, 57 - i * 4, 13 + (i > 2 ? (i - 2) * 3 : 0), mix(P, 1.35));
+    }
+    c.rect(1, 25, 64, 33, hex('#2a2030')); // the canopy with its running lights
+    c.rect(4, 27, 61, 31, CREAM);
+    for (let x = 6; x <= 59; x += 4) c.rect(x, 29, x + 1, 29, hex('#2a2030'));
+    for (let x = 2; x <= 63; x += 2) {
+      c.set(x, 25, LIT);
+      c.set(x, 33, LIT);
+    }
+    for (const x of [6, 50]) {
+      c.rect(x, 37, x + 9, 51, C.gold); // what is showing
+      c.rect(x + 1, 38, x + 8, 50, x === 6 ? hex('#2e5658') : hex('#6b2332'));
+      disc(c, x + 4, 42, 2, x === 6 ? LIT : CREAM);
+      c.rect(x + 2, 46, x + 7, 50, x === 6 ? UNDER : hex('#28304e'));
+    }
+    c.rect(20, 36, 45, B, hex('#2a2030'));
+    door(c, 21, 38, 11, 18, hex('#8f1d1d'), { double: true, glass: true });
+    door(c, 34, 38, 11, 18, hex('#8f1d1d'), { double: true, glass: true });
+    c.rect(3, 53, 19, B, D(P));
+    c.rect(46, 53, 62, B, D(P));
+  });
+  sp('warehouse', 84, 44, (c) => {
+    const W = hex('#6a7480'),
+      B = 43;
+    c.poly([[3, 14], [41, 4], [42, 4], [80, 14], [80, B], [3, B]], W);
+    for (let x = 6; x <= 78; x += 3) c.col(x, 5 + Math.ceil((Math.abs(x - 41.5) * 10) / 38.5), B, D(W));
+    c.line(1, 14, 41, 3, SLATE);
+    c.line(82, 14, 42, 3, SLATE);
+    c.line(1, 15, 41, 4, D(SLATE));
+    c.line(82, 15, 42, 4, D(SLATE));
+    disc(c, 41, 11, 3, UNDER);
+    c.row(11, 39, 43, IRON);
+    c.col(41, 9, 13, IRON);
+    for (const x of [9, 48]) {
+      for (let i = x - 1; i <= x + 27; i++) c.rect(i, 18, i, 19, (i >> 1) % 2 ? YEL : C.black); // warning stripes
+      c.rect(x, 20, x + 26, B, STEEL);
+      for (let y = 21; y <= B; y += 2) c.row(y, x, x + 26, D(STEEL));
+    }
+    c.rect(48, 30, 74, B, UNDER); // one shutter half up
+    c.box(51, 35, 59, B, C.woodLight);
+    c.box(60, 37, 66, B, C.wood);
+    c.box(53, 30, 58, 34, C.wood);
+    door(c, 38, 30, 6, 14, hex('#4f4d56'));
+    c.rect(39, 26, 42, 27, LIT);
+    c.box(2, 37, 8, B, C.woodLight);
+    c.line(2, 37, 8, B, C.wood);
+  });
+  sp('car-garage', 66, 42, (c) => {
+    const W = hex('#cfc39c'),
+      B = 41;
+    slab(c, 2, 3, 63, 4, CONC);
+    c.rect(3, 5, 62, B, W);
+    slab(c, 1, 6, 64, 12, ORANGE);
+    c.rect(1, 11, 64, 11, WHITE);
+    disc(c, 20, 9, 4, WHITE); // its sign: a spanner
+    c.line(18, 11, 22, 7, IRON);
+    c.rect(21, 6, 23, 8, IRON);
+    c.set(22, 7, WHITE);
+    c.set(23, 6, WHITE);
+    c.rect(5, 15, 37, B, UNDER); // the open bay, a car up on the lift
+    for (let y = 15; y <= 18; y++) c.row(y, 5, 37, y % 2 ? STEEL : D(STEEL));
+    c.rect(10, 26, 11, B, hex('#c9a53a'));
+    c.rect(31, 26, 32, B, hex('#c9a53a'));
+    c.poly([[13, 25], [16, 21], [26, 21], [29, 25]], hex('#3f5f8f'));
+    c.rect(8, 25, 34, 29, hex('#3f5f8f'));
+    c.row(25, 8, 34, L(hex('#3f5f8f')));
+    c.rect(17, 22, 20, 24, GL);
+    c.rect(22, 22, 25, 24, GL);
+    disc(c, 13, 30, 2, RUB);
+    disc(c, 29, 30, 2, RUB);
+    c.set(13, 30, STEEL);
+    c.set(29, 30, STEEL);
+    c.row(B, 5, 37, hex('#4f4d56'));
+    door(c, 41, 20, 8, 22, hex('#4f4d56'), { glass: true });
+    win(c, 51, 20, 9, 9, { cross: true, lit: true });
+    for (let i = 0; i < 4; i++) {
+      c.rect(52, B - 2 - i * 3, 59, B - i * 3, RUB); // old tyres
+      c.row(B - 1 - i * 3, 54, 57, hex('#4a4a55'));
+    }
+    c.rect(3, 39, 4, B, D(W));
+  });
+  sp('train-station', 94, 58, (c) => {
+    const BR = hex('#a0703f'),
+      RF = hex('#2f5a58'),
+      B = 57;
+    c.poly([[1, 27], [6, 17], [87, 17], [92, 27]], RF);
+    c.row(17, 6, 87, L(RF));
+    for (let x = 5; x <= 89; x += 4) c.col(x, 19, 26, D(RF));
+    bricks(c, 3, 27, 90, B, BR);
+    for (let x = 3; x <= 90; x++) {
+      c.set(x, 27, CREAM);
+      if (x % 4 !== 0) c.set(x, 28, CREAM); // the valance under the eaves
+    }
+    const arched = (x, y, w, h, k = WG) => {
+      c.rect(x, y + 2, x + w - 1, y + h - 1, CREAM);
+      c.oval(x, y, x + w - 1, y + 5, CREAM);
+      c.rect(x + 1, y + 3, x + w - 2, y + h - 2, k);
+      c.oval(x + 1, y + 1, x + w - 2, y + 5, k);
+      c.set(x + 2, y + 2, k === WG ? WGL : L(k));
+    };
+    for (const x of [7, 17, 27, 60, 70, 80]) arched(x, 34, 7, 15, x === 70 ? LIT : WG);
+    c.rect(3, 53, 90, B, hex('#9a968a'));
+    c.poly([[35, 8], [46, 1], [47, 1], [58, 8]], RF);
+    c.line(35, 8, 46, 1, L(RF));
+    c.col(46, 0, 0, C.gold);
+    bricks(c, 37, 8, 56, B, hex('#b0804a'));
+    c.col(37, 8, B, L(hex('#b0804a')));
+    c.col(56, 8, B, D(BR));
+    c.oval(41, 11, 52, 22, hex('#2f2e38'));
+    c.oval(42, 12, 51, 21, hex('#e4dfd0'));
+    hands(c, 46, 17);
+    pts(c, [[46, 13], [50, 17], [46, 20], [43, 17]], CONC);
+    c.rect(39, 26, 54, 27, CREAM);
+    arched(41, 34, 12, 24, hex('#2f2e38'));
+    c.rect(42, 44, 51, B, C.wood);
+    c.col(46, 44, B, C.woodDark);
+    c.col(47, 44, B, C.woodDark);
+    c.rect(43, 46, 45, 51, WG);
+    c.rect(48, 46, 50, 51, WG);
+  });
+  sp('skyscraper', 40, 96, (c) => {
+    const G = hex('#3f5f8f'),
+      B = 95;
+    c.col(19, 0, 8, STEEL);
+    c.col(20, 3, 8, IRON);
+    c.set(19, 0, hex('#d2392c'));
+    c.rect(17, 8, 22, 13, hex('#6a7480'));
+    const tier = (x0, y0, x1, y1, seed) => {
+      const r = rnd(seed);
+      c.rect(x0, y0, x1, y1, G);
+      for (let y = y0 + 2; y <= y1; y += 3) c.row(y, x0, x1, D(G));
+      for (let x = x0 + 3; x < x1; x += 3) c.col(x, y0, y1, mix(G, 0.86));
+      for (let y = y0 + 3; y < y1 - 2; y += 3) for (let x = x0 + 1; x < x1 - 1; x += 3) if (r() < 0.1) c.rect(x, y, x + 1, y + 1, LIT);
+      c.rect(x0, y0, x0 + 1, y1, L(G));
+      c.rect(x1 - 1, y0, x1, y1, DD(G));
+      for (let i = 0; i < 9; i++) c.set(x0 + 3 + i, y0 + 12 - i, hex('#9fbcd2'));
+      slab(c, x0 - 1, y0 - 1, x1 + 1, y0, hex('#9aa0aa'));
+    };
+    tier(13, 14, 26, 32, 3);
+    tier(9, 32, 30, 62, 5);
+    tier(5, 62, 34, B, 8);
+    c.rect(5, 89, 34, B, hex('#4f4d56'));
+    slab(c, 13, 87, 26, 88, hex('#9aa0aa'));
+    c.rect(15, 89, 24, B, WG);
+    c.col(19, 89, B, STEEL);
+    c.col(20, 89, B, STEEL);
+  });
+  sp('office-block', 52, 80, (c) => {
+    const G = hex('#3a7470'),
+      CN = hex('#9a9890'),
+      B = 79;
+    c.rect(30, 1, 41, 5, hex('#6a6870'));
+    c.row(3, 31, 40, hex('#4f4d56'));
+    c.col(12, 0, 5, IRON);
+    c.rect(3, 6, 48, B, CN);
+    slab(c, 2, 5, 49, 7, CN);
+    c.col(3, 8, B, L(CN));
+    const r = rnd(9);
+    for (let j = 0; j < 12; j++)
+      for (let i = 0; i < 7; i++) {
+        const x = 6 + i * 6,
+          y = 10 + j * 5,
+          d = i + j;
+        c.rect(x, y, x + 4, y + 3, r() < 0.12 ? LIT : d === 6 || d === 7 ? mix(G, 1.3) : d === 12 ? mix(G, 1.15) : G);
+        c.row(y + 3, x, x + 4, D(G));
+      }
+    c.rect(4, 70, 47, B, hex('#6a6870'));
+    for (const x of [6, 16, 34, 44]) c.rect(x, 70, x + 1, B, CN);
+    slab(c, 17, 69, 34, 70, hex('#4f4d56'));
+    c.rect(19, 71, 32, B, WG);
+    c.col(25, 71, B, STEEL);
+    c.col(26, 71, B, STEEL);
+    pts(c, [[20, 72], [21, 72], [20, 73], [28, 72]], WGL);
+    c.rect(9, 72, 14, 77, WG);
+    c.rect(37, 72, 42, 77, LIT);
+  });
+  sp('factory', 86, 60, (c) => {
+    const W = hex('#6a6870'),
+      CH = hex('#8a4034'),
+      B = 59,
+      SM = hex('#8d8a84');
+    c.oval(60, 1, 70, 8, SM); // smoke
+    c.oval(66, 0, 78, 6, mix(SM, 0.85));
+    c.oval(62, 2, 67, 5, L(SM));
+    c.oval(74, 6, 81, 12, mix(SM, 0.85));
+    for (const [x, y] of [[62, 9], [74, 13]]) {
+      c.rect(x, y, x + 5, 34, CH);
+      c.col(x, y, 34, L(CH));
+      c.rect(x - 1, y, x + 6, y + 1, UNDER);
+      c.rect(x, y + 5, x + 5, y + 7, CREAM);
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = 3 + i * 14;
+      c.poly([[x, 30], [x + 3, 17], [x + 13, 30]], SLATE);
+      c.line(x, 30, x + 3, 17, GLL);
+      c.line(x + 1, 30, x + 3, 20, GL);
+      c.line(x + 3, 17, x + 13, 29, L(SLATE));
+    }
+    bricks(c, 3, 30, 82, B, W);
+    bricks(c, 58, 26, 82, B, hex('#5a5860'));
+    c.col(3, 30, B, L(W));
+    slab(c, 57, 24, 83, 26, hex('#4f4d56'));
+    const r = rnd(5);
+    for (let x = 6; x <= 50; x += 8) win(c, x, 34, 6, 7, { cross: true, frame: hex('#4f4d56'), lit: r() < 0.45 });
+    for (const x of [62, 72]) win(c, x, 30, 7, 9, { cross: true, frame: hex('#4f4d56'), lit: x === 62 });
+    c.rect(22, 44, 41, B, hex('#4f4d56')); // the gate
+    c.rect(23, 45, 40, B, hex('#3a3a45'));
+    c.col(31, 45, B, hex('#4f4d56'));
+    c.col(32, 45, B, hex('#2e2e38'));
+    c.line(23, 45, 31, B, hex('#5a5a66'));
+    c.line(40, 45, 32, B, hex('#5a5a66'));
+    c.rect(48, 46, 50, B, hex('#84482a')); // a pipe down the wall
+    c.rect(48, 46, 56, 47, hex('#84482a'));
+    door(c, 66, 44, 7, 16, hex('#3a3a45'));
+    c.rect(6, 52, 13, B, hex('#3f5f8f'));
+    c.row(52, 6, 13, L(hex('#3f5f8f')));
+    c.row(55, 6, 13, D(hex('#3f5f8f')));
+  });
+  sp('stadium', 96, 50, (c) => {
+    const W = hex('#8f8c88'),
+      SEAT = hex('#8a4a44'),
+      SEAT2 = hex('#3f5f8f'),
+      PITCH = hex('#4f8a4a');
+    const mast = (x, y0, y1) => {
+      c.col(x, y0, y1, STEEL);
+      c.rect(x - 2, y0, x + 2, y0 + 2, IRON);
+      pts(c, [[x - 1, y0 + 1], [x + 1, y0 + 1], [x - 1, y0], [x + 1, y0]], LIT);
+    };
+    mast(24, 0, 12);
+    mast(71, 0, 12);
+    c.oval(2, 18, 93, 49, W); // the bowl
+    c.rect(2, 22, 93, 33, W);
+    for (let x = 5; x <= 92; x += 5) for (let y = 24; y <= 49; y++) if (c.get(x, y)) c.set(x, y, D(W));
+    for (let y = 30; y <= 49; y++) for (let x = 2; x <= 93; x++) if (c.get(x, y) && y > 30 + Math.sqrt(Math.max(0, 1 - ((x - 47.5) / 46) ** 2)) * 11) c.set(x, y, (x % 5 === 0) ? DD(W) : D(W));
+    c.oval(2, 6, 93, 37, hex('#b0aca4'));
+    c.oval(5, 8, 90, 35, SEAT);
+    c.oval(12, 11, 83, 32, SEAT2);
+    c.oval(18, 13, 77, 30, hex('#6a6870'));
+    c.oval(21, 14, 74, 29, PITCH);
+    c.oval(40, 18, 55, 25, hex('#c8d8b0'));
+    c.oval(41, 19, 54, 24, PITCH);
+    c.col(47, 14, 29, hex('#c8d8b0'));
+    for (let x = 23; x <= 72; x += 8) for (let y = 14; y <= 29; y++) if (c.get(x, y) === PITCH && c.get(x + 3, y) === PITCH) for (let i = 0; i < 4; i++) if (c.get(x + i, y) === PITCH) c.set(x + i, y, hex('#5a9652'));
+    c.rect(42, 40, 53, 49, UNDER); // the gate
+    c.rect(43, 41, 52, 49, hex('#2e2e38'));
+    c.rect(40, 38, 55, 39, hex('#c2392c'));
+    mast(5, 4, 30);
+    mast(90, 4, 30);
+  });
+  sp('petrol-station', 78, 46, (c) => {
+    const B = 45,
+      W = hex('#cfcab4');
+    c.rect(22, 1, 30, 6, YEL); // the sign on the roof: a drop
+    c.poly([[26, 2], [28, 4], [24, 4]], RED);
+    c.rect(24, 4, 28, 5, RED);
+    slab(c, 1, 7, 52, 12, RED);
+    c.rect(1, 10, 52, 10, WHITE);
+    for (let x = 6; x <= 48; x += 7) c.rect(x, 13, x + 1, 13, LIT);
+    for (const x of [8, 43]) {
+      c.rect(x, 13, x + 2, B, STEEL);
+      c.col(x + 2, 13, B, D(STEEL));
+    }
+    c.rect(12, 43, 40, B, CONC);
+    c.row(43, 12, 40, L(CONC));
+    for (const x of [16, 29]) {
+      c.rect(x, 26, x + 7, 42, RED); // a pump
+      c.col(x, 26, 42, L(RED));
+      c.rect(x, 26, x + 7, 28, WHITE);
+      c.rect(x + 1, 30, x + 6, 33, UNDER);
+      c.row(31, x + 2, x + 5, hex('#7fd27f'));
+      c.rect(x + 1, 36, x + 6, 36, D(RED));
+      c.col(x + 9, 30, 38, UNDER);
+      c.set(x + 8, 30, UNDER);
+      c.set(x + 8, 38, UNDER);
+      c.rect(x + 8, 33, x + 8, 34, STEEL);
+    }
+    c.rect(55, 20, 75, B, W);
+    c.col(55, 20, B, L(W));
+    slab(c, 54, 17, 76, 19, hex('#6a6870'));
+    c.rect(55, 22, 75, 23, RED);
+    win(c, 57, 26, 10, 11, { cross: true, lit: true });
+    door(c, 69, 27, 6, 19, hex('#4f4d56'), { glass: true });
+    c.rect(55, 43, 68, B, D(W));
+  });
+  sp('control-tower', 36, 92, (c) => {
+    const W = hex('#9a9890'),
+      B = 91;
+    c.col(17, 1, 8, STEEL);
+    c.set(17, 0, hex('#d2392c'));
+    c.rect(21, 5, 26, 6, STEEL); // the radar
+    c.col(23, 7, 8, IRON);
+    c.rect(11, 3, 12, 8, IRON);
+    slab(c, 4, 9, 31, 11, SLATE);
+    c.poly([[4, 12], [31, 12], [28, 21], [7, 21]], WG);
+    for (const x of [10, 17, 18, 25]) c.line(x < 17 ? x - 2 : x > 18 ? x + 2 : x, 12, x, 21, STEEL);
+    c.line(6, 17, 9, 13, WGL);
+    c.line(13, 18, 15, 14, WGL);
+    c.rect(20, 15, 23, 19, LIT);
+    slab(c, 5, 22, 30, 23, STEEL);
+    c.poly([[8, 24], [27, 24], [22, 33], [13, 33]], W);
+    c.rect(13, 33, 22, B, W);
+    c.col(13, 33, B, L(W));
+    c.col(14, 33, B, L(W));
+    c.rect(20, 33, 22, B, D(W));
+    c.rect(13, 36, 22, 38, hex('#c2392c'));
+    c.rect(13, 39, 22, 41, WHITE);
+    for (let y = 46; y <= 70; y += 8) c.rect(17, y, 18, y + 2, WG);
+    c.rect(4, 76, 31, B, hex('#8a8880'));
+    slab(c, 3, 74, 32, 76, hex('#6a6870'));
+    win(c, 6, 79, 6, 6, { frame: hex('#6a6870') });
+    win(c, 24, 79, 6, 6, { frame: hex('#6a6870'), lit: true });
+    door(c, 15, 80, 6, 12, hex('#4f4d56'));
+  });
+  sp('greenhouse', 62, 44, (c) => {
+    const G2 = blend(GL, GLL, 0.55),
+      F = hex('#e4dfd0'),
+      B = 43;
+    c.poly([[3, 17], [30, 3], [31, 3], [58, 17], [58, B], [3, B]], G2);
+    const r = rnd(3);
+    for (let x = 5; x <= 56; x += 4) {
+      const hgt = 5 + Math.floor(r() * 9);
+      c.oval(x - 3, 38 - hgt, x + 3, 39, [hex('#4f7a48'), hex('#3f6a40'), hex('#6f9a5a')][x % 3]); // what grows inside
+      if (r() < 0.5) c.set(x, 37 - hgt + 2, [hex('#d2392c'), PINK, YEL][x % 3]);
+      if (r() < 0.4) c.set(x - 1, 39 - hgt + 4, hex('#d2392c'));
+    }
+    for (let i = 0; i < 4; i++) c.line(7 + i * 14, 14 + ((i * 5) % 7), 11 + i * 14, 9 + ((i * 5) % 7), hex('#cfe0e0'));
+    for (let x = 3; x <= 58; x += 5) c.col(x, 4 + Math.ceil((Math.abs(x - 30.5) * 13) / 27.5), B, F);
+    c.col(58, 17, B, F);
+    c.line(2, 17, 30, 2, F);
+    c.line(59, 17, 31, 2, F);
+    c.line(2, 18, 30, 3, F);
+    c.line(59, 18, 31, 3, F);
+    c.row(18, 3, 58, F);
+    c.row(29, 3, 58, F);
+    c.rect(30, 0, 31, 2, F);
+    bricks(c, 3, 40, 58, B, BRICK, 5, 2);
+    c.rect(25, 22, 36, B, F);
+    c.rect(26, 23, 30, B, G2);
+    c.rect(32, 23, 35, B, G2);
+    c.row(32, 26, 35, F);
+    c.set(31, 33, C.brass);
+  });
 
   return S;
 };
