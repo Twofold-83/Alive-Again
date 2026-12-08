@@ -308,18 +308,20 @@ module.exports = (kit, add, H) => {
     const F = hex('#8a8890');
     const pal = { f: F, l: L(F), d: D(F), s: hex('#6e7078') };
     add('fur-earmuffs', {
-      h: 7,
+      w: 11,
+      h: 8,
+      // a thin wire band over two round pads, the middle open
       f(c, used) {
-        if (used) return pic(c, ['..sss....', '.s...s...', 'lf...s.f.', 'ff...sf..', 'fd....f.f'], pal);
-        pic(c, ['..sss..', '.s...s.', 'lf...lf', 'ff...ff', 'fd...fd'], pal);
+        if (used) return pic(c, ['..sssss....', '.s.....s...', 'lf.....s.f.', 'fff....f..f', 'ffd...f.fd.', '.d......f..'], pal);
+        pic(c, ['..sssss..', '.s.....s.', 'lf.....lf', 'fff...fff', 'ffd...ffd', '.d.....d.'], pal);
       },
-      us: [11, 7],
+      us: [13, 8],
       s(c, used) {
-        if (used) return pic(c, ['.ss...', '.s....', 'lfs.f.', 'ffs...', '.fd.f.'], pal);
-        pic(c, ['.ss.', '.s..', 'lff.', 'fffd', '.fd.'], pal);
+        if (used) return pic(c, ['.ss....', '.s.....', '.lff.f.', 'lfffd..', 'fffd.f.', '.fd.f..'], pal);
+        pic(c, ['.ss..', '.s...', '.lff.', 'lfffd', 'fffdd', '.fd..'], pal);
       },
-      sw: 6,
-      sus: [8, 7],
+      sw: 7,
+      sus: [9, 8],
     });
   }
   {

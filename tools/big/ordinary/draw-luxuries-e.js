@@ -313,12 +313,13 @@ module.exports = (kit, add, H) => {
   /* ---------- the games table ---------- */
   thing(
     'chess-set-ebony-ivory',
-    { y: hex('#c8b888'), Y: hex('#dcd0a4'), e: hex('#3a3440'), E: hex('#5a5262') },
+    { y: hex('#c8b888'), Y: hex('#dcd0a4'), e: hex('#5a5262'), E: hex('#7e7688') },
     {
-      f: ['.Y......E.', 'Yy......eE', 'yy.y..e.ee', 'yy.y..e.ee', 'YBYBYBYBYB', 'xwwwwwwwwx'],
-      s: ['e.eYEe.e', 'Y.yYy.yY', 'yyyyyyyy', 'YBYBYBYB', 'xwwwwwwx'],
-      u: ['...E......', '.y.e....e.', '.y.e.y..e.', 'e....yYYYy', 'YBYBYBYBYB', 'xwwwwwwwwx'],
-      su: ['..e..E..', '.ye..e.y', 'yYYYye.y', 'YBYBYBYB', 'xwwwwwwx'],
+      // four pieces only, a king and a pawn a side, standing apart
+      f: ['.Y..........E.', 'YYy........EEe', '.Y...Y..E...E.', '.y...y..e...e.', 'Yyy.Yyy.Eee.Eee', 'YeYeYeYeYeYeYeY', 'xwwwwwwwwwwwwwx'],
+      s: ['.Y......E.', 'YYy....EEe', '.Y..Y...E.', '.y..y...e.', 'YeYeYeYeYe', 'xwwwwwwwwx'],
+      u: ['............E..', '...........EEe.', '.E..Y.......E..', '.e..y.Y...Y.e..', 'Eee.y.YyyyY.Eee', 'YeYeYeYeYeYeYeY', 'xwwwwwwwwwwwwwx'],
+      su: ['........E.', '.......EEe', '.E......E.', '.e.Y..Y.e.', '.e.YyyY.e.', 'YeYeYeYeYe', 'xwwwwwwwwx'],
     },
   );
   thing(

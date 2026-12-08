@@ -47,10 +47,19 @@ module.exports = (kit, add, H) => {
       'fingerless-gloves-wool',
       { g: G, G: hex('#726c5e'), l: L(G), f: hex('#a39c8a'), r: hex('#5e5a50'), t: hex('#9a9484') },
       {
-        f: ['.f.f.f.f.', '.lgg.lgg.', 'ggGg.gGgg', '.gGg.gGg.', '.rrr.rrr.'],
-        s: ['f.', 'lg', 'gG', 'gG', 'rr'],
-        u: ['.f.f.f.f......', '.lgg.lgg......', 'ggGg.gGg..tt..', '.gGg.gGgtt..t.', '.rrr.rr......t'],
-        su: ['f.....', 'lg....', 'gG.tt.', 'gGt..t', 'rr....'],
+        // each glove: three finger stubs, the palm with its thumb, a ribbed cuff
+        f: ['l.g.g.....l.g.g', 'l.g.g.....l.g.g', 'lgggg.g.g.lgggg', 'lgGggg...gggGgg', 'lgGgg.....lgGgg', '.rtr.......rtr.', '.rtr.......rtr.'],
+        s: ['l..', 'l..', 'lg.', 'lGg', 'lg.', 'r..', 'r..'],
+        u: [
+          'l.g.g..............',
+          'l.g.g..............',
+          'lgggg.g.g.l.g.g.tt.',
+          'lgGggg...gggGggt..t',
+          'lgGgg.....lgGgg...t',
+          '.rtr.......rtr...t.',
+          '.rtr.......rtr.tt..',
+        ],
+        su: ['l.....', 'l.....', 'lg.tt.', 'lGt..t', 'lg...t', 'r...t.', 'r.tt..'],
       },
     );
   }

@@ -39,23 +39,24 @@ module.exports = (kit, add, H) => {
         v: hex('#8a6aa0'),
       },
       lit = { ...pal, G: hex('#f0f0e4'), g: blend(C.glassLight, C.white, 0.5), d: C.glassLight };
-    const sideOn = ['bG...', '..G.G', '.gGGg', '.ggdd'],
-      facing = ['G.G.G', 'G.g.G', 'gGgGg', '.gdd.'];
+    /* the head on its own thin neck, clear of the raised wing */
+    const sideOn = ['.GG....', 'bG.....', '.G...G.', '.gG.GGg', '.gGGGgd', '..gdd..'],
+      facing = ['...G...', 'G..b..G', 'G..g..G', 'GG.g.GG', '.gGGGg.', '..gdd..'];
     add('glass-swan-ornament', {
-      w: 7,
-      h: 6,
+      w: 9,
+      h: 8,
       f(c, used) {
         put(c, sideOn, used ? lit : pal);
-        if (used) put(c, ['.roygu', 'royguv'], pal, 6, 3); // the rainbow it throws across the table
+        if (used) put(c, ['.roygu', 'royguv'], pal, 8, 5); // the rainbow it throws across the table
       },
-      us: [13, 6],
+      us: [15, 8],
       s(c, used) {
         if (!used) return put(c, facing, pal);
-        put(c, facing, lit, 3, 1);
-        put(c, ['.r.......u.', 'oy.......ev'], pal, 1, 3);
+        put(c, facing, lit, 4, 1);
+        put(c, ['.r.........u.', 'oy.........ev'], pal, 1, 4);
       },
-      sw: 7,
-      sus: [13, 6],
+      sw: 9,
+      sus: [15, 8],
     });
   }
   {

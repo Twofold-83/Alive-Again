@@ -126,22 +126,28 @@ module.exports = (kit, add, H) => {
       s: C.bone,
     };
     add('raisin-seeder-crank', {
+      w: 11,
+      h: 11,
+      // the frame with its toothed steel roller, the crank and its wooden handle out to the right, clamped below
       f(c, used) {
-        if (!used) return art(c, 1, 1, ['II.h', 'iTtc', 'itT.', '.i..', '.id.'], pal);
-        art(c, 2, 3, ['II..', 'iTtc', 'itTh', '.i..', '.id.'], pal);
-        art(c, 2, 0, ['.r..', 'Rr.r', '.rR.'], pal); // raisins fed in
-        dots(c, C.bone, [1, 5, 0, 6, 1, 7]); // the pips drop one way
-        dots(c, pal.r, [6, 6, 6, 7]); // ...and the fruit the other
+        const p = { ...pal, i: hex('#5a5a66'), I: C.steel, T: hex('#b4b7ba'), t: hex('#6e7078'), d: C.iron };
+        if (!used) return art(c, 1, 1, ['.II......', '.iI....h.', 'iiiii..h.', 'iTtTtiic.', 'itTtTi...', 'iiiii....', '..i......', '.iiii....', '.i..d....'], p);
+        art(c, 1, 3, ['.II......', '.iI......', 'iiiii....', 'iTtTtiic.', 'itTtTi.h.', 'iiiii..h.', '..i......', '.iiii....', '.i..d....'], p);
+        art(c, 1, 0, ['.r..', 'Rr.r', '.rR.'], p); // raisins fed in
+        dots(c, C.bone, [0, 9, -1, 10, 0, 11]); // the pips drop one way
+        dots(c, pal.r, [7, 10, 7, 11]); // ...and the fruit the other
       },
-      us: [8, 9],
+      us: [12, 13],
       s(c, used) {
-        if (!used) return art(c, 1, 1, ['.II.', 'iTti', 'ithi', '.ii.', '.id.'], pal);
-        art(c, 2, 3, ['.II.', 'ihti', 'itTi', '.ii.', '.id.'], pal);
-        art(c, 2, 0, ['.r..', '.Rr.', '..r.'], pal);
-        dots(c, C.bone, [1, 6, 0, 7, 1, 4]);
+        const p = { ...pal, i: hex('#5a5a66'), I: C.steel, T: hex('#b4b7ba'), t: hex('#6e7078'), d: C.iron };
+        if (!used) return art(c, 1, 1, ['.II..', '.iI.h', 'iiiih', 'iTtic', 'itTi.', 'iiii.', '.ii..', '.iii.', '.i.d.'], p);
+        art(c, 2, 3, ['.II..', '.iI..', 'iiii.', 'itTic', 'iTtih', 'iiiih', '.ii..', '.iii.', '.i.d.'], p);
+        art(c, 2, 0, ['.r..', '.Rr.', '..r.'], p);
+        dots(c, C.bone, [1, 9, 0, 10, 1, 11]);
       },
-      us: [8, 9],
-      sus: [8, 9],
+      sw: 7,
+      sh: 11,
+      sus: [8, 13],
     });
   }
 

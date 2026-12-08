@@ -74,12 +74,18 @@ module.exports = (kit, add, H) => {
       stick = ['o', 'g', 'o', 'o'],
       man = (up) => ['.hh.', '.hh.', '.ff.', up ? 'fBBf' : 'bBBb', up ? 'bssb' : 'bffb', up ? '.bs.' : '.ss.', '.tt.'];
     add('garden-whirligig-windmill', {
+      w: 16,
+      h: 19,
+      // the little man saws on one end of the bar; the four sails turn clear of him on the other
       f(c, used) {
-        put(c, stick, pal, 5, 11);
-        if (used) H.spin(c, 5, 8, 3, pal.w);
-        else put(c, blades, pal, 1, 5);
-        put(c, man(used), pal, 3, 1);
-        if (used) (c.set(4, 8, pal.o), c.set(5, 8, pal.O));
+        c.col(5, 9, 17, pal.o);
+        c.set(5, 11, pal.g);
+        c.set(5, 15, pal.g);
+        put(c, ['oOooooo'], pal, 1, 8);
+        put(c, man(used), pal, 1, 1);
+        put(c, ['lL'], pal, 5, 7);
+        if (used) (H.spin(c, 11, 8, 3, pal.w), c.set(11, 8, pal.O));
+        else put(c, ['...ww..', '...ww..', 'RRRww..', 'RRRORRR', '..wwRRR', '..ww...', '..ww...'], pal, 8, 5);
       },
       s(c, used) {
         put(
@@ -93,6 +99,8 @@ module.exports = (kit, add, H) => {
         put(c, stick, pal, 4, 9);
         c.col(4, 13, 14, pal.o);
       },
+      sw: 10,
+      sh: 16,
     });
   }
   {

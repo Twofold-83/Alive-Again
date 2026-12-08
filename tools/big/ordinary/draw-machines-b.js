@@ -250,19 +250,24 @@ module.exports = (kit, add, H) => {
     const SAU = hex('#c08a80'),
       pal = { C: C.iron, c: IR, d: C.ironDark, t: P.TIN, i: C.ironDark, k: C.woodPale, r: hex('#6a2a28'), s: SAU, S: L(SAU) };
     add('sausage-stuffer-crank', {
+      w: 16,
+      h: 9,
+      // the lying barrel lit along its top, the tin nozzle to the left, the plunger rod and the crank at the back
       f(c, used) {
-        if (!used) return art(c, 1, 1, ['.......k', '..CCCC.k', 'ttcrcccc', '..cddc..', '..i..i..', '.ii..ii.'], pal);
-        art(c, 1, 1, ['........', '..CCCC..', 'ttcrcccc', '..cddc.k', '..i..i.k', '.ii..ii.'], pal);
-        art(c, -4, 3, ['...sS', '.sS..', 's..Ss', 'SsSs.'], pal); // a long pink sausage coiling out
+        const p = { ...pal, G: hex('#7c7c88'), C: hex('#5c5c68'), c: hex('#44444e'), g: C.steel, T: D(P.TIN), i: C.iron };
+        if (!used) return art(c, 1, 1, ['............kk', '...GGGGGG...C.', 'tTGCCrCCCgggC.', '.tGCCCCCCg..C.', '...cccccc.....', '...i....i.....', '..ii....ii....'], p);
+        art(c, 1, 1, ['..............', '...GGGGGG.....', 'tTGCCrCCCgggC.', '.tGCCCCCCg..C.', '...cccccc...C.', '...i....i...kk', '..ii....ii....'], p);
+        art(c, -5, 3, ['....sS', '...s..', '.sSs..', 's...s.', 'SsSsS.'], p); // a long pink sausage coiling out
       },
-      u: [5, 0, 0],
+      u: [6, 0, 0],
       s(c, used) {
-        if (!used) return art(c, 1, 1, ['....k', '.CCcc', 'CctCc', '.crc.', '.i.i.', 'ii.ii'], pal);
-        art(c, 1, 1, ['.....', '.CCcc', 'CcsCk', '.cSc.', '.isi.', 'iiSii'], pal);
-        dots(c, SAU, [2, 6, 1, 6, 0, 6, -1, 5, 0, 4]);
-        dots(c, L(SAU), [0, 6]);
+        const p = { ...pal, G: hex('#7c7c88'), C: hex('#5c5c68'), c: hex('#44444e'), T: D(P.TIN), i: C.iron };
+        if (!used) return art(c, 1, 1, ['.....kk', '.GGGG.C', 'GCttCCC', 'GCtTCc.', '.cccc..', '.i..i..', 'ii..ii.'], p);
+        art(c, 1, 1, ['.......', '.GGGG..', 'GCssCCC', 'GCsSCcC', '.csSc.kk', '.is.i..', 'iiSsii.'], p);
+        dots(c, SAU, [2, 7, 1, 7, 0, 7, -1, 6, -2, 7]);
+        dots(c, L(SAU), [0, 7]);
       },
-      sw: 7,
+      sw: 10,
       su: [3, 0, 0],
     });
   }

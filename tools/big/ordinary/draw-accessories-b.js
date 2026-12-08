@@ -392,18 +392,21 @@ module.exports = (kit, add, H) => {
   {
     const pal = { r: hex('#8a3a34'), R: hex('#a65046'), o: C.steel, s: P.CHROME, h: hex('#c8ccd0'), S: P.TIN, k: hex('#26242c'), a: SOUND };
     add('whistle-on-lanyard', {
-      w: 7,
+      w: 9,
+      h: 12,
+      // the cord opens into a loop above; the whistle below it: a round barrel with its window, a flat mouthpiece
       f(c, used) {
-        if (used) return pic(c, ['...a.a..', '..a.a...', '.hss....', 'skssS...', '.sSo....', '...r....', '..R.r...'], pal);
-        pic(c, ['.r.R.', '.R.r.', '..r..', '..o..', '.hss.', 'skssS', '.sS..'], pal);
+        if (used) return pic(c, ['a..........', '.a..hss....', 'a..hsksSSS.', '...sssSSSS.', '....sSo....', '......r....', '.....R.r...', '.....r.R...', '......r....'], pal);
+        pic(c, ['.rR.Rr.', 'r.....R', 'R.....r', '.r...R.', '..R.r..', '...o...', '.hss...', 'hsksSSS', 'sssSSSS', '.sS....'], pal);
       },
-      us: [10, 9],
+      us: [13, 11],
       s(c, used) {
-        if (used) return pic(c, ['a...a', '.a.a.', '.hss.', '.sks.', '.sSS.', '..o..', '..r..'], pal);
-        pic(c, ['r.R', 'R.r', '.r.', '.o.', 'hss', 'sks', 'sSS'], pal);
+        if (used) return pic(c, ['a...a', '.a.a.', '.hss.', 'hskks', 'sssSS', '.sSo.', '..r..', '.R.r.'], pal);
+        pic(c, ['r...R', 'R...r', '.r.R.', '..r..', '..o..', '.hss.', 'hskks', 'sssSS', '.sS..'], pal);
       },
-      sw: 5,
-      sus: [7, 9],
+      sw: 7,
+      sh: 11,
+      sus: [7, 10],
     });
   }
   {
