@@ -289,5 +289,350 @@ module.exports = (k, mk) => {
     }
   });
 
+  /* ---- the lady with nothing inside ---- */
+  A('lady-nobody-inside', 'lady with no reflection empty ball gown and gloves with nobody inside veiled hat hand mirror that holds her face invisible woman ghost dress', (g, r) => {
+    const DR = hex('#6a5668'),
+      GV = hex('#c9c2b4'),
+      VL = hex('#3a3440'),
+      SV = hex('#9a9aa2');
+    const up = r ? -3 : 0;
+    g.poly([[4, 22], [11, 22], [16, 40], [-1, 40]], DR); // the skirt
+    g.line(4, 22, -1, 40, lite(DR));
+    for (const x of [3, 7, 11]) g.line(x + 1, 25, x, 39, dark(DR));
+    g.row(40, -1, 16, dark(DR));
+    g.rect(5, 13, 10, 21, DR);
+    g.row(21, 5, 10, hex('#3a2a3a'));
+    g.rect(2, 13, 4, 17, DR); // puffed sleeves, and nothing in them
+    g.rect(11, 13, 13, 17, DR);
+    g.row(18, 2, 4, K);
+    g.row(18, 11, 13, K);
+    g.row(12, 6, 9, K); // the neck of the dress is empty
+    g.row(13, 6, 9, dark(DR));
+    g.rect(1, 3 + up, 14, 4 + up, VL); // the hat
+    g.rect(4, up, 11, 2 + up, VL);
+    g.row(2 + up, 4, 11, hex('#5a2630'));
+    if (!r) {
+      g.oval(4, 4, 11, 11, VL); // the veil hangs as if round a head
+      g.dither(4, 5, 11, 11, hex('#4c4654'));
+      g.rect(12, 21, 14, 25, GV); // a glove at her side
+      g.pts([[12, 26], [14, 26]], GV);
+    } else {
+      g.pts([[4, 2], [3, 4], [11, 3], [12, 5], [5, 6], [10, 7]], VL); // the veil lifts: no head
+      g.rect(15, 14, 19, 16, GV);
+      g.pts([[20, 13], [20, 15], [20, 17]], GV);
+      g.ragged(-1, 16, 40, 3, 4);
+    }
+    // the other glove holds the mirror
+    const mx = r ? -10 : -6,
+      my = r ? 6 : 10;
+    g.oval(mx, my, mx + 6, my + 8, SV);
+    g.oval(mx + 1, my + 1, mx + 5, my + 7, hex('#b9b6a4'));
+    g.rect(mx + 3, my + 9, mx + 3, my + 11, SV);
+    g.rect(mx + 2, my + 11, mx + 5, my + 13, GV);
+    g.set(mx + 6, my + 12, GV);
+    g.pts([[mx + 2, my + 3], [mx + 4, my + 3]], K); // her face is in the glass
+    if (!r) g.row(my + 5, mx + 2, mx + 4, hex('#7a6a5a'));
+    else {
+      g.rect(mx + 2, my + 5, mx + 4, my + 7, K);
+      g.pts([[mx + 2, my + 2], [mx + 4, my + 2]], K);
+    }
+  });
+
+  /* ---- the cloak of masks ---- */
+  A('cloak-of-masks', 'masked figure in an opera cloak tricorn hat white mask nobody under the cloak only more masks carnival stranger many faces', (g, r) => {
+    const CK = BLK,
+      LN = hex('#4a2030'),
+      MK = hex('#d6d0c0');
+    const mask = (x, y, kind) => {
+      g.oval(x, y, x + 5, y + 6, MK);
+      g.set(x + 1, y + 1, lite(MK));
+      g.pts([[x + 1, y + 2], [x + 4, y + 2]], K);
+      if (kind === 0) g.row(y + 4, x + 2, x + 3, K);
+      else if (kind === 1) g.pts([[x + 1, y + 4], [x + 2, y + 5], [x + 3, y + 5], [x + 4, y + 4]], K);
+      else if (kind === 2) g.pts([[x + 1, y + 5], [x + 2, y + 4], [x + 3, y + 4], [x + 4, y + 5]], K);
+      else g.rect(x + 2, y + 4, x + 3, y + 5, K);
+    };
+    if (!r) {
+      g.poly([[3, 11], [12, 11], [16, 38], [-1, 38]], CK);
+      g.line(3, 11, -1, 38, lite(CK));
+      g.col(7, 14, 38, K);
+      g.col(8, 14, 38, LN);
+      g.rect(6, 22, 8, 23, MK); // one white glove holds it shut
+    } else {
+      g.poly([[3, 11], [12, 11], [26, 36], [16, 38], [-1, 38], [-11, 36]], CK);
+      g.poly([[5, 13], [10, 13], [20, 35], [-5, 35]], LN);
+      g.poly([[6, 14], [9, 14], [15, 34], [0, 34]], K);
+      mask(-2, 26, 2);
+      mask(5, 16, 3);
+      mask(4, 25, 1);
+      mask(11, 27, 3);
+      mask(-8, 30, 0);
+      mask(17, 30, 2);
+      g.rect(-13, 33, -11, 35, MK);
+      g.rect(26, 33, 28, 35, MK);
+    }
+    g.ragged(r ? -11 : -1, r ? 26 : 16, 38, 2, 5);
+    g.oval(4, 3, 11, 12, K);
+    mask(5, 4, r ? 1 : 0);
+    g.poly([[1, 3], [14, 3], [11, 0], [4, 0]], CK); // a three-cornered hat
+    g.row(3, 0, 15, CK);
+    g.row(2, 2, 13, hex('#3a3644'));
+    g.pts([[0, 2], [15, 2]], CK);
+  });
+
+  /* ---- the spectral hound ---- */
+  A('spectral-hound', 'large long spectral hound gaunt pale ghost dog with a sick green light about it ribs showing burning eyes legs fading into mist moor hound', (g, r) => {
+    const H = hex('#8fa39a'),
+      HD = hex('#66786f'),
+      GL = hex('#b8d6a2');
+    const hx = r ? -6 : 0,
+      hy = r ? 4 : 0;
+    g.worm([[38, 10], [44, 8], [47, 3]], 1.4, 0.7, H); // tail
+    for (const [x, d] of [[14, -1], [19, 1], [33, -1], [38, 1]]) {
+      const f = r ? d * 4 * (x < 25 ? -1.5 : 1) : d;
+      g.limb([[x, 14], [x + f * 0.5, 20], [x + f, 27]], 3, x === 19 || x === 38 ? HD : H);
+      g.dither(Math.min(x, x + f) - 1, 22, Math.max(x, x + f) + 4, 27, HD);
+      for (let xx = Math.min(x, x + f) - 1; xx <= Math.max(x, x + f) + 4; xx++) if ((xx + 1) % 2) g.clear(xx, 27);
+    }
+    g.oval(11, 5, 24, 18, H); // the deep chest
+    g.oval(20, 6, 40, 14, H);
+    g.poly([[22, 14], [36, 12], [38, 14], [30, 16]], H);
+    for (const x of [14, 17, 20, 23]) g.line(x, 8, x - 1, 16, HD); // ribs
+    g.line(13, 5, 38, 7, lite(H));
+    g.worm([[13, 8], [8 + hx / 2, 6 + hy / 2], [5 + hx, 5 + hy]], 3, 2.5, H);
+    g.rect(1 + hx, 2 + hy, 8 + hx, 8 + hy, H); // the head
+    g.rect(-5 + hx, 4 + hy, 1 + hx, 7 + hy, H);
+    g.row(4 + hy, -5 + hx, 0 + hx, lite(H));
+    g.set(-5 + hx, 4 + hy, K);
+    g.pts([[7 + hx, 1 + hy], [8 + hx, 0 + hy], [8 + hx, 1 + hy], [9 + hx, 2 + hy]], HD); // ear
+    g.rect(3 + hx, 3 + hy, 4 + hx, 4 + hy, K);
+    g.set(3 + hx, 4 + hy, GL);
+    if (!r) {
+      g.row(8, -4, 1, HD);
+      g.pts([[-3, 8], [-1, 8]], C.white);
+    } else {
+      g.rect(-5 + hx, 8 + hy, 1 + hx, 11 + hy, K);
+      g.rect(-4 + hx, 12 + hy, 2 + hx, 12 + hy, H);
+      g.pts([[-5 + hx, 8 + hy], [-3 + hx, 8 + hy], [-1 + hx, 8 + hy], [-4 + hx, 11 + hy], [-2 + hx, 11 + hy], [0 + hx, 11 + hy]], C.white);
+      g.row(10 + hy, -3 + hx, -1 + hx, P.GUM);
+    }
+    fin(g);
+    const rr = rnd(7);
+    for (let i = 0; i < (r ? 26 : 12); i++) {
+      const x = Math.round(-6 + rr() * 54),
+        y = Math.round(-4 + rr() * 30);
+      if (!g.get(x, y) && !g.get(x + 1, y) && !g.get(x - 1, y) && !g.get(x, y + 1) && !g.get(x, y - 1)) g.set(x, y, GL); // the light about it
+    }
+    if (r) for (const x of [14, 18, 22, 26, 30]) g.col(x, 1, 3, GL);
+    return false;
+  });
+
+  /* ---- the spire climber ---- */
+  A('spire-climber', 'large tall spire climber long thin thing wrapped round a stone pinnacle steeple crawler coiled limbs pale eyes cathedral roof monster', (g, r) => {
+    const CR = hex('#3e3c48'),
+      CL = hex('#5a5866');
+    g.poly([[6, 0], [7, 0], [11, 44], [2, 44]], SN); // the pinnacle
+    g.line(6, 0, 2, 44, SNL);
+    for (let y = 6; y < 42; y += 6) {
+      g.pts([[5 - Math.round(y / 11) - 1, y], [8 + Math.round(y / 11) + 1, y]], SND); // crockets
+      g.row(y + 3, 6 - Math.round(y / 11), 7 + Math.round(y / 11), SND);
+    }
+    g.rect(5, -3, 8, -1, SN);
+    g.rect(6, -5, 7, -4, SN);
+    g.box(0, 44, 13, 47, SND);
+    for (let y = 38; y >= (r ? 20 : 14); y -= 7) g.tube([[1, y], [6, y - 2], [12, y - 5]], 1.8, 1.8, CR, K); // the coils
+    g.pts([[0, 39], [0, 32], [13, 26], [13, 19]], CL);
+    if (!r) {
+      g.oval(2, 6, 9, 12, CR); // the head rests near the top, looking down
+      g.pts([[3, 9], [6, 9]], P.EYE);
+      g.limb([[3, 13], [0, 17], [2, 21]], 2, CR);
+      g.claws(1, 22, 3, 1, CL, 1, 2);
+      g.limb([[9, 12], [12, 8], [10, 4]], 2, CR);
+      g.claws(8, 3, 3, -1, CL, 1, 2);
+    } else {
+      g.worm([[6, 16], [1, 8], [-6, 6], [-11, 11]], 2, 1.6, CR, K); // it leans out a very long way
+      g.oval(-17, 9, -9, 16, CR);
+      g.rect(-15, 11, -14, 12, P.EYE);
+      g.rect(-12, 11, -11, 12, P.EYE);
+      g.pts([[-15, 12], [-12, 12]], K);
+      g.rect(-15, 14, -11, 15, K);
+      g.pts([[-15, 14], [-13, 14], [-11, 14]], C.bone);
+      g.limb([[3, 18], [-6, 20], [-12, 28]], 2, CR);
+      g.claws(-14, 29, 3, 1, CL, 2, 2);
+      g.limb([[2, 26], [-4, 32], [-8, 40]], 2, CR);
+      g.claws(-10, 41, 3, 1, CL, 2, 2);
+      g.limb([[10, 14], [15, 8], [13, 2]], 2, CR);
+      g.claws(11, 1, 3, -1, CL, 1, 2);
+    }
+  });
+
+  /* ---- the stoup ---- */
+  A('stoup-tongue', 'holy water stoup with a tongue small stone basin on a stem that licks vermin mimic font teeth round the rim eye', (g, r) => {
+    g.poly([[0, 3], [11, 3], [9, 8], [2, 8]], SN);
+    g.row(3, 0, 11, SNL);
+    g.row(4, 1, 10, hex('#3f6074'));
+    g.rect(4, 9, 7, 13, SN);
+    g.col(4, 9, 13, SNL);
+    g.rect(2, 14, 9, 15, SND);
+    g.pts([[3, 6], [8, 7]], C.moss);
+    if (!r) {
+      g.rect(1, 3, 2, 5, P.RAW); // the tip of it over the rim
+      g.set(1, 6, P.GUM);
+      g.set(7, 4, C.glassLight);
+    } else {
+      for (let x = 0; x <= 11; x += 2) g.col(x, 1, 2, C.bone);
+      g.row(4, 1, 10, K);
+      g.worm([[6, 4], [8, -3], [3, -8], [-3, -5], [-4, 0]], 1.7, 1, P.RAW, P.GUM);
+      g.rect(5, 10, 6, 11, P.EYE);
+      g.set(5, 11, K);
+      g.pts([[-2, 4], [-3, 7], [13, 5]], hex('#3f6074'));
+    }
+  });
+
+  /* ---- the book that prays ---- */
+  A('praying-book', 'book that prays prayer book with a withered hand for a bookmark small vermin walking missal pages mouth muttering breviary', (g, r) => {
+    const LE = hex('#5a2630'),
+      PG = C.paper,
+      SK = hex('#a89a80');
+    if (!r) {
+      g.rect(0, 3, 13, 9, LE);
+      g.row(3, 0, 13, lite(LE));
+      g.rect(1, 5, 13, 7, PG);
+      g.row(6, 2, 13, dark(PG));
+      g.col(0, 3, 9, dark(LE));
+      g.rect(5, 3, 6, 4, C.gold);
+      g.rect(-3, 6, 0, 7, SK); // the hand hangs out between the pages
+      g.pts([[-4, 8], [-2, 8], [-1, 9], [-4, 6]], SK);
+    } else {
+      g.poly([[-1, 0], [5, 3], [5, 14], [-1, 12]], LE); // it stands open and the pages are a mouth
+      g.poly([[8, 3], [14, 0], [14, 12], [8, 14]], LE);
+      g.poly([[1, 2], [5, 4], [5, 13], [1, 11]], PG);
+      g.poly([[8, 4], [12, 2], [12, 11], [8, 13]], PG);
+      g.rect(6, 3, 7, 14, K);
+      for (let y = 4; y <= 12; y += 2) {
+        g.set(5, y, C.bone);
+        g.set(8, y + 1, C.bone);
+        g.row(y + 1, 2, 3, dark(PG));
+        g.row(y, 10, 11, dark(PG));
+      }
+      g.limb([[6, 8], [1, 12], [-5, 8]], 2, SK);
+      g.hand(-8, 7, -1, SK);
+      g.pts([[3, 6], [10, 5]], P.RED); // two eyes among the rubrics
+    }
+  });
+
+  /* ---- the raven with a skull for a head ---- */
+  A('raven-skull-head', 'raven with a skull for a head black bird bare bone bird skull long beak small vermin carrion crow omen of death', (g, r) => {
+    const RV = hex('#22202a'),
+      SH = hex('#3c3a4a');
+    if (r) {
+      g.wing(10, 6, 12, 8, SH, RV, 1, 6);
+      g.wing(6, 6, 9, 8, SH, RV, -1, 7);
+    }
+    g.oval(4, 5, 13, 13, RV);
+    g.poly([[11, 9], [18, 13], [17, 15], [10, 13]], RV); // tail
+    if (!r) {
+      g.line(7, 7, 13, 11, SH);
+      g.line(8, 9, 14, 12, SH);
+    }
+    g.col(7, 14, 16, hex('#4a4034'));
+    g.col(10, 14, 16, hex('#4a4034'));
+    g.row(17, 5, 7, hex('#4a4034'));
+    g.row(17, 9, 11, hex('#4a4034'));
+    const y = r ? -1 : 0;
+    g.oval(1, 1 + y, 7, 7 + y, P.BONE);
+    g.rect(-4, 4 + y, 2, 5 + y, P.BONE);
+    g.row(6 + y, -2, 2, P.BONED);
+    g.set(-5, 5 + y, P.BONED);
+    g.rect(3, 3 + y, 4, 4 + y, K);
+    g.pts([[5, 8], [4, 9], [6, 9]], RV); // a ruff of feathers where bone meets bird
+    if (r) {
+      g.set(4, 4 + y, P.RED);
+      g.rect(-3, 6 + y, 1, 7 + y, K);
+      g.row(8 + y, -3, 2, P.BONED);
+      g.pts([[-9, 10], [20, 3], [15, 17]], RV); // feathers
+    }
+  });
+
+  /* ---- the censer wraith ---- */
+  A('censer-wraith', 'censer wraith smoke with a face rising from a swinging censer floating incense ghost brass thurible on chains smoke hands', (g, r) => {
+    const SM = hex('#8e8e98'),
+      SL = hex('#b4b4ba'),
+      BR = C.brass;
+    const cx = r ? -5 : 4,
+      cy = r ? 24 : 26;
+    if (!r) {
+      g.oval(1, 0, 14, 10, SM);
+      g.oval(3, 1, 11, 6, SL);
+      g.worm([[3, 9], [0, 16], [2, 24]], 1.8, 0.8, SM, SM);
+      g.worm([[12, 9], [15, 17], [12, 25]], 1.8, 0.8, SM, SM);
+      g.row(5, 4, 5, K);
+      g.row(5, 9, 10, K);
+      g.row(8, 6, 8, dark(SM));
+    } else {
+      g.blob(7, 2, 10, 8, SM, 4, 6);
+      g.oval(1, -3, 12, 4, SL);
+      g.rect(3, 0, 5, 2, K);
+      g.rect(9, 0, 11, 2, K);
+      g.pts([[4, 1], [10, 1]], FL);
+      g.oval(5, 5, 9, 10, K);
+      g.worm([[-1, 6], [-9, 4], [-14, 10]], 2.4, 1.4, SM, SM);
+      g.hand(-17, 11, 1, SL);
+      g.worm([[15, 6], [21, 10], [22, 18]], 2.4, 1.4, SM, SM);
+      g.hand(21, 19, 1, SL);
+      g.worm([[7, 10], [5, 18], [0, 22]], 2.5, 1, SM, SM);
+    }
+    g.chain(7, 10, cx + 1, cy, IR);
+    g.chain(8, 10, cx + 6, cy, IR);
+    g.oval(cx, cy, cx + 7, cy + 7, BR); // the censer
+    g.row(cy + 3, cx, cx + 7, dark(BR));
+    g.pts([[cx + 2, cy + 2], [cx + 4, cy + 2], [cx + 6, cy + 2]], r ? FLL : FL);
+    g.set(cx + 1, cy + 1, lite(BR));
+    g.rect(cx + 2, cy + 8, cx + 5, cy + 8, dark(BR));
+    if (r) g.pts([[cx - 2, cy - 1], [cx - 3, cy + 4], [cx + 9, cy + 9]], FL);
+    fin(g);
+    shadow(g, 7, 38, 5);
+    return false;
+  });
+
+  /* ---- the misericord imp ---- */
+  A('misericord-imp', 'misericord imp small carved oak imp from under a choir seat wooden grotesque squatting grinning vermin holds a ledge on its head', (g, r) => {
+    const W = C.wood,
+      WD = C.woodDark,
+      WL = C.woodLight;
+    const y = r ? -3 : 0;
+    g.rect(-1, y - (r ? 4 : 0), 12, y + 1 - (r ? 4 : 0), WD); // the ledge it was carved to carry
+    g.row(y - (r ? 4 : 0), -1, 12, WL);
+    g.oval(1, 2 + y, 10, 10 + y, W); // all head
+    g.pts([[0, 3 + y], [-1, 2 + y], [11, 3 + y], [12, 2 + y]], W); // ears
+    g.line(2, 3 + y, 9, 3 + y, WL);
+    g.rect(3, 5 + y, 4, 6 + y, K);
+    g.rect(7, 5 + y, 8, 6 + y, K);
+    g.pts([[4, 6 + y], [8, 6 + y]], P.EYE);
+    g.set(5, 7 + y, WD);
+    if (!r) {
+      g.row(8, 2, 9, K);
+      g.pts([[3, 8], [5, 8], [7, 8]], P.BONE);
+      g.rect(2, 11, 4, 13, W); // squat legs
+      g.rect(7, 11, 9, 13, W);
+      g.row(13, 1, 4, WD);
+      g.row(13, 7, 10, WD);
+      g.col(0, 2, 6, W); // arms up under the ledge
+      g.col(11, 2, 6, WD);
+    } else {
+      g.rect(2, 8 + y, 9, 10 + y, K);
+      g.pts([[2, 8 + y], [4, 8 + y], [6, 8 + y], [8, 8 + y], [3, 10 + y], [7, 10 + y]], P.BONE);
+      g.rect(5, 9 + y, 6, 12 + y, P.GUM);
+      g.limb([[3, 8], [1, 10], [2, 13]], 2, W);
+      g.limb([[8, 8], [10, 10], [9, 13]], 2, WD);
+      g.row(13, 0, 3, WD);
+      g.row(13, 8, 11, WD);
+      g.limb([[0, 4 + y], [-3, 2 + y], [-4, -2 + y]], 2, W);
+      g.limb([[11, 4 + y], [14, 2 + y], [15, -2 + y]], 2, WD);
+      g.claws(-5, -3 + y, 3, -1, WL, 1, 2);
+      g.claws(13, -3 + y, 3, -1, WL, 1, 2);
+    }
+  });
+
   /* -- next -- */
 };
