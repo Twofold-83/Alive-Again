@@ -321,6 +321,13 @@ be sure). What older versions kept on the device was brought into the library on
   site data" deletes the library; restoring the file brings it all back. A restore only adds what is missing — nothing
   on the device is deleted or replaced — and the seat in the stories comes back only on a browser that is in no story
   yet (one that was cleared). The box says how many things the device keeps and when the last backup was made.
+  **A copy on the server** is the safer way still: "Keep a copy on the server" gives a recovery code
+  (XXXX-XXXX-XXXX-XXXX), and from then on every change the device keeps is copied to the game's server a moment
+  later (the lists as one piece, each picture once — `server/safe.js`, kept in `DATA_DIR/safe` under a hash of the
+  code). On any browser, "Bring back with a code" restores everything, the seat in the open stories included, and
+  goes on copying. An emptied browser never empties the copy; once a day the lists that are replaced are put aside
+  (five days stay) and an earlier copy can be brought back; "Stop keeping a copy" deletes it from the server. The
+  code is the only key — there are no accounts — so whoever has it has the library.
 
 ### How the Player plays
 

@@ -6,6 +6,7 @@ import { ask } from '../core/ask.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
 import { kept, initKept, savedGame, getPictures, syncWith, campaignEntry, backupAll, backupCount, restoreAll } from '../core/kept.js';
+import { safeCode, safeStart, safeLink, safeStop, safeStatus, onSafeChange, safeEarlier, safeBack } from '../core/safe.js';
 import { keepCampaignFile } from '../story/library.js';
 import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
@@ -533,7 +534,7 @@ async function backupBox() {
     h(
       'small',
       { class: 'dim' },
-      'Your campaigns, rooms, cast, places, saved games, characters and drawings live in this browser. Clearing its “cookies and site data” deletes them. A backup file brings them all back — keep it somewhere safe, and do not share it: it also holds your seat in the stories still open.',
+      'Your campaigns, rooms, cast, places, saved games, characters and drawings live in this browser. Clearing its “cookies and site data” deletes them. A backup file — or a copy on the server, below — brings them all back. Keep the file somewhere safe, and do not share it: it also holds your seat in the stories still open.',
     ),
     h('p', { id: 'backupLast', class: 'small' }, `${things(count)} on this device · ${last ? 'last backup ' + whole(day(last)) : 'never backed up'}`),
     h(
@@ -555,9 +556,149 @@ async function backupBox() {
     ),
     h('button', { id: 'backupLoad', onclick: () => file.click() }, 'Restore from a backup file…'),
     file,
+    h('h4', {}, 'A copy on the server'),
+    ...(await safeRows(box)).filter(Boolean),
   );
   showBox(box);
 }
+/** The copy on the server (core/safe.js): asked for, or brought back with its code; once kept, how it stands. */
+async function safeRows(box) {
+  const code = safeCode(),
+    st = safeStatus(),
+    back = (got) => {
+      if (got.failed) return sayIn(box, 'This device could not keep all of it — it may be full. What could be kept is kept.');
+      toast(got.added ? `${things(got.added)} brought back` : 'Everything in that copy is on this device already');
+      if (got.settings) return void setTimeout(() => location.reload(), 1200);
+      campaignChoice();
+      backupBox();
+    };
+  if (!code) {
+    const input = h('input', {
+      id: 'safeCodeIn',
+      placeholder: 'Recovery code',
+      autocomplete: 'off',
+      autocapitalize: 'characters',
+      spellcheck: 'false',
+      'aria-label': 'Recovery code',
+      maxlength: 24,
+    });
+    const link = async () => {
+      if (input.value.replace(/[^A-Za-z0-9]/g, '').length !== 16) return sayIn(box, 'A recovery code is 16 letters and digits: XXXX-XXXX-XXXX-XXXX');
+      try {
+        back(await safeLink(input.value));
+      } catch (e) {
+        sayIn(
+          box,
+          e.status === 404 ? 'The server keeps no copy under that code — check it letter by letter' : 'The server could not be reached: ' + e.message,
+        );
+      }
+    };
+    input.addEventListener('keydown', (e) => e.key === 'Enter' && link());
+    return [
+      h(
+        'small',
+        { class: 'dim' },
+        'Safer still: the game’s server keeps a copy of everything, and every change is copied by itself. You get a recovery code; with it any browser brings your library back, even after this one was cleared.',
+      ),
+      h(
+        'button',
+        {
+          id: 'safeStart',
+          class: 'primary',
+          onclick: async () => {
+            try {
+              await safeStart();
+              backupBox();
+            } catch (e) {
+              sayIn(box, 'The server could not keep a copy: ' + e.message);
+            }
+          },
+        },
+        'Keep a copy on the server',
+      ),
+      h('div', { class: 'row' }, input, h('button', { id: 'safeLink', onclick: link }, 'Bring back with a code')),
+    ];
+  }
+  const earlier = await safeEarlier().catch(() => []),
+    pick = h('select', { id: 'safeEarlier', 'aria-label': 'An earlier copy' }, ...earlier.map((t) => h('option', { value: t }, whole(day(t)))));
+  const line = {
+    saving: 'Copying to the server…',
+    saved: 'Everything is copied to the server',
+    failed: `The server could not be reached (${st.why}) — it is tried again at the next change`,
+    ahead: 'The server holds your things and this browser holds none',
+    off: 'Waiting to copy',
+  }[st.state];
+  return [
+    h('p', { id: 'safeState', class: 'small' }, line),
+    st.state === 'ahead' &&
+      h(
+        'button',
+        { id: 'safeFetch', class: 'primary', onclick: async () => back(await safeLink(code).catch(() => ({ failed: true }))) },
+        'Bring them back',
+      ),
+    h(
+      'p',
+      { class: 'small' },
+      'Your recovery code: ',
+      h('b', { id: 'safeCode', class: 'safecode' }, code),
+      ' ',
+      h(
+        'button',
+        {
+          id: 'safeCopy',
+          onclick: () =>
+            navigator.clipboard
+              .writeText(code)
+              .then(() => toast('The code is copied'))
+              .catch(() => toast('Could not copy — write it down')),
+        },
+        'Copy',
+      ),
+    ),
+    h(
+      'small',
+      { class: 'dim' },
+      'Write it down, or keep it somewhere outside this browser. Whoever has it can read your library and take your seat in your stories: do not share it.',
+    ),
+    earlier.length > 0 &&
+      h(
+        'div',
+        { class: 'row' },
+        h('span', { class: 'dim small' }, 'An earlier copy'),
+        pick,
+        h(
+          'button',
+          {
+            id: 'safeBack',
+            title: 'What that copy holds and this device lacks is added; nothing is replaced',
+            onclick: async () => back(await safeBack(Number(pick.value)).catch(() => ({ failed: true }))),
+          },
+          'Bring back',
+        ),
+      ),
+    h(
+      'button',
+      {
+        id: 'safeStop',
+        class: 'danger',
+        onclick: async () => {
+          if (
+            !(await ask('Stop keeping a copy on the server? The copy there is deleted; what is on this device stays.', {
+              yes: 'Stop and delete',
+              danger: true,
+            }))
+          )
+            return;
+          await safeStop(true);
+          backupBox();
+        },
+      },
+      'Stop keeping a copy',
+    ),
+  ];
+}
+/* the box shows how the copy stands while it is open */
+onSafeChange(() => !$('#backupBox').hidden && $('#safeState') && backupBox());
 
 export function boot() {
   const c = location.hash.slice(1).toUpperCase();

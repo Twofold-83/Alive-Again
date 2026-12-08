@@ -94,7 +94,11 @@ export function screenPaint(kit) {
           items.map((i) =>
             h(
               'button',
-              { title: i.name, class: P.asset === i.asset ? 'on' : '', onclick: view(() => Object.assign(P, { asset: i.asset, tool: 'brush' })) },
+              {
+                title: i.title || i.name,
+                class: P.asset === i.asset ? 'on' : '',
+                onclick: view(() => Object.assign(P, { asset: i.asset, tool: 'brush' })),
+              },
               h('img', { src: tileUrl(i.asset), alt: '' }),
             ),
           ),

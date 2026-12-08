@@ -105,6 +105,19 @@ for (const f of fs.readdirSync(path.join(__dirname, 'big')).sort()) {
     where.set(slug, d.cat);
   }
 }
+/* plain titles: tools/titles/part-*.json, { slug: "Tall chair" } — what a thing is called (t), beside the words it is
+ * found by (name) */
+{
+  const T = path.join(__dirname, 'titles'),
+    titles = {};
+  for (const f of fs.existsSync(T) ? fs.readdirSync(T).sort() : [])
+    if (/^part-.*\.json$/.test(f)) Object.assign(titles, JSON.parse(fs.readFileSync(path.join(T, f), 'utf8')));
+  for (const c of index.categories)
+    for (const it of c.items) {
+      if (titles[it.slug]) it.t = titles[it.slug];
+      else delete it.t;
+    }
+}
 /** Draw a sprite; returns its canvas. */
 function paint(slug, d) {
   const c = kit.canvas(d.w, d.h);

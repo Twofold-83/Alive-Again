@@ -15,6 +15,7 @@ import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js
 import { loadSpriteWidths } from './sprites.js';
 import { redactFor } from './redact.js';
 import { modeOf } from './turns.js';
+import { safe, SAFE_PATH } from './safe.js';
 
 function readBody(req, max = MAX_BODY, size = {}) {
   return new Promise((resolve, reject) => {
@@ -121,6 +122,9 @@ async function handle(req, res) {
     maybeBot(room);
     return json(res, 200, { code: room.code, role });
   }
+
+  const sm = SAFE_PATH.exec(p);
+  if (sm) return json(res, 200, await safe(req, sm, url, (max) => readBody(req, max))); // a copy of a library, kept under a code
 
   const m = /^\/api\/rooms\/([A-Za-z]{5})\/(join|events|act|history|assets|summary)(?:\/([a-f0-9]{12}))?$/.exec(p);
   if (!m) throw fail(404, 'Not found');

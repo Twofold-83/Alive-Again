@@ -6,7 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { suite } = require('./lib');
+const { suite, until } = require('./lib');
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const PIC = 'bbbbbbbbbbbb';
@@ -108,5 +108,52 @@ suite('E2E-BACKUP', 3178, async (t) => {
   assert.equal((await z.kept('rooms')).length, 1);
   const [dl2] = await Promise.all([w.waitForEvent('download'), w.click('#expBackup')]);
   assert.match(dl2.suggestedFilename(), /twofold-backup\.json$/);
+
+  /* ---- a copy on the server: asked for once, kept up by itself, brought back with its code on a cleared browser ---- */
+  await p.goto(t.base);
+  await p.click('#backupBtn');
+  await p.click('#safeStart');
+  await p.waitForSelector('#safeCode');
+  const code = await p.textContent('#safeCode');
+  assert.match(code, /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/);
+  await p.waitForFunction(() => /Everything is copied/.test(document.querySelector('#safeState').textContent));
+  const there = () => p.evaluate(async (c) => (await fetch('/api/safe/' + c)).json(), code);
+  assert.deepEqual([(await there()).count, (await there()).pics], [3, [PIC]]);
+  /* a change is copied by itself */
+  await p.evaluate(async () => {
+    const k = await import('/core/kept.js');
+    await k.kept.rooms.add({ id: 'r9', name: 'Cellar', at: Date.now(), scene: { entities: [] }, pics: [] });
+  });
+  await until(async () => (await there()).count === 4, { what: 'the change copied to the server' });
+  /* a wrong code says so; the right one brings everything back, the seat too */
+  const ctx3 = await t.browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const v = await t.open({ context: ctx3 }),
+    r = v.p;
+  await r.goto(t.base);
+  await r.click('#backupBtn');
+  await r.fill('#safeCodeIn', 'AAAA-BBBB-CCCC-DDDD');
+  await r.click('#safeLink');
+  await r.waitForFunction(() => /keeps no copy under that code/.test(document.querySelector('#backupBox').textContent));
+  await r.fill('#safeCodeIn', code.toLowerCase().replace(/-/g, ' '));
+  await Promise.all([r.waitForNavigation(), r.click('#safeLink')]);
+  assert.deepEqual((await v.kept('rooms')).map((x) => x.name).sort(), ['Cellar', 'Crypt']);
+  assert.equal(await r.evaluate(async (id) => (await (await import('/core/kept.js')).getPictures([id]))[0].data, PIC), PNG);
+  assert.equal(await r.evaluate(() => localStorage.getItem('tf.token')), token);
+  assert.equal(await r.evaluate(() => localStorage.getItem('tf.safe')), code, 'and it goes on copying there');
+  /* an emptied browser never empties the copy */
+  const bad = await r.evaluate(
+    async (c) =>
+      (await fetch(`/api/safe/${c}/lists`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lists: {} }) }))
+        .status,
+    code,
+  );
+  assert.equal(bad, 409);
+  assert.equal((await there()).count, 4);
+  /* stopping deletes the copy */
+  await r.click('#backupBtn');
+  await r.click('#safeStop');
+  await r.click('#askYes');
+  await r.waitForSelector('#safeStart');
+  assert.equal(await r.evaluate(async (c) => (await fetch('/api/safe/' + c)).status, code), 404);
   fs.rmSync(dir, { recursive: true, force: true });
 });

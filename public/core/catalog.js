@@ -32,7 +32,8 @@ export async function loadPixel() {
     for (const c of (await r.json()).categories) {
       const items = c.items.map((i) => {
         const it = {
-          name: i.name,
+          name: i.name, // the words it is found by
+          title: i.t || '', // what it is called: "Tall chair"
           asset: 'p:' + i.slug,
           kind: i.kind,
           solid: !!i.solid,
@@ -172,7 +173,7 @@ const libItem = (asset) =>
 export function plainName(asset) {
   const it = libItem(asset);
   if (!it || !it.name || it.glyph) return '';
-  return readName(it.name, asset.slice(2));
+  return readName(it.name, asset.slice(2), it.title);
 }
 /** Short text for an asset, for sentences like "reaches for the wooden treasure chest" (or its own name). */
 export function assetLabel(asset, name) {

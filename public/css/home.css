@@ -290,3 +290,9 @@ button.big small {
     grid-template-columns: 1fr;
   }
 }
+/* the recovery code of the copy on the server: to be read and written down letter by letter */
+.safecode {
+  letter-spacing: 0.08em;
+  user-select: all;
+  white-space: nowrap;
+}

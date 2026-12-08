@@ -221,7 +221,7 @@ export function findItems(typed) {
       return words.some((w) => all.some((x) => is(x, w))) ? 1 : 0;
     };
   for (const i of allItems()) {
-    const desc = i.name.toLowerCase().split(/[\s,]+/),
+    const desc = `${i.title || ''} ${i.name}`.toLowerCase().split(/[\s,]+/), // its title and the words it is found by
       id = i.asset.slice(2).split('-');
     let found = 0,
       start = 0,
@@ -575,7 +575,7 @@ export function buildGuided(p, c) {
     }
   };
   const itemButtons = (items, onPick) =>
-    items.map((i) => h('button', { title: i.name, 'aria-label': i.name, onclick: () => onPick(i) }, glyphNode(code, i.asset)));
+    items.map((i) => h('button', { title: i.title || i.name, 'aria-label': i.title || i.name, onclick: () => onPick(i) }, glyphNode(code, i.asset)));
   const itemGrid = (items, onPick) => h('div', { class: 'grid' }, itemButtons(items, onPick));
   const searchGrid = (onPick, ph) => {
     const grid = h('div', { class: 'grid' });
