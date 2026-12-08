@@ -118,7 +118,7 @@ library but the dungeon and old stories still show them. Redraw each under its o
 - [x] monsters (`_lo-monsters.js`)
 - [x] animals (`_lo-animals.js`)
 - [x] creatures (`_lo-creatures-a.js`, `_lo-creatures-b.js`)
-- [ ] buildings (`_lo-buildings.js`)
+- [x] buildings (`_lo-buildings.js`)
 - [ ] city things and the few others (`_lo-city.js`)
 
 After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.
