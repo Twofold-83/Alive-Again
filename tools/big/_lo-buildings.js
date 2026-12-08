@@ -689,18 +689,27 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     const hx = 31,
       hy = 24,
       SAIL = hex('#c9c0a2'),
-      SPAR = WD;
+      CLOTH = hex('#8f8770'),
+      t2 = canvas(c.w, c.h);
     for (const [dx, dy, torn] of [[1, -1, 0], [1, 1, 1], [-1, 1, 0], [-1, -1, 0]]) {
       const px = -dy,
         py = dx; // across the arm
-      for (let t = 2; t <= 23; t++) c.set(hx + dx * t, hy + dy * t, SPAR);
+      for (let t = 2; t <= 23; t++) t2.set(hx + dx * t, hy + dy * t, WD);
       for (let t = 7; t <= 23; t++) {
-        if (torn && t > 17) continue;
-        c.set(hx + dx * t + px * 5, hy + dy * t + py * 5, SAIL);
-        if ((t - 7) % 4 === 0) for (let k = 1; k <= 5; k++) c.set(hx + dx * t + px * k, hy + dy * t + py * k, SAIL);
+        const gone = torn && t > 15;
+        for (let k = 1; k <= 5; k++) {
+          const x = hx + dx * t + px * k,
+            y = hy + dy * t + py * k,
+            rib = (t - 7) % 4 === 0 || k === 5;
+          if (gone && !rib) continue;
+          if (gone && hs(t, k) < 30) continue;
+          t2.set(x, y, rib ? SAIL : CLOTH);
+          if (!rib) t2.set(x + dx, y, CLOTH); // close the weave of the diagonal
+        }
       }
-      if (torn) c.set(hx + dx * 19 + px * 2, hy + dy * 19 + py * 2, SAIL);
     }
+    t2.outline();
+    c.stamp(t2, 0, 0);
     c.rect(hx - 1, hy - 1, hx + 1, hy + 1, C.iron);
     c.set(hx, hy, C.steel);
   });
@@ -751,9 +760,8 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
       c.set(6, 81, C.bone);
     },
     (c) => {
-      // the beam, a few pale strokes
-      const g = hex('#e9dfa0');
-      for (const [x, y] of [[9, 17], [7, 17], [4, 16], [2, 16], [26, 18], [28, 18], [31, 19], [33, 19]]) c.set(x, y, g);
+      c.set(11, 17, hex('#e9dfa0'));
+      c.set(24, 17, hex('#e9dfa0'));
     }
   );
 
@@ -1110,9 +1118,9 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
 
   sp('pillar-broken', 30, 30, (c) => {
     // the stump, broken off aslant
-    shape(c, [[5, 12], [8, 9], [10, 13], [12, 15], [12, 22], [5, 22]], flute(5, 12));
-    c.set(8, 9, MARL);
-    c.line(8, 10, 12, 15, MARD);
+    shape(c, [[5, 10], [7, 8], [10, 10], [12, 9], [12, 22], [5, 22]], flute(5, 12));
+    c.set(7, 8, MARL);
+    c.row(10, 9, 11, MARD);
     c.rect(4, 22, 13, 23, MARBLE);
     c.row(22, 4, 9, MARL);
     c.rect(3, 24, 14, 25, MARD);
@@ -1131,7 +1139,6 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     c.clear(18, 28);
     // chips
     c.rect(15, 27, 16, 28, MARBLE);
-    c.set(21, 19, 0);
     c.rect(1, 28, 1, 28, MARD);
     crack(c, 9, 16, 5, STD, 2);
     moss(c, 2, 28, 9, 3);
@@ -1141,6 +1148,423 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     for (const [x, y] of [[6, 13], [6, 15], [7, 16], [6, 18], [5, 20], [7, 20]]) c.set(x, y, C.leafLight);
     for (const [x, y] of [[5, 14], [6, 16], [6, 19], [5, 21]]) c.set(x, y, C.leaf);
   });
+
+  /* ================= carts ================= */
+  sp('cart', 50, 28, (c) => {
+    // shafts resting on the ground
+    c.line(3, 25, 16, 15, W);
+    c.line(3, 26, 16, 16, WD);
+    c.set(2, 26, WD);
+    // the bed and its sides
+    shape(c, box4(14, 7, 43, 15), planksH(W, 3, 1));
+    c.row(7, 14, 43, WL);
+    c.rect(13, 15, 44, 16, WD);
+    for (const x of [14, 23, 34, 43]) c.col(x, 5, 15, WD);
+    c.set(14, 4, W);
+    c.set(43, 4, W);
+    // a sack and some straw left in it
+    c.rect(30, 3, 37, 6, hex('#8a7a52'));
+    c.row(2, 31, 35, hex('#8a7a52'));
+    c.row(3, 30, 36, hex('#a8955f'));
+    c.set(36, 2, hex('#6f6040'));
+    c.set(37, 1, hex('#6f6040'));
+    for (const x of [17, 19, 20, 24, 26, 27]) c.set(x, 6, THATCH);
+    c.set(19, 5, THATCH);
+    c.set(26, 5, L(THATCH));
+    // the prop under the tail and the wheel
+    c.col(42, 17, 25, WD);
+    wheel(c, 27, 18, 8, W);
+    // a broken board
+    c.clear(38, 10);
+    c.clear(39, 10);
+    c.clear(39, 11);
+    c.set(37, 10, WD);
+  });
+
+  sp(
+    'wagon',
+    62,
+    42,
+    (c) => {
+      // the canvas tilt on its hoops
+      shape(c, [[8, 24], [8, 10], [12, 5], [18, 3], [42, 3], [48, 5], [52, 10], [52, 24]], (x, y, a, b) => {
+        if (y <= 4 || x <= a + 1) return L(CANVAS);
+        if ((x - 8) % 9 === 0) return mix(CANVAS, 0.74);
+        if ((x - 8) % 9 === 1) return L(CANVAS);
+        if (y >= 21) return mix(CANVAS, 0.82);
+        return hs(x >> 2, y >> 2) < 7 ? mix(CANVAS, 0.9) : CANVAS;
+      });
+      // the open front: dark inside, the hem drawn back
+      shape(c, [[45, 22], [45, 9], [48, 6], [51, 10], [51, 22]], flat(HOLE));
+      c.col(45, 8, 22, mix(CANVAS, 0.74));
+      // patches and a tear
+      c.rect(20, 10, 23, 13, hex('#a89a78'));
+      c.frame(20, 10, 23, 13, mix(CANVAS, 0.7));
+      c.rect(33, 15, 35, 17, hex('#8a8f7a'));
+      c.set(14, 16, HOLE);
+      c.set(15, 17, HOLE);
+      c.set(15, 18, HOLE);
+      // the box
+      shape(c, box4(6, 24, 54, 30), planksH(W, 3, 0));
+      c.row(24, 6, 54, WL);
+      c.rect(5, 30, 55, 31, WD);
+      for (const x of [6, 22, 38, 54]) c.col(x, 24, 30, WD);
+      // seat board and the pole
+      c.rect(53, 20, 58, 21, WL);
+      c.col(56, 22, 24, WD);
+      c.line(55, 31, 60, 35, W);
+      c.line(55, 32, 60, 36, WD);
+      // a bucket slung beneath, a lantern on the hoop
+      c.col(30, 32, 33, hex('#8a7a52'));
+      c.rect(28, 34, 32, 37, W);
+      c.row(35, 28, 32, C.iron);
+      c.rect(53, 13, 55, 16, C.ironDark);
+      c.set(54, 14, LIT);
+      c.set(54, 15, LIT2);
+      c.col(54, 11, 12, C.ironDark);
+      wheel(c, 16, 33, 7, W);
+      wheel(c, 44, 33, 7, W);
+    }
+  );
+
+  function tub(c, load) {
+    const I = hex('#5a5a66'),
+      IDK = hex('#3a3a46'),
+      IL = hex('#7d7f8a');
+    const y0 = 9;
+    if (load) load(c, y0);
+    shape(c, [[2, y0], [27, y0], [23, y0 + 11], [6, y0 + 11]], (x, y, a, b) => (x <= a + 1 ? IL : x >= b - 2 ? IDK : hs(x >> 1, y >> 1) < 8 ? mix(I, 0.85) : I));
+    c.rect(1, y0, 28, y0 + 1, IL);
+    c.row(y0 + 1, 1, 28, I);
+    c.row(y0 + 2, 3, 26, IDK);
+    for (const x of [5, 10, 15, 20, 25]) c.set(x, y0 + 1, IDK);
+    // bands and rivets, rust
+    c.col(10, y0 + 3, y0 + 11, IDK);
+    c.col(19, y0 + 3, y0 + 11, IDK);
+    for (const y of [y0 + 5, y0 + 9]) for (const x of [11, 20]) c.set(x, y, IL);
+    c.rect(13, y0 + 8, 15, y0 + 10, C.rust);
+    c.set(16, y0 + 10, C.rust);
+    c.set(7, y0 + 6, C.rust);
+    c.set(7, y0 + 7, C.rust);
+    // frame, coupling, wheels
+    c.rect(5, y0 + 12, 24, y0 + 13, IDK);
+    c.row(y0 + 12, 5, 24, I);
+    c.rect(25, y0 + 12, 26, y0 + 12, C.steel);
+    for (const cx of [9, 20]) {
+      c.oval(cx - 3, y0 + 12, cx + 3, y0 + 18, IDK);
+      c.oval(cx - 2, y0 + 13, cx + 2, y0 + 17, I);
+      c.rect(cx - 1, y0 + 14, cx + 1, y0 + 16, IDK);
+      c.set(cx, y0 + 15, C.steel);
+      c.set(cx - 2, y0 + 14, IL);
+    }
+    // a length of rail under it
+    c.row(y0 + 19, 0, 29, C.steel);
+    c.row(y0 + 20, 0, 29, IDK);
+    for (const x of [3, 14, 25]) c.rect(x, y0 + 21, x + 2, y0 + 21, WD);
+  }
+  const TUB = { w: 30, h: 32 };
+  sp('minecart', TUB.w, TUB.h, (c) => {
+    tub(c);
+    c.row(10, 4, 25, HOLE);
+    c.row(9, 3, 26, hex('#3a3a46'));
+    c.row(9, 3, 8, hex('#7d7f8a'));
+    // a pick left leaning in it
+    c.line(18, 9, 23, 2, WL);
+    c.row(2, 20, 25, C.steel);
+    c.set(19, 3, C.steel);
+    c.set(26, 3, C.steel);
+  });
+  const heap = (c, y0, base, hi, lo, glint) => {
+    shape(c, [[4, y0], [6, y0 - 4], [11, y0 - 7], [17, y0 - 8], [22, y0 - 5], [25, y0]], (x, y) => {
+      const h = hs(x >> 1, (y + (x >> 1)) >> 1);
+      return h < 30 ? lo : h < 62 ? base : h < 90 ? hi : glint;
+    });
+  };
+  sp(
+    'minecart-gold',
+    TUB.w,
+    TUB.h,
+    (c) => tub(c, (c, y0) => heap(c, y0, hex('#b8963a'), hex('#d9bc52'), hex('#8a6a24'), hex('#f1e39a'))),
+    (c) => {
+      c.set(9, 1, hex('#f1e39a'));
+      c.set(22, 2, hex('#f1e39a'));
+    }
+  );
+  sp('minecart-coal', TUB.w, TUB.h, (c) => tub(c, (c, y0) => heap(c, y0, hex('#2a2830'), hex('#3d3b46'), hex('#1b1920'), hex('#6c6a78'))));
+
+  /* ================= boats ================= */
+  /** The side of a small open boat: the sheer rises to both ends, the keel curves up to the stem. */
+  function hull(c, x0, x1, yt, yb, col, sag = 3) {
+    for (let x = x0; x <= x1; x++) {
+      const t = (2 * (x - x0)) / (x1 - x0) - 1,
+        top = yt + Math.round(sag * (1 - t * t)),
+        k = t > 0 ? Math.pow(t, 3) : Math.pow(-t, 4),
+        bot = yb - Math.round((yb - yt - 1) * k);
+      for (let y = top; y <= bot; y++) c.set(x, y, y === top ? WP : y === top + 1 ? D(col) : (y - yb) % 3 === 0 ? D(col) : hs(x >> 3, y) < 10 ? mix(col, 0.86) : col);
+    }
+  }
+  sp('rowboat', 50, 20, (c) => {
+    hull(c, 2, 47, 6, 17, W);
+    c.row(18, 12, 38, WD); // the keel
+    // rowlock and an oar shipped across the gunwale
+    c.rect(23, 7, 24, 8, C.iron);
+    c.line(33, 2, 24, 8, WL);
+    c.line(24, 8, 14, 15, WP);
+    c.rect(11, 15, 14, 17, WP);
+    c.set(11, 17, WL);
+    c.col(10, 16, 18, WP);
+    // a painter coiled at the bow, a tarred patch, weed at the waterline
+    c.rect(42, 7, 43, 8, hex('#8a7a52'));
+    c.rect(30, 12, 33, 14, hex('#2a2830'));
+    for (const x of [8, 9, 17, 18, 19, 27, 36, 37]) c.set(x, 17, MOSS);
+    c.set(20, 16, MOSS);
+  });
+
+  sp(
+    'sailboat',
+    50,
+    58,
+    (c) => {
+      const SAIL = hex('#cfc8b4');
+      c.rect(23, 3, 24, 44, W);
+      c.col(23, 3, 44, WL);
+      // mainsail and jib
+      shape(c, [[26, 7], [26, 7], [45, 39], [26, 39]], (x, y, a, b) => (x === a ? L(SAIL) : (y - 7) % 8 === 7 ? mix(SAIL, 0.82) : x >= b - 2 ? mix(SAIL, 0.8) : SAIL));
+      shape(c, [[21, 11], [21, 11], [21, 38], [6, 38]], (x, y, a, b) => (x <= a + 1 ? L(SAIL) : (y - 7) % 8 === 7 ? mix(SAIL, 0.8) : mix(SAIL, 0.92)));
+      c.rect(24, 40, 47, 41, W);
+      c.row(40, 24, 47, WL);
+      // a patch, a reef
+      c.rect(30, 28, 33, 31, hex('#a89a78'));
+      c.set(36, 34, HOLE);
+      c.set(37, 35, HOLE);
+      flag(c, 23, 1, 3, C.red);
+      // hull with a little cuddy
+      c.rect(14, 41, 22, 45, hex('#8c2c26'));
+      c.row(41, 14, 22, hex('#b3342c'));
+      c.rect(16, 43, 17, 44, DW);
+      c.rect(19, 43, 20, 44, LIT);
+      hull(c, 3, 46, 44, 55, hex('#5d4a3e'), 2);
+      c.row(50, 6, 43, hex('#b8ae96'));
+      c.row(56, 14, 36, WD);
+      c.rect(20, 56, 24, 56, WD);
+      for (const x of [9, 10, 22, 23, 31, 38]) c.set(x, 55, MOSS);
+    },
+    (c) => {
+      const rope = hex('#3a3238');
+      c.line(24, 5, 4, 45, rope);
+      c.line(25, 5, 47, 44, rope);
+    }
+  );
+
+  /** A three-masted ship, bows to the right. */
+  function ship(c, o) {
+    const HC = o.hull,
+      SA = o.sail,
+      MAST = o.mast || W;
+    // masts and bowsprit
+    c.rect(43, 6, 44, 62, MAST);
+    c.rect(62, 16, 63, 60, MAST);
+    c.rect(15, 24, 16, 56, MAST);
+    c.col(43, 6, 62, L(MAST));
+    c.col(62, 16, 60, L(MAST));
+    c.col(15, 24, 56, L(MAST));
+    c.line(78, 57, 90, 49, MAST);
+    c.line(78, 58, 90, 50, D(MAST));
+    // tops
+    c.rect(41, 17, 46, 17, D(MAST));
+    c.rect(60, 23, 65, 23, D(MAST));
+    const torn = (x, y, lowY) => o.torn && ((y >= lowY - 2 && hs(x, y + o.seed) < 34 + (y - lowY + 2) * 14) || hs(x >> 1, (y >> 1) + o.seed) < 4);
+    const sq = (xc, y0, y1, a0, a1) => {
+      const n = y1 - y0;
+      for (let y = y0; y <= y1; y++) {
+        const hw = a0 + ((a1 - a0) * (y - y0)) / n,
+          xa = Math.round(xc - hw),
+          xb = Math.round(xc + hw);
+        for (let x = xa; x <= xb; x++) {
+          const u = (x - xc) / hw;
+          if (y > y1 - 2 + Math.round(2 * u * u)) continue; // the foot arches up between the clews
+          if (torn(x, y, y1)) continue;
+          let col = SA;
+          if (x <= xa + 1) col = L(SA);
+          else if (x >= xb - 2) col = mix(SA, 0.76);
+          else if ((x - xa) % 5 === 0) col = mix(SA, 0.88);
+          if (y === y0 + 1) col = mix(SA, 0.7);
+          c.set(x, y, col);
+        }
+      }
+      c.row(y0, Math.round(xc - a0) - 1, Math.round(xc + a0) + 1, D(MAST)); // the yard
+    };
+    sq(43.5, 37, 56, 10, 11);
+    sq(43.5, 20, 34, 8, 9.5);
+    sq(43.5, 9, 17, 5.5, 7);
+    sq(62.5, 41, 55, 7, 8);
+    sq(62.5, 26, 38, 5.5, 6.5);
+    sq(62.5, 18, 23, 4, 5);
+    // the lateen on the mizzen and a staysail forward
+    shape(c, [[9, 43], [23, 28], [22, 51], [10, 51]], (x, y, a, b) => (torn(x, y, 51) ? null : x <= a + 1 ? L(SA) : x >= b - 1 ? mix(SA, 0.76) : mix(SA, 0.94)));
+    c.line(6, 46, 25, 26, D(MAST));
+    shape(c, [[67, 26], [67, 26], [86, 51], [68, 51]], (x, y, a, b) => (torn(x, y, 51) ? null : x === a ? L(SA) : y >= 50 || x >= b - 1 ? mix(SA, 0.76) : mix(SA, 0.9)));
+    // the hull: a high stern, a waist, a forecastle
+    shape(c, [[5, 54], [22, 54], [22, 62], [66, 62], [66, 58], [80, 58], [88, 59], [83, 71], [75, 82], [16, 82], [8, 74]], (x, y, a, b) => {
+      if (y >= 78) return mix(HC, 0.62);
+      if (x <= a + 1 && y < 74) return L(HC);
+      return (y - 54) % 3 === 2 ? D(HC) : hs(x >> 3, y) < 9 ? mix(HC, 0.86) : HC;
+    });
+    c.row(54, 5, 22, L(HC));
+    c.row(62, 23, 65, L(HC));
+    c.row(58, 66, 86, L(HC));
+    for (let x = 6; x <= 86; x++) for (const y of [65, 66]) if (c.get(x, y)) c.set(x, y, y === 65 ? o.wale : D(o.wale));
+    // rails
+    for (let x = 6; x <= 22; x += 4) c.col(x, 51, 53, D(HC));
+    c.row(51, 5, 22, HC);
+    for (let x = 68; x <= 80; x += 4) c.col(x, 55, 57, D(HC));
+    c.row(55, 67, 81, HC);
+    // stern lights and gun ports
+    for (const x of [9, 15]) {
+      c.rect(x, 57, x + 3, 61, D(D(HC)));
+      c.rect(x + 1, 58, x + 2, 60, o.light);
+      c.set(x + 1, 60, mix(o.light, 0.75));
+      c.set(x + 2, 60, mix(o.light, 0.75));
+    }
+    for (let x = 26; x <= 62; x += 9) {
+      c.rect(x, 69, x + 2, 71, HOLE);
+      c.row(68, x, x + 2, o.wale);
+    }
+    // rudder, anchor, weed and barnacles
+    c.rect(5, 66, 6, 80, D(D(HC)));
+    c.col(81, 60, 64, C.ironDark);
+    c.row(65, 80, 82, C.ironDark);
+    c.set(79, 64, C.ironDark);
+    c.set(83, 64, C.ironDark);
+    for (let x = 12; x <= 78; x++) if (hs(x, 7 + o.seed) < 34 && c.get(x, 79)) c.set(x, 79 - (hs(x, 2) % 2), hs(x, 5) < 50 ? MOSS : hex('#8a8f7a'));
+    flag(c, 44, 2, 6, o.flag);
+    if (o.mark) {
+      c.rect(46, 2, 47, 3, C.bone);
+      c.set(46, 4, C.bone);
+    }
+    flag(c, 63, 13, 16, o.flag);
+  }
+  const rigging = (c) => {
+    const rope = hex('#2e282c');
+    c.line(15, 25, 4, 53, rope);
+    c.line(45, 8, 61, 17, rope);
+    c.line(64, 17, 89, 49, rope);
+    c.line(42, 18, 23, 53, rope);
+  };
+  sp('ship', 94, 86, (c) => ship(c, { hull: hex('#6b4630'), wale: hex('#a8904e'), sail: hex('#cfc8b4'), flag: C.red, light: LIT, seed: 0 }), rigging);
+  sp(
+    'pirate-ship',
+    94,
+    86,
+    (c) => ship(c, { hull: hex('#3d302c'), wale: hex('#8f1d1d'), sail: hex('#423e4a'), mast: hex('#4a2f22'), flag: hex('#1e1b24'), mark: true, light: hex('#d2552c'), torn: true, seed: 3 }),
+    rigging
+  );
+
+  sp(
+    'raft',
+    50,
+    34,
+    (c) => {
+      const LOG = hex('#7a5a3c'),
+        ROPE = hex('#a8955f');
+      // mast with a rag of sail
+      c.rect(22, 3, 23, 26, W);
+      c.col(22, 3, 26, WL);
+      c.row(7, 15, 31, WD);
+      shape(c, [[16, 8], [30, 8], [31, 20], [17, 19]], (x, y, a, b) => {
+        if (y >= 17 && hs(x, y) < 45) return null;
+        if (hs(x >> 1, y >> 1) < 5) return null;
+        return x <= a + 1 ? L(CANVAS) : x >= b - 1 || (x - 16) % 5 === 4 ? mix(CANVAS, 0.78) : mix(CANVAS, 0.94);
+      });
+      flag(c, 22, 1, 3, C.red);
+      // the logs, seen along their length, and their butts
+      for (let y = 26; y <= 30; y++) c.row(y, 4, 45, y === 26 ? L(LOG) : y === 30 ? D(LOG) : y === 28 ? mix(LOG, 0.86) : LOG);
+      for (const x of [3, 46]) {
+        c.col(x, 27, 29, x === 3 ? L(LOG) : D(LOG));
+      }
+      for (let x = 6; x <= 44; x += 5) if (hs(x, 1) < 60) c.row(27 + (hs(x, 2) % 3), x, x + 2, D(LOG));
+      c.rect(8, 31, 41, 31, D(D(LOG)));
+      // lashings
+      for (const x of [10, 24, 38]) {
+        c.col(x, 26, 30, ROPE);
+        c.col(x + 1, 26, 30, mix(ROPE, 0.7));
+      }
+      // a crate, a barrel, the steering oar
+      c.rect(31, 19, 37, 25, WL);
+      c.frame(31, 19, 37, 25, WD);
+      c.line(32, 20, 36, 24, WD);
+      c.rect(39, 20, 43, 25, W);
+      c.row(21, 39, 43, C.iron);
+      c.row(24, 39, 43, C.iron);
+      c.col(39, 20, 25, WL);
+      c.line(12, 20, 2, 30, WP);
+      c.rect(1, 29, 2, 32, WP);
+      c.col(12, 21, 25, WD);
+      for (const x of [14, 15, 27, 33, 34]) c.set(x, 30, MOSS);
+    },
+    (c) => {
+      c.line(23, 4, 44, 25, hex('#3a3238'));
+      c.line(22, 4, 6, 25, hex('#3a3238'));
+    }
+  );
+
+  sp(
+    'balloon',
+    46,
+    78,
+    (c) => {
+      const RED = hex('#9c2f2a'),
+        YEL = hex('#b8963a');
+      const cx = 22.5,
+        hw = (y) => (y <= 30 ? 19.5 * Math.sqrt(Math.max(0, 1 - ((y - 22) / 21) ** 2)) : 18.2 - (y - 30) * 0.62);
+      for (let y = 2; y <= 52; y++) {
+        const w = hw(y);
+        for (let x = Math.ceil(cx - w); x <= Math.floor(cx + w); x++) {
+          const u = Math.max(-1, Math.min(1, (x - cx) / w)),
+            g = Math.floor((Math.asin(u) / Math.PI + 0.5) * 6.999);
+          let col = g % 2 ? YEL : RED;
+          if (g === 3) col = RED;
+          if (g === 3 && Math.abs(u) < 0.12) col = YEL;
+          if (u < -0.72) col = L(col);
+          else if (u > 0.82) col = mix(col, 0.62);
+          else if (u > 0.55) col = mix(col, 0.8);
+          if (y === 36 || y === 37) col = mix(col, 0.72); // a band of webbing
+          c.set(x, y, col);
+        }
+      }
+      // highlight, patches, a scorched mouth
+      c.rect(10, 9, 11, 15, L(RED));
+      c.set(12, 7, L(RED));
+      c.rect(27, 16, 30, 19, hex('#8a7a52'));
+      c.frame(27, 16, 30, 19, mix(RED, 0.6));
+      c.rect(14, 27, 16, 29, hex('#6f6a5a'));
+      c.rect(17, 51, 28, 52, hex('#3a2a26'));
+      // the basket
+      shape(c, box4(16, 65, 29, 75), (x, y) => ((x + y) % 3 === 0 ? D(WL) : y % 2 ? WL : W));
+      c.rect(15, 64, 30, 65, WD);
+      c.row(64, 15, 30, WP);
+      c.col(16, 66, 75, WP);
+      c.rect(16, 76, 29, 76, WD);
+      // sandbags
+      c.rect(13, 67, 15, 70, hex('#8a7a52'));
+      c.set(14, 66, hex('#6f6040'));
+      c.rect(30, 68, 32, 71, hex('#6f6a5a'));
+      c.set(31, 67, hex('#6f6040'));
+      // the burner
+      c.rect(21, 59, 24, 60, C.ironDark);
+      c.col(22, 61, 63, C.iron);
+    },
+    (c) => {
+      const rope = hex('#3a3238');
+      c.line(17, 53, 16, 63, rope);
+      c.line(28, 53, 29, 63, rope);
+      c.line(20, 53, 20, 63, rope);
+      c.line(25, 53, 25, 63, rope);
+      c.rect(22, 56, 23, 58, LIT2);
+      c.set(22, 55, LIT);
+      c.set(23, 54, LIT);
+    }
+  );
 
   /*END*/
   return S;
