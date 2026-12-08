@@ -1229,4 +1229,265 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd }, { fig, head, vd, P
   }, { u: [38, 34, 5] });
 
   /* ==== more below ==== */
+
+  /* ================= VERMIN ================= */
+  be('school-gum-teeth', 'lump of chewing gum from under the desk with teeth stuck in it small vermin pink grey wad strings stretches up into a mouth milk teeth monster', 16, 10, (g, R) => {
+    const GM = hex('#b48e92'),
+      GD = hex('#84626a');
+    if (!R) {
+      g.oval(2, 3, 13, 8, GM);
+      g.oval(5, 1, 11, 6, GM);
+      g.row(8, 3, 12, GD);
+      g.pts([[12, 6], [12, 7], [10, 3], [11, 4]], GD);
+      g.pts([[6, 2], [7, 2], [3, 5]], lite(GM));
+      g.rect(4, 6, 5, 7, BONE);
+      g.rect(8, 3, 9, 4, BONE);
+      g.set(11, 6, BONE);
+      g.set(9, 4, dark(BONE));
+      g.pts([[7, 6], [8, 6]], GD);
+    } else {
+      g.oval(2, 5, 13, 8, GM);
+      g.row(8, 3, 12, GD);
+      g.tube([[8, 6], [10, 1], [8, -4]], 3, 2.6, GM, GD);
+      g.oval(2, -10, 12, -1, GM);
+      g.pts([[4, -9], [5, -9], [3, -7]], lite(GM));
+      g.maw(3, -7, 9, -3, { oval: true, teeth: 2, len: 1, tongue: GUM });
+      g.rect(10, -8, 11, -7, EYE);
+      g.set(10, -7, K);
+      g.pts([[11, -4], [12, -5]], GD);
+      g.rect(4, 6, 5, 7, BONE);
+      g.set(11, 6, BONE);
+      g.rect(11, 0, 12, 1, BONE);
+      for (const [a, b, d, e] of [[3, -2, 1, 7], [5, -1, 4, 3], [12, -3, 14, 7]]) {
+        g.line(a, b, d, e, GM);
+        g.line(a + 1, b, d + 1, e, GD);
+      }
+    }
+  }, { u: [18, 22, 1] });
+
+  be('school-compass-spider', 'pair of compasses walking as a spider small vermin geometry set steel legs sharp points pencil stub brass hinge one eye scuttles monster', 18, 14, (g, R) => {
+    const up = R ? -4 : 0,
+      PEN = hex('#c2a048');
+    g.limb([[10, 5 + up], [14, 7 + up], [15, 12]], dark(STEEL), 2);
+    g.limb([[9, 5 + up], [11, 8 + up], [11, 12]], STEEL, 2);
+    if (!R) {
+      g.limb([[8, 5], [6, 8], [6, 12]], STEEL, 2);
+      g.limb([[7, 5], [3, 7]], STEEL, 2);
+      g.limb([[3, 7], [2, 11]], PEN, 2);
+      g.set(2, 12, K);
+    } else {
+      g.limb([[8, 1], [6, -4], [1, 2]], STEEL, 2);
+      g.set(0, 3, lite(STEEL));
+      g.limb([[7, 1], [3, -6]], STEEL, 2);
+      g.limb([[3, -6], [-2, -3]], PEN, 2);
+      g.pts([[-3, -3], [-3, -2]], K);
+    }
+    g.rect(7, 2 + up, 10, 5 + up, BRASS);
+    g.row(2 + up, 7, 10, lite(BRASS));
+    g.col(10, 3 + up, 5 + up, dark(BRASS));
+    g.rect(8, up, 9, 1 + up, IRON);
+    g.set(8, up, STEEL);
+    g.rect(8, 3 + up, 9, 4 + up, R ? EYE : K);
+    if (R) g.set(8, 4 + up, RED);
+    else g.set(8, 3, STEEL);
+  }, { u: [24, 22, 5] });
+
+  be('school-library-book-overdue', 'overdue library book with pages for teeth small vermin old book snaps open ribbon bookmark tongue biting book red cover eye in the spine monster', 20, 9, (g, R) => {
+    const CV = hex('#5e3438'),
+      PG = hex('#d0c8ac');
+    g.rect(16, R ? 1 : 3, 17, 7, CV);
+    g.col(17, R ? 1 : 3, 7, dark(CV));
+    g.row(7, 3, 17, dark(CV));
+    if (!R) {
+      g.rect(3, 4, 15, 6, PG);
+      g.row(5, 3, 15, dark(PG));
+      g.row(3, 3, 17, CV);
+      g.row(3, 3, 15, lite(CV));
+      g.row(6, 1, 2, TIE);
+      g.set(16, 5, BRASS);
+    } else {
+      g.rect(3, 5, 15, 6, PG);
+      g.row(6, 3, 15, dark(PG));
+      for (let x = 2; x <= 16; x++) {
+        const y = Math.round(-7 + ((x - 2) * 8) / 14);
+        if (x >= 4) g.col(x, Math.min(4, y + 3), 4, MOUTH);
+        g.col(x, y - 1, y, CV);
+        g.set(x, y - 1, lite(CV));
+        if (x <= 14) g.col(x, y + 1, y + 2, x % 3 ? PG : dark(PG));
+        if (x <= 12 && x % 2 === 0) g.col(x, y + 3, y + 4, PG);
+      }
+      g.teeth(3, 13, 4, -1, PG, 2, 2);
+      g.limb([[12, 3], [7, 2], [2, 5], [0, 8]], TIE, 2);
+      g.rect(16, 3, 17, 4, EYE);
+      g.set(16, 4, RED);
+    }
+  }, { u: [22, 19, 2] });
+
+  be('school-paper-plane-bats', 'flock of paper aeroplanes that are bats small vermin floats flying paper darts folded exercise book pages ruled lines wings red eyes fangs swarm monster', 26, 20, (g, R) => {
+    const PA = hex('#d6d2c2'),
+      RU = hex('#8a9ab8'),
+      PD = hex('#a8a498');
+    const plane = (x, y) => {
+      g.poly([[x, y + 2], [x + 9, y], [x + 9, y + 2]], PA);
+      g.poly([[x + 2, y + 3], [x + 9, y + 3], [x + 8, y + 5]], PD);
+      g.row(y + 2, x + 3, x + 9, RU);
+      g.set(x + 9, y, PD);
+    };
+    const bat = (x, y, hi) => {
+      for (const v of [g.at(x, y), g.at(x, y).flip(10)]) {
+        if (hi) v.poly([[4, 3], [-2, -3], [-1, 1], [1, 0], [2, 3], [4, 5]], PA);
+        else v.poly([[4, 3], [-2, 5], [-1, 2], [1, 3], [2, 1], [4, 2]], PA);
+        v.line(4, 3, -1, hi ? -2 : 4, RU);
+        v.set(-2, hi ? -3 : 5, PD);
+      }
+      g.rect(x + 4, y + 2, x + 6, y + 5, PD);
+      g.pts([[x + 4, y + 1], [x + 6, y + 1]], PD);
+      g.pts([[x + 4, y + 3], [x + 6, y + 3]], RED);
+      g.pts([[x + 4, y + 6], [x + 6, y + 6]], CHALK);
+      g.set(x + 5, y + 5, K);
+    };
+    if (!R) {
+      plane(2, 2);
+      plane(14, 6);
+      plane(5, 11);
+    } else {
+      bat(1, 0, 1);
+      bat(15, 4, 1);
+      bat(4, 11, 1);
+    }
+    g.shadow(5, 20, 18);
+  }, { u: [30, 24, 2] });
+
+  be('school-satchel-biter', 'satchel that bites small vermin leather school bag flap is a jaw teeth tongue buckles for eyes walks on its straps monster', 16, 13, (g, R) => {
+    const LE = hex('#7a5236'),
+      LF = hex('#946a44');
+    const b = g.at(0, R ? -3 : 0);
+    if (R) {
+      g.limb([[4, 6], [1, 9], [2, 11]], LE, 2);
+      g.limb([[11, 6], [14, 9], [13, 11]], dark(LE), 2);
+      g.pts([[1, 11], [2, 11], [13, 11], [14, 11]], BRASS);
+      g.limb([[13, 3], [17, -2], [15, -7]], dark(LE), 2);
+      g.set(15, -8, BRASS);
+    }
+    b.rect(2, 4, 13, 11, LE);
+    b.col(2, 4, 11, lite(LE));
+    b.row(11, 2, 13, vd(LE));
+    if (!R) {
+      g.frame(6, 1, 9, 3, dark(LE));
+      g.rect(2, 3, 13, 8, LF);
+      g.row(3, 3, 12, lite(LF));
+      g.pts([[2, 8], [13, 8]], LE);
+      g.row(8, 3, 12, dark(LF));
+      for (const x of [4, 10]) {
+        g.rect(x, 6, x + 1, 10, dark(LE));
+        g.rect(x, 8, x + 1, 9, BRASS);
+        g.set(x, 9, K);
+      }
+    } else {
+      b.poly([[2, 3], [13, 3], [14, -3], [1, -3]], LF);
+      b.row(-3, 2, 13, lite(LF));
+      b.row(3, 2, 13, dark(LF));
+      b.rect(3, -2, 5, 0, BRASS);
+      b.rect(10, -2, 12, 0, BRASS);
+      b.pts([[4, -1], [11, -1]], RED);
+      b.maw(2, 4, 13, 9, { teeth: 2, len: 2, tongue: true });
+      b.limb([[7, 9], [6, 12], [4, 13]], TONGUE, 2);
+    }
+  }, { u: [22, 22, 2] });
+
+  be('school-pencil-hedgehog', 'hedgehog of sharpened pencils small vermin pencil shavings body coloured pencils for spines sharp points bristles up snout teeth monster', 20, 12, (g, R) => {
+    const SH = hex('#b89a6a'),
+      cols = [YEL, TIE, hex('#6f8a6a'), hex('#5a6a8a'), YEL, TIE, hex('#6f8a6a')];
+    cols.forEach((c, i) => {
+      const bx = 6 + i * 2,
+        a = R ? 2.5 - i * 0.3 : 1.25 - i * 0.12,
+        len = R ? 8 : 6,
+        ex = bx + Math.cos(a) * len * (R ? 1 : 1),
+        ey = 6 - Math.sin(a) * len;
+      g.limb([[bx, 6], [ex, ey]], c, 2);
+      g.set(Math.round(ex), Math.round(ey), PALE);
+      g.set(Math.round(ex + Math.cos(a)), Math.round(ey - Math.sin(a)), K);
+    });
+    g.oval(4, 5, 17, 10, SH);
+    g.poly([[1, 9], [5, 6], [5, 10]], SH);
+    g.speckle(5, 5, 17, 10, dark(SH), 4, 3);
+    g.speckle(5, 5, 17, 10, lite(SH), 6, 5);
+    g.set(1, 9, K);
+    g.rect(6, 10, 7, 10, dark(SH));
+    g.rect(13, 10, 14, 10, dark(SH));
+    if (!R) g.set(5, 7, K);
+    else {
+      g.rect(5, 7, 6, 7, EYE);
+      g.set(5, 7, RED);
+      g.rect(2, 9, 7, 10, MOUTH);
+      g.teeth(2, 7, 9, 1, BONE, 2);
+    }
+  }, { u: [24, 18, 2] });
+
+  be('school-head-lice', 'head lice the size of cats small vermin two giant lice louse nits pale grey bloated blood in the belly hooked claws crawling insects monster', 28, 11, (g, R) => {
+    const LO = hex('#b6ae98'),
+      GUT = hex('#6a3a40');
+    const louse = (x, tilt) => {
+      const hx = x + 2,
+        hy = 5 - tilt;
+      for (const [lx, far] of [[x + 9, 1], [x + 6, 0], [x + 4, 1]]) {
+        const y0 = 6 - Math.round((tilt * (x + 11 - lx)) / 9);
+        if (tilt && lx < x + 9) {
+          g.limb([[lx, y0], [lx - 3, y0 - 2], [lx - 5, y0 + 1]], far ? dark(LO) : LO, 2);
+          g.set(lx - 6, y0 + 2, K);
+        } else {
+          g.limb([[lx, y0], [lx - 1, 8]], far ? dark(LO) : LO, 2);
+          g.pts([[lx - 2, 9], [lx - 1, 9]], K);
+        }
+      }
+      g.tube([[x + 10, 5], [x + 7, 5 - tilt * 0.4], [x + 4, 5 - tilt * 0.8]], 3, 2.2, LO, dark(LO), 0);
+      g.over(x + 9, 5, GUT);
+      g.over(x + 8, 5, GUT);
+      g.over(x + 9, 6, GUT);
+      g.over(x + 8, 4 , GUT);
+      g.over(x + 10, 5, GUT);
+      g.over(x + 6, Math.round(4 - tilt * 0.5), dark(LO));
+      g.over(x + 6, Math.round(6 - tilt * 0.5), dark(LO));
+      g.rect(hx - 1, hy - 1, hx + 1, hy + 1, dark(LO));
+      g.set(hx, hy - 1, tilt ? RED : K);
+      g.line(hx - 1, hy - 1, hx - 2, hy - 3, LO);
+      g.set(hx - 2, hy + 1, tilt ? RED : K);
+    };
+    louse(15, R ? 2 : 0);
+    louse(1, R ? 5 : 0);
+  }, { u: [30, 16, 2] });
+
+  be('school-flask-homunculus', 'homunculus in the chemistry flask small vermin little pale man grown in a glass flask science lab green liquid arm out of the neck cracked glass monster', 14, 17, (g, R) => {
+    const GL = hex('#8fa8a2'),
+      LQ = hex('#6f8456'),
+      SKN = hex('#cdbfa8');
+    g.oval(1, 6, 12, 15, GL);
+    g.rect(5, 2, 8, 7, GL);
+    g.row(1, 4, 9, lite(GL));
+    g.oval(2, 7, 11, 14, hex('#3a4a44'));
+    g.rect(6, 3, 7, 7, hex('#3a4a44'));
+    for (let y = 11; y <= 14; y++) for (let x = 2; x <= 11; x++) if (g.get(x, y) && g.get(x, y) !== GL) g.over(x, y, LQ);
+    g.row(11, 3, 10, lite(LQ));
+    // the little man, knees drawn up
+    g.oval(4, 8, 8, 12, SKN);
+    g.rect(5, 12, 9, 13, SKN);
+    g.rect(8, 10, 9, 12, dark(SKN));
+    g.set(4, 13, SKN);
+    if (!R) {
+      g.row(10, 5, 6, vd(SKN));
+      g.rect(6, 0, 7, 1, C.wood);
+      g.pts([[2, 8], [3, 7]], lite(GL));
+    } else {
+      g.rect(5, 9, 6, 10, EYE);
+      g.set(5, 10, K);
+      g.row(12, 5, 6, K);
+      g.limb([[7, 8], [7, 2], [4, -3], [1, -2]], SKN, 2);
+      g.claws(0, -2, 3, [-1, 0.4], 3, SKN);
+      g.line(10, 7, 12, 10, K);
+      g.line(12, 10, 10, 12, K);
+      g.pts([[11, 13], [13, 9]], K);
+      g.drip(12, 12, 2, LQ);
+      g.pts([[10, -1], [11, -2]], C.wood);
+    }
+  }, { u: [18, 23, 3] });
 };
