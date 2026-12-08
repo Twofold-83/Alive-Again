@@ -117,12 +117,13 @@ module.exports = (kit, add, H) => {
   );
   thing(
     'drinking-horn-silver',
-    { H: hex('#5e4a36'), h: hex('#3e3026'), c: hex('#8a7250'), Y: hex('#c8a84a'), d: hex('#2a2220') },
+    { H: hex('#6a5540'), h: hex('#46372c'), c: hex('#927a56'), Y: hex('#c8a84a'), d: hex('#2a2220') },
     {
-      f: ['sc....s', 'sHHhhh.', '.s..s..'],
-      s: ['sSs', 'sds', 'sss', 's.s'],
-      u: ['......s', '....hh.', '..cHh..', '.sHH...', 'sHH....', 'Ys.....', 'Y......'],
-      su: ['sSs', 'sYs', 'sss', '.Y.', '.Y.'],
+      // the horn sags between mouth and tip like a crescent, on two silver legs
+      f: ['Ss........s', 'sdc......hS', 'sHHc...hHh.', '.hHHsHHHh..', '..hhshhh...', '..s....s...'],
+      s: ['.sSs.', 'sddds', 'sdhds', '.sss.', '.s.s.'],
+      u: ['.......s.', '......hS.', '.....Hh..', '...cHHh..', '.scHHs...', 'sdHHh....', 'Ysh......', 'Y........', '.Y.......'],
+      su: ['.sSs.', 'sYYYs', 'sYYYs', '.sYs.', '..Y..', '.Y...', '.Y...'],
     },
   );
   thing(

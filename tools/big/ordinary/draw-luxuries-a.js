@@ -250,10 +250,24 @@ module.exports = (kit, add, H) => {
     'vanity-set-silver',
     { u: hex('#b9af98'), U: hex('#8f8672') },
     {
-      f: ['SSS......', 'SAS.SS.St', 'SSS.St.S.', '.s..St.St', '.s...s.S.', '.s..s..St', 'uUuUuUuUu'],
-      s: ['S.S.S', 'S.S.S', 'S.t.S', 's.s.S', 's.s.S', 'uUuUu'],
-      u: ['SSS......', 'S*S......', 'SSS......', '.s.......', '.s..SS.St', '.s..St.S.', '....St.St', '.....s.S.', '....s..St', 'uUuUuUuUu'],
-      su: ['S....', 'S....', 'S....', 's.S.S', 's.S.S', '..t.S', '..s.S', '..s.S', 'uUuUu'],
+      // a hand mirror, a brush with its bristles up, a comb: three shapes apart on the lace
+      f: ['.SSS.............', 'SaAaS..SSS.......', 'SAaaS..SttS......', 'SaaaS..StTS.SSSSS', '.SSS...SSSS.sssss', '..s.....ss..t.t.t', '..s.....ss..t.t.t', 'uUuUuUuUuUuUuUuUu'],
+      s: ['.S......', 'SAS.SS..', 'SaS.St.S', '.S..SS.s', '.s...s.t', '.s...s.t', 'uUuUuUuU'],
+      u: [
+        '.SSS.............',
+        'S*paS............',
+        'SppaS............',
+        'SapaS............',
+        '.SSS.............',
+        '..s....SSS.......',
+        '..s....SttS......',
+        '.......StTS.SSSSS',
+        '.......SSSS.sssss',
+        '........ss..t.t.t',
+        '........ss..t.t.t',
+        'uUuUuUuUuUuUuUuUu',
+      ],
+      su: ['.S......', 'S*S.....', 'SpS.....', '.S......', '.s..SS..', '.s..St.S', '....SS.s', '.....s.t', '.....s.t', 'uUuUuUuU'],
     },
   );
   thing(
