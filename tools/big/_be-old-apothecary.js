@@ -571,9 +571,9 @@ module.exports = (kit, T) => {
       g.pts([[4, 22], [5, 21], [8, 22]], TD);
       g.ball(3, 3, 9, 9, TD);
       g.ball(11, 2, 17, 8, TD);
-      g.rect(8, 8, 10, 10, GEM);
-      g.set(8, 8, C.white);
       if (!r) {
+        g.rect(9, 10, 11, 12, GEM);
+        g.set(9, 10, C.white);
         g.orb(4, 5, 8, 8, K, { white: P.YEL });
         g.orb(12, 4, 16, 7, K, { white: P.YEL });
         g.row(5, 4, 8, TD);
@@ -653,13 +653,15 @@ module.exports = (kit, T) => {
       g.col(13, 4, 25, GLASS);
       g.row(25, 2, 13, GLASS);
       g.poly([[11, 0], [18, 3], [17, 5], [10, 2]], WOODD);
-      g.tent([[8, 20], [6, 12], [7, 4]], 2.4, TH, null, 2.4);
+      g.tent([[8, 21], [6, 13], [7, 4]], 1.8, TH, null, 1.8);
       g.rect(9, 20, 12, 23, LABEL);
       g.tent([[4, 3], [-1, 6], [-2, 14], [0, 21]], 1.5, TH, null, 1);
       g.fingers(0, 22, 'd', TH, 2);
       g.tent([[10, 2], [14, 3], [15, 7]], 1.3, TH, null, 1);
       g.ball(1, -8, 11, 3, TH);
+      g.oval(2, -7, 9, 0, vd(TH));
       g.orb(3, -6, 8, -1, K, { white: P.EYE, ox: -1 });
+      g.set(4, -5, C.white);
       g.maw(4, 0, 8, 2, { step: 1 });
       g.drip(13, 5, 4, SPIRIT);
       g.drip(1, 4, 3, SPIRIT);
@@ -726,6 +728,457 @@ module.exports = (kit, T) => {
       berry(-5, 17);
       berry(19, 17);
       g.pts([[-5, 16], [20, 16]], HERB);
+    }
+  });
+
+  mk('foxglove-with-fingers', 'foxglove with fingers for flowers potted plant whose bells are pink fingers that uncurl and reach digitalis eye bud', 16, 38, (g, r) => {
+    const FL = hex('#b98a9a'),
+      POT = hex('#9a5a3a');
+    g.poly([[4, 30], [13, 30], [12, 36], [5, 36]], POT);
+    g.rect(3, 29, 14, 30, lite(POT));
+    g.limb([[8, 29], [9, 16], [8, 2]], HERB, 2);
+    for (const v of [g, g.flip(17)]) v.poly(r ? [[8, 28], [3, 22], [0, 16], [2, 23], [5, 28]] : [[8, 28], [3, 25], [0, 27], [3, 28], [6, 29]], HERBD);
+    [4, 9, 14, 19].forEach((y, i) => {
+      const n = 3 + i;
+      if (!r) {
+        g.rect(8 - n, y, 8, y + 1, FL);
+        g.rect(8 - n - 1, y + 1, 8 - n, y + 2 + i, FL);
+        g.set(8 - n - 1, y + 3 + i, P.BONE);
+        g.set(8 - n + 1, y + 1, dark(FL));
+        g.set(9, y, HERBD);
+      } else {
+        g.limb([[8, y], [3 - i, y - 2], [-2 - i * 2, y + 1], [-5 - i * 2, y + 1 + (i % 2)]], FL, 2);
+        g.set(-6 - i * 2, y + 1 + (i % 2), P.BONE);
+        g.pts([[3 - i, y - 2], [-2 - i * 2, y + 1]], dark(FL));
+      }
+    });
+    for (const y of [7, 13]) {
+      g.rect(10, y, 12, y + 1, FL);
+      g.set(13, y + 2, dark(FL));
+    }
+    if (!r) g.ball(6, -2, 10, 3, HERB);
+    else {
+      g.ball(5, -4, 11, 3, HERB);
+      g.orb(6, -3, 10, 1, K, { white: P.YEL });
+    }
+  });
+
+  mk('scales-crab', 'scales that walk as a crab brass balance with weighing pans for claws eye at the pivot chains apothecary scale monster', 26, 24, (g, r) => {
+    for (const v of [g, g.flip(25)])
+      for (let i = 0; i < 3; i++) {
+        if (!r) v.limb([[9, 19], [6 - i, 20], [5 - i * 2, 22]], BRASS, 2);
+        else v.limb([[9, 19], [4 - i * 2, 14 + i * 2], [2 - i * 3, 22]], BRASS, 2);
+      }
+    g.box(8, 17, 17, 20, BRASS);
+    g.rect(12, 4, 13, 17, BRASS);
+    g.col(13, 5, 17, dark(BRASS));
+    if (!r) {
+      g.rect(2, 3, 23, 4, BRASS);
+      g.rect(11, 1, 14, 5, lite(BRASS));
+      g.col(3, 5, 10, IRON);
+      g.col(22, 5, 12, IRON);
+      g.rect(0, 11, 6, 12, BRASS);
+      g.row(13, 1, 5, dark(BRASS));
+      g.rect(19, 13, 25, 14, BRASS);
+      g.row(15, 20, 24, dark(BRASS));
+      g.rect(21, 11, 23, 12, IRON);
+    } else {
+      const claw = (v) => {
+        v.limb([[12, 4], [5, -2], [1, 2]], BRASS, 2);
+        v.rect(-7, -1, 1, 0, BRASS);
+        v.row(-2, -5, 0, lite(BRASS));
+        v.rect(-7, 5, 1, 6, BRASS);
+        v.row(7, -5, 0, dark(BRASS));
+        v.rect(1, 1, 2, 4, IRON);
+        for (let x = -6; x <= -1; x += 2) {
+          v.set(x, 1, P.TOOTH);
+          v.set(x + 1, 4, P.TOOTH);
+        }
+      };
+      claw(g);
+      claw(g.flip(25).at(0, -5));
+      g.orb(10, 0, 15, 5, K, { white: P.YEL });
+    }
+  });
+
+  mk('cupping-glass-back', 'man whose back is covered in cupping glasses with an eye under each bare back patient turned away head bent backwards', 16, 34, (g, r) => {
+    const SK = hex('#c4a890'),
+      HR = hex('#8d8a84');
+    const b = g.at(0, 1);
+    b.man({ skin: SK, top: SK, legs: hex('#3a3440'), face: 'none', hair: ['thin', HR], arms: r ? 'reach' : 'down', belt: K, hy: 1 });
+    for (const [x, y] of [[5, 13], [8, 13], [5, 16], [8, 16], [5, 19], [8, 19]]) {
+      b.rect(x, y, x + 2, y + 2, r ? P.EYE : GLASSL);
+      b.set(x + 1, y + 1, r ? K : P.RAW);
+      if (!r) b.set(x, y, C.white);
+    }
+    if (!r) {
+      b.rect(4, 4, 11, 6, HR);
+      b.row(11, 6, 9, dark(SK));
+    } else {
+      b.maw(5, 5, 10, 7, { step: 1 });
+      b.pts([[6, 10], [9, 10]], K);
+      b.pts([[6, 9], [9, 9]], P.EYE);
+      b.rect(7, 2, 8, 4, P.EYE);
+      b.set(7, 3, K);
+    }
+  });
+
+  mk('quicksilver-man', 'quicksilver man mercury figure melting into a silver pool liquid metal drips beads poisoned mirror skin', 18, 30, (g0, r) => {
+    const QD = hex('#7a828c');
+    const g = r ? g0.at(0, -6) : g0;
+    if (r) {
+      g0.rect(5, 20, 6, 26, QS);
+      g0.rect(9, 20, 10, 26, QS);
+      g0.col(7, 20, 24, QD);
+      g.tent([[3, 13], [-3, 10], [-8, 16], [-12, 12]], 1.6, QS, QD, 0.8);
+      g.tent([[12, 13], [18, 9], [22, 2], [20, -4]], 1.6, QS, QD, 0.8);
+    }
+    g.man({ skin: QS, top: QS, legs: QS, shoe: false, face: 'none', ll: 6, arms: r ? 'none' : 'long', neck: false });
+    g.col(5, 13, 19, C.white);
+    g.pts([[5, 4], [6, 3], [5, 23]], C.white);
+    g.col(10, 13, 21, QD);
+    if (!r) {
+      g.pts([[6, 6], [9, 6]], K);
+      g.row(9, 7, 8, QD);
+      g.drip(7, 12, 2, QS);
+      g0.oval(-2, 25, 17, 29, QS);
+      g0.row(26, 2, 9, C.white);
+      g0.row(29, 2, 13, QD);
+      g0.pts([[-5, 28], [20, 29], [22, 28]], QS);
+    } else {
+      g.rect(5, 5, 6, 7, K);
+      g.rect(9, 5, 10, 8, K);
+      g.rect(6, 9, 9, 14, K);
+      g.drip(4, 11, 3, QS);
+      g.drip(11, 11, 4, QS);
+      g0.oval(-5, 24, 20, 29, QS);
+      g0.row(25, 0, 9, C.white);
+      g0.row(29, 0, 15, QD);
+      for (const [x, y] of [[-8, 27], [23, 28], [-3, 19], [18, 16], [21, 21], [-6, 22], [15, 12]]) g0.set(x, y, QS);
+    }
+  });
+
+  mk('cat-with-bottle-eyes', 'apothecary cat black cat with green bottle glass eyes arched back bristling fangs familiar', 16, 20, (g, r) => {
+    const CAT = hex('#1e1b24'),
+      CL = hex('#3a3646');
+    const eye = (x, y, w) => {
+      g.rect(x, y, x + w - 1, y + 2, r ? lite(BOTG) : BOTG);
+      g.set(x + (w >> 1), y + 1, r ? K : dark(BOTG));
+      g.set(x, y, C.white);
+    };
+    if (!r) {
+      g.tent([[12, 16], [16, 17], [17, 12], [15, 9]], 1.1, CAT, K, 1);
+      g.ball(3, 7, 12, 18, CAT, { liteCol: CL });
+      g.pts([[5, 18], [6, 18], [9, 18], [10, 18]], CL);
+      g.ball(3, 0, 12, 8, CAT, { liteCol: CL });
+      g.poly([[3, 1], [3, -3], [6, 0]], CAT);
+      g.poly([[12, 1], [12, -3], [9, 0]], CAT);
+      eye(4, 3, 3);
+      eye(9, 3, 3);
+      g.pts([[7, 6], [8, 6]], P.RAW);
+      g.pts([[1, 6], [14, 6]], P.GHL);
+    } else {
+      g.tent([[16, 7], [19, 1], [17, -6]], 1.9, CAT, K, 1.6);
+      for (const x of [4, 7, 12, 15]) g.limb([[x, 10], [x - 1, 17]], CAT, 2);
+      g.ball(2, 2, 17, 12, CAT, { liteCol: CL });
+      for (let x = 4; x <= 16; x += 2) g.set(x, 1 - (x % 4 ? 1 : 0) + Math.abs(x - 10) / 4, CL);
+      g.ball(-5, 3, 5, 12, CAT, { liteCol: CL });
+      g.poly([[-4, 4], [-7, 2], [-2, 3]], CAT);
+      g.poly([[3, 3], [6, 0], [4, 5]], CAT);
+      eye(-4, 5, 4);
+      eye(1, 5, 4);
+      g.maw(-3, 9, 2, 11, { step: 3 });
+      g.pts([[-7, 9], [7, 9]], P.GHL);
+    }
+  });
+
+  mk('stove-salamander', 'salamander in the stove fire lizard black with flame spots crawling out of the iron stove door glowing eyes folklore', 18, 32, (g, r) => {
+    const SAL = hex('#2a2620'),
+      FL = C.flame,
+      FLL = C.flameLight;
+    g.rect(3, 21, 4, 24, IRON);
+    g.rect(13, 21, 14, 24, IRON);
+    g.rect(7, -6, 10, 5, hex('#3c3c48'));
+    g.col(7, -6, 5, IRON);
+    g.ball(1, 6, 16, 21, IRON);
+    g.rect(3, 4, 14, 6, hex('#5a5a66'));
+    if (!r) {
+      g.rect(5, 10, 12, 17, hex('#2e2e38'));
+      g.rect(6, 11, 11, 16, hex('#b0602a'));
+      for (const x of [7, 9, 11]) g.col(x, 11, 16, hex('#2e2e38'));
+      g.pts([[6, 13], [10, 13]], FLL);
+      g.set(13, 13, STEEL);
+    } else {
+      g.rect(5, 10, 12, 17, FL);
+      g.rect(6, 11, 11, 14, FLL);
+      g.poly([[5, 10], [1, 8], [1, 17], [5, 17]], hex('#2e2e38'));
+      for (const [x, y] of [[6, 8], [8, 6], [10, 8], [9, 3], [7, 1], [12, 7]]) g.set(x, y, x % 2 ? FLL : FL);
+      g.tent([[9, 15], [4, 17], [-2, 20], [-8, 22]], 2.2, SAL, K, 2);
+      g.limb([[0, 20], [-1, 23], [-3, 24]], SAL, 2);
+      g.limb([[-5, 21], [-4, 18], [-7, 16]], SAL, 2);
+      g.ball(-14, 18, -6, 24, SAL, { liteCol: hex('#3c362c') });
+      for (const [x, y] of [[6, 15], [2, 17], [-2, 19], [-5, 22], [-9, 19], [-12, 20]]) g.set(x, y, FL);
+      g.rect(-12, 20, -11, 21, FLL);
+      g.set(-12, 21, K);
+      g.row(23, -14, -10, FL);
+      g.pts([[-16, 23], [-17, 22], [-18, 24]], FLL);
+    }
+  });
+
+  mk('ergot-dancer', 'ergot dancer peasant with blackened hands and feet dancing plague rye spurs growing from the head twisted limbs holy fire', 16, 36, (g, r) => {
+    const SK = hex('#c9b99a'),
+      SH = hex('#b5a888'),
+      BLK = hex('#1c1a1e'),
+      RYE = hex('#b0923a');
+    for (const [x, d] of [[5, -2], [7, 0], [10, 2]]) {
+      g.line(x, 2, x + d, -5, RYE);
+      g.pts([[x + d, -6], [x + d + (d < 0 ? -1 : 1), -4]], BLK);
+    }
+    if (!r) {
+      g.man({ skin: SK, top: SH, legs: SK, shoe: false, coat: SH, coatLen: 4, face: 'hollow', arms: { l: 'up', r: 'down' }, hand: BLK });
+      g.rect(4, 27, 11, 31, BLK);
+      g.col(7, 27, 31, K);
+      g.rect(-1, 2, 2, 5, BLK);
+      g.rect(12, 18, 14, 22, BLK);
+      g.pts([[3, 31], [12, 31]], BLK);
+    } else {
+      g.limb([[6, 22], [1, 26], [3, 30]], SK, 3);
+      g.limb([[3, 28], [3, 32]], BLK, 3);
+      g.row(33, 0, 5, BLK);
+      g.limb([[9, 22], [15, 24], [13, 28]], SK, 3);
+      g.limb([[13, 27], [14, 30], [17, 30]], BLK, 3);
+      g.limb([[4, 13], [-2, 10], [-5, 15]], SH, 3);
+      g.limb([[-5, 14], [-6, 19]], BLK, 2);
+      g.fingers(-6, 20, 'd', BLK, 2);
+      g.limb([[11, 13], [17, 10], [15, 3]], SH, 3);
+      g.limb([[15, 4], [16, -1]], BLK, 2);
+      g.fingers(16, -2, 'u', BLK, 2);
+      g.man({ skin: SK, top: SH, legs: false, coat: SH, coatLen: 3, face: 'scream', arms: 'none', hx: 1 });
+      g.pts([[12, 15], [13, 17], [12, 19], [3, 17]], BLK);
+    }
+  });
+
+  mk('mushroom-patient', 'patient grown over with mushrooms sick man in a nightshirt fungus caps for a head gills for a mouth spores toadstools', 18, 36, (g, r) => {
+    const NS = hex('#c9c6b4'),
+      MC = hex('#b08a5a'),
+      MW = hex('#d8cfb0');
+    const cap = (x, y, w, c = MC) => {
+      g.row(y, x + 2, x + w - 3, lite(c));
+      g.row(y + 1, x + 1, x + w - 2, c);
+      g.rect(x, y + 2, x + w - 1, y + 3, c);
+      g.row(y + 4, x + 1, x + w - 2, dark(c));
+      g.set(x + 2, y + 1, MW);
+      if (w > 8) g.pts([[x + w - 4, y + 2], [x + 5, y + 2]], MW);
+    };
+    const shelf = (x, y, w, c = MC) => {
+      g.row(y, x, x + w - 1, c);
+      g.row(y + 1, x + 1, x + w - 2, dark(c));
+      g.set(x, y, lite(c));
+    };
+    g.man({ skin: P.ASHEN, top: NS, robe: NS, tl: 10, ll: 12, face: r ? 'none' : 'dead', arms: r ? 'fwd' : 'down' });
+    g.pts([[1, 33], [-1, 33], [14, 33], [16, 33], [5, 33], [10, 33]], MW);
+    shelf(0, 13, 4);
+    shelf(12, 17, 5);
+    shelf(1, 24, 4, hex('#8a7a5a'));
+    shelf(11, 27, 4);
+    g.col(13, 20, 22, MW);
+    cap(11, 16 + 3, 5, hex('#8a4a44'));
+    if (!r) cap(1, -2, 14);
+    else {
+      g.rect(4, 3, 11, 9, P.MAW);
+      for (let x = 4; x <= 11; x += 2) g.col(x, 3, 8 - (x % 4 ? 0 : 2), MW);
+      g.row(10, 5, 10, dark(P.ASHEN));
+      cap(-1, -5, 18);
+      g.row(0, 1, 14, dark(MC));
+      for (let x = 1; x <= 14; x += 2) g.set(x, 1, MW);
+      shelf(-1, 19, 4);
+      cap(12, 17, 5, hex('#8a4a44'));
+      for (const [x, y] of [[-4, -3], [18, -6], [-6, 4], [20, 2], [-3, 9], [19, 10], [7, -9], [2, -8], [13, -8]]) g.set(x, y, MC);
+    }
+  });
+
+  /* ================= VERMIN ================= */
+  mk('mandrake-screamer', 'mandrake root that screams small root man with leaves on its head forked legs shriek folklore vermin', 14, 20, (g, r) => {
+    const RT = hex('#a8855c');
+    for (const [x, y] of r ? [[2, -5], [7, -7], [12, -5], [5, -6], [10, -6]] : [[3, -2], [7, -3], [10, -1]]) {
+      g.line(6, 4, x, y, HERB);
+      g.line(7, 4, x + 1, y, HERBD);
+    }
+    g.limb([[5, 12], [3, 14], [2, 16]], RT, 2);
+    g.limb([[8, 12], [10, 14], [11, 16]], RT, 2);
+    g.pts([[1, 17], [12, 17], [6, 15]], dark(RT));
+    for (const v of [g, g.flip(13)]) {
+      if (!r) v.limb([[3, 8], [1, 11]], RT, 2);
+      else {
+        v.limb([[3, 8], [0, 5], [0, 1]], RT, 2);
+        v.pts([[-1, 0], [1, 0]], RT);
+      }
+    }
+    g.ball(3, 4, 10, 13, RT);
+    g.pts([[4, 11], [9, 12], [5, 5]], dark(RT));
+    if (!r) {
+      g.row(7, 4, 5, K);
+      g.row(7, 8, 9, K);
+      g.set(7, 10, K);
+    } else {
+      g.rect(4, 6, 5, 7, K);
+      g.rect(8, 6, 9, 7, K);
+      g.pts([[4, 6], [8, 6]], C.white);
+      g.oval(5, 8, 8, 12, P.MAW);
+      g.pts([[6, 8], [7, 8]], P.TOOTH);
+      for (const [x, y] of [[-4, 6], [-5, 9], [-4, 12], [17, 6], [18, 9], [17, 12]]) g.set(x, y, P.GHL);
+    }
+  });
+
+  mk('pill-beetle-of-teeth', 'beetle that rolls a pill of teeth dark blue scarab pushing a white ball made of molars that grins vermin', 20, 12, (g, r) => {
+    const BT = hex('#22283a'),
+      BN = P.TOOTH;
+    g.ball(0, 1, 9, 10, BN, { dark: hex('#a39a78') });
+    for (const [x, y] of [[3, 3], [6, 2], [2, 6], [5, 5], [7, 7], [4, 8]]) g.set(x, y, hex('#a39a78'));
+    if (!r) {
+      for (const [a, b, d, e] of [[12, 9, 11, 11], [15, 9, 15, 11], [17, 8, 18, 11]]) g.limb([[a, b], [d, e]], BT, 2);
+      g.ball(10, 4, 18, 10, BT, { liteCol: hex('#3a4a6a') });
+      g.col(14, 5, 9, K);
+      g.rect(9, 6, 10, 8, K);
+      g.line(10, 6, 8, 4, BT);
+    } else {
+      g.orb(2, 2, 5, 5, K, { white: P.YEL });
+      g.maw(1, 6, 8, 8, { step: 2 });
+      for (const [a, b, d, e] of [[12, 8, 10, 11], [15, 9, 15, 11], [17, 8, 19, 11]]) g.limb([[a, b], [d, e]], BT, 2);
+      g.poly([[13, 5], [10, -2], [8, 1], [11, 6]], BT);
+      g.poly([[15, 5], [20, -2], [22, 1], [17, 6]], BT);
+      g.poly([[13, 4], [12, -3], [16, -4], [16, 4]], hex('#b9c0c8'));
+      g.ball(11, 3, 17, 9, hex('#3a2a3a'));
+      g.pts([[12, 5], [15, 5]], P.RED);
+    }
+  });
+
+  mk('bezoar-walker', 'bezoar hairball that walks small matted ball of hair and stone on tiny legs stone teeth vermin', 16, 14, (g0, r) => {
+    const HB = hex('#6a5238'),
+      g = r ? g0.at(0, -2) : g0;
+    for (const x of [3, 6, 9, 12]) {
+      g.rect(x, 11, x + 1, r ? 15 : 13, hex('#3a2c20'));
+      g.set(x - 1, r ? 15 : 13, hex('#3a2c20'));
+    }
+    g.ball(2, 2, 13, 11, HB);
+    for (const [a, b, d, e] of [[3, 5, 8, 3], [5, 8, 11, 5], [4, 10, 10, 9], [9, 3, 12, 7]]) g.line(a, b, d, e, dark(HB));
+    g.line(4, 4, 7, 6, lite(HB));
+    const hairs = r ? [[1, 1, -2, -3], [5, 1, 4, -4], [10, 1, 11, -4], [14, 2, 17, -2], [1, 7, -3, 6], [14, 7, 18, 6], [8, 1, 8, -3]] : [[2, 3, 0, 1], [12, 2, 14, 0], [14, 8, 16, 9]];
+    for (const [a, b, d, e] of hairs) g.line(a, b, d, e, HB);
+    g.set(5, 4, GLASSL);
+    if (r) {
+      g.maw(3, 6, 12, 9, { teeth: P.ASHEN, step: 2 });
+      g.pts([[5, 4], [8, 3], [11, 4]], P.YEL);
+    }
+  });
+
+  mk('blade-box-on-legs', 'brass box of blades on legs bleeding instrument spring lancets flick out of the slots small scuttling surgical vermin', 16, 12, (g0, r) => {
+    const g = r ? g0.at(0, -2) : g0;
+    for (const v of [g, g.flip(15)])
+      for (let i = 0; i < 2; i++) v.limb([[3, 8], [0 - i, 6 + i * 2], [-1 - i * 2, r ? 14 : 12]], BRASS, 2);
+    if (r)
+      for (let x = 5; x <= 10; x++) {
+        g.line(x, 3, x - 2 + (x - 7) / 2, -3, x % 2 ? STEEL : lite(STEEL));
+        g.line(x - 2 + (x - 7) / 2, -3, x - 5 + (x - 7), -5, lite(STEEL));
+      }
+    g.box(3, 3, 12, 9, BRASS);
+    g.row(5, 5, 10, K);
+    g.row(7, 5, 10, K);
+    g.line(11, 3, 14, 0, IRON);
+    g.rect(14, -1, 15, 0, IRON);
+    if (!r) g.pts([[6, 5], [9, 7]], STEEL);
+    else g.pts([[6, 7], [9, 7]], P.RED);
+  });
+
+  mk('theriac-viper-knot', 'knot of vipers out of the theriac jar white drug pot with a blue band snakes tangled together hissing vermin', 16, 20, (g, r) => {
+    const CER = hex('#d2cbb4'),
+      VIP = hex('#5a6a3a'),
+      VD = hex('#3a4628');
+    const snake = (pts) => {
+      g.tent(pts, 1.3, VIP, VD, 1.1);
+      const p = curve(pts, 6);
+      for (let i = 3; i < p.length - 3; i += 4) g.set(p[i][0], p[i][1], VD);
+      const [x, y] = pts[pts.length - 1],
+        d = x < 8 ? -1 : 1;
+      g.rect(x - 1, y - 1, x + 1, y, VIP);
+      g.set(x, y - 1, P.YEL);
+      g.set(x + d * 2, y, P.RED);
+      g.set(x + d * 3, y - 1, P.RED);
+    };
+    g.rect(3, 6, 12, 8, CER);
+    g.rect(4, 9, 11, 14, CER);
+    g.rect(3, 15, 12, 17, CER);
+    g.col(3, 6, 8, lite(CER));
+    g.col(4, 9, 14, lite(CER));
+    g.rect(4, 11, 11, 12, BOTB);
+    g.row(18, 4, 11, dark(CER));
+    if (!r) {
+      g.tent([[10, 6], [14, 5], [15, 9]], 1.1, VIP, VD, 0.7);
+      snake([[8, 5], [4, 5], [0, 7]]);
+      g.rect(4, 2, 13, 4, CER);
+      g.row(2, 4, 13, lite(CER));
+      g.rect(8, 1, 9, 1, CER);
+    } else {
+      g.rect(14, 16, 21, 18, CER);
+      g.row(16, 14, 21, lite(CER));
+      snake([[6, 5], [2, 2], [-3, 4], [-6, 1]]);
+      snake([[7, 4], [4, -1], [3, -6], [-1, -9]]);
+      snake([[8, 4], [8, -3], [10, -8], [7, -12]]);
+      snake([[9, 4], [12, -1], [15, -5], [14, -10]]);
+      snake([[10, 5], [14, 3], [18, 3], [21, -1]]);
+      g.ball(4, 1, 11, 7, VIP, { dark: VD });
+      g.pts([[6, 3], [9, 5], [7, 6]], VD);
+    }
+  });
+
+  mk('pill-swarm', 'pills with legs swarm of little round pills and pastilles marching white red gold black with teeth vermin', 30, 8, (g, r) => {
+    const cols = [LABEL, hex('#8a4a44'), BRASS, LABEL, LEECH, hex('#8fa6a0'), LABEL];
+    cols.forEach((c, i) => {
+      const x = i * 4 + (i % 2),
+        up = r ? (i % 3 === 1 ? 4 : 2) : 0,
+        y = 3 - up + (i % 2);
+      g.rect(x, y + 4, x, 8, IRON);
+      g.rect(x + 3, y + 4, x + 3, 8, IRON);
+      g.oval(x, y, x + 3, y + 3, c);
+      g.set(x + 1, y, lite(c));
+      if (!r) g.set(x + 1, y + 1, c === LEECH ? P.GHL : K);
+      else {
+        g.row(y + 2, x, x + 3, K);
+        g.set(x + 1, y + 2, P.TOOTH);
+        g.set(x + 1, y + 1, c === LEECH ? P.YEL : P.RED);
+      }
+    });
+  });
+
+  mk('bottle-imp', 'imp in the corked bottle small dark devil shut in green glass horns yellow eyes pops the cork and climbs out folklore vermin', 14, 20, (g, r) => {
+    const IMP = hex('#2a1f2a'),
+      IL = hex('#4a3a4a');
+    g.rect(2, 6, 11, 17, BOTG);
+    g.row(5, 3, 10, BOTG);
+    g.rect(5, 1, 8, 4, BOTG);
+    g.row(0, 4, 9, lite(BOTG));
+    g.col(3, 7, 15, lite(BOTG));
+    g.row(17, 2, 11, dark(BOTG));
+    if (!r) {
+      g.rect(5, -2, 8, 0, CORK);
+      g.ball(4, 8, 9, 15, IMP);
+      g.pts([[4, 7], [9, 7]], IMP);
+      g.pts([[5, 10], [8, 10]], P.YEL);
+      g.pts([[3, 12], [10, 12]], IL);
+    } else {
+      g.rect(13, -9, 15, -7, CORK);
+      g.pts([[11, -5], [12, -6]], P.GHL);
+      g.rect(5, 8, 8, 15, IMP);
+      g.tent([[8, -9], [5, -3], [6.5, 3]], 2.8, IMP, K, 1);
+      g.limb([[5, -6], [1, -3], [3, 0]], IMP, 2);
+      g.fingers(3, 1, 'd', IL, 1);
+      g.limb([[10, -7], [14, -10], [16, -5]], IMP, 2);
+      g.fingers(16, -4, 'd', IL, 1);
+      g.ball(4, -17, 12, -9, IMP, { liteCol: IL });
+      g.line(5, -16, 3, -20, IMP);
+      g.line(11, -16, 13, -20, IMP);
+      g.pts([[6, -14], [7, -13], [10, -14], [9, -13]], P.YEL);
+      g.row(-11, 6, 10, P.TOOTH);
     }
   });
 

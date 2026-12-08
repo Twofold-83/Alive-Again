@@ -503,9 +503,9 @@ module.exports = ({ mk, C, K, hex, mix, blend, dark, lite, rnd, P, vd, curve }) 
 
   /* ---- the pillar of the damned ---- */
   mk('pillar-of-damned', 'pillar of the damned large tall column of faces souls grown into a stone shaft capital and base arms reach out screaming', (g, r) => {
-    const ST = hex('#6a6460'),
-      F1 = hex('#9c9186'),
-      F2 = hex('#84796f');
+    const ST = hex('#4e4a4a'),
+      F1 = hex('#b0a496'),
+      F2 = hex('#978b7e');
     box(g, 0, 43, 15, 47, dark(ST));
     box(g, 0, 0, 15, 3, ST);
     g.rect(1, 4, 14, 5, dark(ST));
@@ -586,10 +586,15 @@ module.exports = ({ mk, C, K, hex, mix, blend, dark, lite, rnd, P, vd, curve }) 
     const a = g.man(8, 46, { skin: SK, top: RB, robe: RB, tl: 15, ll: 20, face: { eyes: 'hollow', mouth: r ? 'grin' : 'line', eye: r ? EML : EM } });
     g.col(8, a.yT + 1, a.yL + 12, hex('#b99a3a'));
     g.pts([[7, a.yT + 3], [10, a.yT + 3]], hex('#b99a3a'));
-    for (const [x, h, c] of [[4, 4, B], [6, 6, B], [8, 7, lite(B)], [11, 6, dark(B)], [13, 4, dark(B)]]) {
-      const hh = h + (r ? 2 : 0);
-      g.rect(x, a.yH - hh, x + (x === 8 ? 1 : 0), a.yH, c); // a crown of horns, grown not worn
-      g.set(x + (x < 8 ? -1 : x > 9 ? 1 : 0), a.yH - hh - 1, c);
+    {
+      // a crown of horns, grown not worn: two great ones curling out, three short between
+      const HN = hex('#3b2a24'),
+        HL = hex('#6b4c3a'),
+        up = r ? 2 : 0;
+      g.limb([[5, a.yH], [2, a.yH - 3], [1, a.yH - 7 - up], [3, a.yH - 10 - up]], 2, HN);
+      g.limb([[12, a.yH], [15, a.yH - 3], [16, a.yH - 7 - up], [14, a.yH - 10 - up]], 2, HN);
+      g.pts([[2, a.yH - 4], [1, a.yH - 7 - up], [15, a.yH - 4]], HL);
+      for (const [x, h] of [[7, 2], [8, 4], [10, 2]]) g.col(x, a.yH - h - up, a.yH, x === 8 ? HL : HN);
     }
     if (!r) {
       g.limb([[5, a.yT + 2], [3, a.yT + 10]], 3, RB);
@@ -844,6 +849,292 @@ module.exports = ({ mk, C, K, hex, mix, blend, dark, lite, rnd, P, vd, curve }) 
       g.row(a.yT + 3, -16, -13, IR);
       g.rect(-2, a.yT + 3, -1, a.yT + 6, IRD);
     }
+  });
+
+  /* ---- the mouth of hell ---- */
+  mk('mouth-of-hell', 'mouth of hell large long great beast head on the ground whose jaw is a gate hellmouth fangs fire in the throat eye', (g, r) => {
+    const H = hex('#5a3a34'),
+      HDK = hex('#3e2826'),
+      HL = hex('#7a5448');
+    const up = r ? 15 : 0; // how far the snout lifts
+    g.poly([[0, 25], [40, 23], [47, 31], [1, 31]], H); // the lower jaw lies on the floor
+    g.row(31, 1, 47, HDK);
+    if (r) {
+      g.poly([[3, 23 - up], [42, 21], [3, 25]], P.maw); // the throat
+      g.poly([[12, 22 - up * 0.6], [40, 21], [12, 24]], HD);
+      g.flame(22, 24, 7, EM, EML);
+      g.flame(30, 24, 5, EM, EML);
+      g.flame(14, 24, 9, EM, EML);
+      for (let x = 34; x <= 40; x += 2) g.row(24 - (40 - x) / 2, x, 40, ASHD); // steps going down
+    } else g.row(24, 2, 40, EM); // a line of fire between the teeth
+    g.poly([[0, 15 - up], [8, 10 - up], [28, 4 - up * 0.3], [44, 8], [47, 22], [40, 23], [2, 23 - up]], H); // the skull and snout
+    g.line(8, 10 - up, 28, 4 - up * 0.3, HL);
+    g.line(0, 15 - up, 8, 10 - up, HL);
+    g.rect(1, 16 - up, 2, 17 - up, K); // nostril
+    g.pts([[12, 12 - up * 0.8], [18, 10 - up * 0.7], [24, 9 - up * 0.5], [36, 9], [41, 13]], HDK); // warts
+    g.limb([[36, 6], [40, 0], [44, -2]], 2, B); // horns
+    g.limb([[30, 4 - up * 0.3], [32, -3 - up * 0.3], [36, -6 - up * 0.3]], 2, B);
+    const ex = 29,
+      ey = Math.round(11 - up * 0.3);
+    g.oval(ex - 3, ey - 2, ex + 3, ey + 2, K);
+    if (!r) g.row(ey + 1, ex - 2, ex + 1, P.yel);
+    else {
+      g.oval(ex - 2, ey - 2, ex + 2, ey + 2, P.yel);
+      g.col(ex - 1, ey - 2, ey + 2, K);
+    }
+    for (let x = 3; x <= 38; x += 4) {
+      const t = (x - 2) / 38,
+        yu = Math.round(23 - up * (1 - t));
+      g.col(x, yu, yu + 2 + (x % 8 ? 0 : 1), B); // upper fangs
+      g.col(x + 2, 22 + (r ? 0 : 1), 24, dark(B)); // lower
+      if (r) g.col(x + 2, 21, 24, B);
+    }
+  });
+
+  /* ---- the one who pushes the boulder ---- */
+  mk('boulder-grown-pusher', 'the one who pushes a boulder and has grown into it large long damned man fused to a great stone arms sunk in rock the stone has a face', (g, r) => {
+    const SN = hex('#716c6a'),
+      SD = hex('#524e4e'),
+      SK = DAMN;
+    const t = r ? -3 : 0;
+    g.ball(0, 1, 27, 28, SN);
+    g.pts([[6, 6], [9, 4], [20, 6], [5, 20], [22, 22], [14, 25]], SD);
+    g.line(17, 2, 21, 9, SD);
+    // the pusher
+    g.limb([[34, 14 + t], [40, 21 + t], [44, 28]], 4, hex('#4a443e'));
+    g.limb([[33, 15 + t], [35, 22], [38, 28]], 4, hex('#3a3632'));
+    g.rect(37, 27, 41, 28, SK);
+    g.rect(43, 27, 46, 28, dark(SK));
+    g.thick(28, 10 + t, 35, 15 + t, 6, SK); // his back
+    g.pts([[30, 9 + t], [32, 10 + t], [34, 12 + t]], dark(SK)); // the spine shows
+    g.limb([[29, 12 + t], [24, 12 + t]], 3, blend(SK, SN, 0.5)); // arms gone grey, and in to the elbow
+    g.limb([[30, 15 + t], [25, 17 + t]], 3, blend(SK, SN, 0.6));
+    g.ball(24, 3 + t, 31, 10 + t, blend(SK, SN, 0.3)); // his head, cheek to the stone
+    g.set(29, 6 + t, K);
+    g.row(8 + t, 28, 30, vd(SK));
+    g.pts([[25, 5 + t], [24, 8 + t], [26, 11 + t]], SN); // the stone is creeping over him
+    // the boulder's face
+    if (!r) {
+      g.row(11, 7, 10, SD);
+      g.row(11, 15, 18, SD);
+      g.line(8, 18, 17, 19, SD);
+    } else {
+      g.rect(6, 9, 10, 12, K);
+      g.rect(15, 9, 19, 12, K);
+      g.pts([[7, 11], [16, 11]], EM);
+      g.poly([[6, 17], [20, 17], [17, 23], [9, 23]], K);
+      g.pts([[8, 17], [11, 17], [14, 17], [17, 17], [10, 23], [13, 23], [16, 23]], lite(SN));
+      g.pts([[-2, 27], [-4, 25], [29, 27]], SD);
+    }
+  });
+
+  /* ---- the worm with faces inside ---- */
+  mk('worm-faces-inside', 'worm with faces inside it large long great red gut worm swallowed souls press against its skin blind ring mouth looping', (g, r) => {
+    const W = hex('#8e5a58'),
+      WD = hex('#643e42'),
+      FC = hex('#b89088');
+    const path = r ? [[4, -4], [9, 6], [18, 12], [27, 4], [36, 8], [46, 13]] : [[4, 12], [13, 11], [21, 3], [29, 2], [37, 11], [47, 13]];
+    g.worm(path, 5.5, 2.5, W, WD);
+    const c = curve(path, 6);
+    for (let i = 6; i < c.length - 5; i += 6) {
+      const [x, y] = c[i];
+      g.oval(x - 2, y - 2, x + 2, y + 3, FC); // a face under the skin
+      g.pts([[x - 1, y - 1], [x + 1, y - 1]], WD);
+      if (r) g.rect(x - 1, y + 1, x + 1, y + 2, WD);
+      else g.set(x, y + 1, WD);
+    }
+    for (let i = 3; i < c.length - 3; i += 6) g.set(c[i][0], c[i][1] - 3, lite(W));
+    const [hx, hy] = path[0];
+    if (!r) {
+      g.ball(hx - 5, hy - 5, hx + 4, hy + 5, W);
+      g.oval(hx - 5, hy - 2, hx - 2, hy + 3, P.maw);
+      g.pts([[hx - 5, hy], [hx - 3, hy - 2], [hx - 3, hy + 3]], B);
+    } else {
+      for (const [dx, dy] of [[-6, -6], [-8, 2], [-2, 7], [3, -8]]) {
+        g.limb([[hx, hy], [hx + dx, hy + dy]], 4, W); // the mouth opens in four
+        g.set(hx + dx, hy + dy, B);
+        g.set(hx + dx * 0.6, hy + dy * 0.6 + 1, B);
+      }
+      g.oval(hx - 4, hy - 4, hx + 3, hy + 4, P.maw);
+      g.oval(hx - 2, hy - 2, hx + 1, hy + 2, FC); // someone looks out
+      g.pts([[hx - 1, hy - 1], [hx + 1, hy - 1]], K);
+      g.set(hx, hy + 1, K);
+    }
+  });
+
+  /* ---- the spider of ribs ---- */
+  mk('rib-spider', 'spider of ribs bone spider whose legs are rib bones skull body ember heart in a cage of ribs crawling skeleton thing', (g, r) => {
+    const up = r ? -6 : 0;
+    for (const [d, v] of [[-1, g], [1, g.flip(29)]]) {
+      for (let i = 0; i < 3; i++) {
+        const sx = 11 - i,
+          sy = 12 + up + (i > 1 ? 1 : 0),
+          kx = 6 - i * 4,
+          ky = 3 + up * 0.5 + i * 3,
+          fx = 4 - i * 6,
+          col = d < 0 ? B : dark(B);
+        const pts = curve([[sx, sy], [kx, ky], [fx, 21]], 6);
+        v.limb(pts, 2, col); // each leg a rib
+      }
+    }
+    g.ball(10, 8 + up, 19, 18 + up, hex('#3a2a2c')); // the dark it carries
+    g.rect(13, 11 + up, 16, 15 + up, r ? EML : EM);
+    g.set(14, 12 + up, r ? C.white : EML);
+    for (let y = 9; y <= 17; y += 2) {
+      g.row(y + up, 10, 13, B); // its own little ribs over the heart
+      g.row(y + up, 16, 19, dark(B));
+    }
+    g.skull(11, 1 + up, B, K, r ? 2 : 0);
+    if (r) g.pts([[12, 3 + up], [16, 3 + up]], EM);
+  });
+
+  /* ---- the judge ---- */
+  mk('judge-of-scales', 'judge with scales tall robed judge of the dead ash wig stitched eyes balance weighing a small flame against a stone pointing finger verdict', (g, r) => {
+    const RB = hex('#2a242c'),
+      SK = hex('#b0a696'),
+      WG = hex('#9a968e'),
+      BR = C.brass;
+    const a = g.man(8, 42, { skin: SK, top: RB, robe: RB, tl: 14, ll: 17, face: { eyes: 'shut', mouth: r ? 'scream' : 'line' } });
+    g.rect(7, a.yT, 10, a.yT + 5, hex('#c8c4b4')); // bands
+    g.col(8, a.yT + 2, a.yT + 5, RB);
+    for (const [x0, x1] of [[2, 4], [13, 15]]) {
+      g.rect(x0, a.yH, x1, a.yH + 12, WG); // a long wig of ash
+      for (let y = a.yH + 1; y < a.yH + 12; y += 2) g.row(y, x0, x1, dark(WG));
+    }
+    g.rect(4, a.yH - 1, 13, a.yH + 1, WG);
+    g.row(a.yH - 1, 5, 12, lite(WG));
+    g.pts([[6, a.yH + 2], [8, a.yH + 4], [10, a.yH + 2], [11, a.yH + 4]], K); // the eyes are sewn
+    // the balance
+    const bx = r ? -6 : -3,
+      by = a.yT + (r ? -4 : 3),
+      tip = r ? 4 : 0;
+    g.limb([[5, a.yT + 2], [1, a.yT + 4], [bx + 1, by + 2]], 3, RB);
+    g.rect(bx, by, bx + 1, by + 2, SK);
+    g.col(bx, by - 6, by, BR);
+    g.line(bx - 6, by - 6 + tip, bx + 6, by - 6 - tip, BR);
+    for (const [d, s] of [[-1, tip], [1, -tip]]) {
+      const px = bx + d * 6,
+        py = by - 6 + s;
+      g.line(px, py, px - 2, py + 6, dark(BR));
+      g.line(px, py, px + 2, py + 6, dark(BR));
+      g.row(py + 7, px - 3, px + 3, BR);
+      if (d < 0) g.rect(px - 1, py + 5, px + 1, py + 6, hex('#5a5654')); // a stone
+      else {
+        g.set(px, py + 6, EM); // a small flame
+        g.set(px, py + 5, EML);
+      }
+    }
+    if (!r) {
+      g.limb([[12, a.yT + 2], [14, a.yT + 10]], 3, RB);
+      g.rect(13, a.yT + 11, 15, a.yT + 12, SK);
+    } else {
+      g.limb([[12, a.yT + 2], [6, a.yT + 8], [-2, a.yT + 10]], 3, RB);
+      g.rect(-5, a.yT + 10, -3, a.yT + 11, SK);
+      g.row(a.yT + 10, -9, -6, SK); // the finger
+    }
+  });
+
+  /* ---- the collector ---- */
+  mk('collector-sack', 'collector with a sack hunched bag man faces pressing through the cloth of his sack souls in a bag hooked pole old thief of the dead', (g, r) => {
+    const SA = hex('#7c6c50'),
+      SD = hex('#5a4e3a'),
+      CO = hex('#3a3430'),
+      SK = hex('#9a8a78');
+    g.ball(9, 2, 28, 24, SA); // the sack on his back
+    g.pts([[12, 3], [10, 2], [11, 0], [13, 1]], SD); // tied at the neck
+    for (const [x, y, k] of [[14, 6, 0], [21, 9, 1], [15, 14, 1], [22, 17, 0]]) {
+      g.oval(x, y, x + 4, y + 5, lite(SA)); // faces push at the cloth
+      g.pts([[x + 1, y + 2], [x + 3, y + 2]], SD);
+      if (r || k) g.rect(x + 2, y + 4, x + 2, y + (r ? 5 : 4), SD);
+      if (r) {
+        g.rect(x + 1, y + 1, x + 1, y + 2, K);
+        g.rect(x + 3, y + 1, x + 3, y + 2, K);
+      }
+    }
+    if (r) {
+      g.hand(27, 6, 1, -1, lite(SA), 3, 3); // and hands
+      g.hand(18, 1, 0, -1, lite(SA), 3, 3);
+    }
+    g.limb([[10, 20], [9, 26], [11, 31]], 4, CO); // legs, bent under it
+    g.limb([[16, 22], [18, 27], [16, 31]], 4, dark(CO));
+    g.row(32, 8, 12, K);
+    g.row(32, 14, 18, K);
+    g.thick(5, 12, 12, 20, 6, CO); // a bent back
+    g.ball(0, 9, 7, 16, SK);
+    g.rect(0, 8, 8, 10, CO); // hat brim
+    g.rect(2, 5, 7, 8, CO);
+    g.set(2, 12, r ? P.yel : K);
+    g.row(14, 1, 3, r ? K : vd(SK));
+    g.limb([[8, 13], [12, 10], [14, 5]], 2, CO); // one hand holds the neck of the sack
+    if (!r) {
+      g.limb([[6, 15], [3, 21], [4, 24]], 3, CO);
+      g.rect(3, 4, 4, 32, C.woodDark); // his pole
+      g.pts([[2, 3], [1, 4], [1, 5]], C.steel);
+      g.clearRect(3, 4, 4, 7);
+      g.rect(3, 2, 4, 32, C.woodDark);
+      g.ball(0, 9, 7, 16, SK);
+      g.rect(0, 8, 8, 10, CO);
+      g.set(2, 12, K);
+      g.row(14, 1, 3, vd(SK));
+    } else {
+      g.limb([[6, 15], [0, 18], [-4, 16]], 3, CO);
+      g.thick(-16, 10, 2, 18, 2, C.woodDark);
+      g.pts([[-17, 9], [-18, 10], [-19, 11], [-19, 12], [-18, 13]], C.steel); // the hook
+      g.pts([[-17, 10], [-18, 11]], C.steel);
+    }
+  });
+
+  /* ---- the toad ---- */
+  mk('toad-human-face', 'horned toad with a human face small vermin squat warty toad pale mans face horns long tongue familiar', (g, r) => {
+    const T = hex('#5a5238'),
+      TD = hex('#3e3a28'),
+      SK = hex('#b8a890');
+    g.ball(2, 3, 15, 11, T);
+    g.rect(11, 9, 16, 11, TD); // haunch
+    g.row(12, 10, 17, TD);
+    g.rect(3, 10, 5, 12, T);
+    g.row(12, 1, 5, T);
+    g.pts([[8, 4], [11, 5], [13, 7], [9, 8]], hex('#7a7048')); // warts
+    g.pts([[2, 2], [1, 1], [7, 2], [8, 1]], B); // horns
+    g.rect(1, 4, 7, 9, SK); // the face
+    g.row(3, 2, 6, SK);
+    g.pts([[2, 5], [6, 5]], K);
+    g.set(4, 6, dark(SK));
+    if (!r) g.row(8, 2, 6, vd(SK));
+    else {
+      g.rect(0, 7, 8, 10, K); // it opens much too far
+      g.pts([[1, 7], [3, 7], [5, 7], [7, 7]], B);
+      g.row(11, 1, 8, SK);
+      g.worm([[4, 9], [-2, 8], [-8, 4], [-11, 6]], 1.2, 0.8, P.raw, P.rawD);
+      g.pts([[2, 5], [6, 5]], P.yel);
+    }
+  });
+
+  /* ---- a cluster of ember eyes ---- */
+  mk('ember-eyes', 'cluster of ember eyes floating knot of smoke with burning eyes small vermin many eyes watcher in the dark fire spirit', (g, r) => {
+    const SM = hex('#342c30'),
+      SL = hex('#4a4044');
+    const s = r ? 1 : 0;
+    g.ball(2 - s * 2, 2 - s, 15 + s * 2, 12 + s, SM);
+    g.ball(0 - s * 3, 6, 8, 13 + s, SM);
+    g.ball(9, 5, 18 + s * 3, 14 + s, SM);
+    g.worm([[8, 12], [10, 17], [7, 21]], 2, 0.6, SM, SM);
+    if (r) {
+      g.worm([[1, 8], [-6, 5], [-9, 9]], 1.6, 0.6, SM, SM);
+      g.worm([[16, 8], [23, 6], [25, 11]], 1.6, 0.6, SM, SM);
+    }
+    g.pts([[5, 3], [12, 2], [15, 7]], SL);
+    const eyes = [[5, 6], [11, 5], [8, 10], [14, 10], [2, 10]].concat(r ? [[-1, 7], [18, 7], [8, 2]] : []);
+    eyes.forEach(([x, y], i) => {
+      if (r || i < 3) {
+        g.rect(x - 1, y - (r ? 1 : 0), x + 1, y, EM);
+        g.set(x, y, EML);
+        if (r) g.set(x, y - 1, K);
+      } else g.row(y, x - 1, x + 1, HD); // lidded
+    });
+    g.ink();
+    g.shadow(8, 25, 4);
+    return false;
   });
 
   /* -- next -- */

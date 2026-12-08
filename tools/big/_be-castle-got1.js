@@ -395,11 +395,14 @@ module.exports = (k, mk) => {
       g.row(11, 9, 15, dark(GD));
       g.rect(11, 8, 12, 9, P.RED);
       g.set(14, 8, hex('#4f7a8a'));
-      g.oval(3, 6, 10, 11, BN);
-      for (const x of [1, 3, 5, 7]) g.rect(x, 9, x + 1, 12, BN); // fingers folded under
-      g.row(10, 1, 8, dark(BN));
-      g.pts([[2, 9], [6, 9]], GD); // rings
-      g.rect(8, 11, 10, 12, dark(BN));
+      g.rect(3, 6, 9, 10, BN); // the hand lies as it was left, fingers out
+      for (const [y, x] of [[5, -4], [7, -5], [9, -4], [11, -2]]) {
+        g.rect(x, y, 4, y + 1, BN);
+        g.set(x, y + 1, dark(BN));
+        g.set(x + 3, y, GD); // rings
+      }
+      g.rect(5, 3, 6, 6, BN); // the thumb
+      g.pts([[1, 6], [1, 8], [1, 10]], dark(BN));
     } else {
       for (const [k0, k1, f] of [[[4, 6], [0, 0], [-3, 12]], [[5, 5], [3, -2], [1, 12]], [[6, 6], [-3, 4], [-6, 12]], [[9, 6], [11, 0], [9, 12]], [[10, 7], [14, 2], [13, 12]]]) {
         g.limb([k0, k1], 2, BN);
