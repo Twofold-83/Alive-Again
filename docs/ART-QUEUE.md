@@ -27,15 +27,40 @@ with `node tools/sheet-ordinary.js '<file regex>' /tmp/x.png 8`. The plan's word
 - [x] `cobblers-iron-last` (draw-tools-k.js) — front: small and abstract
 - [x] `cantilever-toolbox-steel` (draw-tools-k.js) — used: busy
 
-## 2. Ordinary things nobody has looked over yet
+Found when the last five kinds were looked over (December; see list 2):
 
-A reviewer has looked through the contact sheets of animals, appliances, tools, furniture and modern appliances.
-Not yet looked over as a whole: **luxuries, commodities, decorations, accessories, household machines**.
-**Objects** has been looked over (all six files): the great iron key, the tinderbox and the hip flask were redrawn.
-Most objects are a hand's size, 5 to 8 pixels, and read as well as that allows; the weakest left are
-`shoe-polish-tin-brush`, `wind-up-mouse-tin`, `dog-lead-leather` and `knitting-on-needles` (objects j and c).
-To review a kind: `node tools/sheet-ordinary.js 'draw-<kind>-[ab]\.' /tmp/<kind>.png 4 520` (a few files at a
-time), look at the sheet, and add whatever is a blob to list 1.
+- [ ] `vanity-set-silver` (draw-luxuries-a.js) — front: a jumble of white shapes; show a hand mirror, a brush, a comb
+- [ ] `silver-tea-service-tray` (draw-luxuries-c.js) — front: one silver mound; the pot, jug and bowl need gaps
+- [ ] `chess-set-ebony-ivory` (draw-luxuries-e.js) — the pieces run together; fewer, taller, apart
+- [ ] `drinking-horn-silver` (draw-luxuries-b.js) — front: a brown bar; it wants the horn's curve and its stand
+- [ ] `fur-earmuffs` (draw-accessories-a.js) — a grey tangle: a band and two round muffs
+- [ ] `fingerless-gloves-wool` (draw-accessories-c.js) — two grey lumps; cuff, palm, the stubs of the fingers
+- [ ] `spats-grey-pair` (draw-accessories-e.js) — lumps; the buttoned side and the strap under the foot
+- [ ] `spurs-pair` (draw-accessories-e.js) — a tangle; one clear U with its rowel, the other behind
+- [ ] `whistle-on-lanyard` (draw-accessories-b.js) — the whistle is lost in its cord
+- [ ] `stockfish-bundle` (draw-commodities-c.js) — reads as a pair of trousers; stiff split fish, tails up, tied
+- [ ] `sardine-tins-stack` (draw-commodities-c.js) — a tangle; flat tins, one with its lid rolled back on the key
+- [ ] `brass-elephants-graduated` (draw-decorations-a.js) — the row runs together; three elephants, big to small
+- [ ] `glass-swan-ornament` (draw-decorations-b.js) — the swan's neck does not show
+- [ ] `garden-whirligig-windmill` (draw-decorations-f.js) — a tangle on a stick; clear sails, a little figure
+- [ ] `apple-peeler-crank` (draw-machines-a.js) — a dark tangle; clamp, crank, the apple on its fork
+- [ ] `cherry-stoner-clamp` (draw-machines-a.js) — a dark tangle; clamp, hopper, plunger
+- [ ] `raisin-seeder-crank` (draw-machines-c.js) — a dark tangle
+- [ ] `sausage-stuffer-crank` (draw-machines-b.js) — dark and flat; the barrel, the nozzle, the crank
+- [ ] `shoe-polish-tin-brush` (draw-objects-j.js) — the weakest of the objects
+- [ ] `wind-up-mouse-tin` (draw-objects-j.js) — the weakest of the objects
+- [ ] `dog-lead-leather` (draw-objects-c.js) — the weakest of the objects
+- [ ] `knitting-on-needles` (draw-objects-j.js) — the weakest of the objects
+
+## 2. Ordinary things: all looked over
+
+Every kind has now been looked through as a whole, on contact sheets: animals, appliances, tools, furniture,
+modern appliances and objects earlier; **luxuries, commodities, decorations, accessories and household machines**
+in December. What did not read was added to list 1. Most small things are a hand's size, 5 to 8 pixels, and read
+as well as that allows.
+
+To look at a kind again: `node tools/sheet-ordinary.js 'draw-<kind>-[ab]\.' /tmp/<kind>.png 8 250` (a few files
+at a time), or any dense sheet of `public/px/` with the names under the pictures.
 
 ## 3. Creatures of the settings
 
