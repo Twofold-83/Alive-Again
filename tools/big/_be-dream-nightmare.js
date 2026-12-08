@@ -303,7 +303,7 @@ module.exports = (kit, H, mk) => {
     }
   }, { w: 62, dx: 9 });
 
-  mk('smile-dog', 'dog that chases lean black hound with a human smile full of flat teeth and human eyes large long', 42, 24, (g, r) => {
+  mk('hound-that-chases', 'hound that chases lean black dog with a human mouth full of flat teeth and human eyes never tires large long', 42, 24, (g, r) => {
     const DG = hex('#2e2c34');
     g.limb([[30, 12], [32, 18], [30, 22]], 2, dark(DG));
     g.limb([[19, 12], [20, 18], [19, 22]], 2, dark(DG));
