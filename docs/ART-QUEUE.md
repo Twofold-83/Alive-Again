@@ -29,28 +29,28 @@ with `node tools/sheet-ordinary.js '<file regex>' /tmp/x.png 8`. The plan's word
 
 Found when the last five kinds were looked over (December; see list 2):
 
-- [ ] `vanity-set-silver` (draw-luxuries-a.js) — front: a jumble of white shapes; show a hand mirror, a brush, a comb
-- [ ] `silver-tea-service-tray` (draw-luxuries-c.js) — front: one silver mound; the pot, jug and bowl need gaps
-- [ ] `chess-set-ebony-ivory` (draw-luxuries-e.js) — the pieces run together; fewer, taller, apart
-- [ ] `drinking-horn-silver` (draw-luxuries-b.js) — front: a brown bar; it wants the horn's curve and its stand
-- [ ] `fur-earmuffs` (draw-accessories-a.js) — a grey tangle: a band and two round muffs
-- [ ] `fingerless-gloves-wool` (draw-accessories-c.js) — two grey lumps; cuff, palm, the stubs of the fingers
-- [ ] `spats-grey-pair` (draw-accessories-e.js) — lumps; the buttoned side and the strap under the foot
-- [ ] `spurs-pair` (draw-accessories-e.js) — a tangle; one clear U with its rowel, the other behind
-- [ ] `whistle-on-lanyard` (draw-accessories-b.js) — the whistle is lost in its cord
-- [ ] `stockfish-bundle` (draw-commodities-c.js) — reads as a pair of trousers; stiff split fish, tails up, tied
-- [ ] `sardine-tins-stack` (draw-commodities-c.js) — a tangle; flat tins, one with its lid rolled back on the key
-- [ ] `brass-elephants-graduated` (draw-decorations-a.js) — the row runs together; three elephants, big to small
-- [ ] `glass-swan-ornament` (draw-decorations-b.js) — the swan's neck does not show
-- [ ] `garden-whirligig-windmill` (draw-decorations-f.js) — a tangle on a stick; clear sails, a little figure
-- [ ] `apple-peeler-crank` (draw-machines-a.js) — a dark tangle; clamp, crank, the apple on its fork
-- [ ] `cherry-stoner-clamp` (draw-machines-a.js) — a dark tangle; clamp, hopper, plunger
-- [ ] `raisin-seeder-crank` (draw-machines-c.js) — a dark tangle
-- [ ] `sausage-stuffer-crank` (draw-machines-b.js) — dark and flat; the barrel, the nozzle, the crank
-- [ ] `shoe-polish-tin-brush` (draw-objects-j.js) — the weakest of the objects
-- [ ] `wind-up-mouse-tin` (draw-objects-j.js) — the weakest of the objects
-- [ ] `dog-lead-leather` (draw-objects-c.js) — the weakest of the objects
-- [ ] `knitting-on-needles` (draw-objects-j.js) — the weakest of the objects
+- [x] `vanity-set-silver` (draw-luxuries-a.js) — front: a jumble of white shapes; show a hand mirror, a brush, a comb
+- [x] `silver-tea-service-tray` (draw-luxuries-c.js) — front: one silver mound; the pot, jug and bowl need gaps
+- [x] `chess-set-ebony-ivory` (draw-luxuries-e.js) — the pieces run together; fewer, taller, apart
+- [x] `drinking-horn-silver` (draw-luxuries-b.js) — front: a brown bar; it wants the horn's curve and its stand
+- [x] `fur-earmuffs` (draw-accessories-a.js) — a grey tangle: a band and two round muffs
+- [x] `fingerless-gloves-wool` (draw-accessories-c.js) — two grey lumps; cuff, palm, the stubs of the fingers
+- [x] `spats-grey-pair` (draw-accessories-e.js) — lumps; the buttoned side and the strap under the foot
+- [x] `spurs-pair` (draw-accessories-e.js) — a tangle; one clear U with its rowel, the other behind
+- [x] `whistle-on-lanyard` (draw-accessories-b.js) — the whistle is lost in its cord
+- [x] `stockfish-bundle` (draw-commodities-c.js) — reads as a pair of trousers; stiff split fish, tails up, tied
+- [x] `sardine-tins-stack` (draw-commodities-c.js) — a tangle; flat tins, one with its lid rolled back on the key
+- [x] `brass-elephants-graduated` (draw-decorations-a.js) — the row runs together; three elephants, big to small
+- [x] `glass-swan-ornament` (draw-decorations-b.js) — the swan's neck does not show
+- [x] `garden-whirligig-windmill` (draw-decorations-f.js) — a tangle on a stick; clear sails, a little figure
+- [x] `apple-peeler-crank` (draw-machines-a.js) — a dark tangle; clamp, crank, the apple on its fork
+- [x] `cherry-stoner-clamp` (draw-machines-a.js) — a dark tangle; clamp, hopper, plunger
+- [x] `raisin-seeder-crank` (draw-machines-c.js) — a dark tangle
+- [x] `sausage-stuffer-crank` (draw-machines-b.js) — dark and flat; the barrel, the nozzle, the crank
+- [x] `shoe-polish-tin-brush` (draw-objects-j.js) — the weakest of the objects
+- [x] `wind-up-mouse-tin` (draw-objects-j.js) — the weakest of the objects
+- [x] `dog-lead-leather` (draw-objects-c.js) — the weakest of the objects
+- [x] `knitting-on-needles` (draw-objects-j.js) — the weakest of the objects
 
 ## 2. Ordinary things: all looked over
 
@@ -64,9 +64,9 @@ at a time), or any dense sheet of `public/px/` with the names under the pictures
 
 ## 3. Creatures of the settings
 
-The owner asked for 1000 creatures "for all the themes"; 682 are drawn and in the game (22 settings x 31, the
-library categories `be-<setting>`). **Ten settings have none yet: childroom, attic, school, electronics,
-graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
+The owner asked for 1000 creatures "for all the themes": **992 are drawn and in the game** (32 settings x 31, the
+library categories `be-<setting>`). The last ten settings (childroom, attic, school, electronics, graveyard,
+rural, gothic, apothecary, hell, nightmare) were drawn in December. Nothing is waiting here.
 
 - They are drawn in `tools/big/be-<group>.js`, each of which loads helper files `_be-<group>-<setting>.js` and a
   shared `_be-<group>-kit.js` (limbs, eyes, jaws, a figure in the paper doll's proportions). A creature is
@@ -106,3 +106,19 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
   and a yew bow. They stand **upright with the grip at the foot**, not diagonally: the ways of holding
   (`HOLDS` in `public/shared/scene-model.js`) turn an upright thing — "forward" lays a sword or a gun ahead, so a
   gun stands on its breech with its grip to the right. Draw any further weapon the same way.
+
+## 6. Old icons still blown up to double size (about 320)
+
+The creatures and large things of the first 16 x 16 library that were never drawn at paper-doll scale are shown
+doubled (32 x 32) and look blocky: `monsters` 66, `animals` 44, `creatures` 104, `buildings` 32, `city` 53 and a
+few in `adventure`, `play`, `outdoors`, `tools`, `items`, `meals`, `tech`. They are no longer offered in the
+library but the dungeon and old stories still show them. Redraw each under its own slug in a file
+`tools/big/_lo-<name>.js` (picked up by `tools/big/lo.js`); `make-big` prints how many are still doubled.
+
+- [x] monsters (`_lo-monsters.js`)
+- [x] animals (`_lo-animals.js`)
+- [x] creatures (`_lo-creatures-a.js`, `_lo-creatures-b.js`)
+- [x] buildings (`_lo-buildings.js`)
+- [x] city things and the few others (`_lo-city.js`)
+
+After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.

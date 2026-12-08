@@ -166,6 +166,7 @@ button.big small {
 #hotseat,
 #prepCampaign,
 #continueGame,
+#backupBtn,
 .savedgames,
 .startwith {
   grid-column: 1 / -1;

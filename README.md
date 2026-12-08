@@ -299,8 +299,8 @@ every load, in tabs:
   (two players, both sides or solo), Test, Load here, Add its scenes to the map, Export, Forget.
 - **Games** — save the game on this device or as a file; **Keep this game on this device after every turn** (on unless
   switched off: the latest ten games are kept by themselves); continue any of them.
-- **Files** — export this campaign, this game, the stage as a room or the map as a place; import any of them, with
-  their pictures, into the library.
+- **Files** — export this campaign, this game, the stage as a room or the map as a place, or **everything on this
+  device** (a backup); import any of them, with their pictures, into the library.
 
 Saving under a name that is taken asks **Replace “X”?** — Replace, or Keep both. During a test nothing is written to
 the library. The library — campaigns, rooms, cast set-ups, places, games, the characters of the character maker, the
@@ -316,6 +316,11 @@ be sure). What older versions kept on the device was brought into the library on
 - **Prepare a campaign** asks first: a new campaign, or one from the library to go on with (or one saved as a file).
 - **Continue** lists the stories still open in this browser (with their titles), the games **kept by themselves** after
   every turn, the saved games, and "Load a save file…" — each continued as Director with a Player, or on one screen.
+- **Back up / restore** keeps everything on this device in one file (`… .twofold-backup.json`): the whole library with
+  every picture, your name and settings, and your seat in the stories still open. Clearing the browser's "cookies and
+  site data" deletes the library; restoring the file brings it all back. A restore only adds what is missing — nothing
+  on the device is deleted or replaced — and the seat in the stories comes back only on a browser that is in no story
+  yet (one that was cleared). The box says how many things the device keeps and when the last backup was made.
 
 ### How the Player plays
 
