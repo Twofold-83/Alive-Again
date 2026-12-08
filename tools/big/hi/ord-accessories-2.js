@@ -1374,7 +1374,7 @@ module.exports = (kit) => {
     };
     add('evening-gloves-long', {
       res: 3,
-      w: 21,
+      w: 24,
       h: 36,
       need: 'side used sideUsed',
       u: [30, 36],
@@ -1388,10 +1388,10 @@ module.exports = (kit) => {
         // crossed: the darker one underneath
         const a = canvas(11, 33),
           b = canvas(11, 33);
-        lying(b, 1, 0, mk(0.84), true);
-        lying(a, 2, 0, mk(), false);
-        shear(c, b, 8, 2, -0.2);
-        shear(c, a, 2, 2, 0.2);
+        lying(b, 2, 0, mk(0.76), false);
+        lying(a, 1, 0, mk(), true);
+        shear(c, b, 12, 2, -0.31);
+        shear(c, a, 1, 2, 0.31);
       },
       s(c, used) {
         const R = mk(),
@@ -1571,8 +1571,8 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) {
           // crossed at the wrists
-          shear(c, flat(0.86, false), 2, 3, 0.4);
-          shear(c, flat(1, true), 15, 3, -0.4);
+          shear(c, flat(0.8, false), 2, 3, 0.2);
+          shear(c, flat(1, true), 15, 3, -0.2);
           return;
         }
         c.stamp(flat(0.86, false), 2, 6);
@@ -1695,8 +1695,8 @@ module.exports = (kit) => {
       su: [21, 30],
       f(c, used) {
         if (!used) {
-          shear(c, limp(0.84, true, false), 14, 2, -0.1);
-          shear(c, limp(1, false, true), 2, 2, 0.1);
+          c.stamp(limp(0.78, true, false), 13, 2);
+          c.stamp(limp(1, false, true), 2, 2);
           return;
         }
         // blown up like a balloon: the fingers swollen and standing, the cuff knotted below
@@ -2023,6 +2023,533 @@ module.exports = (kit) => {
           c.set(8, y, BTN[2]);
           c.set(9, y + 1, BTN[0]);
         }
+      },
+    });
+  }
+
+  /* ---------- nurse's fob watch ---------- */
+  {
+    const mkC = () => [hex('#4a4c56'), hex('#74777c'), hex('#9da1a8'), hex('#c0c4c8'), hex('#eef0ec')],
+      FACE = [hex('#a8a086'), C.bone, hex('#ece6d0')],
+      HAND = hex('#2a2830'),
+      SEC = hex('#a03028'),
+      SECL = hex('#c89488');
+    const fob = (c, cx, ticking) => {
+      const S = mkC(),
+        cy = 15;
+      // the bar pin
+      c.rect(cx - 6, 2, cx + 6, 4, S[2]);
+      c.clear(cx - 6, 2);
+      c.clear(cx + 6, 2);
+      c.clear(cx - 6, 4);
+      c.clear(cx + 6, 4);
+      c.row(2, cx - 5, cx + 5, S[4]);
+      c.row(4, cx - 5, cx + 5, S[1]);
+      dots(c, S[0], [cx - 4, 3], [cx + 4, 3]);
+      // two links
+      c.rect(cx - 1, 5, cx + 1, 8, S[3]);
+      c.set(cx, 6, K);
+      c.set(cx, 7, S[1]);
+      c.col(cx + 1, 5, 8, S[1]);
+      // the case and the face: twelve is at the bottom, so that she reads it looking down
+      ell(c, cx, cy, 6.4, 6.4, S[2]);
+      relight(c, S, { hi: 0.62, lite: 0.25 });
+      ell(c, cx, cy, 5, 5, FACE[1]);
+      over(c, cx - 5, cy - 5, cx + 5, cy + 5, (x, y, p) => (p === FACE[1] ? (x - cx + (y - cy) > 4 ? FACE[0] : x - cx + (y - cy) < -5 ? FACE[2] : null) : null));
+      for (let h = 0; h < 12; h++) c.set(Math.round(cx + 4.2 * Math.sin((h / 6) * Math.PI)), Math.round(cy + 4.2 * Math.cos((h / 6) * Math.PI)), h % 3 ? FACE[0] : HAND);
+      c.rect(cx - 1, cy + 4, cx + 1, cy + 4, HAND);
+      c.line(cx, cy, cx + 3, cy + 1, HAND);
+      c.line(cx, cy, cx - 2, cy + 2, HAND);
+      if (ticking) {
+        // the second hand caught between two ticks
+        c.line(cx, cy, cx - 1, cy - 4, SECL);
+        c.line(cx, cy, cx + 1, cy - 4, SECL);
+        c.line(cx, cy, cx + 3, cy - 3, SEC);
+      } else c.line(cx, cy, cx - 1, cy - 4, SEC);
+      c.set(cx, cy, HAND);
+    };
+    const side = (c, cx) => {
+      const S = mkC();
+      // edge-on: the end of the pin, the links, the thin case with its domed glass
+      c.rect(cx - 1, 2, cx + 1, 4, S[2]);
+      c.set(cx - 1, 2, S[4]);
+      c.set(cx + 1, 4, S[0]);
+      c.col(cx, 5, 8, S[3]);
+      c.set(cx, 6, S[1]);
+      c.rect(cx - 1, 9, cx + 1, 21, S[2]);
+      c.clear(cx - 1, 9);
+      c.clear(cx + 1, 9);
+      c.clear(cx - 1, 21);
+      c.clear(cx + 1, 21);
+      c.col(cx - 1, 10, 20, S[4]);
+      c.col(cx + 1, 10, 20, S[0]);
+      c.col(cx - 2, 12, 18, hex('#b6d0d4'));
+      c.set(cx - 2, 13, C.white);
+    };
+    add('nurse-fob-watch', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [33, 24],
+      sw: 9,
+      su: [21, 24],
+      f: (c, used) => fob(c, used ? 16 : 10, used),
+      s: (c, used) => side(c, used ? 10 : 4),
+      after(c, view) {
+        // tick, tick
+        const cx = view === 'used' ? 16 : view === 'sideUsed' ? 10 : 0,
+          d = view === 'used' ? 11 : 6;
+        if (!cx) return;
+        for (const sg of [-1, 1]) {
+          wire(c, [[cx + sg * d, 12], [cx + sg * (d + 2), 11]], SOUND);
+          wire(c, [[cx + sg * d, 17], [cx + sg * (d + 2), 18]], SOUND);
+        }
+      },
+    });
+  }
+
+  /* ---------- charm bracelet ---------- */
+  {
+    const SV = [hex('#5e616c'), hex('#8b8e98'), hex('#b4b8bc'), hex('#e2e5e0')],
+      art = (c, x, y, rows, pal) => rows.forEach((r, j) => [...r].forEach((ch, i) => pal[ch] && c.set(x + i, y + j, pal[ch]))),
+      PAL = {
+        h: hex('#5a5c68'),
+        H: hex('#8a8c98'),
+        d: hex('#3a3c46'),
+        o: C.brass,
+        O: hex('#d0b25a'),
+        q: hex('#6a5220'),
+        b: hex('#6f8494'),
+        B: hex('#9ab0bc'),
+        n: hex('#4a5c6a'),
+        k: hex('#b8963a'),
+        W: hex('#e4dfd0'),
+        w: hex('#b8b09a'),
+        e: hex('#1e1b24'),
+      },
+      SHOE = ['H...h', 'H...h', 'Hh.hd', '.hhd.'],
+      KEY = ['OOo', 'O.o', 'ooq', '.o.', '.oo', '.oq'],
+      BIRD = ['...Bb.', 'n.BBbk', 'bbbbn.', '.bnn..'],
+      SKULL = ['.WWW.', 'WWWWw', 'WeWew', '.WWw.', '.WwW.'];
+    const link = (i) => (i % 2 ? SV[1] : SV[3]);
+    add('charm-bracelet', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'side used sideUsed',
+      u: [27, 24],
+      sh: 12,
+      su: [18, 24],
+      f(c, used) {
+        if (!used) {
+          art(c, 2, 2, SHOE, PAL);
+          art(c, 20, 2, KEY, PAL);
+          art(c, 2, 10, BIRD, PAL);
+          art(c, 19, 11, SKULL, PAL);
+          return;
+        }
+        // held up by the clasp: the charms swing out
+        art(c, 3, 12, SHOE, PAL);
+        art(c, 11, 16, KEY, PAL);
+        art(c, 16, 17, BIRD, PAL);
+        art(c, 19, 9, SKULL, PAL);
+      },
+      s(c, used) {
+        if (!used) {
+          art(c, 2, 6, SHOE, PAL);
+          art(c, 9, 4, KEY, PAL);
+          art(c, 13, 6, BIRD, PAL);
+          art(c, 20, 5, SKULL, PAL);
+          return;
+        }
+        art(c, 2, 11, SHOE, PAL);
+        art(c, 7, 16, KEY, PAL);
+        art(c, 10, 6, SKULL, PAL);
+        art(c, 10, 13, BIRD, PAL);
+      },
+      after(c, view) {
+        if (view === 'front') {
+          wire(c, [[7, 8], [8, 6], [11, 5], [15, 5], [18, 6], [19, 8], [18, 10], [15, 11], [11, 11], [8, 10], [7, 8]], link);
+          wire(c, [[7, 5], [8, 6]], link);
+          wire(c, [[19, 7], [20, 6]], link);
+          wire(c, [[8, 10], [7, 11]], link);
+          wire(c, [[18, 10], [19, 11]], link);
+          c.rect(12, 5, 13, 5, C.white);
+        } else if (view === 'used') {
+          wire(c, [[13, 3], [11, 5], [10, 10], [11, 13], [13, 15], [15, 13], [16, 10], [15, 5], [13, 3]], link);
+          wire(c, [[9, 12], [10, 11]], link);
+          wire(c, [[17, 10], [18, 10]], link);
+          wire(c, [[15, 14], [17, 16]], link);
+          c.rect(12, 2, 14, 2, C.white);
+          c.set(13, 1, SV[2]);
+        } else if (view === 'side') {
+          wire(c, [[2, 3], [8, 4], [18, 4], [24, 3]], link);
+          wire(c, [[4, 5], [4, 4]], link);
+          wire(c, [[15, 5], [15, 4]], link);
+          c.rect(12, 4, 13, 4, C.white);
+        } else {
+          wire(c, [[8, 3], [8, 15]], link);
+          wire(c, [[7, 11], [6, 11]], link);
+          wire(c, [[9, 8], [9, 7]], link);
+          c.rect(7, 2, 9, 2, C.white);
+        }
+      },
+    });
+  }
+
+  /* ---------- enamel cufflinks ---------- */
+  {
+    const GOLD = [hex('#7a6226'), C.gold, hex('#e0c66a')],
+      GRN = [hex('#1c3026'), hex('#2e4a3a'), hex('#3e6450'), hex('#7aa088')],
+      BAR = [hex('#5e5430'), hex('#8a7a44'), hex('#b8a660')],
+      LIN = [hex('#8e8a7a'), hex('#a6a292'), hex('#d2cdbc'), hex('#e4dfd0')];
+    // the square face, 9 x 9: enamel in a thin gold border
+    const face = (c, x, y) => {
+      c.rect(x, y, x + 8, y + 8, GOLD[1]);
+      c.row(y, x, x + 8, GOLD[2]);
+      c.col(x, y, y + 8, GOLD[2]);
+      c.row(y + 8, x + 1, x + 8, GOLD[0]);
+      c.col(x + 8, y + 1, y + 8, GOLD[0]);
+      for (let j = 1; j <= 7; j++) for (let i = 1; i <= 7; i++) c.set(x + i, y + j, i + j <= 6 ? GRN[2] : i + j >= 12 ? GRN[0] : GRN[1]);
+      dots(c, GRN[3], [x + 2, y + 3], [x + 3, y + 2]);
+      c.set(x + 2, y + 2, C.white);
+      c.set(x + 6, y + 6, GRN[1]);
+    };
+    // from the side: the face a thin plate, the post, the swivel bar
+    const profile = (c, x, y) => {
+      c.col(x, y, y + 8, GOLD[2]);
+      c.col(x + 1, y, y + 8, GOLD[0]);
+      c.set(x + 1, y, GOLD[1]);
+      c.rect(x + 2, y + 3, x + 6, y + 5, STEEL[2]);
+      c.row(y + 3, x + 2, x + 6, STEEL[4]);
+      c.row(y + 5, x + 2, x + 6, STEEL[0]);
+      c.rect(x + 7, y + 1, x + 8, y + 7, BAR[1]);
+      c.col(x + 7, y + 1, y + 7, BAR[2]);
+      c.set(x + 8, y + 7, BAR[0]);
+      c.set(x + 8, y + 1, BAR[0]);
+    };
+    add('cufflinks-enamel-pair', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      u: [27, 21],
+      sw: 15,
+      su: [21, 21],
+      f(c, used) {
+        if (!used) {
+          face(c, 3, 4);
+          face(c, 15, 4);
+          return;
+        }
+        // fastened through a folded shirt cuff
+        c.rect(2, 3, 18, 18, LIN[2]);
+        c.clear(2, 3);
+        c.clear(2, 18);
+        c.row(3, 3, 18, LIN[3]);
+        c.col(2, 4, 17, LIN[3]);
+        c.row(18, 3, 18, LIN[0]);
+        c.row(17, 3, 18, LIN[1]);
+        // the turned-back fold, its stitching, the gathers of the sleeve
+        c.row(6, 2, 18, LIN[1]);
+        c.row(7, 2, 18, LIN[3]);
+        for (let x = 4; x <= 17; x += 2) c.set(x, 15, LIN[1]);
+        for (let y = 8; y <= 14; y += 2) c.set(16, y, LIN[1]);
+        c.col(5, 8, 13, LIN[1]);
+        c.col(8, 9, 12, LIN[1]);
+        c.col(6, 8, 13, LIN[3]);
+        c.rect(13, 9, 14, 11, LIN[0]);
+        face(c, 15, 6);
+      },
+      s(c, used) {
+        if (!used) return profile(c, 3, 4);
+        // through the four thicknesses of the cuff
+        profile(c, 4, 6);
+        c.rect(6, 9, 13, 11, STEEL[2]);
+        c.row(9, 6, 13, STEEL[4]);
+        c.row(11, 6, 13, STEEL[0]);
+        c.rect(14, 7, 15, 13, BAR[1]);
+        c.col(14, 7, 13, BAR[2]);
+        c.clearRect(11, 7, 12, 13);
+        for (const x of [7, 10]) {
+          c.col(x, 3, 18, LIN[3]);
+          c.col(x + 1, 3, 18, LIN[1]);
+          c.set(x + 1, 18, LIN[0]);
+        }
+        c.row(3, 8, 9, LIN[2]);
+        c.row(2, 8, 10, LIN[3]);
+        c.set(7, 3, LIN[2]);
+      },
+    });
+  }
+
+  /* ---------- pocket hand warmer ---------- */
+  {
+    const TINC = hex('#8f9296'),
+      VENT = hex('#2a2a32'),
+      VELVET = hex('#8a4a44');
+    const warmer = (c, oy, glow) => {
+      const T = ramp(TINC, 0.2),
+        B = ramp(VELVET, 0.2);
+      B[3] = hex('#a0605a');
+      // the flat oval tin
+      c.rect(3, oy, 15, oy + 9, T[2]);
+      c.col(2, oy + 2, oy + 7, T[2]);
+      for (const [x, y] of [[3, 0], [3, 9], [4, 0], [4, 9], [3, 1], [3, 8]]) c.clear(x, oy + y);
+      relight(c, T, { lite: 0.3, hi: 0.8 });
+      c.row(oy + 1, 6, 11, T[4]);
+      c.row(oy + 8, 5, 15, T[0]);
+      // the pierced vents: two rows of holes round a middle slot
+      for (let x = 5; x <= 11; x += 2) {
+        c.set(x, oy + 3, glow ? C.flame : VENT);
+        c.set(x, oy + 6, glow ? C.flame : VENT);
+        c.set(x, oy + 4, glow ? hex('#a86a4a') : T[3]);
+      }
+      c.row(oy + 5, 6, 10, glow ? C.flameLight : VENT);
+      if (glow) {
+        c.set(6, oy + 5, C.flame);
+        c.set(10, oy + 5, C.flame);
+        c.row(oy + 7, 5, 11, hex('#9a7a6a'));
+      }
+      c.set(3, oy + 4, T[0]); // the catch
+      c.set(3, oy + 5, T[4]);
+      // the faded velvet bag it is half out of
+      c.poly([[12, oy - 1], [21, oy - 1], [24, oy + 2], [24, oy + 6], [21, oy + 9], [12, oy + 9]], B[2]);
+      relight(c, B, { lite: 0.3, hi: 0.85 });
+      c.col(12, oy - 1, oy + 9, B[4]);
+      c.col(13, oy, oy + 8, B[0]);
+      c.line(16, oy, 18, oy + 4, B[1]);
+      c.line(18, oy + 5, 16, oy + 8, B[1]);
+      c.line(21, oy + 1, 22, oy + 4, B[0]);
+      dots(c, B[4], [15, oy + 2], [19, oy + 2], [20, oy + 6], [16, oy + 6]);
+      // its drawstring
+      dots(c, hex('#c8bea3'), [23, oy + 3], [24, oy + 4], [23, oy + 5]);
+    };
+    const edge = (c, oy, glow) => {
+      const T = ramp(TINC, 0.2),
+        B = ramp(VELVET, 0.2);
+      c.rect(3, oy, 9, oy + 3, T[2]);
+      c.col(2, oy + 1, oy + 2, T[2]);
+      relight(c, T, { lite: 0.2 });
+      c.row(oy, 4, 8, T[4]);
+      c.row(oy + 2, 2, 9, glow ? C.flame : T[0]);
+      if (glow) dots(c, C.flameLight, [4, oy + 2], [6, oy + 2]);
+      c.row(oy + 3, 3, 9, T[1]);
+      c.rect(8, oy - 1, 14, oy + 3, B[2]);
+      c.col(15, oy, oy + 2, B[2]);
+      relight(c, B, { lite: 0.3 });
+      c.col(8, oy - 1, oy + 3, B[4]);
+      c.col(9, oy, oy + 3, B[0]);
+      c.set(15, oy + 1, hex('#c8bea3'));
+    };
+    const smoke = (c, x, y) => wire(c, [[x, y], [x - 1, y - 2], [x + 1, y - 4], [x, y - 6], [x + 1, y - 8]], (i) => (i % 3 === 1 ? hex('#b0ada6') : C.ash), null);
+    add('pocket-hand-warmer-tin', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      u: [27, 24],
+      sw: 18,
+      sh: 12,
+      su: [18, 21],
+      f: (c, used) => warmer(c, used ? 12 : 3, used),
+      s: (c, used) => edge(c, used ? 15 : 6, used),
+      after(c, view) {
+        if (view === 'used') smoke(c, 8, 9);
+        if (view === 'sideUsed') smoke(c, 5, 12);
+      },
+    });
+  }
+
+  /* ---------- hospital bracelet ---------- */
+  {
+    const mkW = () => [hex('#8e8a7c'), hex('#b0ab9c'), hex('#cfcabb'), hex('#dedacc'), hex('#f0ede2')],
+      RIMW = hex('#e8e5d8'),
+      INW = [hex('#77736a'), hex('#959084'), hex('#aaa598')],
+      BLUE = [hex('#566e7a'), hex('#7f9aa6'), hex('#b4c8d0')],
+      SLIP = hex('#f4f2ea');
+    const studAt = (c, x, y) => {
+      c.rect(x, y, x + 1, y + 1, BLUE[1]);
+      c.set(x, y, BLUE[2]);
+      c.set(x + 1, y + 1, BLUE[0]);
+    };
+    // the cut band lying flat, x0..x1, its left end curling up
+    const strip = (c, x0, x1, long) => {
+      const W = mkW();
+      c.rect(x0 + 2, 9, x1, 13, W[2]);
+      c.poly([[x0, 5], [x0 + 2, 5], [x0 + 4, 9], [x0 + 4, 13], [x0 + 2, 13], [x0, 8]], W[2]);
+      c.row(9, x0 + 4, x1, W[4]);
+      c.row(13, x0 + 3, x1, W[1]);
+      c.row(12, x0 + 4, x1, W[3]);
+      c.line(x0, 5, x0 + 2, 9, W[4]);
+      c.line(x0 + 1, 9, x0 + 2, 12, W[1]);
+      // snipped across: a slanting cut
+      c.clear(x1, 9);
+      c.clear(x1, 10);
+      c.clear(x1 - 1, 9);
+      c.clear(x0, 5);
+      if (long) {
+        for (const x of [x0 + 6, x0 + 9, x0 + 12]) c.set(x, 11, K);
+        c.rect(x0 + 15, 10, x0 + 26, 12, BLUE[2]);
+        c.rect(x0 + 16, 10, x0 + 25, 11, SLIP);
+        studAt(c, x1 - 5, 10);
+      } else {
+        c.set(x0 + 5, 11, K);
+        c.rect(x0 + 7, 10, x0 + 10, 12, BLUE[2]);
+        c.rect(x0 + 7, 10, x0 + 10, 11, SLIP);
+        studAt(c, x1 - 3, 10);
+      }
+    };
+    add('hospital-id-bracelet', {
+      res: 4,
+      w: 28,
+      h: 20,
+      need: 'side used sideUsed',
+      u: [40, 16],
+      sw: 12,
+      su: [20, 16],
+      f(c, used) {
+        if (used) return strip(c, 2, 37, true);
+        const W = mkW();
+        hoop(c, 13.5, 7, 11.5, 5, 5, { wall: W[2], rim: RIMW, inner: INW, th: 1.4 });
+        cyl(c, W, 2, 0, 25, 19);
+        over(c, 2, 10, 25, 17, (x, y, p) => (idx(W, p) >= 0 && !c.get(x, y + 1) ? W[Math.max(0, idx(W, p) - 1)] : null));
+        // the blank name slip under its window, the holes for the stud, the stud
+        c.rect(8, 12, 19, 16, BLUE[2]);
+        c.rect(9, 13, 18, 15, SLIP);
+        c.row(16, 8, 19, BLUE[1]);
+        dots(c, K, [4, 12], [6, 13]);
+        studAt(c, 22, 12);
+        c.col(21, 11, 15, W[1]);
+      },
+      s(c, used) {
+        if (used) return strip(c, 2, 16, false);
+        // edge-on: a thin band, the stud at the middle
+        const W = mkW();
+        c.rect(4, 2, 7, 17, W[2]);
+        c.col(4, 2, 17, W[4]);
+        c.col(5, 2, 17, W[3]);
+        c.col(7, 2, 17, W[1]);
+        c.clear(4, 2);
+        c.clear(7, 2);
+        c.clear(4, 17);
+        c.clear(7, 17);
+        dots(c, K, [5, 4], [5, 6]);
+        studAt(c, 5, 9);
+        c.rect(4, 12, 7, 16, BLUE[2]);
+        c.rect(5, 12, 6, 16, SLIP);
+        c.row(12, 4, 7, BLUE[1]);
+      },
+    });
+  }
+
+  /* ---------- beaded clutch bag ---------- */
+  {
+    const SIL = [hex('#5e6068'), hex('#777a84'), hex('#8e9096'), hex('#b0b2b6'), hex('#d2d4d6')],
+      JET = [hex('#16141c'), hex('#2e2c36'), hex('#4c4a58')],
+      BASE = hex('#010203'),
+      BARE = hex('#4a3a40'),
+      LINING = hex('#3a2a34');
+    // cover what is drawn in BASE with beads: chevrons of jet between rows of tarnished silver
+    const beads = (c, cy) =>
+      over(c, 0, 0, c.w - 1, c.h - 1, (x, y, p) => {
+        if (p !== BASE) return null;
+        const v = (((x + Math.abs(y - cy)) % 6) + 6) % 6;
+        if (v < 2) return (x + y) % 2 ? JET[1] : y < cy ? JET[2] : JET[0];
+        if (v === 2) return y <= cy ? SIL[4] : SIL[3];
+        return x + y > 8 + cy * 2 ? ((x + y) % 2 ? SIL[1] : SIL[2]) : (x + y) % 2 ? SIL[2] : SIL[3];
+      });
+    const frame = (c, x0, x1, y) => {
+      c.rect(x0, y, x1, y + 1, SIL[2]);
+      c.row(y, x0 + 1, x1 - 1, SIL[4]);
+      c.row(y + 1, x0, x1, SIL[1]);
+      dots(c, SIL[0], [x0 + 2, y + 1], [x1 - 2, y + 1]);
+    };
+    const body = (c, y) => {
+      c.poly([[3, y], [23, y], [24, y + 3], [24, y + 7], [22, y + 9], [4, y + 9], [2, y + 7], [2, y + 3]], BASE);
+      beads(c, y + 5);
+      // beads lost here and there
+      dots(c, BARE, [7, y + 7], [8, y + 7], [18, y + 2], [20, y + 6]);
+      c.row(y + 9, 4, 22, JET[0]);
+    };
+    add('clutch-bag-beaded', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'side used sideUsed',
+      u: [27, 24],
+      sw: 15,
+      su: [15, 21],
+      f(c, used) {
+        if (!used) {
+          body(c, 6);
+          frame(c, 3, 23, 4);
+          // the kiss clasp
+          c.rect(11, 2, 12, 3, SIL[3]);
+          c.rect(14, 2, 15, 3, SIL[3]);
+          c.set(11, 2, C.white);
+          c.set(14, 2, C.white);
+          c.set(13, 3, SIL[0]);
+          return;
+        }
+        // open: the far half of the frame lifted, the lining dark between
+        body(c, 12);
+        c.rect(4, 8, 22, 11, LINING);
+        c.row(8, 4, 22, hex('#241a22'));
+        frame(c, 4, 22, 6);
+        c.rect(12, 5, 13, 5, SIL[4]);
+        // a lipstick, a key, a folded note
+        c.rect(7, 5, 9, 10, hex('#b8963a'));
+        c.col(7, 5, 10, hex('#e0c66a'));
+        c.col(9, 5, 10, hex('#7a6226'));
+        c.rect(7, 2, 9, 4, hex('#9a2e2e'));
+        c.clear(9, 2);
+        c.set(7, 2, hex('#c45a50'));
+        c.set(7, 3, hex('#c45a50'));
+        c.set(9, 4, hex('#6a1c1c'));
+        c.rect(13, 2, 15, 4, C.brass);
+        c.set(14, 3, K);
+        c.set(13, 2, hex('#d0b25a'));
+        c.col(14, 5, 10, C.brass);
+        c.set(15, 8, C.brass);
+        c.set(15, 10, hex('#6a5220'));
+        c.poly([[18, 4], [21, 3], [22, 10], [18, 10]], C.paper);
+        c.col(18, 4, 10, hex('#e0d8c0'));
+        c.line(19, 6, 21, 5, hex('#8a8068'));
+        c.line(19, 8, 21, 7, hex('#8a8068'));
+        c.set(21, 3, hex('#a89e84'));
+        frame(c, 3, 23, 10);
+        c.rect(12, 9, 13, 9, SIL[4]);
+      },
+      s(c, used) {
+        const y = used ? 9 : 6;
+        // edge-on: thin, the beads running round the gusset
+        c.poly([[6, y], [8, y], [10, y + 3], [10, y + 7], [8, y + 9], [6, y + 9], [4, y + 7], [4, y + 3]], BASE);
+        beads(c, y + 5);
+        c.col(4, y + 3, y + 7, SIL[3]);
+        c.row(y + 9, 6, 8, JET[0]);
+        if (!used) {
+          c.rect(5, 4, 9, 5, SIL[2]);
+          c.row(4, 5, 9, SIL[4]);
+          c.row(5, 5, 9, SIL[1]);
+          c.rect(6, 2, 8, 3, SIL[3]);
+          c.set(6, 2, C.white);
+          c.set(7, 3, SIL[0]);
+          return;
+        }
+        // open: the two halves of the frame apart, a lipstick between
+        c.poly([[5, 9], [9, 9], [11, 5], [3, 5]], LINING);
+        c.line(5, 9, 3, 4, SIL[4]);
+        c.line(6, 9, 4, 4, SIL[1]);
+        c.line(9, 9, 11, 4, SIL[3]);
+        c.line(8, 9, 10, 4, SIL[1]);
+        dots(c, C.white, [3, 3], [11, 3]);
+        c.rect(6, 2, 8, 4, hex('#9a2e2e'));
+        c.set(6, 2, hex('#c45a50'));
+        c.clear(8, 2);
+        c.rect(6, 5, 8, 7, hex('#b8963a'));
+        c.col(6, 5, 7, hex('#e0c66a'));
       },
     });
   }
