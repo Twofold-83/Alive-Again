@@ -1,11 +1,11 @@
 /* The start screen: choose what to play, start or join a story, and come back here when leaving one. */
-import { h, $, day, toast } from '../core/dom.js';
+import { h, $, day, toast, download } from '../core/dom.js';
 import { remember, known, app, resetSession } from '../core/state.js';
 import { closeAll } from '../core/overlay.js';
 import { ask } from '../core/ask.js';
 import { connect, api } from '../core/net.js';
 import { audio } from '../core/audio.js';
-import { kept, initKept, savedGame, getPictures, syncWith, campaignEntry } from '../core/kept.js';
+import { kept, initKept, savedGame, getPictures, syncWith, campaignEntry, backupAll, backupCount, restoreAll } from '../core/kept.js';
 import { keepCampaignFile } from '../story/library.js';
 import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
@@ -222,6 +222,7 @@ function homeList(rows, what) {
 /** What a file of Twofold's is, in a few words (null: none of its files). */
 function fileKind(j) {
   if (!j || typeof j !== 'object') return null;
+  if (j.twofoldBackup) return 'a backup of everything';
   if (j.twofoldSave) return 'a saved game';
   if (j.twofoldCampaign || j.twofoldScenes || (Array.isArray(j.scenes) && !j.twofoldPlace)) return 'a campaign';
   if (j.twofoldRoom) return 'a room';
@@ -231,7 +232,11 @@ function fileKind(j) {
 }
 /** A file chosen in a list could not be used: said in the list itself, in plain words. */
 function fileTrouble(box, kind, want) {
-  const where = { 'a saved game': 'open it under Continue, “Load a save file…”', 'a campaign': 'open it under Prepare a campaign, “Open a file…”' };
+  const where = {
+    'a backup of everything': 'open it under Back up / restore',
+    'a saved game': 'open it under Continue, “Load a save file…”',
+    'a campaign': 'open it under Prepare a campaign, “Open a file…”',
+  };
   sayIn(
     box,
     !kind
@@ -487,6 +492,73 @@ async function savedGames() {
   showBox(box);
 }
 
+/** Back up / restore: everything this device keeps in one file, and that file brought back. */
+const LAST_BACKUP = 'tf.lastBackup';
+const things = (n) => `${n} ${n === 1 ? 'thing' : 'things'}`;
+async function backupBox() {
+  await initKept();
+  const box = $('#backupBox'),
+    last = Number(localStorage.getItem(LAST_BACKUP)) || 0,
+    count = Object.values(kept).reduce((n, l) => n + l.all().length, 0);
+  const file = h('input', {
+    type: 'file',
+    id: 'restoreFile',
+    accept: '.json,application/json',
+    hidden: true,
+    onchange: async () => {
+      const b = await readJson(file),
+        n = backupCount(b);
+      file.value = '';
+      if (n == null) return fileTrouble(box, fileKind(b), 'a backup of everything');
+      if (
+        !(await ask(
+          `Bring back this backup of ${whole(day(b.at))} (${things(n)})? Nothing on this device is deleted or replaced: only what is missing is added.`,
+          { yes: 'Bring it back' },
+        ))
+      )
+        return;
+      const got = await restoreAll(b, { settings: true });
+      if (got.failed) return sayIn(box, 'This device could not keep all of it — it may be full. What could be kept is kept.');
+      toast(
+        got.added
+          ? `${things(got.added)} brought back${got.had ? ` (${got.had} were here already)` : ''}`
+          : 'Everything in that backup is on this device already',
+      );
+      if (got.settings) return void setTimeout(() => location.reload(), 1200); // back into the stories still open: the page starts again
+      campaignChoice();
+      backupBox();
+    },
+  });
+  box.replaceChildren(
+    h(
+      'small',
+      { class: 'dim' },
+      'Your campaigns, rooms, cast, places, saved games, characters and drawings live in this browser. Clearing its “cookies and site data” deletes them. A backup file brings them all back — keep it somewhere safe, and do not share it: it also holds your seat in the stories still open.',
+    ),
+    h('p', { id: 'backupLast', class: 'small' }, `${things(count)} on this device · ${last ? 'last backup ' + whole(day(last)) : 'never backed up'}`),
+    h(
+      'button',
+      {
+        id: 'backupSave',
+        class: 'primary',
+        onclick: async () => {
+          const b = await backupAll(),
+            d = new Date(b.at),
+            stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          download(`Twofold backup ${stamp}.twofold-backup.json`, b);
+          localStorage.setItem(LAST_BACKUP, String(b.at));
+          toast(`Backup saved: ${things(backupCount(b))}`);
+          backupBox();
+        },
+      },
+      'Back up everything to a file',
+    ),
+    h('button', { id: 'backupLoad', onclick: () => file.click() }, 'Restore from a backup file…'),
+    file,
+  );
+  showBox(box);
+}
+
 export function boot() {
   const c = location.hash.slice(1).toUpperCase();
   if (!/^[A-Z]{5}$/.test(c)) return;
@@ -540,6 +612,7 @@ export function initHome() {
   };
   initKept().then(campaignChoice);
   $('#continueGame').onclick = () => ($('#savedGames').hidden ? savedGames() : ($('#savedGames').hidden = true));
+  $('#backupBtn').onclick = () => ($('#backupBox').hidden ? backupBox() : ($('#backupBox').hidden = true));
   $('#joinBtn').onclick = () => join(codeEl.value);
   /* a code pasted with a space, or a whole invite link, becomes the code (as long as a code, as typing allows) */
   codeEl.addEventListener('input', () => {

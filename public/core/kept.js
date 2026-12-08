@@ -428,6 +428,89 @@ export async function keptSafe() {
   }
 }
 
+/* ---------- a backup of everything: one file that brings it all back after the browser's data was cleared ---------- */
+/* what of this browser's own settings goes with it: who I am to the server (my seat in the stories still open), the
+ * stories I am in, my name, sound, screen filter, phone or computer, whether games keep themselves */
+const SETTINGS = ['tf.token', 'tf.rooms', 'tf.name', 'tf.vol', 'tf.muted', 'tf.look', 'tf.device', 'tf.keepGames', 'tf.showArrive'];
+/** Everything this device keeps, as one object: { twofoldBackup: 1, at, lists, pictures, meta, settings }. */
+export async function backupAll() {
+  await initKept();
+  const settings = {};
+  for (const k of SETTINGS) {
+    const v = localStorage.getItem(k);
+    if (v != null) settings[k] = v;
+  }
+  return {
+    twofoldBackup: 1,
+    at: Date.now(),
+    lists: Object.fromEntries(Object.keys(LISTS).map((l) => [l, mem[l].slice()])),
+    pictures: await getPictures([...picIds]),
+    meta: { working: meta.working || {}, synced: meta.synced || {} },
+    settings,
+  };
+}
+/** How many things a backup holds (null: it is no backup). */
+export function backupCount(b) {
+  if (!b || b.twofoldBackup !== 1 || !b.lists || typeof b.lists !== 'object') return null;
+  return Object.keys(LISTS).reduce((n, l) => n + (Array.isArray(b.lists[l]) ? b.lists[l].length : 0), 0);
+}
+/** Bring a backup back. Nothing on this device is deleted or replaced: what it lacks is added (`settings`: the
+ * browser's settings too — on the start screen only, never inside a story). Answers { added, had, failed, settings }:
+ * `settings` true when this browser's seat in the stories was brought back (the page must start again to use it). */
+export async function restoreAll(b, { settings = false } = {}) {
+  await initKept();
+  const out = { added: 0, had: 0, failed: false, settings: false };
+  if (backupCount(b) == null) return out;
+  /* the pictures first, so no item is ever kept without the pictures it uses */
+  const pics = (Array.isArray(b.pictures) ? b.pictures : []).filter(
+    (p) => p && typeof p.id === 'string' && typeof p.data === 'string' && !picIds.has(p.id),
+  );
+  for (let i = 0; i < pics.length; i += 50) if (!(await keepPictures(pics.slice(i, i + 50), 'the backup’s pictures'))) out.failed = true;
+  if (out.failed) return out;
+  for (const l of Object.keys(LISTS)) {
+    const key = LISTS[l],
+      have = new Set(mem[l].map((x) => x[key])),
+      items = (Array.isArray(b.lists[l]) ? b.lists[l] : []).filter((x) => x && typeof x === 'object' && x[key] != null);
+    const missing = items.filter((x) => !have.has(x[key]));
+    out.had += items.length - missing.length;
+    if (!missing.length) continue;
+    /* what was on this device stays in front; what comes back goes after it, in the backup's order */
+    if (await kept[l].set([...mem[l], ...missing])) out.added += missing.length;
+    else out.failed = true;
+  }
+  /* which campaign each story was working on, for the stories this device knows nothing about */
+  for (const part of ['working', 'synced']) {
+    const from = (b.meta && b.meta[part]) || {},
+      add = Object.fromEntries(Object.entries(from).filter(([code]) => !(meta[part] || {})[code]));
+    if (!Object.keys(add).length) continue;
+    meta[part] = { ...add, ...(meta[part] || {}) };
+    await back.metaPut(part, meta[part]).catch(() => {});
+    tell('meta');
+  }
+  if (settings && b.settings && typeof b.settings === 'object') {
+    let rooms = [];
+    try {
+      rooms = JSON.parse(localStorage.getItem('tf.rooms') || '[]');
+    } catch {
+      /* none */
+    }
+    /* the seat in the stories: only on a browser that is in no story yet (a cleared one), never over another's */
+    const fresh = !Array.isArray(rooms) || !rooms.length;
+    for (const k of SETTINGS) {
+      const v = b.settings[k];
+      if (typeof v !== 'string') continue;
+      if (k === 'tf.token' || k === 'tf.rooms') {
+        if (fresh && localStorage.getItem(k) !== v) {
+          localStorage.setItem(k, v);
+          out.settings = true;
+        }
+      } else if (localStorage.getItem(k) == null) localStorage.setItem(k, v);
+    }
+  }
+  version++;
+  return out;
+}
+
 /* ---------- what the first version kept, brought in once ---------- */
 function oldList(key) {
   try {

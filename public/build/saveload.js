@@ -20,7 +20,19 @@
 import { h, $, rid, download, day, fill, dropToast } from '../core/dom.js';
 import { renderStage, dropStage } from '../stage/render.js';
 import { glyphNode } from '../core/picture.js';
-import { kept, keptSpace, keptSafe, keptWhere, getPictures, savedGame, campaignEntry, freeName } from '../core/kept.js';
+import {
+  kept,
+  keptSpace,
+  keptSafe,
+  keptWhere,
+  getPictures,
+  savedGame,
+  campaignEntry,
+  freeName,
+  backupAll,
+  backupCount,
+  restoreAll,
+} from '../core/kept.js';
 import { keepRoom, keepCast, keepPlace, keepGame, keepFromFile, keepCampaignFile, filePictures } from '../story/library.js';
 import { segButtons, note, toggle } from '../story/screens/ui.js';
 import { keptRow } from './overlay.js';
@@ -1208,6 +1220,7 @@ function gamesTab() {
 function readFile(j, fname) {
   const base = fname.replace(/\..*$/, '') || 'From a file',
     assets = cleanAssets(j && j.assets);
+  if (backupCount(j) != null) return { kind: 'a backup of everything', list: '', name: base, about: plural(backupCount(j), 'thing'), backup: j };
   if (
     j &&
     (j.twofoldCampaign === 2 ||
@@ -1291,6 +1304,19 @@ function filesTab() {
   });
   const add = async (andLoad) => {
     const g = SL.file;
+    if (g.backup) {
+      /* nothing is replaced: only what this device lacks is added */
+      const got = await restoreAll(g.backup);
+      SL.file = null;
+      SL.c.toast(
+        got.failed
+          ? 'This device could not keep all of it — it may be full'
+          : got.added
+            ? `${plural(got.added, 'thing')} brought back`
+            : 'Everything in that backup is on this device already',
+      );
+      return drawBody();
+    }
     named(
       g.list,
       g.name,
@@ -1325,6 +1351,19 @@ function filesTab() {
         'div',
         { class: 'col' },
         btn('This campaign', () => SL.c.campaignFile(null), { id: 'expCampaign' }),
+        btn(
+          'Everything on this device (a backup)',
+          async () => {
+            const b = await backupAll();
+            download(fileName('Twofold backup ' + new Date(b.at).toISOString().slice(0, 10), 'twofold-backup'), b);
+            localStorage.setItem('tf.lastBackup', String(b.at));
+            SL.c.toast(`Backup saved: ${plural(backupCount(b), 'thing')}`);
+          },
+          {
+            id: 'expBackup',
+            title: 'Your whole library in one file: bring it back on the start screen, Back up / restore, if this browser’s data is ever cleared',
+          },
+        ),
         btn('This game', () => SL.c.saveGame(gameName(S) || camp.name, true).catch((e) => SL.c.toast(e.message)), { id: 'expGame' }),
         btn(
           'This stage as a room',
