@@ -106,3 +106,19 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
   and a yew bow. They stand **upright with the grip at the foot**, not diagonally: the ways of holding
   (`HOLDS` in `public/shared/scene-model.js`) turn an upright thing — "forward" lays a sword or a gun ahead, so a
   gun stands on its breech with its grip to the right. Draw any further weapon the same way.
+
+## 6. Old icons still blown up to double size (about 320)
+
+The creatures and large things of the first 16 x 16 library that were never drawn at paper-doll scale are shown
+doubled (32 x 32) and look blocky: `monsters` 66, `animals` 44, `creatures` 104, `buildings` 32, `city` 53 and a
+few in `adventure`, `play`, `outdoors`, `tools`, `items`, `meals`, `tech`. They are no longer offered in the
+library but the dungeon and old stories still show them. Redraw each under its own slug in a file
+`tools/big/_lo-<name>.js` (picked up by `tools/big/lo.js`); `make-big` prints how many are still doubled.
+
+- [ ] monsters (`_lo-monsters.js`)
+- [ ] animals (`_lo-animals.js`)
+- [ ] creatures (`_lo-creatures-a.js`, `_lo-creatures-b.js`)
+- [ ] buildings (`_lo-buildings.js`)
+- [ ] city things and the few others (`_lo-city.js`)
+
+After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.
