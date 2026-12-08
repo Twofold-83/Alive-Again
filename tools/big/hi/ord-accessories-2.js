@@ -149,13 +149,45 @@ module.exports = (kit) => {
     BR = ramp(C.brass, 0.15),
     STEEL = [hex('#3e4048'), hex('#5e616c'), hex('#8b8e98'), hex('#b4b8bc'), hex('#dcdfdc')],
     PEARL = hex('#ddd8c8');
-  /** Little arcs of sound, opening to the right (dir 1) or the left (-1), drawn after the outline. */
-  const arcs = (c, x, y, dir = 1, n = 2) => {
-    for (let i = 0; i < n; i++) {
-      const r = 2 + i * 2,
-        px = x + dir * i * 3;
-      wire(c, [[px, y - r], [px + dir, y - r + 1], [px + dir, y + r - 1], [px, y + r]], SOUND);
-    }
+  /** Arcs of sound round cx, cy, facing the way deg points (0 = right, -90 = up), drawn after the outline. */
+  const soundArcs = (c, cx, cy, deg, radii, spread = 22) =>
+    radii.forEach((R, i) => {
+      const s = spread - i * 3;
+      wire(
+        c,
+        [-s, 0, s].map((d) => {
+          const a = ((deg + d) * Math.PI) / 180;
+          return [Math.round(cx + R * Math.cos(a)), Math.round(cy + R * Math.sin(a))];
+        }),
+        SOUND,
+      );
+    });
+  /** A band standing in a ring, seen from just above: the far wall's inside, the rim, the near wall (tall).
+   *  o: wall, rim, inner [dark, mid, light], floor (colour, or nothing: see through), gap (half the opening at the back), th. */
+  const hoop = (c, cx, cy, rx, ry, tall, o) => {
+    const { wall, rim, inner, floor = null, gap = 0, th = 1.5 } = o,
+      hx = rx - th,
+      hy = ry - th * 0.9,
+      inE = (x, y, a, b) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1;
+    for (let y = 0; y < c.h; y++)
+      for (let x = 0; x < c.w; x++) {
+        const back = gap && Math.abs(x - cx) < gap && y < cy;
+        if (inE(x, y, hx, hy)) {
+          if (back) continue;
+          if (inE(x, y - tall, hx, hy)) {
+            if (floor) c.set(x, y, floor);
+            continue;
+          }
+          const t = (x - cx) / rx;
+          c.set(x, y, t < -0.45 ? inner[2] : t > 0.5 ? inner[0] : inner[1]);
+        } else if (inE(x, y, rx, ry) && y < cy) {
+          if (!back) c.set(x, y, rim);
+        } else {
+          let w = false;
+          for (let k = 0; k <= tall; k++) if (inE(x, y - k, rx, ry)) w = true;
+          if (w) c.set(x, y, inE(x, y - 1, hx, hy) ? rim : wall);
+        }
+      }
   };
 
   /* ---------- motoring goggles ---------- */
@@ -237,33 +269,29 @@ module.exports = (kit) => {
   /* ---------- ear trumpet ---------- */
   {
     const J = [hex('#121118'), hex('#1e1c24'), hex('#34323c'), hex('#55535f'), hex('#8a8894')];
-    // the long side: earpiece at the left (2, 7), bell at the right
-    const horn = (c) => {
-      const T = J.slice();
-      c.poly([[5, 6], [16, 5], [21, 2], [22, 2], [22, 12], [21, 12], [16, 9], [5, 8]], T[2]);
-      relight(c, T, { lx: 0.1, ly: 1, hi: 0.7, lite: 0.2, dark: -0.3, deep: -0.8 });
-      // the gloss along the top, the soldered seam below
-      c.line(7, 6, 15, 5, T[4]);
-      c.line(16, 5, 19, 3, T[3]);
-      // a dent, and a line of gilt
-      dots(c, T[0], [10, 6], [11, 6], [11, 7]);
-      dots(c, T[4], [12, 7], [11, 8]);
-      c.col(17, 5, 9, BR[2]);
-      c.set(17, 5, BR[4]);
-      c.set(17, 9, BR[0]);
-      // the mouth of the bell, turned a little toward us
-      ell(c, 22, 7, 2.5, 5.4, T[3]);
-      ell(c, 22.3, 7, 1.6, 4.4, T[0]);
-      dots(c, T[4], [20, 4], [20, 5], [21, 3]);
-      dots(c, T[1], [23, 9], [23, 8], [22, 10]);
-      // the brass earpiece
-      c.rect(3, 6, 5, 8, BR[2]);
-      c.col(2, 5, 9, BR[3]);
-      c.set(2, 5, BR[4]);
-      c.row(6, 3, 5, BR[4]);
-      c.row(8, 3, 5, BR[1]);
-      c.set(2, 9, BR[1]);
-      c.col(6, 6, 8, BR[0]);
+    // the long side, from the earpiece at x0, y0 to the middle of the bell's mouth at x1, y1
+    const horn = (c, x0, y0, x1, y1) => {
+      const len = Math.hypot(x1 - x0, y1 - y0),
+        ux = (x1 - x0) / len,
+        uy = (y1 - y0) / len;
+      for (let y = 0; y < c.h; y++)
+        for (let x = 0; x < c.w; x++) {
+          const rx = x - x0,
+            ry = y - y0,
+            t = rx * ux + ry * uy,
+            d = -rx * uy + ry * ux,
+            hw = t < -0.5 || t > len ? -1 : t < 1 ? 2.4 : t < 3.5 ? 1.5 : t < 13 ? 1.5 + (t - 3.5) * 0.06 : 2.1 + ((t - 13) / (len - 13)) ** 1.6 * 3.3;
+          if (((t - len - 0.4) / 1.5) ** 2 + (d / 4.3) ** 2 <= 1) c.set(x, y, J[0]);
+          else if (((t - len) / 2.5) ** 2 + (d / 5.4) ** 2 <= 1) c.set(x, y, d < -2 && t < len ? J[4] : d > 2.5 ? J[1] : J[3]);
+          else if (hw > 0 && Math.abs(d) <= hw + 0.25) {
+            const nd = d / hw;
+            if (t < 3.5) c.set(x, y, t > 2.6 ? BR[0] : nd < -0.4 ? BR[4] : nd > 0.5 ? BR[1] : BR[2]);
+            else if (Math.abs(t - 15) < 0.5) c.set(x, y, nd < -0.4 ? BR[4] : nd > 0.5 ? BR[0] : BR[2]); // a line of gilt
+            else if (Math.abs(t - 9) < 1 && nd < -0.3) c.set(x, y, J[0]); // the dent
+            else if (Math.abs(t - 10.5) < 0.6 && nd < 0.3) c.set(x, y, J[4]);
+            else c.set(x, y, nd < -0.75 ? J[3] : nd < -0.3 ? (t < 14 ? J[4] : J[3]) : nd < 0.35 ? J[2] : nd < 0.75 ? J[1] : J[0]);
+          }
+        }
     };
     const bell = (c) => {
       const T = J.slice();
@@ -292,20 +320,14 @@ module.exports = (kit) => {
       sw: 15,
       su: [21, 15],
       f(c, used) {
-        if (!used) return horn(c);
-        turned(c, 27, 15, -27, 2, 7, 4, 17, horn);
+        if (!used) return horn(c, 2, 7, 22, 7);
+        horn(c, 4, 16, 21.8, 7.9);
       },
       s: (c) => bell(c),
       after(c, view) {
-        // the curl of sound going in
-        if (view === 'used') {
-          wire(c, [[30, 2], [28, 2], [27, 4], [28, 6], [30, 6], [30, 4]], SOUND);
-          wire(c, [[29, 10], [30, 11]], SOUND);
-        }
-        if (view === 'sideUsed') {
-          wire(c, [[18, 3], [16, 3], [15, 5], [16, 7], [18, 7], [18, 5]], SOUND);
-          wire(c, [[16, 10], [17, 11]], SOUND);
-        }
+        // sound going in
+        if (view === 'used') soundArcs(c, 21, 8, -27, [6.5, 10]);
+        if (view === 'sideUsed') soundArcs(c, 7, 7, 0, [8.5, 12], 24);
       },
     });
   }
@@ -440,7 +462,7 @@ module.exports = (kit) => {
   /* ---------- paisley cravat ---------- */
   {
     const WINE = hex('#7a3040'),
-      G = hex('#b09448'),
+      G = hex('#b89c4c'),
       GD = hex('#8a6c30');
     // a paisley drop: a gold bud with a curled tail
     const drop = (c, x, y, flip) => {
@@ -485,49 +507,43 @@ module.exports = (kit) => {
           drop(c, 24, 9, true);
           drop(c, 27, 6);
           drop(c, 32, 9);
-          drop(c, 7, 10, true);
           // the pin lying beside it
-          c.line(37, 11, 40, 12, STEEL[2]);
+          c.line(38, 11, 40, 12, STEEL[2]);
           c.set(40, 12, STEEL[4]);
-          pin(c, 35, 10);
+          pin(c, 36, 10);
           return;
         }
-        const Wb = ramp(mix(WINE, 0.85), 0.2),
-          W2 = ramp(mix(WINE, 0.8), 0.25),
+        const Wb = ramp(mix(WINE, 0.82), 0.2),
+          W2 = ramp(mix(WINE, 0.74), 0.25),
           W1 = ramp(WINE, 0.2),
-          Wk = ramp(mix(WINE, 1.08), 0.15);
-        // the band round the neck
-        c.poly([[2, 2], [15, 2], [15, 4], [12, 6], [5, 6], [2, 4]], Wb[2]);
+          Wk = ramp(mix(WINE, 1.12), 0.15);
+        // the band round the neck, rising at both sides
+        c.poly([[2, 2], [5, 3], [12, 3], [15, 2], [15, 4], [12, 6], [5, 6], [2, 4]], Wb[2]);
         relight(c, Wb);
-        // the end behind, then the end in front
-        c.poly([[8, 8], [13, 8], [15, 19], [10, 21]], W2[2]);
-        relight(c, W2, { lite: 0.5 });
-        c.poly([[4, 8], [10, 8], [11, 19], [7, 21], [2, 18]], W1[2]);
+        // the end behind (shorter), then the end in front
+        c.poly([[9, 8], [13, 8], [15, 15], [14, 18], [10, 17]], W2[2]);
+        relight(c, W2, { lite: 0.6, hi: 2 });
+        c.poly([[5, 8], [10, 8], [11, 18], [7, 21], [3, 18]], W1[2]);
         relight(c, W1, { lite: 0.25 });
-        c.line(11, 9, 12, 19, W2[0]);
-        // folds falling from the knot
-        c.line(6, 9, 5, 17, W1[1]);
-        c.line(8, 9, 8, 15, W1[0]);
-        c.line(7, 9, 7, 13, W1[4]);
-        c.line(13, 9, 14, 17, W2[1]);
-        // the knot
-        c.rect(5, 3, 12, 8, Wk[2]);
-        dots(c, Wb[1], [5, 3], [12, 3]);
-        c.clear(5, 8);
-        c.clear(12, 8);
+        // the front end's shadow on the one behind, folds falling from the knot
+        c.line(11, 9, 12, 17, W2[0]);
+        c.line(7, 9, 6, 16, W1[1]);
+        c.line(8, 9, 8, 14, W1[0]);
+        c.line(6, 9, 5, 15, W1[4]);
+        c.line(13, 9, 14, 15, W2[1]);
+        // the knot: wider above, pulled tight below
+        c.poly([[5, 3], [12, 3], [11, 8], [6, 8]], Wk[2]);
         relight(c, Wk, { hi: 0.7 });
         c.row(8, 6, 11, Wk[0]);
+        c.col(12, 3, 4, Wk[0]);
         c.line(6, 4, 7, 7, Wk[1]);
-        c.line(11, 4, 10, 7, Wk[1]);
         drop(c, 3, 3);
         drop(c, 14, 3, true);
-        drop(c, 4, 12);
-        drop(c, 9, 12, true);
-        drop(c, 5, 17);
-        drop(c, 9, 17);
-        drop(c, 13, 13);
-        drop(c, 13, 18, true);
-        drop(c, 7, 20);
+        drop(c, 5, 12);
+        drop(c, 9, 15, true);
+        drop(c, 6, 18);
+        drop(c, 13, 12);
+        drop(c, 13, 16, true);
         pin(c, 8, 5);
         c.set(10, 7, Wk[0]);
       },
@@ -548,9 +564,9 @@ module.exports = (kit) => {
         // the band going back, the knot in profile, the ends hanging thin
         c.rect(6, 2, 9, 5, Wb[2]);
         relight(c, Wb);
-        c.col(8, 9, 19, Wb[1]);
-        c.col(7, 9, 19, Wb[2]);
-        c.poly([[3, 9], [6, 9], [7, 21], [4, 20]], W[2]);
+        c.col(8, 9, 17, Wb[1]);
+        c.col(7, 9, 18, Wb[2]);
+        c.poly([[3, 9], [6, 9], [7, 19], [5, 21], [4, 19]], W[2]);
         ell(c, 5, 5.5, 3, 3.6, W[2]);
         relight(c, W, { lite: 0.3 });
         c.row(9, 3, 7, W[0]);
@@ -568,6 +584,7 @@ module.exports = (kit) => {
     const mk = () => [hex('#8e8870'), hex('#b4ae96'), hex('#d4d0c2'), hex('#e3e0d4'), hex('#f2f0e6')];
     const YEL = hex('#c2b890'),
       YELD = hex('#a09670'),
+      RIM = hex('#ecead8'),
       IN = [hex('#6e6a5c'), hex('#8e8a78'), hex('#aaa692')];
     // the brass stud lying loose: two discs on a short post
     const stud = (c, x, y) => {
@@ -577,40 +594,20 @@ module.exports = (kit) => {
       c.row(y + 2, x, x + 2, BR[4]);
       c.row(y + 3, x + 1, x + 3, BR[0]);
     };
-    // the band seen from just above: a ring (gap 0) or sprung open at the back (gap: half its width there)
+    // the band seen from just above: a ring (gap 0) or sprung open at the back
     const band = (c, cx, cy, rx, ry, tall, gap) => {
       const W = mk();
-      const inE = (x, y, a, b) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1;
-      for (let y = 0; y < c.h; y++)
-        for (let x = 0; x < c.w; x++) {
-          const top = inE(x, y, rx, ry),
-            hole = inE(x, y, rx - 1.6, ry - 1.4);
-          let wall = false;
-          for (let k = 0; k <= tall; k++) if (inE(x, y - k, rx, ry)) wall = true;
-          const back = gap && Math.abs(x - cx) < gap;
-          if (hole) {
-            // the inside of the far wall
-            if (back || (gap && !inE(x, y - tall + 1, rx - 1.6, ry - 1.4) && y > cy)) continue;
-            const t = (x - cx) / rx;
-            c.set(x, y, y > cy + ry * 0.35 ? IN[0] : t < -0.5 ? IN[2] : t > 0.55 ? IN[0] : IN[1]);
-          } else if (top && y < cy) {
-            if (!back) c.set(x, y, YEL);
-          } else if (wall) c.set(x, y, W[2]);
-        }
+      hoop(c, cx, cy, rx, ry, tall, { wall: W[2], rim: RIM, inner: IN, floor: gap ? null : hex('#2c2a30'), gap, th: 1.6 });
       cyl(c, W, cx - rx, 0, cx + rx, c.h - 1);
       // yellowed along both edges
-      for (let x = 0; x < c.w; x++) {
-        let last = -1;
+      over(c, 0, 0, c.w - 1, Math.floor(cy), (x, y, p) => (p === RIM && !c.get(x, y - 1) ? YEL : null));
+      for (let x = 0; x < c.w; x++)
         for (let y = c.h - 1; y >= 0; y--)
           if (idx(W, c.get(x, y)) >= 0) {
-            last = y;
+            c.set(x, y, idx(W, c.get(x, y)) < 2 ? YELD : YEL);
+            if (x % 5 === 2 && idx(W, c.get(x, y - 1)) >= 2) c.set(x, y - 1, YEL);
             break;
           }
-        if (last >= 0) {
-          c.set(x, last, idx(W, c.get(x, last)) < 2 ? YELD : YEL);
-          if (x % 5 === 2 && idx(W, c.get(x, last - 1)) >= 2) c.set(x, last - 1, YEL);
-        }
-      }
       return W;
     };
     add('clerical-collar', {
@@ -623,23 +620,26 @@ module.exports = (kit) => {
       su: [36, 16],
       f(c, used) {
         if (!used) {
-          const W = band(c, 13.5, 8.5, 11.5, 5, 8, 0);
+          const W = band(c, 13.5, 9.5, 11.5, 6, 6, 0);
           // where the ends lap at the back, and the stud through them
-          c.col(16, 5, 8, IN[0]);
+          c.col(16, 5, 9, IN[0]);
           c.rect(13, 2, 14, 4, BR[2]);
           c.set(13, 2, BR[4]);
           c.set(14, 4, BR[0]);
           c.rect(13, 6, 14, 7, BR[1]);
           c.set(13, 6, BR[3]);
           // a hairline crack in the celluloid
-          c.line(19, 14, 20, 18, W[0]);
+          c.line(19, 16, 20, 19, W[0]);
           return;
         }
-        const W = band(c, 17.5, 8.5, 15.5, 5, 8, 6);
+        const W = band(c, 17.5, 9.5, 15.5, 6.5, 5, 7);
         // the two ends, each with its stud hole
-        for (const x of [11, 12, 23, 24]) c.col(x, 4, 5, x < 17 ? W[4] : W[3]);
-        dots(c, K, [9, 5], [26, 5]);
-        c.line(25, 15, 26, 19, W[0]);
+        for (const x of [10, 25]) {
+          c.col(x, 3, 4, RIM);
+          c.col(x, 5, 8, x < 17 ? IN[2] : IN[0]);
+        }
+        dots(c, K, [8, 6], [27, 6]);
+        c.line(25, 16, 26, 19, W[0]);
         stud(c, 38, 18);
       },
       s(c, used) {
@@ -647,7 +647,6 @@ module.exports = (kit) => {
           x1 = used ? 29 : 23;
         // level and edge-on: the band, rounded away at both ends
         c.rect(2, 4, x1, 13, W[2]);
-        dots(c, null);
         c.clear(2, 4);
         c.clear(2, 13);
         c.clear(x1, 4);
@@ -668,6 +667,396 @@ module.exports = (kit) => {
           c.col(x1 - 1, 5, 12, W[1]);
           c.rect(x1 - 4, 8, x1 - 3, 9, K);
           stud(c, 31, 10);
+        }
+      },
+    });
+  }
+
+  /* ---------- velvet choker with a cameo ---------- */
+  {
+    const mkV = () => [hex('#121016'), hex('#1e1b24'), hex('#34323c'), hex('#55525e'), hex('#807d8c')];
+    const VRIM = hex('#4a4753'),
+      PINK = hex('#c49a94'),
+      PINKD = hex('#a27872'),
+      SHELL = hex('#ddd0c0'),
+      SHELLL = hex('#f2ebe0'),
+      GOLD = [hex('#7a6226'), C.gold, hex('#e0c66a')],
+      GLASS = [hex('#7f9aa2'), hex('#9ebcc2'), hex('#d4e2e0')],
+      HAIR = [hex('#4a2f22'), hex('#6a4630'), hex('#8c6240')];
+    const art = (c, x, y, rows, pal) => rows.forEach((r, j) => [...r].forEach((ch, i) => pal[ch] && c.get(x + i, y + j) && c.set(x + i, y + j, pal[ch])));
+    // the cameo in its gold rim; back: the lock of hair under glass
+    const cameo = (c, cx, cy, back) => {
+      ell(c, cx, cy, 3.7, 4.7, GOLD[1]);
+      over(c, cx - 4, cy - 5, cx + 4, cy + 5, (x, y, p) => (p !== GOLD[1] ? null : x - cx + (y - cy) < -2.4 ? GOLD[2] : x - cx + (y - cy) > 2.6 ? GOLD[0] : null));
+      ell(c, cx, cy, 2.7, 3.7, back ? GLASS[1] : PINK);
+      const x = Math.round(cx - 2.5),
+        y = Math.round(cy - 3.5);
+      if (!back) {
+        over(c, x, y, x + 5, y + 7, (i, j, p) => (p === PINK && i - cx + (j - cy) > 2 ? PINKD : null));
+        // a woman in profile, looking left: brow, nose, chin, the hair in a knot behind
+        art(c, x, y, ['..hh..', '.fhhh.', 'ffhhhh', '.ffhh.', '.ffh..', '..ff..', '.ffff.', '..ff..'], { f: SHELLL, h: SHELL });
+      } else {
+        over(c, x, y, x + 5, y + 7, (i, j, p) => (p === GLASS[1] && i - cx + (j - cy) > 2 ? GLASS[0] : null));
+        art(c, x, y, ['......', '..bB..', '.b..b.', '.d..B.', '.bd.b.', '..bbd.', '...b..', '......'], { b: HAIR[1], B: HAIR[2], d: HAIR[0] });
+        c.set(x + 1, y + 1, GLASS[2]);
+        c.set(x + 2, y, GLASS[2]);
+      }
+    };
+    add('velvet-choker-cameo', {
+      res: 4,
+      w: 28,
+      h: 24,
+      need: 'side used sideUsed',
+      sh: 16,
+      f(c, used) {
+        const V = mkV();
+        hoop(c, 13.5, 9.5, 11.5, 7, 4, { wall: V[2], rim: VRIM, inner: [V[0], V[1], V[1]], th: 1.5 });
+        cyl(c, V, 2, 0, 25, 23);
+        // velvet worn shiny along the folds
+        over(c, 2, 14, 25, 21, (x, y, p) => (idx(V, p) >= 0 && x % 6 === 4 && idx(V, p) < 4 ? V[idx(V, p) + 1] : null));
+        over(c, 2, 12, 25, 21, (x, y, p) => (idx(V, p) >= 0 && !idx(V, c.get(x, y + 1)) >= 0 && !c.get(x, y + 1) ? V[0] : null));
+        // the hook and eye at the back
+        dots(c, STEEL[3], [13, 2], [14, 3]);
+        cameo(c, 13.5, 16.5, used);
+      },
+      s(c, used) {
+        const V = mkV();
+        // level and edge-on: the ribbon, the cameo at the front a thin oval
+        c.rect(4, 9, 25, 12, V[2]);
+        c.clear(25, 9);
+        c.clear(25, 12);
+        cyl(c, V, 0, 0, 25, 15);
+        c.row(9, 5, 24, VRIM);
+        c.row(12, 4, 24, V[0]);
+        dots(c, V[4], [8, 10], [9, 10], [15, 11]);
+        dots(c, STEEL[3], [25, 10], [25, 11]);
+        ell(c, 3.5, 9, 1.6, 4.6, GOLD[1]);
+        c.col(2, 6, 11, GOLD[2]);
+        c.col(4, 7, 12, GOLD[0]);
+        c.col(3, 7, 11, used ? GLASS[1] : PINK);
+        c.set(3, 7, used ? GLASS[2] : SHELLL);
+        c.set(3, 9, used ? HAIR[1] : SHELL);
+        c.set(3, 10, used ? HAIR[1] : SHELL);
+      },
+    });
+  }
+
+  /* ---------- amber bead necklace ---------- */
+  {
+    const AM = [hex('#5e3a16'), hex('#9a6426'), hex('#c08a3a'), hex('#d2a04e'), hex('#f0d088')],
+      THREAD = hex('#8a7a5e'),
+      BUG = hex('#2a1a10');
+    // a bead with its glint: 3 x 3 (or 2 x 2 small), tone 0 honey, 1 darker
+    const bead = (c, x, y, tone = 0, small = false) => {
+      const m = tone ? AM[1] : AM[2];
+      if (small) {
+        c.rect(x, y, x + 1, y + 1, m);
+        c.set(x, y, tone ? AM[3] : AM[4]);
+        c.set(x + 1, y + 1, AM[0]);
+        return;
+      }
+      c.rect(x, y, x + 2, y + 2, m);
+      c.set(x, y, tone ? AM[3] : AM[4]);
+      c.set(x + 1, y, tone ? AM[2] : AM[3]);
+      c.set(x, y + 1, tone ? AM[2] : AM[3]);
+      c.set(x + 2, y + 2, AM[0]);
+      c.set(x + 1, y + 2, tone ? AM[0] : AM[1]);
+      c.set(x + 2, y + 1, tone ? AM[0] : AM[1]);
+    };
+    // the big bead, an insect caught in it
+    const big = (c, x, y) => {
+      ell(c, x + 2, y + 2, 2.5, 2.5, AM[2]);
+      dots(c, AM[3], [x + 1, y], [x + 2, y], [x, y + 1], [x, y + 2], [x + 2, y + 1]);
+      dots(c, AM[4], [x + 1, y + 1]);
+      dots(c, AM[1], [x + 4, y + 2], [x + 4, y + 3], [x + 3, y + 4], [x + 2, y + 4], [x + 1, y + 4]);
+      dots(c, AM[0], [x + 3, y + 4], [x + 4, y + 3]);
+      dots(c, BUG, [x + 2, y + 2], [x + 3, y + 3], [x + 3, y + 2]);
+      dots(c, hex('#6a4420'), [x + 1, y + 3], [x + 3, y + 1]);
+    };
+    add('amber-bead-necklace', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [39, 12],
+      sw: 9,
+      su: [24, 12],
+      f(c, used) {
+        if (used) {
+          // the thread snapped: beads rolled away over the ground
+          bead(c, 2, 7);
+          bead(c, 8, 7, 1);
+          bead(c, 13, 7, 0, false);
+          big(c, 18, 5);
+          bead(c, 25, 7, 1);
+          bead(c, 28, 7);
+          bead(c, 34, 7, 0);
+          bead(c, 31, 4, 1, true);
+          bead(c, 5, 4, 0, true);
+          return;
+        }
+        // hanging in a loop: small beads at the nape, bigger toward the big one at the bottom
+        const N = 16;
+        for (let i = N / 2; i >= 1; i--)
+          for (const sgn of i === N / 2 ? [1] : [-1, 1]) {
+            const a = (i / N) * Math.PI * 2,
+              x = 10 + sgn * 6.6 * Math.sin(a),
+              y = 11.6 + 8.6 * Math.cos(a);
+            if (i >= 7) bead(c, Math.round(x - 0.5), Math.round(y - 0.5), i % 2, true);
+            else bead(c, Math.round(x - 1), Math.round(y - 1), (i + (sgn > 0 ? 1 : 0)) % 2);
+          }
+        big(c, 8, 20);
+      },
+      s(c, used) {
+        if (used) {
+          bead(c, 2, 7, 1);
+          big(c, 8, 5);
+          bead(c, 15, 7);
+          bead(c, 19, 7, 1);
+          bead(c, 5, 4, 0, true);
+          return;
+        }
+        // edge-on: a line of beads
+        bead(c, 3, 2, 1, true);
+        bead(c, 4, 4, 0, true);
+        for (let i = 0; i < 5; i++) bead(c, 3, 6 + i * 3, i % 2);
+        big(c, 2, 20);
+      },
+      after(c, view) {
+        // the broken thread, knotted between the beads
+        const col = (i) => (i % 3 === 2 ? hex('#5e5240') : THREAD);
+        if (view === 'used') {
+          wire(c, [[24, 9], [22, 9]], col);
+          wire(c, [[31, 9], [33, 9]], col);
+          wire(c, [[37, 8], [37, 6], [35, 4], [36, 2]], col);
+          wire(c, [[11, 9], [12, 9]], col);
+        }
+        if (view === 'sideUsed') wire(c, [[18, 9], [18, 6], [21, 5], [21, 3]], col);
+      },
+    });
+  }
+
+  /* ---------- dog tags ---------- */
+  {
+    const TIN = hex('#8f9296');
+    // one tag, 7 x 11: a rolled rim, a hole, three stamped lines, a notch
+    const tag = (c, x, y, base, notch = true) => {
+      const R = ramp(base, 0.25);
+      c.rect(x, y, x + 6, y + 10, R[2]);
+      for (const [i, j] of [[0, 0], [6, 0], [0, 10], [6, 10]]) c.clear(x + i, y + j);
+      relight(c, R, { x0: x, y0: y, x1: x + 6, y1: y + 10, lite: 0.25, hi: 0.9 });
+      c.col(x + 6, y + 1, y + 9, R[1]);
+      c.row(y + 10, x + 1, x + 5, R[0]);
+      c.row(y, x + 1, x + 5, R[4]);
+      c.set(x + 3, y + 1, K);
+      c.set(x + 3, y + 2, R[4]);
+      for (const j of [4, 6, 8]) {
+        c.row(y + j, x + 1, x + (j === 8 ? 3 : 5), R[0]);
+        c.row(y + j + 1, x + 1, x + (j === 8 ? 3 : 5), R[3]);
+      }
+      c.row(y + 9, x + 1, x + 5, R[2]);
+      if (notch) {
+        c.clear(x + 4, y + 10);
+        c.set(x + 4, y + 9, R[0]);
+      }
+      // a scratch
+      c.set(x + 5, y + 2, R[1]);
+      c.set(x + 4, y + 3, R[1]);
+    };
+    const chain = (i) => (i % 2 ? STEEL[1] : STEEL[4]);
+    add('dog-tags-chain', {
+      res: 3,
+      w: 15,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 12,
+      su: [9, 27],
+      f(c, used) {
+        if (!used) tag(c, 6, 13, mix(TIN, 0.8), false);
+        tag(c, used ? 4 : 2, 14, TIN);
+      },
+      s(c, used) {
+        // edge-on: thin slips of steel
+        const R = ramp(TIN, 0.25);
+        c.col(4, 14, 24, R[4]);
+        c.col(5, 14, 24, R[1]);
+        c.set(4, 24, R[2]);
+        if (!used) {
+          c.line(7, 14, 8, 24, R[3]);
+          c.line(8, 14, 9, 24, R[0]);
+        }
+      },
+      after(c, view, used) {
+        if (view === 'front') wire(c, [[5, 15], [4, 11], [4, 5], [7, 2], [10, 5], [10, 10], [9, 14]], chain);
+        else if (view === 'used') wire(c, [[7, 15], [5, 11], [4, 5], [7, 2], [10, 5], [9, 11], [7, 15]], chain);
+        else {
+          wire(c, [[4, 14], [5, 9], [5, 2]], chain);
+          if (!used) wire(c, [[7, 14], [6, 9], [6, 5]], chain);
+        }
+      },
+    });
+  }
+
+  /* ---------- lanyard and keycard ---------- */
+  {
+    const LAN = [hex('#4e4f56'), hex('#62636a'), hex('#7c7d82'), hex('#9a9ba0')],
+      CARD = [hex('#9c9a90'), hex('#bab6aa'), hex('#d6d2c4'), hex('#e8e5da')],
+      PHOTO = [hex('#7c888c'), hex('#9aa6aa'), hex('#b4bec0')],
+      PRINT = hex('#8a8a90'),
+      MAG = [hex('#16141a'), hex('#26242c'), hex('#44424e')];
+    // the card, 12 x 14, its top-left corner at x, y; back: the magnetic stripe
+    const card = (c, x, y, back) => {
+      c.rect(x, y, x + 11, y + 13, CARD[2]);
+      for (const [i, j] of [[0, 0], [11, 0], [0, 13], [11, 13]]) c.clear(x + i, y + j);
+      c.col(x, y + 1, y + 12, CARD[3]);
+      c.row(y, x + 1, x + 10, CARD[3]);
+      c.col(x + 11, y + 1, y + 12, CARD[1]);
+      c.row(y + 13, x + 1, x + 10, CARD[0]);
+      c.row(y + 1, x + 4, x + 7, K); // the slot for the clip
+      if (back) {
+        c.rect(x, y + 3, x + 11, y + 5, MAG[1]);
+        c.row(y + 3, x, x + 11, MAG[2]);
+        c.row(y + 5, x, x + 11, MAG[0]);
+        c.row(y + 8, x + 2, x + 9, CARD[1]);
+        c.row(y + 10, x + 2, x + 7, PRINT);
+        c.row(y + 11, x + 2, x + 5, PRINT);
+        c.set(x + 9, y + 11, CARD[0]);
+        return;
+      }
+      // the blank photo, three lines of print, the grey stripe
+      c.rect(x + 2, y + 3, x + 6, y + 8, PHOTO[1]);
+      c.row(y + 3, x + 2, x + 6, PHOTO[0]);
+      c.col(x + 2, y + 3, y + 8, PHOTO[0]);
+      dots(c, PHOTO[2], [x + 5, y + 5], [x + 4, y + 6], [x + 5, y + 7], [x + 6, y + 6]);
+      c.row(y + 4, x + 8, x + 10, PRINT);
+      c.row(y + 6, x + 8, x + 9, PRINT);
+      c.row(y + 8, x + 8, x + 10, CARD[1]);
+      c.rect(x + 1, y + 10, x + 10, y + 11, PRINT);
+      c.row(y + 10, x + 1, x + 10, hex('#a2a2a8'));
+    };
+    const straps = (c) => {
+      c.line(3, 2, 7, 10, LAN[3]);
+      c.line(4, 2, 8, 10, LAN[1]);
+      c.line(13, 2, 9, 10, LAN[2]);
+      c.line(14, 2, 10, 10, LAN[0]);
+      // frayed where it has rubbed
+      dots(c, LAN[3], [3, 6], [13, 5]);
+      // the clip
+      c.rect(7, 10, 10, 12, STEEL[2]);
+      c.row(10, 7, 10, STEEL[4]);
+      c.row(12, 7, 10, STEEL[1]);
+      c.set(8, 11, STEEL[0]);
+      c.set(9, 11, STEEL[0]);
+    };
+    add('lanyard-keycard', {
+      res: 3,
+      w: 18,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [24, 30],
+      sw: 9,
+      su: [18, 30],
+      f(c, used) {
+        if (!used) {
+          card(c, 3, 13, false);
+          c.rect(8, 13, 9, 14, STEEL[3]);
+          return straps(c);
+        }
+        // swung round on its clip: the back of the card
+        turned(c, 18, 18, -17, 6, 1, 8.5, 13, (t) => card(t, 0, 0, true));
+        c.rect(8, 13, 9, 14, STEEL[3]);
+        straps(c);
+      },
+      s(c, used) {
+        // edge-on: the strap, the clip, the thin card
+        c.col(4, 2, 9, LAN[3]);
+        c.col(5, 2, 9, LAN[0]);
+        c.set(3, 6, LAN[3]);
+        c.rect(3, 10, 6, 12, STEEL[2]);
+        c.row(10, 3, 6, STEEL[4]);
+        c.row(12, 3, 6, STEEL[1]);
+        if (!used) {
+          c.col(4, 13, 26, CARD[3]);
+          c.col(5, 13, 26, CARD[0]);
+        } else {
+          c.line(4, 13, 10, 26, CARD[3]);
+          c.line(5, 13, 11, 26, CARD[0]);
+          c.line(6, 16, 7, 18, MAG[1]);
+        }
+      },
+    });
+  }
+
+  /* ---------- hearing aid ---------- */
+  {
+    const BEIGE = hex('#b9a78a'),
+      YELLOWED = hex('#a8925e'),
+      MOULD = hex('#c7a48c'),
+      TUBE = hex('#a8b8ba'),
+      TUBEL = hex('#d4e0de'),
+      DARK = hex('#3e3c46');
+    const tubing = (i, n) => (i % 4 === 1 ? TUBEL : TUBE);
+    add('hearing-aid-beige', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [36, 28],
+      sw: 12,
+      su: [24, 24],
+      f(c, used) {
+        const oy = used ? 4 : 0,
+          B = ramp(BEIGE, 0.15),
+          M = ramp(MOULD, 0.15);
+        // the ear mould, with the nub that goes into the ear
+        ell(c, 17, 16.5 + oy, 3.6, 4.6, M[2]);
+        c.rect(13, 17 + oy, 14, 19 + oy, M[2]);
+        relight(c, M, { lite: 0.3 });
+        dots(c, M[0], [16, 15 + oy], [17, 15 + oy], [16, 16 + oy]);
+        c.set(18, 13 + oy, M[4]);
+        c.set(13, 18 + oy, DARK);
+        // the body: a curve of beige plastic that sits behind the ear
+        tube(c, [[10, 6 + oy], [7, 7 + oy], [5, 11 + oy], [5, 15 + oy], [7, 18.4 + oy]], 1.9, 2.6, B[2]);
+        relight(c, B, { lite: 0.3, hi: 0.75 });
+        // the battery door and its seam, the switch, the volume wheel, the grille of the microphone
+        c.line(4, 16 + oy, 8, 15 + oy, B[0]);
+        c.set(8, 18 + oy, B[0]);
+        c.col(3, 10 + oy, 12 + oy, DARK);
+        c.set(3, used ? 10 + oy : 12 + oy, C.white);
+        c.set(3, 14 + oy, STEEL[1]);
+        c.set(3, 15 + oy, STEEL[3]);
+        dots(c, DARK, [8, 7 + oy], [7, 9 + oy]);
+        // yellowed with age
+        dots(c, YELLOWED, [6, 12 + oy], [7, 13 + oy], [6, 19 + oy], [7, 20 + oy], [9, 5 + oy]);
+        dots(c, B[4], [5, 9 + oy], [5, 10 + oy]);
+      },
+      s(c, used) {
+        const B = ramp(BEIGE, 0.15),
+          M = ramp(MOULD, 0.15);
+        // edge-on: a thin crescent, the mould behind it
+        ell(c, 8, 17, 1.6, 4, M[2]);
+        relight(c, M);
+        tube(c, [[6, 6], [5, 9], [5, 15], [6, 19.6]], 1, 1.4, B[2]);
+        relight(c, B, { lite: 0.3 });
+        c.set(4, 11, DARK);
+        c.set(4, used ? 10 : 12, C.white);
+        c.row(16, 4, 6, B[0]);
+        c.set(5, 19, YELLOWED);
+      },
+      after(c, view, used) {
+        if (view === 'front' || view === 'used') {
+          const oy = used ? 4 : 0;
+          wire(c, [[11, 5 + oy], [13, 3 + oy], [17, 3 + oy], [19, 6 + oy], [19, 10 + oy], [18, 12 + oy]], tubing);
+          // whistling
+          if (used) {
+            soundArcs(c, 20, 6, -25, [5, 9, 13], 20);
+            wire(c, [[27, 14], [29, 13], [30, 15], [32, 14]], SOUND);
+          }
+        } else {
+          wire(c, [[6, 5], [7, 3], [8, 5], [8, 12]], tubing);
+          if (used) {
+            soundArcs(c, 9, 7, -15, [5, 9, 12], 20);
+          }
         }
       },
     });
