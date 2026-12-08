@@ -115,7 +115,7 @@ few in `adventure`, `play`, `outdoors`, `tools`, `items`, `meals`, `tech`. They 
 library but the dungeon and old stories still show them. Redraw each under its own slug in a file
 `tools/big/_lo-<name>.js` (picked up by `tools/big/lo.js`); `make-big` prints how many are still doubled.
 
-- [ ] monsters (`_lo-monsters.js`)
+- [x] monsters (`_lo-monsters.js`)
 - [ ] animals (`_lo-animals.js`)
 - [ ] creatures (`_lo-creatures-a.js`, `_lo-creatures-b.js`)
 - [ ] buildings (`_lo-buildings.js`)
