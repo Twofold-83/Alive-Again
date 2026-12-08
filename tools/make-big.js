@@ -12,6 +12,10 @@
  *
  * Every item in index.json gets w and h: its size on the stage in doll pixels.
  *
+ * A small thing can be drawn finer than the stage's pixels: { w, h, res: 3, draw(c) } is drawn on a canvas of w x h
+ * (its views too) and shown at a third of that — w / res doll pixels wide — so a mug the size of a hand still has a
+ * handle, a rim and a chip. index.json keeps res with it (w, h and the views' sizes are always doll pixels).
+ *
  *   node tools/make-big.js --only=furniture --out=/some/dir
  *                                     draws just tools/big/furniture.js into that folder (the PNGs and a
  *                                     sizes.json), touching nothing else: for looking at work in progress
@@ -45,6 +49,37 @@ for (const f of fs.readdirSync(path.join(__dirname, 'big')).sort()) {
     if (d.views) throw new Error(`${f}: ${slug} already has views (in ${d.file})`);
     d.views = v;
     d.viewsFile = f;
+  }
+}
+/* small things drawn again, finer than the stage's pixels: tools/big/hi/*.js, { slug: { w, h, res, draw(c), views } }.
+ * Each takes the place of the drawing the thing had (which stays in its file, unused); it must come with every other
+ * picture the old one had (side, used, sideUsed), so no thing loses a picture. A file that will not load is skipped
+ * only while another file is being looked at (--only). */
+{
+  const HI = path.join(__dirname, 'big', 'hi');
+  for (const f of fs.existsSync(HI) ? fs.readdirSync(HI).sort() : []) {
+    if (!f.endsWith('.js') || f.startsWith('_')) continue;
+    const name = 'hi/' + f;
+    let defs;
+    try {
+      defs = require('./big/' + name)(kit);
+    } catch (e) {
+      if (only && only + '.js' !== name) continue;
+      throw e;
+    }
+    for (const [slug, def] of Object.entries(defs)) {
+      const old = drawn.get(slug);
+      if (old && old.file.startsWith('hi/')) throw new Error(`${slug} is drawn finer twice (${name} and ${old.file})`);
+      if (!(def.res > 1)) throw new Error(`${name}: ${slug} needs res 2, 3 or 4`);
+      const had = Object.keys((old && old.views) || {}).filter((k) => k !== 'base'),
+        lacks = had.filter((k) => !(def.views && def.views[k]));
+      if (lacks.length) {
+        if (only) console.warn(`${name}: ${slug} still lacks ${lacks.join(', ')}`);
+        else throw new Error(`${name}: ${slug} had the pictures ${had.join(', ')}; the finer drawing lacks ${lacks.join(', ')}`);
+      }
+      const views = def.views ? { ...(old && old.views && old.views.base ? { base: old.views.base } : {}), ...def.views } : undefined;
+      drawn.set(slug, { ...(old || {}), ...def, views, file: name, viewsFile: undefined });
+    }
   }
 }
 /* brand-new sprites: a definition that names its category ({ cat, name, catLabel, group, kind }) is added to the
@@ -108,7 +143,8 @@ function paintViews(slug, d, base) {
     } else {
       c = paint(`${slug} (${key})`, { ...v, file: d.viewsFile || d.file });
     }
-    if (c.w > 64 || c.h > 64) throw new Error(`${slug}: view ${key} is larger than 64 x 64`);
+    const lim = 64 * (d.res || 1);
+    if (c.w > lim || c.h > lim) throw new Error(`${slug}: view ${key} is larger than ${lim} x ${lim}`);
     out[key] = src[key] = c;
   }
   return out;
@@ -156,7 +192,7 @@ if (only) {
     if (!known.has(slug)) throw new Error(`${slug} is not a sprite of the library`);
     const base = paint(slug, d);
     fs.writeFileSync(path.join(outDir, slug + '.png'), kit.png(base.w, base.h, base.px));
-    sizes[slug] = { w: d.w, h: d.h };
+    sizes[slug] = { w: d.w, h: d.h, res: d.res || 1 };
     for (const [key, c] of Object.entries(paintViews(slug, d, base))) {
       fs.writeFileSync(path.join(outDir, slug + VIEW_FILE[key] + '.png'), kit.png(c.w, c.h, c.px));
       sizes[slug + VIEW_FILE[key]] = { w: c.w, h: c.h };
@@ -209,8 +245,13 @@ for (const cat of index.categories)
     if (d) {
       const base = paint(it.slug, d);
       fs.writeFileSync(file, kit.png(base.w, base.h, base.px));
-      it.w = d.w;
-      it.h = d.h;
+      const res = d.res || 1,
+        dp = (n) => Math.round((n / res) * 100) / 100; // file pixels -> doll pixels
+      if (![1, 2, 3, 4].includes(res)) throw new Error(`${it.slug} (${d.file}): res is 1, 2, 3 or 4`);
+      it.w = dp(d.w);
+      it.h = dp(d.h);
+      if (res > 1) it.res = res;
+      else delete it.res;
       it.art = 'big';
       /* its other pictures: turned a quarter, used, and used seen from the side */
       delete it.v;
@@ -220,7 +261,7 @@ for (const cat of index.categories)
       delete it.long;
       for (const [key, c] of Object.entries(paintViews(it.slug, d, base))) {
         fs.writeFileSync(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), kit.png(c.w, c.h, c.px));
-        (it.v ||= {})[key] = [c.w, c.h];
+        (it.v ||= {})[key] = [dp(c.w), dp(c.h)];
         nViews++;
       }
       if (it.v && d.views.base === 'side') it.base = 'side';
@@ -229,6 +270,7 @@ for (const cat of index.categories)
       continue;
     }
     delete it.art;
+    delete it.res;
     const im = kit.readPng(fs.readFileSync(file));
     const double = cat.group === 'char' || (cat.group === 'thing' && (BIG_CATS.has(cat.id) || BIG_NAMES.test(it.name)));
     if (double) {
