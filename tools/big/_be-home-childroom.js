@@ -797,4 +797,249 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd }, { V, P, vd, curve 
       }
     });
   });
+
+  /* ---------- the teddy bear ---------- */
+  mk('teddy-seam-mouth', 'teddy bear split along its seam mouth in the belly teeth stuffing soft toy one button eye hanging plush bear monster', (g, r) => {
+    const F = hex('#8a6a48'),
+      FL = hex('#b89a70');
+    g.ball(0, 20, 6, 25, F); // the feet
+    g.ball(11, 20, 17, 25, F);
+    g.rect(2, 22, 3, 24, FL);
+    g.rect(14, 22, 15, 24, FL);
+    g.ball(2, 10, 15, 23, F); // the body
+    if (r) {
+      g.oval(5, 11, 12, 22, MOUTH); // the seam has come open from top to bottom
+      for (let y = 13; y <= 20; y += 2) {
+        g.rect(5, y, y % 4 === 1 ? 7 : 6, y, TOOTH);
+        g.rect(y % 4 === 1 ? 11 : 10, y, 12, y, TOOTH);
+      }
+      g.rect(8, 15, 9, 20, GUM);
+      g.set(8, 15, lite(GUM));
+      g.pts([[6, 11], [11, 11], [5, 23], [12, 22], [8, 24], [9, 25]], C.white); // stuffing
+      g.worm([[3, 12], [-2, 9], [-4, 4]], 1.8, 1.6, F); // the arms go up
+      g.worm([[14, 12], [19, 9], [21, 4]], 1.8, 1.6, F);
+      g.pts([[-5, 3], [-4, 2], [21, 2], [22, 3]], FL);
+    } else {
+      g.stitch(8, 12, 8, 22, K);
+      g.pts([[9, 16], [10, 17], [9, 18]], C.white); // a little stuffing shows
+      g.set(8, 17, MOUTH);
+      g.worm([[3, 12], [0, 15], [0, 19]], 1.8, 1.6, F);
+      g.worm([[14, 12], [17, 15], [17, 19]], 1.8, 1.6, F);
+    }
+    const v = g.at(0, r ? -1 : 0);
+    v.ball(2, 0, 6, 4, F); // ears
+    v.ball(11, 0, 15, 4, F);
+    v.pts([[4, 2], [13, 2]], FL);
+    v.ball(3, 1, 14, 11, F); // the head
+    v.oval(6, 6, 11, 10, FL);
+    v.rect(8, 7, 9, 7, K);
+    v.set(8, 9, dark(FL));
+    v.rect(5, 4, 6, 5, K); // one button eye
+    v.set(5, 4, r ? YEL : C.steel);
+    v.set(11, 4, K); // the other hangs by its thread
+    v.col(12, 5, r ? 8 : 6, C.cream);
+    v.rect(12, r ? 9 : 7, 13, r ? 10 : 8, K);
+    v.set(12, r ? 9 : 7, C.steel);
+  });
+
+  /* ---------- the jack-in-the-box ---------- */
+  mk('jack-box-neck', 'jack in the box with a neck that never ends spring neck clown head grin pointed cap toy box crank gloves monster large tall', (g, r) => {
+    g.box(0, 0, 13, 11, TRED);
+    g.poly([[6, 2], [10, 6], [6, 10], [3, 6]], TYEL);
+    g.poly([[6, 4], [8, 6], [6, 8], [5, 6]], TBLUE);
+    g.rect(14, 5, 16, 6, C.steel); // the crank
+    g.rect(16, 2, 17, 6, C.steel);
+    g.rect(16, 0, 18, 1, C.woodLight);
+    if (!r) {
+      g.rect(-1, -3, 14, -2, TBLUE); // the lid, not quite down
+      g.row(-3, -1, 14, lite(TBLUE));
+      g.row(-1, 0, 13, K);
+      g.pts([[3, -1], [6, -1]], YEL);
+      g.pts([[10, -1], [12, -1], [10, 0], [12, 0]], C.white); // gloved fingers over the edge
+      return;
+    }
+    g.row(0, 1, 12, K);
+    g.rect(14, -13, 15, 0, TBLUE); // the lid thrown back
+    g.col(14, -13, 0, lite(TBLUE));
+    const path = curve([[7, 0], [11, -9], [4, -19], [3, -29]], 5); // the spring
+    let prev = null;
+    path.forEach(([x, y], i) => {
+      const p = [x + (i % 2 ? 3 : -3), y];
+      if (prev) {
+        g.line(prev[0], prev[1], p[0], p[1], i % 2 ? C.steel : dark(C.steel));
+        g.line(prev[0], prev[1] + 1, p[0], p[1] + 1, i % 2 ? lite(C.steel) : C.iron);
+      }
+      prev = p;
+    });
+    g.arm([[-2, -28], [-8, -25], [-11, -19]], TBLUE, 2, 'd', C.white, 3); // little arms under the ruff
+    g.arm([[6, -28], [12, -26], [15, -20]], dark(TBLUE), 2, 'd', C.white, 3);
+    for (let x = -4; x <= 8; x++) g.col(x, -30, x % 3 === 0 ? -27 : -28, x % 3 === 1 ? dark(TYEL) : TYEL); // the ruff
+    g.face(-2, -39, C.white, 'grin', K);
+    g.pts([[-1, -34], [4, -34]], ROSE);
+    g.pts([[0, -36], [3, -36]], REDEYE);
+    g.set(1, -35, TRED);
+    g.poly([[-2, -39], [5, -39], [0, -47]], TBLUE); // the cap
+    g.line(-2, -39, 0, -47, lite(TBLUE));
+    g.row(-39, -2, 5, TYEL);
+    g.rect(-1, -49, 0, -48, TYEL);
+  });
+
+  /* ---------- the music-box ballerina ---------- */
+  mk('ballerina-spider', 'music box ballerina on spider legs dancer tutu jewellery box long thin legs hollow eyes clockwork toy monster', (g, r) => {
+    const LEG = hex('#3a3040'),
+      v = g.at(0, r ? -7 : 0);
+    g.rect(1, 8, 12, 15, dark(LILAC)); // the lid stands open behind her
+    g.rect(3, 9, 10, 13, SKY);
+    g.line(4, 12, 6, 10, lite(SKY));
+    g.box(0, 16, 13, 22, LILAC);
+    g.set(6, 19, C.brass);
+    g.rect(14, 18, 15, 19, C.brass);
+    g.set(16, 17, C.brass);
+    if (r) {
+      g.row(16, 4, 9, K); // where she stood
+      for (let i = 0; i < 3; i++) {
+        g.limb([[4, 2 + i], [-3 - i * 5, -9 + i * 4], [-6 - i * 5, 22]], LEG, 2);
+        g.limb([[9, 2 + i], [16 + i * 5, -9 + i * 4], [19 + i * 5, 22]], dark(LEG), 2);
+      }
+    }
+    v.rect(6, 11, 7, 15, PALE); // her own legs
+    v.set(7, 15, r ? PALE : null);
+    v.row(7, 3, 10, C.white); // the tutu
+    v.rect(1, 8, 12, 9, C.white);
+    v.row(10, 3, 10, dark(C.white));
+    v.pts([[1, 9], [4, 9], [7, 9], [10, 9]], dark(C.white));
+    v.rect(5, 3, 8, 6, ROSE); // bodice
+    v.col(5, 3, 6, lite(ROSE));
+    v.ball(5, -3, 8, 2, PALE); // head
+    v.row(-3, 5, 8, HAIR);
+    v.rect(6, -5, 7, -4, HAIR);
+    if (r) {
+      v.pts([[5, -1], [7, -1]], K);
+      v.set(5, -1, YEL);
+      v.rect(6, 1, 7, 1, K);
+      v.arm([[4, 3], [0, 1], [-3, 4]], PALE, 1, 'l', PALE, 2);
+      v.arm([[9, 3], [13, 1], [15, 4]], PALE, 1, 'r', PALE, 2);
+    } else {
+      v.pts([[5, -1], [7, -1]], dark(PALE));
+      v.limb([[4, 3], [3, 0], [5, -6]], PALE, 1); // arms over her head
+      v.limb([[9, 3], [10, 0], [8, -6]], PALE, 1);
+    }
+  });
+
+  /* ---------- the dolls' heads ---------- */
+  mk('doll-heads-crawling', 'cluster of doll heads crawling on little hands bald porcelain heads grown together cracked many eyes many mouths vermin small monster', (g, r) => {
+    const v = g.at(0, r ? -5 : 0);
+    const head = (x, y, c, i) => {
+      v.ball(x, y, x + 6, y + 6, c);
+      if (r) {
+        v.rect(x + 1, y + 2, x + 2, y + 3, K);
+        v.rect(x + 4, y + 2, x + 5, y + 3, K);
+        v.set(x + (i % 2 ? 4 : 1), y + 3, i === 2 ? REDEYE : YEL);
+        v.rect(x + 2, y + 5, x + 4, y + 5, MOUTH);
+      } else {
+        v.pts([[x + 1, y + 3], [x + 2, y + 3], [x + 4, y + 3], [x + 5, y + 3]], vd(c)); // asleep
+        v.set(x + 3, y + 5, ROSE);
+      }
+    };
+    if (r) {
+      for (const [x, s] of [[2, -1], [7, -1], [12, 1], [17, 1]]) {
+        g.limb([[x, 6], [x + s * 2, 8], [x + s * 2, 10]], PALE, 2); // the little arms it walks on
+        g.rect(x + s * 2 - (s < 0 ? 2 : 0), 11, x + s * 2 + (s < 0 ? 1 : 3), 11, PALE);
+        g.pts([[x + s * 2 - (s < 0 ? 2 : 0), 10], [x + s * 2 + (s < 0 ? 0 : 2), 10]], PALE);
+      }
+    } else {
+      g.rect(1, 10, 3, 11, PALE); // small fists under it
+      g.rect(15, 10, 17, 11, PALE);
+      g.row(11, 5, 13, DARK);
+    }
+    head(4, -2, PLASTIC, 0);
+    head(10, -3, PALE, 1);
+    head(0, 3, PALE, 2);
+    head(13, 3, PLASTIC, 3);
+    head(6, 4, hex('#c9b8a8'), 4);
+    v.line(10, 5, 8, 8, K); // a crack
+    v.set(9, 4, K);
+    v.pts([[6, -1], [14, -2]], HAIR); // a few hairs left
+    v.pts([[5, -2], [15, -3]], HAIR);
+  });
+
+  /* ---------- the mobile over the cot ---------- */
+  mk('eye-mobile', 'mobile of eyes that hangs over the cot nursery mobile eyeballs on threads wooden bars watching floats floating monster', (g, r) => {
+    g.shadow(4, 20, 38);
+    g.col(12, -6, r ? 1 : 2, C.cream); // the thread it hangs by, from nothing
+    const bar = (x) => (r ? Math.round(5 - x * 0.22) : 3);
+    for (let x = 0; x <= 24; x++) {
+      g.set(x, bar(x), C.woodLight);
+      g.set(x, bar(x) + 1, C.wood);
+    }
+    [[1, 9], [6, 15], [12, 10], [18, 17], [23, 8]].forEach(([x, len], i) => {
+      const y0 = bar(x) + 2,
+        ex = x - (r ? 1 + (i % 2) : 0),
+        ey = y0 + len + 2;
+      if (r) g.line(x, y0, ex, ey - 2, GUM);
+      else g.col(x, y0, ey - 3, C.cream);
+      if (r) {
+        g.orb(ex, ey, i === 2 ? 3 : 2, [-1, 0], i === 2 ? REDEYE : i % 2 ? hex('#4a6a5a') : K);
+        g.pts([[ex + 1, ey - 2], [ex + 2, ey + 1]], GUM);
+      } else if (i === 2) g.orb(ex, ey, 2, [0, 1]);
+      else {
+        g.ball(ex - 2, ey - 2, ex + 2, ey + 2, i % 2 ? ROSE : BUTTER); // lids, shut
+        g.row(ey + 1, ex - 1, ex + 1, K);
+        g.pts([[ex - 2, ey], [ex + 2, ey]], K);
+      }
+    });
+  });
+
+  /* ---------- the one that comes for teeth ---------- */
+  mk('tooth-taker', 'the wrong tooth fairy tooth taker small hunched thing with pincers pliers and a sack of teeth ragged moth wings necklace of teeth wide mouth demon monster', (g, r) => {
+    const SK = ASHEN,
+      RB = hex('#5a5068'),
+      WG = hex('#b8b4a8'),
+      SACK = hex('#9a8a68');
+    if (r) {
+      g.poly([[9, 9], [17, -5], [24, -3], [20, 7], [23, 13], [11, 13]], WG);
+      g.line(9, 9, 22, -3, dark(WG));
+      g.line(10, 10, 21, 11, dark(WG));
+      g.poly([[6, 8], [2, -6], [-3, -4], [0, 5], [4, 11]], WG);
+      g.line(6, 8, 0, -4, dark(WG));
+      for (const [x, y] of [[23, 0], [22, 5], [22, 12], [-2, -1], [0, 4]]) g.clear(x, y); // moth-eaten
+    } else {
+      g.poly([[9, 8], [14, 6], [16, 19], [11, 17]], WG); // wings folded down its back
+      g.line(10, 9, 14, 17, dark(WG));
+    }
+    g.ball(10, 14, 19, 24, SACK); // the sack
+    g.row(14, 12, 15, dark(SACK));
+    g.pts([[13, 13], [14, 12]], SACK);
+    g.pts([[13, 19], [16, 21], [15, 17]], dark(SACK));
+    g.poly([[4, 9], [10, 9], [12, 24], [2, 24]], RB); // its gown
+    g.line(4, 9, 2, 24, lite(RB));
+    g.col(8, 13, 24, dark(RB));
+    for (const x of [3, 6, 10]) g.clear(x, 24);
+    g.pts([[3, 25], [4, 25], [8, 25], [9, 25]], SK);
+    g.ball(2, 0, 10, 9, SK); // a bald head too big for it
+    g.pts([[3, 4], [8, 4]], K);
+    g.pts([[4, 10], [6, 11], [8, 10], [10, 11]], TOOTH); // a string of teeth
+    if (r) {
+      g.maw(3, 6, 9, 9, {});
+      g.pts([[3, 3], [8, 3]], YEL);
+      g.limb([[5, 12], [-1, 11], [-5, 6]], SK, 2);
+      g.line(-5, 5, -9, 0, C.steel); // the pliers, open
+      g.line(-5, 5, -10, 5, C.steel);
+      g.line(-4, 6, -2, 9, TRED);
+      g.line(-4, 7, -5, 10, TRED);
+      g.rect(-11, 1, -10, 3, TOOTH); // and what they are for
+      g.set(-11, 4, TOOTH);
+      g.limb([[9, 12], [13, 15], [12, 19]], SK, 2);
+      g.rect(12, 13, 16, 14, MOUTH); // the sack has come open
+      g.pts([[13, 13], [15, 13], [20, 25], [22, 24], [24, 25], [17, 25], [21, 21]], TOOTH);
+    } else {
+      g.row(7, 3, 9, K);
+      g.pts([[4, 7], [6, 7], [8, 7]], TOOTH);
+      g.limb([[5, 12], [2, 16], [1, 20]], SK, 2);
+      g.line(1, 21, 0, 25, C.steel); // the pliers, shut
+      g.line(2, 21, 2, 25, C.steel);
+      g.pts([[1, 20], [2, 20]], TRED);
+      g.limb([[9, 12], [12, 13], [13, 15]], SK, 2);
+    }
+  });
 };
