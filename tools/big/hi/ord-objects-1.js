@@ -2,7 +2,7 @@
  * drawn again finer than the stage's pixels (see _kit.js). Every thing stands on the bottom edge of its canvas. */
 module.exports = (kit) => {
   const { add, done } = require('./_kit.js')(kit);
-  const { C, hex, mix, blend, dark, lite, canvas } = kit;
+  const { C, hex, mix, blend, dark, lite, canvas, rnd } = kit;
 
   /* ---------- helpers ---------- */
   /** Five tones of one material: highlight, light, mid, dark, deep shadow. */
@@ -1567,7 +1567,7 @@ module.exports = (kit) => {
         tilted(
           c,
           30,
-          22,
+          24,
           (t) => {
             lathe(
               t,
@@ -1587,17 +1587,12 @@ module.exports = (kit) => {
             t.row(12, 6, 10, WB.hi);
             t.line(8, 6, 6, 16, WB.hi);
             t.line(9, 6, 7, 16, WB.hi);
-            lathe(
-              t,
-              14.5,
-              [
-                [18, 12.5],
-                [20, 12.5],
-              ],
-              WB,
-            );
-            t.row(18, 3, 14, WB.hi);
-            t.row(20, 3, 26, WB.dd);
+            t.oval(2, 15, 27, 21, WB.l); // the rolled rim, the pudding still half in the mouth
+            t.oval(2, 15, 20, 20, WB.hi);
+            t.oval(3, 16, 26, 20, WB.dd);
+            t.oval(4, 17, 25, 20, PD.d);
+            t.oval(6, 18, 23, 20, PD.m);
+            t.row(18, 9, 14, PD.l);
           },
           -24,
           16,
@@ -2181,7 +2176,7 @@ module.exports = (kit) => {
       c.clear(o + 12, b);
       c.clear(o + 2, 10);
       c.clear(o + 12, 10);
-      c.col(o + 4, 12, b - 5, GL.hi); // shine
+      c.col(o + 4, 12, b - 7, GL.hi); // shine
       c.set(o + 5, 12, GL.hi);
       c.set(o + 5, 13, GL.hi);
       c.set(o + 10, b - 3, warm(GL.l));
@@ -2462,6 +2457,679 @@ module.exports = (kit) => {
           c.set(7, b - 4, C.bone);
           flame(c, 7, b - 5, 7, 3);
         }
+      },
+    });
+  }
+  /* ---------- papers and books ---------- */
+  const PG = { hi: hex('#e6dcc0'), l: hex('#d8ceb0'), m: hex('#c8bea3'), d: hex('#a89e84'), dd: hex('#8a8068') },
+    INK = hex('#3a3a4a');
+  {
+    const CUT = [
+      [hex('#e4dfd0'), hex('#1e1b24')],
+      [hex('#1e1b24'), hex('#e4dfd0')],
+      [hex('#9a978c'), hex('#1e1b24')],
+      [hex('#c8b070'), hex('#3a2a20')],
+      [hex('#b3342c'), hex('#e4dfd0')],
+      [hex('#8fa6b8'), hex('#1e1b24')],
+      [hex('#e4dfd0'), hex('#8f1d1d')],
+    ];
+    /** A crooked row of letters cut from newspapers (ghost: only showing through the paper; thin: seen aslant). */
+    const bits = (c, x0, x1, y, seed, ghost, thin) => {
+      const r = rnd(seed);
+      let x = x0 + (r() < 0.5 ? 1 : 0);
+      while (x < x1 - 1) {
+        const w = 2 + (r() < 0.4 ? 1 : 0),
+          h = thin ? 1 : 2 + (r() < 0.35 ? 1 : 0),
+          dy = thin ? 0 : r() < 0.3 ? 1 : 0,
+          k = Math.floor(r() * CUT.length),
+          gx = r() < 0.5 ? 0 : w - 1,
+          gy = r() < 0.5 ? 0 : h - 1;
+        if (x + w - 1 > x1) break;
+        c.rect(x, y + dy, x + w - 1, y + dy + h - 1, ghost ? (k === 1 || k === 4 ? PG.dd : PG.d) : CUT[k][0]);
+        if (!ghost && !thin) {
+          c.set(x + gx, y + dy + gy, CUT[k][1]);
+          if (w > 2) c.set(x + 1, y + dy + (h > 2 ? 1 : 1 - gy), CUT[k][1]);
+        }
+        x += w + 1 + (r() < 0.25 ? 1 : 0);
+      }
+    };
+    add('poison-pen-letter', {
+      res: 3,
+      w: 18,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [24, 33],
+      su: [24, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(2, 2, 15, b, PG.m); // folded in three; the pasted letters show through the back
+          c.row(2, 2, 15, PG.hi);
+          c.col(2, 3, b, PG.l);
+          c.col(15, 3, b, PG.d);
+          c.row(b, 3, 15, PG.dd);
+          bits(c, 4, 13, 4, 3, true);
+          bits(c, 4, 13, 12, 5, true);
+          bits(c, 4, 13, 16, 8, true);
+          c.row(9, 2, 15, PG.dd); // the edge of the top flap, lifting a little
+          c.row(8, 2, 15, PG.hi);
+          c.row(10, 3, 9, PG.d);
+          c.clear(15, 2); // a turned corner
+          c.clear(14, 2);
+          c.clear(15, 3);
+          c.set(13, 2, PG.d);
+          c.set(14, 3, PG.d);
+          c.set(15, 4, PG.d);
+          c.set(13, 3, PG.hi);
+          c.set(14, 4, PG.hi);
+          c.set(5, 19, C.white); // paste, dried shiny
+          c.set(6, 19, C.white);
+          c.set(6, 20, C.white);
+          c.set(11, 8, hex('#b8a878'));
+          return;
+        }
+        c.rect(2, 2, 21, b, PG.m);
+        c.row(2, 2, 21, PG.hi);
+        c.col(2, 3, b, PG.l);
+        c.col(21, 3, b, PG.d);
+        c.row(b, 3, 21, PG.dd);
+        for (const y of [11, 20]) {
+          c.row(y, 2, 21, PG.d); // the folds
+          c.row(y + 1, 2, 21, PG.hi);
+        }
+        bits(c, 4, 19, 4, 11);
+        bits(c, 4, 19, 7, 23);
+        bits(c, 4, 18, 14, 31);
+        bits(c, 5, 19, 17, 47);
+        bits(c, 4, 15, 23, 59);
+        c.set(9, 6, C.white); // smears of paste
+        c.set(17, 16, C.white);
+        c.set(18, 16, C.white);
+        c.set(6, 22, C.white);
+        c.rect(10, b - 3, 13, b - 2, C.blood); // one smudged red mark
+        c.set(9, b - 3, C.blood);
+        c.set(14, b - 2, hex('#b05048'));
+        c.set(15, b - 1, hex('#b05048'));
+        c.set(11, b - 1, hex('#b05048'));
+        c.set(12, b - 4, hex('#b05048'));
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.col(4, 3, b, PG.l); // edge-on: three thicknesses of paper
+          c.col(5, 2, b - 1, PG.dd);
+          c.col(6, 2, b, PG.m);
+          c.col(7, 3, b, PG.d);
+          c.set(5, 2, PG.hi);
+          c.set(6, 2, PG.hi);
+          c.rect(8, b - 5, 8, b, PG.m); // the last flap springing open
+          c.set(8, b - 6, PG.l);
+          c.set(7, b - 7, PG.dd);
+          return;
+        }
+        for (let y = 4; y <= b; y++) {
+          const t = (y - 4) / (b - 4),
+            x0 = Math.round(6 - 4 * t),
+            x1 = Math.round(17 + 4 * t);
+          c.row(y, x0, x1, PG.m);
+          c.set(x0, y, PG.l);
+          c.set(x1, y, PG.d);
+        }
+        c.row(4, 6, 17, PG.hi);
+        c.row(b, 3, 20, PG.dd);
+        c.row(7, 6, 18, PG.d);
+        c.row(10, 4, 19, PG.d);
+        bits(c, 7, 16, 5, 11, false, true);
+        bits(c, 6, 17, 6, 23, false, true);
+        bits(c, 6, 17, 8, 31, false, true);
+        bits(c, 5, 18, 9, 47, false, true);
+        bits(c, 5, 16, 12, 59, false, true);
+        c.rect(10, b - 2, 12, b - 2, C.blood);
+        c.set(13, b - 1, hex('#b05048'));
+      },
+    });
+  }
+  {
+    const BLK = hex('#1e1b24'),
+      GRY = hex('#7a7670'),
+      VI = hex('#6a4a8a'),
+      VL = hex('#8f70b0'),
+      LEAF = hex('#4f6b3c');
+    /** The face of the card, its top left corner at x, y: 20 x 14. */
+    const face = (c, x, y) => {
+      c.rect(x, y, x + 19, y + 13, BLK);
+      c.rect(x + 2, y + 2, x + 17, y + 11, PG.l);
+      c.row(y + 2, x + 2, x + 17, PG.hi);
+      c.col(x + 17, y + 3, y + 11, PG.m);
+      c.row(y + 3, x + 9, x + 10, INK); // a tiny urn, draped
+      c.row(y + 4, x + 7, x + 12, INK);
+      c.rect(x + 8, y + 5, x + 11, y + 5, INK);
+      c.set(x + 9, y + 5, GRY);
+      c.row(y + 6, x + 9, x + 10, INK);
+      c.row(y + 7, x + 8, x + 11, INK);
+      c.row(y + 9, x + 4, x + 15, GRY); // lines no one can read
+      c.set(x + 9, y + 9, PG.l);
+      c.row(y + 10, x + 7, x + 12, GRY);
+      c.set(x + 15, y + 11, hex('#b8a878')); // foxing
+      c.set(x + 3, y + 4, hex('#b8a878'));
+    };
+    const violet = (c, x, y) => {
+      c.rect(x, y, x + 3, y + 2, VI);
+      c.set(x + 1, y, VL);
+      c.set(x, y + 1, VL);
+      c.set(x + 3, y, VL);
+      c.set(x + 2, y + 1, hex('#d9a03a'));
+      c.set(x + 1, y - 1, VI);
+      c.set(x + 2, y - 1, VL);
+      c.set(x + 3, y + 3, VI);
+    };
+    add('mourning-card-black-edged', {
+      res: 3,
+      w: 24,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 24,
+      sh: 9,
+      u: [27, 21],
+      su: [21, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return face(c, 2, b - 13);
+        c.poly(
+          [
+            [22, b - 13],
+            [24, b - 11],
+            [24, b],
+            [22, b],
+          ],
+          PG.d,
+        ); // the back leaf of the tent
+        c.col(24, b - 11, b, BLK);
+        c.set(23, b - 12, BLK);
+        c.col(23, b - 9, b - 5, LEAF); // a pressed violet tucked inside
+        violet(c, 20, b - 16);
+        face(c, 2, b - 13);
+        c.row(b - 14, 3, 21, PG.hi);
+        c.set(22, b - 13, PG.l);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.row(b - 2, 3, 20, BLK); // edge-on: a thin black-edged line
+          c.row(b - 1, 2, 21, PG.hi);
+          c.row(b, 2, 21, BLK);
+          c.set(2, b - 1, BLK);
+          c.set(21, b - 1, BLK);
+          return;
+        }
+        for (let y = 3; y <= b; y++) {
+          const t = (y - 3) / (b - 3),
+            xl = Math.round(9 - 6 * t),
+            xr = Math.round(11 + 6 * t);
+          c.set(xl, y, BLK);
+          c.set(xl + 1, y, PG.l);
+          c.set(xl + 2, y, PG.d);
+          c.set(xr, y, BLK);
+          c.set(xr - 1, y, PG.m);
+          c.set(xr - 2, y, PG.dd);
+        }
+        c.row(2, 9, 11, BLK);
+        c.row(3, 9, 11, PG.hi);
+        c.col(10, b - 5, b - 1, LEAF);
+        c.set(11, b - 2, LEAF);
+        violet(c, 8, b - 8);
+        c.row(b, 9, 12, LEAF);
+      },
+    });
+  }
+  {
+    const GN = { hi: hex('#7a9474'), l: hex('#587456'), m: hex('#3f5a44'), d: hex('#2e4434'), dd: hex('#203024') },
+      RD = { hi: hex('#c07a60'), l: hex('#a85040'), m: hex('#8f3a30'), d: hex('#6a2820'), dd: hex('#4a1c18') },
+      WORN = hex('#b89068'),
+      GILT = hex('#9a7a34'),
+      STAIN = hex('#a89060'),
+      RULE = hex('#b87868');
+    /** A row of tiny figures between x0 and x1, right-ranged, in ink. */
+    const figures = (c, x0, x1, y, seed, text) => {
+      const r = rnd(seed),
+        n = 1 + Math.floor(r() * (x1 - x0));
+      if (text) c.row(y, x0, Math.min(x1, x0 + 1 + n), INK);
+      else c.row(y, Math.max(x0, x1 - n), x1, INK);
+      if (r() < 0.5 && n > 2) c.set(text ? x0 + 2 : x1 - 2, y, PG.m);
+    };
+    add('ledger-cloth-bound', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [45, 24],
+      su: [45, 15],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(2, 2, 17, b, GN.m);
+          c.speckle(6, 3, 16, b - 1, GN.l, 5, 3); // the weave of the buckram
+          c.speckle(6, 3, 16, b - 1, GN.d, 7, 9);
+          c.row(2, 5, 17, GN.l);
+          c.row(b, 5, 17, GN.dd);
+          c.col(17, 3, b - 1, GN.d);
+          c.col(18, 3, b - 1, PG.m); // the page edge, stained
+          c.set(18, 3, PG.l);
+          for (const y of [9, 10, 11, 17, b - 3, b - 2]) c.set(18, y, STAIN);
+          c.rect(2, 2, 4, b, RD.m); // the leather back
+          c.col(2, 2, b, RD.l);
+          c.col(4, 2, b, RD.d);
+          c.col(5, 2, b, GN.dd);
+          for (const y of [6, 12, 19]) c.row(y, 2, 4, RD.dd);
+          c.set(2, 9, WORN);
+          c.set(2, 10, WORN);
+          c.set(3, 15, WORN);
+          for (const [yy, s] of [[2, 1], [b, -1]]) {
+            c.poly(
+              [
+                [13, yy],
+                [17, yy],
+                [17, yy + 4 * s],
+              ],
+              RD.m,
+            ); // the leather corners, rubbed through
+            c.line(13, yy, 17, yy + 4 * s, RD.d);
+            c.set(17, yy, WORN);
+            c.set(16, yy, WORN);
+            c.set(17, yy + s, WORN);
+            c.set(16, yy + s, RD.l);
+          }
+          c.rect(8, 6, 14, 10, PG.l); // a paper label, its ink gone brown
+          c.row(6, 8, 14, PG.hi);
+          c.row(10, 8, 14, PG.d);
+          c.row(8, 9, 13, hex('#6a5a48'));
+          c.set(14, 10, GN.m);
+          c.line(8, 15, 11, 18, GN.hi); // scuffs
+          c.set(12, 20, GN.hi);
+          c.set(7, 21, GN.hi);
+          c.set(13, 14, GN.dd);
+          c.set(14, 15, GN.dd);
+          return;
+        }
+        c.rect(2, 4, 42, b, GN.m); // lying open
+        c.row(b, 2, 42, GN.dd);
+        c.row(4, 2, 42, GN.l);
+        for (const [x, y] of [[2, 4], [3, 4], [2, 5], [42, 4], [41, 4], [42, 5], [2, b], [3, b], [2, b - 1], [42, b], [41, b], [42, b - 1]]) c.set(x, y, RD.m);
+        c.rect(21, 4, 23, b, RD.d);
+        c.rect(4, 5, 40, b - 2, PG.l);
+        c.row(b - 1, 4, 40, PG.dd); // the thickness of the leaves
+        c.row(b - 2, 4, 40, PG.d);
+        c.row(5, 4, 40, PG.hi);
+        c.col(22, 5, b - 1, hex('#5a5244')); // the gutter
+        c.col(21, 5, b - 2, PG.d);
+        c.col(23, 5, b - 2, PG.d);
+        c.col(20, 5, b - 3, PG.m);
+        c.col(24, 5, b - 3, PG.m);
+        for (const x of [9, 16, 30, 36]) c.col(x, 6, b - 3, RULE); // ruled columns
+        c.row(7, 5, 19, INK);
+        c.row(7, 25, 39, INK);
+        for (let y = 9, i = 0; y <= b - 4; y += 2, i++) {
+          figures(c, 5, 8, y, 100 + i, true);
+          figures(c, 11, 15, y, 200 + i);
+          figures(c, 17, 19, y, 300 + i);
+          if (i === 4) continue;
+          figures(c, 25, 29, y, 400 + i, true);
+          figures(c, 32, 35, y, 500 + i);
+          figures(c, 37, 39, y, 600 + i);
+        }
+        c.row(13, 25, 39, C.blood); // one line struck through
+        c.set(40, 12, C.blood);
+        c.rect(5, b - 5, 7, b - 3, STAIN); // a ring from a cup
+        c.set(6, b - 4, PG.l);
+        c.set(8, b - 4, STAIN);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          lathe(
+            c,
+            7,
+            [
+              [2, 4.5],
+              [b, 4.5],
+            ],
+            RD,
+          ); // the thick leather spine
+          c.col(2, 2, b, GN.l);
+          c.col(12, 2, b, GN.dd);
+          c.col(5, 3, b - 1, RD.hi);
+          for (const y of [5, 10, 16, 21]) {
+            c.row(y, 3, 11, RD.dd); // raised bands, the gilt worn off them
+            for (let x = 4; x <= 10; x += 2) c.set(x, y - 1, GILT);
+            c.set(3, y - 1, WORN);
+          }
+          c.rect(4, 12, 10, 14, hex('#2a2018')); // the title piece
+          c.row(13, 5, 9, GILT);
+          c.set(7, 13, hex('#2a2018'));
+          c.row(2, 3, 11, RD.l);
+          c.row(b, 3, 11, RD.dd);
+          c.set(4, 18, WORN);
+          c.set(5, 19, WORN);
+          c.set(9, 7, RD.dd);
+          return;
+        }
+        for (let y = 4; y <= b; y++) {
+          const t = (y - 4) / (b - 4),
+            x0 = Math.round(7 - 5 * t),
+            x1 = Math.round(37 + 5 * t);
+          c.row(y, x0, x1, y === b ? GN.dd : GN.m);
+          if (y < b - 1 && y > 4) c.row(y, x0 + 2, x1 - 2, PG.l);
+          if (y === b - 1) c.row(y, x0 + 2, x1 - 2, PG.dd);
+          if (y > 4 && y < b) {
+            c.set(x0 + 2 + Math.round((y - 4) * 0.9) + 4, y, RULE);
+            c.set(x1 - 2 - Math.round((y - 4) * 0.9) - 4, y, RULE);
+          }
+        }
+        c.row(4, 7, 37, GN.l);
+        c.row(5, 9, 35, PG.hi);
+        c.col(22, 4, b, RD.d);
+        c.col(21, 5, b - 1, PG.d);
+        c.col(23, 5, b - 1, PG.d);
+        for (let y = 6, i = 0; y <= b - 3; y += 2, i++) {
+          figures(c, 6 + (i < 2 ? 2 : 0), 10, y, 100 + i, true);
+          figures(c, 14, 19, y, 200 + i);
+          figures(c, 25, 30, y, 400 + i, true);
+          figures(c, 34, 38 - (i < 2 ? 2 : 0), y, 600 + i);
+        }
+        c.row(8, 25, 37, C.blood);
+        c.set(2, b, RD.m);
+        c.set(42, b, RD.m);
+      },
+    });
+  }
+  {
+    const BK = { hi: hex('#6a6672'), l: hex('#3e3a46'), m: hex('#26242c'), d: hex('#1a181e'), dd: hex('#100e14') },
+      RE = hex('#7a3028'),
+      PU = hex('#5a3a6a'),
+      PL = hex('#8562a0'),
+      GILT = hex('#9a7a34'),
+      VERSE = hex('#5a5650');
+    const verse = (c, x0, y0, y1, seed) => {
+      const r = rnd(seed);
+      for (let y = y0, i = 0; y <= y1; y += 2, i++) {
+        if (i % 5 === 4) continue; // between the verses
+        c.row(y, x0, x0 + 2 + Math.floor(r() * 4), VERSE);
+      }
+    };
+    add('hymn-book-black', {
+      res: 3,
+      w: 15,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [39, 24],
+      su: [33, 15],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(2, 2, 9, b, BK.m);
+          c.speckle(4, 3, 8, b - 1, BK.l, 4, 7); // pebbled cloth
+          c.col(2, 2, b, BK.l);
+          c.set(2, 4, BK.hi);
+          c.set(2, 5, BK.hi);
+          c.col(3, 2, b, BK.d);
+          c.row(2, 3, 9, BK.l);
+          c.row(b, 2, 9, BK.dd);
+          c.col(9, 3, b, BK.d);
+          c.rect(10, 3, 11, b - 1, RE); // the leaves, edged in dull red
+          c.col(11, 3, b - 1, dark(RE));
+          c.row(3, 10, 11, lite(RE));
+          for (let y = 6; y < b - 1; y += 4) c.set(10, y, dark(RE));
+          c.col(6, 6, 12, GILT); // a small cross, the gilt nearly gone
+          c.row(8, 5, 7, GILT);
+          c.set(6, 10, BK.l);
+          c.set(7, 8, BK.l);
+          c.set(10, b, PU); // the ribbon hanging out of the foot
+          c.set(11, b, PU);
+          c.set(12, b, PL);
+          c.set(12, b - 1, PU);
+          c.set(12, b - 2, PL);
+          return;
+        }
+        c.rect(2, 3, 36, b, BK.m); // open in the hands
+        c.row(3, 2, 36, BK.l);
+        c.row(b, 2, 36, BK.dd);
+        c.rect(3, 4, 35, b - 1, RE);
+        c.rect(4, 4, 34, b - 2, PG.l);
+        c.row(4, 4, 34, PG.hi);
+        c.row(b - 2, 4, 34, PG.d);
+        c.col(19, 3, b, BK.d);
+        c.col(18, 4, b - 2, PG.d);
+        c.col(20, 4, b - 2, PG.d);
+        c.col(17, 4, b - 2, PG.m);
+        c.col(21, 4, b - 2, PG.m);
+        c.row(6, 9, 12, INK); // the number of the hymn
+        c.row(6, 25, 28, INK);
+        verse(c, 5, 8, b - 4, 3);
+        verse(c, 11, 8, b - 4, 5);
+        verse(c, 22, 8, b - 4, 7);
+        verse(c, 28, 8, b - 4, 9);
+        c.line(20, 4, 25, b - 1, PU); // the ribbon across the page
+        c.line(21, 4, 26, b - 1, PL);
+        c.set(25, b, PU);
+        c.set(27, b, PL);
+        c.set(26, b, PU);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          lathe(
+            c,
+            5.5,
+            [
+              [2, 3],
+              [b, 3],
+            ],
+            { hi: BK.hi, l: BK.l, m: BK.m, d: BK.d, dd: BK.dd },
+          ); // the rounded spine
+          c.col(4, 4, b - 2, BK.hi);
+          for (const y of [6, 16]) {
+            c.row(y, 3, 8, BK.l);
+            c.row(y + 1, 3, 8, BK.dd);
+          }
+          c.row(10, 4, 7, GILT);
+          c.row(12, 5, 6, GILT);
+          c.row(2, 3, 8, BK.l);
+          c.row(b, 3, 8, BK.dd);
+          c.set(9, b, PU);
+          c.set(9, b - 1, PL);
+          c.set(8, b, PU);
+          return;
+        }
+        /* open, seen along the spine: the covers splayed, the leaves fanned */
+        c.poly(
+          [
+            [16, b - 1],
+            [7, 6],
+            [11, 3],
+            [16, 2],
+            [21, 3],
+            [25, 6],
+          ],
+          PG.l,
+        );
+        for (const [x1, y1] of [[9, 5], [13, 3], [19, 3], [23, 5]]) c.line(16, b - 2, x1, y1, PG.d);
+        c.line(16, b - 2, 16, 3, PG.dd);
+        c.line(7, 6, 11, 3, RE); // their red edges
+        c.line(11, 3, 16, 2, RE);
+        c.line(16, 2, 21, 3, dark(RE));
+        c.line(21, 3, 25, 6, dark(RE));
+        c.line(15, b - 2, 8, 6, PG.hi);
+        for (let i = 0; i <= 13; i++) {
+          const y = b - Math.round(i * 0.3);
+          for (const x of [15 - i, 17 + i]) {
+            c.set(x, y, BK.m);
+            c.set(x, y - 1, i < 12 ? (x < 16 ? PG.m : PG.d) : RE);
+            c.set(x, y - 2, i < 12 ? (x < 16 ? PG.l : PG.m) : RE);
+          }
+        }
+        c.rect(15, b - 1, 17, b, BK.l);
+        c.set(16, b, BK.d);
+        c.line(17, b - 5, 22, b - 3, PU);
+        c.line(22, b - 3, 24, b, PU);
+        c.set(25, b, PL);
+        c.set(23, b - 2, PL);
+      },
+    });
+  }
+  {
+    const SKY = hex('#3a3458'),
+      SK2 = hex('#4e4670'),
+      MOON = hex('#d8d0a0'),
+      HOUSE = hex('#16141d'),
+      BAND = hex('#8f4a40'),
+      SP = hex('#322c4c');
+    add('paperback-dog-eared', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [28, 20],
+      su: [28, 20],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(2, 2, 16, b, SKY);
+          c.rect(2, 11, 16, 19, SK2);
+          c.col(17, 3, b - 1, PG.m); // the leaves
+          for (let y = 4; y < b; y += 3) c.set(17, y, PG.dd);
+          c.oval(10, 4, 14, 8, MOON); // the moon
+          c.set(11, 5, PG.hi);
+          c.set(11, 4, PG.hi);
+          c.set(13, 7, hex('#b0a878'));
+          c.row(9, 12, 15, SKY); // a rag of cloud
+          c.row(10, 9, 13, SKY);
+          c.poly(
+            [
+              [2, 19],
+              [2, 17],
+              [6, 15],
+              [11, 15],
+              [16, 18],
+              [16, 19],
+            ],
+            hex('#22202c'),
+          ); // the hill
+          c.rect(5, 11, 10, 16, HOUSE); // the dark house
+          c.poly(
+            [
+              [4, 11],
+              [7, 7],
+              [8, 7],
+              [11, 11],
+            ],
+            HOUSE,
+          );
+          c.rect(10, 6, 10, 9, HOUSE);
+          c.rect(3, 9, 4, 16, HOUSE);
+          c.set(3, 8, HOUSE);
+          c.set(8, 13, C.flame); // one lit window
+          c.set(8, 12, C.flameLight);
+          c.set(6, 13, hex('#2e2a40'));
+          c.set(3, 11, hex('#2e2a40'));
+          c.col(13, 12, 16, HOUSE); // a bare tree
+          c.set(12, 13, HOUSE);
+          c.set(14, 12, HOUSE);
+          c.set(14, 14, HOUSE);
+          c.set(12, 11, HOUSE);
+          c.rect(2, 20, 16, 23, BAND); // where the title was: bars, no words
+          c.row(21, 4, 12, PG.l);
+          c.row(22, 4, 8, PG.d);
+          c.row(20, 2, 16, lite(BAND));
+          c.row(b, 2, 16, SP);
+          c.col(2, 2, b, SK2);
+          for (const y of [3, 4, 6, 9, 10, 13, 16, 17, 21, 23]) c.set(3, y, PG.l); // the crease by the cracked spine
+          c.clear(16, 2); // corners turned down
+          c.clear(15, 2);
+          c.clear(16, 3);
+          c.set(14, 2, PG.d);
+          c.set(15, 3, PG.d);
+          c.set(16, 4, PG.d);
+          c.set(14, 3, PG.hi);
+          c.set(15, 4, PG.hi);
+          c.set(14, 4, PG.l);
+          c.clear(16, b);
+          c.clear(15, b);
+          c.clear(16, b - 1);
+          c.set(14, b, PG.d);
+          c.set(15, b - 1, PG.l);
+          c.set(16, b - 2, PG.l);
+          c.set(14, b - 1, PG.hi);
+          c.line(5, b, 8, b - 1, PG.d); // a crease
+          return;
+        }
+        /* open face-down, spine up: the back cover sloping toward us */
+        for (let y = 3; y <= b; y++) {
+          const t = (y - 3) / (b - 3),
+            x0 = Math.round(4 - 2 * t),
+            x1 = Math.round(23 + 2 * t);
+          c.row(y, x0, x1, y < 5 ? SK2 : y === b ? PG.m : SKY);
+          if (y > 4 && y < b) {
+            c.set(x0, y, PG.l);
+            c.set(x1, y, PG.d);
+          }
+        }
+        c.row(3, 4, 23, hex('#6a6090'));
+        for (const x of [6, 7, 11, 15, 16, 20]) c.set(x, 4, PG.l); // the cracked spine
+        c.set(9, 3, PG.l);
+        c.set(18, 3, PG.l);
+        c.row(7, 6, 20, PG.d); // the blurb: bars, no words
+        c.row(9, 6, 18, PG.d);
+        c.row(11, 6, 21, PG.d);
+        c.rect(5, b - 4, 22, b - 2, BAND);
+        c.row(b - 3, 7, 13, PG.l);
+        for (let x = 4; x <= 24; x += 3) c.set(x, b, PG.dd);
+        c.set(21, 6, hex('#22202c'));
+        c.rect(19, 6, 20, 7, hex('#22202c')); // a little picture of the house again
+        c.set(20, 6, MOON);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(4, 2, 11, b, SKY);
+          c.col(4, 2, b, SK2);
+          c.col(5, 2, b, SK2);
+          c.col(11, 2, b, SP);
+          c.col(10, 2, b, SP);
+          c.row(2, 4, 11, hex('#6a6090'));
+          c.row(b, 4, 11, HOUSE);
+          c.rect(5, 5, 10, 13, BAND); // the title piece: a bar, no words
+          c.rect(7, 6, 8, 12, PG.l);
+          c.set(8, 9, BAND);
+          c.rect(6, 20, 9, 22, PG.m); // the publisher's blank device
+          c.set(7, 21, HOUSE);
+          c.set(8, 21, HOUSE);
+          for (const y of [3, 4, 7, 8, 9, 14, 15, 17, 18, 19, 23, 24]) c.set(6, y, PG.hi); // the spine cracked white
+          for (const y of [4, 10, 11, 15, 16, 18, 24]) c.set(9, y, PG.l);
+          c.set(7, 16, PG.l);
+          c.set(8, 17, PG.l);
+          return;
+        }
+        for (let y = 3; y <= b; y++) {
+          const t = (y - 3) / (b - 3),
+            xl = Math.round(12 - 9 * t),
+            xr = Math.round(15 + 9 * t);
+          c.set(xl, y, SK2);
+          c.set(xl + 1, y, y % 2 ? PG.l : PG.hi);
+          c.set(xl + 2, y, PG.m);
+          c.set(xl + 3, y, PG.dd);
+          c.set(xr, y, SP);
+          c.set(xr - 1, y, y % 2 ? PG.m : PG.d);
+          c.set(xr - 2, y, PG.d);
+          c.set(xr - 3, y, PG.dd);
+        }
+        c.rect(12, 2, 15, 3, SKY); // the spine, up
+        c.row(2, 12, 15, hex('#6a6090'));
+        c.set(13, 2, PG.hi);
+        c.set(14, 3, PG.l);
       },
     });
   }
