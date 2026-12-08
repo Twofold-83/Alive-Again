@@ -399,4 +399,466 @@ module.exports = (kit, { fig, head, vd, P, view }, be) => {
       g.rings(p, 2, 4, hex('#8a7a40'));
     }
   });
+
+  /* ================= LARGE, LONG ================= */
+  E('electronics-cable-serpent', 'cable serpent large long thick black power cable snake with a mains plug for a head prongs for fangs frayed copper tail monster', (g, R) => {
+    const path = R ? [[46, 18], [38, 15], [30, 18], [23, 15], [17, 17], [12, 11], [15, 3], [11, -4], [6, -4]] : [[46, 18], [38, 15], [30, 18], [22, 14], [14, 18], [7, 15], [8, 9], [12, 8]];
+    g.pts([[47, 16], [48, 18], [49, 17], [48, 15], [49, 19]], COPPER);
+    const p = g.tube(path, 2.4, 2.4, CABLE, K);
+    g.rings(p, 2, 3, CABL);
+    const [hx, hy] = path[path.length - 1].map(Math.round);
+    if (!R) {
+      g.rect(hx - 7, hy - 3, hx, hy + 2, BEIGE);
+      g.row(hy - 3, hx - 7, hx, lite(BEIGE));
+      g.col(hx, hy - 3, hy + 2, dark(BEIGE));
+      g.rect(hx - 11, hy - 2, hx - 8, hy - 2, STEEL);
+      g.rect(hx - 11, hy + 1, hx - 8, hy + 1, STEEL);
+      g.set(hx - 3, hy - 2, RED);
+    } else {
+      g.rect(hx - 7, hy - 5, hx, hy - 2, BEIGE);
+      g.row(hy - 5, hx - 7, hx, lite(BEIGE));
+      g.rect(hx - 6, hy + 2, hx, hy + 4, dark(BEIGE));
+      g.rect(hx - 5, hy - 1, hx, hy + 1, MOUTH);
+      g.line(hx - 7, hy - 2, hx - 11, hy + 1, STEEL);
+      g.line(hx - 7, hy - 3, hx - 12, hy, STEEL);
+      g.line(hx - 6, hy + 2, hx - 10, hy + 4, STEEL);
+      g.rect(hx - 3, hy - 4, hx - 2, hy - 4, RED);
+      g.set(hx - 3, hy - 4, YEL);
+      g.pts([[hx - 13, hy + 3], [hx - 14, hy - 2], [hx - 12, hy + 6], [hx - 15, hy + 2]], YEL);
+      g.tube([[hx - 3, hy], [hx - 8, hy + 1]], 0.6, 0.6, COPPER);
+    }
+  });
+
+  E('electronics-robot-arm-scorpion', 'robot arm scorpion large long factory welding arm that crawls as a scorpion orange steel grippers for claws needle sting hydraulic monster', (g, R) => {
+    const O = hex('#b0703a'),
+      J = IRON;
+    for (let i = 0; i < 4; i++) g.limb([[17 + i * 5, 19], [14 + i * 5, 21], [13 + i * 5, 24]], J, 2);
+    const tail = R ? [[32, 14], [37, 2], [27, -7], [13, -5]] : [[32, 14], [39, 6], [35, -3], [26, -5]];
+    g.limb(tail, O, 3);
+    for (const [x, y] of tail.slice(1)) g.oval(x - 2, y - 2, x + 2, y + 2, J);
+    const [tx, ty] = tail[3];
+    if (!R) {
+      g.limb([[tx, ty], [tx - 4, ty + 3]], STEEL, 2);
+      g.set(tx - 5, ty + 5, hex('#6a2a2a'));
+      g.line(36, 4, 38, 12, CABLE);
+    } else {
+      g.limb([[tx, ty], [tx - 6, ty + 6]], STEEL, 2);
+      g.pts([[tx - 7, ty + 8], [tx - 9, ty + 9], [tx - 6, ty + 10], [tx - 10, ty + 6]], YEL);
+      g.set(tx - 7, ty + 7, C.white);
+      g.line(34, 0, 37, 10, CABLE);
+    }
+    g.box(14, 13, 35, 20, O);
+    g.rect(16, 15, 33, 15, dark(O));
+    g.pts([[20, 18], [26, 18], [32, 18]], J);
+    g.dither(27, 16, 34, 19, hex('#8f5a30'));
+    g.rect(15, 14, 18, 17, IROND);
+    if (!R) g.rect(16, 15, 17, 16, RED);
+    else {
+      g.rect(15, 14, 18, 17, RED);
+      g.rect(16, 15, 17, 16, YEL);
+    }
+    const claw = (ax, ay, bx, by, cx, cy, open) => {
+      g.limb([[ax, ay], [bx, by], [cx, cy]], O, 2);
+      g.oval(bx - 1, by - 1, bx + 1, by + 1, J);
+      g.limb([[cx, cy], [cx - 3, cy - 1 - open], [cx - 6, cy - open]], STEEL, 2);
+      g.limb([[cx, cy + 1], [cx - 3, cy + 2 + open], [cx - 6, cy + 1 + open]], STEEL, 2);
+    };
+    if (!R) {
+      claw(14, 15, 9, 13, 6, 15, 0);
+      claw(14, 19, 10, 22, 6, 21, 0);
+    } else {
+      claw(14, 15, 8, 10, 3, 8, 2);
+      claw(14, 19, 8, 21, 3, 19, 2);
+    }
+  });
+
+  E('electronics-keyboard-centipede', 'keyboard centipede large long crawling thing with typewriter keys for scales many legs beige keys curled cord feelers computer monster', (g, R) => {
+    const KD = hex('#6f6a5c');
+    const seg = [];
+    for (let i = 0; i < 14; i++) seg.push([7 + i * 3, 10 + (i % 4 < 2 ? 0 : 1)]);
+    if (R) [[11, -7], [11, -3], [13, 1], [15, 5], [19, 8]].forEach((q, i) => (seg[i] = q));
+    g.tube([[48, 10], [50, 12], [52, 11]], 0.7, 0.7, CABLE);
+    g.rect(52, 10, 53, 12, BEIGE);
+    seg.forEach(([x, y], i) => {
+      if (R && i < 5) {
+        g.line(x - 1, y - 2, x - 5, y - 4 + (i % 2) * 3, IROND);
+        g.line(x - 1, y - 3, x - 5, y - 5 + (i % 2) * 3, IROND);
+      } else {
+        const fx = x + (i % 2 ? 0 : 2);
+        g.line(x + 1, y, fx, 13, IROND);
+        g.line(x + 2, y, fx + 1, 13, IROND);
+        g.set(fx - 1, 14, IROND);
+        g.set(fx, 14, IROND);
+      }
+      g.rect(x, y - 5, x + 2, y, KD);
+      const kc = i === 6 ? RED : i === 9 || i === 3 ? CASE : BEIGE;
+      g.rect(x, y - 5, x + 1, y - 4, kc);
+      g.rect(x, y - 2, x + 1, y - 1, i === 11 ? IROND : BEIGE);
+      g.set(x, y - 5, lite(kc));
+      g.set(x, y - 2, lite(BEIGE));
+    });
+    const [hx, hy] = seg[0];
+    g.box(hx - 6, hy - 6, hx - 1, hy + 1, CASE);
+    g.tube([[hx - 4, hy - 6], [hx - 6, hy - 10], [hx - 3, hy - 12], [hx - 6, hy - 14]], 0.6, 0.6, CABLE);
+    g.tube([[hx - 2, hy - 6], [hx, hy - 10], [hx + 3, hy - 12], [hx + 1, hy - 15]], 0.6, 0.6, CABLE);
+    if (!R) {
+      g.pts([[hx - 5, hy - 4], [hx - 3, hy - 4]], LEDG);
+      g.row(hy - 1, hx - 5, hx - 3, KD);
+      g.limb([[hx - 6, hy], [hx - 8, hy + 2]], STEEL, 2);
+      g.limb([[hx - 2, hy + 1], [hx - 3, hy + 3]], STEEL, 2);
+    } else {
+      g.rect(hx - 5, hy - 5, hx - 4, hy - 4, RED);
+      g.rect(hx - 3, hy - 5, hx - 2, hy - 4, RED);
+      g.rect(hx - 5, hy - 2, hx - 2, hy + 1, MOUTH);
+      g.teeth(hx - 5, hx - 2, hy - 2, 1, BONE, 1);
+      g.limb([[hx - 6, hy], [hx - 10, hy + 1], [hx - 10, hy + 5]], STEEL, 2);
+      g.limb([[hx - 1, hy + 1], [hx + 1, hy + 4], [hx - 3, hy + 6]], STEEL, 2);
+    }
+  });
+
+  E('electronics-printer-beast', 'printer beast large long line printer on four legs with a tongue of fanfold paper pin teeth beige office machine monster', (g, R) => {
+    const GB = hex('#9ab894');
+    const paper = (pts, r) => {
+      const p = g.tube(pts, r, r, PAPER, hex('#a39c88'));
+      g.rings(p, Math.ceil(r), 3, GB);
+    };
+    for (const x of [11, 19, 30, 37]) g.limb([[x, 18], [x - 2, 21], [x - 1, 24]], IRON, 3);
+    g.rect(35, 1, 44, 5, PAPER);
+    for (let y = 2; y <= 5; y += 2) g.row(y, 35, 44, hex('#a39c88'));
+    g.line(36, 5, 33, 8, PAPER);
+    g.box(8, 8, 40, 18, BEIGE);
+    g.rect(9, 15, 39, 15, dark(BEIGE));
+    g.pts([[34, 12], [36, 12], [38, 12]], IRON);
+    g.set(32, 12, LEDG);
+    if (!R) {
+      g.box(8, 5, 32, 9, CASE);
+      g.rect(10, 11, 24, 13, MOUTH);
+      g.teeth(10, 24, 11, 1, STEEL, 2);
+      g.pts([[27, 7], [29, 7]], AMBER);
+      g.poly([[11, 13], [20, 13], [19, 21], [10, 21]], PAPER);
+      for (let y = 15; y <= 21; y += 2) g.row(y, 11, 19, GB);
+      g.col(20, 14, 20, hex('#a39c88'));
+    } else {
+      g.poly([[8, 9], [32, 9], [31, 5], [6, -3], [4, 1]], CASE);
+      g.line(7, -2, 30, 6, lite(CASE));
+      g.pts([[25, 3], [27, 4]], RED);
+      g.rect(9, 9, 27, 14, MOUTH);
+      g.teeth(9, 27, 14, -1, STEEL, 2, 2);
+      for (let x = 8; x <= 26; x += 3) g.line(x, 8, x - 1, 5 - (26 - x) / 4, STEEL);
+      g.rect(20, 10, 23, 12, IROND);
+      g.set(21, 11, RED);
+      paper([[14, 13], [7, 18], [-1, 16], [-7, 8], [-4, 1], [-9, -3]], 2.4);
+      g.pts([[-10, -5], [-8, -5]], K);
+    }
+  });
+
+  E('electronics-console-technician', 'console technician large long man grown into his chair and control desk cables from his skull arms become wires operator fused with the machine', (g, R) => {
+    const COAT = hex('#b4b0a0'),
+      SKN = hex('#a8a898'),
+      TR = hex('#44434f');
+    // the chair
+    g.rect(34, 9, 36, 25, IROND);
+    g.rect(22, 24, 36, 26, IRON);
+    g.rect(29, 27, 30, 30, STEEL);
+    g.row(31, 23, 36, IROND);
+    g.pts([[23, 32], [29, 32], [36, 32]], RUBBER);
+    // the man, seen from his left
+    g.rect(18, 20, 30, 23, TR);
+    g.rect(24, 12, 32, 23, COAT);
+    g.col(24, 12, 23, lite(COAT));
+    g.col(32, 13, 23, dark(COAT));
+    g.rect(27, 10, 29, 11, dark(SKN));
+    const hy = R ? -2 : 0;
+    g.oval(24, 2 + hy, 32, 10 + hy, SKN);
+    g.set(23, 6 + hy, SKN);
+    g.rect(29, 1 + hy, 32, 4 + hy, STEEL);
+    g.pts([[30, 2 + hy], [32, 3 + hy]], IROND);
+    for (const [i, x] of [[0, 30], [1, 32], [2, 31]]) g.tube([[x, 1 + hy], [26 - i * 3, -6 - i * 2 + hy / 2], [14 - i * 2, -3 - i], [8 + i * 4, 9]], 0.8, 0.8, i === 1 ? hex('#5a2e2e') : CABLE);
+    // the desk
+    g.poly([[0, 14], [14, 9], [18, 9], [18, 32], [0, 32]], CASE);
+    g.line(0, 14, 14, 9, lite(CASE));
+    g.col(0, 14, 32, lite(CASE));
+    g.rect(2, 20, 16, 20, dark(CASE));
+    g.rect(3, 12, 11, 18, IROND);
+    g.rect(4, 13, 10, 17, SCR);
+    for (let x = 3; x <= 15; x += 3) {
+      g.col(x, 22, 23, STEEL);
+      g.set(x, 25, x % 2 ? AMBER : LEDG);
+    }
+    g.frame(4, 27, 14, 30, dark(CASE));
+    // his arms run into it
+    g.tube([[25, 14], [20, 17], [17, 16]], 1.5, 1.2, COAT);
+    g.tube([[17, 16], [14, 15], [12, 12]], 1, 0.7, SKN);
+    g.tube([[20, 22], [16, 25], [12, 24]], 1.2, 0.8, TR);
+    if (!R) {
+      g.row(6, 24, 26, vd(SKN));
+      g.row(9, 24, 26, vd(SKN));
+      g.row(15, 5, 9, PHOS);
+      g.set(7, 14, PHOS);
+    } else {
+      g.rect(24, 3, 26, 4, PHOS);
+      g.set(25, 4, C.white);
+      g.rect(23, 6, 26, 9, MOUTH);
+      g.teeth(23, 26, 6, 1, BONE, 2);
+      g.rect(5, 13, 6, 14, PHL);
+      g.rect(8, 13, 9, 14, PHL);
+      g.rect(5, 16, 9, 17, PHL);
+      g.pts([[6, 16], [8, 16]], K);
+      for (const [y, ex, ey] of [[23, -9, 17], [28, -11, 28]]) {
+        g.tube([[1, y], [-4, y + 2], [ex, ey]], 1, 1, CABLE);
+        g.rect(ex - 2, ey - 1, ex, ey + 1, SKN);
+        g.claws(ex - 2, ey, 3, [-1, 0.2], 3, SKN);
+      }
+    }
+  });
+
+  E('electronics-tape-worm', 'tape worm large long worm of brown magnetic tape crawling out of a steel reel blind round mouth of reading heads loops of tape monster', (g, R) => {
+    const TL = hex('#7a5a44');
+    g.oval(34, 1, 48, 15, STEEL);
+    g.oval(36, 3, 46, 13, TAPE);
+    g.oval(39, 6, 43, 10, lite(STEEL));
+    g.pts([[41, 8], [41, 4], [38, 10], [44, 10]], K);
+    g.row(16, 36, 46, IROND);
+    const path = R ? [[37, 13], [29, 11], [21, 14], [14, 10], [11, 2], [6, -4]] : [[37, 13], [29, 11], [21, 14], [12, 11], [5, 13]];
+    if (R) {
+      g.tube([[24, 12], [20, 3], [26, -2], [30, 4]], 0.7, 0.7, TAPE);
+      g.tube([[14, 9], [18, 0], [13, -6], [16, -10]], 0.7, 0.7, TAPE);
+      g.tube([[30, 11], [33, 5], [30, 1]], 0.7, 0.7, TAPE);
+    } else g.tube([[26, 12], [23, 6], [28, 5], [29, 10]], 0.7, 0.7, TAPE);
+    const p = g.tube(path, 2.8, 2.4, TAPE, hex('#2c1e16'));
+    for (let i = 1; i < p.length - 1; i++) if (i % 5) g.over(Math.round(p[i][0]), Math.round(p[i][1] - 1), TL);
+    g.rings(p, 3, 5, hex('#2c1e16'));
+    if (!R) {
+      g.rect(2, 12, 3, 14, MOUTH);
+      g.pts([[2, 11], [2, 15]], STEEL);
+    } else {
+      g.oval(1, -9, 8, -2, TAPE);
+      g.oval(2, -8, 7, -3, MOUTH);
+      ring(g, 4.5, -5.5, 2.6, 2.6, 8, lite(STEEL));
+      g.set(4, -6, RED);
+    }
+  });
+
+  /* ================= DOG- TO PERSON-SIZED ================= */
+  E('electronics-reel-eyes', 'reel eyes tape drive cabinet with two tape reels for eyes walks on thin legs ribbons of tape for arms blue grey computer monster', (g0, R) => {
+    const CB = hex('#5f6a78');
+    const g = R ? g0.at(0, -5) : g0;
+    if (!R) {
+      g.limb([[5, 27], [4, 30], [5, 32]], IRON, 2);
+      g.limb([[12, 27], [13, 30], [12, 32]], IRON, 2);
+      g.row(33, 3, 7, RUBBER);
+      g.row(33, 11, 15, RUBBER);
+    } else {
+      g.limb([[5, 27], [1, 32], [4, 37]], IRON, 2);
+      g.limb([[12, 27], [17, 32], [14, 37]], IRON, 2);
+      g.row(38, 2, 6, RUBBER);
+      g.row(38, 13, 17, RUBBER);
+      g.tube([[4, 16], [-3, 18], [-6, 12], [-10, 15]], 1.2, 0.8, TAPE);
+      g.tube([[13, 16], [20, 19], [23, 13], [27, 17]], 1.2, 0.8, TAPE);
+      g.tube([[8, 18], [6, 24], [1, 26], [-3, 31]], 1, 0.7, TAPE);
+    }
+    g.box(0, 0, 17, 26, CB);
+    g.rect(1, 1, 16, 14, IROND);
+    g.oval(1, 1, 8, 8, STEEL);
+    g.oval(9, 1, 16, 8, STEEL);
+    g.line(3, 8, 8, 12, TAPE);
+    g.line(14, 8, 9, 12, TAPE);
+    g.rect(7, 11, 10, 13, lite(STEEL));
+    g.rect(2, 16, 15, 16, dark(CB));
+    g.pts([[3, 18], [5, 18], [7, 18]], BEIGE);
+    g.set(14, 18, R ? RED : AMBER);
+    if (!R) {
+      g.oval(3, 3, 6, 6, TAPE);
+      g.oval(11, 3, 14, 6, TAPE);
+      g.pts([[4, 4], [12, 4]], K);
+      for (let y = 21; y <= 24; y += 2) g.row(y, 4, 13, dark(CB));
+    } else {
+      g.oval(2, 2, 7, 7, EYE);
+      g.oval(10, 2, 15, 7, EYE);
+      g.rect(3, 4, 4, 5, RED);
+      g.rect(11, 4, 12, 5, RED);
+      g.pts([[3, 4], [11, 4]], K);
+      g.rect(3, 19, 14, 24, MOUTH);
+      g.teeth(3, 14, 19, 1, BEIGE, 2, 2);
+      g.teeth(4, 14, 24, -1, BEIGE, 2, 1);
+    }
+  });
+
+  E('electronics-valve-cluster', 'valve cluster of glowing vacuum tube heads on a metal chassis little faces in the glass amber glow radio valves on legs monster', (g0, R) => {
+    const g = R ? g0.at(0, -3) : g0,
+      GL = R ? hex('#d9a850') : hex('#56666c'),
+      GD = R ? hex('#b0702c') : hex('#3c4a50');
+    g.spiderLegs(11, 20, 5, R ? 26 : 23, IRON, { n: 3, step: 3, w: 2, kd: 0, splay: 0 });
+    for (const [x, y, w] of [[1, 8, 4], [6, 2, 5], [12, 6, 4], [17, 10, 4], [9, 11, 4]]) {
+      const lean = R ? Math.round((x - 9) / 4) : 0,
+        v = g.at(lean, R && w === 5 ? -3 : 0);
+      g.rect(x, 16, x + w - 1, 17, BRASS);
+      v.rect(x, y + 1, x + w - 1, 15, GL);
+      v.row(y, x + 1, x + w - 2, GL);
+      v.col(x, y + 2, 14, lite(GL));
+      v.col(x + w - 1, y + 2, 15, GD);
+      v.set(x + 1, y - 1, GD);
+      if (!R) {
+        v.col(x + 1 + (w > 4 ? 1 : 0), y + 5, 14, hex('#8a8a8a'));
+        v.set(x + 1 + (w > 4 ? 1 : 0), y + 4, AMBER);
+      } else {
+        v.set(x + 1, y + 3, K);
+        v.set(x + w - 2, y + 3, K);
+        v.rect(x + 1, y + 5, x + w - 2, y + 7, K);
+        v.set(x + 1, y + 5, PHL);
+        v.col(x + 1, y + 9, 14, hex('#f0dc9a'));
+      }
+    }
+    g.box(0, 18, 22, 21, IRON);
+    g.pts([[2, 19], [20, 19]], STEEL);
+    g.pts([[8, 20], [14, 20]], R ? RED : IROND);
+  });
+
+  E('electronics-scope-ghost', 'oscilloscope ghost green wave that became a face rising out of the round screen phosphor trace spectre floats laboratory instrument', (g, R) => {
+    const wave = (pts, r) => g.tube(pts, r, r * 0.7, PHOS, hex('#3f7a52'));
+    g.box(0, 19, 16, 29, CASE);
+    g.rect(1, 30, 3, 30, RUBBER);
+    g.rect(13, 30, 15, 30, RUBBER);
+    g.oval(1, 20, 10, 28, IROND);
+    g.oval(2, 21, 9, 27, R ? PHOS : SCR);
+    g.pts([[12, 21], [14, 21], [12, 24], [14, 24]], BEIGE);
+    g.set(13, 27, R ? RED : LEDG);
+    if (!R) {
+      wave([[6, 23], [8, 18], [5, 14], [7, 10]], 1.3);
+      g.oval(3, 2, 11, 10, PHOS);
+      g.dither(3, 7, 11, 10, hex('#3f7a52'));
+      g.row(3, 5, 9, PHL);
+      g.rect(5, 5, 6, 6, SCR);
+      g.rect(9, 5, 10, 6, SCR);
+      g.pts([[5, 8], [6, 9], [7, 8], [8, 9], [9, 8]], SCR);
+      g.pts([[3, 23], [4, 24], [5, 23], [7, 25], [8, 24]], PHOS);
+    } else {
+      wave([[6, 23], [9, 17], [4, 12], [7, 6]], 1.8);
+      wave([[4, 8], [-2, 4], [-6, 10], [-10, 5], [-13, 9]], 1.1);
+      wave([[11, 8], [17, 4], [21, 10], [25, 5], [28, 9]], 1.1);
+      g.claws(-13, 9, 3, [-0.6, 1], 3, PHL);
+      g.claws(28, 9, 3, [0.6, 1], 3, PHL);
+      g.oval(0, -9, 15, 6, PHOS);
+      g.row(-8, 4, 10, PHL);
+      g.col(1, -4, 1, PHL);
+      g.rect(3, -5, 5, -2, SCR);
+      g.rect(10, -5, 12, -2, SCR);
+      g.pts([[4, -4], [11, -4]], C.white);
+      g.poly([[3, 1], [5, 3], [7, 0], [9, 3], [11, 0], [13, 2], [11, 5], [9, 4], [7, 5], [5, 4]], SCR);
+      g.pts([[5, 1], [9, 1], [7, 4], [11, 4]], PHL);
+      g.pts([[-3, -6], [18, -8], [20, 0]], PHL);
+    }
+  });
+
+  E('electronics-dish-flower', 'dish flower satellite dish on a stalk of cables that turns to follow you circuit board leaves eye in the middle tracking plant monster', (g, R) => {
+    const D = hex('#bdbbae');
+    g.box(4, 31, 15, 36, IRON);
+    g.pts([[6, 33], [13, 33]], STEEL);
+    const st = R ? [[9, 31], [12, 25], [7, 19], [10, 13]] : [[9, 31], [11, 25], [8, 19], [11, 13], [9, 9]];
+    g.tube(st, 1.6, 1.3, CABLE);
+    const leaf = (x, y, dx, dy) => {
+      g.poly([[x, y], [x + dx, y + dy - 2], [x + dx * 1.6, y + dy], [x + dx * 0.6, y + dy + 2]], PCB);
+      g.line(x, y, x + dx * 1.3, y + dy, hex('#b8963a'));
+    };
+    if (!R) {
+      leaf(10, 25, -6, 1);
+      leaf(9, 20, 5, 2);
+      g.oval(1, 2, 18, 10, D);
+      g.oval(3, 3, 16, 8, dark(D));
+      g.row(9, 5, 14, hex('#8a887c'));
+      g.line(9, 5, 5, -2, STEEL);
+      g.line(10, 5, 6, -2, IRON);
+      g.rect(4, -4, 6, -2, IROND);
+    } else {
+      leaf(11, 26, -7, -4);
+      leaf(8, 20, 7, -5);
+      g.claws(0, 21, 3, [-0.8, -1], 3, PCB);
+      g.claws(19, 14, 3, [0.8, -1], 3, PCB);
+      g.oval(-2, -8, 21, 14, D);
+      g.oval(0, -6, 19, 12, dark(D));
+      g.oval(1, -5, 18, 11, D);
+      g.oval(4, -2, 15, 8, hex('#8a887c'));
+      g.oval(5, -1, 14, 7, MOUTH);
+      ring(g, 9.5, 3, 4, 3.5, 10, BONE);
+      g.line(-1, -4, 8, 2, STEEL);
+      g.line(20, -4, 11, 2, STEEL);
+      g.line(9, 13, 9, 5, STEEL);
+      g.rect(8, 1, 11, 4, IROND);
+      g.rect(9, 2, 10, 3, RED);
+      g.set(9, 2, YEL);
+    }
+  });
+
+  E('electronics-fan-lamprey', 'fan lamprey ribbed air duct worm with a cooling fan for a mouth blades for teeth ventilation hose rearing server room monster', (g, R) => {
+    const AL = hex('#9a9ca4');
+    const path = R ? [[25, 28], [17, 29], [9, 25], [15, 15], [9, 5]] : [[25, 28], [17, 29], [10, 26], [14, 19], [10, 13]];
+    const p = g.tube(path, 3.6, 3.6, AL, IRON);
+    g.rings(p, 4, 3, IRON);
+    const [hx, hy] = R ? [5, 0] : [8, 9];
+    g.oval(hx - 7, hy - 7, hx + 6, hy + 6, IRON);
+    g.oval(hx - 6, hy - 6, hx + 5, hy + 5, R ? MOUTH : NIGHT);
+    if (!R) {
+      for (const [dx, dy] of [[-4, -3], [3, -4], [4, 3], [-3, 4]]) {
+        g.line(hx - 0.5, hy - 0.5, hx - 0.5 + dx, hy - 0.5 + dy, STEEL);
+        g.line(hx - 0.5, hy + 0.5, hx - 0.5 + dx, hy + 0.5 + dy, IRON);
+      }
+      g.rect(hx - 1, hy - 1, hx, hy, lite(STEEL));
+      for (let y = hy - 5; y <= hy + 4; y += 3) g.row(y, hx - 5, hx + 4, IRON);
+    } else {
+      ring(g, hx - 0.5, hy - 0.5, 5, 5, 14, BONE);
+      ring(g, hx - 0.5, hy - 0.5, 4.2, 4.2, 14, BONE);
+      ring(g, hx - 0.5, hy - 0.5, 2.6, 2.6, 7, lite(STEEL), 0.4);
+      g.rect(hx - 1, hy - 1, hx, hy, RED);
+      g.pts([[hx - 10, hy - 3], [hx - 9, hy + 5], [hx - 11, hy + 1], [hx + 9, hy - 6]], hex('#77747a'));
+    }
+  });
+
+  E('electronics-android-unfinished', 'unfinished android robot man with half its face on steel skull red lens eye bare frame skin sheets hanging artificial person', (g, R) => {
+    const SK = hex('#c9b59a'),
+      FR = hex('#6a6c78');
+    fig(g, {
+      skin: SK,
+      top: FR,
+      sleeve: SK,
+      legs: FR,
+      shoe: IROND,
+      hand: STEEL,
+      arms: R ? { l: [-4, 16], r: 'down' } : 'down',
+      body: (b, yT, yL, yF) => {
+        b.rect(5, yT, 7, yL - 1, SK);
+        b.rect(4, yL, 6, yF - 2, SK);
+        b.pts([[8, 14], [9, 16], [8, 18], [9, 20]], IROND);
+        b.row(yL, 4, 11, IROND);
+        if (R) {
+          b.rect(7, 14, 10, 20, K);
+          b.pts([[8, 15], [9, 17]], RED);
+          b.tube([[8, 19], [7, 24], [9, 27]], 0.7, 0.7, hex('#5a2e2e'));
+          b.tube([[9, 18], [11, 23], [10, 29]], 0.7, 0.7, CABLE);
+        }
+      },
+      face: (h) => {
+        h.rect(8, 3, 11, 10, FR);
+        h.row(11, 8, 9, FR);
+        h.col(8, 3, 11, IROND);
+        h.rect(9, 5, 10, 6, K);
+        h.set(R ? 9 : 10, 6, RED);
+        h.rect(9, 9, 10, 10, K);
+        h.pts([[9, 9], [10, 10]], BONE);
+        h.set(6, 6, K);
+        h.row(9, 6, 7, vd(SK));
+        if (R) {
+          h.rect(4, 3, 7, 6, FR);
+          h.rect(5, 5, 6, 6, K);
+          h.set(6, 6, RED);
+          h.rect(5, 8, 10, 12, K);
+          h.teeth(5, 10, 8, 1, BONE, 1);
+          h.teeth(5, 10, 12, -1, BONE, 2);
+          h.rect(3, 7, 4, 13, SK);
+          h.pts([[3, 14], [4, 15], [2, 10]], SK);
+        }
+      },
+    });
+    g.row(2, 5, 7, hex('#5a4630'));
+    g.row(1, 5, 6, hex('#5a4630'));
+  });
 };
