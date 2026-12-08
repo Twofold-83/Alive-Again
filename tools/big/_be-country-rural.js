@@ -1801,8 +1801,8 @@ module.exports = (k, be) => {
 
   be('rural-ram-horns-inward', 'ram whose horns have grown through its own skull tup sheep curled horns out of the eye socket matted fleece charges farm animal monster', (g, r) => {
     const FC = hex('#5c5048'),
-      HR = HORN,
-      HD = dark(HORN),
+      HR = hex('#b89044'),
+      HD = hex('#6e5228'),
       HF = hex('#2e2a28'),
       WL = hex('#aaa08a');
     legs(g, [10, 13, 23, 26], 14, 22, 2, HF, K);
