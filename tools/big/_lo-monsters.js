@@ -605,8 +605,8 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     SK = hex('#c9849a');
   sp('slime-green', 16, 11, (c) => {
     slime(c, 8, 1, 9, 6, SG);
-    c.pts([[8, 7], [9, 7], [10, 7], [11, 6]], C.bone); // a small bone it has not finished with
-    c.set(7, 6, C.bone);
+    c.line(8, 8, 11, 6, C.bone); // a small bone it has not finished with
+    c.pts([[7, 8], [8, 7], [11, 5], [12, 6]], C.bone);
   });
   sp('slime-blue', 16, 12, (c) => {
     slime(c, 8, 2, 10, 6, SB);
@@ -841,6 +841,364 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
       g.set(15, -3, null);
       g.set(17, -3, null);
       ragged(g.c, g.dy + 31, 2, 5);
+    },
+  );
+
+
+  /* ================= GOBLINS AND ORCS ================= */
+  const GOB = hex('#6f8f45'),
+    GRAG = hex('#6b4e34');
+  const goblin = (slug, o, pad, under, over) =>
+    figure(
+      slug,
+      { skin: GOB, face: 'angry', eye: YEL, top: GRAG, legs: hex('#4a3a2c'), shoe: false, tl: 7, ll: 6, ...o },
+      pad,
+      (g, c) => {
+        ears(g, GOB, 4, 6);
+        if (under) under(g, c);
+      },
+      (g, c, m) => {
+        g.pts([[7, 7], [8, 7], [8, 8]], dark(GOB)); // a long nose
+        g.pts([[5, 9], [10, 9]], C.bone); // teeth at the corners of the mouth
+        if (!o.robe) {
+          g.rect(4, m.yF - 1, 6, m.yF, GOB); // bare feet
+          g.rect(9, m.yF - 1, 11, m.yF, dark(GOB));
+          g.pts([[3, m.yF], [12, m.yF]], GOB);
+        }
+        if (over) over(g, c, m);
+      },
+    );
+  goblin('goblin', { belt: hex('#2e2620') }, [3, 1, 3], null, (g) => {
+    g.pts([[6, 14], [9, 16], [6, 17]], dark(GRAG)); // patches
+    g.pts([[5, 19], [7, 20], [10, 19]], null);
+    g.pts([[5, 2], [7, 1], [10, 2]], hex('#2e2a22')); // a few hairs
+  });
+  goblin('goblin-warrior', { hat: ['cap', hex('#5a4030')], belt: hex('#2e2620') }, [4, 1, 4], null, (g) => {
+    g.row(12, 4, 11, C.red); // a red rag round the neck
+    g.pts([[5, 13], [5, 14]], C.red);
+    dagger(g, 14, 9, 5);
+    g.rect(12, 16, 14, 18, GOB);
+    roundShield(g, 1, 16, 3, hex('#6b4630'), C.iron);
+  });
+  goblin('goblin-archer', { hood: hex('#55603a'), top: hex('#55603a'), sleeve: GRAG }, [3, 1, 5], (g) => {
+    g.rect(11, 9, 13, 16, C.woodDark);
+    g.pts([[11, 8], [13, 7]], C.bone);
+  }, (g) => {
+    g.pts([[6, 6], [9, 6]], YEL);
+    g.pts([[5, 5], [6, 5], [9, 5], [10, 5]], K);
+    g.line(4, 13, 10, 18, C.woodDark);
+    bow(g, 14, 8, 24, 1);
+    g.rect(13, 16, 15, 17, GOB);
+  });
+  goblin('goblin-shaman', { top: PURPLE, robe: PURPLE, sleeve: dark(PURPLE), ll: 6 }, [3, 5, 5], null, (g) => {
+    g.rect(4, 2, 11, 3, C.red); // a red band with feathers
+    g.row(1, 5, 10, C.red);
+    g.line(9, 1, 11, -4, C.bone);
+    g.line(10, 1, 13, -2, hex('#b3692c'));
+    g.line(6, 1, 5, -2, hex('#4a5e36'));
+    g.pts([[6, 13], [9, 13], [7, 14], [8, 14]], C.bone); // a string of teeth
+    staff(g, 16, 2, 24, hex('#5a4030'));
+    g.rect(15, -2, 17, 1, C.bone); // a small skull on the staff
+    g.pts([[15, -1], [17, -1]], K);
+    g.pts([[15, 2], [17, 3]], C.red);
+    g.rect(12, 17, 14, 18, GOB);
+  });
+  const ORC = hex('#5d7350'),
+    ORCA = hex('#4a4038');
+  const tusks = (g) => {
+    g.pts([[5, 9], [5, 8], [10, 9], [10, 8]], C.bone);
+    g.row(9, 6, 9, K);
+  };
+  figure(
+    'orc',
+    { skin: ORC, face: 'angry', eye: REDEYE, top: ORCA, legs: hex('#3a3230'), shoe: hex('#2a2422'), belt: C.rust, tl: 11, ll: 10 },
+    [2, 2, 7],
+    null,
+    (g) => {
+      tusks(g);
+      g.rect(6, 0, 9, 2, hex('#1e1b22')); // a knot of black hair
+      g.rect(7, -1, 8, -1, hex('#1e1b22'));
+      g.row(3, 5, 10, hex('#1e1b22'));
+      ears(g, ORC, 2, 6);
+      g.rect(0, 11, 4, 13, C.iron); // iron on the shoulders
+      g.rect(11, 11, 15, 13, C.ironDark);
+      g.row(11, 0, 4, C.steel);
+      g.pts([[1, 10], [14, 10]], C.steel);
+      g.line(5, 14, 10, 20, hex('#2e2620')); // a strap
+      g.pts([[6, 17], [9, 15], [6, 20]], C.rust);
+      axe(g, 16, 6, 32, 1);
+      g.rect(12, 22, 16, 23, ORC);
+    },
+  );
+  figure(
+    'orc-chief',
+    { skin: ORC, face: 'angry', eye: YEL, top: C.iron, sleeve: C.iron, legs: C.ironDark, shoe: hex('#1e1b22'), belt: C.brass, tl: 11, ll: 10 },
+    [3, 5, 8],
+    (g) => {
+      g.poly([[0, 12], [15, 12], [17, 31], [-2, 31]], hex('#7a2228')); // a red cloak
+      g.col(-1, 16, 30, hex('#9a3430'));
+    },
+    (g) => {
+      tusks(g);
+      g.rect(4, 1, 11, 4, C.iron); // the helmet
+      g.row(0, 5, 10, C.iron);
+      g.row(1, 5, 9, C.steel);
+      g.col(7, 4, 7, C.iron);
+      g.pts([[4, 5], [11, 5]], C.ironDark);
+      for (const [d, x] of [[-1, 3], [1, 12]]) {
+        g.line(x, 3, x + d * 2, 1, C.bone); // the horns
+        g.line(x + d * 2, 1, x + d * 2, -3, C.bone);
+        g.set(x + d, 3, dark(C.bone));
+      }
+      g.rect(-1, 10, 4, 13, C.iron); // pauldrons
+      g.rect(11, 10, 16, 13, C.ironDark);
+      g.row(10, -1, 4, C.steel);
+      g.pts([[0, 9], [15, 9], [2, 9], [13, 9]], C.steel);
+      g.col(7, 13, 21, C.steel); // the breastplate
+      g.row(16, 5, 10, C.ironDark);
+      g.rect(7, 13, 8, 14, C.brass);
+      g.rect(5, 27, 6, 28, C.steel); // greaves
+      g.rect(9, 27, 10, 28, C.steel);
+      // a double axe
+      g.col(18, 0, 32, C.woodDark);
+      g.poly([[19, 2], [22, 0], [23, 4], [22, 8], [19, 6]], C.steel);
+      g.poly([[17, 2], [14, 0], [13, 4], [14, 8], [17, 6]], C.steel);
+      g.col(23, 1, 7, lite(C.steel));
+      g.col(13, 2, 6, lite(C.steel));
+      g.pts([[14, 7], [22, 7]], dark(C.steel));
+      g.rect(17, 22, 19, 23, ORC);
+      g.set(18, -1, C.iron);
+    },
+  );
+
+  /* ================= WICKED PEOPLE ================= */
+  const DK = hex('#2a2a34'),
+    DKL = hex('#4a4a58');
+  figure(
+    'dark-knight',
+    { skin: DK, face: 'none', top: DK, sleeve: DK, legs: hex('#22222c'), shoe: hex('#14141a'), hand: hex('#14141a'), belt: C.wine, neck: false, tl: 11, ll: 10 },
+    [3, 4, 5],
+    (g) => {
+      g.poly([[1, 13], [14, 13], [16, 32], [-1, 32]], hex('#3a1418')); // a torn cloak
+      for (const x of [-1, 2, 5, 11, 15]) g.clear(x, 32);
+      for (const x of [2, 11]) g.clear(x, 31);
+    },
+    (g) => {
+      g.rect(4, 2, 11, 11, DK); // the closed helm
+      g.row(1, 5, 10, DK);
+      g.row(1, 6, 8, DKL);
+      g.col(4, 2, 9, DKL);
+      g.col(11, 3, 11, hex('#1a1a22'));
+      g.row(6, 5, 10, K); // the slit
+      g.pts([[6, 6], [9, 6]], REDEYE);
+      g.col(7, 7, 10, hex('#1a1a22'));
+      g.pts([[5, 8], [5, 10], [10, 8], [10, 10]], K); // breathing holes
+      g.rect(7, -3, 8, 0, C.wine); // a plume
+      g.pts([[9, -2], [9, -1], [10, 0], [7, -4]], C.wine);
+      g.rect(-1, 10, 4, 13, DK); // pauldrons
+      g.rect(11, 10, 16, 13, hex('#1e1e28'));
+      g.row(10, -1, 4, DKL);
+      g.pts([[-2, 11], [17, 11]], DKL);
+      g.row(13, 5, 10, DKL);
+      g.col(7, 14, 21, hex('#1a1a22'));
+      g.rect(7, 16, 8, 17, C.wine);
+      g.rect(4, 26, 6, 27, DKL); // knee plates
+      g.rect(9, 26, 11, 27, hex('#3a3a46'));
+      g.rect(15, 24, 16, 31, hex('#77747a')); // the sword, point on the ground
+      g.col(16, 24, 31, hex('#4f4d56'));
+      g.col(15, 32, 32, hex('#77747a'));
+      g.row(23, 13, 18, C.brass);
+      g.rect(15, 19, 16, 22, hex('#3a1418'));
+      g.rect(15, 18, 16, 18, C.brass);
+    },
+  );
+  const CUL = hex('#7a2228');
+  figure(
+    'cultist',
+    { hood: CUL, face: 'void', eye: hex('#d9d38a'), top: CUL, robe: CUL, sleeve: dark(CUL), hand: PALE, arms: 'hold' },
+    [0, 0, 0],
+    null,
+    (g) => {
+      g.rect(7, 12, 8, 15, C.cream); // a black candle held in both hands
+      g.rect(7, 12, 8, 15, hex('#2a2428'));
+      g.set(7, 11, C.flame);
+      g.set(7, 10, C.flameLight);
+      g.rect(6, 16, 9, 18, PALE);
+      g.row(18, 6, 9, dark(PALE));
+      g.row(21, 5, 10, C.straw); // a rope for a belt
+      g.col(9, 22, 26, C.straw);
+      g.pts([[9, 27], [10, 27]], dark(C.straw));
+      g.row(31, 3, 12, hex('#3a1014'));
+      g.pts([[5, 27], [5, 28], [6, 29]], hex('#3a1014')); // the hem is stained
+    },
+  );
+  figure(
+    'bandit',
+    { skin: C.flesh, face: 'angry', hood: hex('#3a342e'), top: hex('#6b4e34'), sleeve: hex('#4f4a3a'), legs: hex('#3a3440'), shoe: hex('#2a2224'), belt: hex('#2e2620') },
+    [3, 0, 3],
+    (g) => {
+      g.oval(9, 10, 16, 18, hex('#8a7a56')); // the sack on his back
+      g.pts([[12, 9], [13, 9]], hex('#6b5a3c'));
+    },
+    (g) => {
+      g.rect(5, 7, 10, 10, C.red); // a kerchief over nose and mouth
+      g.row(11, 6, 9, C.red);
+      g.pts([[5, 7], [10, 10], [9, 11]], dark(C.red));
+      g.pts([[7, 9], [9, 8]], dark(C.red));
+      g.line(5, 13, 10, 19, hex('#2e2620'));
+      g.set(7, 21, C.brass);
+      dagger(g, 0, 17, 4); // a knife held low
+      g.rect(1, 21, 3, 22, C.flesh);
+      g.row(22, 0, 1, C.brass);
+      g.clear(0, 22);
+      g.rect(0, 21, 0, 21, C.brass);
+    },
+  );
+  const NEC = hex('#24202c');
+  figure(
+    'necromancer',
+    { hood: NEC, face: 'hollow', skin: hex('#b9b8a8'), eye: K, top: NEC, robe: NEC, sleeve: hex('#322c3c'), hand: hex('#b9b8a8'), arms: { l: 'hold', r: 'down' } },
+    [6, 4, 3],
+    null,
+    (g) => {
+      g.row(12, 3, 12, hex('#5d4274')); // a purple cowl and sash
+      g.line(4, 13, 10, 21, hex('#5d4274'));
+      g.col(3, 24, 31, hex('#3a3446'));
+      g.row(31, 3, 12, hex('#5d4274'));
+      g.rect(5, 14, 8, 17, BONE); // a skull held up in the left hand
+      g.row(18, 6, 7, BONE);
+      g.pts([[5, 15], [7, 15]], K);
+      g.pts([[6, 17], [8, 17]], vd(BONE));
+      g.pts([[5, 12], [8, 12], [6, 11]], hex('#8f6ab8')); // a breath of light from it
+      scythe(g, 14, -3, 31, -1);
+      g.rect(13, 20, 15, 22, hex('#b9b8a8'));
+    },
+  );
+  const RPR = hex('#1c1a22');
+  figure(
+    'reaper',
+    { hood: RPR, face: 'skull', skin: hex('#d8d0b4'), top: RPR, robe: RPR, sleeve: hex('#2a2732'), hand: BONE, tl: 12, ll: 13 },
+    [7, 5, 3],
+    null,
+    (g, c) => {
+      g.col(3, 15, 36, hex('#35323e'));
+      g.col(5, 26, 36, hex('#2a2732'));
+      g.row(24, 5, 10, hex('#2a2732'));
+      for (const x of [3, 4, 7, 8, 12]) g.clear(x, 36);
+      for (const x of [4, 8, 11]) g.clear(x, 35);
+      g.clear(8, 34);
+      scythe(g, 14, -4, 36, -1);
+      g.rect(13, 21, 15, 23, BONE);
+      g.pts([[13, 24], [15, 24]], BONE);
+      g.rect(1, 23, 3, 24, BONE);
+      g.pts([[1, 25], [3, 25]], BONE);
+    },
+  );
+  const PUM = hex('#c06a24');
+  figure(
+    'pumpkin-man',
+    { head: false, top: hex('#3a3440'), sleeve: hex('#3a3440'), legs: hex('#33303a'), shoe: hex('#4a3a2c'), hand: C.straw, arms: 'out', belt: C.straw },
+    [5, 3, 5],
+    null,
+    (g) => {
+      // the head: a carved pumpkin, lit from inside
+      g.oval(2, 0, 13, 11, PUM);
+      g.col(5, 1, 10, dark(PUM));
+      g.col(10, 1, 10, dark(PUM));
+      g.col(3, 3, 8, lite(PUM));
+      g.col(13, 3, 8, dark(PUM));
+      g.rect(7, -2, 8, 0, hex('#4a5e36'));
+      g.set(9, -2, hex('#4a5e36'));
+      g.poly([[4, 5], [6, 3], [6, 5]], C.flameLight);
+      g.poly([[11, 5], [9, 3], [9, 5]], C.flameLight);
+      g.pts([[5, 5], [10, 5]], C.flame);
+      g.row(8, 4, 11, C.flameLight);
+      g.pts([[5, 9], [7, 9], [8, 9], [10, 9], [3, 7], [12, 7]], C.flameLight);
+      g.pts([[6, 8], [9, 8]], PUM);
+      g.pts([[7, 6], [8, 6]], C.flame);
+      // straw at the neck, the cuffs and the ankles
+      g.pts([[5, 12], [7, 12], [8, 13], [10, 12], [6, 13]], C.straw);
+      g.pts([[-5, 12], [-5, 16], [-4, 17], [20, 12], [20, 16], [19, 17]], C.straw);
+      g.pts([[4, 29], [6, 29], [9, 29], [11, 29], [3, 30], [12, 30]], C.straw);
+      g.rect(8, 16, 9, 17, hex('#6b4e34')); // patches
+      g.rect(5, 25, 6, 26, hex('#55603a'));
+      g.pts([[6, 15], [6, 17], [6, 19]], C.brass);
+    },
+  );
+
+  /* ================= DEVILS ================= */
+  const wing = (g, x, y, d, s, col, mem, drop = 4) => {
+    // a bat's wing from the shoulder at x, y; d: -1 left, 1 right; s: size
+    const X = (i) => x + d * i;
+    for (let i = 0; i <= s + 1; i++) {
+      const top = i <= s ? y - i : y - s + 2,
+        bot = y + drop + Math.round(i * 0.5) + [0, 1, 2, 1][i % 4];
+      g.col(X(i), top, bot, mem);
+      g.set(X(i), top, col);
+    }
+    g.line(X(s), y - s, X(s), y + drop + Math.round(s * 0.5) - 1, col);
+    g.line(X(0), y + 1, X(4), y + drop + 2, col);
+    if (s > 6) g.line(X(s), y - s, X(8), y + drop + 4, col);
+  };
+  const DEM = hex('#9a2f28');
+  figure(
+    'demon',
+    { skin: DEM, face: 'angry', eye: YEL, top: DEM, sleeve: DEM, hand: hex('#3a1a1a'), legs: hex('#3a2a2c'), shoe: false, tl: 11, ll: 11, neck: false },
+    [9, 5, 9],
+    (g) => {
+      wing(g, 3, 13, -1, 9, hex('#4a1a1c'), hex('#6b2224'));
+      wing(g, 12, 13, 1, 9, hex('#3a1416'), hex('#571c1e'));
+      g.line(11, 27, 15, 32, DEM); // the tail
+      g.line(11, 28, 15, 33, DEM);
+      g.line(15, 32, 18, 29, DEM);
+      g.line(16, 32, 18, 30, DEM);
+      g.poly([[17, 28], [19, 25], [20, 29]], hex('#3a1a1a'));
+    },
+    (g) => {
+      for (const [d, x] of [[-1, 4], [1, 11]]) {
+        g.line(x, 3, x + d, 0, hex('#2a2024')); // horns
+        g.line(x + d, 0, x, -4, hex('#2a2024'));
+        g.set(x, 2, hex('#2a2024'));
+      }
+      g.row(9, 6, 9, K);
+      g.pts([[6, 10], [9, 10]], C.bone); // fangs
+      g.set(7, 11, hex('#2a2024')); // a tuft on the chin
+      g.set(8, 11, hex('#2a2024'));
+      g.set(7, 12, hex('#2a2024'));
+      g.row(15, 5, 10, dark(DEM)); // the chest
+      g.col(7, 13, 20, dark(DEM));
+      g.pts([[6, 17], [9, 17], [6, 19], [9, 19]], dark(DEM));
+      g.rect(5, 21, 10, 22, hex('#2a2024')); // a loincloth
+      g.rect(6, 23, 9, 25, hex('#2a2024'));
+      g.speckle(4, 23, 11, 31, hex('#4a3638'), 4, 3); // shaggy legs
+      g.rect(4, 32, 6, 33, hex('#1a1418')); // hooves
+      g.rect(9, 32, 11, 33, hex('#1a1418'));
+      g.pts([[1, 24], [3, 24], [12, 24], [14, 24]], hex('#3a1a1a')); // claws
+    },
+  );
+  const IMP = hex('#b5483a');
+  figure(
+    'imp',
+    { skin: IMP, face: 'grin', eye: YEL, top: IMP, sleeve: IMP, hand: IMP, legs: IMP, shoe: false, tl: 6, ll: 5, neck: false },
+    [6, 3, 6],
+    (g) => {
+      wing(g, 3, 12, -1, 5, hex('#5a1e1e'), hex('#7a2a28'), 1);
+      wing(g, 12, 12, 1, 5, hex('#4a1818'), hex('#682220'), 1);
+      ears(g, IMP, 2, 6);
+      g.line(10, 20, 14, 22, IMP); // the tail
+      g.line(14, 22, 16, 20, IMP);
+      g.poly([[15, 19], [17, 17], [17, 20]], hex('#5a1e1e'));
+    },
+    (g) => {
+      g.pts([[5, 2], [5, 1], [4, 0], [10, 2], [10, 1], [11, 0]], hex('#2a2024')); // small horns
+      g.pts([[2, 6], [13, 6]], YEL);
+      g.pts([[6, 6], [9, 6]], YEL);
+      g.pts([[5, 5], [6, 5], [9, 5], [10, 5]], K);
+      g.oval(5, 14, 10, 17, hex('#c96a52')); // a pot belly
+      g.set(7, 16, dark(IMP));
+      g.rect(4, 21, 6, 22, dark(IMP));
+      g.rect(9, 21, 11, 22, dark(IMP));
+      g.pts([[3, 22], [12, 22]], dark(IMP));
     },
   );
 
