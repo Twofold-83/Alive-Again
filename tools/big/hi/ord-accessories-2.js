@@ -1244,7 +1244,7 @@ module.exports = (kit) => {
       f(c, used) {
         // from just above: a wheel of folds round the neck hole, the stacked figure-of-eights along the near edge
         const cx = 17.5,
-          N = 26;
+          N = 17;
         const at = (x, y) => {
           const limp = used && x > 21,
             cy = limp ? 9.5 : 7,
@@ -1254,7 +1254,7 @@ module.exports = (kit) => {
             u = ((Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1) * (limp ? N / 2 : N),
             k = Math.floor(u),
             fr = u - k,
-            rim = limp ? 0.96 - (k % 3) * 0.05 : 1 - 0.08 * (Math.cos(fr * Math.PI * 2) * 0.5 + 0.5);
+            rim = limp ? 0.96 - (k % 3) * 0.05 : 1 - 0.13 * (Math.cos(fr * Math.PI * 2) * 0.5 + 0.5);
           return { in: Math.hypot(dx, dy) <= rim, edge: Math.hypot(dx, dy) > rim - 0.13, fr, k, limp, cy };
         };
         for (let y = 2; y <= 15; y++)
@@ -1264,14 +1264,15 @@ module.exports = (kit) => {
               if (Math.hypot((x - cx) / 6.5, (y - 7) / 1.9) <= 1) c.set(x, y, NECK);
               else if (Math.hypot((x - cx) / 8.2, (y - 7) / 2.7) <= 1) c.set(x, y, y < 7 ? RF[0] : RF[1]);
               else if (p.limp) c.set(x, y, p.fr > 0.85 ? RF[0] : p.edge ? RF[2] : p.fr < 0.3 ? RF[2] : RF[1]);
-              else if (p.edge) c.set(x, y, (x + y) % 2 ? RF[4] : RF[2]);
-              else c.set(x, y, p.fr < 0.22 ? RF[4] : p.fr < 0.5 ? RF[3] : p.fr < 0.8 ? RF[2] : RF[0]);
+              else if (p.fr > 0.86 || p.fr < 0.06) c.set(x, y, RF[0]);
+              else if (p.edge) c.set(x, y, p.fr < 0.5 ? RF[4] : RF[3]);
+              else c.set(x, y, p.fr < 0.3 ? RF[4] : p.fr < 0.55 ? RF[3] : p.fr < 0.72 ? RF[2] : RF[1]);
             } else if (y > p.cy && !p.limp) {
               let j = 0;
               for (let k = 1; k <= 3; k++) if (!j && at(x, y - k).in) j = k;
               if (j) {
                 const q = at(x, y - j);
-                c.set(x, y, q.fr < 0.5 ? (j === 2 ? RF[0] : RF[3]) : j === 3 ? RF[0] : RF[1]);
+                c.set(x, y, q.fr > 0.86 || q.fr < 0.06 ? RF[0] : j === 2 && q.fr > 0.3 && q.fr < 0.62 ? NECK : j === 3 ? RF[1] : q.fr < 0.5 ? RF[3] : RF[2]);
               }
             } else if (p.limp && y > p.cy && at(x, y - 1).in) c.set(x, y, RF[0]);
           }
@@ -1384,8 +1385,13 @@ module.exports = (kit) => {
           heap(c, 17, 27, mk(0.86));
           return standing(c, 6, mk());
         }
-        lying(c, 10, 2, mk(0.86), true);
-        lying(c, 4, 2, mk(), false);
+        // crossed: the darker one underneath
+        const a = canvas(11, 33),
+          b = canvas(11, 33);
+        lying(b, 1, 0, mk(0.84), true);
+        lying(a, 2, 0, mk(), false);
+        shear(c, b, 8, 2, -0.2);
+        shear(c, a, 2, 2, 0.2);
       },
       s(c, used) {
         const R = mk(),
@@ -1515,6 +1521,507 @@ module.exports = (kit) => {
             wire(c, [[10, 5], [11, 7], [11, 10]], knit);
             dots(c, STR[2], [10, 11], [12, 11]);
           }
+        }
+      },
+    });
+  }
+
+  /* ---------- leather driving gloves ---------- */
+  {
+    const TAN = hex('#a07848'),
+      CRO = [hex('#857a5c'), hex('#a89c7a'), hex('#c8bc98'), hex('#ddd3b4')];
+    // a glove lying palm down, fingers up, on its own 13 x 16 canvas; thumb at the left (or the right)
+    const flat = (k, right) => {
+      const t = canvas(13, 16),
+        R = ramp(mix(TAN, k), 0.2),
+        tops = [2, 0, 1, 3];
+      for (let i = 0; i < 4; i++) t.rect(2 + i * 3, tops[i], 3 + i * 3, 6, R[2]);
+      t.rect(2, 6, 12, 11, R[2]);
+      t.rect(0, 7, 1, 10, R[2]);
+      t.set(1, 11, R[2]);
+      t.clear(0, 7);
+      t.rect(3, 12, 11, 13, R[2]);
+      t.rect(2, 14, 12, 15, R[2]);
+      relight(t, R, { lite: 0.3, hi: 0.85 });
+      // the crocheted string back, with the hole over each knuckle
+      for (let y = 6; y <= 11; y++) for (let x = 4; x <= 10; x++) t.set(x, y, (x + y) % 2 ? CRO[2] : CRO[1]);
+      t.row(6, 4, 10, CRO[3]);
+      for (let i = 0; i < 4; i++) t.set(2 + i * 3, 5, K);
+      // the strap and its snap, the stitched cuff
+      t.row(12, 3, 11, R[0]);
+      t.set(7, 13, STEEL[4]);
+      t.set(8, 13, STEEL[1]);
+      t.row(14, 2, 12, R[3]);
+      for (let x = 3; x <= 11; x += 2) t.set(x, 15, R[4]);
+      for (let i = 0; i < 4; i++) t.set(3 + i * 3, tops[i] + 2, R[1]);
+      if (!right) return t;
+      const m = canvas(13, 16);
+      m.stamp(t, 0, 0, true);
+      return m;
+    };
+    add('driving-gloves-leather', {
+      res: 3,
+      w: 30,
+      h: 21,
+      need: 'side used sideUsed',
+      u: [30, 24],
+      sw: 24,
+      sh: 12,
+      su: [24, 24],
+      f(c, used) {
+        if (!used) {
+          // crossed at the wrists
+          shear(c, flat(0.86, false), 2, 3, 0.4);
+          shear(c, flat(1, true), 15, 3, -0.4);
+          return;
+        }
+        c.stamp(flat(0.86, false), 2, 6);
+        // the other one clenched as if round a wheel: knuckles toward us, the thumb folded across
+        const R = ramp(TAN, 0.2);
+        c.rect(17, 3, 27, 10, R[2]);
+        c.clear(17, 3);
+        c.clear(27, 3);
+        c.rect(18, 11, 26, 18, R[2]);
+        c.rect(17, 19, 27, 21, R[2]);
+        relight(c, R, { lite: 0.3, hi: 0.85 });
+        for (const x of [19, 22, 25]) c.col(x, 3, 10, R[0]);
+        for (const x of [17, 20, 23, 26]) c.row(3, x, x + (x === 26 ? 1 : 1), R[4]);
+        c.row(7, 17, 27, R[1]);
+        c.row(8, 17, 27, R[0]);
+        for (const x of [19, 22, 25]) c.set(x, 3, K);
+        // the thumb
+        c.rect(16, 10, 23, 12, R[3]);
+        c.row(10, 16, 23, R[4]);
+        c.row(13, 16, 24, R[0]);
+        c.set(23, 11, R[1]);
+        c.set(16, 12, R[1]);
+        // the string back, the strap and snap, the cuff
+        for (let y = 14; y <= 16; y++) for (let x = 19; x <= 25; x++) c.set(x, y, (x + y) % 2 ? CRO[2] : CRO[1]);
+        c.row(17, 18, 26, R[0]);
+        c.set(22, 18, STEEL[4]);
+        c.set(23, 18, STEEL[1]);
+        c.row(19, 17, 27, R[3]);
+        for (let x = 18; x <= 26; x += 2) c.set(x, 21, R[4]);
+      },
+      s(c, used) {
+        const R = ramp(TAN, 0.2),
+          D = ramp(mix(TAN, 0.8), 0.2);
+        if (!used) {
+          // edge-on: the pair lying flat, one on the other
+          c.rect(2, 7, 20, 9, D[2]);
+          c.clear(2, 7);
+          relight(c, D);
+          c.row(9, 3, 20, D[0]);
+          c.rect(3, 4, 21, 6, R[2]);
+          c.clear(3, 4);
+          c.clear(21, 4);
+          relight(c, R, { lite: 0.2 });
+          for (let x = 9; x <= 15; x++) for (let y = 4; y <= 5; y++) c.set(x, y, (x + y) % 2 ? CRO[2] : CRO[1]);
+          c.row(4, 9, 15, CRO[3]);
+          c.col(16, 4, 6, R[0]);
+          c.set(19, 5, STEEL[4]);
+          c.row(6, 3, 21, R[0]);
+          c.set(8, 5, K);
+          return;
+        }
+        // the fist in profile, its thumb over the fingers
+        c.rect(6, 3, 15, 11, R[2]);
+        for (const [x, y] of [[6, 3], [7, 3], [6, 4], [15, 3], [15, 11], [14, 11]]) c.clear(x, y);
+        c.rect(8, 12, 14, 18, R[2]);
+        c.rect(7, 19, 15, 21, R[2]);
+        relight(c, R, { lite: 0.3 });
+        c.row(7, 6, 11, R[0]);
+        c.col(11, 7, 10, R[0]);
+        c.rect(5, 8, 10, 10, R[3]);
+        c.row(8, 5, 10, R[4]);
+        c.row(11, 5, 11, R[0]);
+        for (let y = 13; y <= 16; y++) for (let x = 10; x <= 14; x++) c.set(x, y, (x + y) % 2 ? CRO[2] : CRO[1]);
+        c.row(17, 8, 14, R[0]);
+        c.set(9, 18, STEEL[4]);
+        c.row(19, 7, 15, R[3]);
+        for (let x = 8; x <= 14; x += 2) c.set(x, 21, R[4]);
+      },
+    });
+  }
+
+  /* ---------- yellow rubber gloves ---------- */
+  {
+    const YEL = hex('#b8a24a'),
+      SPLIT = hex('#4a3e1c');
+    const mk = (k = 1) => {
+      const R = ramp(mix(YEL, k), 0.15);
+      R[4] = mix(hex('#e6d690'), k);
+      return R;
+    };
+    // a limp glove hanging from its cuff, on its own 14 x 20 canvas; thumb at the left (or the right)
+    const limp = (k, right, split) => {
+      const t = canvas(14, 20),
+        R = mk(k);
+      t.rect(4, 0, 10, 8, R[2]);
+      t.rect(3, 5, 11, 9, R[2]);
+      t.rect(2, 9, 12, 13, R[2]);
+      [4, 6, 6, 5].forEach((n, i) => t.rect(2 + i * 3, 14, 3 + i * 3, 13 + n, R[2]));
+      t.rect(0, 9, 1, 12, R[2]);
+      t.clear(0, 9);
+      t.set(1, 8, R[2]);
+      relight(t, R, { lite: 0.3, hi: 0.8 });
+      // the rolled rim of the cuff, the gloss of the wet rubber
+      t.row(0, 4, 10, R[4]);
+      t.row(1, 4, 10, R[1]);
+      t.col(5, 3, 8, R[4]);
+      t.set(4, 10, R[4]);
+      t.set(4, 11, R[4]);
+      t.row(13, 3, 11, R[1]);
+      t.line(8, 5, 10, 8, R[1]);
+      if (split) {
+        t.col(8, 15, 18, SPLIT);
+        t.set(9, 16, R[4]);
+      }
+      // a drop of water
+      t.set(11, 10, hex('#b6d0d4'));
+      t.set(11, 11, hex('#6f93a0'));
+      if (!right) return t;
+      const m = canvas(14, 20);
+      m.stamp(t, 0, 0, true);
+      return m;
+    };
+    add('rubber-gloves-yellow', {
+      res: 3,
+      w: 30,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [36, 30],
+      sw: 15,
+      su: [21, 30],
+      f(c, used) {
+        if (!used) {
+          shear(c, limp(0.84, true, false), 14, 2, -0.1);
+          shear(c, limp(1, false, true), 2, 2, 0.1);
+          return;
+        }
+        // blown up like a balloon: the fingers swollen and standing, the cuff knotted below
+        const R = mk();
+        [[8.5, 6], [13.5, 3.5], [18.5, 3.5], [23.5, 5.5]].forEach(([x, y]) => tube(c, [[x, y], [x + (x - 16) * 0.12, 12]], 1.9, 2.2, R[2]));
+        tube(c, [[24, 17], [28, 14], [31, 11.5]], 2.6, 2, R[2]);
+        ell(c, 16, 17, 10, 8, R[2]);
+        c.rect(14, 24, 18, 26, R[2]);
+        relight(c, R, { hi: 0.72, lite: 0.3 });
+        // the big glint, the creases between the fingers, the knotted cuff
+        c.rect(9, 12, 10, 14, R[4]);
+        c.set(11, 11, R[4]);
+        c.set(8, 15, C.white);
+        for (const x of [11, 16, 21]) c.col(x, 9, 11, R[0]);
+        c.line(24, 14, 26, 15, R[0]);
+        c.row(25, 14, 18, R[0]);
+        c.rect(13, 26, 19, 27, R[3]);
+        c.row(26, 13, 19, R[4]);
+        c.row(27, 14, 19, R[1]);
+        c.col(19, 6, 9, SPLIT);
+        c.set(20, 7, R[4]);
+      },
+      s(c, used) {
+        const R = mk(),
+          D = mk(0.8);
+        if (!used) {
+          // edge-on: the pair hanging thin
+          c.rect(8, 3, 11, 18, D[2]);
+          c.rect(9, 19, 10, 20, D[2]);
+          relight(c, D);
+          c.rect(5, 2, 9, 9, R[2]);
+          c.rect(4, 9, 9, 14, R[2]);
+          c.rect(5, 15, 7, 21, R[2]);
+          c.rect(8, 15, 9, 19, R[2]);
+          c.rect(3, 10, 4, 13, R[2]);
+          relight(c, R, { lite: 0.3 });
+          c.row(2, 5, 9, R[4]);
+          c.row(3, 5, 9, R[1]);
+          c.col(8, 15, 19, R[0]);
+          c.row(14, 5, 9, R[1]);
+          c.col(6, 4, 8, R[4]);
+          return;
+        }
+        // the swollen glove edge-on: the thumb toward us
+        tube(c, [[8, 4], [8, 11]], 1.9, 2.2, R[2]);
+        tube(c, [[12.5, 5.5], [12, 11]], 1.9, 2.2, R[2]);
+        ell(c, 10, 17, 6.4, 8, R[2]);
+        c.rect(8, 24, 12, 26, R[2]);
+        relight(c, R, { hi: 0.72, lite: 0.3 });
+        c.col(10, 9, 11, R[0]);
+        ell(c, 11, 17, 2.4, 2.8, R[3]);
+        dots(c, R[4], [10, 15], [10, 16], [6, 12], [6, 13]);
+        dots(c, R[1], [13, 18], [12, 19], [11, 20], [13, 17]);
+        c.row(25, 8, 12, R[0]);
+        c.rect(7, 26, 13, 27, R[3]);
+        c.row(26, 7, 13, R[4]);
+        c.row(27, 8, 13, R[1]);
+      },
+    });
+  }
+
+  /* ---------- worn wedding band ---------- */
+  {
+    const mkG = () => [hex('#4e3e1c'), hex('#7a6430'), hex('#a88c44'), hex('#c4a858'), hex('#e6d08a')];
+    const INNER = [hex('#4a3a1a'), hex('#5e4a22'), hex('#7a6230')],
+      RIM = hex('#d8c078');
+    add('wedding-band-worn', {
+      res: 4,
+      w: 20,
+      h: 20,
+      need: 'side used sideUsed',
+      u: [24, 20],
+      sw: 12,
+      su: [20, 20],
+      f(c, used) {
+        const G = mkG();
+        if (used) {
+          // lying flat: inside it a line of engraving catches the light
+          hoop(c, 11.5, 9, 9.5, 5.5, 3, { wall: G[2], rim: RIM, inner: INNER, th: 1.4 });
+          cyl(c, G, 2, 0, 21, 19);
+          over(c, 2, 15, 21, 17, (x, y, p) => (idx(G, p) >= 0 && !c.get(x, y + 1) ? G[Math.max(0, idx(G, p) - 1)] : null));
+          for (let x = 8; x <= 15; x++) if (x !== 11) c.set(x, x < 9 || x > 14 ? 7 : 6, x % 3 ? C.glow : C.white);
+          return;
+        }
+        // standing on its edge: thin, worn thinner still at the palm side
+        for (let y = 2; y <= 17; y++)
+          for (let x = 2; x <= 17; x++) {
+            const dx = x - 9.5,
+              dy = y - 9.5,
+              r = Math.hypot(dx, dy),
+              th = dy > 4 ? 1.5 : 2.2;
+            if (r > 8.1 || r < 8.1 - th) continue;
+            const outer = r > 7,
+              ul = dx + dy < -1;
+            c.set(x, y, outer ? (ul ? (dx + dy < -8 ? G[4] : G[3]) : dx + dy > 7 ? G[0] : G[1]) : ul ? G[1] : dx + dy > 5 ? G[4] : G[2]);
+          }
+        dots(c, G[0], [4, 12], [14, 4]);
+      },
+      s(c, used) {
+        const G = mkG();
+        if (used) {
+          hoop(c, 9.5, 9.5, 7.5, 5, 3, { wall: G[2], rim: RIM, inner: INNER, th: 1.4 });
+          cyl(c, G, 2, 0, 17, 19);
+          over(c, 2, 15, 17, 17, (x, y, p) => (idx(G, p) >= 0 && !c.get(x, y + 1) ? G[Math.max(0, idx(G, p) - 1)] : null));
+          for (let x = 5; x <= 9; x++) c.set(x, x < 7 ? 8 : 7, x % 3 ? C.glow : C.white);
+          return;
+        }
+        // turned a quarter: a narrow oval, the inside of the far wall showing
+        ell(c, 5.5, 9.5, 3.6, 8, G[2]);
+        relight(c, G, { hi: 0.7, lite: 0.25 });
+        ell(c, 5.9, 9.5, 2, 6.4, INNER[1]);
+        c.col(4, 5, 14, INNER[0]);
+        c.col(7, 6, 13, INNER[2]);
+        for (let y = 6; y <= 13; y++) c.clear(6, y);
+        c.clear(5, 8);
+        c.clear(5, 9);
+        c.clear(5, 10);
+        c.clear(5, 11);
+      },
+    });
+  }
+
+  /* ---------- caged trench watch ---------- */
+  {
+    const mkS = () => [hex('#3e4048'), hex('#5e616c'), hex('#8b8e98'), hex('#b4b8bc'), hex('#dcdfdc')],
+      FACE = [hex('#a8a086'), C.bone, hex('#ece6d0')],
+      HAND = hex('#2a2830');
+    const strap = (c, x, y0, y1, holes) => {
+      const L = ramp(hex('#6a4630'), 0.25);
+      c.rect(x, y0, x + 7, y1, L[2]);
+      c.col(x, y0, y1, L[4]);
+      c.col(x + 1, y0, y1, L[3]);
+      c.col(x + 7, y0, y1, L[0]);
+      c.col(x + 6, y0, y1, L[1]);
+      for (let y = y0; y <= y1; y += 2) {
+        c.set(x + 1, y, L[4]);
+        c.set(x + 6, y, L[3]);
+      }
+      // cracked across
+      c.row(y0 + 2, x + 2, x + 5, L[0]);
+      c.row(y0 + 3, x + 3, x + 6, L[1]);
+      if (holes) dots(c, K, [x + 3, y1 - 1], [x + 4, y1 - 1]);
+      else {
+        c.rect(x + 1, y0, x + 6, y0 + 1, STEEL[2]);
+        c.row(y0, x + 1, x + 6, STEEL[4]);
+        c.rect(x + 3, y0 + 1, x + 4, y0 + 2, STEEL[3]);
+      }
+    };
+    // a pierced guard: a ring, a cross and a small ring, the openings left clear (or showing the face)
+    const grille = (c, cx, cy, r, S, clearAll) => {
+      for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
+        for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+          const dx = x - cx,
+            dy = y - cy,
+            d = Math.hypot(dx, dy);
+          if (d > r) continue;
+          const bar = d > r - 1.2 || Math.abs(dx) < 0.8 || Math.abs(dy) < 0.8 || Math.abs(d - r * 0.52) < 0.7;
+          if (bar) c.set(x, y, dx + dy < -1.5 ? S[4] : dx + dy > 2.5 ? S[1] : S[3]);
+          else if (clearAll) c.clear(x, y);
+        }
+    };
+    const watch = (c, cx, open) => {
+      const S = mkS(),
+        cy = 13;
+      strap(c, cx - 3.5, 2, 8, false);
+      strap(c, cx - 3.5, 18, 24, true);
+      // the wire lugs, the crown
+      for (const y of [7, 19]) c.row(y, cx - 4.5, cx + 4.5, S[1]);
+      c.rect(cx + 6.5, cy - 1, cx + 8.5, cy + 1, S[3]);
+      c.row(cy - 1, cx + 6.5, cx + 8.5, S[4]);
+      c.row(cy + 1, cx + 6.5, cx + 8.5, S[1]);
+      c.col(cx + 7.5, cy - 1, cy + 1, S[0]);
+      // the case and the face
+      ell(c, cx, cy, 6.5, 6.5, S[2]);
+      relight(c, S, { hi: 0.65, lite: 0.25 });
+      ell(c, cx, cy, 5, 5, FACE[1]);
+      over(c, cx - 5, cy - 5, cx + 5, cy + 5, (x, y, p) => (p === FACE[1] ? (x - cx + (y - cy) > 4 ? FACE[0] : x - cx + (y - cy) < -5 ? FACE[2] : null) : null));
+      // the hours marked round the edge
+      for (let h = 0; h < 12; h++) c.set(Math.round(cx + 4.2 * Math.sin((h / 6) * Math.PI)), Math.round(cy - 4.2 * Math.cos((h / 6) * Math.PI)), h % 3 ? FACE[0] : HAND);
+      if (!open) return grille(c, cx, cy, 5, S, false);
+      // stopped at a quarter to six
+      c.line(cx - 0.5, cy, cx - 4, cy, HAND);
+      c.line(cx, cy, cx - 0.5, cy + 3, HAND);
+      c.set(Math.round(cx), cy, hex('#8f1d1d'));
+    };
+    add('trench-watch-caged', {
+      res: 3,
+      w: 24,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [36, 27],
+      sw: 15,
+      su: [21, 27],
+      f(c, used) {
+        if (!used) return watch(c, 11.5, false);
+        watch(c, 23.5, true);
+        // the cage swung open on its hinge
+        const S = mkS();
+        ell(c, 8, 13, 5.6, 5.6, S[2]);
+        grille(c, 8, 13, 5.6, S, true);
+        c.rect(14, 12, 17, 14, S[2]);
+        c.row(12, 14, 17, S[4]);
+        c.row(14, 14, 17, S[0]);
+      },
+      s(c, used) {
+        const S = mkS(),
+          L = ramp(hex('#6a4630'), 0.25),
+          ox = used ? 6 : 0;
+        // edge-on: the thin strap, the thick case, the crown toward us
+        c.col(ox + 6, 2, 24, L[4]);
+        c.col(ox + 7, 2, 24, L[2]);
+        c.col(ox + 8, 2, 24, L[0]);
+        c.row(4, ox + 6, ox + 8, L[0]);
+        c.row(21, ox + 6, ox + 8, L[0]);
+        c.rect(ox + 6, 2, ox + 8, 3, STEEL[3]);
+        c.rect(ox + 4, 8, ox + 10, 18, S[2]);
+        for (const [x, y] of [[4, 8], [10, 8], [4, 18], [10, 18]]) c.clear(ox + x, y);
+        relight(c, S, { lite: 0.3 });
+        c.col(ox + 9, 9, 17, S[1]);
+        ell(c, ox + 7, 13, 1.6, 1.6, S[3]);
+        c.set(ox + 6, 12, S[4]);
+        c.set(ox + 8, 14, S[0]);
+        c.set(ox + 7, 13, S[1]);
+        if (!used) {
+          // the cage domed over the glass
+          c.col(3, 10, 16, S[3]);
+          dots(c, S[0], [3, 11], [3, 13], [3, 15]);
+          c.col(2, 12, 14, S[4]);
+        } else {
+          // the cage thrown open, the bare face
+          c.col(9, 10, 16, FACE[1]);
+          c.set(9, 13, HAND);
+          c.line(9, 8, 3, 4, S[3]);
+          c.line(9, 7, 4, 3, S[4]);
+          dots(c, S[0], [7, 6], [5, 5]);
+          c.rect(2, 3, 3, 4, S[3]);
+        }
+      },
+    });
+  }
+
+  /* ---------- black digital watch ---------- */
+  {
+    const BK = [hex('#121016'), hex('#1a181f'), hex('#26242c'), hex('#3a3842'), hex('#56535f')],
+      BTN = [hex('#56575c'), hex('#7c7d82'), hex('#a2a3a8')],
+      LCD = [hex('#666c64'), hex('#7f857c'), hex('#8d938a')],
+      LIT = [hex('#86b07c'), hex('#a8cc9a'), hex('#d4e8c4')],
+      INKD = hex('#243a26');
+    const DIG = { 1: ['..#', '..#', '..#', '..#', '..#'], 2: ['###', '..#', '###', '#..', '###'], 0: ['###', '#.#', '#.#', '#.#', '###'] };
+    const digit = (c, x, y, d, col) => DIG[d].forEach((r, j) => [...r].forEach((ch, i) => ch === '#' && c.set(x + i, y + j, col)));
+    const band = (c, y0, y1, holes) => {
+      for (let y = y0; y <= y1; y++) {
+        c.row(y, 9, 18, y % 2 ? BK[2] : BK[3]);
+        c.set(9, y, BK[4]);
+        c.set(18, y, BK[0]);
+        if (holes && y % 2 === 0) c.rect(13, y, 14, y, K);
+      }
+    };
+    add('digital-watch-black', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 16,
+      f(c, used) {
+        band(c, 2, 7, false);
+        band(c, 20, 25, true);
+        // the four buttons
+        for (const y of [9, 16])
+          for (const x of [2, 25]) {
+            c.rect(x, y, x, y + 1, BTN[1]);
+            c.set(x, y, BTN[2]);
+          }
+        // the case, its corners cut off
+        c.rect(3, 7, 24, 20, BK[2]);
+        for (const [x, y] of [[3, 7], [4, 7], [3, 8], [24, 7], [23, 7], [24, 8], [3, 20], [4, 20], [3, 19], [24, 20], [23, 20], [24, 19]]) c.clear(x, y);
+        c.row(7, 5, 22, BK[4]);
+        c.col(3, 9, 18, BK[3]);
+        c.row(20, 5, 22, BK[0]);
+        c.col(24, 9, 18, BK[1]);
+        dots(c, BK[4], [4, 8], [4, 19], [23, 8]);
+        // the screen in its frame
+        c.rect(4, 9, 23, 17, BK[0]);
+        const G = used ? LIT : LCD;
+        c.rect(5, 10, 22, 16, G[1]);
+        c.row(10, 5, 22, G[0]);
+        c.col(5, 10, 16, G[0]);
+        if (!used) {
+          // blank: the ghosts of the figures, a glint across the glass
+          c.line(17, 11, 20, 14, LCD[2]);
+          c.line(18, 11, 21, 14, LCD[2]);
+          for (const x of [8, 12, 16, 19]) c.col(x, 12, 15, LCD[0]);
+        } else {
+          c.rect(8, 11, 20, 15, LIT[2]);
+          digit(c, 5, 11, 1, INKD);
+          digit(c, 9, 11, 2, INKD);
+          dots(c, INKD, [13, 12], [13, 14]);
+          digit(c, 15, 11, 0, INKD);
+          digit(c, 19, 11, 0, INKD);
+        }
+        // marks under the screen
+        c.row(18, 6, 8, hex('#8a3a34'));
+        c.row(18, 18, 21, BK[4]);
+        c.row(8, 10, 17, BK[3]);
+      },
+      s(c, used) {
+        // edge-on: the thin strap, the case, two buttons toward us
+        c.col(7, 2, 25, BK[4]);
+        c.col(8, 2, 25, BK[2]);
+        c.col(9, 2, 25, BK[0]);
+        for (let y = 3; y <= 25; y += 2) if (y < 8 || y > 19) c.set(8, y, BK[3]);
+        c.rect(5, 8, 11, 19, BK[2]);
+        for (const [x, y] of [[5, 8], [11, 8], [5, 19], [11, 19]]) c.clear(x, y);
+        c.col(5, 9, 18, BK[4]);
+        c.col(6, 9, 18, BK[3]);
+        c.col(11, 9, 18, BK[0]);
+        c.row(19, 6, 10, BK[0]);
+        // the glass, standing a little proud
+        c.col(4, 10, 17, used ? LIT[1] : LCD[1]);
+        c.set(4, 10, used ? LIT[2] : LCD[2]);
+        if (used) c.col(3, 11, 16, LIT[2]);
+        for (const y of [10, 16]) {
+          c.rect(8, y, 9, y + 1, BTN[1]);
+          c.set(8, y, BTN[2]);
+          c.set(9, y + 1, BTN[0]);
         }
       },
     });
