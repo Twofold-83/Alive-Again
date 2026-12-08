@@ -604,7 +604,7 @@ module.exports = (kit, T) => {
   });
 
   /* 18 */
-  mk('byakhee', 'byakhee winged thing bat bird insect hybrid carrion star flyer talons', 28, 24, (g, r) => {
+  mk('star-flyer', 'star flyer winged thing from between the stars bat bird insect hybrid carrion talons', 28, 24, (g, r) => {
     const B = hex('#4a3e34'),
       O = hex('#8a7040');
     for (const v of [g, g.flip(27)]) {
@@ -705,7 +705,7 @@ module.exports = (kit, T) => {
   });
 
   /* 21 */
-  mk('hound-angles', 'hound of the angles lean blue thing from the corner sharp tongue tindalos smoke', 32, 20, (g, r) => {
+  mk('corner-hound', 'corner hound lean blue thing that comes out of the corner of a room sharp tongue smoke', 32, 20, (g, r) => {
     const H = hex('#3a4a6a'),
       L = hex('#6a7ea0'),
       D = hex('#232c44');

@@ -18,6 +18,21 @@ import { cleanTalk } from './dialogue.js';
 import { FEELS, LIGHTS } from './options.js';
 
 export const HERO_ASSET = 'p:hero';
+/* Library pictures that were given another name: a story that still holds the old one is shown the new one. */
+const RENAMED = {
+  'p:castle-gelatinous-cube': 'p:castle-glass-jelly',
+  'p:castle-eye-tyrant': 'p:castle-lidded-watcher',
+  'p:castle-carrion-crawler': 'p:castle-charnel-grub',
+  'p:castle-owlbear-moulting': 'p:castle-great-owl-moulting',
+  'p:castle-hook-horror': 'p:castle-vulture-hooks',
+  'p:castle-stirge-bloodsucker': 'p:castle-needle-bat',
+  'p:castle-piercer-stalagmite': 'p:castle-stalagmite-mouth',
+  'p:castle-rot-grubs': 'p:castle-arm-maggots',
+  'p:twenties-byakhee': 'p:twenties-star-flyer',
+  'p:twenties-hound-angles': 'p:twenties-corner-hound',
+};
+/** The name a library picture goes by today. */
+export const renamedAsset = (a) => (typeof a === 'string' && Object.hasOwn(RENAMED, a) ? RENAMED[a] : a);
 const fresh = (f) => (typeof f.def === 'function' ? f.def() : f.def);
 const bool = (v) => !!v;
 const line = (n) => (v) => str(v, n);
@@ -124,7 +139,7 @@ export function cleanSheet(s) {
     if (!it || typeof it !== 'object' || !str(it.asset, 80)) continue;
     inv.push({
       id: newId(it.id),
-      asset: str(it.asset, 80),
+      asset: renamedAsset(str(it.asset, 80)),
       name: str(it.name, 30),
       weapon: cleanWeapon(it.weapon),
       eq: it.eq === 'l' || it.eq === 'r' ? it.eq : '',
@@ -210,7 +225,7 @@ export const ENTITY = [
 ];
 
 /** Older stories kept a thing's name with its actions, and its used look as a view; their clickable things offered
- * "Take", which is the action bar's "Pick up" (one name for one action). */
+ * "Take", which is the action bar's "Pick up" (one name for one action); and a few library pictures were renamed. */
 function migrateEntity(e) {
   if (e.active && typeof e.active === 'object' && e.active.name !== undefined) {
     e.active = { ...e.active };
@@ -224,6 +239,7 @@ function migrateEntity(e) {
     e.active = { ...e.active, verbs: [...new Set(e.active.verbs.map((v) => (v === 'Take' ? 'Pick up' : v)))], re };
   }
   if (e.view === 'used') Object.assign(e, { view: '', used: true });
+  e.asset = renamedAsset(e.asset);
   return e;
 }
 export function newEntity(asset, props = {}) {

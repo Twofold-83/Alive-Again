@@ -76,7 +76,12 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
   `_be-care-basement.js`): fill those; add new ones for attic, school, electronics, apothecary, hell, nightmare
   and register them in the `be-<group>.js` that fits (or a new one).
 - Sizes: up to 64 x 64 per picture (the build refuses larger); some creatures 2 x 3 or 3 x 2 tiles, as asked.
-- The 279 creatures that came in with the last build have not been looked over by a reviewer either.
+- [x] The 279 creatures that came in with the last build (basement, castle, urban, village, weird, suburban,
+  twenties, apocalypse, horror) were looked over in December: they read well. Ten of them carried a name — two
+  also a look — out of other people's games and books; they have their own now (the jelly is a mound, the
+  floating eye is sewn into its lids), and `public/shared/scene-schema.js` (`RENAMED`) shows a story that still
+  holds an old name the new picture. **A creature is our own or folklore's: no monster, name or look from a
+  role-playing game, a film, a series or a living author's book.**
 
 ## 4. Small things
 

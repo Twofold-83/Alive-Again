@@ -128,7 +128,7 @@ module.exports = (k, mk) => {
     });
   }, { uw: 24, uh: 40 });
 
-  mk('owlbear-moulting', 'owlbear owl headed bear moulting bald patches great claws head turned upside down dungeon beast', 24, 28, (g, r) => {
+  mk('great-owl-moulting', 'great owl moulting flightless giant owl bald patches great claws head turned upside down dungeon beast', 24, 28, (g, r) => {
     const F = hex('#5a4634'),
       FL = hex('#7a6248'),
       D = hex('#c2b490'),
@@ -261,7 +261,7 @@ module.exports = (k, mk) => {
     });
   }, { uw: 32, uh: 40 });
 
-  mk('hook-horror', 'hook horror vulture headed thing hooks for hands armoured chitin many eyes dungeon monster', 22, 30, (g, r) => {
+  mk('vulture-hooks', 'vulture with hooks for hands bald bird headed thing armoured shell many eyes dungeon monster', 22, 30, (g, r) => {
     const CH = hex('#4a5258'),
       CL = hex('#6a747a'),
       BK = hex('#b9a070'),
@@ -441,7 +441,7 @@ module.exports = (k, mk) => {
     }
   }, { uw: 28, uh: 40 });
 
-  mk('stirge-bloodsucker', 'stirge blood sucking bat mosquito needle beak small flying vermin dungeon', 12, 10, (g, r) => {
+  mk('needle-bat', 'needle bat mosquito beak blood sucker small flying vermin dungeon', 12, 10, (g, r) => {
     const B = hex('#7a4a3a'),
       M = hex('#8a6a68'),
       N = hex('#2a2428');
@@ -467,7 +467,7 @@ module.exports = (k, mk) => {
     g.set(10, 4, N);
   }, { uw: 24, uh: 14 });
 
-  mk('piercer-stalagmite', 'piercer stalagmite thing living stone spike splits open teeth cave dungeon small', 10, 20, (g, r) => {
+  mk('stalagmite-mouth', 'stalagmite mouth living stone spike splits open teeth cave dungeon small', 10, 20, (g, r) => {
     const SN = hex('#6a6a70'),
       SL = hex('#8a8a90');
     g.pts([[1, 18], [2, 18], [7, 18], [8, 18]], P.BONED);
@@ -514,7 +514,7 @@ module.exports = (k, mk) => {
     }
   }, { uw: 16, uh: 16 });
 
-  mk('rot-grubs', 'rot grubs maggots burrowing in a severed arm worms in flesh small dungeon vermin', 15, 8, (g, r) => {
+  mk('arm-maggots', 'arm full of maggots severed arm worms in flesh burrowing small dungeon vermin', 15, 8, (g, r) => {
     const F = hex('#9a9484'),
       W = P.WAX;
     g.rect(1, 4, 8, 6, F);

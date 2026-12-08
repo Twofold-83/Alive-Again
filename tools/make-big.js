@@ -55,7 +55,10 @@ for (const f of fs.readdirSync(path.join(__dirname, 'big')).sort()) {
   for (const [slug, d] of drawn) {
     if (!d.cat) continue;
     if (where.has(slug)) {
-      if (where.get(slug) !== d.cat) throw new Error(`${slug} (${d.file}) wants category ${d.cat}, but a sprite of that name is already in ${where.get(slug)}: pick another name`);
+      if (where.get(slug) !== d.cat)
+        throw new Error(`${slug} (${d.file}) wants category ${d.cat}, but a sprite of that name is already in ${where.get(slug)}: pick another name`);
+      const it = index.categories.find((x) => x.id === d.cat).items.find((i) => i.slug === slug);
+      if (d.name && it.name !== d.name) it.name = d.name; // its words were rewritten in the drawing file
       continue;
     }
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`${slug} (${d.file}): a slug is lower-case words joined by hyphens`);
@@ -128,7 +131,12 @@ if (dumpArg) {
       const p = c.get(x, y);
       if (!p) text += '.';
       else {
-        const k = '#' + p.slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('');
+        const k =
+          '#' +
+          p
+            .slice(0, 3)
+            .map((n) => n.toString(16).padStart(2, '0'))
+            .join('');
         if (!seen.has(k)) seen.set(k, k === '#0b0a10' ? '#' : letters[seen.size % letters.length]);
         text += seen.get(k);
       }

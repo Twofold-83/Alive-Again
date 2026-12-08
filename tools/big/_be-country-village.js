@@ -1079,7 +1079,7 @@ module.exports = (k, be) => {
     g.speckle(1, 12, 14, 30, FD, 6, 3);
   });
 
-  be('village-oven-child', 'oven child baker burnt bread crust small boy girl glowing cracks ember', (g, r) => {
+  be('village-oven-child', 'oven child little figure baked of dough bread crust come alive glowing cracks ember baker small', (g, r) => {
     const CR = hex('#6a4426'),
       CL = hex('#96683a'),
       CH = hex('#2e2420');

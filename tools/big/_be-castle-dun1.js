@@ -5,22 +5,24 @@ module.exports = (k, mk) => {
     IR = C.iron,
     IRD = C.ironDark;
 
-  mk('gelatinous-cube', 'large tall gelatinous cube jelly slime block skeleton and sword inside its last meal dissolving dungeon ooze monster', 34, 36, (g, r) => {
+  mk('glass-jelly', 'large tall glass jelly clear slime mound skeleton and sword inside its last meal dissolving dungeon ooze monster', 34, 36, (g, r) => {
     const J = hex('#7fa392'),
       JD = hex('#5d8273'),
       JL = hex('#a4c2ae');
     const inn = (c, t = 0.4) => blend(c, J, t);
-    g.poly([[2, 8], [6, 3], [32, 3], [28, 8]], JL);
-    g.poly([[28, 8], [32, 3], [32, 29], [28, 34]], JD);
-    g.rect(2, 8, 28, 34, J);
+    g.poly([[2, 34], [2, 23], [4, 14], [8, 8], [14, 4], [20, 3], [26, 6], [30, 13], [32, 24], [32, 34]], J); // a slumped mound
+    g.poly([[26, 6], [30, 13], [32, 24], [32, 34], [28, 34], [28, 20], [26, 11]], JD);
+    g.line(4, 14, 8, 8, JL);
+    g.line(8, 8, 14, 4, JL);
+    g.line(14, 4, 20, 3, JL);
     if (r) {
       g.oval(22, 11, 38, 31, J); // it leans out towards you
       g.oval(31, 17, 37, 25, blend(K, J, 0.35));
       g.oval(32, 18, 36, 24, blend(K, J, 0.15));
     }
     g.row(34, 1, 29, JD);
-    g.col(3, 10, 22, JL);
-    g.pts([[5, 10], [6, 10], [5, 11], [8, 5], [9, 5], [10, 4]], hex('#d8e6d6'));
+    g.col(3, 17, 26, JL);
+    g.pts([[7, 12], [8, 11], [7, 13], [12, 7], [13, 6], [14, 6]], hex('#d8e6d6'));
     // the last meal
     const s = g.at(r ? 9 : 0, r ? 1 : 0);
     s.skull(9, 11, inn(P.BONE, 0.25), inn(K, 0.3));
@@ -45,40 +47,45 @@ module.exports = (k, mk) => {
     g.pts([[6, 34], [13, 34], [22, 34]], JL);
   }, { uw: 46, ux: 2, uh: 36 });
 
-  mk('eye-tyrant', 'eye tyrant beholder floating eye ball eye stalks great eye teeth dungeon monster many eyes', 26, 30, (g, r) => {
+  mk('lidded-watcher', 'lidded watcher floating great eye sewn shut in its own lids stitches trailing nerves small eyes open in its skin dungeon monster many eyes', 26, 30, (g, r) => {
     const B = hex('#6a4a5a'),
-      BL = hex('#86647a');
-    g.oval(7, 27, 18, 28, K);
-    const stalk = (pts) => {
-      g.worm(pts, 1.2, 1, B);
-      const [x, y] = pts[pts.length - 1];
-      g.rect(x - 1, y - 1, x + 1, y + 1, P.EYE);
-      g.set(x, y, r ? P.RED : K);
-    };
+      BL = hex('#86647a'),
+      N = hex('#8f6468');
+    g.oval(8, 28, 17, 29, K); // its shadow on the floor
+    const s = g.at(0, r ? -5 : 0); // roused, it rises
+    const nerve = (pts) => s.worm(pts, 1, 0.6, N);
     if (!r) {
-      stalk([[6, 10], [3, 7], [3, 11]]);
-      stalk([[9, 8], [8, 4], [10, 3]]);
-      stalk([[13, 8], [14, 4], [16, 3]]);
-      stalk([[17, 9], [20, 6], [21, 9]]);
-      stalk([[20, 12], [23, 12], [22, 16]]);
+      nerve([[9, 20], [8, 23], [9, 26]]);
+      nerve([[13, 21], [13, 24], [12, 27]]);
+      nerve([[17, 20], [18, 23], [17, 26]]);
     } else {
-      stalk([[5, 11], [1, 8], [-1, 3]]);
-      stalk([[8, 8], [5, 2], [5, -3]]);
-      stalk([[12, 8], [12, 1], [11, -4]]);
-      stalk([[15, 8], [18, 1], [18, -3]]);
-      stalk([[19, 10], [23, 5], [25, 0]]);
-      stalk([[21, 13], [24, 11], [25, 7]]);
+      nerve([[7, 19], [3, 24], [1, 31]]);
+      nerve([[10, 21], [8, 27], [9, 33]]);
+      nerve([[14, 21], [15, 27], [14, 32]]);
+      nerve([[17, 20], [21, 25], [24, 31]]);
+      nerve([[20, 17], [25, 21], [28, 27]]);
     }
-    g.oval(3, 7, 22, 24, B);
-    g.oval(5, 8, 14, 13, BL);
-    g.speckle(3, 16, 22, 24, dark(B), 5, 3);
-    g.bigEye(12, 13, 5, r ? 4 : 3, hex('#9a9a4a'), { slit: r, lid: r ? 0 : 2, lidCol: dark(B) });
+    s.oval(3, 4, 22, 21, B);
+    s.oval(5, 5, 14, 10, BL);
+    s.speckle(3, 14, 22, 21, dark(B), 5, 3);
     if (!r) {
-      g.row(20, 7, 18, K);
-      g.pts([[8, 21], [11, 21], [14, 21], [17, 21]], P.BONE);
+      s.row(12, 6, 19, K); // the lids, sewn nearly shut: a sliver of the eye shows between them
+      s.line(6, 13, 12, 16, K);
+      s.line(13, 16, 19, 13, K);
+      s.row(13, 8, 17, hex('#9a9a4a'));
+      s.row(14, 10, 15, hex('#9a9a4a'));
+      s.rect(12, 13, 13, 14, K);
+      for (const x of [8, 11, 15, 18]) s.col(x, 11, 15 - (x === 8 || x === 18 ? 1 : 0), P.BONE); // the stitches
+      s.rect(17, 6, 19, 7, P.EYE); // one small eye has come open already
+      s.set(18, 7, K);
     } else {
-      g.maw(6, 19, 19, 23, P.BONE, { round: true, tongue: P.GUM });
-      g.pts([[9, 25], [15, 26]], hex('#a4c2ae'));
+      s.bigEye(12, 13, 7, 5, hex('#9a9a4a'), { slit: true });
+      for (const [x, y] of [[5, 7], [9, 6], [15, 6], [19, 8]]) s.line(x, y, x, y + 1, P.BONE); // the stitches, torn
+      for (const [x, y] of [[5, 18], [9, 20], [15, 20], [19, 18]]) s.line(x, y, x, y + 1, P.BONE);
+      for (const [x, y] of [[4, 3], [12, 1], [20, 3], [1, 12], [23, 12]]) {
+        s.rect(x - 1, y, x + 1, y + 1, P.EYE); // small eyes open all over its skin
+        s.set(x, y + 1, P.RED);
+      }
     }
   }, { uw: 32, uh: 36 });
 
@@ -168,8 +175,8 @@ module.exports = (k, mk) => {
     }
   }, { uw: 30, uh: 46 });
 
-  mk('dungeon-worm', 'large long dungeon worm purple worm burrowing giant ringed worm round mouth rings of teeth rubble monster', 48, 28, (g, r) => {
-    const W = hex('#5a3f52'),
+  mk('dungeon-worm', 'large long dungeon worm burrowing giant ringed worm pale blind round mouth rings of teeth rubble monster', 48, 28, (g, r) => {
+    const W = hex('#75695c'),
       M = hex('#8a5a60');
     const mouth = (x0, y0, x1, y1) => {
       g.oval(x0, y0, x1, y1, M);
@@ -200,7 +207,7 @@ module.exports = (k, mk) => {
     g.pts([[24, 26], [27, 25], [28, 26]], C.stoneDark);
   }, { uh: 46 });
 
-  mk('rust-thing', 'rust monster rust thing eats iron feelers plated bug corroded armour on its back dungeon beast', 24, 16, (g, r) => {
+  mk('rust-thing', 'rust thing iron eater feelers plated bug corroded armour on its back dungeon beast', 24, 16, (g, r) => {
     const R = C.rust,
       RL = hex('#a8663a');
     g.line(5, 9, 2, 5, dark(R));
@@ -266,9 +273,9 @@ module.exports = (k, mk) => {
     }
   }, { uw: 48, uh: 46 });
 
-  mk('carrion-crawler', 'large long carrion crawler giant caterpillar tentacles round its mouth many legs segmented corpse eater dungeon monster', 48, 18, (g, r) => {
-    const G = hex('#6f7a48'),
-      BL = hex('#a8a472'),
+  mk('charnel-grub', 'large long charnel grub giant pale maggot feelers round its mouth many legs segmented corpse eater dungeon monster', 48, 18, (g, r) => {
+    const G = hex('#a39a80'),
+      BL = hex('#cfc6aa'),
       T = hex('#b89a8c');
     const n = 11;
     const pos = (i) => {

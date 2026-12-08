@@ -385,7 +385,7 @@ module.exports = (kit, T) => {
   /* 10 */
   mk(
     'coyote-upright',
-    'coyote that stands up on two legs like a man thin dog yellow eyes skinwalker',
+    'coyote that stands up on two legs like a man thin dog yellow eyes shape changer',
     16,
     32,
     (g, r) => {

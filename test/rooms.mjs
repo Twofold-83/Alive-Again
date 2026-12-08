@@ -339,6 +339,21 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
       }
   assert(n > 1000, 'the views are built');
 }
+/* a library picture that was renamed: a story that still holds the old name is shown the new one, which exists */
+{
+  const fs = await import('node:fs');
+  const { cleanEntities, cleanSheet, renamedAsset } = await import('../public/shared/scene-schema.js');
+  const ix = JSON.parse(fs.readFileSync(new URL('../public/px/index.json', import.meta.url), 'utf8'));
+  const slugs = new Set(ix.categories.flatMap((c) => c.items.map((i) => i.slug)));
+  const old = ['p:castle-eye-tyrant', 'p:castle-gelatinous-cube', 'p:twenties-byakhee'];
+  for (const a of old) {
+    const now = renamedAsset(a);
+    assert(now !== a && slugs.has(now.slice(2)) && !slugs.has(a.slice(2)), `${a} is ${now} now`);
+    assert.strictEqual(cleanEntities([{ id: 'a', asset: a }]).entities[0].asset, now, 'on a stage');
+    assert.strictEqual(cleanSheet({ inv: [{ id: 'b', asset: a, name: 'x' }] }).inv[0].asset, now, 'in a pocket');
+  }
+  assert.strictEqual(renamedAsset('p:hero'), 'p:hero', 'every other name stays');
+}
 /* the base of a thing: where it blocks, and how wide it is when turned */
 {
   const { newScene, newEntity, walkable, baseOf, SPRITE_WIDTH } = await import('../public/shared/scene-model.js');
