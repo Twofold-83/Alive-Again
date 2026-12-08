@@ -55,9 +55,10 @@ graveyard, rural, gothic, apothecary, hell, nightmare** — 31 each makes 310.
 
 ## 4. Small things
 
-- The travel card still shows footprints as an emoji (`.cardov.travel::after` in `public/css/stage.css`): draw a
-  small pixel footprint and use it instead.
-- `tools/big/_env-city-street.js` is an unused draft with three duplicate keys; delete it or finish it.
+- [x] The travel card's footprints. *Done:* `.cardov.travel::after` in `public/css/stage.css` draws the library's
+  own pixel footprints (`public/px/footprints.png`); no emoji is left there.
+- [x] `tools/big/_env-city-street.js`. *Done:* it is no draft any more — `tools/big/env-city.js` loads it together
+  with `_env-city-street2.js` (26 + 22 things, the 48 of "Street"), and no name is declared twice.
 
 ## 5. Asked for by the release polish
 
