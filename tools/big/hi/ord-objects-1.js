@@ -44,6 +44,7 @@ module.exports = (kit) => {
         if (p) c.set(X, Y, p);
       }
   };
+  const tone = (p, t) => (t < -0.8 ? p.m : t < -0.36 ? p.l : t < 0.3 ? p.m : t < 0.72 ? p.d : p.dd);
   const STEAM = blend(C.ash, C.white, 0.55),
     SMOKE = C.ash;
   /** A thread of steam or smoke rising from x, y (drawn after the outline, so it stays a thread). */
@@ -719,10 +720,9 @@ module.exports = (kit) => {
         c.set(16, 8, PW.d);
         c.set(17, 8, PW.d);
         c.row(19, 12, 17, PW.dd);
-        c.oval(8, 10, 14, 17, PW.dd); // the big dent: a shadow above, a glint below
-        c.oval(9, 11, 15, 18, PW.hi);
-        c.oval(9, 11, 14, 17, PW.m);
-        c.oval(9, 11, 12, 14, PW.d);
+        for (const [x, y] of [[8, 14], [8, 13], [8, 12], [9, 11], [10, 10], [11, 10], [12, 10]]) c.set(x, y, PW.dd); // the big dent: a shadow above, a glint below
+        for (const [x, y] of [[9, 12], [9, 13], [10, 11], [11, 11], [9, 14], [10, 12], [12, 11], [10, 13]]) c.set(x, y, PW.d);
+        for (const [x, y] of [[13, 16], [12, 17], [11, 17], [13, 15], [10, 17]]) c.set(x, y, PW.hi);
         c.set(6, 18, PW.d); // scratches
         c.set(7, 19, PW.d);
         c.set(13, 20, PW.dd);
@@ -1080,8 +1080,8 @@ module.exports = (kit) => {
       c.col(x0 + 1, b - 6, b - 2, C.white);
       if (!side) {
         c.col(lx1, b - 6, b - 2, dark(C.paper));
-        for (let x = x0 + 3; x <= lx1 - 2; x += 2) c.set(x, b - 5, C.slate);
-        c.row(b - 4, x0 + 3, lx1 - 3, C.slate);
+        c.row(b - 5, x0 + 3, lx1 - 2, C.slate);
+        c.row(b - 3, x0 + 3, lx1 - 4, C.slate);
         c.set(lx1 - 1, b - 2, hex('#8a7a58')); // a sticky thumbprint
         c.set(lx1 - 2, b - 2, hex('#8a7a58'));
         c.set(lx1 - 1, b - 3, hex('#8a7a58'));
@@ -1316,6 +1316,482 @@ module.exports = (kit) => {
           c.set(19, b - 27, SP.d);
           c.set(14, b - 24, SP.hi);
           c.set(4, b - 17, EG.d); // a crumb of shell
+        }
+      },
+    });
+  }
+  {
+    const W = { hi: hex('#e6e3d6'), l: hex('#d6d4c6'), m: hex('#c4c2b4'), d: hex('#a09e92'), dd: hex('#7f7d73') },
+      BL = { hi: hex('#8fa6c8'), l: hex('#6f89b0'), m: hex('#56709a'), d: hex('#3f5678'), dd: hex('#2e4060') },
+      IN = hex('#5a584e'),
+      MK = hex('#e4e0d0'),
+      MD = hex('#c2beae'),
+      CZ = hex('#a9a79a');
+    const band = (y) => [9, 10, 13, 14, 17, 18, 21, 22].includes(y);
+    const body = (c, cx, y0) => {
+      lathe(
+        c,
+        cx,
+        [
+          [4, 5.5],
+          [6, 5],
+          [10, 6.5],
+          [15, 7.5],
+          [20, 7.5],
+          [23, 6.5],
+          [25, 5.5],
+        ].filter((p) => p[0] >= y0),
+        (x, y, t) => tone(band(y) ? BL : W, t),
+      );
+      const x0 = Math.ceil(cx - 7.5);
+      c.row(25, x0 + 2, x0 + 13, W.dd);
+      for (let y = Math.max(11, y0 + 2); y <= 20; y++) c.set(x0 + 3, y, band(y) ? BL.hi : W.hi);
+      /* the glaze crazed all over */
+      for (const [x, y] of [[5, 11], [6, 12], [5, 12], [9, 15], [10, 16], [9, 16], [10, 19], [6, 19], [7, 20], [11, 12], [10, 23], [9, 24], [5, 23]]) if (y > y0) c.set(x0 + x, y, CZ);
+    };
+    const front = (c) => {
+      c.rect(18, 7, 23, 8, W.m); // the handle
+      c.row(7, 18, 22, W.l);
+      c.rect(23, 8, 24, 17, W.m);
+      c.col(24, 9, 17, W.d);
+      c.rect(19, 17, 23, 18, W.d);
+      c.row(18, 19, 22, W.dd);
+      c.set(24, 8, W.d);
+      c.set(23, 7, W.m);
+      body(c, 12.5, 4);
+      c.oval(7, 2, 18, 6, W.l); // the mouth
+      c.oval(8, 3, 17, 5, IN);
+      c.row(4, 9, 16, MD);
+      c.row(5, 10, 15, MK);
+      c.poly(
+        [
+          [8, 2],
+          [3, 3],
+          [3, 4],
+          [6, 6],
+          [8, 6],
+        ],
+        W.l,
+      ); // the pinched spout
+      c.row(3, 3, 6, W.hi);
+      c.row(4, 5, 8, MD);
+      c.set(4, 5, W.d);
+      c.set(5, 6, W.d);
+      c.set(6, 7, W.d);
+      c.row(2, 9, 14, W.hi);
+      for (const [x, y] of [[17, 6], [17, 7], [18, 8], [17, 9], [18, 10], [18, 11], [17, 12], [18, 13]]) c.set(x, y, IN); // a hairline crack by the handle
+    };
+    add('milk-jug-striped', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 20,
+      u: [32, 36],
+      f(c, used) {
+        if (!used) return front(c);
+        tilted(c, 28, 28, front, -35, 17, 15);
+        c.rect(3, 13, 4, 32, MK); // a white stream from the spout
+        c.col(4, 15, 32, MD);
+        c.set(4, 12, MK);
+        c.set(5, 12, MK);
+        c.row(33, 1, 7, MK);
+        c.row(33, 5, 7, MD);
+        c.set(2, 32, MK);
+        c.set(6, 32, MD);
+        c.set(1, 31, MK);
+        c.set(7, 30, MK);
+      },
+      s(c, used) {
+        if (!used) {
+          body(c, 9.5, 4);
+          c.oval(4, 2, 15, 6, W.l);
+          c.oval(5, 3, 14, 5, IN);
+          c.row(4, 6, 13, MD);
+          c.row(5, 7, 12, MK);
+          c.row(2, 6, 11, W.hi);
+          c.poly(
+            [
+              [7, 5],
+              [12, 5],
+              [11, 8],
+              [8, 8],
+            ],
+            W.l,
+          ); // the spout toward us
+          c.row(5, 8, 11, MD);
+          c.row(6, 8, 10, W.hi);
+          c.set(8, 7, W.hi);
+          c.row(9, 8, 11, BL.dd);
+          c.set(7, 8, W.d);
+          c.set(12, 8, W.d);
+          for (const [x, y] of [[14, 6], [14, 7], [15, 8], [14, 9], [15, 10], [15, 11], [14, 12]]) c.set(x, y, IN);
+        } else {
+          c.rect(8, 2, 11, 4, W.d); // the handle behind, the mouth tipped toward us
+          c.row(2, 8, 11, W.m);
+          body(c, 9.5, 10);
+          c.oval(3, 4, 16, 13, W.l);
+          c.row(4, 7, 11, W.hi);
+          c.oval(4, 5, 15, 12, IN);
+          c.oval(4, 7, 15, 12, MK);
+          c.row(7, 7, 12, MD);
+          c.row(8, 5, 8, MD);
+          c.poly(
+            [
+              [7, 12],
+              [12, 12],
+              [11, 15],
+              [8, 15],
+            ],
+            W.l,
+          );
+          c.rect(9, 11, 10, 18, MK); // milk at the lip, and over it
+          c.set(9, 19, MK);
+          c.set(10, 17, MD);
+          c.set(10, 18, MD);
+          c.set(8, 16, W.d);
+          c.set(11, 16, W.d);
+          for (const [x, y] of [[15, 13], [15, 14], [16, 15], [15, 16]]) c.set(x, y, IN);
+        }
+      },
+    });
+  }
+  {
+    const WB = { hi: hex('#ecebe0'), l: hex('#dbd8cc'), m: hex('#c9c6ba'), d: hex('#a3a096'), dd: hex('#7d7b73') },
+      CL = { hi: hex('#ded6ba'), l: hex('#ccc3a4'), m: hex('#b5ab8a'), d: hex('#8f866a'), dd: hex('#6f6850') },
+      STN = hex('#9a8250'),
+      STR = hex('#6a5a40'),
+      PD = { hi: hex('#7a5236'), l: hex('#5a3826'), m: hex('#3d2418'), d: hex('#2a1810') };
+    add('pudding-basin-cloth-tied', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      u: [40, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          lathe(
+            c,
+            13.5,
+            [
+              [15, 9.5],
+              [25, 6],
+            ],
+            WB,
+          );
+          c.line(7, 16, 9, 23, WB.hi);
+          c.line(8, 16, 10, 23, WB.hi);
+          c.row(25, 8, 19, WB.dd);
+          c.row(19, 6, 21, WB.d); // a moulded ring
+          c.row(19, 14, 21, WB.dd);
+          c.row(20, 7, 11, WB.hi);
+          lathe(
+            c,
+            13.5,
+            [
+              [7, 5.5],
+              [8, 8.5],
+              [10, 10],
+              [12, 10.5],
+              [13, 10.5],
+            ],
+            CL,
+          ); // the cloth over the top
+          for (let x = 3; x <= 24; x++) {
+            const n = 2 + [1, 2, 1, 0, 1, 2, 2, 1, 0, 1, 2][x % 11]; // the frill below the string
+            for (let y = 14; y < 14 + n; y++) c.set(x, y, x % 3 === 0 ? CL.d : x > 18 ? CL.m : x < 9 ? CL.hi : CL.l);
+            c.set(x, 14 + n - 1, x > 17 ? CL.dd : CL.d);
+          }
+          c.row(13, 3, 24, STR); // the string
+          c.row(13, 5, 9, lite(STR));
+          c.rect(12, 12, 13, 14, STR);
+          c.set(11, 15, STR);
+          c.set(14, 15, STR);
+          c.set(14, 16, STR);
+          c.line(11, 8, 6, 11, CL.d); // folds running out from the knot
+          c.line(16, 8, 21, 11, CL.dd);
+          c.line(13, 9, 13, 11, CL.d);
+          c.line(9, 8, 7, 9, CL.hi);
+          c.rect(8, 10, 10, 11, STN); // stains
+          c.set(11, 11, STN);
+          c.set(18, 10, STN);
+          c.set(19, 10, STN);
+          c.set(18, 9, STN);
+          c.poly(
+            [
+              [11, 6],
+              [7, 2],
+              [10, 2],
+              [13, 5],
+            ],
+            CL.l,
+          ); // the knotted ears
+          c.poly(
+            [
+              [14, 5],
+              [17, 2],
+              [20, 3],
+              [16, 6],
+            ],
+            CL.m,
+          );
+          c.line(7, 2, 11, 6, CL.hi);
+          c.line(20, 3, 16, 7, CL.dd);
+          c.line(18, 3, 15, 6, CL.d);
+          c.rect(11, 5, 16, 7, CL.d); // the knot
+          c.row(5, 12, 15, CL.l);
+          c.set(13, 6, CL.dd);
+          c.set(14, 7, CL.dd);
+          return;
+        }
+        /* the basin on its side, the pudding half out of it */
+        c.poly(
+          [
+            [4, 22],
+            [21, 11],
+            [23, 11],
+            [23, b],
+            [6, b],
+            [4, b - 2],
+          ],
+          WB.m,
+        );
+        c.line(4, 22, 21, 11, WB.hi);
+        c.line(4, 23, 21, 12, WB.l);
+        c.line(5, 24, 21, 14, WB.l);
+        for (let y = b - 5; y <= b; y++) c.row(y, y > b - 2 ? 6 : 5, 20, y > b - 3 ? WB.dd : WB.d);
+        c.col(4, 23, b - 2, WB.d);
+        c.col(5, 24, b - 2, WB.d);
+        c.line(11, 19, 11, b, WB.d); // the moulded ring
+        c.rect(21, 10, 24, b, WB.l); // the rolled rim
+        c.col(21, 10, b, WB.hi);
+        c.col(24, 11, b, WB.d);
+        c.rect(22, b - 4, 24, b, WB.d);
+        c.poly(
+          [
+            [25, 12],
+            [33, 16],
+            [36, 20],
+            [36, b],
+            [25, b],
+          ],
+          PD.m,
+        );
+        c.line(25, 12, 33, 16, PD.hi);
+        c.line(25, 13, 33, 17, PD.l);
+        c.line(26, 15, 32, 18, PD.l);
+        c.line(34, 18, 36, 21, PD.l);
+        for (let y = b - 6; y <= b; y++) c.row(y, 25, 36, PD.d);
+        c.col(25, 14, b, PD.d);
+        for (const [x, y] of [[28, 20], [31, 22], [27, 24], [33, 25], [29, 27], [34, 21]]) c.set(x, y, hex('#120a08')); // currants
+        for (const [x, y] of [[30, 19], [28, 22], [32, 24], [35, 23], [30, 26]]) c.set(x, y, PD.hi);
+        c.set(29, 20, hex('#a8853a')); // a bit of peel
+        c.set(33, 22, hex('#a8853a'));
+        c.row(b, 37, 37, PD.m); // crumbs
+      },
+      after(c, view, used) {
+        if (!used) return;
+        wisp(c, 28, 11, 9, STEAM, 2);
+        wisp(c, 33, 14, 7, STEAM, 1);
+        wisp(c, 31, 10, 5, STEAM, 1);
+      },
+    });
+  }
+  {
+    const TN = { hi: hex('#d0d3d6'), l: hex('#b8bbbe'), m: hex('#9a9da0'), d: hex('#74777a'), dd: hex('#56595c') },
+      BL = hex('#55688a'),
+      FI = hex('#aab0b6'),
+      FD = hex('#7f8890'),
+      OIL = hex('#a88a3a'),
+      KEY = hex('#6e6a5c');
+    const key = (c, x, y) => {
+      c.rect(x, y, x + 2, y + 4, KEY); // the winding key: a wire bow on a slotted shank
+      c.set(x + 1, y + 1, C.night);
+      c.set(x + 1, y + 2, C.night);
+      c.set(x + 1, y + 3, C.night);
+      c.col(x, y, y + 4, lite(KEY));
+      c.set(x + 2, y + 4, dark(KEY));
+    };
+    add('sardine-tin-key-opened', {
+      res: 3,
+      w: 24,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [24, 18],
+      su: [18, 18],
+      f(c, used) {
+        const b = c.h - 3,
+          t = b - 9;
+        c.rect(5, t + 1, 21, t + 5, TN.m); // the lid, seen from a little above
+        c.row(t, 6, 20, TN.l);
+        c.rect(5, t + 6, 21, b, TN.d); // the side
+        c.row(b, 6, 20, TN.dd);
+        c.clear(5, b);
+        c.clear(21, b);
+        c.row(t + 6, 5, 21, TN.dd);
+        c.col(5, t + 1, t + 5, TN.l);
+        c.row(t + 1, 6, 20, TN.hi);
+        c.col(21, t + 1, t + 5, TN.d);
+        c.rect(8, t + 7, 18, t + 8, dark(BL)); // the blue band round it
+        c.set(6, t + 7, TN.l);
+        c.set(6, t + 8, TN.l);
+        if (!used) {
+          c.rect(8, t + 2, 18, t + 4, BL);
+          c.row(t + 2, 8, 18, lite(BL));
+          c.row(t + 3, 11, 14, TN.l); // a little fish on the band
+          c.set(12, t + 2, TN.l);
+          c.set(13, t + 4, TN.l);
+          c.set(15, t + 3, TN.d);
+          c.set(16, t + 2, TN.l);
+          c.set(16, t + 4, TN.l);
+          c.set(11, t + 3, C.night);
+          c.row(t + 5, 6, 20, TN.d);
+          c.set(20, t + 4, hex('#84482a')); // rust in the seam
+          c.set(19, t + 5, hex('#84482a'));
+          c.row(t + 3, 4, 5, KEY);
+          key(c, 2, t + 1);
+        } else {
+          c.rect(9, t + 1, 20, t + 5, OIL); // the fish packed in oil
+          for (let i = 0; i < 4; i++) {
+            const x = 10 + i * 3;
+            c.rect(x, t + 1, x + 1, t + 5, FI);
+            c.col(x + 1, t + 2, t + 5, FD);
+            c.set(x, t + 1, C.white);
+            c.set(x, t + 5, FD);
+            c.set(x + 1, t + 1, FI);
+          }
+          c.row(t + 5, 9, 20, dark(OIL));
+          c.set(9, t + 2, lite(OIL));
+          c.oval(3, t - 4, 9, t + 2, TN.m); // the lid rolled back round the key
+          c.oval(4, t - 3, 8, t + 1, TN.d);
+          c.oval(5, t - 2, 7, t, TN.l);
+          c.set(6, t - 1, TN.dd);
+          c.row(t - 4, 5, 7, TN.hi);
+          c.set(3, t - 2, TN.hi);
+          c.set(4, t - 3, TN.hi);
+          c.rect(8, t + 3, 9, t + 5, TN.l);
+          c.row(t - 1, 2, 3, KEY);
+          c.set(2, t - 2, lite(KEY));
+          c.set(2, t, KEY);
+        }
+      },
+      s(c, used) {
+        const b = c.h - 3,
+          t = b - 9;
+        c.poly(
+          [
+            [6, t + 2],
+            [14, t + 2],
+            [15, t + 5],
+            [5, t + 5],
+          ],
+          TN.m,
+        );
+        c.row(t + 2, 6, 14, TN.hi);
+        c.rect(5, t + 6, 15, b, TN.d);
+        c.row(t + 6, 5, 15, TN.dd);
+        c.row(b, 6, 14, TN.dd);
+        c.clear(5, b);
+        c.clear(15, b);
+        c.col(5, t + 6, b - 1, TN.l);
+        c.rect(7, t + 7, 13, t + 8, dark(BL));
+        if (!used) {
+          c.rect(7, t + 3, 13, t + 4, BL);
+          c.row(t + 3, 7, 13, lite(BL));
+          c.row(t + 8, 3, 6, KEY); // the key poking out
+          key(c, 2, t + 5);
+        } else {
+          c.rect(6, t + 3, 14, t + 4, OIL);
+          c.set(8, t + 4, FI);
+          c.set(11, t + 4, FI);
+          c.rect(4, t - 2, 16, t + 2, TN.m); // the rolled lid, curling up across the end
+          c.row(t - 2, 5, 15, TN.hi);
+          c.row(t - 1, 4, 16, TN.l);
+          c.row(t + 1, 4, 16, TN.d);
+          c.row(t + 2, 5, 15, TN.dd);
+          c.clear(4, t - 2);
+          c.clear(16, t - 2);
+          c.clear(4, t + 2);
+          c.clear(16, t + 2);
+          c.col(9, t - 1, t + 1, TN.d);
+          c.col(13, t, t + 1, TN.dd);
+          c.rect(16, t - 1, 16, t + 1, TN.dd);
+          c.row(t, 2, 3, KEY);
+          c.set(2, t - 1, lite(KEY));
+          c.set(2, t + 1, KEY);
+        }
+      },
+    });
+  }
+
+  /* ---------- fire and small lights ---------- */
+  {
+    const GR = { hi: hex('#8fb08a'), l: hex('#587f5a'), m: hex('#3a5a3e'), d: hex('#2a4430'), dd: hex('#1c2e22') },
+      WX = hex('#d8d4c4'),
+      WS = hex('#aaa696'),
+      RW = hex('#8f3a30'),
+      GW = hex('#8d8a84');
+    add('candle-in-wine-bottle', {
+      res: 3,
+      w: 15,
+      h: 33,
+      need: 'side used sideUsed',
+      u: [15, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        lathe(
+          c,
+          7,
+          [
+            [b - 24, 2],
+            [b - 20, 2],
+            [b - 16, 5],
+            [b - 1, 5],
+            [b, 4.5],
+          ],
+          GR,
+        );
+        c.col(4, b - 14, b - 4, GR.hi);
+        c.set(4, b - 2, GR.hi);
+        c.set(5, b - 15, GR.hi);
+        c.row(b - 1, 3, 11, GR.dd); // the punt
+        c.row(b - 2, 9, 11, GR.dd);
+        /* years of wax: white over grey over red, run down the neck and the shoulder */
+        const drip = (x, y0, y1, col, sh) => {
+          c.col(x, y0, y1, col);
+          c.set(x, y1, sh);
+          c.set(x, y1 - 1, col);
+        };
+        c.rect(4, b - 25, 10, b - 22, WX);
+        c.row(b - 26, 5, 9, WX);
+        c.rect(5, b - 21, 9, b - 20, WS);
+        drip(9, b - 22, b - 9, RW, dark(RW));
+        drip(10, b - 19, b - 12, RW, dark(RW));
+        drip(8, b - 21, b - 15, dark(RW), dark(RW));
+        drip(6, b - 22, b - 11, GW, dark(GW));
+        drip(7, b - 22, b - 17, GW, dark(GW));
+        drip(3, b - 17, b - 8, WX, WS);
+        drip(4, b - 24, b - 16, WX, WS);
+        drip(5, b - 24, b - 18, WX, WS);
+        drip(11, b - 16, b - 6, WS, dark(WS));
+        drip(2, b - 14, b - 12, WX, WS);
+        c.set(10, b - 24, WS);
+        c.set(10, b - 23, WS);
+        c.set(9, b - 25, WS);
+        c.set(6, b - 5, WX); // a blob that fell clear
+        c.set(7, b - 5, WS);
+        c.rect(6, b - 27, 8, b - 26, C.white); // the stub of candle
+        c.col(8, b - 27, b - 26, WS);
+        c.set(7, b - 28, C.black);
+        if (used) {
+          c.set(7, b - 28, hex('#5a3020'));
+          flame(c, 7, b - 29, 4, 3);
+          c.col(7, b - 27, b - 21, C.white); // a fresh drip running
+          c.set(7, b - 20, C.white);
+          c.set(8, b - 20, C.white);
+          c.set(6, b - 27, FL);
         }
       },
     });
