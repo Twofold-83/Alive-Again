@@ -1346,4 +1346,632 @@ module.exports = (k, be) => {
       g.row(7, 6, 9, vd(FC));
     }
   });
+
+
+  /* ================= vermin and small things ================= */
+  be('rural-boot-of-mice', 'field mice in a boot swarm small vermin old leather boot full of mice tails red eyes pour out rodents nest monster', (g, r) => {
+    const MS = hex('#8c7c68'),
+      BT = LEATHER;
+    const mouse = (x, y, hot) => {
+      g.rect(x + 1, y, x + 4, y + 1, MS);
+      g.set(x, y + 1, MS);
+      g.set(x + 2, y - 1, dark(MS));
+      g.row(y + 1, x + 2, x + 4, dark(MS));
+      g.set(x + 1, y, hot ? P.RED : K);
+      g.line(x + 5, y + 1, x + 7, y, P.RAW);
+    };
+    g.rect(4, 2, 10, 13, BT);
+    g.rect(1, 12, 10, 16, BT);
+    g.rect(0, 13, 0, 16, BT);
+    g.col(4, 2, 11, lite(BT));
+    g.row(12, 1, 3, lite(BT));
+    g.col(10, 3, 16, dark(BT));
+    g.row(17, 0, 11, vd(BT));
+    g.rect(9, 16, 11, 17, vd(BT));
+    g.row(2, 5, 9, K);
+    g.pts([[5, 5], [5, 7], [5, 9], [5, 11]], HAY);
+    g.rect(1, 14, 2, 15, K); // a hole in the toe
+    g.rect(7, 9, 8, 10, K); // and one in the side
+    if (!r) {
+      g.rect(6, 0, 8, 1, MS);
+      g.pts([[6, -1], [8, -1]], dark(MS));
+      g.pts([[6, 1], [8, 1]], K);
+      g.set(7, 2, P.RAW);
+      g.set(1, 15, P.RAW);
+      g.path([[8, 10], [10, 12], [13, 12], [14, 10]], P.RAW);
+    } else {
+      g.pts([[5, 2], [7, 2], [9, 2], [1, 14], [7, 9]], P.RED);
+      mouse(4, 0, 1);
+      mouse(-1, 4, 1);
+      mouse(-4, 9, 1);
+      mouse(-10, 15, 1);
+      mouse(-5, 16, 1);
+      mouse(-1, 10, 1);
+      mouse(-13, 12, 1);
+      mouse(11, 16, 1);
+      g.path([[8, 10], [11, 11], [13, 9], [15, 10]], P.RAW);
+    }
+  });
+
+  be('rural-corn-dolly', 'corn dolly small quick vermin plaited straw figure harvest doll loop head wheat ears red ribbon runs eye in the loop monster', (g, r) => {
+    const S = HAY,
+      SD = dark(HAY),
+      RB = hex('#8a4038'),
+      EAR = hex('#c8b060');
+    const ear = (x, y, dx, dy) => {
+      for (let i = 0; i < 4; i++) g.set(x + dx * i, y + dy * i, i % 2 ? EAR : SD);
+      g.set(x + dx * 4, y + dy * 4, EAR);
+    };
+    const up = r ? -3 : 0;
+    if (!r) {
+      g.poly([[3, 12], [6, 12], [9, 16], [0, 16]], S);
+      for (const x of [2, 4, 6, 8]) g.line(4 + (x > 4 ? 1 : 0), 12, x, 16, SD);
+      g.rect(0, 8, 9, 9, S);
+      g.row(9, 0, 9, SD);
+      ear(0, 10, 0, 1);
+      ear(9, 10, 0, 1);
+    } else {
+      g.leg([[3, 9], [0, 12], [-1, 16]], S, 2, -1);
+      g.leg([[6, 9], [9, 12], [10, 16]], S, 2, 1);
+      g.pts([[1, 11], [8, 11], [2, 13], [9, 14]], EAR);
+      g.leg([[3, 5], [-1, 3], [-3, -1]], S, 2);
+      g.leg([[6, 5], [10, 3], [12, -1]], S, 2);
+      for (const d of [-1, 0, 1]) {
+        ear(-3 + d * 2, -2, d, -1);
+        ear(12 + d * 2, -2, d, -1);
+      }
+    }
+    g.rect(3, 6 + up, 6, 12 + up, S);
+    for (let y = 7; y <= 12; y++) g.set(3 + (y % 2 ? 1 : 2), y + up, SD);
+    g.col(3, 7 + up, 12 + up, lite(S));
+    g.row(7 + up, 3, 6, RB);
+    g.set(7, 8 + up, RB);
+    g.oval(1, 0 + up, 8, 6 + up, S);
+    g.oval(3, 2 + up, 6, 4 + up, r ? K : null);
+    if (!r) for (let y = 2; y <= 4; y++) for (let x = 3; x <= 6; x++) if (!((y === 2 || y === 4) && (x === 3 || x === 6))) g.clear(x, y);
+    g.pts([[2, 1 + up], [4, up], [7, 2 + up], [6, 5 + up], [2, 4 + up]], SD);
+    if (r) g.rect(4, 3 + up, 5, 3 + up, P.RED);
+  });
+
+  be('rural-ticks-fist-size', 'ticks the size of fists small vermin three bloated ticks grey swollen blood sacks tiny legs sheep tick parasite insects monster', (g, r) => {
+    const TK = hex('#84888c'),
+      FULL = hex('#7a4c50'),
+      LG = hex('#4a2c20');
+    const tick = (x, yf, s, col, wake) => {
+      const h = Math.round(s * 0.8);
+      for (let i = 0; i < 4; i++) {
+        const lx = x + 1 + i * 2 - (wake ? 2 : 0);
+        g.line(x + 3, yf - 2, lx - 1, yf - (wake && i < 2 ? 4 : 1), LG);
+        g.set(lx - 1 - (wake && i < 2 ? 1 : 0), yf - (wake && i < 2 ? 5 : 0), LG);
+      }
+      g.ball(x + 1, yf - h, x + s, yf - 1, col);
+      g.pts([[x + 3, yf - h + 1], [x + 4, yf - h + 1]], lite(col));
+      g.rect(x + 1, yf - 3, x + 2, yf - 2, hex('#b8a888')); // the little shield
+      g.rect(x - 1, yf - 3, x, yf - 2, LG);
+      if (wake) {
+        g.pts([[x - 2, yf - 4], [x - 2, yf - 1]], P.TOOTH);
+        g.set(x - 1, yf - 3, P.RED);
+      }
+      for (let i = x + 4; i < x + s; i += 3) g.set(i, yf - 1 - ((i - x) % 2), dark(col));
+    };
+    if (!r) {
+      tick(19, 12, 5, TK);
+      tick(0, 12, 6, TK);
+      tick(9, 12, 8, TK);
+    } else {
+      tick(21, 12, 6, FULL, 1);
+      tick(-5, 12, 7, TK, 1);
+      tick(6, 12, 11, FULL, 1);
+    }
+  });
+
+  be('rural-potato-eyes', 'potatoes with real eyes small vermin heap of seed potatoes sprouting eyes that look pale shoots for legs tubers earth monster', (g, r) => {
+    const PT = hex('#a88a5c'),
+      SP = hex('#c9b6c0');
+    const up = r ? -4 : 0;
+    if (r) {
+      for (const [x, k, f] of [[3, 0, 0], [6, 3, 5], [10, 7, 9], [13, 14, 16]]) {
+        g.leg([[x, 8 + up], [k, 9], [f - 1, 13]], SP, 2);
+        g.set(f - 2, 13, dark(SP));
+      }
+      g.leg([[5, 2 + up], [3, -3 + up], [0, -5 + up]], SP, 1);
+      g.leg([[10, 1 + up], [12, -3 + up], [15, -4 + up]], SP, 1);
+    } else {
+      g.ball(11, 7, 18, 13, dark(PT), PT, vd(PT));
+      g.ball(-3, 8, 3, 13, PT);
+      g.rect(14, 9, 15, 9, vd(PT));
+      g.eye(-1, 10, 2);
+      g.path([[13, 7], [14, 5], [16, 4]], SP);
+      g.path([[0, 8], [-1, 6]], SP);
+    }
+    g.ball(1, 3 + up, 13, 13 + up, PT);
+    g.pts([[4, 11 + up], [9, 12 + up], [12, 8 + up], [3, 6 + up], [10, 4 + up]], dark(PT));
+    g.pts([[5, 4 + up], [6, 4 + up]], lite(PT));
+    if (!r) {
+      g.eye(4, 7, 2);
+      g.row(8, 8, 10, vd(PT));
+      g.row(10, 6, 7, vd(PT));
+      g.path([[7, 3], [7, 1], [9, 0]], SP);
+    } else {
+      g.eye(3, 6 + up, 3);
+      g.eye(8, 5 + up, 3);
+      g.eye(6, 10 + up, 2);
+      g.eye(11, 9 + up, 2);
+      g.eye(2, 10 + up, 1);
+      g.row(12 + up, 8, 10, K);
+    }
+  });
+
+  be('rural-egg-of-hands', 'egg that hatches hands small vermin hen egg in a straw nest cracked shell little pale hands walks on fingers eye inside monster', (g, r) => {
+    const EG = hex('#d8cdb2'),
+      HD = P.PALE;
+    const up = r ? -5 : 0;
+    if (!r) {
+      g.oval(0, 11, 13, 16, HAY);
+      g.pts([[1, 12], [4, 15], [8, 14], [11, 12], [6, 16]], dark(HAY));
+      g.pts([[-1, 12], [14, 13], [2, 10], [12, 10]], HAY);
+    } else {
+      for (const [x, k, f] of [[4, 1, 0], [6, 5, 5], [9, 11, 11], [10, 14, 15]]) {
+        g.leg([[x, 12 + up], [k, 11], [f, 15]], HD, 2);
+        g.pts([[f - 1, 16], [f + 1, 16], [f + 2, 16]], HD);
+      }
+      g.pts([[-4, 16], [-3, 15], [17, 16], [18, 16]], HAY);
+    }
+    g.ball(3, 2 + up, 10, 13 + up, EG);
+    g.pts([[5, 9 + up], [8, 11 + up], [4, 6 + up]], dark(EG));
+    g.path([[3, 6 + up], [5, 7 + up], [6, 5 + up], [8, 7 + up], [10, 6 + up]], K);
+    if (!r) g.rect(6, 4, 7, 5, HD); // two finger tips
+    else {
+      g.clearRect(3, -3, 10, 0);
+      g.path([[3, 1], [5, 2], [6, 0], [8, 2], [10, 1]], K);
+      g.rect(4, 1, 9, 1, K);
+      g.pts([[5, 1], [8, 1]], P.YEL);
+      g.leg([[9, 0], [13, -3], [13, -7]], HD, 2);
+      g.ball(10, -12, 17, -6, EG); // it carries the top of its shell
+      g.clearRect(10, -7, 17, -6);
+      g.pts([[10, -7], [12, -7], [15, -7], [17, -7]], EG);
+      g.rect(13, -7, 14, -7, HD);
+    }
+  });
+
+
+  be('rural-mole-king', 'mole king fat blind mole on its molehill crown of rusty nails huge digging hands pink star nose velvet fur burrowing monster', (g, r) => {
+    const FR = hex('#3a3440'),
+      FL = hex('#565062'),
+      PK = P.RAW,
+      RU = hex('#8a5a3a');
+    // the hill
+    g.oval(-4, 14, 20, 26, P.MUD);
+    g.clearRect(-5, 21, 21, 27);
+    g.row(20, -3, 19, vd(P.MUD));
+    g.pts([[0, 16], [5, 15], [14, 16], [17, 18], [-2, 18]], lite(P.MUD));
+    const up = r ? -5 : 0;
+    g.ball(2, 3 + up, 14, 18, FR, FL);
+    g.pts([[6, 8 + up], [10, 10 + up], [8, 14], [5, 12 + up]], FL);
+    // the snout
+    g.poly([[4, 6 + up], [-1, 9 + up], [4, 11 + up]], FR);
+    if (!r) {
+      g.rect(-2, 8, -1, 9, PK);
+      g.pts([[-3, 7], [-3, 10], [-2, 7], [-2, 10]], PK);
+      for (const v of [g, g.flip(16)]) {
+        v.rect(-1, 14, 3, 16, PK);
+        v.pts([[-2, 17], [0, 17], [2, 17], [4, 17]], P.TOOTH);
+      }
+    } else {
+      // the nose opens like a flower
+      g.rect(-2, 3, 0, 5, P.MAW);
+      for (const [x, y] of [[-4, 1], [-2, 0], [0, 1], [-5, 4], [-4, 7], [-2, 8], [0, 7], [2, 4]]) g.line(-1, 4, x, y, PK);
+      g.rect(-2, 3, 0, 5, P.MAW);
+      g.set(-1, 4, P.TOOTH);
+      for (const v of [g, g.flip(16)]) {
+        v.limb([[3, 6], [-3, 5], [-6, -1]], 1.6, 1.4, FR);
+        v.rect(-8, -4, -4, -1, PK);
+        v.pts([[-9, -6], [-9, -5], [-7, -7], [-7, -6], [-7, -5], [-5, -7], [-5, -6], [-5, -5], [-3, -6], [-3, -5]], P.TOOTH);
+      }
+    }
+    // the crown
+    for (const x of [5, 7, 9, 11]) {
+      g.col(x, (x % 4 === 1 ? 0 : -1) + up, 3 + up, RU);
+      g.set(x, (x % 4 === 1 ? 0 : -1) + up, lite(RU));
+    }
+    g.row(3 + up, 4, 12, dark(RU));
+    g.row(4 + up, 5, 11, RU);
+  });
+
+  be('rural-weathercock-iron', 'iron weathercock come down off the roof weather vane rooster flat black iron bird walks on its arrow rust compass letters sharp monster', (g, r) => {
+    const IRN = hex('#2e2c34'),
+      IL = hex('#4c4a58'),
+      RU = hex('#8a5234');
+    // the arrow it stands on
+    g.rect(7, 13, 8, 22, IL);
+    g.col(8, 13, 22, IRN);
+    g.rect(-2, 16, 17, 16, IL);
+    g.poly([[-2, 16], [1, 14], [1, 18]], IRN);
+    g.poly([[17, 14], [19, 14], [17, 16], [19, 18], [17, 18]], IRN);
+    g.pts([[6, 22], [9, 22], [5, 22], [10, 22]], IRN);
+    g.pts([[4, 16], [12, 16], [8, 19]], RU);
+    const b = g.at(0, r ? -2 : 0);
+    // the bird: a flat plate
+    b.poly([[3, 6], [12, 6], [14, 9], [10, 13], [5, 13], [2, 10]], IRN);
+    b.poly([[2, 0], [6, 0], [6, 7], [2, 7]], IRN);
+    b.poly([[11, 7], [17, 1], [18, 4], [16, 5], [18, 7], [15, 9], [13, 10]], IRN); // tail
+    b.pts([[2, -1], [4, -2], [6, -1]], RU); // comb
+    b.rect(3, -1, 5, -1, RU);
+    b.rect(2, 5, 3, 6, RU); // wattle
+    b.line(4, 8, 9, 11, IL);
+    b.line(13, 8, 16, 3, IL);
+    b.pts([[6, 12], [9, 8], [11, 10]], RU);
+    if (!r) {
+      b.poly([[2, 2], [-1, 3], [2, 4]], IL);
+      b.set(4, 2, IL);
+      b.rect(6, 8, 10, 10, IL); // wing, shut
+      b.row(10, 6, 10, IRN);
+    } else {
+      b.poly([[2, 1], [-2, 0], [2, 2]], IL);
+      b.poly([[2, 4], [-1, 6], [2, 5]], IL);
+      b.rect(0, 3, 2, 3, P.MAW);
+      b.set(4, 2, P.RED);
+      b.poly([[6, 8], [1, -4], [5, -2], [6, -7], [9, -3], [11, -8], [12, 7]], IL); // the wing is a sheet of blades
+      b.line(6, 8, 6, -6, IRN);
+      b.line(8, 8, 11, -7, IRN);
+      b.pts([[3, -2], [9, -1], [11, 2]], RU);
+    }
+  });
+
+  be('rural-black-lamb-side-mouth', 'black lamb with a mouth along its side newborn lamb wrong mouth in the flank teeth tongue wool farm animal monster', (g, r) => {
+    const BK = hex('#2c2a30'),
+      BL = hex('#48444e');
+    legs(g, [5, 8, 15, 18], 11, 18, 2, BK, K);
+    g.ball(3, 4, 20, 13, BK, BL);
+    for (const [x, y] of [[5, 5], [10, 3], [16, 4], [20, 8], [18, 12]]) g.ball(x - 2, y - 1, x + 2, y + 2, BK, BL, K);
+    g.line(20, 7, 23, 10, BK);
+    g.ball(-2, 2, 5, 8, BK, BL);
+    g.rect(4, 1, 6, 2, BK);
+    g.rect(-2, 6, -1, 7, P.RAW);
+    if (!r) {
+      g.set(1, 4, P.EYE);
+      g.row(9, 7, 17, K); // a seam in the wool
+      g.pts([[6, 8], [18, 8]], K);
+      g.pts([[9, 9], [13, 9]], P.TOOTH);
+    } else {
+      g.rect(0, 4, 1, 5, P.EYE);
+      g.set(0, 5, K);
+      g.maw(6, 6, 18, 13, { round: true, step: 2, len: 2, tongue: P.GUM });
+      g.limb([[11, 11], [8, 15], [9, 19]], 1.4, 1, P.RAW);
+      g.rect(-2, 8, 0, 9, P.MAW);
+    }
+  });
+
+  be('rural-turnip-lantern-man', 'turnip lantern man carved turnip head candle inside ragged coat harvest ghost guiser tall thin figure glowing face root monster', (g, r) => {
+    const TN = hex('#c8b890'),
+      TV = hex('#8a6a8a'),
+      CO = hex('#4e4638'),
+      GLW = C.flameLight;
+    fig(g, { head: false, top: CO, legs: hex('#2e2a28'), sleeve: CO, hand: hex('#7a6a4a'), tl: 12, ll: 11, claws: r ? hex('#7a6a4a') : null, arms: r ? ['claw', 'wide'] : ['down', 'down'] });
+    g.rect(4, 24, 11, 28, CO);
+    g.hem(28, 4, 11, 3, 6);
+    g.pts([[7, 15], [7, 18], [7, 21]], vd(CO));
+    g.rect(6, 22, 8, 23, hex('#6a5a3a'));
+    // the turnip
+    g.ball(2, 1, 13, 11, TN);
+    g.row(1, 4, 11, TV);
+    g.row(2, 3, 12, TV);
+    g.pts([[2, 3], [13, 3], [3, 3], [12, 3]], TV);
+    g.rect(7, 11, 8, 12, dark(TN));
+    g.path([[7, 0], [6, -2], [4, -3]], P.SICK);
+    g.path([[8, 0], [9, -3]], P.SICK);
+    if (!r) {
+      g.pts([[5, 5], [6, 5], [9, 5], [10, 5], [5, 6], [10, 6]], K);
+      g.pts([[6, 6], [9, 6]], C.flame);
+      g.row(9, 5, 10, K);
+      g.pts([[6, 8], [8, 8], [10, 8]], K);
+    } else {
+      g.rect(4, 4, 6, 6, GLW);
+      g.rect(9, 4, 11, 6, GLW);
+      g.pts([[4, 4], [11, 4], [5, 5], [10, 5]], K);
+      g.rect(4, 8, 11, 10, GLW);
+      g.teeth(8, 4, 11, TN, 2, 1, 1);
+      g.teeth(10, 5, 11, TN, 2, 1, 1);
+      g.set(7, 7, C.flame);
+      g.fire(5, -8, 10, 1, C.flame, GLW); // the candle has caught the top
+      g.pts([[3, -5], [12, -3], [11, -7]], C.flame);
+    }
+  });
+
+  be('rural-wire-tangle-walker', 'barbed wire tangle that walks ball of rusty fence wire tufts of wool barbs wire legs dragged fence post snare monster', (g, r) => {
+    const WR = hex('#6e625a'),
+      RU = hex('#8a5234'),
+      BB = hex('#b8b4a8');
+    const R = rnd(11);
+    const cx = 10,
+      cy = r ? 6 : 9;
+    // legs of wire
+    for (const [kx, fx] of r ? [[-2, -4], [3, 2], [16, 18], [22, 24]] : [[1, 0], [6, 5], [14, 15], [20, 21]]) {
+      g.leg([[cx + (kx < cx ? -3 : 3), cy + 3], [kx, cy + 4], [fx, 19]], WR, 2, kx < cx ? -1 : 1);
+      g.set(kx, cy + 3, BB);
+    }
+    // the tangle: loops of wire
+    for (let i = 0; i < 6; i++) {
+      const a = R() * 3.14,
+        rx = 5 + R() * 4,
+        ry = 3 + R() * 4,
+        ox = cx + (R() - 0.5) * 5,
+        oy = cy + (R() - 0.5) * 4,
+        col = i % 3 ? WR : RU;
+      let px = null,
+        py = null;
+      for (let t = 0; t <= 20; t++) {
+        const th = (t / 20) * 6.283,
+          x = ox + Math.cos(th) * rx * Math.cos(a) - Math.sin(th) * ry * Math.sin(a),
+          y = oy + Math.cos(th) * rx * Math.sin(a) * 0.5 + Math.sin(th) * ry * Math.cos(a) * 0.9;
+        if (px != null) g.line(px, py, x, y, col);
+        if (t % 5 === 2) g.set(x, y - 1, BB);
+        px = x;
+        py = y;
+      }
+    }
+    for (const [x, y] of [[6, cy - 2], [13, cy + 3], [10, cy - 5], [16, cy - 1]]) g.rect(x, y, x + 1, y + 1, WOOL);
+    g.rect(cx - 1, cy - 1, cx + 1, cy + 1, K);
+    g.set(cx, cy, r ? P.RED : P.GREY);
+    if (!r) {
+      g.path([[17, 10], [22, 14], [25, 17]], WR);
+      g.rect(24, 16, 30, 18, C.wood); // the post it tore out
+      g.row(16, 24, 30, lite(C.wood));
+      g.rect(24, 19, 30, 19, vd(C.wood));
+    } else {
+      g.path([[4, 4], [-3, -2], [-8, -1], [-11, 3]], WR);
+      g.path([[5, 5], [-2, -1], [-7, 0]], RU);
+      g.pts([[-3, -3], [-8, -2], [-11, 4], [-12, 3]], BB);
+      g.path([[14, 2], [18, -6], [15, -11]], WR);
+      g.path([[15, 2], [19, -6]], RU);
+      g.pts([[18, -7], [15, -12], [14, -11]], BB);
+      g.rect(18, -5, 19, -4, WOOL);
+      g.path([[17, 8], [24, 4], [28, -2]], WR);
+      g.poly([[27, -8], [30, -7], [29, -1], [26, -2]], C.wood);
+      g.line(27, -7, 26, -2, lite(C.wood));
+    }
+  });
+
+
+  /* ================= dog- to person-sized, and one more long one ================= */
+  be('rural-chain-hound', 'chain hound grown too large for its chain large long huge yard dog tight collar iron chain torn stake mastiff jaws drool guard dog monster', (g, r) => {
+    const DG = hex('#4c4036'),
+      DL = hex('#6a5a48'),
+      DD = hex('#2e2620'),
+      IRN = hex('#7a7a84');
+    const chain = (pts) => {
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = pts[i - 1],
+          [d, e] = pts[i],
+          n = Math.max(Math.abs(d - a), Math.abs(e - b)) || 1;
+        for (let k = 0; k <= n; k++) g.set(a + ((d - a) * k) / n, b + ((e - b) * k) / n, k % 2 ? IRN : dark(IRN));
+      }
+    };
+    // far legs, tail
+    g.rect(15, 16, 17, 24, DD);
+    g.rect(32, 15, 34, 24, DD);
+    g.limb([[37, 8], [41, 10], [42, 15]], 1.4, 1, DG);
+    g.ball(9, 4, 26, 19, DG, DL); // the great shoulders
+    g.ball(20, 6, 38, 18, DG, DL, DD);
+    g.pts([[14, 8], [18, 12], [25, 9], [30, 12], [33, 9], [22, 15]], DD);
+    g.rect(28, 14, 31, 23, DG);
+    g.rect(27, 23, 31, 24, DG);
+    g.col(31, 15, 24, DD);
+    if (!r) {
+      g.rect(10, 15, 13, 23, DG);
+      g.rect(9, 23, 13, 24, DG);
+      g.col(13, 16, 24, DD);
+      g.ball(-1, 5, 11, 15, DG, DL);
+      g.rect(-5, 10, 2, 14, DG);
+      g.row(10, -5, 1, DL);
+      g.rect(-6, 10, -5, 11, K);
+      g.row(14, -5, 4, DD);
+      g.pts([[-3, 15], [0, 15]], P.TOOTH);
+      g.poly([[6, 5], [9, 3], [10, 8]], DD);
+      g.set(3, 8, P.YEL);
+      g.row(7, 2, 4, DD);
+      chain([[12, 15], [13, 22], [16, 24], [24, 24], [38, 24], [44, 24]]);
+      g.rect(45, 21, 46, 24, C.wood); // the stake came with it
+      g.set(45, 21, lite(C.wood));
+    } else {
+      g.limb([[11, 14], [5, 18], [3, 23]], 2, 1.8, DG);
+      g.rect(1, 23, 4, 24, DG);
+      g.ball(-3, -1, 10, 10, DG, DL);
+      g.rect(-8, 2, 0, 5, DG);
+      g.row(2, -8, -1, DL);
+      g.rect(-9, 2, -8, 3, K);
+      g.poly([[5, -1], [9, -4], [9, 3]], DD);
+      g.rect(1, 2, 2, 3, P.YEL);
+      g.set(1, 3, K);
+      g.maw(-7, 6, 3, 12, { step: 2, len: 2, tongue: P.GUM });
+      g.rect(-8, 12, 3, 14, DG); // the lower jaw
+      g.row(14, -7, 3, DD);
+      g.col(-5, 13, 17, P.DROWN); // drool
+      g.col(-1, 14, 16, P.DROWN);
+      chain([[12, 12], [20, 16], [30, 13], [40, 8], [47, 2]]);
+      g.poly([[46, -3], [49, -2], [48, 4], [45, 3]], C.wood);
+      g.pts([[44, 6], [49, 7]], P.MUD);
+    }
+    // the collar it has outgrown
+    g.rect(10, r ? 2 : 5, 11, r ? 12 : 15, IRN);
+    g.col(11, r ? 2 : 5, r ? 12 : 15, dark(IRN));
+    g.col(9, r ? 4 : 7, r ? 10 : 13, P.RAW);
+    g.col(12, r ? 4 : 7, r ? 10 : 13, DL);
+  });
+
+  be('rural-ram-horns-inward', 'ram whose horns have grown through its own skull tup sheep curled horns out of the eye socket matted fleece charges farm animal monster', (g, r) => {
+    const FC = hex('#5c5048'),
+      HR = HORN,
+      HD = dark(HORN),
+      HF = hex('#2e2a28'),
+      WL = hex('#aaa08a');
+    legs(g, [10, 13, 23, 26], 14, 22, 2, HF, K);
+    g.ball(7, 3, 30, 17, WL);
+    for (const [x, y] of [[9, 5], [14, 3], [21, 2], [27, 5], [30, 10], [27, 15], [12, 16], [19, 17]]) g.ball(x - 3, y - 2, x + 2, y + 2, WL, lite(WL), dark(WL));
+    g.pts([[13, 9], [20, 11], [25, 8], [17, 14]], dark(WL));
+    g.pts([[11, 12], [22, 6], [28, 12]], P.MUD);
+    const h = g.at(r ? -2 : 0, r ? 5 : 0);
+    h.ball(-2, 2, 7, 12, FC);
+    h.rect(-3, 9, 1, 12, FC);
+    h.rect(-3, 9, -2, 10, P.RAW);
+    // the horn: once round, and in
+    for (let t = 0; t <= 26; t++) {
+      const a = 2.2 + (t / 26) * 5.6,
+        rr = 5.5 - t * 0.12,
+        x = 6 + Math.cos(a) * rr,
+        y = 5 + Math.sin(a) * rr * 0.9;
+      h.rect(Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1, t % 4 === 3 ? HD : HR);
+    }
+    h.rect(5, 4, 7, 6, FC);
+    h.rect(2, 5, 3, 6, K); // where the eye was
+    h.line(3, 6, -1, 4, HR);
+    h.set(-2, 3, lite(HR));
+    h.line(3, 7, 0, 5, HD);
+    if (!r) h.row(11, -2, 0, vd(FC));
+    else {
+      h.rect(-3, 11, 1, 13, P.MAW);
+      h.teeth(11, -3, 1, P.TOOTH, 2, 1, 1);
+      h.row(14, -2, 2, FC);
+      h.set(2, 5, P.RED);
+      h.line(5, 2, 3, -3, HR); // and more of it is coming through
+      h.line(6, 2, 4, -3, HD);
+      h.line(0, 8, -5, 9, HR);
+      h.set(-6, 9, lite(HR));
+      h.line(4, 12, 2, 16, HD);
+      g.pts([[2, 21], [5, 22], [-1, 22]], P.MUD);
+    }
+  });
+
+  be('rural-beehive-on-legs', 'straw beehive on legs skep bee hive walks on insect legs door is a mouth swarm of bees makes a hand stings honey monster', (g, r) => {
+    const SK = hex('#b89a50'),
+      BEE = hex('#d9b040'),
+      LG = hex('#3a2c20');
+    const up = r ? -6 : 0;
+    for (const [x, d] of [[3, -1], [6, -1], [11, 1], [14, 1]]) {
+      if (r) g.leg([[x, 16 + up], [x + d * 4, 12], [x + d * 5, 21]], LG, 2, d);
+      else g.leg([[x, 17], [x + d * 3, 18], [x + d * 4, 21]], LG, 2, d);
+    }
+    g.ball(1, 3 + up, 16, 20 + up, SK);
+    g.clearRect(0, 18 + up, 17, 22 + up);
+    g.rect(3, 17 + up, 14, 18 + up, dark(SK));
+    for (let y = 5; y <= 16; y += 2) for (let x = 1; x <= 16; x++) if (g.get(x, y + up) && (x + y) % 5) g.set(x, y + up, dark(SK));
+    g.rect(8, 1 + up, 9, 2 + up, SK);
+    g.set(8, 0 + up, dark(SK));
+    const bee = (x, y) => {
+      g.set(x, y, BEE);
+      g.set(x + 1, y, K);
+    };
+    if (!r) {
+      g.rect(7, 13, 10, 15, K);
+      g.row(12, 8, 9, K);
+      bee(8, 14);
+      bee(-2, 8);
+      bee(18, 5);
+      bee(4, 0);
+    } else {
+      g.maw(5, 11 + up, 12, 16 + up, { round: true, teeth: LG, step: 2, len: 2 });
+      g.pts([[5, 7 + up], [6, 7 + up], [11, 7 + up], [12, 7 + up]], K);
+      g.pts([[6, 7 + up], [11, 7 + up]], BEE);
+      // the swarm comes out as an arm
+      const R = rnd(5);
+      const arm = curve([[7, 8], [2, 11], [-5, 8], [-9, 2], [-12, 0]], 8);
+      arm.forEach(([x, y], i) => {
+        if (i % 2) return;
+        for (let k = 0; k < 3; k++) bee(Math.round(x + (R() - 0.5) * 4), Math.round(y + (R() - 0.5) * 4));
+      });
+      for (const [dx, dy] of [[-4, -3], [-5, 0], [-4, 3], [-2, -5], [0, 4]]) {
+        bee(-12 + dx, 0 + dy);
+        bee(-12 + Math.round(dx / 2), Math.round(dy / 2));
+      }
+      bee(19, 2);
+      bee(16, -9);
+    }
+  });
+
+  be('rural-fox-in-farmers-coat', 'fox on its hind legs in the farmers coat and hat upright fox long coat brush tail grin too many teeth more foxes inside the coat monster', (g, r) => {
+    const FX = hex('#a8603a'),
+      FD = hex('#7a4228'),
+      WH = hex('#d8d0bc'),
+      CO = hex('#555040'),
+      HAT = hex('#3a3630'),
+      PAW = hex('#2a2424');
+    g.limb([[10, 24], [16, 27], [18, 21], [16, 16]], 2.2, 1.2, FX, FD); // brush
+    g.rect(15, 15, 17, 17, WH);
+    fig(g, { head: false, top: CO, sleeve: CO, legs: FD, shoe: PAW, hand: PAW, tl: 12, ll: 10, arms: r ? ['reach', 'out'] : ['down', 'down'] });
+    g.rect(3, 24, 12, 29, CO);
+    g.col(3, 24, 29, lite(CO));
+    g.col(12, 24, 29, dark(CO));
+    g.hem(29, 3, 12, 2, 4);
+    if (!r) {
+      g.col(7, 13, 29, vd(CO));
+      g.pts([[8, 15], [8, 19], [8, 23]], HORN);
+    } else {
+      g.poly([[6, 14], [9, 14], [11, 29], [4, 29]], P.MAW); // the coat is open
+      for (const [x, y] of [[6, 17], [7, 22], [5, 26], [8, 27]]) {
+        g.pts([[x, y], [x + 2, y]], P.YEL);
+        g.set(x + 1, y + 1, WH);
+      }
+    }
+    // the head
+    g.ball(3, 3, 12, 11, FX, lite(FX), FD);
+    g.poly([[5, 7], [-2, 9], [-2, 10], [5, 11]], FX);
+    g.rect(-3, 9, -2, 10, K);
+    g.row(11, 4, 10, WH);
+    g.row(12, 6, 9, WH);
+    g.poly([[4, 1], [3, -3], [6, 0]], FD); // ears through the hat
+    g.poly([[10, 0], [12, -3], [12, 2]], FD);
+    g.rect(1, 2, 14, 2, HAT);
+    g.rect(4, 0, 11, 1, HAT);
+    g.row(0, 5, 10, lite(HAT));
+    if (!r) {
+      g.row(6, 6, 7, P.YEL);
+      g.set(6, 6, K);
+      g.row(10, -1, 4, FD);
+    } else {
+      g.rect(5, 5, 7, 6, P.YEL);
+      g.col(6, 5, 6, K);
+      g.rect(-2, 10, 7, 12, P.MAW);
+      g.teeth(10, -2, 7, WH, 1, 1, 1);
+      g.teeth(12, -1, 7, WH, 2, 1, 1);
+      g.poly([[-2, 13], [7, 13], [6, 14], [0, 14]], FX);
+    }
+  });
+
+  be('rural-stump-crawler', 'tree stump that crawls on its roots felled trunk axe stuck in it bark splits into a mouth knot eyes root legs wood monster', (g, r) => {
+    const BK = hex('#584634'),
+      BD = hex('#3c2e24'),
+      WP = C.woodPale;
+    const up = r ? -6 : 0;
+    for (const [x, kx, fx, far] of [[5, -1, -4, 0], [8, 3, 1, 1], [13, 18, 20, 1], [16, 22, 25, 0], [10, 9, 10, 1]]) {
+      const c = far ? BD : BK;
+      if (r) g.limb([[x, 15 + up], [kx, 10], [fx, 19]], 1.8, 1, c);
+      else g.limb([[x, 15], [(x + fx) / 2, 16], [fx, 19]], 1.8, 1, c);
+    }
+    g.rect(4, 6 + up, 17, 16 + up, BK);
+    g.col(4, 6 + up, 16 + up, lite(BK));
+    g.rect(15, 7 + up, 17, 16 + up, BD);
+    for (const [x, y, n] of [[7, 9, 5], [11, 8, 7], [13, 11, 4], [6, 13, 3]]) g.col(x, y + up, y + n + up, BD);
+    g.oval(3, 2 + up, 18, 8 + up, WP);
+    g.oval(6, 4 + up, 14, 6 + up, dark(WP));
+    g.rect(8, 5 + up, 12, 5 + up, WP);
+    g.row(8 + up, 6, 15, dark(WP));
+    // the axe nobody came back for
+    g.line(11, 4 + up, 20, -5 + up, C.woodLight);
+    g.line(12, 4 + up, 21, -5 + up, dark(C.woodLight));
+    g.poly([[9, 1 + up], [13, 2 + up], [12, 5 + up], [9, 4 + up]], C.steel);
+    g.col(9, 1 + up, 4 + up, lite(C.steel));
+    g.pts([[2, 12 + up], [19, 11 + up]], P.SICK);
+    if (!r) {
+      g.rect(8, 11, 9, 11, K);
+      g.rect(12, 12, 13, 12, K);
+      g.row(14, 8, 12, BD);
+    } else {
+      g.rect(7, 10 + up, 9, 11 + up, K);
+      g.rect(12, 10 + up, 14, 11 + up, K);
+      g.pts([[8, 11 + up], [13, 11 + up]], P.YEL);
+      g.maw(5, 13 + up, 16, 17 + up, { teeth: WP, step: 2, len: 2 });
+      g.pts([[4, 17 + up], [17, 17 + up], [3, 15 + up], [18, 14 + up]], BK);
+      g.pts([[6, 20 + up], [12, 21 + up], [15, 19 + up]], WP); // splinters
+    }
+  });
 };

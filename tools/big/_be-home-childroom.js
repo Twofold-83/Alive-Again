@@ -1214,7 +1214,7 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd }, { V, P, vd, curve 
   mk('dust-bunnies', 'dust bunnies with teeth balls of fluff and hair from under the bed grey lint swarm hopping small vermin monster', (g, r) => {
     const D = hex('#8c8892'),
       FL = 9;
-    [[0, 3, 3], [9, 2, 0], [15, 3, 6], [24, 2, 1], [30, 3, 4]].forEach(([x, rad, hop], i) => {
+    [[0, 3, 3], [10, 2, 0], [18, 3, 6], [29, 2, 1], [37, 3, 4]].forEach(([x, rad, hop], i) => {
       const cy = FL - rad - (r ? hop : 0),
         x1 = x + rad * 2;
       g.ball(x, cy - rad, x1, cy + rad, D);

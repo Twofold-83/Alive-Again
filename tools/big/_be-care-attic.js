@@ -900,4 +900,590 @@ module.exports = (kit, H, mk) => {
     } else c.row(8, -1, 3, dark(STAG));
     for (const [p, col] of [[[[7, 3], [6, -2], [2, -6]], C.bone], [[[6, -1], [9, -5]], C.bone], [[[4, -4], [5, -8]], C.bone], [[[9, 3], [12, -2], [16, -5]], dark(C.bone)], [[[12, -2], [10, -6]], dark(C.bone)], [[[14, -4], [16, -8]], dark(C.bone)]]) limb(c, p.map(([x, y]) => [x, y + hy]), col, 1);
   });
+
+  /* ---------- sixteen more ---------- */
+  mk('bat-knot-face', 'cluster of bats with one face between them knot of bats hanging from a beam pale human face in the middle wings fangs swarm floats monster', [28, 36], (c, r) => {
+    const B = hex('#3a3440'),
+      yf = 36;
+    shadow(c, 5, 19, yf);
+    c.rect(-1, 0, 25, 2, WOOD); // a length of beam
+    c.row(0, -1, 25, WOODL);
+    c.row(2, -1, 25, WOODD);
+    if (!r) {
+      for (const [x, h] of [[1, 9], [6, 11], [11, 13], [16, 10], [21, 8]]) {
+        c.oval(x, 3, x + 3, 3 + h, B); // folded, head down
+        c.col(x, 5, h, lite(B));
+        pts(c, [[x, 4 + h], [x + 3, 4 + h]], B);
+        pts(c, [[x + 1, 3], [x + 2, 3]], RAW);
+      }
+      c.rect(11, 10, 14, 14, PALE); // one of them has the wrong face
+      pts(c, [[11, 11], [14, 11]], K);
+      c.row(13, 12, 13, vd(PALE));
+      return;
+    }
+    c.oval(7, 9, 17, 22, PALE); // the face they carry between them
+    c.col(7, 13, 18, lite(PALE));
+    c.rect(9, 13, 10, 14, K);
+    c.rect(14, 13, 15, 14, K);
+    pts(c, [[9, 14], [14, 14]], YEL);
+    maw(c, 10, 17, 14, 20, { long: true });
+    bat(c, 12, 6, 12, B, { eye: RED });
+    bat(c, 3, 10, 12, B, { eye: RED, droop: 1 });
+    bat(c, 22, 9, 12, B, { eye: RED, droop: 1 });
+    bat(c, 2, 20, 10, B, { eye: RED });
+    bat(c, 23, 19, 10, B, { eye: RED });
+    bat(c, 12, 26, 14, B, { eye: RED, droop: 1 });
+  });
+
+  mk('rocking-chair-grandmother', 'rocking chair and the grandmother who has grown into it old woman fused with the wood shawl blanket wooden arms long wooden neck jaws furniture ghost monster', [26, 34], (c, r) => {
+    const yf = 32,
+      SH = hex('#5a5068'),
+      BLK = hex('#8a7a5a'),
+      SKIN = DEAD,
+      GREYH = hex('#b4b0aa');
+    c.rect(3, 2, 4, yf - 1, WOOD); // the back posts
+    c.rect(17, 2, 18, yf - 1, WOODD);
+    c.rect(3, 1, 18, 3, WOOD);
+    c.row(1, 3, 18, WOODL);
+    for (const x of [7, 10, 13]) c.rect(x, 4, x, 12, WOODD);
+    c.row(yf, 0, 21, WOOD); // the runners
+    c.row(yf - 1, 1, 20, WOODL);
+    pts(c, [[-1, yf - 1], [-2, yf - 2], [22, yf - 1], [23, yf - 2]], WOOD);
+    c.rect(6, 12, 15, 21, SH); // her shawl
+    c.col(6, 12, 21, lite(SH));
+    c.line(7, 12, 10, 17, vd(SH));
+    c.line(14, 12, 11, 17, vd(SH));
+    c.rect(4, 20, 17, 28, BLK); // the blanket over her knees, and nothing under it
+    for (let y = 21; y <= 28; y += 3) c.row(y, 4, 17, dark(BLK));
+    for (let x = 6; x <= 17; x += 4) c.col(x, 20, 28, dark(BLK));
+    c.col(4, 20, 28, lite(BLK));
+    const hx = r ? -7 : 0,
+      hy = r ? 4 : 0;
+    if (r) {
+      limb(c, [[10, 12], [6, 11], [3, 14]], WOOD, 2); // her neck is turned wood
+      pts(c, [[8, 11], [5, 12]], WOODL);
+    }
+    face(c, 7 + hx, 3 + hy, SKIN, r ? 'jaws' : 'dead', r ? YEL : K);
+    c.row(3 + hy, 8 + hx, 13 + hx, GREYH);
+    c.rect(9 + hx, 1 + hy, 12 + hx, 2 + hy, GREYH);
+    pts(c, [[7 + hx, 4 + hy], [14 + hx, 4 + hy], [14 + hx, 5 + hy]], GREYH);
+    if (r) {
+      armL(c, [[5, 17], [-2, 21], [-7, 17]], WOOD, SKIN, 'l', 2, 3);
+      armL(c, [[16, 17], [22, 13], [24, 7]], WOODD, SKIN, 'u', 2, 3);
+    } else {
+      c.rect(1, 17, 6, 18, WOOD); // the arm rests end in hands
+      c.rect(15, 17, 20, 18, WOODD);
+      c.rect(-1, 17, 1, 19, SKIN);
+      c.rect(20, 17, 22, 19, dark(SKIN));
+      pts(c, [[-1, 20], [1, 20], [20, 20], [22, 20]], SKIN);
+    }
+  });
+
+  mk('gramophone-mouth', 'gramophone whose horn is a mouth wind up record player brass horn ringed with teeth tongue needle arm like a sting music machine monster', [28, 30], (c, r) => {
+    const yf = 27,
+      BR = BRASS;
+    c.box(6, 19, 21, yf - 1, WOOD);
+    pts(c, [[6, yf], [7, yf], [20, yf], [21, yf]], WOODD);
+    c.rect(7, 17, 20, 18, SOOT); // the record
+    c.row(17, 7, 20, hex('#4a4652'));
+    c.rect(22, 21, 24, 22, IRON); // the crank
+    c.rect(24, 19, 25, 22, IRON);
+    worm(c, [[15, 16], [14, 11], [9, 7]], 1.6, 2.4, BR); // the neck of the horn
+    const ring = (cx, cy, rx, ry, n, col) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        c.set(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), col);
+      }
+    };
+    if (r) {
+      c.oval(-9, -10, 11, 10, BR);
+      c.oval(-7, -8, 9, 8, dark(BR));
+      c.oval(-5, -6, 7, 6, K);
+      ring(1, 0, 5.4, 5.4, 14, TOOTH);
+      ring(1, 0, 3.2, 3.2, 8, TOOTH);
+      worm(c, [[1, 1], [-2, 6], [-8, 12], [-10, 17]], 1.6, 1.2, GUM);
+      for (let i = 0; i < 6; i++) c.line(-8 + i * 3, -9 + (i % 2), -7 + i * 3, -8 + (i % 2), lite(BR));
+      limb(c, [[18, 16], [23, 8], [20, 1]], STEEL, 2); // the needle arm comes up like a sting
+      c.rect(18, -1, 20, 1, IRON);
+      c.set(17, 2, lite(STEEL));
+      c.set(19, 0, RED);
+    } else {
+      c.oval(-4, -6, 10, 8, BR);
+      c.oval(-2, -4, 8, 6, dark(BR));
+      c.oval(0, -2, 6, 4, K);
+      c.line(-2, -3, 2, -5, lite(BR));
+      pts(c, [[2, 0], [4, 0]], TOOTH); // only a glint, far down in it
+      limb(c, [[18, 14], [21, 15], [19, 17]], STEEL, 2);
+    }
+  });
+
+  mk('birdcage-outgrown', 'the thing that outgrew its birdcage bird cage worn like a corset long legs through the bottom wings through the bars long neck beak feathers eye monster large tall', [22, 56], (c, r) => {
+    const yf = 26,
+      FE = hex('#4f5040'),
+      BL = hex('#b09a5a'),
+      dy = r ? -14 : 0,
+      v = at(c, 0, dy);
+    if (r) {
+      limb(c, [[6, 12], [3, 19], [6, yf]], BL, 2); // legs out through the bottom
+      limb(c, [[11, 12], [14, 18], [12, yf]], BL, 2);
+      pts(c, [[4, yf], [5, yf], [8, yf], [10, yf], [11, yf], [14, yf]], BL);
+      both(v, 17, (w) => {
+        w.poly([[3, 12], [-5, 6], [-8, 12], [-5, 20], [2, 18]], FE); // wings through the bars
+        w.line(-5, 6, -8, 12, lite(FE));
+        w.line(-4, 9, -5, 19, vd(FE));
+        w.line(-1, 10, -1, 18, vd(FE));
+      });
+      worm(v, [[8, 3], [10, -4], [6, -10], [5, -15]], 2, 1.5, FE); // and the neck through the top
+      disc(v, 4, -17, 2.6, FE);
+      v.poly([[2, -18], [-5, -19], [2, -16]], BL);
+      v.poly([[2, -15], [-4, -13], [3, -14]], BL);
+      v.set(4, -18, YEL);
+      pts(v, [[6, -20], [7, -21], [5, -21]], FE);
+    }
+    v.oval(2, 3, 15, 14, FE); // what fills the cage
+    v.rect(2, 9, 15, 22, FE);
+    v.speckle(2, 3, 15, 22, vd(FE), 5, 3);
+    v.speckle(2, 3, 15, 22, lite(FE), 9, 5);
+    if (!r) orb(v, 6, 13, 2.2, K, YEL);
+    for (let x = 2; x <= 15; x += 3) v.col(x + (x > 8 ? 1 : 0), x === 2 || x === 14 ? 8 : 4, 22, BR(x)); // the bars
+    function BR(x) {
+      return x < 8 ? BRASS : dark(BRASS);
+    }
+    for (let x = 2; x <= 15; x++) {
+      const y = Math.round(8.5 - Math.sqrt(Math.max(0, 49 - (x - 8.5) ** 2)) * 0.9);
+      v.set(x, y, x < 8 ? lite(BRASS) : BRASS);
+    }
+    v.row(15, 2, 15, BRASS);
+    v.rect(1, 23, 16, 24, BRASS);
+    v.row(24, 1, 16, dark(BRASS));
+    v.rect(8, 0, 9, 1, BRASS);
+    if (!r) {
+      c.rect(7, 25, 10, yf, dark(BRASS)); // its stand
+      c.row(yf, 4, 13, dark(BRASS));
+      pts(v, [[17, 18], [18, 19], [17, 20]], BL); // a claw between the bars
+      pts(v, [[-1, 11], [0, 12], [-1, 13]], FE);
+    }
+  });
+
+  mk('wedding-dress-empty', 'empty wedding dress on a wire frame floating bridal gown veil nobody in it wire ribs wire hands eyes in the empty head yellowed lace ghost floats monster large tall', [22, 46], (c, r) => {
+    const yf = 43,
+      D = hex('#cfc6a8'),
+      DD = dark(D);
+    shadow(c, 3, 17, yf);
+    c.poly([[8, -3], [12, -3], [17, 15], [3, 15]], WEB); // the veil
+    c.speckle(3, -2, 17, 15, dark(WEB), 4, 2);
+    c.poly([[7, 16], [13, 16], [19, 38], [1, 38]], D); // the skirt
+    c.line(8, 18, 4, 38, DD);
+    c.line(10, 18, 10, 38, DD);
+    c.line(12, 18, 16, 38, DD);
+    c.line(7, 16, 1, 38, lite(D));
+    ragged(c, 1, 19, 38, 3, 4);
+    c.rect(7, 8, 13, 16, D); // the bodice
+    c.col(7, 8, 16, lite(D));
+    c.row(16, 7, 13, DD);
+    c.col(10, 3, 7, IRON); // a wire neck and a wire loop for a head
+    c.frame(8, -1, 12, 3, IRON);
+    if (r) {
+      c.rect(9, 0, 11, 2, DARKNESS);
+      pts(c, [[9, 1], [11, 1]], YEL);
+      c.rect(9, 9, 11, 15, DARKNESS); // it opens down the front
+      for (const y of [10, 12, 14]) c.row(y, 8, 12, IRON);
+      c.poly([[7, 8], [1, 4], [-1, 7], [6, 12]], D);
+      armL(c, [[0, 5], [-5, 1], [-8, 5]], IRON, STEEL, 'l', 1, 3);
+      c.poly([[13, 8], [19, 4], [21, 7], [14, 12]], DD);
+      armL(c, [[20, 5], [25, 0], [25, -5]], IRON, STEEL, 'u', 1, 3);
+      pts(c, [[2, 12], [18, 13], [1, 20]], WEB);
+    } else {
+      c.rect(4, 8, 6, 21, D); // the sleeves hang
+      c.col(4, 8, 21, lite(D));
+      c.rect(14, 8, 16, 21, DD);
+      c.row(22, 4, 6, K);
+      c.row(22, 14, 16, K);
+      pts(c, [[10, 10], [10, 12], [10, 14]], DD);
+    }
+  });
+
+  mk('carpet-roll-mouth', 'rolled carpet with a mouth at one end rolled up rug worm patterned fringe teeth down its throat rears up large long monster', [48, 22], (c, r) => {
+    const CA = hex('#7a3a3a'),
+      path = r ? [[45, 10], [30, 10], [16, 9], [7, 1], [3, -7]] : [[4, 7], [24, 7], [45, 7]];
+    for (let y = 2; y <= 13; y += 2) pts(c, [[51, y + (r ? 3 : 0)], [52, y + (r ? 3 : 0)], [53, y + 1 + (r ? 3 : 0)]], C.cream); // the fringe
+    worm(c, path, 5, 5, CA);
+    tint(c, -4, -14, 46, 16, (p, x, y) => (x % 9 === 3 ? C.mustard : x % 9 === 4 ? C.navy : x % 9 === 8 && y % 2 ? dark(CA) : null));
+    for (const x of [14, 34]) for (let y = -2; y <= 16; y++) if (c.get(x, y) && !r) c.set(x, y, LINEN); // string round it
+    const [ex, ey] = path[r ? 4 : 0];
+    disc(c, ex, ey, 5, LINEN);
+    if (r) {
+      disc(c, ex, ey, 4, K);
+      for (let i = 0; i < 10; i++) c.set(Math.round(ex + Math.cos(i * 0.628) * 3.6), Math.round(ey + Math.sin(i * 0.628) * 3.6), TOOTH);
+      for (let i = 0; i < 5; i++) c.set(Math.round(ex + Math.cos(i * 1.257) * 1.8), Math.round(ey + Math.sin(i * 1.257) * 1.8), TOOTH);
+      c.set(ex, ey, GUM);
+      pts(c, [[10, -2], [12, 1]], YEL);
+    } else {
+      for (let i = 0; i < 26; i++) c.set(Math.round(ex + Math.cos(i * 0.5) * (0.6 + i * 0.16)), Math.round(ey + Math.sin(i * 0.5) * (0.6 + i * 0.16)), vd(LINEN)); // the spiral of it
+      c.set(ex, ey, K);
+    }
+  });
+
+  mk('moth-swarm-figure', 'swarm of moths in the shape of a person figure made of moths dusty wings eyes in the head reaching arms scatters insects ghost monster', [20, 38], (c, r) => {
+    const yf = 35,
+      M = [MOTHW, MOTHD, DUST, hex('#b9ac92')];
+    disc(c, 8, 4, 3, SOOT); // what is left in the middle of them
+    c.rect(5, 8, 11, 20, SOOT);
+    c.rect(5, 21, 7, yf, SOOT);
+    c.rect(9, 21, 11, yf, SOOT);
+    if (r) {
+      limb(c, [[5, 10], [-2, 12], [-8, 8]], SOOT, 2);
+      limb(c, [[11, 10], [17, 7], [20, 0]], SOOT, 2);
+    } else {
+      c.rect(2, 9, 3, 20, SOOT);
+      c.rect(13, 9, 14, 20, SOOT);
+    }
+    const body = [[6, 7, 5], [11, 7, 5], [8, 11, 7], [6, 15, 7], [11, 16, 5], [8, 19, 7], [6, 24, 5], [10, 26, 5], [6, 29, 5], [10, 32, 5], [6, 34, 5]],
+      still = [[8, 1, 7], [3, 10, 7], [13, 10, 7], [2, 15, 5], [14, 16, 5], [2, 20, 5]],
+      loose = [[4, 0, 5], [12, 0, 5], [0, 11, 5], [-5, 10, 7], [-10, 6, 5], [15, 8, 5], [19, 3, 7], [21, -3, 5], [-13, 1, 5], [25, -8, 5], [1, -5, 5], [16, -9, 7], [-7, -2, 5], [-4, 22, 5], [20, 18, 5], [8, -8, 5]];
+    body.concat(r ? loose : still).forEach(([x, y, w], i) => moth(c, x, y, w, M[i % 4], { spot: i % 3 ? null : K }));
+    if (r) {
+      c.rect(6, 3, 7, 4, YEL);
+      c.rect(10, 3, 11, 4, YEL);
+      pts(c, [[7, 4], [10, 4]], K);
+    } else pts(c, [[7, 4], [10, 4]], PALE);
+  });
+
+  mk('bone-pigeons', 'roost of bone pigeons skeleton birds on a perch bare skulls rib cages a few grey feathers left red eyes flock small vermin monster', [34, 24], (c, r) => {
+    const yf = 20,
+      BO = C.bone,
+      FE = hex('#7c7f88');
+    c.rect(0, 13, 31, 15, WOOD); // a length of rafter on two bricks
+    c.row(13, 0, 31, WOODL);
+    c.row(15, 0, 31, WOODD);
+    c.rect(2, 16, 6, yf, P.BRICK);
+    c.rect(25, 16, 29, yf, dark(P.BRICK));
+    c.row(18, 2, 6, vd(P.BRICK));
+    c.row(18, 25, 29, vd(P.BRICK));
+    pts(c, [[9, 16], [10, 17], [17, 16], [22, 16], [22, 17]], PORC); // droppings
+    const pigeon = (x, y, up) => {
+      if (up) {
+        limb(c, [[x + 2, y - 5], [x - 1, y - 10], [x - 4, y - 9]], BO, 1); // wings of bare bone
+        limb(c, [[x + 3, y - 5], [x + 6, y - 10], [x + 9, y - 9]], dark(BO), 1);
+        pts(c, [[x - 2, y - 8], [x - 4, y - 7], [x + 7, y - 8], [x + 9, y - 7]], BO);
+      }
+      c.line(x + 5, y - 4, x + 7, y - 2, FE); // tail feathers
+      c.line(x + 5, y - 3, x + 6, y - 2, dark(FE));
+      c.oval(x, y - 6, x + 5, y - 2, BO);
+      pts(c, [[x + 1, y - 4], [x + 3, y - 4], [x + 2, y - 3], [x + 4, y - 3]], K);
+      pts(c, [[x + 1, y - 1], [x + 3, y - 1]], hex('#b98a86'));
+      c.rect(x - 1, y - 9, x + 1, y - 7, BO);
+      c.set(x, y - 8, r ? RED : K);
+      c.set(x - 2, y - 8, IRON);
+      if (r) c.set(x - 2, y - 6, IRON);
+    };
+    pigeon(3, 13, r);
+    pigeon(11, r ? 3 : 13, r);
+    pigeon(18, 13, false);
+    pigeon(25, 13, r);
+    if (r) pts(c, [[12, 8], [14, 10], [11, 11]], FE); // feathers come down
+  });
+
+  mk('silverfish-giant', 'giant silverfish bristletail insect as long as an arm silver scales feelers three tail bristles many legs mandibles paper eater vermin small monster', [30, 12], (c, r) => {
+    const SI = hex('#9aa0a8'),
+      yf = 9;
+    const one = (v, big) => {
+      const L = big ? 20 : 11,
+        w = big ? 2.6 : 1.6,
+        path = r && big ? [[3, yf - 8], [6, yf - 5], [11, yf - 3], [L, yf - 2]] : [[3, yf - w], [L / 2, yf - w], [L, yf - 2]];
+      for (let x = 4; x < L; x += 2) pts(v, [[x, yf]], vd(SI)); // legs
+      worm(v, path, w, 0.9, SI);
+      tint(v, 0, -4, L + 2, yf - 1, (p, x) => (x % 3 === 0 ? dark(SI) : null));
+      limb(v, [[L, yf - 2], [L + 5, yf - 4]], dark(SI), 1); // three bristles
+      limb(v, [[L, yf - 2], [L + 6, yf - 1]], dark(SI), 1);
+      limb(v, [[L, yf - 1], [L + 4, yf]], dark(SI), 1);
+      const [hx, hy] = path[0];
+      limb(v, [[hx - 1, hy - 1], [hx - 4, hy - (r ? 5 : 2)], [hx - 7, hy - (r ? 6 : 0)]], dark(SI), 1); // feelers
+      limb(v, [[hx - 1, hy], [hx - 5, hy + (r ? -1 : 1)]], dark(SI), 1);
+      v.set(hx - 1, hy - 1, r ? RED : K);
+      if (r && big) pts(v, [[hx - 3, hy + 1], [hx - 3, hy + 3], [hx - 2, hy + 4], [hx + 1, hy + 4], [hx + 3, hy + 5]], TOOTH);
+    };
+    one(c, true);
+    one(at(c, 34, 0), false);
+  });
+
+  mk('chimney-soot-hands', 'the soot handed thing of the chimney breast brick chimney stack black arms out of the hearth sooty handprints eyes in the flue smoke demon monster large tall', [22, 44], (c, r) => {
+    const yf = 41,
+      BK = P.BRICK;
+    c.rect(0, 0, 15, yf, BK);
+    for (let y = 3; y <= yf; y += 4) {
+      c.row(y, 0, 15, vd(BK));
+      for (let x = ((y >> 2) & 1) * 3 + 2; x <= 15; x += 6) c.col(x, y - 3, y - 1, dark(BK));
+    }
+    c.col(0, 0, yf, lite(BK));
+    c.rect(-1, 26, 16, 27, C.stone); // the mantel
+    c.rect(4, 31, 11, yf, K); // the hearth
+    c.row(30, 5, 10, K);
+    c.speckle(2, 18, 13, 30, SOOT, 5, 4);
+    if (r) {
+      pts(c, [[6, 33], [9, 33]], YEL);
+      c.row(36, 5, 10, TOOTH);
+      pts(c, [[5, 37], [7, 37], [9, 37]], TOOTH);
+      armL(c, [[5, 38], [-4, 33], [-9, 37]], SOOT, SOOT, 'd', 2, 4);
+      armL(c, [[10, 34], [20, 30], [22, 20]], SOOT, SOOT, 'u', 2, 4);
+      armL(c, [[8, 0], [3, -6], [-4, -3]], SOOT, SOOT, 'l', 2, 4); // and one from the top of the stack
+      disc(c, 10, -4, 2, hex('#4a4652'));
+      disc(c, 13, -8, 1.6, hex('#4a4652'));
+    } else {
+      pts(c, [[6, 34], [9, 34]], YEL);
+      hand(c, 4, 12, 'u', SOOT, 2); // handprints going up it
+      hand(c, 11, 19, 'u', SOOT, 2);
+      hand(c, 5, 23, 'u', SOOT, 2);
+      fingers(c, 5, 9, yf - 2, 3, SOOT); // fingers over the edge of the grate
+    }
+  });
+
+  mk('magpie-ring-hoarder', 'magpie hoarding rings thieving bird on a heap of gold rings human hands for feet fingers in its wings instead of feathers black and white bird monster small', [22, 20], (c, r) => {
+    const yf = 16,
+      BKF = hex('#22202a'),
+      SHEEN = hex('#2f5a66'),
+      GO = C.gold;
+    for (const [x, y] of [[3, yf], [6, yf], [10, yf], [13, yf], [8, yf - 2], [11, yf - 2], [5, yf - 2]]) {
+      c.rect(x, y - 1, x + 2, y, GO); // the hoard
+      c.set(x + 1, y - 1, K);
+      c.set(x, y - 1, lite(GO));
+    }
+    limb(c, [[17, 7], [22, 5], [26, 6]], SHEEN, 2); // the tail
+    if (r) {
+      c.poly([[9, 6], [11, -4], [19, -7], [20, -1], [15, 6]], BKF); // the wing up
+      for (let i = 0; i < 4; i++) {
+        const x = 12 + i * 3,
+          y = -9 - (i % 2);
+        c.rect(x, y, x, y + 5, PALE); // fingers where the flight feathers should be
+        c.set(x, y + 3, GO);
+        c.set(x, y, dark(PALE));
+      }
+      c.line(11, -3, 19, -5, SHEEN);
+    }
+    c.oval(6, 4, 17, 11, BKF);
+    c.oval(7, 8, 13, 11, PORC);
+    if (!r) {
+      c.poly([[9, 5], [17, 5], [20, 9], [12, 9]], BKF);
+      c.line(10, 6, 18, 7, SHEEN);
+      c.row(8, 13, 17, PORC);
+    }
+    disc(c, 6, 3, 2.6, BKF);
+    c.rect(1, 3, 3, 4, IRON); // the beak
+    c.set(0, 3, IRON);
+    if (r) {
+      c.rect(1, 5, 3, 5, IRON);
+      c.clear(1, 4);
+      c.set(2, 4, GO); // a ring in it
+    }
+    c.set(5, 2, r ? YEL : PORC);
+    c.rect(9, 12, 10, 13, PALE); // it stands on two small hands
+    c.rect(13, 12, 14, 13, PALE);
+    pts(c, [[8, 14], [10, 14], [11, 13], [12, 14], [14, 14], [15, 13]], PALE);
+  });
+
+  mk('bell-jar-imp', 'bell jar with something small and angry in it glass dome on a wooden base little green imp pressed against the glass cracks specimen demon small monster', [16, 22], (c, r) => {
+    const GL = hex('#2c383c'),
+      RIM = C.glassLight,
+      IMP = SICK;
+    c.oval(0, 0, 11, 10, GL); // the dome
+    c.rect(0, 5, 11, 16, GL);
+    for (let y = 5; y <= 16; y++) c.set(0, y, RIM);
+    pts(c, [[1, 3], [2, 2], [3, 1], [4, 0], [5, 0]], RIM);
+    c.col(2, 5, 9, C.glass);
+    c.col(11, 5, 16, C.glass);
+    c.rect(5, -2, 6, -1, RIM); // its knob
+    c.rect(-1, 17, 12, 19, WOOD);
+    c.row(17, -1, 12, WOODL);
+    c.row(19, -1, 12, WOODD);
+    if (r) {
+      c.oval(2, 3, 9, 10, IMP); // its face flat against the glass
+      c.rect(3, 5, 4, 6, K);
+      c.rect(7, 5, 8, 6, K);
+      pts(c, [[3, 6], [7, 6]], RED);
+      maw(c, 3, 8, 8, 9, {});
+      c.rect(4, 11, 7, 16, dark(IMP));
+      hand(c, 1, 12, 'u', lite(IMP), 2);
+      hand(c, 10, 13, 'u', lite(IMP), 2);
+      c.line(8, 0, 10, 4, PORC); // the glass is going
+      c.line(10, 4, 9, 7, PORC);
+      c.line(10, 4, 12, 6, PORC);
+      pts(c, [[14, 19], [15, 17], [-3, 19]], RIM);
+    } else {
+      c.oval(4, 9, 9, 16, dark(IMP)); // hunched at the back of it
+      c.oval(3, 7, 7, 11, IMP);
+      c.set(4, 9, YEL);
+      pts(c, [[8, 15], [9, 16], [3, 16]], IMP);
+      c.set(8, 3, lite(GL));
+    }
+  });
+
+  mk('umbrella-bat', 'the bat thing that hangs like a folded umbrella furled black umbrella hanging from a beam by its crook opens into wings steel ribs upside down head fangs large tall floats monster', [44, 48], (c, r) => {
+    const yf = 47,
+      B = hex('#2c2834'),
+      BL = hex('#4a4456'),
+      CANE = hex('#a8804a');
+    shadow(c, r ? -4 : 2, r ? 17 : 11, yf);
+    c.rect(-3, 0, 16, 2, WOOD);
+    c.row(0, -3, 16, WOODL);
+    c.row(2, -3, 16, WOODD);
+    c.rect(6, -2, 7, 9, CANE); // the crook it hangs by
+    c.rect(6, -3, 9, -2, CANE);
+    c.rect(9, -2, 10, 0, dark(CANE));
+    if (!r) {
+      c.poly([[5, 9], [8, 9], [10, 20], [9, 34], [7, 40], [6, 40], [4, 34], [3, 20]], B);
+      c.line(5, 10, 4, 34, BL);
+      c.line(8, 12, 8, 34, BL);
+      c.row(22, 3, 10, BL); // the strap round it
+      c.set(10, 22, BRASS);
+      c.rect(6, 41, 7, 43, STEEL); // the ferrule
+      c.set(5, 36, YEL); // one eye, in the folds
+      pts(c, [[3, 35], [10, 35]], B);
+      return;
+    }
+    both(c, 13, (v) => {
+      v.poly([[6, 9], [-6, 13], [-14, 26], [-10, 24], [-6, 29], [-2, 25], [1, 31], [4, 26], [6, 30]], B); // it opens
+      v.line(6, 9, -14, 26, STEEL);
+      v.line(6, 10, -6, 29, STEEL);
+      v.line(6, 10, 1, 31, STEEL);
+      v.line(-6, 13, -8, 9, BL); // a hooked thumb on each wing
+      v.set(-9, 8, PORC);
+    });
+    c.rect(5, 9, 8, 34, BL);
+    c.col(5, 9, 34, lite(BL));
+    c.oval(3, 32, 10, 41, BL); // the head hangs lowest
+    c.poly([[3, 39], [2, 45], [5, 41]], BL);
+    c.poly([[10, 39], [11, 45], [8, 41]], BL);
+    pts(c, [[3, 43], [10, 43]], RAW);
+    c.row(34, 4, 9, K);
+    pts(c, [[5, 33], [8, 33]], TOOTH); // upside down, so the fangs point up
+    pts(c, [[5, 37], [8, 37]], YEL);
+    c.rect(6, 39, 7, 39, K);
+  });
+
+  mk('wasp-nest-face', 'wasp nest with a face grey paper nest hanging from the rafter hollow eyes long mouth wasps pour out swarm hand of wasps floats monster', [24, 40], (c, r) => {
+    const yf = 40,
+      NA = hex('#a39a84'),
+      NB = hex('#877f6e'),
+      WY = hex('#c9a83a');
+    shadow(c, 2, 13, yf);
+    c.rect(-2, 0, 17, 2, WOOD);
+    c.row(0, -2, 17, WOODL);
+    c.row(2, -2, 17, WOODD);
+    c.rect(6, 3, 9, 4, NB);
+    for (let y = 5; y <= 24; y++) {
+      const t = (y - 5) / 19,
+        hw = Math.round(2 + 6 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62) - (t > 0.8 ? (t - 0.8) * 14 : 0));
+      c.row(y, 7 - hw, 8 + hw, (y + (y >> 2)) % 3 === 0 ? NB : NA); // layers of chewed paper
+      c.set(7 - hw, y, lite(NA));
+    }
+    const wasp = (x, y) => {
+      c.set(x, y, WY);
+      c.set(x + 1, y, K);
+    };
+    if (r) {
+      c.rect(3, 10, 5, 13, K); // it has a face after all
+      c.rect(10, 10, 12, 13, K);
+      pts(c, [[4, 12], [11, 12]], WY);
+      c.rect(6, 16, 9, 23, K);
+      pts(c, [[6, 16], [8, 16], [9, 18], [6, 20], [7, 23], [9, 22]], NA);
+      for (const [x, y] of [[7, 19], [5, 25], [2, 27], [-1, 26], [-3, 23], [-6, 22], [-8, 19], [-8, 24], [-10, 27], [-11, 21], [-13, 24], [-12, 17], [-5, 28], [-15, 20], [-15, 27], [-2, 20], [16, 8], [18, 14], [15, 20]]) wasp(x, y); // and they come out like an arm
+    } else {
+      pts(c, [[4, 11], [5, 11], [10, 11], [11, 11]], dark(NB)); // dents, where eyes would be
+      c.rect(7, 20, 8, 22, K); // the way in
+      wasp(5, 17);
+      wasp(11, 8);
+      wasp(-2, 13);
+      wasp(9, 26);
+    }
+  });
+
+  mk('hatbox-crab', 'hat box that walks sideways on fingers round striped hatbox crab lid lifts on eye stalks hat pins for claws ribbon vermin small monster', [24, 18], (c, r) => {
+    const yf = 14,
+      BX = hex('#8a7a90'),
+      ST = hex('#c9c0a8'),
+      dy = r ? -5 : 0,
+      v = at(c, 0, dy);
+    if (r) {
+      for (let i = 0; i < 4; i++) {
+        limb(c, [[2 + i * 2, 13 + dy], [-2 - i * 2 + i * 3, 9 + i], [-3 + i * 2 - (3 - i) * 2, yf]], PALE, i % 2 ? 1 : 2); // it walks on fingers
+        limb(c, [[13 - i * 2, 13 + dy], [17 + i * 2 - i * 3, 9 + i], [18 - i * 2 + (3 - i) * 2, yf]], dark(PALE), i % 2 ? 1 : 2);
+      }
+    }
+    v.rect(1, 5, 14, yf, BX);
+    for (let x = 2; x <= 14; x += 4) v.rect(x, 5, x + 1, yf, ST);
+    v.col(1, 5, yf, lite(BX));
+    v.row(yf, 1, 14, dark(BX));
+    const ly = r ? -4 : 0;
+    if (r) {
+      v.rect(1, 1, 14, 4, DARKNESS); // under the lid
+      v.col(4, 0, 4, RAW); // eye stalks hold it up
+      v.col(11, 0, 4, RAW);
+      orb(v, 4, 1, 1.4, K, YEL);
+      orb(v, 11, 1, 1.4, K, YEL);
+      teeth(v, 2, 13, 4, TOOTH, 2);
+      limb(v, [[1, 7], [-4, 3], [-8, -3]], STEEL, 1); // hat pins
+      limb(v, [[14, 7], [19, 3], [22, -4]], STEEL, 1);
+      disc(v, -8, -4, 1, PORC);
+      disc(v, 22, -5, 1, hex('#5a7a8a'));
+    }
+    v.rect(0, 2 + ly, 15, 4 + ly, BX); // the lid
+    v.row(2 + ly, 0, 15, lite(BX));
+    v.row(4 + ly, 0, 15, dark(BX));
+    v.rect(7, 1 + ly, 8, 4 + ly, hex('#7a3a44')); // a ribbon
+    pts(v, [[6, 0 + ly], [9, 0 + ly], [5, 1 + ly], [10, 1 + ly]], hex('#7a3a44'));
+    if (!r) {
+      fingers(c, 3, 5, 5, 2, PALE); // fingertips under the lid
+      fingers(c, 11, 13, 5, 2, PALE);
+    }
+  });
+
+  mk('newspaper-bundle-man', 'man made of tied bundles of old newspapers stack of yellowed papers and string that stands up rolled paper arms crumpled paper head torn mouth ink eyes golem monster', [24, 38], (c, r) => {
+    const yf = 34,
+      PA = hex('#c4b894'),
+      INK = hex('#4a4640'),
+      STR = hex('#8a6a40');
+    const bundle = (x0, y0, x1, y1) => {
+      c.rect(x0, y0, x1, y1, PA);
+      for (let y = y0 + 1; y <= y1; y += 2) c.row(y, x0, x1, dark(PA)); // the edges of the sheets
+      c.col(x0, y0, y1, lite(PA));
+      c.col((x0 + x1) >> 1, y0, y1, STR);
+      c.row(y0, x0, x1, lite(PA));
+      pts(c, [[x0 + 2, y0], [x0 + 3, y0], [x0 + 5, y0], [x1 - 2, y0]], INK); // a headline
+    };
+    const head = (x, y) => {
+      blob(c, x + 4, y + 4, 4.2, 4.2, PA, 5, 0.22);
+      c.line(x + 1, y + 2, x + 4, y + 4, dark(PA));
+      c.line(x + 6, y + 1, x + 7, y + 5, dark(PA));
+      pts(c, [[x + 2, y + 6], [x + 5, y + 7], [x + 3, y + 1]], INK);
+    };
+    if (!r) {
+      bundle(0, 26, 13, yf);
+      bundle(1, 17, 12, 25);
+      bundle(15, 28, 21, yf);
+      head(3, 8);
+      pts(c, [[5, 11], [9, 11]], INK); // two blots
+      c.rect(16, 25, 20, 27, PA); // a rolled paper
+      c.set(16, 26, INK);
+      return;
+    }
+    bundle(3, 22, 7, yf); // it has sorted itself into legs
+    bundle(10, 22, 14, yf);
+    c.rect(2, yf - 1, 3, yf, PA);
+    c.rect(9, yf - 1, 10, yf, PA);
+    bundle(2, 9, 15, 21);
+    c.row(15, 2, 15, STR);
+    worm(c, [[3, 11], [-3, 14], [-8, 11]], 1.8, 1.6, PA, { lo: dark(PA) }); // rolled papers for arms
+    worm(c, [[14, 11], [20, 13], [22, 20]], 1.8, 1.6, dark(PA), { hi: PA });
+    fingers(c, -11, -7, 12, 3, PORC);
+    fingers(c, 21, 24, 21, 3, PORC);
+    pts(c, [[-5, 13], [-2, 13], [19, 12]], INK);
+    head(4, 0);
+    c.rect(5, 2, 6, 3, K);
+    c.rect(9, 2, 10, 3, K);
+    c.set(6, 3, YEL);
+    c.set(10, 3, YEL);
+    c.rect(5, 5, 11, 6, K); // torn, not cut
+    pts(c, [[5, 5], [7, 6], [8, 5], [10, 6], [11, 5]], PORC);
+    pts(c, [[18, 30], [-3, 27], [20, 33]], PA); // scraps
+  });
 };
