@@ -438,6 +438,710 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     moss(c, 42, 48, 50, 2);
   });
 
+  /* ================= towers, castle, church ================= */
+  sp('tower', 30, 68, (c) => {
+    flag(c, 15, 1, 8, C.red);
+    shape(c, box4(6, 14, 23, 66), round(ST, 6, 23));
+    // the head, corbelled out
+    shape(c, box4(4, 9, 25, 14), round(ST, 4, 25));
+    c.row(15, 6, 23, STD);
+    crenels(c, 4, 25, 5, 8, ST, 3, 2);
+    c.col(4, 5, 14, L(ST));
+    c.rect(23, 5, 25, 8, D(ST));
+    for (const [x, y, lit] of [[10, 22, 0], [17, 33, 1], [11, 44, 0]]) {
+      arch(c, x, y, x + 1, y + 5, lit ? LIT : HOLE, STD);
+      if (lit) c.row(y + 5, x, x + 1, LIT2);
+    }
+    arch(c, 12, 56, 17, 66, hex('#5a3a2a'), STD);
+    c.col(14, 56, 66, D(hex('#5a3a2a')));
+    c.col(16, 57, 66, D(hex('#5a3a2a')));
+    c.row(60, 12, 17, C.iron);
+    c.set(16, 62, C.brass);
+    crack(c, 19, 17, 9, STD, 4);
+    crack(c, 8, 48, 6, STD, 2);
+    moss(c, 6, 66, 12, 3);
+    moss(c, 18, 66, 23, 1);
+    moss(c, 6, 15, 9, 8);
+    // ivy up one side
+    for (let y = 50; y <= 64; y++) {
+      const x = 20 + (hs(3, y) % 3);
+      c.set(x, y, hs(x, y) < 40 ? C.leafLight : C.leaf);
+      if (hs(y, 2) < 40) c.set(x + 1, y, C.leaf);
+    }
+  });
+
+  sp(
+    'wizard-tower',
+    40,
+    88,
+    (c) => {
+      const body = hex('#8a8690');
+      // the shaft, a little thinner towards the top
+      shape(c, [[14, 40], [25, 40], [27, 86], [12, 86]], round(body, 12, 27, 5, 4));
+      // the round room at the top, on corbels
+      shape(c, box4(9, 24, 30, 40), round(body, 9, 30, 5, 4));
+      c.row(41, 11, 28, D(body));
+      c.row(42, 13, 26, D(D(body)));
+      c.row(24, 9, 30, D(body));
+      // the pointed roof, its tip bent over
+      shape(c, [[21, 6], [23, 6], [33, 24], [6, 24]], tiles(PURPLE, 2));
+      c.line(21, 6, 6, 24, L(PURPLE));
+      c.line(21, 7, 7, 24, L(PURPLE));
+      c.rect(22, 3, 24, 6, PURPLE);
+      c.rect(24, 1, 26, 3, PURPLE);
+      c.set(27, 2, PURPLE);
+      c.set(22, 3, L(PURPLE));
+      c.set(24, 1, L(PURPLE));
+      c.row(24, 6, 33, D(D(PURPLE)));
+      // a star and a moon picked out in gold
+      c.set(15, 17, C.gold);
+      c.set(14, 18, C.gold);
+      c.set(15, 18, C.flameLight);
+      c.set(16, 18, C.gold);
+      c.set(15, 19, C.gold);
+      c.set(24, 13, C.gold);
+      c.set(25, 14, C.gold);
+      c.set(24, 15, C.gold);
+      // the lit window of the study: a sickly green light
+      const GL = hex('#b7d67a'),
+        GL2 = hex('#6f9a4a');
+      arch(c, 17, 28, 22, 36, GL, D(D(body)));
+      c.row(36, 17, 22, GL2);
+      c.row(35, 17, 22, GL2);
+      c.col(19, 28, 36, D(D(body)));
+      c.col(20, 28, 36, D(D(body)));
+      c.row(32, 17, 22, D(D(body)));
+      // a little turret hung on the side, with its own cap
+      shape(c, box4(27, 50, 33, 60), round(body, 27, 33, 4, 4));
+      c.row(61, 28, 32, D(body));
+      c.row(62, 29, 31, D(D(body)));
+      shape(c, [[30, 42], [30, 42], [35, 50], [25, 50]], tiles(PURPLE, 6));
+      c.line(30, 42, 25, 50, L(PURPLE));
+      c.rect(30, 53, 30, 56, HOLE);
+      // slits and the door
+      arch(c, 17, 50, 18, 55, HOLE, D(body));
+      arch(c, 20, 64, 21, 69, HOLE, D(body));
+      arch(c, 17, 77, 22, 86, hex('#48305a'), D(D(body)));
+      c.col(19, 77, 86, D(hex('#48305a')));
+      c.set(21, 82, C.gold);
+      c.rect(14, 86, 25, 86, STD);
+      crack(c, 24, 44, 10, D(body), 5);
+      crack(c, 14, 62, 8, D(body), 1);
+      moss(c, 12, 86, 16, 4);
+      moss(c, 23, 86, 27, 2);
+    },
+    (c) => {
+      // sparks rising from the tip
+      c.set(30, 1, hex('#b7d67a'));
+      c.set(32, 4, hex('#6f9a4a'));
+    }
+  );
+
+  sp('castle', 92, 74, (c) => {
+    const keep = mix(ST, 0.9);
+    // the keep behind
+    flag(c, 46, 1, 10, C.red);
+    shape(c, box4(31, 12, 60, 44), stone(keep, 6, 4, 3));
+    crenels(c, 31, 60, 8, 11, keep, 3, 2);
+    c.col(31, 8, 44, L(keep));
+    c.rect(58, 12, 60, 44, D(keep));
+    arch(c, 37, 18, 39, 25, LIT, STD);
+    c.row(25, 37, 39, LIT2);
+    c.col(38, 18, 25, STD);
+    arch(c, 51, 18, 53, 25, HOLE, STD);
+    arch(c, 44, 28, 46, 34, HOLE, STD);
+    // the curtain wall and its gate
+    shape(c, box4(16, 40, 75, 72), stone(ST, 7, 4, 1));
+    crenels(c, 16, 75, 36, 39, ST, 4, 3);
+    c.row(40, 16, 75, L(ST));
+    c.row(44, 16, 75, STD);
+    // gatehouse arch with a portcullis
+    c.rect(37, 50, 54, 72, STD);
+    c.row(49, 39, 52, STD);
+    c.row(48, 41, 50, STD);
+    c.rect(39, 52, 52, 72, HOLE);
+    c.row(51, 40, 51, HOLE);
+    c.row(50, 42, 49, HOLE);
+    for (let x = 41; x <= 51; x += 3) c.col(x, 51, 66, C.iron);
+    for (let y = 54; y <= 66; y += 4) c.row(y, 39, 52, C.iron);
+    for (let x = 41; x <= 51; x += 3) c.set(x, 67, C.steel);
+    arch(c, 24, 52, 25, 58, HOLE, STD);
+    arch(c, 66, 52, 67, 58, HOLE, STD);
+    // the two towers
+    for (const [x0, top, f] of [[3, 20, 1], [71, 24, 0]]) {
+      const x1 = x0 + 17;
+      shape(c, box4(x0 + 2, top + 8, x1 - 2, 72), round(ST, x0 + 2, x1 - 2, 5, 4));
+      shape(c, box4(x0, top + 4, x1, top + 9), round(ST, x0, x1, 5, 4));
+      c.row(top + 10, x0 + 2, x1 - 2, STD);
+      crenels(c, x0, x1, top, top + 3, ST, 3, 2);
+      c.col(x0, top, top + 9, L(ST));
+      c.rect(x1 - 1, top, x1, top + 3, D(ST));
+      arch(c, x0 + 8, top + 16, x0 + 9, top + 22, f ? HOLE : LIT, STD);
+      if (!f) c.row(top + 22, x0 + 8, x0 + 9, LIT2);
+      arch(c, x0 + 6, top + 32, x0 + 7, top + 38, HOLE, STD);
+      moss(c, x0 + 2, 72, x1 - 2, x0);
+    }
+    flag(c, 11, 11, 20, C.red);
+    flag(c, 80, 15, 24, C.red);
+    // age: cracks, a fallen merlon, moss and ivy
+    crack(c, 27, 44, 10, STD, 3);
+    crack(c, 62, 60, 8, STD, 6);
+    crack(c, 56, 13, 9, D(keep), 2);
+    c.clearRect(58, 36, 61, 39);
+    c.clearRect(52, 8, 53, 9);
+    moss(c, 20, 72, 36, 11);
+    moss(c, 55, 72, 70, 4);
+    moss(c, 16, 45, 30, 7);
+    for (let y = 46; y <= 70; y++) {
+      const x = 71 + (hs(5, y) % 3) - (y > 60 ? 2 : 0);
+      c.set(x, y, hs(x, y) < 40 ? C.leafLight : C.leaf);
+      if (hs(y, 4) < 45) c.set(x - 1, y, C.leaf);
+    }
+  });
+
+  sp('church', 56, 80, (c) => {
+    const wall = hex('#b4ad9c'),
+      wd = hex('#8e8878');
+    // the nave
+    shape(c, [[24, 40], [46, 40], [52, 54], [20, 54]], tiles(ROOFBLUE, 1));
+    c.row(40, 24, 46, L(ROOFBLUE));
+    c.row(54, 20, 52, D(D(ROOFBLUE)));
+    shape(c, box4(20, 55, 49, 78), (x, y) => (y === 55 ? wd : hs(x >> 2, y >> 2) < 7 ? mix(wall, 0.9) : wall));
+    shape(c, box4(19, 76, 50, 78), stone(STD, 5, 3));
+    // stained glass, one window dark
+    for (const [x, on] of [[26, 1], [34, 1], [42, 0]]) {
+      arch(c, x, 60, x + 3, 71, on ? hex('#7f2f3a') : DW, wd);
+      if (on) {
+        c.rect(x, 64, x + 3, 67, hex('#3f6a8e'));
+        c.rect(x + 1, 62, x + 2, 63, C.gold);
+        c.rect(x, 68, x + 3, 69, C.gold);
+        c.set(x + 1, 65, LIT);
+      } else c.set(x, 62, C.glass);
+    }
+    // the tower with its spire
+    shape(c, box4(5, 34, 21, 78), (x, y) => (x === 5 ? L(wall) : x >= 19 ? wd : hs(x >> 2, y >> 2) < 7 ? mix(wall, 0.9) : wall));
+    shape(c, box4(4, 76, 22, 78), stone(STD, 5, 3));
+    c.row(34, 4, 22, wd);
+    c.row(50, 5, 21, wd);
+    shape(c, [[13, 9], [13, 9], [23, 33], [3, 33]], tiles(ROOFBLUE, 4));
+    c.line(13, 9, 3, 33, L(ROOFBLUE));
+    c.line(13, 10, 4, 33, L(ROOFBLUE));
+    c.row(33, 3, 23, D(D(ROOFBLUE)));
+    // the cross
+    c.col(13, 1, 8, C.gold);
+    c.row(3, 11, 15, C.gold);
+    c.set(13, 1, LIT);
+    // belfry openings, a round window, the door
+    arch(c, 9, 38, 10, 45, HOLE, wd);
+    arch(c, 15, 38, 16, 45, HOLE, wd);
+    c.set(15, 43, C.brass);
+    c.set(16, 43, C.brass);
+    c.set(16, 44, C.brass);
+    c.oval(10, 53, 16, 59, wd);
+    c.oval(11, 54, 15, 58, hex('#3f6a8e'));
+    c.set(13, 56, C.gold);
+    c.set(12, 55, hex('#7f2f3a'));
+    c.set(14, 57, hex('#7f2f3a'));
+    arch(c, 10, 66, 16, 78, hex('#4a2f22'), wd);
+    c.col(13, 66, 78, HOLE);
+    c.set(12, 72, C.brass);
+    c.set(14, 72, C.brass);
+    crack(c, 18, 52, 9, wd, 2);
+    crack(c, 46, 56, 6, wd, 1);
+    moss(c, 5, 78, 12, 2);
+    moss(c, 36, 78, 50, 5);
+    // a leaning headstone
+    c.rect(51, 72, 54, 78, ST);
+    c.row(71, 52, 53, ST);
+    c.col(51, 72, 78, STL);
+    c.set(53, 74, STD);
+    c.row(75, 52, 53, STD);
+  });
+
+  /* ================= mill, light, far places ================= */
+  sp('windmill', 64, 74, (c) => {
+    const body = hex('#b3a582'),
+      bd = hex('#8f8263');
+    shape(c, [[24, 28], [39, 28], [45, 72], [18, 72]], (x, y, a, b) => {
+      if (x <= a + 1) return L(body);
+      if (x >= b - 3) return bd;
+      return y % 6 === 0 ? mix(body, 0.88) : hs(x >> 2, y >> 2) < 7 ? mix(body, 0.9) : body;
+    });
+    shape(c, box4(17, 70, 46, 72), stone(STD, 5, 3));
+    // the cap
+    shape(c, [[27, 18], [36, 18], [41, 27], [22, 27]], tiles(ROOFRED, 3));
+    c.row(18, 27, 36, L(ROOFRED));
+    c.line(27, 18, 22, 27, L(ROOFRED));
+    c.row(27, 22, 41, D(D(ROOFRED)));
+    // gallery
+    c.row(46, 15, 48, WD);
+    c.row(47, 16, 47, D(WD));
+    for (let x = 15; x <= 48; x += 3) c.col(x, 42, 46, W);
+    c.row(42, 15, 48, WL);
+    c.line(18, 47, 21, 52, WD);
+    c.line(45, 47, 42, 52, WD);
+    win(c, 29, 33, 34, 39, false);
+    win(c, 29, 51, 34, 57, true);
+    door(c, 28, 62, 35, 72, hex('#5a3a2a'));
+    crack(c, 38, 50, 9, bd, 4);
+    moss(c, 18, 72, 26, 3);
+    // the sails: four lattice arms on the wind shaft
+    const hx = 31,
+      hy = 24,
+      SAIL = hex('#c9c0a2'),
+      SPAR = WD;
+    for (const [dx, dy, torn] of [[1, -1, 0], [1, 1, 1], [-1, 1, 0], [-1, -1, 0]]) {
+      const px = -dy,
+        py = dx; // across the arm
+      for (let t = 2; t <= 23; t++) c.set(hx + dx * t, hy + dy * t, SPAR);
+      for (let t = 7; t <= 23; t++) {
+        if (torn && t > 17) continue;
+        c.set(hx + dx * t + px * 5, hy + dy * t + py * 5, SAIL);
+        if ((t - 7) % 4 === 0) for (let k = 1; k <= 5; k++) c.set(hx + dx * t + px * k, hy + dy * t + py * k, SAIL);
+      }
+      if (torn) c.set(hx + dx * 19 + px * 2, hy + dy * 19 + py * 2, SAIL);
+    }
+    c.rect(hx - 1, hy - 1, hx + 1, hy + 1, C.iron);
+    c.set(hx, hy, C.steel);
+  });
+
+  sp(
+    'lighthouse',
+    36,
+    88,
+    (c) => {
+      const WHITE = hex('#cfc8b6'),
+        RED = hex('#a3352c');
+      shape(c, [[13, 26], [22, 26], [26, 80], [9, 80]], (x, y, a, b) => {
+        const col = ((y - 26) / 9) % 2 < 1 ? RED : WHITE;
+        if (x <= a + 1) return L(col);
+        if (x >= b - 1) return mix(col, 0.6);
+        if (x >= b - 3) return mix(col, 0.8);
+        return hs(x >> 1, y >> 2) < 5 ? mix(col, 0.86) : col;
+      });
+      // the gallery and the lantern
+      c.rect(10, 24, 25, 25, C.ironDark);
+      c.row(24, 10, 25, C.iron);
+      for (let x = 10; x <= 25; x += 3) c.col(x, 20, 23, C.iron);
+      c.row(20, 10, 25, C.iron);
+      c.rect(13, 13, 22, 23, C.ironDark);
+      c.rect(14, 14, 21, 22, LIT);
+      c.rect(16, 16, 19, 20, hex('#f3e7a8'));
+      c.col(17, 14, 22, C.ironDark);
+      c.col(14, 14, 22, LIT2);
+      c.col(21, 14, 22, LIT2);
+      shape(c, [[16, 7], [19, 7], [23, 12], [12, 12]], (x, y) => (x < 16 ? L(RED) : x > 20 ? D(RED) : RED));
+      c.col(17, 3, 6, C.ironDark);
+      c.set(17, 2, C.steel);
+      // windows up the stair, a door
+      arch(c, 17, 34, 18, 38, DW, 0);
+      arch(c, 16, 50, 17, 54, LIT, 0);
+      arch(c, 18, 63, 19, 67, DW, 0);
+      arch(c, 15, 72, 19, 80, hex('#3b3f55'), C.ironDark);
+      c.set(18, 76, C.brass);
+      // rust runs from the gallery, salt stains
+      c.col(15, 26, 30, C.rust);
+      c.col(21, 26, 28, C.rust);
+      crack(c, 12, 56, 7, mix(RED, 0.6), 3);
+      // the rock it stands on
+      shape(c, [[5, 86], [3, 82], [8, 79], [27, 79], [31, 82], [33, 86]], (x, y) => (y <= 79 || x < 6 ? STL : y >= 85 ? STD : hs(x >> 1, y) < 20 ? STD : ST));
+      c.row(86, 3, 33, STD);
+      moss(c, 4, 84, 12, 3);
+      c.set(28, 80, C.bone);
+      c.set(6, 81, C.bone);
+    },
+    (c) => {
+      // the beam, a few pale strokes
+      const g = hex('#e9dfa0');
+      for (const [x, y] of [[9, 17], [7, 17], [4, 16], [2, 16], [26, 18], [28, 18], [31, 19], [33, 19]]) c.set(x, y, g);
+    }
+  );
+
+  sp('pyramid', 92, 52, (c) => {
+    const ax = 44,
+      SD = hex('#8c7240'),
+      SL = hex('#ceb26a');
+    // the lit face and the face in shadow, in courses of blocks
+    shape(c, [[ax, 2], [ax, 2], [60, 50], [2, 50]], (x, y, a) => {
+      const r = (y - 2) >> 2;
+      if ((y - 2) % 4 === 3) return mix(SAND, 0.82);
+      if ((x + r * 3) % 7 === 0) return mix(SAND, 0.86);
+      if (x <= a + 1) return SL;
+      const h = hs(Math.floor((x + r * 3) / 7), r);
+      return h < 9 ? mix(SAND, 0.88) : h > 88 ? SL : SAND;
+    });
+    shape(c, [[ax + 1, 2], [ax + 1, 2], [89, 50], [61, 50]], (x, y) => {
+      const r = (y - 2) >> 2;
+      if ((y - 2) % 4 === 3) return mix(SD, 0.8);
+      if ((x + r * 2) % 6 === 0) return mix(SD, 0.86);
+      return SD;
+    });
+    c.line(ax, 2, 60, 50, SL);
+    // the capstone still has its casing
+    shape(c, [[ax, 2], [ax, 2], [47, 9], [38, 9]], (x) => (x > ax + 1 ? hex('#a8a08c') : hex('#d5cdb6')));
+    // the way in, with a lintel
+    c.rect(24, 38, 34, 50, SD);
+    c.rect(25, 37, 33, 38, SL);
+    c.rect(26, 40, 32, 50, HOLE);
+    c.row(50, 26, 32, mix(SAND, 0.5));
+    c.set(27, 49, mix(SAND, 0.5));
+    // fallen blocks, robbers' holes, drifted sand
+    c.rect(44, 28, 47, 30, mix(SAND, 0.55));
+    c.rect(14, 43, 16, 44, mix(SAND, 0.6));
+    c.rect(70, 34, 72, 35, mix(SD, 0.6));
+    c.clearRect(1, 48, 4, 50);
+    c.rect(6, 49, 12, 50, SL);
+    c.rect(64, 49, 74, 50, SAND);
+    c.rect(86, 49, 90, 50, SD);
+    c.rect(48, 46, 52, 49, SAND);
+    c.row(46, 48, 52, SL);
+    c.col(52, 46, 49, SD);
+    crack(c, 36, 12, 10, mix(SAND, 0.7), 4);
+  });
+
+  sp('igloo', 48, 28, (c) => {
+    const ID = hex('#86aebb'),
+      IL = hex('#e3eeec');
+    shape(c, [[10, 26], [10, 14], [14, 7], [21, 3], [31, 3], [38, 7], [42, 14], [42, 26]], (x, y, a, b) => {
+      const r = (y + 1) >> 2;
+      if ((y + 1) % 4 === 0) return ID;
+      if ((x + r * 3) % 7 === 0) return ID;
+      if (x >= b - 2) return mix(ICE, 0.8);
+      if (y <= 5 || x <= a + 1) return IL;
+      return hs(Math.floor((x + r * 3) / 7), r) < 18 ? IL : ICE;
+    });
+    // the crawl-in porch
+    shape(c, [[3, 26], [3, 17], [6, 13], [14, 13], [17, 17], [17, 26]], (x, y, a) => (y === 13 || x <= a + 1 ? IL : (y + 1) % 4 === 0 ? ID : ICE));
+    c.rect(6, 18, 14, 26, HOLE);
+    c.row(17, 7, 13, HOLE);
+    c.row(16, 8, 12, ID);
+    c.set(10, 22, mix(LIT2, 0.6)); // a seal-oil lamp far inside
+    c.set(10, 21, mix(LIT2, 0.8));
+    // drifted snow
+    c.row(26, 1, 46, IL);
+    c.rect(6, 26, 14, 26, mix(ICE, 0.7));
+    c.row(25, 20, 30, IL);
+    c.row(25, 38, 45, IL);
+    c.row(24, 41, 44, IL);
+    // a smoke hole
+    c.rect(25, 3, 27, 3, ID);
+  });
+
+  sp(
+    'tent',
+    48,
+    34,
+    (c) => {
+      const RED = hex('#9c2f2a'),
+        RD = hex('#6f2222');
+      c.col(18, 1, 4, WD);
+      // the side wall running back, and the front
+      shape(c, [[19, 4], [37, 6], [45, 31], [32, 31]], (x, y) => ((x - y) % 9 === 0 ? mix(RD, 0.85) : RD));
+      shape(c, [[18, 4], [18, 4], [32, 31], [4, 31]], (x, y, a) => (x <= a + 1 ? L(RED) : hs(x >> 2, y >> 2) < 6 ? mix(RED, 0.88) : RED));
+      // the open flap
+      shape(c, [[18, 10], [18, 10], [24, 31], [13, 31]], flat(HOLE));
+      c.line(18, 10, 12, 31, RD);
+      c.line(18, 9, 25, 31, RD);
+      shape(c, [[19, 12], [19, 12], [27, 24], [24, 28]], flat(mix(RED, 0.8)));
+      c.set(19, 28, mix(LIT2, 0.7)); // an ember inside
+      // patches and a seam
+      c.rect(8, 24, 10, 26, hex('#8a7a52'));
+      c.set(9, 25, RD);
+      c.rect(36, 18, 38, 20, hex('#5e5a4a'));
+      c.line(19, 4, 37, 6, L(RED));
+      c.row(31, 4, 45, RD);
+    },
+    (c) => {
+      const rope = hex('#8a7a52');
+      c.line(6, 26, 1, 31, rope);
+      c.line(41, 16, 46, 26, rope);
+      c.line(46, 26, 46, 30, rope);
+      c.rect(1, 31, 1, 32, WD);
+      c.rect(46, 30, 46, 32, WD);
+    }
+  );
+
+  sp('market-stall', 48, 44, (c) => {
+    const RED = hex('#9c2f2a');
+    // posts and the back cloth
+    c.rect(5, 12, 6, 42, W);
+    c.rect(41, 12, 42, 42, W);
+    c.col(5, 12, 42, WL);
+    c.rect(7, 14, 40, 26, hex('#2b2430'));
+    // hanging from the rail: a string of onions, a lantern
+    c.row(15, 7, 40, WD);
+    c.col(12, 16, 17, hex('#8a7a52'));
+    c.rect(11, 18, 13, 19, hex('#b98a4a'));
+    c.rect(11, 21, 13, 22, hex('#b98a4a'));
+    c.set(12, 20, hex('#8a7a52'));
+    c.col(34, 16, 17, C.ironDark);
+    c.rect(33, 18, 35, 21, C.ironDark);
+    c.rect(34, 19, 34, 20, LIT);
+    // the awning: stripes, a scalloped hem
+    for (let x = 2; x <= 45; x++) {
+      const col = ((x - 2) >> 2) % 2 ? CANVAS : RED;
+      const top = x < 4 ? 6 - (x - 2) + 1 : x > 43 ? 5 + (x - 43) : 4;
+      c.col(x, top, 11, col);
+      c.set(x, top, L(col));
+      c.set(x, 11, D(col));
+      if ((x - 2) % 4 === 1 || (x - 2) % 4 === 2) c.col(x, 12, 13, col);
+    }
+    c.rect(22, 8, 24, 9, hex('#8a7a52')); // a patch
+    // the counter and what lies on it
+    c.rect(3, 27, 44, 29, WL);
+    c.row(29, 3, 44, WD);
+    shape(c, box4(5, 30, 42, 42), planksV(W, 5));
+    c.row(30, 5, 42, D(WD));
+    const heap = (x0, x1, y, col) => {
+      for (let x = x0; x <= x1; x += 2) {
+        c.rect(x, y, x + 1, y + 1, col);
+        c.set(x, y, L(col));
+      }
+      for (let x = x0 + 1; x < x1 - 1; x += 2) {
+        c.rect(x, y - 2, x + 1, y - 1, col);
+        c.set(x, y - 2, L(col));
+      }
+    };
+    heap(7, 14, 25, hex('#a8382e'));
+    heap(17, 22, 25, hex('#5f7f3e'));
+    c.rect(26, 24, 31, 26, hex('#a87a3e'));
+    c.row(24, 27, 30, hex('#c79a56'));
+    c.rect(34, 23, 39, 26, hex('#8a7a52'));
+    c.row(23, 34, 39, hex('#c8a548'));
+    c.set(36, 22, hex('#c8a548'));
+    // a crate and scales' weight below
+    c.rect(9, 34, 18, 41, WL);
+    c.frame(9, 34, 18, 41, WD);
+    c.line(10, 35, 17, 40, WD);
+    c.rect(30, 37, 37, 41, hex('#8a7a52'));
+    c.row(37, 31, 36, hex('#a8955f'));
+    c.set(33, 36, hex('#6f6040'));
+  });
+
+  sp(
+    'well',
+    34,
+    42,
+    (c) => {
+      // posts and the little roof
+      c.rect(7, 9, 8, 27, W);
+      c.rect(25, 9, 26, 27, W);
+      c.col(7, 9, 27, WL);
+      shape(c, [[14, 2], [19, 2], [31, 10], [2, 10]], tiles(SHINGLE, 2));
+      c.line(14, 2, 2, 10, L(SHINGLE));
+      c.row(2, 14, 19, L(SHINGLE));
+      c.row(10, 2, 31, D(D(SHINGLE)));
+      // the windlass and its crank
+      c.rect(9, 15, 24, 16, WL);
+      c.row(16, 9, 24, WD);
+      c.rect(14, 14, 19, 17, hex('#8a7a52'));
+      c.col(15, 14, 17, hex('#6f6040'));
+      c.col(17, 14, 17, hex('#6f6040'));
+      c.row(15, 27, 29, C.iron);
+      c.col(29, 15, 19, C.iron);
+      c.row(19, 29, 30, C.ironDark);
+      // the stone ring
+      shape(c, box4(4, 28, 29, 40), round(ST, 4, 29, 5, 4));
+      c.rect(3, 26, 30, 28, STL);
+      c.row(28, 3, 30, STD);
+      c.rect(8, 26, 25, 26, HOLE);
+      c.row(27, 6, 27, ST);
+      moss(c, 4, 40, 14, 3);
+      moss(c, 20, 40, 29, 6);
+      moss(c, 4, 28, 9, 1);
+      crack(c, 22, 30, 6, STD, 2);
+    },
+    (c) => {
+      // rope and bucket
+      c.col(16, 18, 20, hex('#8a7a52'));
+      c.rect(14, 21, 19, 25, W);
+      c.row(21, 14, 19, C.iron);
+      c.row(24, 14, 19, C.iron);
+      c.col(14, 21, 25, WL);
+      c.frame(13, 20, 20, 26, K);
+      c.rect(14, 21, 19, 25, W);
+      c.row(22, 14, 19, C.iron);
+      c.row(25, 14, 19, C.ironDark);
+      c.col(14, 21, 25, WL);
+      c.set(15, 20, hex('#8a7a52'));
+      c.set(18, 20, hex('#8a7a52'));
+    }
+  );
+
+  sp(
+    'mine-entrance',
+    58,
+    42,
+    (c) => {
+      const R = hex('#6a6670'),
+        RD = hex('#494650'),
+        RL = hex('#8b8790');
+      shape(c, [[2, 40], [4, 28], [9, 18], [16, 10], [26, 4], [36, 3], [45, 8], [51, 17], [54, 28], [55, 40]], (x, y, a, b) => {
+        if (x <= a + 1 || (y < 12 && x < 30)) return RL;
+        if (x >= b - 3) return RD;
+        const h = hs((x + y) >> 2, (y * 2 - x) >> 3);
+        return h < 22 ? RD : h > 78 ? RL : R;
+      });
+      // the mouth, timbered
+      c.rect(17, 14, 40, 40, HOLE);
+      c.rect(15, 13, 18, 40, W);
+      c.col(15, 13, 40, WL);
+      c.rect(39, 13, 42, 40, W);
+      c.col(42, 13, 40, WD);
+      c.rect(13, 10, 44, 13, WL);
+      c.row(13, 13, 44, WD);
+      c.row(10, 13, 44, WP);
+      c.col(20, 10, 13, WD);
+      c.col(36, 10, 13, WD);
+      c.line(19, 18, 23, 14, W);
+      c.line(38, 18, 34, 14, W);
+      // deeper timbers, fainter
+      c.rect(22, 20, 23, 36, mix(W, 0.5));
+      c.rect(34, 20, 35, 36, mix(W, 0.5));
+      c.row(20, 22, 35, mix(W, 0.5));
+      // the rails run out towards us
+      c.line(26, 33, 22, 40, C.steel);
+      c.line(31, 33, 35, 40, C.steel);
+      c.row(35, 25, 32, WD);
+      c.row(38, 23, 34, WD);
+      // a lantern on the post, boards nailed across one side, rubble
+      c.rect(11, 17, 13, 21, C.ironDark);
+      c.rect(12, 18, 12, 20, LIT);
+      c.row(16, 11, 14, C.ironDark);
+      c.rect(46, 36, 50, 40, R);
+      c.row(36, 46, 49, RL);
+      c.rect(6, 37, 9, 40, RD);
+      c.row(37, 6, 8, R);
+      moss(c, 2, 40, 14, 4);
+      moss(c, 44, 40, 55, 9);
+      moss(c, 20, 6, 34, 2);
+    },
+    (c) => {
+      c.set(10, 19, mix(LIT, 0.8));
+      c.set(14, 19, mix(LIT, 0.8));
+    }
+  );
+
+  sp('bridge', 88, 32, (c) => {
+    const top = (x) => Math.round(17 - 7 * Math.sin((Math.PI * (x - 3)) / 81)); // the hump of the deck
+    // stone footings at both banks
+    shape(c, box4(2, 18, 10, 30), stone(ST, 5, 3));
+    shape(c, box4(77, 18, 85, 30), stone(ST, 5, 3));
+    c.col(2, 18, 30, STL);
+    // trestles
+    for (const x of [26, 43, 60]) {
+      c.rect(x, top(x) + 3, x + 1, 30, W);
+      c.col(x, top(x) + 3, 30, WL);
+    }
+    c.line(27, 28, 43, 16, WD);
+    c.line(44, 16, 60, 28, WD);
+    c.line(27, 16, 43, 28, WD);
+    c.line(44, 28, 60, 16, WD);
+    // deck
+    for (let x = 3; x <= 84; x++) {
+      const y = top(x);
+      c.set(x, y, WP);
+      c.set(x, y + 1, x % 4 === 0 ? WD : WL);
+      c.set(x, y + 2, x % 4 === 0 ? WD : W);
+      c.set(x, y + 3, WD);
+    }
+    // a plank gone, one hanging
+    c.clear(51, top(51));
+    c.clear(52, top(52));
+    c.clear(51, top(51) + 1);
+    c.clear(52, top(52) + 1);
+    c.set(53, top(53) + 4, W);
+    c.set(53, top(53) + 5, W);
+    // railing
+    for (let x = 4; x <= 84; x += 8) {
+      c.col(x, top(x) - 8, top(x) - 1, W);
+      c.set(x, top(x) - 9, WL);
+    }
+    for (let x = 4; x <= 84; x++) {
+      if (x > 60 && x < 68) continue; // a broken stretch
+      c.set(x, top(x) - 7, WL);
+      if (x < 36 || x > 44) c.set(x, top(x) - 4, W);
+    }
+    c.line(60, top(60) - 7, 63, top(63) - 3, WL);
+    moss(c, 2, 30, 10, 2);
+    moss(c, 77, 30, 85, 5);
+    moss(c, 2, 18, 8, 4);
+  });
+
+  /* ================= ruins ================= */
+  const MARBLE = hex('#b3b0a8'),
+    MARD = hex('#807d78'),
+    MARL = hex('#d6d2c6');
+  const flute = (x0, x1) => (x, y) => {
+    const k = x - x0,
+      n = x1 - x0;
+    if (k === 0) return MARL;
+    if (k >= n - 1) return MARD;
+    return k % 2 ? (k > n / 2 ? MARD : mix(MARBLE, 0.86)) : k > n / 2 ? MARBLE : MARL;
+  };
+  sp('pillar', 18, 52, (c) => {
+    shape(c, box4(5, 9, 12, 44), flute(5, 12));
+    // capital with scrolls
+    c.rect(2, 2, 15, 4, MARBLE);
+    c.row(2, 2, 15, MARL);
+    c.rect(2, 5, 4, 7, MARBLE);
+    c.rect(13, 5, 15, 7, MARD);
+    c.set(3, 6, MARD);
+    c.set(14, 6, STD);
+    c.rect(4, 5, 13, 6, MARBLE);
+    c.rect(4, 7, 13, 8, MARD);
+    c.row(7, 5, 9, MARBLE);
+    // base
+    c.rect(4, 44, 13, 45, MARBLE);
+    c.row(44, 4, 9, MARL);
+    c.rect(3, 46, 14, 47, MARD);
+    c.rect(2, 48, 15, 50, MARBLE);
+    c.row(48, 2, 15, MARL);
+    c.rect(13, 49, 15, 50, MARD);
+    // drum joints, a crack, moss
+    c.row(20, 5, 12, MARD);
+    c.row(32, 5, 12, MARD);
+    crack(c, 9, 21, 8, STD, 3);
+    c.clear(15, 2);
+    c.clear(15, 3);
+    moss(c, 2, 50, 8, 3);
+    moss(c, 5, 44, 8, 6);
+  });
+
+  sp('pillar-broken', 30, 30, (c) => {
+    // the stump, broken off aslant
+    shape(c, [[5, 12], [8, 9], [10, 13], [12, 15], [12, 22], [5, 22]], flute(5, 12));
+    c.set(8, 9, MARL);
+    c.line(8, 10, 12, 15, MARD);
+    c.rect(4, 22, 13, 23, MARBLE);
+    c.row(22, 4, 9, MARL);
+    c.rect(3, 24, 14, 25, MARD);
+    c.rect(2, 26, 15, 28, MARBLE);
+    c.row(26, 2, 15, MARL);
+    c.rect(13, 27, 15, 28, MARD);
+    // a fallen drum lying beside it
+    for (let y = 21; y <= 28; y++) {
+      const col = y === 21 ? MARL : y >= 27 ? MARD : (y - 21) % 2 ? mix(MARBLE, 0.86) : MARBLE;
+      c.row(y, 18, 26, col);
+    }
+    c.oval(24, 21, 28, 28, MARD);
+    c.oval(25, 22, 27, 27, mix(MARD, 0.8));
+    c.col(18, 22, 27, MARL);
+    c.clear(18, 21);
+    c.clear(18, 28);
+    // chips
+    c.rect(15, 27, 16, 28, MARBLE);
+    c.set(21, 19, 0);
+    c.rect(1, 28, 1, 28, MARD);
+    crack(c, 9, 16, 5, STD, 2);
+    moss(c, 2, 28, 9, 3);
+    moss(c, 18, 28, 24, 5);
+    moss(c, 19, 21, 23, 2);
+    // ivy on the stump
+    for (const [x, y] of [[6, 13], [6, 15], [7, 16], [6, 18], [5, 20], [7, 20]]) c.set(x, y, C.leafLight);
+    for (const [x, y] of [[5, 14], [6, 16], [6, 19], [5, 21]]) c.set(x, y, C.leaf);
+  });
+
   /*END*/
   return S;
 };

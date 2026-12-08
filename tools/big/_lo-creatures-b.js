@@ -948,6 +948,7 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
       w,
       h,
       draw(c) {
+        prep(c);
         const x0 = 1 + tl,
           x1 = x0 + L - 1,
           yb = 1 + up,
@@ -1071,8 +1072,8 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
       L = lite(G);
     c.oval(2, 1, 15, 11, G); // the great skull
     c.poly([[3, 8], [14, 8], [11, 15], [6, 15]], G);
-    c.poly([[4, 7], [7, 8], [8, 11], [6, 12], [4, 10]], K); // the eyes
-    c.poly([[13, 7], [10, 8], [9, 11], [11, 12], [13, 10]], K);
+    c.poly([[4, 7], [7, 8], [7, 10], [6, 11], [4, 9]], K); // the eyes
+    c.poly([[13, 7], [10, 8], [10, 10], [11, 11], [13, 9]], K);
     c.pts([[5, 8], [12, 8]], hex('#5d7f8c'));
     c.pts([[8, 13], [9, 13]], vd(G)); // two slits for a nose
     c.row(14, 8, 9, D);
@@ -1309,10 +1310,10 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     steed('pegasus', hex('#d6d2c6'), hex('#9aa4b0'), {
       up: 19,
       behind({ c, x1, yb }) {
-        feathers(c, x1 - 3, yb + 1, true);
+        feathers(c, x1 - 7, yb + 1, true);
       },
       after({ c, x1, yb }) {
-        feathers(c, x1 - 8, yb + 5);
+        feathers(c, x1 - 12, yb + 4);
       },
     });
   }
@@ -1332,9 +1333,11 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     c.poly([[20, 24], [18, 32], [19, 38], [21, 38], [21, 24]], O);
     c.pts([[11, 38], [12, 36], [19, 38]], Y);
     c.line(16, 29, 13, 34, O);
+    c.oval(16, 11, 27, 27, RD);
     c.oval(17, 12, 26, 26, R); // the body
     c.oval(19, 15, 24, 24, O);
     c.oval(20, 18, 23, 23, Y);
+    c.oval(17, 5, 26, 14, RD);
     c.oval(18, 6, 25, 13, R); // the head
     c.poly([[20, 6], [18, 1], [21, 4], [21, 6]], O); // the crest
     c.col(21, 2, 5, Y);
@@ -1355,7 +1358,7 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     const G = hex('#3f6a5a'),
       D = dark(G),
       P = hex('#a8b08a'),
-      F = hex('#2e5658');
+      F = hex('#7a9a6a');
     back(c, (t) => {
       for (const [x, y] of [[9, 26], [13, 24], [17, 26], [27, 24], [31, 22], [35, 24], [44, 26], [43, 20], [45, 14]]) t.poly([[x - 2, y + 3], [x - 1, y - 2], [x + 2, y + 3]], F);
     });
@@ -1382,7 +1385,8 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     c.set(59, 6, vd(G));
     c.poly([[49, 4], [45, 1], [47, 6]], F); // fins behind the head
     c.poly([[48, 7], [44, 6], [47, 10]], F);
-    fleck(c, 4, 12, 56, 34, G, D, 6, 3);
+    fleck(c, 4, 12, 56, 34, G, D, 14, 3);
+    over(c, 1, lite(G), G, 6, 38);
     dots(c, [[12, 24], [30, 22], [49, 5], [45, 18]], lite(G), G);
     // the water
     for (let x = 0; x < 62; x++) {
