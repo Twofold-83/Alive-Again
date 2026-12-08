@@ -2,7 +2,7 @@
  * and each of the two after someone used it.
  *
  *   openSpriteEditor({ from, edit, onSave(assetId) })
- *     from   { name, slug, cat, base, urls: { '': url, side, used, sideUsed } }   a thing to start from (a library
+ *     from   { name, slug, cat, base, urls: { '': url, side, used, sideUsed }, sizes }   a thing to start from (a library
  *            sprite, or the story's own); nothing: a new object
  *     edit   one of my own objects (see catalog.js OWN), to change it
  *
@@ -165,10 +165,47 @@ export function forgetOwn(id) {
   keepOwn();
 }
 
-/** A picture as pixels (at most 64 x 64): { w, h, px: ['#rrggbb' or null, ...] }, or null if it cannot be loaded. */
-async function readPixels(src) {
+/** A picture as pixels (at most 64 x 64): { w, h, px: ['#rrggbb' or null, ...] }, or null if it cannot be loaded.
+ *  want: its width on the stage in doll pixels, where the picture is drawn finer than that (2 x 2 picture pixels to
+ *  a doll pixel): it is read back a doll pixel to a pixel, each the colour most of its picture pixels have. */
+async function readPixels(src, want) {
   const im = await loadImage(src);
   if (!im) return null;
+  const f = want && im.naturalWidth > want && im.naturalWidth % want === 0 ? im.naturalWidth / want : 1;
+  if (f > 1) {
+    const W = im.naturalWidth,
+      H = im.naturalHeight,
+      cv = Object.assign(document.createElement('canvas'), { width: W, height: H }),
+      g = cv.getContext('2d');
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, W, H).data,
+      w = Math.min(64, W / f),
+      hh = Math.min(64, Math.floor(H / f)),
+      px = [];
+    for (let y = 0; y < hh; y++)
+      for (let x = 0; x < w; x++) {
+        const seen = new Map();
+        for (let j = 0; j < f; j++)
+          for (let i = 0; i < f; i++) {
+            const k = ((y * f + j) * W + x * f + i) * 4;
+            if (d[k + 3] < 128) continue;
+            const c = '#' + [0, 1, 2].map((q) => d[k + q].toString(16).padStart(2, '0')).join('');
+            seen.set(c, (seen.get(c) || 0) + 1);
+          }
+        /* the colour most of the block has; between equals the darker, so a fine dark line is kept */
+        let best = null,
+          n = 0,
+          lum = 0;
+        for (const [c, m] of seen) {
+          const l = parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 16) * 0.59 + parseInt(c.slice(5, 7), 16) * 0.11;
+          if (m > n || (m === n && l < lum)) [best, n, lum] = [c, m, l];
+        }
+        let drawn = 0;
+        for (const m of seen.values()) drawn += m;
+        px.push(drawn * 2 >= f * f ? best : null);
+      }
+    return { w, h: hh, px };
+  }
   const w = Math.min(64, im.naturalWidth),
     hh = Math.min(64, im.naturalHeight),
     cv = Object.assign(document.createElement('canvas'), { width: w, height: hh }),
@@ -591,7 +628,8 @@ export async function openSpriteEditor(o = {}) {
   const urls = o.edit ? o.edit.pics : o.from ? o.from.urls : {};
   E.base = (o.edit ? o.edit.base : o.from && o.from.base) || 'front';
   E.name = o.edit ? o.edit.name : o.from ? o.from.name : '';
-  for (const k of VIEWS) E.pics[k] = (urls[k] && (await readPixels(urls[k]))) || blank();
+  const sizes = (o.from && o.from.sizes) || {};
+  for (const k of VIEWS) E.pics[k] = (urls[k] && (await readPixels(urls[k], sizes[k]))) || blank();
   /* an empty picture starts at the size of the main one */
   for (const k of VIEWS.slice(1)) if (!E.pics[k].px.some(Boolean)) E.pics[k] = blank(E.pics[''].w, E.pics[''].h);
   E.max = o.from || o.edit ? 64 : NEW_MAX;

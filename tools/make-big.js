@@ -10,7 +10,9 @@
  *   doubled    a creature or a large thing not yet drawn afresh: the 16 x 16 picture, doubled with Scale2x
  *   as it is   tiles and effects, and middling things; small things (a key, a cup) are shown a little smaller
  *
- * Every item in index.json gets w and h: its size on the stage in doll pixels.
+ * Every item in index.json gets w and h: its size on the stage in doll pixels. A definition with res: 2 is drawn
+ * twice as fine (tools/big/haunts): its PNGs have 2 x 2 picture pixels to a doll pixel, and the game shows them at
+ * their size on the stage all the same (core/picture.js sizes a picture by w, not by its pixels).
  *
  *   node tools/make-big.js --only=furniture --out=/some/dir
  *                                     draws just tools/big/furniture.js into that folder (the PNGs and a
@@ -70,9 +72,11 @@ for (const f of fs.readdirSync(path.join(__dirname, 'big')).sort()) {
     where.set(slug, d.cat);
   }
 }
-/** Draw a sprite; returns its canvas. */
+/** Draw a sprite; returns its canvas (d.res times its size on the stage, c.res says so). */
 function paint(slug, d) {
-  const c = kit.canvas(d.w, d.h);
+  const R = d.res || 1,
+    c = kit.canvas(d.w * R, d.h * R);
+  c.res = R;
   const r = d.draw(c);
   if (r !== false) {
     if (d.shade !== false) c.shade();
@@ -108,7 +112,8 @@ function paintViews(slug, d, base) {
     } else {
       c = paint(`${slug} (${key})`, { ...v, file: d.viewsFile || d.file });
     }
-    if (c.w > 64 || c.h > 64) throw new Error(`${slug}: view ${key} is larger than 64 x 64`);
+    const R = c.res || 1;
+    if (c.w > 64 * R || c.h > 64 * R) throw new Error(`${slug}: view ${key} is larger than 64 x 64 doll pixels`);
     out[key] = src[key] = c;
   }
   return out;
@@ -159,7 +164,7 @@ if (only) {
     sizes[slug] = { w: d.w, h: d.h };
     for (const [key, c] of Object.entries(paintViews(slug, d, base))) {
       fs.writeFileSync(path.join(outDir, slug + VIEW_FILE[key] + '.png'), kit.png(c.w, c.h, c.px));
-      sizes[slug + VIEW_FILE[key]] = { w: c.w, h: c.h };
+      sizes[slug + VIEW_FILE[key]] = { w: c.w / (c.res || 1), h: c.h / (c.res || 1) };
     }
   }
   fs.writeFileSync(path.join(outDir, 'sizes.json'), JSON.stringify(sizes));
@@ -212,6 +217,8 @@ for (const cat of index.categories)
       it.w = d.w;
       it.h = d.h;
       it.art = 'big';
+      if (base.res > 1) it.res = base.res;
+      else delete it.res;
       /* its other pictures: turned a quarter, used, and used seen from the side */
       delete it.v;
       delete it.base;
@@ -220,7 +227,7 @@ for (const cat of index.categories)
       delete it.long;
       for (const [key, c] of Object.entries(paintViews(it.slug, d, base))) {
         fs.writeFileSync(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), kit.png(c.w, c.h, c.px));
-        (it.v ||= {})[key] = [c.w, c.h];
+        (it.v ||= {})[key] = [c.w / (c.res || 1), c.h / (c.res || 1)];
         nViews++;
       }
       if (it.v && d.views.base === 'side') it.base = 'side';
@@ -229,6 +236,7 @@ for (const cat of index.categories)
       continue;
     }
     delete it.art;
+    delete it.res;
     const im = kit.readPng(fs.readFileSync(file));
     const double = cat.group === 'char' || (cat.group === 'thing' && (BIG_CATS.has(cat.id) || BIG_NAMES.test(it.name)));
     if (double) {

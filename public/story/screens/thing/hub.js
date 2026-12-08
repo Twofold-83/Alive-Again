@@ -198,8 +198,9 @@ async function editDrawing(kit) {
   if (mine) return openSpriteEditor({ edit: mine, onSave: swap });
   if (isDoll(sel.asset)) return openSpriteEditor({ from: { name: title(sel), urls: { '': await dollDataUrl(sel.asset, sel.feel) } }, onSave: swap });
   const all = picturesOf(kit.code, sel.asset),
-    urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url]));
+    urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url])),
+    sizes = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.w])); // a picture may be drawn finer than the stage
   const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
     cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
-  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
+  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls, sizes }, onSave: swap });
 }

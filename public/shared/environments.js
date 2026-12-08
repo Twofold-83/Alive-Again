@@ -14,6 +14,9 @@
  */
 import { ordinaryFits } from './ordinary-fits.js';
 
+/** The kinds of things every haunted setting has (tools/big/haunts/index.js), in the order they are offered. */
+const HAUNT_KINDS = ['seating', 'bedroom', 'dining', 'storage', 'office', 'appliances', 'bathroom', 'entryway', 'lighting', 'patio'];
+
 export const ENVIRONMENTS = [
   {
     id: 'victorian',
@@ -273,6 +276,21 @@ export const ENVIRONMENTS = [
     beings: { apparitions: /legs|tentacle|eyes|hands|mannequin|faceless|masked|twins/, cast: /ringmaster|acrobat|juggler|strongman/ },
     rooms: ['surreal', 'dreamscape', 'weird', 'theatre', 'carnival'],
   },
+  /* the ten haunted settings: furniture and fixtures in the mood of the horror films of the 1970s and 1980s, ten
+     kinds of things each, twenty of a kind (tools/big/haunts/). plain: shown one kind at a time; they have no people
+     of their own, and their rooms are borrowed from the settings they resemble. */
+  ...[
+    ['lakecamp', 'Lakeside camp', ['cabin', 'deadwood', 'marsh', 'seashore', 'bathroom', 'kitchen']],
+    ['ashtown', 'Ash town', ['nightstreet', 'street', 'hotel', 'hospital', 'alley', 'apartment', 'shop']],
+    ['culdesac', 'Cul-de-sac dream', ['suburban', 'modern', 'childroom', 'basement', 'factory', 'nightmare']],
+    ['rowhouse', 'Fog rowhouse', ['victorian', 'oldhouse', 'attic', 'crackplaster', 'parlour', 'hall']],
+    ['farmhouse', 'Backroad farmhouse', ['rural', 'barn', 'cornfield', 'kitchen', 'cottage', 'horror']],
+    ['october', 'October 31st', ['suburban', 'modern', 'kitchen', 'gardenwall', 'nightstreet', 'cornfield']],
+    ['outpost', 'Arctic outpost', ['snow', 'snowwood', 'lab', 'scifi', 'electronics', 'factory']],
+    ['backwoods', 'Backwoods cabin', ['cabin', 'cellar', 'deadwood', 'snowwood', 'basement']],
+    ['minetug', 'Mining tug', ['scifi', 'lab', 'factory', 'electronics', 'sewer', 'mineshaft']],
+    ['fogharbour', 'Fog harbour', ['seashore', 'shipwreck', 'village', 'cottage', 'nightstreet', 'shop']],
+  ].map(([id, name, rooms]) => ({ id, name, plain: true, cats: HAUNT_KINDS.map((k) => id + '-' + k), rooms })),
   /* the everyday: a thousand ordinary things that belong to no setting in particular (each also shows under the
      settings it fits, see ordinary-fits.js). plain: it has no people or rooms of its own. */
   {

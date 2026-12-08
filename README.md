@@ -95,7 +95,7 @@ choice → narrower choices.
 
 | Choice | What it does |
 | --- | --- |
-| Add something | The library by **Environment** (hospital, school, attic, street … and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
+| Add something | The library by **Environment** (hospital, school, attic, street …, ten haunted settings of 200 things each, and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
 | Someone speaks | A line for any character. |
 | Move or animate | Pose a character (head, arms, legs, a feeling), glide, record a path (up to 10 seconds per step), walk to the hero, enter from outside the screen, jump, tremble. Different things move together; one thing's moves follow each other. |
 | Narrate | One narration per step. |
@@ -464,7 +464,9 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   and its horrors (furniture, doors, kitchen, bathroom, attic, yard, graveyard, the occult, mad science,
   old machines, small finds, apparitions, and 233 ready-made people in the look of the paper dolls).
   Older 16 x 16 icons that do not belong in a house are no longer offered; their files remain for old
-  stories, the menus' own icons and the Dungeon mode.
+  stories, the menus' own icons and the Dungeon mode. The ten haunted settings are drawn twice as fine — 2 x 2
+  picture pixels to a doll pixel — and shown at the same size (a picture is sized by its `w` in `index.json`, not
+  by its pixels; see "The haunted settings" below).
 - **Everything is built on the stage.** There is no separate Build scene: "Build this room" lays walls and floor
   in one press, paints tiles by hand on the stage, and saves rooms for every story. Any thing can be made solid
   and has a base point (`baseOf` in `public/shared/scene-model.js`): a strip of floor that decides what it is
@@ -479,8 +481,10 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
 - **Environments.** Things, beings and rooms are grouped by setting (`public/shared/environments.js`): Victorian,
   Modern home, Apartment complex, Child's room, Attic, Basement, Toilet, Cottage, Garden, School, Hospital,
   Electronics, Street, Urban, Horror, Graveyard, Dream world, Weird, Castle and dungeon, Wild places, Apocalypse,
-  Suburban, Village, Rural, Medieval, Gothic, Apothecary, Old time, 1920's, Hell, Nightmare, Surreal. "Add
-  something" offers Environment, Objects and Beings; every setting has rooms of its own (81 room themes).
+  Suburban, Village, Rural, Medieval, Gothic, Apothecary, Old time, 1920's, Hell, Nightmare, Surreal, and the ten
+  haunted settings (Lakeside camp, Ash town, Cul-de-sac dream, Fog rowhouse, Backroad farmhouse, October 31st,
+  Arctic outpost, Backwoods cabin, Mining tug, Fog harbour). "Add something" offers Environment, Objects and
+  Beings; every setting has rooms of its own (81 room themes).
 - **Large things.** Each of the newer settings has things three tiles wide and two high — cars, trucks, wagons, a
   streetcar, a tank, a stagecoach, a pipe organ — with their four pictures like everything else. The sprite editor
   makes objects of that size too.
@@ -752,7 +756,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue) on shared
+prep, sets, closeup, ordinary, haunts, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
@@ -785,6 +789,32 @@ picture shows, where it fits — checked by `node tools/check-ordinary.js`) and 
 small and living things as pixel art written in text, boxy things from shapes; `FABLE.md` is the brief).
 `node tools/sheet-ordinary.js <files> <out.png>` makes a contact sheet of work in progress, `node tools/make-big.js`
 builds the PNGs, and `node tools/big/ordinary/fits.js` writes where each thing belongs.
+
+## The haunted settings
+
+Ten settings in the mood of the horror films of the 1970s and 1980s — Lakeside camp, Ash town, Cul-de-sac dream,
+Fog rowhouse, Backroad farmhouse, October 31st, Arctic outpost, Backwoods cabin, Mining tug and Fog harbour — each
+with the same ten kinds (seating, bedroom, dining, storage, office, appliances, bathroom, entryway, lighting and
+climate, patio) of twenty things: 2,000 things, each with the four pictures. They are found under their setting,
+one kind at a time (`plain` in `public/shared/environments.js`; their rooms are borrowed from the settings they
+resemble), and by search. Every name is different from every other in the library, and no two pictures are alike.
+
+They are drawn twice as fine as the rest of the library: 2 x 2 picture pixels to a doll pixel (`res: 2` in
+`index.json`; `w`, `h` and `v` stay in doll pixels, so a thing takes the same room on the stage). The sprite editor
+reads such a picture back a doll pixel to a pixel.
+
+Nothing is drawn by hand: in `tools/big/haunts/` **engines** (`eng-*.js`: sofas, chairs, tables, cases and
+cabinets, beds, baths, lamps and the rest) draw a thing from its parameters, and each setting's **plan**
+(`plan-<setting>.js`) is one line per thing: kind, slug, engine, parameters, and its words (the first words are its
+name, "orange vinyl lounge sofa", the rest are found by search). `_kit.js` has the materials and their patterns,
+the wear that tells the settings apart (ash, frost, rust, salt, glowing fog …), story details (boards, chains,
+icicles, a bloody hand) and the small things that stand on a top; `_hi.js` is the finer canvas — shapes land on
+whole doll pixels, while patterns, seams, highlights, wear and small things are drawn in picture pixels, and the
+stair-steps of the outline are rounded. To change a thing, change its line; to change a whole kind, its engine.
+
+    node tools/sheet-haunts.js <settings regex> <kinds regex> /tmp/x.png [scale] [width]   # a contact sheet
+    HAUNTS_RES=1 node tools/sheet-haunts.js …     # the same, at the stage's own grain, to compare
+    node tools/make-big.js                         # build public/px/ and index.json
 
 `docs/ART-QUEUE.md` lists the art still waiting to be drawn or redrawn; `CLAUDE.md` is the short guide for whoever
 works on the code next.
