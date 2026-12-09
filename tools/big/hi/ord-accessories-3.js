@@ -1847,5 +1847,827 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- blank name badge ---------- */
+  {
+    const W = [hex('#7c7a78'), hex('#a8a59c'), hex('#cfcbbd'), C.white, hex('#f4f1e6')],
+      SCR = [hex('#55535e'), hex('#7a7882'), hex('#a09ea6')],
+      CL = ramp(hex('#74757c'), 0.2);
+    // the badge with its top left corner at x, y
+    const badge = (c, x, y) => {
+      c.rect(x, y, x + 19, y + 12, W[2]);
+      for (const [i, j] of [[0, 0], [19, 0], [0, 12], [19, 12]]) c.clear(x + i, y + j);
+      c.row(y, x + 1, x + 18, W[4]);
+      c.col(x, y + 1, y + 11, W[4]);
+      c.row(y + 12, x + 1, x + 18, W[0]);
+      c.col(x + 19, y + 1, y + 11, W[1]);
+      c.rect(x + 1, y + 1, x + 18, y + 2, W[3]);
+      // the window for the name: the card in it, the name scratched out
+      c.rect(x + 2, y + 4, x + 17, y + 10, W[3]);
+      c.frame(x + 2, y + 4, x + 17, y + 10, W[1]);
+      c.row(y + 4, x + 2, x + 17, W[0]);
+      for (let i = 0; i < 12; i++) {
+        c.set(x + 4 + i, y + 6 + (i % 3 === 1 ? 1 : 0), SCR[i % 4 === 0 ? 0 : 1]);
+        c.set(x + 4 + i, y + 8 - (i % 4 === 2 ? 1 : 0), SCR[i % 3 === 0 ? 0 : 1]);
+      }
+      c.line(x + 4, y + 9, x + 9, y + 5, SCR[0]);
+      c.line(x + 10, y + 9, x + 15, y + 5, SCR[0]);
+      dots(c, SCR[2], [x + 3, y + 7], [x + 16, y + 7], [x + 8, y + 9], [x + 14, y + 9]);
+      // a crack across a corner
+      dots(c, W[1], [x + 16, y + 1], [x + 17, y + 2], [x + 18, y + 3]);
+    };
+    add('name-badge-blank', {
+      res: 4,
+      w: 24,
+      h: 20,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [36, 28],
+      su: [16, 28],
+      f(c, used) {
+        if (!used) {
+          // the head of the safety pin showing over the top
+          c.rect(15, 2, 17, 3, SILVER[2]);
+          c.set(15, 2, SILVER[4]);
+          badge(c, 2, 4);
+        } else {
+          // a scrap of grey cloth, torn, its threads loose
+          c.poly([[4, 4], [12, 2], [20, 4], [30, 3], [33, 9], [31, 16], [33, 22], [25, 25], [16, 23], [8, 25], [2, 20], [4, 12]], CL[2]);
+          relight(c, CL, { hi: 0.85, lite: 0.4 });
+          weave(c, 0, 0, 35, 27, CL, (x, y) => (x + y) % 3 === 0, 1);
+          dots(c, CL[2], [1, 21], [9, 26], [17, 24], [26, 26], [34, 23], [34, 8], [12, 1], [3, 3]);
+          c.line(6, 9, 5, 18, CL[1]);
+          c.line(29, 6, 30, 14, CL[1]);
+          part(c, CL[0], (t) => badge(t, 8, 8));
+          // the pin's bar through the cloth above it
+          c.row(6, 12, 22, SILVER[3]);
+          dots(c, SILVER[4], [12, 6], [13, 6]);
+          dots(c, CL[0], [11, 6], [23, 6]);
+          c.rect(22, 5, 24, 7, SILVER[2]);
+          c.set(22, 5, SILVER[4]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // edge-on: a sliver of plastic, the pin sprung behind it
+          c.rect(6, 4, 7, 16, W[2]);
+          c.col(6, 4, 16, W[4]);
+          c.col(7, 5, 16, W[1]);
+          c.rect(8, 5, 9, 6, SILVER[2]);
+          c.col(10, 5, 15, SILVER[3]);
+          c.rect(8, 14, 10, 15, SILVER[1]);
+          c.set(10, 5, SILVER[4]);
+        } else {
+          // the cloth hanging, the badge standing off it
+          c.poly([[8, 2], [10, 3], [10, 12], [11, 20], [9, 25], [7, 22], [8, 12]], CL[2]);
+          relight(c, CL, { hi: 0.8, lite: 0.3 });
+          weave(c, 0, 0, 15, 27, CL, (x, y) => (x + y) % 3 === 0, 1);
+          c.rect(5, 8, 6, 20, W[2]);
+          c.col(5, 8, 20, W[4]);
+          c.col(6, 9, 20, W[1]);
+          c.row(7, 7, 11, SILVER[3]);
+          c.rect(11, 6, 12, 8, SILVER[2]);
+          c.set(11, 6, SILVER[4]);
+        }
+      },
+    });
+  }
+
+  /* ---------- buttonhole carnation ---------- */
+  {
+    const PET = [hex('#8a8676'), hex('#b0ab98'), hex('#cfcab8'), hex('#e6e2d2'), hex('#f6f3e8')],
+      BRN = [hex('#4a3422'), hex('#6a4c30'), hex('#8a6a44'), hex('#a88a5c'), hex('#c2a676')],
+      ST = [hex('#2e4028'), hex('#4a5e36'), hex('#6a8050')],
+      DRY = [hex('#3a3c24'), hex('#5a5e34'), hex('#787a48')],
+      FERN = [hex('#3c5230'), hex('#5f7a48'), hex('#7e9a60')];
+    // the frilled bloom round cx, cy: layers of pinked petals
+    const bloom = (c, cx, cy, rx, ry, P) => {
+      const t = canvas(c.w, c.h);
+      ell(t, cx, cy, rx, ry, P[2]);
+      // the pinked edge
+      for (let a = 0; a < 24; a++) {
+        const x = Math.round(cx + (rx + 0.6) * Math.cos((a * Math.PI) / 12)),
+          y = Math.round(cy + (ry + 0.6) * Math.sin((a * Math.PI) / 12));
+        if (a % 2) t.set(x, y, P[2]);
+        else t.clear(x, y);
+      }
+      relight(t, P, { hi: 0.7, lite: 0.25, dark: -0.4, deep: -0.85 });
+      // the folds between the petals, a deep heart
+      for (let a = 0; a < 9; a++) {
+        const an = (a * Math.PI * 2) / 9 + 0.4;
+        for (const r of [0.45, 0.75]) {
+          const x = Math.round(cx + rx * r * Math.cos(an + r)),
+            y = Math.round(cy + ry * r * Math.sin(an + r)),
+            k = idx(P, t.get(x, y));
+          if (k > 0) t.set(x, y, P[Math.max(0, k - 2)]);
+          const k2 = idx(P, t.get(x - 1, y - 1));
+          if (k2 >= 0 && r > 0.5) t.set(x - 1, y - 1, P[Math.min(4, k2 + 1)]);
+        }
+      }
+      t.set(Math.round(cx), Math.round(cy), P[0]);
+      t.set(Math.round(cx) + 1, Math.round(cy), P[1]);
+      c.stamp(t, 0, 0);
+    };
+    const frond = (c, x0, y0, x1, y1, F) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let i = 0; i <= n; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / n),
+          y = Math.round(y0 + ((y1 - y0) * i) / n);
+        c.set(x, y, F[1]);
+        if (i % 2 === 0 && i < n) {
+          c.set(x - 1, y, F[2]);
+          c.set(x + 1, y + (x1 > x0 ? -1 : 1), F[0]);
+        }
+      }
+    };
+    add('buttonhole-carnation', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [28, 28],
+      su: [20, 28],
+      f(c, used) {
+        if (!used) {
+          // the sprig of fern behind
+          frond(c, 9, 20, 3, 11, FERN);
+          frond(c, 10, 20, 16, 12, FERN);
+          frond(c, 10, 19, 15, 17, FERN);
+          // the stem, bound with wire
+          c.rect(9, 14, 10, 25, ST[1]);
+          c.col(9, 14, 25, ST[2]);
+          for (let y = 18; y <= 24; y += 2) c.set(y % 4 ? 9 : 10, y, SILVER[3]);
+          c.set(10, 25, ST[0]);
+          // the calyx and the bloom
+          c.poly([[7, 12], [12, 12], [11, 16], [8, 16]], ST[1]);
+          c.col(8, 13, 15, ST[2]);
+          c.col(11, 13, 15, ST[0]);
+          bloom(c, 9.5, 7.5, 6.6, 5.2, PET);
+          // the first brown at the petals' tips
+          dots(c, BRN[3], [15, 10], [13, 12], [4, 11]);
+        } else {
+          // browned and drooping: the stem bowed over, the head hanging
+          frond(c, 7, 20, 3, 13, DRY);
+          frond(c, 8, 21, 13, 17, DRY);
+          tube(c, [[8, 25], [7, 16], [8, 9], [12, 5], [17, 6], [19, 10]], 0.7, 0.7, DRY[1]);
+          over(c, 5, 3, 21, 26, (x, y, p) => (p === DRY[1] && (!c.get(x - 1, y) || !c.get(x, y - 1)) ? DRY[2] : null));
+          for (let y = 16; y <= 24; y += 2) c.set(y % 4 ? 7 : 8, y, SILVER[1]);
+          c.poly([[17, 9], [22, 9], [21, 13], [18, 13]], DRY[1]);
+          c.col(18, 10, 12, DRY[2]);
+          bloom(c, 19.5, 17.5, 5.6, 5.4, BRN);
+          // petals shed beneath it
+          dots(c, BRN[2], [14, 24], [15, 25], [23, 25]);
+          dots(c, BRN[3], [14, 25], [24, 25], [22, 24]);
+          dots(c, BRN[1], [15, 24], [23, 24]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          frond(c, 8, 21, 12, 13, FERN);
+          c.rect(7, 14, 8, 25, ST[1]);
+          c.col(7, 14, 25, ST[2]);
+          for (let y = 17; y <= 24; y += 2) c.set(y % 4 === 1 ? 7 : 8, y, SILVER[3]);
+          dots(c, SILVER[3], [9, 20], [10, 21], [9, 24], [10, 25]);
+          // the calyx long from the side, the bloom a frilled cup on top of it
+          c.poly([[6, 9], [9, 9], [9, 15], [6, 15]], ST[1]);
+          c.col(6, 9, 15, ST[2]);
+          c.col(9, 10, 15, ST[0]);
+          dots(c, ST[0], [7, 11], [8, 13]);
+          bloom(c, 7.5, 6, 5.2, 3.8, PET);
+          dots(c, BRN[3], [12, 7], [3, 8]);
+        } else {
+          frond(c, 6, 21, 10, 15, DRY);
+          tube(c, [[6, 25], [6, 15], [7, 8], [10, 5], [14, 7]], 0.7, 0.7, DRY[1]);
+          over(c, 4, 3, 16, 26, (x, y, p) => (p === DRY[1] && (!c.get(x - 1, y) || !c.get(x, y - 1)) ? DRY[2] : null));
+          for (let y = 16; y <= 24; y += 2) c.set(y % 4 ? 5 : 6, y, SILVER[1]);
+          c.poly([[13, 8], [16, 8], [16, 13], [13, 13]], DRY[1]);
+          c.col(13, 9, 12, DRY[2]);
+          bloom(c, 14.5, 16, 3.8, 4.6, BRN);
+          dots(c, BRN[2], [11, 25], [16, 25]);
+          dots(c, BRN[3], [12, 25]);
+        }
+      },
+      after(c, view, used) {
+        const s = (i) => (i < 2 ? SILVER[4] : used ? SILVER[1] : SILVER[3]);
+        if (view === 'front') wire(c, [[5, 19], [15, 23]], s);
+        else if (view === 'used') wire(c, [[3, 18], [13, 22]], s);
+        else if (view === 'side') wire(c, [[4, 18], [12, 22]], s);
+        else wire(c, [[2, 18], [10, 22]], s);
+      },
+    });
+  }
+
+  /* ---------- tall mantilla comb ---------- */
+  {
+    const T = [hex('#3e2414'), hex('#5e3a20'), hex('#8a5a2e'), hex('#b07a3a'), hex('#d6a45a')],
+      LACE = [hex('#1c1a22'), hex('#2c2a34'), hex('#3e3a48'), hex('#5a5664')];
+    // the comb standing with its left edge at x0, its crest's top at y0
+    const comb = (c, x0, y0) => {
+      const cx = x0 + 8.5;
+      // the tall carved crest, scalloped along the top
+      ell(c, cx, y0 + 7, 8.9, 7.4, T[2]);
+      c.rect(x0, y0 + 7, x0 + 17, y0 + 14, T[2]);
+      for (const x of [x0 + 3, x0 + 8, x0 + 9, x0 + 14]) c.clear(x, y0 + (x === x0 + 3 || x === x0 + 14 ? 1 : 0));
+      // the teeth
+      for (let i = 0; i < 5; i++) c.rect(x0 + i * 4, y0 + 15, x0 + i * 4 + 1, y0 + 22, T[2]);
+      for (let i = 0; i < 5; i++) c.clear(x0 + i * 4 + (i < 2 ? 0 : 1), y0 + 22);
+      relight(c, T, { hi: 0.8, lite: 0.4, dark: -0.3, deep: -0.8 });
+      // the mottle of the shell
+      for (const [x, y] of [[3, 5], [4, 5], [4, 6], [11, 3], [12, 3], [12, 4], [13, 8], [14, 8], [14, 9], [6, 12], [7, 12], [2, 12], [10, 13], [15, 12], [0, 17], [5, 19], [8, 16], [13, 18], [16, 20], [16, 16]]) {
+        const k = idx(T, c.get(x0 + x, y0 + y));
+        if (k > 0) c.set(x0 + x, y0 + y, T[k - 1]);
+      }
+      // the pierced work: a fan of slots and a row of holes, dark
+      for (let a = 0; a < 5; a++) {
+        const an = Math.PI * (1.17 + a * 0.165);
+        for (const r of [3.4, 4.6, 5.8]) c.set(Math.round(cx + r * 1.15 * Math.cos(an)), Math.round(y0 + 10 + r * Math.sin(an)), HOLLOW);
+      }
+      for (let x = x0 + 2; x <= x0 + 15; x += 2) c.set(x + (x > cx ? 1 : 0), y0 + 11, HOLLOW);
+      c.row(y0 + 13, x0 + 1, x0 + 16, T[1]);
+      c.row(y0 + 12, x0 + 1, x0 + 16, T[4]);
+      dots(c, T[4], [x0 + 3, y0 + 3], [x0 + 4, y0 + 2], [x0 + 5, y0 + 2]);
+    };
+    // lace: a net of two dark tones with holes that let what is behind show
+    const laceOn = (c, shape) => {
+      const t = canvas(c.w, c.h);
+      shape(t);
+      for (let y = 0; y < c.h; y++)
+        for (let x = 0; x < c.w; x++) {
+          if (!t.get(x, y)) continue;
+          const edge = !t.get(x - 1, y) || !t.get(x + 1, y) || !t.get(x, y + 1) || !t.get(x, y - 1),
+            m = (x + y * 2) % 4,
+            flower = (x % 6 === 2 && y % 6 === 3) || (x % 6 === 5 && y % 6 === 0);
+          if (edge) c.set(x, y, LACE[2]);
+          else if (flower) c.set(x, y, LACE[3]);
+          else if (m === 0 && c.get(x, y)) continue;
+          else c.set(x, y, m === 0 ? LACE[0] : m === 2 ? LACE[2] : LACE[1]);
+        }
+    };
+    add('hair-comb-mantilla', {
+      res: 3,
+      w: 22,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 9,
+      u: [33, 30],
+      su: [18, 27],
+      f(c, used) {
+        if (!used) comb(c, 2, 2);
+        else {
+          comb(c, 8, 5);
+          // the black lace thrown over the crest and falling at both sides
+          laceOn(c, (t) => {
+            t.poly([[12, 2], [21, 2], [26, 8], [7, 8]], LACE[1]);
+            t.poly([[7, 8], [12, 8], [10, 14], [10, 27], [2, 27], [2, 19], [4, 12]], LACE[1]);
+            t.poly([[21, 8], [26, 8], [29, 12], [31, 19], [31, 27], [23, 27], [23, 14]], LACE[1]);
+            for (let x = 2; x <= 31; x += 2) t.clear(x, 27);
+          });
+        }
+      },
+      s(c, used) {
+        // edge-on: a thin bowed blade
+        const bow = (y) => (y < 8 ? 4 : y < 18 ? 3 : 4);
+        for (let y = 2; y <= 24; y++) {
+          c.set(bow(y), y, y > 16 ? T[2] : T[3]);
+          c.set(bow(y) + 1, y, T[1]);
+        }
+        dots(c, T[4], [4, 3], [4, 5], [3, 10]);
+        c.set(5, 2, null);
+        if (used) {
+          laceOn(c, (t) => {
+            t.poly([[4, 1], [8, 3], [11, 9], [14, 18], [15, 24], [9, 24], [8, 14], [6, 9], [3, 8], [2, 3]], LACE[1]);
+            for (let x = 9; x <= 15; x += 2) t.clear(x, 24);
+          });
+        }
+      },
+    });
+  }
+
+  /* ---------- clip-on braces ---------- */
+  {
+    const M = [hex('#3e1c22'), hex('#52242c'), hex('#6a3038'), hex('#844650')],
+      G = [hex('#5e5e62'), hex('#8a8a8e'), hex('#a8a8a8')],
+      L = ramp(hex('#7a5436'), 0.25),
+      FRAY = hex('#b8b4a6');
+    // a striped elastic strap from one point to another, three pixels wide
+    const strap = (c, x0, y0, x1, y1) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1;
+      for (let i = 0; i <= n; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / n),
+          y = Math.round(y0 + ((y1 - y0) * i) / n);
+        c.set(x - 1, y, M[3]);
+        c.set(x, y, i % 4 === 3 ? G[0] : G[1]);
+        c.set(x + 1, y, M[1]);
+      }
+    };
+    const clip = (c, x, y, up) => {
+      c.rect(x - 1, y, x + 1, y + 3, SILVER[2]);
+      c.col(x - 1, y, y + 3, SILVER[4]);
+      c.col(x + 1, y, y + 3, SILVER[1]);
+      c.set(x, y + (up ? 1 : 2), SILVER[0]);
+      c.row(up ? y : y + 3, x - 1, x + 1, SILVER[3]);
+      dots(c, SILVER[0], [x - 1, up ? y : y + 3], [x + 1, up ? y : y + 3]);
+    };
+    const slide = (c, x, y) => {
+      c.rect(x - 2, y, x + 2, y + 1, SILVER[2]);
+      c.row(y, x - 2, x + 2, SILVER[4]);
+      c.set(x + 2, y + 1, SILVER[0]);
+    };
+    add('braces-clip-on', {
+      res: 3,
+      w: 24,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 12,
+      su: [15, 36],
+      f(c, used) {
+        // the two straps crossing, a leather patch where they meet
+        strap(c, 4, 6, 10, 16);
+        strap(c, 19, 6, 13, 16);
+        strap(c, 10, 21, 4, 29);
+        if (!used) strap(c, 13, 21, 19, 29);
+        else {
+          // one strap snapped: its frayed stump, the rest fallen with its clip
+          strap(c, 13, 21, 15, 24);
+          dots(c, FRAY, [15, 25], [16, 25], [14, 25], [16, 26]);
+          strap(c, 13, 32, 17, 32);
+          c.row(31, 13, 17, M[3]);
+          c.row(33, 13, 17, M[1]);
+          dots(c, FRAY, [12, 31], [12, 33], [11, 32]);
+          c.rect(18, 31, 21, 33, SILVER[2]);
+          c.row(31, 18, 21, SILVER[4]);
+          c.row(33, 18, 21, SILVER[1]);
+          c.set(20, 32, SILVER[0]);
+        }
+        c.poly([[11.5, 14], [15, 18], [11.5, 23], [8, 18]], L[2]);
+        relight(c, L, { hi: 0.6, lite: 0.2 });
+        dots(c, L[4], [11, 16], [12, 16], [10, 18], [13, 18], [11, 21], [12, 21]);
+        dots(c, L[0], [11, 18], [12, 19]);
+        slide(c, 7, 10);
+        slide(c, 16, 10);
+        clip(c, 4, 2, true);
+        clip(c, 19, 2, true);
+        clip(c, 4, 30, false);
+        if (!used) clip(c, 19, 30, false);
+      },
+      s(c, used) {
+        // turned: one thin strap over the other
+        for (let y = 6; y <= 29; y++) {
+          if (used && y > 23) break;
+          c.set(5, y, M[3]);
+          c.set(6, y, y % 4 === 3 ? G[0] : G[1]);
+          c.set(7, y, M[1]);
+        }
+        c.rect(5, 15, 8, 22, L[2]);
+        c.col(5, 15, 22, L[3]);
+        c.col(8, 16, 22, L[0]);
+        dots(c, L[4], [6, 16], [6, 21]);
+        c.rect(4, 10, 8, 11, SILVER[2]);
+        c.row(10, 4, 8, SILVER[4]);
+        clip(c, 6, 2, true);
+        if (!used) clip(c, 6, 30, false);
+        else {
+          // the near strap snapped and sprung out
+          dots(c, FRAY, [5, 24], [7, 24], [6, 25]);
+          for (let i = 0; i <= 5; i++) {
+            c.set(8 + i, 22 + i, M[3]);
+            c.set(8 + i, 23 + i, i % 3 === 2 ? G[0] : G[1]);
+            c.set(8 + i, 24 + i, M[1]);
+          }
+          dots(c, FRAY, [14, 29], [14, 30]);
+          // the far one still hanging
+          c.rect(5, 26, 6, 29, M[1]);
+          clip(c, 5, 30, false);
+        }
+      },
+    });
+  }
+
+  /* ---------- black mourning armband ---------- */
+  {
+    const J = [hex('#121118'), hex('#1e1c24'), hex('#2e2c38'), hex('#44424e'), hex('#5e5c68')],
+      CL = ramp(hex('#74757c'), 0.2);
+    // crepe: a crinkled, lustreless weave
+    const crepe = (c, x0, y0, x1, y1) => weave(c, x0, y0, x1, y1, J, (x, y) => (x + y * 2) % 3 === 0, 1);
+    const pin = (c, x, y, len) => {
+      c.row(y, x, x + len, SILVER[3]);
+      c.row(y + 2, x + 1, x + len - 1, SILVER[1]);
+      c.rect(x + len, y, x + len + 1, y + 2, SILVER[2]);
+      c.set(x + len, y, SILVER[4]);
+      c.set(x, y + 1, SILVER[2]);
+      c.set(x, y, SILVER[4]);
+    };
+    add('armband-black-mourning', {
+      res: 4,
+      w: 28,
+      h: 20,
+      need: 'side used sideUsed',
+      sw: 20,
+      sh: 16,
+      u: [48, 24],
+      su: [24, 24],
+      f(c, used) {
+        if (!used) {
+          // the band standing in a loop: its near wall, the far wall inside, the ground's shadow
+          for (let k = 0; k <= 5; k++) ell(c, 13.5, 7 + k, 11.6, 4.6, J[2]);
+          relight(c, J, { lx: 0.8, ly: 0.3, hi: 0.7, lite: 0.3, dark: -0.3, deep: -0.75 });
+          ell(c, 13.5, 7, 10, 3.4, J[1]);
+          over(c, 3, 3, 24, 11, (x, y, p) => (p === J[1] ? (y > 7 ? HOLLOW : x < 9 ? J[3] : x > 18 ? J[0] : null) : null));
+          // the rim catching the light
+          for (let x = 3; x <= 24; x++) {
+            const y = Math.round(7 + 3.9 * Math.sqrt(Math.max(0, 1 - ((x - 13.5) / 10.6) ** 2)));
+            c.set(x, y, x < 12 ? J[4] : J[3]);
+          }
+          crepe(c, 2, 8, 25, 17);
+          pin(c, 10, 13, 6);
+        } else {
+          // a grey coat sleeve, empty, its cuff to the right; the band pinned round it
+          c.rect(3, 5, 43, 19, CL[2]);
+          ell(c, 3, 12, 2, 7.4, CL[2]);
+          ell(c, 43, 12, 2.6, 7.4, CL[2]);
+          relight(c, CL, { lx: 0.1, ly: 0.95, hi: 0.75, lite: 0.35, dark: -0.35, deep: -0.8 });
+          weave(c, 0, 0, 47, 23, CL, (x, y) => (x + y) % 4 === 0 && y % 2 === 0, 1);
+          // the cuff: its turned edge, the dark inside, two buttons
+          ell(c, 43.5, 12, 1.6, 5.6, HOLLOW);
+          c.col(38, 5, 19, CL[0]);
+          c.col(39, 5, 19, CL[3]);
+          dots(c, hex('#33323a'), [35, 16], [35, 13]);
+          dots(c, CL[4], [34, 16], [34, 13]);
+          // folds where the arm should be
+          c.line(7, 7, 11, 11, CL[1]);
+          c.line(27, 6, 30, 10, CL[1]);
+          c.line(6, 15, 9, 17, CL[1]);
+          part(c, CL[0], (t) => {
+            t.rect(16, 4, 24, 20, J[2]);
+            relight(t, J, { lx: 0.1, ly: 0.95, hi: 0.75, lite: 0.35, dark: -0.3, deep: -0.8 });
+            crepe(t, 16, 4, 24, 20);
+            t.col(16, 5, 19, J[3]);
+          });
+          turned(c, 10, 4, 90, 0, 0, 22, 8, (t) => pin(t, 0, 0, 6));
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // edge-on: the band flattened, one fold over the other, the pin at its end
+          c.rect(2, 6, 15, 12, J[2]);
+          for (const [x, y] of [[2, 6], [2, 12], [15, 6], [15, 12]]) c.clear(x, y);
+          relight(c, J, { lx: 0.2, ly: 0.9, hi: 0.6, lite: 0.2 });
+          crepe(c, 2, 6, 15, 12);
+          c.row(9, 3, 14, J[0]);
+          c.row(10, 3, 13, J[3]);
+          turned(c, 10, 4, 90, 0, 0, 16, 5, (t) => pin(t, 0, 0, 5));
+        } else {
+          // the sleeve seen down its length: the round cuff, the band a black ring behind it
+          ell(c, 11.5, 12, 9.4, 9.4, J[2]);
+          relight(c, J, { hi: 0.75, lite: 0.35 });
+          crepe(c, 0, 0, 23, 23);
+          ell(c, 11.5, 12, 7.6, 7.6, CL[2]);
+          relight(c, CL, { hi: 0.8, lite: 0.4 });
+          ell(c, 11.5, 12, 5.4, 5.4, HOLLOW);
+          over(c, 5, 6, 18, 18, (x, y, p) => (p === HOLLOW && y < 9 ? CL[0] : null));
+          dots(c, CL[4], [6, 7], [7, 6]);
+          pin(c, 15, 17, 4);
+        }
+      },
+    });
+  }
+
+  /* ---------- powdered wig ---------- */
+  {
+    const W = [hex('#7c7972'), hex('#a09c92'), hex('#c4c0b4'), hex('#dedacd'), hex('#f0ede2')],
+      RIB = [hex('#15131a'), hex('#24222c'), hex('#44424e')],
+      DUST = [hex('#c8c4b8'), hex('#e4e0d4'), hex('#a8a498')];
+    // a rolled curl lying sideways: a sausage with its spiral end at one side
+    const roll = (c, x0, y0, x1, endLeft) => {
+      c.rect(x0, y0, x1, y0 + 3, W[2]);
+      c.clear(x0, y0);
+      c.clear(x1, y0);
+      c.clear(x0, y0 + 3);
+      c.clear(x1, y0 + 3);
+      c.row(y0, x0 + 1, x1 - 1, W[4]);
+      c.row(y0 + 1, x0, x1, W[3]);
+      c.row(y0 + 3, x0 + 1, x1 - 1, W[0]);
+      const e = endLeft ? x0 + 1 : x1 - 1;
+      c.set(e, y0 + 1, W[1]);
+      c.set(e, y0 + 2, W[0]);
+      c.set(e + (endLeft ? 1 : -1), y0 + 2, W[1]);
+    };
+    // a curl seen end-on: a ring with a dark eye
+    const curl = (c, cx, cy) => {
+      ell(c, cx, cy, 2.4, 2.2, W[2]);
+      over(c, cx - 3, cy - 3, cx + 3, cy + 3, (x, y, p) => (p === W[2] ? (x + y < cx + cy - 1 ? W[4] : x + y > cx + cy + 1 ? W[1] : W[3]) : null));
+      c.set(Math.round(cx), Math.round(cy), W[0]);
+      c.set(Math.round(cx) + 1, Math.round(cy) + 1, W[0]);
+    };
+    // a fat side curl seen end-on: a coil with a dark edge beneath it and a dark eye
+    const bigCurl = (c, cx, cy, right) => {
+      ell(c, cx, cy + 0.6, 3.4, 3, W[0]);
+      ell(c, cx, cy, 3.2, 2.5, W[3]);
+      over(c, cx - 4, cy - 3, cx + 4, cy + 3, (x, y, p) => (p === W[3] ? (x - cx + (y - cy) * 1.3 < -2.4 ? W[4] : x - cx + (y - cy) * 1.3 > 2.2 ? W[1] : null) : null));
+      c.set(cx, cy, W[0]);
+      c.set(cx + (right ? -1 : 1), cy, W[1]);
+      c.set(cx + (right ? -1 : 1), cy - 1, W[1]);
+      c.set(cx, cy + 1, W[2]);
+    };
+    const front = (c, ox, oy) => {
+      // the crown, combed back from a parting
+      ell(c, ox + 13, oy + 8, 10.4, 8.4, W[2]);
+      c.rect(ox + 3, oy + 8, ox + 23, oy + 14, W[2]);
+      relight(c, W, { hi: 0.7, lite: 0.3, dark: -0.35, deep: -0.8 });
+      for (const [x0, y0, x1, y1] of [[13, 1, 13, 7], [9, 3, 6, 9], [17, 3, 20, 9], [11, 2, 9, 8], [15, 2, 17, 8]]) {
+        const n = y1 - y0;
+        for (let i = 0; i <= n; i++) {
+          const x = ox + Math.round(x0 + ((x1 - x0) * i) / n),
+            k = idx(W, c.get(x, oy + y0 + i));
+          if (k > 0) c.set(x, oy + y0 + i, W[k - 1]);
+        }
+      }
+      // the hollow where the face goes, arched, the net of the cap showing inside
+      ell(c, ox + 13, oy + 13, 4.6, 4.6, HOLLOW);
+      c.rect(ox + 9, oy + 13, ox + 17, oy + 23, HOLLOW);
+      c.clear(ox + 9, oy + 23);
+      c.clear(ox + 17, oy + 23);
+      dots(c, RIB[2], [ox + 11, oy + 11], [ox + 13, oy + 10], [ox + 15, oy + 11], [ox + 12, oy + 13], [ox + 14, oy + 13]);
+      c.col(ox + 8, oy + 13, oy + 22, W[1]);
+      c.col(ox + 18, oy + 13, oy + 22, W[0]);
+      // three rolled curls down each side, seen end-on
+      for (let i = 0; i < 3; i++) {
+        bigCurl(c, ox + 4, oy + 12 + i * 5 - (i === 2 ? 1 : 0), false);
+        bigCurl(c, ox + 22, oy + 12 + i * 5 - (i === 2 ? 1 : 0), true);
+      }
+    };
+    const side = (c, ox, oy) => {
+      // the queue hanging behind
+      c.rect(ox + 23, oy + 13, ox + 26, oy + 23, W[2]);
+      c.col(ox + 23, oy + 13, oy + 23, W[4]);
+      c.col(ox + 26, oy + 13, oy + 22, W[0]);
+      dots(c, W[1], [ox + 25, oy + 16], [ox + 24, oy + 17], [ox + 25, oy + 19], [ox + 24, oy + 20], [ox + 25, oy + 22]);
+      c.clear(ox + 23, oy + 23);
+      c.set(ox + 25, oy + 24, W[1]);
+      // the crown in profile
+      ell(c, ox + 13, oy + 8, 11.4, 8.4, W[2]);
+      c.rect(ox + 3, oy + 8, ox + 23, oy + 11, W[2]);
+      relight(c, W, { hi: 0.7, lite: 0.3, dark: -0.35, deep: -0.8, x1: ox + 22 });
+      for (const [x0, y0, x1, y1] of [[6, 4, 14, 2], [5, 7, 18, 4], [8, 9, 22, 7]]) {
+        const n = x1 - x0;
+        for (let i = 0; i <= n; i++) {
+          const y = oy + Math.round(y0 + ((y1 - y0) * i) / n),
+            k = idx(W, c.get(ox + x0 + i, y));
+          if (k > 0) c.set(ox + x0 + i, y, W[k - 1]);
+        }
+      }
+      // the edge round the face, dark inside
+      c.rect(ox + 2, oy + 10, ox + 4, oy + 21, HOLLOW);
+      c.col(ox + 5, oy + 10, oy + 21, W[1]);
+      // the side curls, three long rolls one above the other
+      for (let i = 0; i < 3; i++) roll(c, ox + 6 + (i === 2 ? 1 : 0), oy + 11 + i * 4 + (i ? 1 : 0), ox + 19 - (i === 2 ? 1 : 0), true);
+      c.row(oy + 15, ox + 7, ox + 18, W[0]);
+      c.row(oy + 20, ox + 8, ox + 17, W[0]);
+      // the black ribbon: a bow with two tails
+      c.poly([[ox + 25, oy + 12], [ox + 22, oy + 9], [ox + 21, oy + 12], [ox + 22, oy + 15]], RIB[1]);
+      c.poly([[ox + 26, oy + 12], [ox + 29, oy + 9], [ox + 30, oy + 12], [ox + 29, oy + 15]], RIB[1]);
+      c.rect(ox + 25, oy + 11, ox + 26, oy + 13, RIB[0]);
+      c.line(ox + 22, oy + 9, ox + 24, oy + 11, RIB[2]);
+      c.line(ox + 29, oy + 9, ox + 27, oy + 11, RIB[2]);
+      dots(c, RIB[0], [ox + 22, oy + 12], [ox + 29, oy + 12], [ox + 23, oy + 13], [ox + 28, oy + 13]);
+      c.line(ox + 27, oy + 14, ox + 29, oy + 19, RIB[1]);
+      c.line(ox + 28, oy + 14, ox + 30, oy + 18, RIB[2]);
+    };
+    add('wig-powdered-curled', {
+      res: 3,
+      w: 30,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 33,
+      u: [42, 33],
+      su: [42, 33],
+      f(c, used) {
+        front(c, used ? 8 : 2, used ? 6 : 0);
+      },
+      s(c, used) {
+        side(c, used ? 6 : 1, used ? 6 : 0);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        // powder shaken out: small soft puffs and motes, lightest at their hearts
+        const puff = (x, y, big) => {
+          if (c.get(x, y) && c.get(x, y) !== K) return;
+          c.set(x, y, DUST[1]);
+          c.set(x + 1, y, DUST[0]);
+          c.set(x, y + 1, DUST[0]);
+          if (big) {
+            c.set(x - 1, y, DUST[0]);
+            c.set(x, y - 1, DUST[1]);
+            c.set(x + 1, y + 1, DUST[2]);
+            c.set(x - 1, y + 1, DUST[2]);
+            c.set(x + 1, y - 1, DUST[0]);
+          }
+        };
+        const P = view === 'used' ? [[4, 9, 1], [2, 16, 0], [5, 23, 1], [3, 29, 0], [38, 8, 1], [40, 15, 0], [38, 21, 1], [39, 29, 0], [12, 2, 0], [22, 2, 1], [31, 3, 0], [10, 30, 0], [32, 30, 1], [21, 31, 0], [36, 2, 0], [7, 3, 0]] : [[3, 8, 1], [2, 17, 0], [4, 25, 1], [38, 5, 1], [40, 13, 0], [38, 23, 1], [39, 29, 0], [11, 2, 0], [21, 2, 1], [30, 3, 0], [9, 30, 0], [31, 30, 1], [20, 31, 0], [36, 30, 0]];
+        for (const [x, y, b] of P) puff(x, y, b);
+      },
+    });
+  }
+
+  /* ---------- Albert watch chain and fob ---------- */
+  {
+    const WAX = [hex('#4e1a18'), hex('#782622'), hex('#96302a'), hex('#b8443a'), hex('#d87060')],
+      SEAL = [hex('#4a1c1a'), hex('#7a2e2a'), hex('#a04a40')];
+    // heavy curb links along a path, two pixels thick, laid on after the outline with a dark edge
+    const chain = (c, pts) => {
+      const link = (i) => (i % 3 === 2 ? GOLD[0] : i % 3 === 0 ? GOLD[4] : GOLD[2]);
+      wire(c, pts, link);
+      wire(c, pts.map(([x, y]) => [x, y + 1]), (i) => (i % 3 === 2 ? GOLD[0] : GOLD[1]));
+    };
+    // the T-bar that goes through the buttonhole
+    const tbar = (c, x, y0, y1) => {
+      c.rect(x, y0, x + 1, y1, GOLD[2]);
+      c.col(x, y0, y1, GOLD[4]);
+      c.set(x + 1, y1, GOLD[0]);
+      c.set(x, y0, GOLD[3]);
+      c.set(x + 2, (y0 + y1) >> 1, GOLD[2]);
+    };
+    // the seal fob: a gold mount, the stone seal at its foot (down: standing on its face)
+    const fob = (c, x, y, down) => {
+      if (!down) {
+        c.rect(x, y, x + 1, y + 1, GOLD[2]);
+        c.rect(x - 1, y + 2, x + 2, y + 4, GOLD[2]);
+        c.col(x - 1, y + 2, y + 4, GOLD[4]);
+        c.col(x + 2, y + 2, y + 4, GOLD[0]);
+        c.set(x, y, GOLD[4]);
+        c.rect(x - 2, y + 5, x + 3, y + 6, SEAL[1]);
+        c.row(y + 5, x - 2, x + 2, SEAL[2]);
+        c.set(x + 3, y + 6, SEAL[0]);
+      } else {
+        c.rect(x, y, x + 1, y + 1, GOLD[2]);
+        c.set(x, y, GOLD[4]);
+        c.rect(x - 1, y + 2, x + 2, y + 5, GOLD[2]);
+        c.col(x - 1, y + 2, y + 5, GOLD[4]);
+        c.col(x + 2, y + 2, y + 5, GOLD[0]);
+        c.row(y + 3, x - 1, x + 2, GOLD[1]);
+        c.rect(x - 2, y + 6, x + 3, y + 7, SEAL[1]);
+        c.row(y + 6, x - 2, x + 2, SEAL[2]);
+      }
+    };
+    const wax = (c, cx, cy) => {
+      ell(c, cx, cy, 6.4, 2.8, WAX[2]);
+      dots(c, WAX[2], [cx - 7, cy + 1], [cx + 7, cy], [cx - 4, cy + 3], [cx + 5, cy + 3]);
+      relight(c, WAX, { hi: 0.6, lite: 0.2, dark: -0.3, deep: -0.8 });
+      dots(c, WAX[4], [cx - 4, cy - 1], [cx - 3, cy - 2]);
+    };
+    add('albert-chain-fob', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sh: 12,
+      u: [30, 21],
+      su: [30, 15],
+      f(c, used) {
+        if (!used) {
+          tbar(c, 2, 3, 10);
+          fob(c, 21, 5, false);
+        } else {
+          tbar(c, 2, 5, 12);
+          wax(c, 20, 15);
+          fob(c, 20, 6, true);
+          c.row(14, 18, 23, WAX[0]);
+          c.row(13, 18, 23, WAX[4]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          tbar(c, 2, 3, 9);
+          // the fob lying on its side
+          c.rect(18, 5, 19, 6, GOLD[2]);
+          c.rect(20, 4, 22, 8, GOLD[2]);
+          c.row(4, 20, 22, GOLD[4]);
+          c.row(8, 20, 22, GOLD[0]);
+          c.rect(23, 3, 24, 9, SEAL[1]);
+          c.col(23, 3, 8, SEAL[2]);
+          c.set(24, 9, SEAL[0]);
+        } else {
+          tbar(c, 2, 5, 12);
+          wax(c, 20, 10);
+          fob(c, 20, 1, true);
+          c.row(9, 18, 23, WAX[0]);
+          c.row(8, 18, 23, WAX[4]);
+        }
+      },
+      after(c, view, used) {
+        if (view === 'front') chain(c, [[5, 6], [7, 9], [10, 11], [13, 10], [15, 6], [17, 3], [20, 3], [21, 4]]);
+        else if (view === 'used') chain(c, [[5, 8], [7, 12], [10, 15], [13, 14], [15, 9], [17, 5], [19, 4], [20, 5]]);
+        else if (view === 'side') chain(c, [[5, 7], [9, 8], [13, 7], [17, 6]]);
+        else chain(c, [[5, 9], [8, 11], [12, 11], [15, 7], [17, 2], [19, 0], [20, 0]]);
+      },
+    });
+  }
+
+  /* ---------- lead pilgrim badge ---------- */
+  {
+    const PB = [hex('#3e4048'), hex('#5e6068'), hex('#7e8088'), hex('#9c9ea6'), hex('#bcbec2')],
+      FELT = ramp(hex('#5a4a3c'), 0.25),
+      BAND = hex('#33281f');
+    // a scallop shell: the fan of ribs spreading up from the hinge at cx, cy (r: its size)
+    const shell = (c0, cx, cy, r) => {
+      const c = canvas(c0.w, c0.h),
+        G = r > 6 ? [-0.66, -0.22, 0.22, 0.66] : [-0.36, 0.36],
+        H = r * 1.62;
+      for (let y = Math.floor(cy - H - 1); y <= cy; y++)
+        for (let x = Math.floor(cx - r * 1.1); x <= Math.ceil(cx + r * 1.1); x++) {
+          const dx = x - cx,
+            dy = cy - y,
+            d = Math.hypot(dx / 1.05, dy / 1.62),
+            a = Math.atan2(dx, dy * 0.8);
+          if (Math.abs(a) > 1.12) continue;
+          // the rim is scalloped: it dips where each groove meets it
+          let near = 9;
+          for (const g of G) near = Math.min(near, Math.abs(a - g));
+          if (d <= r + (near < 0.09 ? -0.8 : 0.3)) c.set(x, y, PB[2]);
+        }
+      // light on the upper left of the fan, shadow low on the right
+      over(c, 0, 0, c.w - 1, c.h - 1, (x, y) => {
+        const t = (x - cx) / r + (y - (cy - H * 0.55)) / H;
+        return t < -0.62 ? PB[4] : t < -0.2 ? PB[3] : t > 0.62 ? PB[1] : null;
+      });
+      // the grooves between the ribs, running up from the hinge
+      for (const g of G)
+        for (let k = 2; k < H; k++) {
+          const x = Math.round(cx + Math.sin(g) * k * 0.92),
+            y = Math.round(cy - Math.cos(g) * k);
+          if (c.get(x, y) && c.get(x, y - 1)) c.set(x, y, g < 0 ? PB[1] : PB[0]);
+        }
+      // the two ears beside the hinge
+      c.rect(Math.round(cx - r * 0.55), Math.round(cy - 1), Math.round(cx + r * 0.55), Math.round(cy), PB[2]);
+      c.set(Math.round(cx - r * 0.55), Math.round(cy - 1), PB[4]);
+      c.set(Math.round(cx + r * 0.55), Math.round(cy), PB[0]);
+      c.row(Math.round(cy - 2), Math.round(cx - r * 0.3), Math.round(cx + r * 0.3), PB[1]);
+      c0.stamp(c, 0, 0);
+    };
+    add('pilgrim-badge-lead', {
+      res: 4,
+      w: 20,
+      h: 20,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [44, 28],
+      su: [36, 28],
+      f(c, used) {
+        if (!used) {
+          shell(c, 9.5, 17, 7.4);
+          // pits and white bloom on the old lead
+          dots(c, PB[0], [12, 11]);
+          dots(c, hex('#c8cac8'), [5, 9], [14, 8], [9, 5]);
+        } else {
+          // a pilgrim's broad felt hat, the brim turned up in front, the badge pinned there
+          ell(c, 21.5, 11, 9.6, 9.4, FELT[2]);
+          c.rect(12, 11, 31, 16, FELT[2]);
+          ell(c, 21.5, 19, 19.6, 6.4, FELT[2]);
+          relight(c, FELT, { hi: 0.8, lite: 0.4, dark: -0.3, deep: -0.8 });
+          c.rect(12, 13, 31, 14, BAND);
+          for (let x = 4; x <= 39; x++) {
+            const y = Math.round(19 + 5.4 * Math.sqrt(Math.max(0, 1 - ((x - 21.5) / 18.6) ** 2)));
+            c.set(x, y, FELT[0]);
+          }
+          for (let x = 8; x <= 35; x++) {
+            const y = Math.round(15 + 1.6 * Math.sqrt(Math.max(0, 1 - ((x - 21.5) / 14) ** 2)));
+            if (idx(FELT, c.get(x, y)) >= 0) c.set(x, y, FELT[4]);
+          }
+          dots(c, FELT[1], [7, 20], [8, 21], [33, 21], [27, 5], [28, 6]);
+          part(c, FELT[0], (t) => shell(t, 21.5, 23, 4.6));
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // edge-on: a thin curved plate of lead, the pin and its catch behind
+          for (let y = 5; y <= 17; y++) {
+            const x = y < 8 ? 7 : y < 14 ? 6 : 7;
+            c.set(x, y, PB[3]);
+            c.set(x + 1, y, PB[1]);
+          }
+          dots(c, PB[4], [7, 5], [6, 9]);
+          c.rect(9, 8, 9, 9, PB[2]);
+          c.rect(9, 15, 10, 16, PB[2]);
+          c.col(10, 8, 15, SILVER[3]);
+          c.set(10, 8, SILVER[4]);
+        } else {
+          // the hat from the side: the turned-up front of the brim to the left, the badge a grey edge on it
+          ell(c, 19, 11, 8.6, 9.4, FELT[2]);
+          c.rect(11, 11, 27, 16, FELT[2]);
+          ell(c, 19, 20, 14.6, 4.6, FELT[2]);
+          c.poly([[4, 20], [5, 11], [8, 11], [10, 20]], FELT[2]);
+          relight(c, FELT, { hi: 0.8, lite: 0.4, dark: -0.3, deep: -0.8 });
+          c.rect(11, 13, 27, 14, BAND);
+          c.line(8, 12, 10, 19, FELT[0]);
+          dots(c, FELT[1], [25, 5], [26, 6], [29, 21]);
+          c.rect(3, 12, 4, 19, PB[2]);
+          c.col(3, 12, 19, PB[4]);
+          c.col(4, 13, 19, PB[1]);
+          c.clear(3, 12);
+        }
+      },
+    });
+  }
+
   return done();
 };
