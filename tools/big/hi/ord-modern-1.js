@@ -5,8 +5,7 @@
 module.exports = (kit) => {
   const { add, done } = require('./_kit.js')(kit);
   const { C, hex, mix, blend, dark, lite, canvas, rnd } = kit;
-  const drawn = new Set(),
-    put = (slug, d) => (drawn.add(slug), add(slug, d));
+  const put = add;
 
   /* ---------- helpers ---------- */
   /** Many pixels at once: 'x,y x,y …'. */
@@ -1537,7 +1536,8 @@ module.exports = (kit) => {
           dots(c, `10,${o + 2} 10,${o + 1} 10,${o} 10,${o - 1} 11,${o - 2} 11,${o - 3} 11,${o - 4} 12,${o - 5} 13,${o - 5} 14,${o - 4} 14,${o - 3}`, RECEIPT[1]);
         }
         c.poly([[6, o + 25], [4, o + 8], [6, o + 3], [13, o + 2], [15, o + 6], [13, o + 25]], BK.m); // a thick wedge, its face to the left
-        c.line(6, o + 25, 4, o + 8, BK.l);
+        c.line(6, o + 25, 4, o + 8, BK.hi);
+        c.line(7, o + 25, 5, o + 8, BK.l);
         c.line(4, o + 8, 6, o + 3, BK.hi);
         c.row(o + 2, 8, 13, BK.l);
         c.line(15, o + 6, 13, o + 25, BK.d);
@@ -1549,7 +1549,7 @@ module.exports = (kit) => {
         if (!used) c.row(o + 2, 9, 10, RECEIPT[1]);
         c.set(5, o + 6, used ? lite(GRN) : OFF);
         c.col(4, o + 9, o + 12, used ? hex('#a8c4a0') : hex('#34443a'));
-        dots(c, `5,${o + 15} 5,${o + 17} 5,${o + 19} 6,${o + 21}`, GY.l); // the keys
+        dots(c, `3,${o + 14} 4,${o + 16} 4,${o + 18} 4,${o + 20} 4,${o + 22}`, GY.l); // the keys, standing proud
         c.line(9, o + 12, 10, o + 23, BK.d); // a seam
         dots(c, `12,${o + 14} 12,${o + 15}`, BK.hi);
       },
@@ -1639,44 +1639,403 @@ module.exports = (kit) => {
     });
   }
 
-  /*STUBS*/
-  const STUBS = [
-    ['laptop-gaming-rgb', 3, 36, 24, 36, 24, [36, 30], [36, 30]],
-    ['laptop-sticker-covered', 3, 30, 21, 30, 21, [30, 24], [30, 21]],
-    ['mechanical-keyboard-rgb', 3, 36, 15, 15, 15, [36, 15], [15, 15]],
-    ['webcam-clip', 4, 24, 20, 20, 20, [24, 20], [20, 20]],
-    ['graphics-tablet-pen', 3, 30, 18, 27, 18, [30, 24], [27, 24]],
-    ['nas-home-server', 3, 18, 24, 21, 24, [18, 24], [30, 24]],
-    ['wifi-router-antennas', 3, 33, 21, 24, 21, [33, 27], [24, 27]],
-    ['mesh-wifi-node', 4, 20, 24, 20, 24, [20, 32], [20, 32]],
-    ['fibre-modem-box', 3, 21, 24, 12, 24, [21, 24], [12, 24]],
-    ['network-switch-cables', 3, 30, 18, 21, 18, [30, 18], [21, 18]],
-    ['shredder-cross-cut', 3, 24, 33, 18, 33, [24, 42], [18, 42]],
-    ['smartphone-cracked-screen', 4, 20, 28, 12, 28, [36, 36], [16, 28]],
-    ['foldable-phone', 4, 20, 20, 16, 20, [20, 36], [24, 36]],
-    ['e-reader', 4, 24, 28, 16, 28, [32, 36], [24, 28]],
-    ['smartwatch-charging-dock', 4, 24, 24, 24, 24, [24, 24], [24, 24]],
-    ['earbuds-case', 4, 20, 20, 16, 20, [20, 28], [20, 28]],
-    ['power-bank-cables', 3, 30, 15, 21, 12, [48, 15], [21, 12]],
-    ['wireless-charger-pad', 3, 30, 18, 21, 12, [30, 21], [21, 12]],
-    ['action-camera-mount', 4, 20, 28, 20, 28, [20, 32], [20, 28]],
-    ['instant-camera-retro', 4, 28, 24, 24, 24, [36, 44], [32, 28]],
-    ['kids-tablet-rubber-case', 3, 24, 27, 24, 27, [30, 30], [30, 27]],
-    ['digital-photo-frame', 3, 27, 24, 18, 24, [33, 30], [24, 24]],
-    ['contactless-card-reader', 4, 20, 28, 20, 28, [20, 40], [20, 40]],
-    ['mini-projector', 4, 24, 24, 24, 24, [32, 32], [64, 36]],
-    ['smart-speaker-cylinder', 3, 15, 24, 15, 24, [15, 27], [15, 27]],
-    ['smart-speaker-puck', 4, 28, 16, 28, 16, [28, 28], [28, 28]],
-    ['smart-display-kitchen', 3, 24, 18, 18, 18, [30, 21], [24, 18]],
-    ['games-console-tower', 3, 27, 33, 24, 33, [27, 39], [24, 39]],
-    ['handheld-console-docked', 3, 30, 18, 15, 18, [36, 24], [24, 18]],
-    ['streaming-mic-boom-arm', 3, 33, 36, 36, 36, [39, 36], [42, 36]],
-  ];
-  for (const [slug, res, w, h, sw, sh, u, su] of STUBS)
-    if (!drawn.has(slug)) {
-      const f = (c) => c.rect(2, 2, c.w - 3, c.h - 3, C.stone);
-      add(slug, { res, w, h, sw, sh, u, su, need: 'side used sideUsed', f, s: f });
-    }
-  /*END STUBS*/
+  /* ---------- speakers, consoles, the microphone ---------- */
+  {
+    /** Woven cloth over what is drawn in the box: every fourth pixel a tone darker, in a slanting weave. */
+    const weave = (c, x0, y0, x1, y1, k = 0.82) => {
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x + 2 * y) % 4 === 0 && c.get(x, y)) c.set(x, y, mix(c.get(x, y), k));
+    };
+    put('smart-speaker-cylinder', {
+      res: 3,
+      w: 15,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [15, 27],
+      f(c, used) {
+        const o = c.h - 24,
+          tones = [GY.m, GY.l, GY.l, GY.m, GY.m, GY.m, GY.d, GY.d, GY.dd];
+        for (let x = 3; x <= 11; x++) c.col(x, o + 4, o + 21, tones[x - 3]); // the cloth cylinder
+        weave(c, 3, o + 6, 11, o + 20);
+        c.clear(3, o + 21);
+        c.clear(11, o + 21);
+        c.row(o + 21, 4, 10, BK.d); // the rubber foot
+        c.row(o + 20, 3, 11, GY.dd);
+        c.oval(3, o + 2, 11, o + 6, BK.m); // the dark top
+        c.row(o + 3, 5, 9, BK.l);
+        dots(c, `6,${o + 4} 8,${o + 4}`, BK.hi); // its buttons
+        const ring = used ? lite(BLUE) : BK.dd; // the ring light round the top edge
+        dots(c, `3,${o + 5} 4,${o + 6} 5,${o + 6} 6,${o + 7} 7,${o + 7} 8,${o + 7} 9,${o + 6} 10,${o + 6} 11,${o + 5}`, ring);
+        if (used) dots(c, `3,${o + 4} 11,${o + 4} 4,${o + 5} 10,${o + 5}`, BLUE), dots(c, `6,${o + 7} 7,${o + 7}`, hex('#b4d4ee'));
+      },
+      after(c, view, used) {
+        if (used) air(c, '1,3 13,3 3,1 11,1 6,0 8,1 0,6 14,6', hex('#4a6c94'));
+      },
+    });
+
+    const CH = { hi: hex('#787a84'), l: hex('#5e6069'), m: hex('#4a4b54'), d: hex('#383940'), dd: hex('#28292e') },
+      TL = hex('#6cc4be');
+    put('smart-speaker-puck', {
+      res: 4,
+      w: 28,
+      h: 16,
+      need: 'side used sideUsed',
+      u: [28, 28],
+      f(c, used) {
+        const o = c.h - 16;
+        rr(c, 3, o + 4, 24, o + 13, CH.m, 3); // a low rounded puck of cloth
+        c.rect(4, o + 7, 8, o + 11, CH.l);
+        c.rect(19, o + 7, 23, o + 12, CH.d);
+        c.row(o + 12, 5, 22, CH.d);
+        c.row(o + 13, 6, 21, CH.dd);
+        weave(c, 3, o + 7, 24, o + 12);
+        c.oval(4, o + 2, 23, o + 7, CH.l); // the top
+        c.row(o + 2, 9, 18, CH.hi);
+        c.row(o + 7, 9, 18, CH.m);
+        dots(c, `10,${o + 4} 13,${o + 4} 15,${o + 4} 18,${o + 4}`, CH.hi); // four tiny buttons
+        dots(c, `10,${o + 5} 13,${o + 5} 15,${o + 5} 18,${o + 5}`, CH.d);
+        if (used) {
+          c.row(o + 10, 9, 18, TL); // the light bar
+          c.row(o + 10, 12, 15, hex('#b4e4dc'));
+          c.row(o + 9, 10, 17, hex('#3f7f7c'));
+          c.row(o + 11, 10, 17, hex('#3f7f7c'));
+        } else dots(c, `11,${o + 10} 13,${o + 10} 15,${o + 10} 17,${o + 10}`, CH.dd);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const S1 = hex('#5c9a94'),
+          S2 = hex('#4a7470');
+        air(c, '10,11 11,10 12,9 13,9 14,9 15,9 16,10 17,11', S1); // sound lines
+        air(c, '7,8 8,7 9,6 11,5 13,5 15,5 17,5 19,6 20,7 21,8', S1);
+        air(c, '4,5 5,4 7,2 9,1 12,1 15,1 18,1 20,2 22,4 23,5', S2);
+      },
+    });
+
+    put('smart-display-kitchen', {
+      res: 3,
+      w: 24,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [30, 21],
+      su: [24, 18],
+      f(c, used) {
+        const X = (c.w - 24) / 2,
+          o = c.h - 18;
+        rr(c, X + 4, o + 11, X + 19, o + 15, GY.m, 1); // the cloth wedge of the speaker
+        c.rect(X + 5, o + 13, X + 9, o + 14, GY.l);
+        c.row(o + 15, X + 5, X + 18, GY.dd);
+        weave(c, X + 4, o + 13, X + 19, o + 14);
+        rr(c, X + 2, o + 2, X + 21, o + 12, BK.m, 1); // the screen tilted up on it
+        c.row(o + 2, X + 3, X + 20, BK.l);
+        c.col(X + 2, o + 3, o + 11, BK.l);
+        c.row(o + 12, X + 3, X + 20, BK.dd);
+        scr(c, X + 3, o + 3, X + 20, o + 11, used);
+        c.set(X + 11, o + 2, BK.dd);
+        if (!used) {
+          dots(c, `${X + 13},${o + 6} ${X + 14},${o + 6} ${X + 14},${o + 7} ${X + 16},${o + 8} ${X + 17},${o + 8} ${X + 16},${o + 9} ${X + 9},${o + 9} ${X + 10},${o + 10}`, hex('#6f7c7c')); // flour fingerprints
+          dots(c, `${X + 13},${o + 7} ${X + 17},${o + 9}`, hex('#93a09c'));
+        } else {
+          c.rect(X + 4, o + 4, X + 10, o + 10, SC.pale); // a recipe in pale panels
+          c.oval(X + 5, o + 5, X + 9, o + 9, hex('#c8a878'));
+          dots(c, `${X + 6},${o + 6} ${X + 8},${o + 7}`, hex('#a8c490'));
+          c.set(X + 7, o + 8, hex('#b86a5a'));
+          c.rect(X + 12, o + 4, X + 19, o + 5, hex('#a9c8d2'));
+          dots(c, `${X + 12},${o + 7} ${X + 13},${o + 7} ${X + 14},${o + 7} ${X + 12},${o + 9} ${X + 13},${o + 9}`, SC.dim);
+          art(c, X + 16, o + 7, ['.aa.', 'a..a', 'a.aa', '.aa.'], { a: hex('#e0b860') }); // a timer counting
+        }
+      },
+      s(c, used) {
+        const X = c.w - 18;
+        c.poly([[X + 6, 15], [X + 8, 7], [X + 10, 7], [X + 14, 15]], GY.m); // the wedge
+        c.line(X + 10, 7, X + 14, 15, GY.d);
+        weave(c, X + 6, 8, X + 14, 14);
+        c.row(15, X + 6, X + 14, GY.dd);
+        slant(c, X + 4, 13, X + 7, 2, [used ? SC.on : SC.off, BK.l, BK.m]); // the screen
+        dots(c, `${X + 4},14 ${X + 5},14 ${X + 6},14`, BK.dd);
+        if (used) dots(c, `${X + 5},8 ${X + 6},5`, SC.pale);
+        dots(c, `${X + 15},15 ${X + 15},14`, BK.l); // the lead
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'sideUsed') glow(c, 1, 2, 12, 13, SC.air, (x, y) => 10 + Math.round(((13 - y) * 3) / 11) - x <= 2 + ((y * 5) % 4) && x < 10 + Math.round(((13 - y) * 3) / 11));
+        else air(c, '2,7 1,10 2,13 27,7 28,10 27,13 6,3 11,2 16,3 21,2 25,3', SC.air);
+      },
+    });
+
+    const LIT = hex('#b4d0ea');
+    put('games-console-tower', {
+      res: 3,
+      w: 27,
+      h: 33,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [27, 39],
+      su: [24, 39],
+      f(c, used) {
+        const o = c.h - 33;
+        c.rect(6, o + 28, 14, o + 30, BK.m); // the stand
+        c.row(o + 30, 5, 15, BK.dd);
+        c.row(o + 28, 6, 14, BK.l);
+        c.rect(8, o + 4, 12, o + 28, BK.m); // the black core
+        c.col(8, o + 4, o + 28, used ? LIT : BK.l);
+        c.col(12, o + 4, o + 28, used ? hex('#7fa4c8') : BK.d);
+        c.col(10, o + 9, o + 17, BK.dd); // the slot
+        c.col(11, o + 9, o + 17, BK.l);
+        c.set(10, o + 21, used ? C.white : hex('#5a6a7c')); // the power light
+        c.set(10, o + 24, BK.hi);
+        dots(c, `9,${o + 4} 11,${o + 4} 9,${o + 6} 11,${o + 6} 10,${o + 5}`, BK.dd); // the vents
+        dots(c, `10,${o + 4} 9,${o + 5}`, GY.m); // dust on them
+        for (const s of [0, 1]) {
+          const x = s ? 13 : 3; // a white fin either side, flaring at the top
+          c.rect(x + 1, o + 4, x + 3, o + 28, WH.l);
+          c.poly([[x + (s ? 1 : 0), o + 2], [x + (s ? 4 : 3), o + 2], [x + (s ? 3 : 3), o + 8], [x + 1, o + 8]], WH.l);
+          c.col(s ? x + 4 : x, o + 3, o + 5, WH.l);
+          c.col(x + 1, o + 6, o + 27, s ? WH.l : WH.hi);
+          c.col(x + 3, o + 6, o + 27, s ? WH.d : WH.m);
+          c.row(o + 28, x + 1, x + 3, WH.dd);
+          c.row(o + 2, x + (s ? 1 : 0), x + (s ? 4 : 3), WH.hi);
+        }
+        c.row(o + 27, 5, 6, WH.d);
+        rr(c, 17, o + 20, 24, o + 26, WH.l, 2); // a controller leaning against it
+        c.rect(17, o + 25, 18, o + 30, WH.l);
+        c.rect(23, o + 25, 24, o + 30, WH.m);
+        c.row(o + 20, 19, 22, WH.hi);
+        c.col(17, o + 22, o + 29, WH.hi);
+        c.row(o + 30, 17, 18, WH.dd);
+        c.row(o + 30, 23, 24, WH.dd);
+        c.row(o + 26, 19, 22, WH.d);
+        c.row(o + 21, 20, 21, GY.d); // its pad, sticks and buttons
+        dots(c, `20,${o + 24} 22,${o + 24}`, GY.m);
+        dots(c, `18,${o + 22} 18,${o + 23} 19,${o + 23}`, GY.d);
+        dots(c, `23,${o + 22} 22,${o + 23}`, GY.l);
+        c.clearRect(19, o + 27, 22, o + 30);
+      },
+      s(c, used) {
+        const o = c.h - 33;
+        c.rect(6, o + 28, 16, o + 30, BK.m);
+        c.row(o + 30, 5, 17, BK.dd);
+        c.row(o + 28, 6, 16, BK.l);
+        c.rect(4, o + 4, 18, o + 28, BK.m); // the core showing at the edges
+        c.col(4, o + 5, o + 27, used ? LIT : BK.l);
+        for (let y = o + 6; y <= o + 26; y += 2) c.set(18, y, BK.dd), c.set(17, y, BK.dd); // vents down the back
+        dots(c, `17,${o + 7} 18,${o + 11} 17,${o + 15}`, GY.m); // dust
+        c.poly([[5, o + 3], [9, o + 2], [15, o + 2], [17, o + 4], [16, o + 28], [6, o + 28]], WH.l); // the fin, a broad white flank
+        c.line(5, o + 3, 6, o + 28, WH.hi);
+        c.row(o + 2, 9, 15, WH.hi);
+        c.line(17, o + 4, 16, o + 28, WH.d);
+        c.line(16, o + 5, 15, o + 27, WH.m);
+        c.row(o + 28, 7, 15, WH.dd);
+        c.line(8, o + 6, 9, o + 26, WH.m); // a moulded line
+        dots(c, `12,${o + 20} 13,${o + 20}`, WH.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') {
+          haze(c, 6, 6, 0, HAZE); // hot air from the vents
+          haze(c, 10, 8, 1, HAZE);
+          haze(c, 14, 6, 0, HAZE);
+          air(c, '6,20 6,26 14,23 6,32 14,30', hex('#58798a'));
+        } else {
+          haze(c, 20, 14, 2, HAZE);
+          haze(c, 21, 26, 15, HAZE);
+          haze(c, 16, 6, 0, HAZE);
+          air(c, '2,12 1,18 2,24 1,30', hex('#58798a'));
+        }
+      },
+    });
+
+    const JL = { l: hex('#c8a850'), m: hex('#a8883a'), d: hex('#7c6428') }, // one controller mustard, the other violet
+      JR = { l: hex('#9a80b8'), m: hex('#7a6098'), d: hex('#584474') },
+      pad = (c, x0, y0, x1, y1, k, right) => {
+        rr(c, x0, y0, x1, y1, k.m, 1);
+        c.row(y0, x0 + 1, x1 - 1, k.l);
+        c.col(right ? x1 : x0, y0 + 1, y1 - 1, right ? k.d : k.l);
+        c.row(y1, x0 + 1, x1 - 1, k.d);
+      };
+    put('handheld-console-docked', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [36, 24],
+      su: [24, 18],
+      f(c, used) {
+        if (!used) {
+          c.rect(6, 2, 23, 10, BK.m); // the tablet slotted in
+          c.row(2, 6, 23, BK.l);
+          scr(c, 7, 3, 22, 9, false);
+          pad(c, 2, 2, 5, 10, JL, false); // a little controller either side
+          pad(c, 24, 2, 27, 10, JR, true);
+          dots(c, '3,4 4,4 25,7 26,7', BK.d); // sticks
+          dots(c, '3,7 4,8 25,4 26,5', WH.l); // buttons
+          rr(c, 6, 7, 23, 15, BK.m, 1); // the dock
+          c.row(7, 7, 22, BK.hi);
+          c.row(8, 6, 23, BK.l);
+          c.row(15, 7, 22, BK.dd);
+          c.row(14, 6, 23, BK.d);
+          c.set(8, 10, GRN);
+          dots(c, '12,11 13,12 19,10 20,10 16,13 10,13', BK.l); // scuffs
+          dots(c, '21,12 14,10', BK.hi);
+          return;
+        }
+        rr(c, 7, 8, 28, 21, BK.m, 1); // out of the dock
+        c.row(8, 8, 27, BK.l);
+        c.row(21, 8, 27, BK.dd);
+        pad(c, 2, 8, 7, 21, JL, false);
+        pad(c, 28, 8, 33, 21, JR, true);
+        c.rect(4, 11, 5, 12, BK.d);
+        c.set(4, 11, BK.l);
+        dots(c, '4,15 5,16 3,16 4,17', BK.d);
+        c.rect(30, 15, 31, 16, BK.d);
+        c.set(30, 15, BK.l);
+        dots(c, '30,11 31,10 31,12 32,11', WH.l);
+        c.rect(9, 10, 26, 19, hex('#8ab870')); // a bright pixel game: a meadow from above
+        c.poly([[9, 16], [14, 15], [18, 12], [26, 11], [26, 13], [19, 14], [15, 17], [9, 18]], hex('#d4c08a')); // a path
+        c.oval(20, 15, 25, 19, hex('#6aa0c4')); // a pond
+        dots(c, '21,16 22,16', hex('#a8cce0'));
+        for (const [x, y] of [[10, 11], [13, 12], [24, 10], [11, 19]]) {
+          c.rect(x, y - 1, x + 1, y, hex('#3f7a48')); // trees
+          c.set(x, y - 1, hex('#5c9a5c'));
+        }
+        c.rect(16, 13, 17, 14, hex('#e4dcc8')); // a little someone on the path
+        c.row(12, 16, 17, hex('#6a4a3a'));
+        dots(c, '13,18 19,10 15,11', hex('#e8cc5a')); // flowers
+        dots(c, '10,14 22,13', hex('#a4cc7c'));
+        c.rect(9, 10, 12, 10, hex('#3a4a40')); // a bar along the top
+        dots(c, '9,10 10,10', hex('#d86a5a'));
+      },
+      s(c, used) {
+        const X = c.w - 15;
+        if (!used) {
+          rr(c, 5, 2, 8, 10, JR.m, 1); // the dock seen narrow: a controller's edge above it
+          c.col(5, 3, 9, JR.l);
+          c.col(8, 3, 9, JR.d);
+          c.rect(6, 3, 7, 4, BK.d); // its shoulder key
+          c.col(7, 6, 9, BK.m); // the rail
+          rr(c, 3, 7, 10, 15, BK.m, 1);
+          c.row(7, 4, 9, BK.hi);
+          c.row(8, 3, 10, BK.l);
+          c.col(3, 9, 14, BK.l);
+          c.row(15, 4, 9, BK.dd);
+          c.col(10, 9, 14, BK.d);
+          dots(c, '6,11 7,12 5,13', BK.l);
+          dots(c, '11,13 12,14 12,15', BK.l); // the lead
+          return;
+        }
+        slant(c, X + 9, 15, X + 7, 9, [BK.d, BK.dd]); // on its little stand
+        slant(c, X + 3, 15, X + 6, 5, [SC.on, JR.l, JR.m, JR.d]); // out of the dock, the screen lit
+        dots(c, `${X + 7},6 ${X + 7},5`, BK.d);
+        dots(c, `${X + 4},11 ${X + 5},8`, SC.pale);
+        c.row(15, X + 3, X + 6, JR.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'sideUsed') glow(c, 2, 4, 14, 15, SC.air, (x, y) => 12 + Math.round(((15 - y) * 3) / 10) - x <= 2 + ((y * 5) % 4) && x < 12 + Math.round(((15 - y) * 3) / 10));
+        else air(c, '9,5 13,4 17,5 21,4 25,5 11,2 18,2 24,2 15,3 5,5 30,5', SC.air);
+      },
+    });
+
+    const MESH = [hex('#5a5c66'), hex('#2c2a32')],
+      SND = hex('#8a8a84'),
+      /** A strut of the arm: two tones side by side, the cable taped along it. */
+      strut = (c, x0, y0, x1, y1) => {
+        const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+        c.line(x0, y0, x1, y1, BK.l);
+        c.line(x0 + (steep ? 1 : 0), y0 + (steep ? 0 : 1), x1 + (steep ? 1 : 0), y1 + (steep ? 0 : 1), BK.d);
+        const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        for (let i = 3; i < n; i += 5) c.set(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, GY.l); // tape
+      },
+      knob = (c, x, y) => {
+        c.rect(x, y, x + 2, y + 2, BK.m);
+        c.set(x + 1, y + 1, BK.hi);
+        c.row(y, x, x + 1, BK.l);
+      };
+    put('streaming-mic-boom-arm', {
+      res: 3,
+      w: 33,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 36,
+      u: [39, 36],
+      su: [42, 36],
+      f(c, used) {
+        const X = c.w - 33;
+        c.rect(X + 23, 27, X + 28, 33, BK.m); // the clamp on the desk's edge
+        c.rect(X + 23, 29, X + 25, 31, null);
+        c.clearRect(X + 23, 29, X + 25, 31);
+        c.row(27, X + 23, X + 28, BK.l);
+        c.row(33, X + 23, X + 28, BK.dd);
+        c.col(X + 28, 28, 32, BK.d);
+        c.rect(X + 24, 31, X + 25, 31, GY.l); // its screw
+        strut(c, X + 26, 26, X + 28, 6); // the arm reaching up
+        strut(c, X + 27, 5, X + 11, 3); // ...and over
+        knob(c, X + 26, 4);
+        knob(c, X + 25, 24);
+        c.rect(X + 10, 3, X + 11, 7, BK.m); // the drop to the mount
+        c.col(X + 10, 3, 7, BK.l);
+        c.rect(X + 8, 20, X + 13, 25, BK.m); // the microphone hanging, below the filter
+        c.col(X + 8, 20, 25, BK.l);
+        c.col(X + 13, 20, 25, BK.d);
+        c.row(25, X + 9, X + 12, BK.dd);
+        c.set(X + 10, 23, used ? lite(RED) : hex('#4a2a2c'));
+        c.set(X + 11, 23, used ? RED : hex('#4a2a2c'));
+        c.oval(X + 4, 7, X + 17, 20, BK.l); // the round pop filter in front
+        c.oval(X + 5, 8, X + 16, 19, MESH[1]);
+        for (let y = 8; y <= 19; y++) for (let x = X + 5; x <= X + 16; x++) if ((x + y) % 2 === 0 && c.get(x, y) === MESH[1]) c.set(x, y, MESH[0]);
+        c.oval(X + 8, 10, X + 13, 17, hex('#3c3a46')); // the capsule, dim behind the gauze
+        for (let y = 10; y <= 17; y++) for (let x = X + 8; x <= X + 13; x++) if ((x + y) % 2 === 0 && c.get(x, y) === hex('#3c3a46')) c.set(x, y, hex('#4e4c5a'));
+        dots(c, `${X + 6},9 ${X + 5},11 ${X + 7},8`, BK.hi);
+        dots(c, `${X + 15},18 ${X + 16},16`, BK.d);
+      },
+      s(c, used) {
+        const X = c.w - 36;
+        c.rect(X + 25, 27, X + 30, 33, BK.m); // the clamp
+        c.clearRect(X + 25, 29, X + 27, 31);
+        c.row(27, X + 25, X + 30, BK.l);
+        c.row(33, X + 25, X + 30, BK.dd);
+        c.col(X + 30, 28, 32, BK.d);
+        c.rect(X + 26, 31, X + 27, 31, GY.l);
+        strut(c, X + 28, 26, X + 31, 14); // in profile: the arm's lower strut
+        strut(c, X + 31, 13, X + 14, 3); // ...and the upper one
+        c.line(X + 29, 22, X + 27, 10, GY.d); // a spring
+        knob(c, X + 30, 12);
+        knob(c, X + 27, 24);
+        c.rect(X + 13, 3, X + 14, 8, BK.m); // the drop
+        c.col(X + 13, 3, 8, BK.l);
+        c.rect(X + 10, 8, X + 17, 9, BK.l); // the shock mount: a cradle of bands
+        c.rect(X + 10, 16, X + 17, 17, BK.l);
+        c.line(X + 10, 9, X + 17, 16, GY.d);
+        c.line(X + 17, 9, X + 10, 16, GY.d);
+        rr(c, X + 11, 6, X + 16, 23, BK.m, 1); // the microphone
+        c.col(X + 11, 8, 22, BK.l);
+        c.col(X + 16, 8, 22, BK.d);
+        c.rect(X + 11, 6, X + 16, 11, MESH[1]); // its grille
+        for (let y = 6; y <= 11; y++) for (let x = X + 11; x <= X + 16; x++) if ((x + y) % 2 === 0) c.set(x, y, MESH[0]);
+        c.clear(X + 11, 6);
+        c.clear(X + 16, 6);
+        c.row(12, X + 11, X + 16, GY.l);
+        c.row(23, X + 12, X + 15, BK.dd);
+        c.set(X + 12, 19, used ? lite(RED) : hex('#4a2a2c'));
+        c.set(X + 13, 19, used ? RED : hex('#4a2a2c'));
+        c.col(X + 5, 7, 20, BK.l); // the pop filter, edge on
+        c.col(X + 6, 7, 20, MESH[0]);
+        c.col(X + 7, 8, 19, MESH[1]);
+        dots(c, `${X + 7},21 ${X + 8},22 ${X + 9},22 ${X + 10},21 ${X + 6},21`, BK.l); // its gooseneck
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const X = 6;
+        if (view === 'used') {
+          air(c, '8,9 7,11 7,13 7,15 8,17 4,7 3,10 3,13 3,16 4,19 0,9 0,13 0,17', SND); // sound lines
+          air(c, `${X + 19},10 ${X + 20},13 ${X + 19},16 ${X + 10},5 ${X + 13},5`, hex('#5a5c66')); // the filter trembling
+        } else {
+          air(c, '8,9 7,11 7,13 7,15 8,17 4,7 3,10 3,13 3,16 4,19 0,9 0,13 0,17', SND);
+          air(c, `${X + 3},5 ${X + 3},22 ${X + 9},4`, hex('#5a5c66'));
+        }
+      },
+    });
+  }
+
   return done();
 };
