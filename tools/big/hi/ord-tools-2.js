@@ -986,5 +986,454 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- lamps, pots and the decorator's things ---------- */
+  {
+    const BLUE = [hex('#e8f4fa'), hex('#9fd0f0'), hex('#4a7ec8'), hex('#2e4e8c')];
+    const lamp = (c, ox, oy) => {
+      lathe(c, ox + 11, [[oy + 12, 3.5], [oy + 13, 5], [oy + 20, 5], [oy + 21, 4.5]], BR); // the tank
+      c.col(ox + 8, oy + 14, oy + 18, BR.hi);
+      c.row(oy + 14, ox + 6, ox + 16, BR.d);
+      c.row(oy + 20, ox + 6, ox + 16, BR.dd);
+      dots(c, `${ox + 9},${oy + 12} ${ox + 12},${oy + 13} ${ox + 13},${oy + 12} ${ox + 14},${oy + 16} ${ox + 10},${oy + 18}`, BR.dd); // soot and dents
+      c.rect(ox + 10, oy + 8, ox + 11, oy + 11, IR.m); // the riser
+      c.col(ox + 10, oy + 8, oy + 11, IR.l);
+      c.rect(ox + 9, oy + 7, ox + 12, oy + 8, IR.d);
+      turn(c, oy + 5, [[ox + 3, 2], [ox + 11, 2]], IR); // the burner
+      c.row(oy + 3, ox + 3, ox + 11, IR.l);
+      c.row(oy + 4, ox + 4, ox + 9, IR.hi);
+      c.col(ox + 2, oy + 3, oy + 7, IR.l);
+      c.col(ox + 3, oy + 3, oy + 7, IR.dd);
+      dots(c, `${ox + 5},${oy + 6} ${ox + 7},${oy + 6} ${ox + 9},${oy + 6}`, IR.dd); // air holes
+      c.rect(ox + 12, oy + 4, ox + 13, oy + 6, BR.m); // the valve wheel
+      c.col(ox + 12, oy + 4, oy + 6, BR.hi);
+      c.set(ox + 13, oy + 6, BR.dd);
+      c.col(ox + 14, oy + 9, oy + 11, BR.l); // the pump
+      c.rect(ox + 13, oy + 8, ox + 15, oy + 9, BR.m);
+      c.row(oy + 8, ox + 13, ox + 15, BR.hi);
+      c.col(ox + 18, oy + 10, oy + 18, IR.m); // the handle
+      dots(c, `${ox + 17},${oy + 10} ${ox + 18},${oy + 10}`, IR.l);
+      c.set(ox + 17, oy + 18, IR.d);
+    };
+    thing('paraffin-blowlamp-brass', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [39, 30],
+      f(c, used) {
+        if (!used) return lamp(c, 0, 0);
+        lamp(c, 18, 6);
+        c.poly([[19, 9], [19, 13], [9, 12], [3, 11], [9, 10]], BLUE[2]); // the jet
+        c.row(13, 14, 19, BLUE[3]);
+        c.row(10, 13, 19, BLUE[1]);
+        c.row(11, 7, 19, BLUE[1]);
+        c.row(12, 13, 19, BLUE[1]);
+        c.row(11, 12, 19, BLUE[0]);
+        late(c, () => {
+          wisp(c, 6, 3, 8, HEAT);
+          wisp(c, 11, 2, 7, HEAT, 2);
+          wisp(c, 16, 3, 6, HEAT, 4);
+        });
+      },
+      s(c, used) {
+        lathe(c, 9, [[12, 3.5], [13, 5], [20, 5], [21, 4.5]], BR);
+        c.col(6, 14, 18, BR.hi);
+        c.row(14, 4, 14, BR.d);
+        c.row(20, 4, 14, BR.dd);
+        dots(c, '7,12 10,13 12,16 8,18', BR.dd);
+        c.rect(12, 9, 13, 11, BR.m); // the pump, behind
+        c.row(9, 12, 13, BR.hi);
+        c.rect(8, 9, 10, 11, IR.d);
+        ball(c, 9, 6, 3.6, IR); // the burner, mouth-on
+        ball(c, 9, 6, 2.2, used ? { l: BLUE[2], m: BLUE[2], d: BLUE[2], dd: BLUE[3] } : { l: IR.dd, m: IR.dd, d: RUBBER.dd, dd: RUBBER.dd });
+        if (used) {
+          dots(c, '8,5 9,5 10,6 8,6 9,7 8,7 10,7 10,5', BLUE[1]);
+          c.set(9, 6, BLUE[0]);
+          late(c, () => {
+            wisp(c, 5, 2, 3, HEAT);
+            wisp(c, 13, 2, 4, HEAT, 3);
+          });
+        } else c.set(9, 6, BR.d);
+        dots(c, '12,5 13,6', BR.l); // the valve wheel
+      },
+    });
+
+    const CORK = T('#dcc090', '#c4a070', '#a88454', '#80603c', '#5a4228'),
+      SPONGE = T('#e0cc80', '#c8b060', '#a89048', '#806c34', '#5a4c24'),
+      PCB = T('#7a9a6a', '#5e7e56', '#4a6a4a', '#365036', '#263a28');
+    /** The iron lying level on a canvas of 27 x 7, its tip to the left. */
+    const iron = (t) => {
+      turn(t, 3, [[2, 1], [4, 1]], COPPER);
+      t.rect(0, 3, 1, 3, ST.hi);
+      t.set(2, 3, ST.l);
+      turn(t, 3, [[5, 1.5], [13, 1.5]], ST);
+      t.row(2, 5, 13, ST.hi);
+      dots(t, '7,3 9,3 11,3', ST.dd);
+      t.col(14, 1, 5, IR.m);
+      t.set(14, 1, IR.l);
+      rrect(t, 15, 1, 24, 5, CORK.m);
+      t.row(1, 16, 23, CORK.l);
+      t.row(2, 16, 22, CORK.hi);
+      t.row(5, 16, 23, CORK.dd);
+      t.row(4, 15, 24, CORK.d);
+      dots(t, '17,3 20,4 22,3 19,2 23,4', CORK.dd);
+      t.rect(25, 2, 26, 4, RUBBER.m);
+      t.row(2, 25, 26, RUBBER.hi);
+    };
+    thing('soldering-iron-stand', {
+      res: 3,
+      w: 33,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [33, 30],
+      su: [21, 30],
+      f(c, used) {
+        if (!used) {
+          c.rect(2, 16, 30, 18, IR.m); // the base
+          c.row(16, 2, 30, IR.l);
+          c.row(18, 2, 30, IR.dd);
+          c.rect(3, 14, 8, 15, SPONGE.m); // the damp sponge
+          c.row(14, 3, 8, SPONGE.l);
+          dots(c, '4,15 6,14 7,15', SPONGE.dd);
+          c.rect(22, 11, 28, 15, ST.m); // the reel of solder
+          c.row(11, 22, 28, IR.l);
+          c.row(15, 22, 28, IR.d);
+          c.col(23, 12, 14, ST.hi);
+          dots(c, '25,12 27,12 26,13 24,14 27,14', ST.d);
+          c.col(9, 13, 15, ST.d); // the legs of the stand
+          c.col(17, 12, 15, ST.d);
+          c.col(30, 6, 15, RUBBER.l); // the flex
+          tilted(c, 27, 7, iron, -12, 17, 8);
+          for (let x = 9; x <= 17; x += 2) {
+            const y = Math.round(8 - (x - 17) * 0.21); // the coil it lies in
+            c.col(x, y - 3, y - 2, ST.l);
+            c.set(x, y - 3, ST.hi);
+            c.col(x, y + 2, y + 3, ST.d);
+            c.set(x, y, ST.l);
+          }
+          return;
+        }
+        c.rect(4, 25, 28, 27, PCB.m); // the board
+        c.row(25, 4, 28, PCB.l);
+        c.row(27, 4, 28, PCB.dd);
+        dots(c, '6,25 7,25 15,25 16,25 17,25 22,25 23,25 26,26 8,26', COPPER.l);
+        c.col(14, 22, 24, ST.d); // the leg of some part
+        tilted(c, 27, 7, iron, -50, 20, 13);
+        c.rect(11, 23, 12, 24, ST.hi); // the bead
+        c.set(12, 24, ST.l);
+        c.set(13, 24, ST.m);
+        late(c, () => {
+          wisp(c, 9, 12, 21, SMOKE);
+          wisp(c, 8, 4, 11, SMOKE, 3);
+        });
+      },
+      s(c, used) {
+        if (!used) {
+          c.rect(2, 16, 15, 18, IR.m);
+          c.row(16, 2, 15, IR.l);
+          c.row(18, 2, 15, IR.dd);
+          c.rect(8, 13, 9, 15, ST.d);
+          ball(c, 8.5, 8, 3.5, CORK); // the grip behind
+          ball(c, 8.5, 8, 2, ST);
+          c.rect(8, 8, 9, 8, COPPER.d);
+          c.set(8, 8, ST.hi);
+          ringOn(c, 8.5, 8, 5, 5, ST.l);
+          ringOn(c, 8.5, 8, 5, 5, ST.d, 0.02, 0.4);
+          c.rect(3, 14, 6, 15, SPONGE.m);
+          c.row(14, 3, 6, SPONGE.l);
+          c.set(5, 15, SPONGE.dd);
+          c.rect(11, 14, 14, 15, ST.m);
+          c.row(14, 11, 14, IR.l);
+          return;
+        }
+        c.rect(3, 25, 17, 27, PCB.m);
+        c.row(25, 3, 17, PCB.l);
+        c.row(27, 3, 17, PCB.dd);
+        dots(c, '5,25 6,25 13,25 14,25', COPPER.l);
+        bar(c, 10, 10, 8, 20, 3, ST); // the barrel, coming toward us
+        c.rect(8, 21, 9, 23, COPPER.m);
+        c.set(8, 23, ST.hi);
+        ball(c, 11.5, 7, 3.5, CORK);
+        dots(c, '10,5 11,5', CORK.hi);
+        dots(c, '12,8 13,7 11,9', CORK.dd);
+        c.line(14, 4, 17, 2, RUBBER.l);
+        c.rect(7, 24, 8, 24, ST.hi);
+        late(c, () => {
+          wisp(c, 5, 12, 22, SMOKE);
+          wisp(c, 4, 3, 11, SMOKE, 3);
+        });
+      },
+    });
+
+    const GLUE = T('#d8a050', '#a87030', '#7a4a22', '#5a3418', '#3e2410');
+    const gluePot = (c, oy) => {
+      for (let x = 3; x <= 17; x++) c.set(x, oy + 12 - Math.round(9 * Math.sqrt(Math.max(0, 1 - ((x - 10) / 7.5) ** 2))), ST.d); // the wire handle
+      lathe(c, 10, [[oy + 11, 7.5], [oy + 12, 7], [oy + 19, 6.5], [oy + 21, 6]], IR);
+      c.row(oy + 10, 3, 17, IR.l);
+      c.row(oy + 8, 5, 15, IR.l); // the inner pot
+      c.row(oy + 9, 5, 15, IR.d);
+      c.row(oy + 9, 6, 14, GLUE.m);
+      dots(c, `7,${oy + 9} 8,${oy + 9} 12,${oy + 9}`, GLUE.l);
+      c.row(oy + 12, 4, 16, IR.dd);
+      c.col(5, oy + 13, oy + 18, IR.hi);
+      dots(c, `2,${oy + 12} 18,${oy + 12}`, IR.l);
+      dots(c, `8,${oy + 15} 11,${oy + 17} 14,${oy + 14} 9,${oy + 19} 13,${oy + 19} 15,${oy + 17}`, IR.dd); // the rough casting
+      c.col(7, oy + 10, oy + 15, GLUE.m); // drips down the side
+      c.set(7, oy + 10, GLUE.hi);
+      c.set(7, oy + 16, GLUE.l);
+      c.col(13, oy + 10, oy + 13, GLUE.d);
+      c.set(13, oy + 14, GLUE.m);
+      dots(c, `6,${oy + 10} 12,${oy + 10} 14,${oy + 10}`, GLUE.m);
+    };
+    thing('glue-pot-cast-iron', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [21, 36],
+      f(c, used) {
+        if (!used) {
+          gluePot(c, 0);
+          bar(c, 12, 8, 15, 2, 2, BEECH); // the brush left standing in it
+          dots(c, '12,8 13,7 12,7', GLUE.d);
+          return;
+        }
+        gluePot(c, 12);
+        bar(c, 10, 11, 14, 3, 2, BEECH); // the brush lifted
+        c.rect(8, 12, 11, 13, TINC.m);
+        c.row(12, 8, 11, TINC.l);
+        c.rect(8, 14, 11, 17, GLUE.m);
+        c.col(8, 14, 17, GLUE.l);
+        c.col(11, 14, 17, GLUE.d);
+        dots(c, '9,15 9,16', GLUE.hi);
+        c.col(9, 18, 20, GLUE.l); // the drip it lifts
+        c.set(10, 18, GLUE.m);
+        late(c, () => {
+          wisp(c, 5, 8, 18, hex('#c8c4bc'));
+          wisp(c, 15, 5, 17, hex('#c8c4bc'), 2);
+          wisp(c, 12, 2, 6, hex('#c8c4bc'), 4);
+        });
+      },
+    });
+
+    const OIL = hex('#2e2416'),
+      OILHI = hex('#6a5430');
+    const oilCan = (c) => {
+      lathe(c, 17, [[8, 1.5], [9, 3.5], [10, 5], [11, 6], [20, 6], [21, 5.5]], TINC);
+      c.row(12, 11, 23, TINC.d);
+      c.row(20, 11, 23, TINC.d);
+      c.col(13, 13, 18, TINC.hi);
+      c.col(19, 12, 16, TINC.dd); // grease
+      c.col(15, 12, 14, OIL);
+      c.set(15, 15, OILHI);
+      dots(c, '21,15 20,18 16,17', TINC.dd);
+      dots(c, '16,16 20,17', TINC.l); // a dent
+      bar(c, 3, 3, 15, 8, 2, TINC); // the long spout
+      c.rect(14, 8, 16, 9, BR.m);
+      c.row(8, 14, 16, BR.hi);
+      dots(c, '2,2 3,2', BR.l);
+      c.col(20, 6, 8, ST.l); // the thumb pump
+      c.rect(19, 4, 21, 5, TINC.m);
+      c.row(4, 19, 21, TINC.hi);
+      c.col(24, 9, 17, TINC.d); // the handle
+      dots(c, '23,9 24,9', TINC.l);
+      c.set(23, 17, TINC.dd);
+    };
+    const oilSide = (c, oy) => {
+      lathe(c, 9, [[oy + 8, 1.5], [oy + 9, 3.5], [oy + 10, 5], [oy + 11, 6], [oy + 20, 6], [oy + 21, 5.5]], TINC);
+      c.row(oy + 12, 3, 15, TINC.d);
+      c.row(oy + 20, 3, 15, TINC.d);
+      c.col(5, oy + 13, oy + 18, TINC.hi);
+      c.col(12, oy + 12, oy + 16, TINC.dd);
+      dots(c, `13,${oy + 17} 7,${oy + 18}`, TINC.dd);
+      c.rect(11, oy + 5, 13, oy + 6, TINC.m); // the pump, behind
+      c.row(oy + 5, 11, 13, TINC.hi);
+      c.col(12, oy + 7, oy + 8, ST.l);
+      c.rect(8, oy + 5, 9, oy + 8, TINC.m); // the spout, toward us
+      c.col(8, oy + 5, oy + 8, TINC.l);
+      c.rect(7, oy + 3, 10, oy + 5, BR.m);
+      c.row(oy + 3, 7, 10, BR.hi);
+      c.rect(8, oy + 4, 9, oy + 4, OIL);
+    };
+    thing('pump-oil-can', {
+      res: 3,
+      w: 27,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [30, 30],
+      su: [18, 27],
+      f(c, used) {
+        if (!used) return oilCan(c);
+        tilted(c, 27, 24, oilCan, -18, 14.5, 17);
+        c.set(2, 15, OIL); // the drop
+        c.rect(2, 16, 3, 18, OIL);
+        c.set(2, 17, OILHI);
+        c.row(27, 2, 5, OIL);
+      },
+      s(c, used) {
+        oilSide(c, used ? 3 : 0);
+        if (!used) return;
+        c.col(8, 8, 10, OIL);
+        c.rect(8, 14, 9, 16, OIL);
+        c.set(8, 13, OIL);
+        c.set(8, 15, OILHI);
+      },
+    });
+
+    const SAGE = T('#c4d0b0', '#a9b898', '#8fa080', '#70805e', '#525e44'),
+      TRAY = T('#9a9ea2', '#7c8086', '#62666c', '#484c52', '#303238'),
+      GRIP = T('#b86a58', '#94483c', '#763430', '#582424', '#3c181a');
+    const tray = (c, oy) => {
+      c.poly([[2, oy + 11], [22, oy + 11], [22, oy + 12], [10, oy + 15], [2, oy + 15]], TRAY.m);
+      c.row(oy + 9, 3, 21, TRAY.l); // the far rim
+      c.row(oy + 10, 3, 12, SAGE.m); // the pool
+      c.row(oy + 10, 4, 7, SAGE.l);
+      for (let x = 13; x <= 21; x++) c.set(x, oy + 10, x % 2 ? TRAY.dd : TRAY.d); // the ribbed slope
+      c.row(oy + 11, 2, 22, TRAY.hi);
+      c.row(oy + 15, 2, 10, TRAY.dd);
+      c.col(2, oy + 12, oy + 15, TRAY.l);
+      c.rect(19, oy + 13, 20, oy + 15, TRAY.d); // a foot
+      dots(c, `5,${oy + 13} 8,${oy + 14} 12,${oy + 13}`, TRAY.d);
+      dots(c, `6,${oy + 11} 6,${oy + 12} 11,${oy + 11} 15,${oy + 11} 15,${oy + 12} 16,${oy + 11}`, SAGE.m); // drips on the rim
+      c.set(6, oy + 13, SAGE.d);
+    };
+    const roller = (c, y, wet) => {
+      turn(c, y + 2, [[4, 2.5], [16, 2.5]], SAGE);
+      dots(c, `6,${y + 1} 9,${y} 12,${y + 1} 14,${y} 7,${y + 2} 11,${y + 2}`, SAGE.hi);
+      dots(c, `5,${y + 3} 8,${y + 4} 10,${y + 3} 13,${y + 4} 15,${y + 3}`, SAGE.dd);
+      c.col(16, y, y + 4, SAGE.dd);
+      c.row(y + 2, 17, 20, ST.l); // the wire frame and the grip
+      c.col(20, y + 2, y + 5, ST.d);
+      bar(c, 20, y + 5, 26, y + 8, 3, GRIP);
+      c.set(26, y + 9, GRIP.hi);
+      if (!wet) return;
+      c.col(6, y + 5, y + 7, SAGE.m);
+      c.col(11, y + 5, y + 9, SAGE.m);
+      c.set(11, y + 10, SAGE.l);
+      c.set(14, y + 5, SAGE.d);
+      dots(c, `8,${y + 11} 8,${y + 12} 12,${y + 13} 5,${y + 14}`, SAGE.m);
+    };
+    thing('paint-roller-and-tray', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [30, 30],
+      su: [21, 30],
+      f(c, used) {
+        tray(c, used ? 12 : 0);
+        roller(c, used ? 4 : 4, used);
+      },
+      s(c, used) {
+        const oy = used ? 12 : 0;
+        c.rect(2, oy + 10, 18, oy + 15, TRAY.m); // the deep end of the tray
+        c.row(oy + 9, 2, 18, TRAY.hi);
+        c.row(oy + 10, 2, 18, TRAY.l);
+        c.row(oy + 15, 2, 18, TRAY.dd);
+        c.col(2, oy + 10, oy + 15, TRAY.l);
+        for (let x = 5; x <= 15; x += 3) c.col(x, oy + 11, oy + 14, TRAY.d);
+        dots(c, `7,${oy + 10} 7,${oy + 11} 12,${oy + 10} 12,${oy + 11} 12,${oy + 12} 16,${oy + 10}`, SAGE.m);
+        c.row(5, 13, 17, ST.l); // the frame
+        c.col(17, 5, oy + 8, ST.d);
+        ball(c, 10, 5.5, 3.6, SAGE); // the roller, end-on
+        dots(c, '8,3 9,4 11,3', SAGE.hi);
+        ball(c, 10, 5.5, 1.5, TRAY);
+        c.set(10, 5, ST.hi);
+        if (!used) return;
+        c.col(8, 9, 11, SAGE.m);
+        c.col(11, 9, 13, SAGE.m);
+        c.set(11, 14, SAGE.l);
+        dots(c, '9,15 9,16 12,18 7,19', SAGE.m);
+      },
+    });
+
+    const PLA = T('#d6d2ca', '#bab6ae', '#9c9890', '#7c7874', '#5c5a58');
+    /** A heap of plaster on the row y1, between x0 and x1. */
+    const mound = (c, x0, x1, y1, h, seed = 3) => {
+      const r = rnd(seed),
+        mid = (x0 + x1) / 2,
+        half = (x1 - x0) / 2 + 0.5;
+      for (let x = x0; x <= x1; x++) {
+        const top = y1 - Math.max(0, Math.round(h * Math.sqrt(1 - ((x - mid) / half) ** 2) - r() * 1.2));
+        for (let y = top; y <= y1; y++) c.set(x, y, y === top ? PLA.l : x > mid + half * 0.4 ? PLA.d : PLA.m);
+        if (r() < 0.4) c.set(x, top, PLA.hi);
+        if (r() < 0.3) c.set(x, Math.min(y1, top + 2), PLA.d);
+      }
+    };
+    const hawk = (c, cx, py, half) => {
+      c.row(py, cx - half, cx + half, ST.l);
+      c.row(py, cx - half + 1, cx - 2, ST.hi);
+      c.row(py + 1, cx - half, cx + half, ST.d);
+      lathe(c, cx, [[py + 3, 1.5], [py + 4, 2], [py + 8, 2], [py + 9, 1.5], [py + 10, 2]], BEECH);
+      c.rect(cx - 2, py + 2, cx + 2, py + 2, RUBBER.l);
+      c.set(cx + 2, py + 2, RUBBER.dd);
+      dots(c, `${cx + 1},${py + 6} ${cx},${py + 8}`, PLA.l); // crusted
+    };
+    /** The wooden float, its sole on the row y1. */
+    const float = (c, x0, y1) => {
+      c.rect(x0, y1 - 2, x0 + 9, y1, PINE.m);
+      c.row(y1 - 2, x0, x0 + 9, PINE.l);
+      c.row(y1, x0, x0 + 9, PINE.dd);
+      dots(c, `${x0 + 1},${y1} ${x0 + 4},${y1} ${x0 + 5},${y1 - 1} ${x0 + 8},${y1}`, PLA.l);
+      c.rect(x0 + 2, y1 - 6, x0 + 7, y1 - 5, PINE.m);
+      c.row(y1 - 6, x0 + 2, x0 + 7, PINE.hi);
+      c.row(y1 - 5, x0 + 3, x0 + 6, PINE.d);
+      c.rect(x0 + 2, y1 - 4, x0 + 2, y1 - 3, PINE.l);
+      c.rect(x0 + 7, y1 - 4, x0 + 7, y1 - 3, PINE.d);
+    };
+    thing('plasterers-hawk-and-float', {
+      res: 3,
+      w: 33,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [33, 30],
+      su: [24, 27],
+      f(c, used) {
+        if (!used) {
+          mound(c, 5, 17, 7, 4.5);
+          hawk(c, 11, 8, 9);
+          return float(c, 21, 18);
+        }
+        mound(c, 3, 14, 16, 5.5, 5);
+        hawk(c, 12, 17, 10);
+        dots(c, '17,17 19,17 20,17 22,17', PLA.m);
+        tilted(c, 12, 9, (t) => float(t, 1, 7), 35, 20, 10);
+      },
+      s(c, used) {
+        if (!used) {
+          mound(c, 4, 15, 7, 4.5, 4);
+          hawk(c, 10, 8, 8);
+          c.rect(14, 16, 18, 18, PINE.m); // the float, end-on
+          c.row(16, 14, 18, PINE.l);
+          c.row(18, 14, 18, PLA.l);
+          c.rect(15, 13, 17, 15, PINE.m);
+          c.row(13, 15, 17, PINE.hi);
+          c.col(17, 14, 15, PINE.d);
+          return;
+        }
+        tilted(
+          c,
+          21,
+          21,
+          (t) => {
+            mound(t, 9, 18, 7, 4, 6);
+            hawk(t, 10, 8, 8);
+          },
+          14,
+          10,
+          15,
+        );
+        dots(c, '19,15 20,15 20,16 20,17 21,18 21,19', PLA.m); // sliding off
+        dots(c, '19,14 20,14', PLA.l);
+        c.rect(20, 22, 21, 23, PLA.m);
+      },
+    });
+  }
+
   return done();
 };
