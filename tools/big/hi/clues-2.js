@@ -611,5 +611,661 @@ module.exports = (kit) => {
     });
   }
 
+  /** A picture in letters put down turned: o 0 as written, 1 lying with its top to the left, 2 lying with its top to the right, 3 upside down. */
+  const artT = (c, x, y, rows, pal, o) => {
+    const h = rows.length,
+      w = Math.max(...rows.map((r) => r.length));
+    rows.forEach((r, j) =>
+      [...r].forEach((ch, i) => {
+        if (!pal[ch]) return;
+        if (o === 1) c.set(x + j, y + i, pal[ch]);
+        else if (o === 2) c.set(x + h - 1 - j, y + i, pal[ch]);
+        else if (o === 3) c.set(x + i, y + h - 1 - j, pal[ch]);
+        else c.set(x + i, y + j, pal[ch]);
+      })
+    );
+    return w;
+  };
+  /** Blood soaked into whatever is drawn inside an oval: every tone turns to its red. */
+  const soak = (c, cx, cy, rx, ry, from) => {
+    const to = [BLD.l, BLD.m, BLD.m, BLD.d, BLD.dd];
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const p = c.get(x, y),
+          r = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+        if (!p || r > 1) continue;
+        const i = [from.hi, from.l, from.m, from.d, from.dd].indexOf(p);
+        if (i >= 0) c.set(x, y, r < 0.3 && i < 4 ? to[i + 1] : to[i]);
+      }
+  };
+
+  /* ---------- teeth ---------- */
+  {
+    const TP = { h: BONE.hi, w: BONE.l, s: BONE.m, d: BONE.d, r: BLD.m, R: BLD.l, q: BLD.d },
+      MOLAR = ['.hw.ww', 'hwwwws', 'wwwwws', 'wwwwss', '.wwss.', '.ws.sr', '.wr.sr', '.r...r'],
+      FANG = ['.hw.', 'hwws', 'wwws', 'wwss', '.wss', '.ws.', '.sr.', '.r..'];
+    add('teeth-pulled', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'used',
+      f(c, used) {
+        if (used) {
+          c.row(12, 3, 23, BLD.m); // the blood has run together under them
+          c.row(11, 6, 21, BLD.m);
+          c.row(12, 7, 15, BLD.d);
+          dots(c, '8,10 13,10 20,10 8,9', BLD.m);
+          dots(c, '8,11 13,11 20,11', BLD.l);
+        }
+        artT(c, 2, 5, MOLAR, TP, 3); // crowns down, roots in the air
+        artT(c, 9, 5, FANG, TP, 3);
+        artT(c, 14, 5, MOLAR, TP, 0);
+        artT(c, 21, 5, FANG, TP, 3);
+        dots(c, '15,11 15,12 19,11', BLD.q);
+        if (used) dots(c, '3,7 6,7 10,7 22,7 15,10 19,10 4,8', BLD.R);
+      },
+    });
+    const G = { h: hex('#f0dc8c'), l: hex('#d8b84e'), m: hex('#b8963a'), d: hex('#8a6c28'), k: hex('#5c471c'), B: BONE.hi, b: BONE.l, s: BONE.d, r: BLD.m, q: BLD.d };
+    add('tooth-gold', {
+      res: 4,
+      w: 20,
+      h: 20,
+      need: 'used',
+      f(c, used) {
+        art(c, 2, 2, [
+          '...hhl....ll....',
+          '..hllmm..lmmmd..',
+          '.hllmmmmmmmmmdd.',
+          '.hlmmmmmmmmmmdd.',
+          '.llmkmmmmmkmmdd.',
+          '.lmmkkmmmmkkmdk.',
+          '.lmmmmmmmmmmddk.',
+          '..dmmmmmmmmddk..',
+          '..bBBbbbbbbss...',
+          '..BBbbbsbbbbs...',
+          '..Bbbbs.sbbbs...',
+          '..Bbbs...bbbs...',
+          '..Bbbs...bbss...',
+          '...bbs....bs....',
+          '...bs.....bs....',
+          '...s......s.....',
+        ], G);
+        if (used)
+          art(c, 2, 12, ['..rrbs...rbbs...', '..rrrs...rrss...', '...rrq....rq....', '...rq.....rq....', '...q......q.....'], G); // fresh from the jaw
+      },
+    });
+  }
+
+  /* ---------- the rag ---------- */
+  add('cloth-bloody', {
+    res: 3,
+    w: 27,
+    h: 21,
+    need: 'used',
+    f(c, used) {
+      c.poly([[4, 6], [9, 4], [14, 5], [20, 3], [24, 7], [23, 12], [24, 16], [20, 18], [16, 17], [12, 18], [7, 18], [2, 17], [3, 12], [2, 9]], WHT.l);
+      c.poly([[15, 5], [20, 3], [24, 7], [23, 12], [19, 10]], WHT.m); // a corner folded over
+      c.poly([[3, 13], [8, 14], [10, 18], [2, 17]], WHT.m);
+      path(c, [[9, 4], [10, 8], [9, 12], [8, 14]], WHT.d); // the creases
+      path(c, [[15, 5], [19, 10], [23, 12]], WHT.d);
+      path(c, [[10, 18], [13, 14], [17, 13], [19, 10]], WHT.d);
+      path(c, [[10, 5], [11, 8], [10, 12]], WHT.hi);
+      path(c, [[5, 6], [8, 5]], WHT.hi);
+      path(c, [[14, 14], [17, 14]], WHT.hi);
+      dots(c, '4,7 3,10 20,4 21,5', WHT.hi);
+      c.row(18, 7, 12, WHT.d);
+      c.row(17, 16, 20, WHT.d);
+      c.clearRect(5, 18, 5, 18); // the torn edge
+      c.clearRect(9, 18, 9, 18);
+      c.clearRect(13, 17, 14, 18);
+      c.clearRect(22, 16, 24, 16);
+      c.clear(2, 13);
+      c.clear(24, 10);
+      dots(c, '14,19 6,19', WHT.m); // loose threads
+      if (used) {
+        soak(c, 13, 11, 10.5, 7.2, WHT);
+        dots(c, '3,16 22,16 5,5', BLD.m);
+      } else {
+        soak(c, 13, 10.5, 4.6, 3.6, WHT);
+        dots(c, '19,13 7,12 17,15 8,8 18,7', BLD.m);
+        dots(c, '6,15', BLD.l);
+      }
+    },
+  });
+
+  /* ---------- bones ---------- */
+  {
+    /** One finger bone lying along a row: knuckles at both ends, a waist between. */
+    const phalanx = (c, x, y, len, r, tip) => {
+      c.row(y - 1, x + 1, x + len - 2, BONE.l);
+      c.row(y, x + 1, x + len - 2, BONE.m);
+      if (r > 1) c.row(y + 1, x + 1, x + len - 2, BONE.d);
+      c.rect(x, y - r, x + 1, y + r, BONE.l); // the knuckle
+      c.row(y - r, x, x + 1, BONE.hi);
+      c.row(y + r, x, x + 1, BONE.d);
+      c.set(x, y, BONE.d);
+      c.set(x + 2, y - r + 1, BONE.l);
+      c.set(x + 2, y + r - 1, BONE.d);
+      if (tip) {
+        c.set(x + len - 1, y, BONE.m); // the last one comes to a point
+        c.set(x + len - 1, y - 1, BONE.l);
+        return;
+      }
+      c.rect(x + len - 2, y - r + 1, x + len - 1, y + r - 1, BONE.l);
+      c.row(y - r + 1, x + len - 2, x + len - 1, BONE.hi);
+      c.row(y + r - 1, x + len - 2, x + len - 1, BONE.d);
+      c.col(x + len - 1, y - r + 2, y + r - 1, BONE.m);
+    };
+    add('bone-finger', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'used',
+      u: [27, 18],
+      f(c, used) {
+        if (!used) {
+          phalanx(c, 2, 9, 10, 3);
+          phalanx(c, 13, 9, 7, 2);
+          phalanx(c, 21, 10, 4, 2, true);
+          dots(c, '5,8 6,8 15,8', BONE.hi);
+          dots(c, '8,10 17,10', BONE.dd); // old cracks
+          return;
+        }
+        phalanx(c, 2, 6, 10, 3); // crooked, as if it beckons
+        tilted(c, 9, 7, (t) => phalanx(t, 1, 3, 7, 2), 40, 15.5, 9);
+        tilted(c, 7, 7, (t) => phalanx(t, 1, 3, 4, 2, true), 100, 19, 13.5);
+        dots(c, '5,5 6,5', BONE.hi);
+        dots(c, '8,7', BONE.dd);
+      },
+    });
+    const J = { h: BONE.hi, l: BONE.l, m: BONE.m, d: BONE.d, k: BONE.dd };
+    add('bone-jaw', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'used',
+      u: [33, 18],
+      f(c, used) {
+        art(c, 2, 2, [
+          'hl...................hl',
+          'll...................lm',
+          'lm...................md',
+          'lmm.................lmd',
+          'lmm.................mmd',
+          'lmm.................mmd',
+          '.lm.................md.',
+          '.lmm...............mmd.',
+          '.lmmlllllllllllllllmmd.',
+          '..lmmmmmmmmmmmmmmmmmd..',
+          '..lmmkmmmmmmmmmmmkmdd..',
+          '...mmmmmmmmmmmmmmmdd...',
+          '....dmmmmlllmmmmddd....',
+          '......ddddmmdddd.......',
+        ], J);
+        const gone = used ? [1, 4] : [];
+        for (let i = 0; i < 6; i++) {
+          const x = 6 + i * 3 - (i > 2 ? 0 : 1),
+            tall = i === 0 || i === 5 ? 2 : 3;
+          if (gone.includes(i)) {
+            c.row(10, x, x + 1, BONE.dd); // an empty socket
+            continue;
+          }
+          c.rect(x, 10 - tall, x + 1, 9, WHT.l);
+          c.set(x, 10 - tall, WHT.hi);
+          c.col(x + 1, 11 - tall, 9, WHT.m);
+          c.set(x + 1, 9, WHT.d);
+        }
+        dots(c, '9,13 18,12', BONE.dd); // a hairline crack
+        dots(c, '10,13', BONE.d);
+        if (used) {
+          art(c, 27, 11, ['.hw.', 'hwws', 'wwws', '.ws.', '.ws.'], { h: WHT.hi, w: WHT.l, s: WHT.d }); // knocked out
+          art(c, 28, 7, ['hw', 'ws', 'ws'], { h: WHT.hi, w: WHT.l, s: WHT.d });
+        }
+      },
+    });
+  }
+
+  /* ---------- feathers ---------- */
+  /** A feather from the tip of its quill x0, y0 to its point x1, y1: p the vane's tones, q the quill, cuts: where the vane has split. */
+  const feather = (c, x0, y0, x1, y1, wide, p, q, cuts = []) => {
+    const L = Math.hypot(x1 - x0, y1 - y0),
+      ux = (x1 - x0) / L,
+      uy = (y1 - y0) / L;
+    for (let y = Math.min(y0, y1) - 6; y <= Math.max(y0, y1) + 6; y++)
+      for (let x = Math.min(x0, x1) - 6; x <= Math.max(x0, x1) + 6; x++) {
+        const t = ((x - x0) * ux + (y - y0) * uy) / L,
+          d = (x - x0) * uy - (y - y0) * ux; // > 0: the side toward the light for a feather leaning right
+        if (t < 0 || t > 1) continue;
+        let w = t < 0.2 ? 0 : t < 0.5 ? wide * Math.sqrt((t - 0.2) / 0.3) : wide * (1 - ((t - 0.5) / 0.5) ** 2 * 0.85);
+        for (const [ct, side] of cuts) if (Math.abs(t - ct) < 0.035 && Math.sign(d) === side) w *= 0.35;
+        const a = Math.abs(d);
+        if (a <= 0.55) c.set(x, y, t < 0.22 ? q.l : t > 0.9 ? p.m : q.m);
+        else if (a <= w) {
+          const barb = Math.floor(t * L * 1.3 + a * 0.9) % 3 === 0;
+          c.set(x, y, d > 0 ? (barb ? p.m : a > w - 1 ? p.l : p.hi) : barb ? p.dd : a > w - 1 ? p.d : p.m);
+        }
+      }
+  };
+  {
+    const CROW = { hi: hex('#56607c'), l: hex('#3c4258'), m: hex('#2a2c3a'), d: hex('#1e1d28'), dd: hex('#14131a') },
+      QUILL = { l: hex('#b0aa98'), m: hex('#6e6c74') },
+      DOVE = { hi: WHT.hi, l: WHT.l, m: WHT.m, d: WHT.d, dd: WHT.dd },
+      DQ = { l: hex('#c8c0a8'), m: hex('#a8a294') };
+    add('feather-black', {
+      res: 3,
+      w: 24,
+      h: 24,
+      need: 'used',
+      u: [24, 27],
+      f(c, used) {
+        feather(c, 2, 21, 20, 3, 4.6, CROW, QUILL, [[0.48, 1], [0.7, -1], [0.82, 1]]);
+        if (used) {
+          feather(c, 12, 24, 21, 19, 2.2, CROW, QUILL); // and a smaller one fallen after it
+          dots(c, '5,24 6,23 7,24', CROW.m); // a pinch of down
+          dots(c, '6,24', CROW.l);
+        }
+      },
+    });
+    add('feathers-white', {
+      res: 3,
+      w: 27,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        feather(c, 13, 21, 24, 9, 3.2, DOVE, DQ, [[0.6, 1]]);
+        feather(c, 15, 9, 23, 2, 2.2, DOVE, DQ);
+        feather(c, 2, 20, 13, 3, 3.8, DOVE, DQ, [[0.5, -1], [0.75, 1]]);
+        dots(c, '12,4 13,3 12,5 11,6 12,6', BLD.m); // a red tip
+        dots(c, '11,5', BLD.l);
+        if (used) {
+          dots(c, '8,11 9,11 9,12 8,12 7,13 10,10 20,13 21,13 21,12 22,12 19,15 20,5 21,4 20,4 4,18 5,17', BLD.m);
+          dots(c, '9,10 21,11 6,15 17,17 18,7', BLD.l);
+          dots(c, '8,13 20,14', BLD.d);
+        }
+      },
+    });
+  }
+
+  /* ---------- jars ---------- */
+  {
+    const DEEP = hex('#1c2a2e'),
+      TIN = P(hex('#7a7468'));
+    /** A screw-top jar at x: inside draws what is in it; open: no lid. */
+    const jar = (c, x, open, inside) => {
+      c.rect(x + 3, 5, x + 13, 6, GLS.m); // the neck
+      c.rect(x, 8, x + 16, 20, GLS.m);
+      c.row(7, x + 1, x + 15, GLS.m);
+      c.row(21, x + 1, x + 15, GLS.dd);
+      c.rect(x + 1, 8, x + 15, 20, DEEP);
+      c.rect(x + 4, 6, x + 12, 7, DEEP);
+      c.row(20, x + 1, x + 15, GLS.d);
+      c.col(x, 8, 20, GLS.l);
+      c.col(x + 16, 8, 20, GLS.d);
+      if (inside) inside(x);
+      c.col(x + 2, 9, 16, GLS.l); // the shine down the glass
+      c.col(x + 3, 9, 11, GLS.hi);
+      c.set(x + 2, 18, GLS.l);
+      c.col(x + 14, 10, 13, GLS.d);
+      dots(c, `${x + 1},7 ${x + 2},7 ${x + 4},5`, GLS.l);
+      if (open) {
+        c.row(5, x + 3, x + 13, GLS.l); // the bare thread of the neck
+        c.row(4, x + 3, x + 13, GLS.hi);
+        c.row(4, x + 5, x + 11, DEEP);
+        dots(c, `${x + 3},6 ${x + 13},6`, GLS.d);
+        return;
+      }
+      lid(c, x + 2, 2);
+    };
+    const lid = (c, x, y) => {
+      c.rect(x, y, x + 12, y + 3, TIN.m);
+      c.row(y, x + 1, x + 11, TIN.l);
+      c.row(y + 3, x, x + 12, TIN.dd);
+      c.col(x, y + 1, y + 2, TIN.l);
+      for (let i = 2; i <= 11; i += 2) c.col(x + i, y + 1, y + 2, TIN.d); // the grip
+      dots(c, `${x + 1},${y + 1} ${x + 3},${y}`, TIN.hi);
+    };
+    const GLOW = hex('#e6e08a'),
+      HALO = hex('#7c8a4a'),
+      BUG = hex('#4a3a2c'),
+      DULL = hex('#6a6a48');
+    const dead = (c, x) => {
+      dots(c, `${x + 3},19 ${x + 4},19 ${x + 7},19 ${x + 8},18 ${x + 11},19 ${x + 12},19 ${x + 5},18 ${x + 13},18 ${x + 9},19 ${x + 6},17`, BUG);
+      dots(c, `${x + 5},19 ${x + 9},18 ${x + 13},19 ${x + 2},19 ${x + 6},18 ${x + 10},19`, DULL);
+    };
+    const firefly = (c, x, y) => {
+      dots(c, `${x - 1},${y} ${x + 2},${y} ${x},${y - 1} ${x + 1},${y + 2} ${x - 1},${y + 1} ${x + 2},${y + 1} ${x},${y + 2} ${x + 1},${y - 1}`, HALO);
+      c.rect(x, y, x + 1, y + 1, GLOW);
+      c.set(x, y, hex('#f6f2c0'));
+    };
+    add('jar-fireflies', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'used',
+      u: [30, 24],
+      f(c, used) {
+        jar(c, 2, used, (x) => {
+          dead(c, x);
+          if (!used) firefly(c, x + 9, 12);
+        });
+        if (used) {
+          lid(c, 20, 18);
+        }
+      },
+      after(c, view, used) {
+        if (!used) return;
+        firefly(c, 22, 5); // the last light, out and away
+        dots(c, '20,9 19,11', HALO);
+      },
+    });
+    const BUTTONS = [hex('#a8322a'), hex('#d4cab0'), hex('#2c3654'), hex('#b8963a'), hex('#3d6a64'), hex('#5a3a66'), hex('#d8d0b4'), hex('#6b4630')];
+    const button = (c, x, y, col) => {
+      c.row(y, x + 1, x + 2, lite(col));
+      c.row(y + 1, x, x + 3, col);
+      c.row(y + 2, x + 1, x + 2, dark(col));
+      c.set(x, y + 1, lite(col));
+      c.set(x + 3, y + 1, dark(col));
+      if (col === BUTTONS[1] || col === BUTTONS[6]) dots(c, `${x + 1},${y + 1} ${x + 2},${y + 1}`, INKY); // two holes, like eyes
+      else c.set(x + 1, y + 1, lite(col));
+    };
+    add('jar-buttons', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'used',
+      u: [33, 24],
+      f(c, used) {
+        jar(c, 2, used, (x) => {
+          const r = rnd(7);
+          for (let j = 0; j < (used ? 3 : 4); j++)
+            for (let i = 0; i < 4; i++) {
+              const bx = x + 1 + i * 4 - (j % 2 ? 1 : 0) + (i === 3 && j % 2 === 0 ? -1 : 0),
+                by = 17 - j * 3;
+              button(c, bx, by, BUTTONS[Math.floor(r() * BUTTONS.length)]);
+            }
+          c.col(x + 16, 8, 20, GLS.d);
+          c.col(x, 8, 20, GLS.l);
+        });
+        if (used) {
+          lid(c, 20, 18); // the lid, and three that rolled
+          button(c, 21, 14, BUTTONS[0]);
+          button(c, 26, 14, BUTTONS[1]);
+          button(c, 27, 10, BUTTONS[3]);
+        }
+      },
+    });
+  }
+
+  /* ---------- the lock of hair ---------- */
+  {
+    const HAIR = { hi: hex('#a06c40'), l: hex('#7c4e2e'), m: hex('#5c3822'), d: hex('#42281a'), dd: hex('#2c1a12') },
+      RIB = { l: hex('#4a4658'), m: hex('#2a2834'), d: hex('#18161e') };
+    const lock = (c, ox, loose) => {
+      for (let y = 2; y <= 21; y++) {
+        const cx = ox + (y < 6 ? 0 : 1.8 * Math.sin((y - 6) / 2.9)),
+          w = y < 6 ? 1.6 + (5 - y) * 0.3 : (loose ? 3.4 : 2.6) + (loose ? 2.4 : 1.4) * Math.sin((Math.PI * (y - 6)) / 17) - (y > 19 ? (y - 19) * 0.8 : 0),
+          tones = [HAIR.l, HAIR.hi, HAIR.m, HAIR.l, HAIR.d, HAIR.m, HAIR.dd, HAIR.d, HAIR.dd];
+        for (let x = Math.ceil(cx - w); x <= Math.floor(cx + w); x++) {
+          const i = Math.min(8, Math.floor(((x - cx + w) / (2 * w + 0.01)) * 9));
+          if (y > 18 && (i === 2 || i === 6) && !loose) continue; // the ends part into wisps
+          c.set(x, y, tones[i]);
+        }
+        if (loose && y > 14) {
+          c.set(cx - w - 1 - (y > 18 ? 1 : 0), y, HAIR.l); // strands coming away
+          c.set(cx + w + 1 + (y > 17 ? 1 : 0), y, HAIR.d);
+        }
+      }
+    };
+    add('hair-lock', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'used',
+      u: [24, 24],
+      f(c, used) {
+        lock(c, 10, used);
+        if (!used) {
+          c.rect(8, 5, 12, 7, RIB.m); // the knot
+          c.row(5, 8, 12, RIB.l);
+          c.row(7, 8, 12, RIB.d);
+          art(c, 3, 3, ['.ll..', 'lmml.', 'lmmmm', '.mmd.', '..d..'], RIB); // the bow
+          art(c, 13, 3, ['..ll.', '.lmmd', 'mmmmd', '.mdd.', '..d..'], RIB);
+          path(c, [[7, 8], [6, 9], [6, 11], [5, 12]], RIB.m); // its tails
+          path(c, [[13, 8], [14, 9], [14, 11], [15, 13]], RIB.m);
+          dots(c, '6,10 14,10', RIB.l);
+          return;
+        }
+        path(c, [[14, 21], [16, 20], [18, 21], [20, 20], [21, 19]], RIB.m); // the ribbon, undone beside it
+        path(c, [[15, 21], [17, 21], [19, 20]], RIB.l);
+        path(c, [[21, 18], [20, 17], [19, 17]], RIB.m);
+        c.set(21, 21, RIB.m);
+      },
+    });
+  }
+
+  /* ---------- the candle stub ---------- */
+  {
+    const WAX = { hi: hex('#efe6c8'), l: hex('#ddd2ae'), m: hex('#c4b78e'), d: hex('#a0946e'), dd: hex('#786e52') },
+      DISH = { hi: hex('#d4dade'), l: hex('#aab4ba'), m: hex('#869096'), d: hex('#626c74'), dd: hex('#454c54') };
+    add('candle-stub', {
+      res: 4,
+      w: 24,
+      h: 28,
+      need: 'used',
+      f(c, used) {
+        lathe(c, 11.5, [[20, 9.5], [21, 9.5], [22, 9], [23, 7.5], [24, 5], [25, 4.5]], DISH); // the saucer
+        c.row(20, 3, 20, DISH.hi);
+        c.row(21, 4, 19, DISH.dd); // its hollow
+        c.row(21, 5, 18, WAX.d); // wax run into it
+        c.row(21, 6, 13, WAX.m);
+        c.rect(8, 13, 15, 21, WAX.m); // the stub
+        c.col(8, 13, 21, WAX.l);
+        c.col(9, 13, 20, WAX.hi);
+        c.col(10, 14, 21, WAX.l);
+        c.rect(14, 13, 15, 21, WAX.d);
+        c.col(15, 14, 21, WAX.dd);
+        c.row(12, 9, 14, WAX.l); // the melted top
+        c.row(13, 9, 14, WAX.d);
+        c.row(13, 10, 12, WAX.dd);
+        dots(c, '8,12 15,12 8,13 15,13', WAX.l);
+        art(c, 6, 13, ['.l', 'lh', 'lh', 'lm', 'lm', '.m', '.m'], { l: WAX.l, h: WAX.hi, m: WAX.m }); // runs of wax
+        art(c, 12, 14, ['hl', 'hl', 'hl', '.l', '.l', '.d'], { l: WAX.l, h: WAX.hi, d: WAX.d });
+        art(c, 16, 15, ['d.', 'dd', 'dd', '.d', '.d', '.d'], { d: WAX.d });
+        dots(c, '6,20 7,20 16,21 17,21 5,21', WAX.l);
+        c.col(11, 10, 12, INKY); // the wick
+        c.set(12, 9, INKY);
+        if (used) {
+          c.set(12, 9, hex('#b3342c')); // a last red point
+          return;
+        }
+        art(c, 9, 3, ['..o..', '..o..', '.oyo.', '.oyo.', 'oyyyo', 'oywyo', '.bwb.'], { o: C.flame, y: C.flameLight, w: hex('#f6eec0'), b: hex('#4a6a9c') });
+      },
+      after(c, view, used) {
+        if (!used) return;
+        path(c, [[12, 7], [13, 6], [13, 5], [12, 4], [11, 3], [11, 2], [12, 1]], hex('#8d8a84')); // a thread of smoke
+        dots(c, '13,5 11,2', hex('#aebfc4'));
+      },
+    });
+  }
+
+  /* ---------- the whistle ---------- */
+  add('whistle-dog', {
+    res: 3,
+    w: 27,
+    h: 15,
+    f(c) {
+      const CORD = { l: hex('#5a4a40'), m: hex('#3a2e2a'), d: hex('#241c1a') };
+      path(c, [[19, 6], [21, 4], [23, 3], [24, 5], [24, 8], [22, 10], [19, 11], [16, 12], [13, 11]], CORD.m); // the cord
+      path(c, [[21, 4], [23, 3]], CORD.l);
+      path(c, [[20, 11], [17, 12]], CORD.l);
+      dots(c, '12,11 11,12 12,12', CORD.m); // its knot
+      dots(c, '10,12 13,12', CORD.d);
+      c.rect(2, 4, 10, 7, BRS.m); // the pipe, bent in the middle
+      c.rect(10, 5, 17, 8, BRS.m);
+      c.row(4, 2, 10, BRS.l);
+      c.row(5, 10, 17, BRS.l);
+      c.row(5, 3, 9, BRS.hi);
+      c.row(6, 11, 15, BRS.hi);
+      c.row(7, 2, 10, BRS.d);
+      c.row(8, 10, 17, BRS.d);
+      c.row(8, 9, 11, BRS.dd); // the dent
+      c.col(10, 5, 7, BRS.d);
+      c.set(9, 4, BRS.dd);
+      c.col(2, 4, 7, BRS.l); // the mouthpiece
+      c.col(4, 4, 7, BRS.d);
+      c.rect(6, 4, 7, 5, INKY); // the slot
+      c.col(15, 5, 8, BRS.d); // a band
+      c.col(16, 5, 8, BRS.l);
+      c.rect(18, 5, 19, 8, BRS.d); // the ring for the cord
+      c.set(18, 5, BRS.l);
+      c.set(19, 6, INKY);
+      c.set(19, 7, BRS.l);
+      dots(c, '12,7 13,6 6,6', hex('#5a7a62')); // verdigris
+    },
+  });
+
+  /* ---------- the black king ---------- */
+  {
+    const EB = { hi: hex('#77758e'), l: hex('#4c4a62'), m: hex('#302e3e'), d: hex('#201e2a'), dd: hex('#14131a') };
+    const king = (c) => {
+      c.rect(6, 0, 7, 4, EB.m); // the cross
+      c.row(1, 5, 8, EB.m);
+      c.col(6, 0, 4, EB.l);
+      c.set(5, 1, EB.hi);
+      c.set(8, 1, EB.d);
+      lathe(c, 6.5, [[5, 3.6], [6, 3.4], [7, 2.8], [8, 2.2], [9, 3.4], [10, 3.4], [11, 2], [14, 2.2], [17, 3.2], [18, 4.6], [19, 4.6], [20, 5.6], [21, 6.5], [22, 6.5]], EB);
+      c.row(5, 3, 9, EB.l);
+      dots(c, '3,5 5,5 7,5 9,5', EB.hi); // the points of the crown
+      c.row(9, 4, 10, EB.d); // the collar
+      c.row(18, 3, 11, EB.d);
+      c.row(22, 1, 12, EB.dd);
+      dots(c, '4,12 4,13 4,14 4,15 3,20 5,6 5,7', EB.hi); // the polish
+      dots(c, '8,15 9,14', EB.l); // a chip
+    };
+    add('chess-piece', {
+      res: 3,
+      w: 18,
+      h: 27,
+      need: 'used',
+      u: [27, 27],
+      f(c, used) {
+        const t = canvas(14, 23);
+        king(t);
+        if (!used) return c.stamp(t, 2, 2);
+        for (let y = 0; y < 23; y++) for (let x = 0; x < 14; x++) if (t.get(x, y)) c.set(2 + y, 11 + x, t.get(x, y)); // fallen
+      },
+    });
+  }
+
+  /* ---------- the ace of spades ---------- */
+  {
+    const CARD = { hi: hex('#f0ecde'), l: hex('#e0dbc8'), m: hex('#c8c2ae'), d: hex('#a6a08e'), dd: hex('#7e7868') },
+      BACK = hex('#9a3a34'),
+      SPADE = ['....k....', '...kkk...', '..kkkkk..', '.kkkkkkk.', 'kkkkkkkkk', 'kkkkkkkkk', 'kkk.k.kkk', '.k..k..k.', '...kkk...', '..kkkkk..'];
+    const blank = (c) => {
+      c.rect(2, 2, 18, 24, CARD.l);
+      c.clear(2, 2);
+      c.clear(2, 24);
+      c.clear(18, 24);
+      c.row(2, 3, 14, CARD.hi);
+      c.col(2, 3, 23, CARD.hi);
+      c.row(24, 3, 17, CARD.d);
+      c.col(18, 6, 23, CARD.m);
+      c.clearRect(15, 2, 18, 5); // the corner bent over
+      c.poly([[15, 2], [15, 5], [18, 5]], CARD.m);
+      c.set(15, 2, null);
+      path(c, [[15, 3], [15, 5], [17, 5]], CARD.d);
+      c.set(16, 4, CARD.hi);
+      path(c, [[5, 16], [9, 14], [14, 15]], CARD.m); // an old crease
+    };
+    const blood = (c) => {
+      c.poly([[2, 19], [5, 20], [8, 23], [9, 24], [3, 24], [2, 23]], BLD.m);
+      c.clear(2, 24);
+      dots(c, '3,20 4,21 5,22 6,23', BLD.d);
+      dots(c, '3,22 4,23 3,23', BLD.l);
+      dots(c, '7,20 10,23 6,18', BLD.m);
+    };
+    add('card-ace-spades', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used',
+      sw: 9,
+      f(c, used) {
+        blank(c);
+        if (used) {
+          c.rect(4, 4, 16, 22, BACK); // its back
+          c.clearRect(15, 2, 18, 5);
+          c.poly([[15, 2], [15, 5], [18, 5]], CARD.m);
+          c.set(15, 2, null);
+          c.rect(14, 4, 14, 5, BACK);
+          for (let y = 5; y <= 21; y++) for (let x = 5; x <= 15; x++) if ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0) c.set(x, y, CARD.l); // a lattice
+          c.frame(4, 4, 16, 22, BACK);
+          c.clearRect(15, 2, 18, 5);
+          c.poly([[15, 2], [15, 5], [18, 5]], CARD.m);
+          c.set(15, 2, null);
+          path(c, [[15, 3], [15, 5], [17, 5]], CARD.d);
+          c.oval(8, 11, 12, 15, BACK);
+          c.set(10, 13, CARD.l);
+        } else {
+          art(c, 6, 8, SPADE, { k: INKY });
+          art(c, 4, 4, ['.k.', 'k.k', 'kkk', 'k.k', '...', '.k.', 'kkk', '.k.'], { k: INKY }); // the corner mark
+          art(c, 14, 16, ['.k.', 'kkk', '.k.', '...', 'k.k', 'kkk', 'k.k', '.k.'], { k: INKY });
+        }
+        blood(c);
+      },
+      s(c) {
+        for (let y = 2; y <= 24; y++) {
+          const x = y < 6 ? 5 : y < 16 ? 4 : 3; // it has taken a bend
+          c.set(x, y, CARD.l);
+          c.set(x + 1, y, CARD.d);
+        }
+        dots(c, '6,2 6,3', CARD.m);
+        dots(c, '3,21 3,22 3,23 3,24 4,23 4,24', BLD.m);
+      },
+    });
+  }
+
+  /* ---------- the bone dice ---------- */
+  {
+    const PIP = hex('#2a1e1c');
+    /** One die, seen a little from above: front, top and side are which pips show (1 to 6). */
+    const die = (c, x, y, front, top, side) => {
+      for (let j = 0; j < 4; j++) c.row(y + j, x + 3 - j, x + 12 - j, j ? BONE.hi : BONE.l); // the top
+      c.rect(x, y + 4, x + 9, y + 13, BONE.l); // the front
+      c.row(y + 13, x, x + 9, BONE.m);
+      c.col(x, y + 5, y + 12, BONE.hi);
+      for (let i = 1; i <= 3; i++) c.col(x + 9 + i, y + 4 - i, y + 13 - i, i === 3 ? BONE.dd : BONE.d); // the side
+      c.row(y + 4, x, x + 9, BONE.hi);
+      const on = (n, k) => [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][n - 1].includes(k);
+      for (let k = 0; k < 9; k++) {
+        const i = k % 3,
+          j = Math.floor(k / 3);
+        if (on(front, k)) {
+          c.rect(x + 1 + i * 3, y + 5 + j * 3, x + 2 + i * 3, y + 6 + j * 3, PIP);
+          c.set(x + 2 + i * 3, y + 6 + j * 3, hex('#5a4038'));
+        }
+        if (on(top, k)) c.set(x + 5 + i * 3 - j - (j > 1 ? 1 : 0), y + j + (j > 1 ? 1 : 0), PIP);
+        if (on(side, k)) c.set(x + 10 + i, y + 5 + j * 3 - i, PIP);
+      }
+      dots(c, `${x + 6},${y + 12} ${x + 7},${y + 11} ${x + 8},${y + 11}`, BONE.d); // a crack
+    };
+    add('dice-bone', {
+      res: 3,
+      w: 33,
+      h: 21,
+      need: 'used',
+      f(c, used) {
+        if (used) {
+          die(c, 17, 2, 1, 4, 2); // one and one
+          die(c, 2, 5, 1, 2, 3);
+        } else {
+          die(c, 17, 2, 3, 2, 6);
+          die(c, 2, 5, 5, 4, 1);
+        }
+      },
+    });
+  }
+
   return done();
 };
