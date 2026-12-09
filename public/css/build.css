@@ -703,6 +703,25 @@
     margin: 0 auto 8px;
     box-shadow: 0 6px 0 var(--bg);
   }
+  /* ...on a band of its own: nothing of the tools shows beside it */
+  .tinkerbody {
+    overflow-x: hidden;
+  }
+  .tinkertable::before,
+  .tinkertable::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    bottom: -8px;
+    width: 100vw;
+    background: var(--bg);
+  }
+  .tinkertable::before {
+    right: 100%;
+  }
+  .tinkertable::after {
+    left: 100%;
+  }
   .tinkertools {
     width: 100%;
   }
