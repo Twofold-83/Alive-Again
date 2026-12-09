@@ -119,6 +119,7 @@ module.exports = (kit) => {
     PINE = T('#d8ba8a', '#c4a070', '#a8855c', '#86664a', '#644a36'),
     OAK = T('#a87c54', '#8c6240', '#6b4630', '#4a2f22', '#33201a'),
     COPPER = T('#e8a070', '#cc7c48', '#a85e34', '#7c4226', '#56301c'),
+    TINC = T('#c4c8cc', '#9ea2aa', '#80848e', '#5e626c', '#42444e'),
     RUBBER = T('#5a5a64', '#3c3c46', '#2a2a32', '#1e1e26', '#15151b'),
     HOT = [hex('#f6e9a6'), hex('#f0c85a'), C.flame, hex('#c8641e'), C.red],
     SMOKE = hex('#9a9aa0'),
@@ -531,6 +532,11 @@ module.exports = (kit) => {
     c.row(y1, x0, x1, p.dd);
   };
 
+  /** Part of the edge of an ellipse, from and to in turns. */
+  const ringOn = (c, cx, cy, rx, ry, col, from = 0, to = 1) => {
+    for (let i = Math.round(from * 80); i <= to * 80; i++) c.set(cx + Math.cos((i / 80) * 6.283) * rx, cy + Math.sin((i / 80) * 6.283) * ry, col);
+  };
+
   /* ---------- measuring and marking ---------- */
   {
     const ROSE = T('#a8604a', '#84463a', '#6a3430', '#4c2424', '#341a1c');
@@ -941,9 +947,6 @@ module.exports = (kit) => {
       c.set(Math.floor(hx) - 1, hy - 1, IR.hi);
       dots(c, `${lx + 1},${py - 8} ${rx - 1},${py - 12}`, C.rust);
     };
-    const ringOn = (c, cx, cy, rx, ry, col, from = 0, to = 1) => {
-      for (let i = Math.round(from * 80); i <= to * 80; i++) c.set(cx + Math.cos((i / 80) * 6.283) * rx, cy + Math.sin((i / 80) * 6.283) * ry, col);
-    };
     thing('wing-dividers-iron', {
       res: 3,
       w: 18,
@@ -1169,7 +1172,9 @@ module.exports = (kit) => {
 
     const GLUE = T('#d8a050', '#a87030', '#7a4a22', '#5a3418', '#3e2410');
     const gluePot = (c, oy) => {
-      for (let x = 3; x <= 17; x++) c.set(x, oy + 12 - Math.round(9 * Math.sqrt(Math.max(0, 1 - ((x - 10) / 7.5) ** 2))), ST.d); // the wire handle
+      late(c, () => {
+        for (let x = 2; x <= 18; x++) c.set(x, oy + 11 - Math.round(8 * Math.sqrt(Math.max(0, 1 - ((x - 10) / 8) ** 2))), x < 9 ? ST.m : ST.d); // the wire handle
+      });
       lathe(c, 10, [[oy + 11, 7.5], [oy + 12, 7], [oy + 19, 6.5], [oy + 21, 6]], IR);
       c.row(oy + 10, 3, 17, IR.l);
       c.row(oy + 8, 5, 15, IR.l); // the inner pot
@@ -1310,11 +1315,13 @@ module.exports = (kit) => {
       bar(c, 20, y + 5, 26, y + 8, 3, GRIP);
       c.set(26, y + 9, GRIP.hi);
       if (!wet) return;
-      c.col(6, y + 5, y + 7, SAGE.m);
-      c.col(11, y + 5, y + 9, SAGE.m);
-      c.set(11, y + 10, SAGE.l);
-      c.set(14, y + 5, SAGE.d);
-      dots(c, `8,${y + 11} 8,${y + 12} 12,${y + 13} 5,${y + 14}`, SAGE.m);
+      c.col(6, y + 5, y + 6, SAGE.m);
+      c.col(12, y + 5, y + 8, SAGE.m);
+      c.set(12, y + 9, SAGE.l);
+      late(c, () => {
+        dots(c, `6,${y + 10} 6,${y + 11} 12,${y + 13} 12,${y + 14} 9,${y + 12}`, SAGE.m);
+        dots(c, `6,${y + 9} 12,${y + 12}`, SAGE.l);
+      });
     };
     thing('paint-roller-and-tray', {
       res: 3,
@@ -1338,16 +1345,22 @@ module.exports = (kit) => {
         for (let x = 5; x <= 15; x += 3) c.col(x, oy + 11, oy + 14, TRAY.d);
         dots(c, `7,${oy + 10} 7,${oy + 11} 12,${oy + 10} 12,${oy + 11} 12,${oy + 12} 16,${oy + 10}`, SAGE.m);
         c.row(5, 13, 17, ST.l); // the frame
-        c.col(17, 5, oy + 8, ST.d);
+        c.col(17, 5, 9, ST.d);
         ball(c, 10, 5.5, 3.6, SAGE); // the roller, end-on
         dots(c, '8,3 9,4 11,3', SAGE.hi);
         ball(c, 10, 5.5, 1.5, TRAY);
         c.set(10, 5, ST.hi);
+        c.rect(16, 10, 18, 12, GRIP.m); // the grip, end-on
+        c.row(10, 16, 18, GRIP.l);
+        c.row(12, 16, 18, GRIP.dd);
         if (!used) return;
-        c.col(8, 9, 11, SAGE.m);
-        c.col(11, 9, 13, SAGE.m);
-        c.set(11, 14, SAGE.l);
-        dots(c, '9,15 9,16 12,18 7,19', SAGE.m);
+        c.col(8, 9, 10, SAGE.m);
+        c.col(11, 9, 12, SAGE.m);
+        c.set(11, 13, SAGE.l);
+        late(c, () => {
+          dots(c, '8,14 8,15 11,17 11,18 9,19', SAGE.m);
+          dots(c, '8,13 11,16', SAGE.l);
+        });
       },
     });
 
@@ -1365,9 +1378,10 @@ module.exports = (kit) => {
       }
     };
     const hawk = (c, cx, py, half) => {
+      c.row(py - 1, cx - half + 1, cx + half - 1, ST.hi); // the plate, seen a little from above
       c.row(py, cx - half, cx + half, ST.l);
-      c.row(py, cx - half + 1, cx - 2, ST.hi);
       c.row(py + 1, cx - half, cx + half, ST.d);
+      dots(c, `${cx - half + 2},${py} ${cx + half - 3},${py - 1} ${cx + 4},${py}`, ST.m);
       lathe(c, cx, [[py + 3, 1.5], [py + 4, 2], [py + 8, 2], [py + 9, 1.5], [py + 10, 2]], BEECH);
       c.rect(cx - 2, py + 2, cx + 2, py + 2, RUBBER.l);
       c.set(cx + 2, py + 2, RUBBER.dd);
@@ -1395,19 +1409,19 @@ module.exports = (kit) => {
       su: [24, 27],
       f(c, used) {
         if (!used) {
-          mound(c, 5, 17, 7, 4.5);
           hawk(c, 11, 8, 9);
+          mound(c, 7, 16, 7, 3);
           return float(c, 21, 18);
         }
-        mound(c, 3, 14, 16, 5.5, 5);
         hawk(c, 12, 17, 10);
+        mound(c, 4, 14, 16, 4.5, 5);
         dots(c, '17,17 19,17 20,17 22,17', PLA.m);
         tilted(c, 12, 9, (t) => float(t, 1, 7), 35, 20, 10);
       },
       s(c, used) {
         if (!used) {
-          mound(c, 4, 15, 7, 4.5, 4);
           hawk(c, 10, 8, 8);
+          mound(c, 5, 13, 7, 3, 4);
           c.rect(14, 16, 18, 18, PINE.m); // the float, end-on
           c.row(16, 14, 18, PINE.l);
           c.row(18, 14, 18, PLA.l);
@@ -1421,8 +1435,8 @@ module.exports = (kit) => {
           21,
           21,
           (t) => {
-            mound(t, 9, 18, 7, 4, 6);
             hawk(t, 10, 8, 8);
+            mound(t, 10, 17, 7, 3, 6);
           },
           14,
           10,
