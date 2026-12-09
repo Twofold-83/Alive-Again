@@ -1092,6 +1092,14 @@
 .doll.big {
   font-size: 150px;
 }
+/* looking north: no face to see */
+.doll.away > .dpart > .face {
+  display: none;
+}
+/* the back of a thing that has no picture of its back: its front, mirrored */
+img.mirrored {
+  transform: scaleX(-1);
+}
 .doll > .dpart > .face {
   position: absolute;
   inset: 0;

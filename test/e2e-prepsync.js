@@ -74,7 +74,7 @@ suite('E2E-PREPSYNC', 3177, async (t) => {
   await p.waitForFunction(() => /Ghost ship/.test(document.querySelector('#banner').textContent));
   await toastSays(/Working on “Ghost ship”/);
   assert(!(await notes(p)).some((n) => /another window/.test(n)), 'a campaign loaded here is no other window’s doing');
-  await x.add('lantern');
+  await x.add('lantern post');
   await x.done();
   await saved();
   await x.until(async () => (await lib())[0].things.endsWith('lantern-post'), { what: 'the lantern in the library' });

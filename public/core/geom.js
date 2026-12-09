@@ -97,3 +97,13 @@ export function camFrame(cam) {
   const z = cam.z;
   return `display:block;width:${100 / z}%;height:${100 / z}%;left:${clamp(cam.x - 0.5 / z, 0, 1 - 1 / z) * 100}%;top:${clamp(cam.y - 0.5 / z, 0, 1 - 1 / z) * 100}%`;
 }
+
+/** Which way a walking being turns as it moves on by (dx, dy), in stage fractions: 'back' going up the stage (north,
+ * away from us), 'front' coming down towards us, '' going sideways; `was` while the step is too small to tell. */
+export function walkTurn(dx, dy, was = '') {
+  const ax = Math.abs(dx),
+    ay = Math.abs(dy);
+  if (ay > 0.0008 && ay > ax * 1.2) return dy < 0 ? 'back' : 'front';
+  if (ax > 0.0008 && ax > ay * 1.2) return '';
+  return was;
+}

@@ -41,6 +41,8 @@ export async function loadPixel() {
           w: i.w || 16,
           h: i.h || 16,
           v: i.v || null, // its other pictures: { side, used, sideUsed } -> [w, h]
+          b: !!i.b, // it has a picture of its back (<slug>.back.png) ...
+          bu: !!i.bu, // ... and of its back when used or roused (<slug>.back.used.png)
           base: i.base || 'front', // which way the main picture looks
         };
         PX.set(i.slug, it);
@@ -132,10 +134,12 @@ export function spriteView(code, asset) {
   return { glyph: asset.slice(2) };
 }
 /* ---------- the pictures of a thing: as drawn, from the other side, used, and both ---------- */
-const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used' };
+const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', back: '.back', backUsed: '.back.used' };
 /**
  * Every picture of a thing, whatever kind of asset it is:
- *   { base, pics: { '': { url, w }, side, used, sideUsed } }
+ *   { base, pics: { '': { url, w }, side, used, sideUsed, back, backUsed } }
+ * back: the thing or the being looking north, away from us (backUsed: the same, used or roused). Not everything has
+ * a picture of its back: pictureOf() shows the front mirrored where there is none.
  * base says which way the main picture looks ('front' or 'side'); w is the width in doll pixels where the catalog
  * knows it (library sprites). Null for something that is not a picture (an emoji of the first library).
  */
@@ -145,9 +149,12 @@ export function picturesOf(code, asset) {
   const lib = pixelInfo(asset),
     pics = { '': { url: main, w: lib.w } };
   let base = lib.base || 'front';
-  if (asset.startsWith('p:') && !main.startsWith('packs/'))
-    for (const [k, size] of Object.entries(lib.v || {})) pics[k] = { url: main.replace(/\.png$/, VIEW_FILE[k] + '.png'), w: size[0] };
-  else if (asset.startsWith('c:')) {
+  if (asset.startsWith('p:') && !main.startsWith('packs/')) {
+    const file = (k) => main.replace(/\.png$/, VIEW_FILE[k] + '.png');
+    for (const [k, size] of Object.entries(lib.v || {})) pics[k] = { url: file(k), w: size[0] };
+    if (lib.b && !pics.back) pics.back = { url: file('back'), w: lib.w }; // a back is as large as its front
+    if (lib.bu && !pics.backUsed) pics.backUsed = { url: file('backUsed'), w: (pics.used || pics['']).w };
+  } else if (asset.startsWith('c:')) {
     const mine = CUSTOM.get(asset.slice(2)) || { v: {} };
     for (const [k, id] of Object.entries(mine.v)) if (id) pics[k] = { url: assetUrl(code, 'c:' + id) };
     base = mine.base || 'front';
@@ -158,17 +165,24 @@ export function picturesOf(code, asset) {
   }
   return { base, pics };
 }
-/** The one picture to show: seen from the other side and/or used if such a picture exists, else the nearest that does. */
+/** The one picture to show: seen from the other side and/or used if such a picture exists, else the nearest that does.
+ * From behind (view 'back') a thing without a picture of its back is its front mirrored: { ..., mirror: true }. */
 export function pictureOf(code, asset, view, used) {
   const all = picturesOf(code, asset);
   if (!all) return null;
+  if (view === 'back') {
+    const p = all.pics;
+    if (used && p.backUsed) return p.backUsed;
+    if (used && p.used) return { ...p.used, mirror: true };
+    return p.back || { ...p[''], mirror: true };
+  }
   const want = view === 'side' ? (used ? 'sideUsed' : 'side') : used ? 'used' : '';
   return all.pics[want] || (want === 'sideUsed' && all.pics.side) || all.pics[''];
 }
 /** The library entry of a sprite, of the pixel-art library or of the first one (s:), or null. */
 const libItem = (asset) =>
   (asset.startsWith('s:') ? LEGACY_SPRITES.get(asset.slice(2)) : asset.startsWith('p:') ? PX.get(asset.slice(2)) : null) || null;
-/** A library thing as a person would call it: "Hospital cot", "Innkeeper", "Wooden treasure chest", "Row of rusty
+/** A library thing as a person would call it: "Hospital cot", "Innkeeper", "Treasure chest", "Row of rusty
  * lockers" (the reading is in shared/names.js: the server names things the same way). '' when it has none. */
 export function plainName(asset) {
   const it = libItem(asset);

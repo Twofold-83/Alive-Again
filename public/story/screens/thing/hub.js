@@ -158,23 +158,21 @@ function viewRow(kit) {
   const { sel, edit, segButtons } = kit;
   const all = picturesOf(kit.code, sel.asset),
     has = all ? all.pics : {};
-  if (!(has.side || has.used)) return null;
-  const names = all.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'],
+  if (!all && !isDoll(sel.asset)) return null; // not a picture: nothing to turn
+  const names = all && all.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'],
     creature = pixelInfo(sel.asset).group === 'char'; // a being's other picture shows it roused: jaws open, eyes lit
+  /* every picture and every paper doll can be turned to look north, away from us: its back */
+  const ways = [['drawn', names[0]], ...(has.side ? [['side', names[1]]] : []), ['back', 'Back']];
   return h(
     'div',
     { class: 'row', id: 'viewRow' },
     h('span', { class: 'dim small' }, 'View'),
-    has.side &&
-      segButtons(
-        [
-          ['drawn', names[0]],
-          ['side', names[1]],
-        ],
-        sel.view === 'side' ? 'side' : 'drawn',
-        edit((v) => (sel.view = v === 'side' ? 'side' : '')),
-        { attr: 'data-view' },
-      ),
+    segButtons(
+      ways,
+      sel.view === 'back' || (sel.view === 'side' && has.side) ? sel.view : 'drawn',
+      edit((v) => (sel.view = v === 'drawn' ? '' : v)),
+      { attr: 'data-view' },
+    ),
     (has.used || has.sideUsed) &&
       h(
         'button',

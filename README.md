@@ -484,6 +484,22 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
 - **Four pictures per thing.** Front and side, and each of them after someone used the thing (an open fridge,
   an unmade bed, a lit lamp) — all drawn by hand next to the sprite itself (`views` in `tools/big/*.js`, see
   `tools/make-big.js`; `--dump=<slug>` prints a sprite as text). A View row on each thing switches between them.
+- **Plain names.** Every one of the 7,389 library things has a short, plain title — "Tall chair", "Red dining
+  chair", "Treasure chest", "Round green fridge" — shown wherever a thing is named and found first by the search;
+  the longer descriptions stay as search words only. The titles are `tools/titles/part-*.json` (`{ slug: title }`,
+  at most four words and 26 letters; `node tools/titles/check.js` checks them, `veto.js` holds the everyday words
+  that must not be paraphrased), built into `index.json` as `t` by `make-big`. Slugs never change, so saves keep
+  working.
+- **North and south.** Everything can also be turned to look north, away from us: **Back** in the same View row,
+  for every thing, being and paper doll, used or roused too. People show the back of their head (hair down to the
+  nape or the shoulders, a hood, a helmet, a cape over the back), other beings lose their eyes and teeth, a
+  television or a wardrobe shows a bare back panel, and a thing that looks the same from behind is its front
+  mirrored (`tools/big/_back.js`; a drawing may bring a hand-drawn `views.back`). A being that walks away up the
+  stage shows its back on the way and faces us again when it arrives; walking down it shows its front even if it
+  was left looking north (`walkTurn` in `public/core/geom.js`, `seen` in `public/stage/render.js`).
+- **Finer than the stage.** Small things are drawn on two to four times as many pixels as they take up on the
+  stage (`res` in `tools/make-big.js`; the batches are `tools/big/hi/*.js`), so a mug the size of a hand has a rim,
+  a handle and a chip — on the stage at a glance, and enlarged in the inventory and in close-ups.
 - **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
@@ -541,7 +557,8 @@ and for the Player as "Make my character"). A person is put together from a
 head, a torso, arms and legs — 1,504 parts in a muted old-home-computer palette (570 heads
 from tired faces to plague doctors and drowned girls, 417 torsos, 255 arms, 262 legs), made by
 `tools/make-dolls.js`. The first 500 are combinations of a few shapes; the other 1,004 are drawn one by one in
-`tools/dolls/*.js` for the settings of the game.
+`tools/dolls/*.js` for the settings of the game. Every head and torso also has its back (`doll/b-<id>.png`, made
+from the front by `make-dolls`): a figure turned to look north shows them (`turnDoll` in `public/core/dolls.js`).
 
 - **By setting.** Every one of the 32 settings has heads, torsos, arms and legs that belong together — a nurse,
   a knight, a flapper, a demon, a survivor in a gas mask. A drop-down in the character maker shows the parts of
@@ -764,7 +781,8 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue) on shared
+prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
+prepsync, backup, turn) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

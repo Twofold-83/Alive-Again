@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { eraseFront, plainBack } = require('./big/_back.js');
 
 const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7),
   outDir = (process.argv.find((a) => a.startsWith('--out=')) || '').slice(6);
@@ -157,11 +158,65 @@ function canvas(w, h) {
   return c;
 }
 const parts = { h: [], t: [], a: [], l: [] };
-function emit(kind, name, c, faces, theme) {
+/* ---------- the back of a part: what shows when the figure looks north, away from us (b-<id>.png) ----------
+ * Made from the finished part, so every head and torso has one whoever drew it. Arms and legs look the same from
+ * behind. A part whose back would be no different gets no file (index.json marks those that have one: b). */
+const same = (p, q) => !!p && !!q && p[0] === q[0] && p[1] === q[1] && p[2] === q[2];
+const copyOf = (c) => ({ w: c.w, h: c.h, px: c.px.slice() });
+const differs = (a, b) => a.px.some((p, i) => !same(p, b.px[i]) && (p || b.px[i]));
+/** A person's head from behind: the hair (or the hat, the hood) comes down over where the face was, to the nape —
+ * to the collar where the hair is long. skin: the colour face() was given. */
+function headBack(c, skin) {
+  const L = 3,
+    R = 10,
+    T = 3,
+    B = 11,
+    d = copyOf(c),
+    at = (x, y) => (x >= 0 && y >= 0 && x < c.w && y < c.h ? c.px[y * c.w + x] : null),
+    skins = [skin, dark(skin), lite(skin), dark(dark(skin)), lite(lite(skin)), dark(lite(skin))],
+    skinny = (p) => skins.some((q) => same(p, q)),
+    edge = (x, y) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => !at(x + i, y + j))); // on the outline
+  /* what is on top of the head: the commonest colour above the brow that is neither skin nor outline */
+  const count = new Map();
+  for (let y = 0; y <= T + 1; y++)
+    for (let x = L - 1; x <= R + 1; x++) {
+      const p = at(x, y);
+      if (p && !same(p, K) && !skinny(p)) count.set(p.join(), [p, (count.get(p.join()) || [0, 0])[1] + 1]);
+    }
+  const top = ([...count.values()].sort((a, b) => b[1] - a[1])[0] || [null])[0],
+    col = top || skin,
+    long = !!top && [B - 2, B - 1].some((y) => [L - 1, L, R, R + 1].filter((x) => same(at(x, y), top) || same(at(x, y), dark(top))).length >= 2);
+  let y0 = T;
+  while (y0 < B - 2 && ![...Array(R - L + 1).keys()].some((i) => skinny(at(L + i, y0)))) y0++; // a hat's brim stays as it is
+  const put = (x, y, v) => {
+    if (at(x, y) && !(same(at(x, y), K) && edge(x, y))) d.px[y * c.w + x] = v;
+  };
+  for (let y = y0; y <= B - 2; y++) for (let x = L; x <= R; x++) put(x, y, x === R ? dark(col) : col);
+  for (let x = L + 1; x <= R - 1; x++) put(x, B - 1, long ? col : skin);
+  for (let x = L + 2; x <= R - 2; x++) put(x, B, long ? col : skin);
+  if (top && y0 <= B - 3) put(L + 1, y0, lite(col));
+  return d;
+}
+/** Anything else with a face (a skull, a pumpkin, a mask): its eyes and teeth painted over. */
+function plainHead(c) {
+  const d = copyOf(c);
+  eraseFront(d, 5);
+  return d;
+}
+/** A torso from behind: each row in the colour of its cloth, without the buttons, the tie, the badge. */
+function torsoBack(c) {
+  const d = copyOf(c);
+  plainBack(d);
+  return d;
+}
+function emit(kind, name, c, faces, theme, back) {
   const id = kind + String(parts[kind].length + 1).padStart(3, '0');
   if (parts[kind].length >= 999) throw new Error('more than 999 parts of one kind: the ids have three digits');
-  parts[kind].push(theme ? { id, name, theme } : { id, name });
+  if (kind === 't') back = torsoBack(c);
+  if (back && !differs(back, c)) back = null;
+  parts[kind].push({ id, name, ...(theme ? { theme } : {}), ...(back ? { b: 1 } : {}) });
   fs.writeFileSync(path.join(OUT, id + '.png'), png(c.w, c.h, c.px));
+  if (back) fs.writeFileSync(path.join(OUT, 'b-' + id + '.png'), png(c.w, c.h, back.px));
   if (faces) {
     /* the same head with each feeling on its face, side by side in one strip: f-<id>.png */
     const strip = new Array(c.w * faces.length * c.h).fill(null);
@@ -512,11 +567,14 @@ function makeHeads() {
       expr(c, SKINS[skin]);
       return done(c);
     };
+    const head = draw(EXPR[ex]);
     emit(
       'h',
       `${hat ? hat + ' ' + (hat === 'nurse' || hat === 'crown' ? '' : hatCol) : hair + ' ' + hc + ' hair'} ${skin} ${ex}`.replace(/\s+/g, ' '),
-      draw(EXPR[ex]),
+      head,
       Object.keys(FEELS).map((f) => draw((c, s) => feelFace(c, s, f))),
+      undefined,
+      headBack(head, SKINS[skin]),
     );
   }
   /* the others: 25 kinds, two of each */
@@ -530,6 +588,8 @@ function makeHeads() {
         name + (v ? ' variant' : ''),
         head,
         Object.keys(FEELS).map((f) => feelMark(head, f)),
+        undefined,
+        plainHead(head),
       );
     }
   };
@@ -1444,7 +1504,7 @@ function makeExtra(mod) {
       if (kind !== 'h') return emit(kind, d.name, finish((d.draw(canvas(...SIZE[kind])), lastCanvas)), null, d.theme);
       if (d.special) {
         const head = finish((d.draw(canvas(...SIZE.h)), lastCanvas));
-        return emit('h', d.name, head, feels.map((f) => feelMark(head, f)), d.theme);
+        return emit('h', d.name, head, feels.map((f) => feelMark(head, f)), d.theme, plainHead(head));
       }
       const skin = SKINS[d.skin];
       if (!skin) throw new Error(`${where}: skin must be one of ${Object.keys(SKINS).join(', ')}`);
@@ -1456,7 +1516,8 @@ function makeExtra(mod) {
         return finish(c);
       };
       if (d.expr && !EXPR[d.expr]) throw new Error(`${where}: expr must be one of ${Object.keys(EXPR).join(', ')}`);
-      emit('h', d.name, person(EXPR[d.expr || 'calm']), feels.map((f) => person((c, s) => feelFace(c, s, f))), d.theme);
+      const head = person(EXPR[d.expr || 'calm']);
+      emit('h', d.name, head, feels.map((f) => person((c, s) => feelFace(c, s, f))), d.theme, headBack(head, skin));
     });
 }
 

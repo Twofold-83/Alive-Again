@@ -70,7 +70,7 @@ const PALETTE = [
   '#6d4c36',
   '#aebfc4',
 ];
-const VIEWS = ['', 'side', 'used', 'sideUsed'];
+const VIEWS = ['', 'side', 'used', 'sideUsed', 'back', 'backUsed'];
 const NEW_MAX = 48; // a new object is at most three tiles each way: a car is 3 × 2 (48 × 32)
 /** Ready sizes for a new object, in tiles. */
 const PRESETS = [
@@ -139,7 +139,7 @@ const blank = (w = 16, hh = 16) => ({ w, h: hh, px: new Array(w * hh).fill(null)
 const cur = () => E.pics[E.tab];
 const tabName = (k) => {
   const [a, b] = E.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'];
-  return { '': a, side: b, used: `${a}, used`, sideUsed: `${b}, used` }[k];
+  return { '': a, side: b, used: `${a}, used`, sideUsed: `${b}, used`, back: 'Back', backUsed: 'Back, used' }[k];
 };
 
 /** Send one of my objects into this story (once): the main picture, then its other pictures. Returns the asset id. */

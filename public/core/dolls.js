@@ -11,10 +11,12 @@ import { spritePx, widthToHeight, HELD_DROP } from './geom.js';
 import { dragOn, loadImage } from '../build/overlay.js';
 
 export const DOLLS = { heads: [], torsos: [], arms: [], legs: [], feels: [] };
+const BACKS = new Set(); // the parts that have a picture of their back (doll/b-<id>.png)
 export async function loadDolls() {
   try {
     const r = await fetch('doll/index.json', { cache: 'no-cache' });
     if (r.ok) Object.assign(DOLLS, await r.json());
+    for (const p of [...DOLLS.heads, ...DOLLS.torsos]) if (p.b) BACKS.add(p.id);
   } catch {
     /* no doll parts: the character maker stays empty */
   }
@@ -129,7 +131,7 @@ export function dollNode(asset, cls = '', pose, feel) {
     const part = h(
       'span',
       { class: 'dpart ' + key, style: `left:${u(g.x)};top:${u(g.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)}` },
-      h('img', { src: dollPartUrl(src[key]), alt: '', draggable: 'false', class: g.mirror ? 'flip' : '' }),
+      h('img', { src: dollPartUrl(src[key]), alt: '', draggable: 'false', class: g.mirror ? 'flip' : '', 'data-id': src[key] }),
     );
     part.dataset.part = key;
     el.append(part);
@@ -143,7 +145,7 @@ export function dollNode(asset, cls = '', pose, feel) {
         class: 'dpart x',
         style: `left:${u(e.x)};top:${u(e.y)};width:${u(g.w)};height:${u(g.h)};transform-origin:${u(g.px)} ${u(g.py)};transform:rotate(${e.r}deg)`,
       },
-      h('img', { src: dollPartUrl(e.id), alt: '', draggable: 'false', class: e.f ? 'flip' : '' }),
+      h('img', { src: dollPartUrl(e.id), alt: '', draggable: 'false', class: e.f ? 'flip' : '', 'data-id': e.id }),
     );
     part.dataset.x = i;
     if (e.id[0] === 'h') el.append(part);
@@ -153,6 +155,17 @@ export function dollNode(asset, cls = '', pose, feel) {
   poseDoll(el, pose);
   feelDoll(el, feel);
   return el;
+}
+/** Turn a figure made by dollNode to look north, away from us, or towards us again: its head and its body show
+ * their backs (where a back is drawn), and the feeling on its face is out of sight. */
+export function turnDoll(el, away) {
+  away = !!away;
+  if (el.classList.contains('away') === away) return;
+  el.classList.toggle('away', away);
+  for (const im of el.querySelectorAll('.dpart > img')) {
+    const id = im.dataset.id;
+    if (BACKS.has(id)) im.src = away ? `doll/b-${id}.png` : dollPartUrl(id);
+  }
 }
 /** The whole figure as one picture (16 x 33, standing at rest), for the sprite editor. */
 export async function dollDataUrl(asset, feel) {

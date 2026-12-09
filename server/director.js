@@ -25,7 +25,7 @@ function storeAsset(room, kind, name, mime, data, link) {
   };
   /* another picture of a thing already here: its side view, its used state, or both (see the sprite editor) */
   const base = link && room.assets.find((a) => a.id === link.of && a.kind === 'sprite' && !a.part);
-  if (base && ['side', 'used', 'sideUsed'].includes(link.view)) {
+  if (base && ['side', 'used', 'sideUsed', 'back', 'backUsed'].includes(link.view)) {
     asset.part = true;
     const old = base.views && base.views[link.view];
     if (old) room.assets = room.assets.filter((a) => a.id !== old); // drawn again: the earlier picture goes

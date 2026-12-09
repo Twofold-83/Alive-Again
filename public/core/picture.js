@@ -7,7 +7,7 @@
  *   tileUrl(asset)                               the file of a level tile (p:<slug>)
  */
 import { h } from './dom.js';
-import { isDoll, dollNode } from './dolls.js';
+import { isDoll, dollNode, turnDoll } from './dolls.js';
 import { pictureOf, spriteView } from './catalog.js';
 import { CLOSEUP_DOLL_EM } from './geom.js';
 
@@ -20,12 +20,13 @@ export function glyphNode(code, asset, cls = '', view = '', used = false, o = {}
   const near = o.closeup;
   if (isDoll(asset)) {
     const doll = dollNode(asset, cls);
+    if (view === 'back') turnDoll(doll, true);
     if (near != null) doll.style.fontSize = `calc(var(--cpx) * ${near * CLOSEUP_DOLL_EM})`; // a doll is 16 doll pixels wide
     return doll;
   }
   const pic = pictureOf(code, asset, view, used);
   if (!pic) return h('span', { class: cls }, spriteView(code, asset).glyph);
-  const im = h('img', { class: cls, src: pic.url, alt: '', draggable: 'false' });
+  const im = h('img', { class: cls + (pic.mirror ? ' mirrored' : ''), src: pic.url, alt: '', draggable: 'false' }); // mirrored: its back, where none is drawn
   if (near != null) {
     if (pic.w) im.style.width = `calc(var(--cpx) * ${pic.w * near})`;
   } else if (cls === 'glyph') {

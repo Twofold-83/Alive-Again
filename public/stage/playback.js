@@ -5,7 +5,7 @@ import { clone, h, taps } from '../core/dom.js';
 import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
-import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
+import { SPEAKER_LIFT, aboveFeet, walkTurn } from '../core/geom.js';
 import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_LINE_MS, levelupMs, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
 const ENCOUNTER_MS = 1000; // a dramatic battle's opening swirl, before its card shows
 
@@ -230,6 +230,7 @@ function cut(root, before, after, o, end) {
       for (const e of frame.entities) {
         e.walk = false;
         e.face = 0;
+        e.turn = '';
         if (e.tracked) {
           const f = fin.get(e.id);
           e.tracked = false;
@@ -336,7 +337,10 @@ function cut(root, before, after, o, end) {
         const e = byId.get(tr.id),
           p = e && e.tracked && sample(tr.pts, el - tM);
         if (p) {
-          if (Math.abs(p[0] - e.x) > 0.0008) e.face = Math.sign(p[0] - e.x);
+          const dx = p[0] - e.x,
+            dy = p[1] - e.y;
+          if (Math.abs(dx) > 0.0008) e.face = Math.sign(dx);
+          e.turn = walkTurn(dx, dy, e.turn); // walking away up the stage a being shows its back (see seen() in render.js)
           e.x = p[0];
           e.y = p[1];
         }

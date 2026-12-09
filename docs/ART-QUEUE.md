@@ -122,3 +122,107 @@ library but the dungeon and old stories still show them. Redraw each under its o
 - [x] city things and the few others (`_lo-city.js`)
 
 After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.
+
+## 7. Small things, drawn again in fine detail (65 things in 65 batches)
+
+The owner asked for every thing that is "significantly smaller in resolution and detail" to be drawn again at two
+to four times the resolution. Those are the things drawn at true doll scale (a mug is 5 pixels wide) and the old
+16 x 16 icons: everything 12 doll pixels or smaller. A drawing may now be finer than the stage's pixels: a def
+`{ res: 3, w, h, draw }` is drawn on w x h file pixels and shown w / res doll pixels wide (`tools/make-big.js`,
+`res` in `index.json`), so the thing keeps its size on the stage and gains a rim, a handle, a chip.
+
+One batch is one file `tools/big/hi/<batch>.js` (they override the old drawings; `tools/big/hi/_kit.js` is the
+whole file format: read its top comment), and its list is `tools/big/hi/lists/<batch>.md`: per thing its slug, what
+it is, its size now, the `res` and canvas to aim for, the pictures it must have and what each shows.
+
+How to draw a batch:
+
+- The same thing, colours, pose and stage size — with real shape and detail. Canvas = old size x res, give or take
+  a doll pixel. Every picture the old drawing had (`need: 'side used sideUsed'`), or `make-big` refuses the file.
+- Pixel art: flat tones, 3–5 per material, light from the upper left, no gradients, no text, no emoji. The outline
+  is added (2 pixels thick from res 3).
+- Four or five things at a time, then look:
+  `node tools/make-big.js --only=hi/<batch> --out=<dir>` and
+  `NODE_PATH=$(npm root -g) node tools/big/hi/_sheet.js <dir> <sheet.png> '<regex of slugs>'` — old and new side by
+  side, and the new one at stage size beside a doll.
+- Never run prettier on these files. Then `node tools/make-big.js`, `npm test`, commit the file and `public/px/`.
+
+Two workers at a time is what the usage limit bears (a batch takes one worker 20–25 minutes).
+
+- [x] `ord-objects-1` (1)
+- [ ] `ord-objects-2` (1)
+- [ ] `ord-objects-3` (1)
+- [x] `ord-accessories-1` (1)
+- [ ] `ord-accessories-2` (1)
+- [ ] `ord-accessories-3` (1)
+- [ ] `clues-1` (1)
+- [ ] `clues-2` (1)
+- [ ] `ord-luxuries-1` (1)
+- [ ] `ord-luxuries-2` (1)
+- [ ] `ord-modern-1` (1)
+- [ ] `ord-modern-2` (1)
+- [ ] `ord-tools-1` (1)
+- [ ] `ord-tools-2` (1)
+- [ ] `ord-animals-1` (1)
+- [ ] `ord-animals-2` (1)
+- [ ] `ord-appliances-1` (1)
+- [ ] `ord-appliances-2` (1)
+- [ ] `home-1` (1)
+- [ ] `home-2` (1)
+- [ ] `ord-commodities-1` (1)
+- [ ] `ord-commodities-2` (1)
+- [ ] `ord-decorations-1` (1)
+- [ ] `ord-decorations-2` (1)
+- [ ] `ord-machines-1` (1)
+- [ ] `occult-1` (1)
+- [ ] `oldtech-1` (1)
+- [ ] `nature-1` (1)
+- [ ] `household-1` (1)
+- [ ] `furniture-1` (1)
+- [ ] `eerie-1` (1)
+- [ ] `madscience-1` (1)
+- [ ] `attic-1` (1)
+- [ ] `props-1` (1)
+- [ ] `ord-furniture-1` (1)
+- [ ] `yard-1` (1)
+- [ ] `arms-1` (1)
+- [ ] `meals-1` (1)
+- [ ] `meals-2` (1)
+- [ ] `meals-3` (1)
+- [ ] `play-1` (1)
+- [ ] `play-2` (1)
+- [ ] `play-3` (1)
+- [ ] `adventure-1` (1)
+- [ ] `adventure-2` (1)
+- [ ] `clothes-1` (1)
+- [ ] `clothes-2` (1)
+- [ ] `tools-1` (1)
+- [ ] `tools-2` (1)
+- [ ] `items-1` (1)
+- [ ] `items-2` (1)
+- [ ] `weapons-1` (1)
+- [ ] `food-1` (1)
+- [ ] `tech-1` (1)
+- [ ] `tech-2` (1)
+- [ ] `city-1` (1)
+- [ ] `outdoors-1` (1)
+- [ ] `graveyard-1` (1)
+- [ ] `env-school-1` (1)
+- [ ] `env-victorian-1` (1)
+- [ ] `env-toilet-1` (1)
+- [ ] `env-basement-1` (1)
+- [ ] `env-apothecary-1` (1)
+- [ ] `env-oldtime-1` (1)
+- [ ] `env-twenties-1` (1)
+
+After these: the 447 things of 13–16 doll pixels (not listed yet: `it.w <= 16 || it.h <= 16` without `res`).
+
+## 8. Backs drawn by hand
+
+Every thing and being can be turned to look north (`view: 'back'`). `make-big` makes the back from the front
+(`tools/big/_back.js`): people get a real back of the head (`tools/big/folk.js` draws it), other beings have their
+eyes and teeth painted over, things with a face of their own (a television, a wardrobe, a painting) get a bare back
+panel, and everything else is shown mirrored. That reads right at a glance and no more. A drawing may bring its own:
+`views: { back: { w, h, draw }, backUsed: … }` beside `side` and `used` — worth doing for the beings a story
+turns round most (the big creatures of each setting) and for furniture whose back is nothing like its front (a
+piano, a throne, a car). Nothing is listed yet: add slugs here as they are noticed.

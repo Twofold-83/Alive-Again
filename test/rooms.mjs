@@ -338,6 +338,23 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
         n++;
       }
   assert(n > 1000, 'the views are built');
+  /* and so is every back the index promises (b, bu): what has none is shown mirrored */
+  let backs = 0;
+  for (const c of ix.categories)
+    for (const i of c.items)
+      for (const [flag, ext] of [
+        ['b', '.back'],
+        ['bu', '.back.used'],
+      ])
+        if (i[flag]) {
+          assert(fs.existsSync(new URL(`../public/px/${i.slug}${ext}.png`, import.meta.url)), `${i.slug} ${ext}`);
+          backs++;
+        }
+  assert(backs > 1000, 'the backs are built');
+  const dolls = JSON.parse(fs.readFileSync(new URL('../public/doll/index.json', import.meta.url), 'utf8'));
+  for (const part of [...dolls.heads, ...dolls.torsos])
+    if (part.b) assert(fs.existsSync(new URL(`../public/doll/b-${part.id}.png`, import.meta.url)), `the back of ${part.id}`);
+  assert(dolls.heads.filter((h) => h.b).length > 500, 'the heads have backs');
 }
 /* a library picture that was renamed: a story that still holds the old name is shown the new one, which exists */
 {

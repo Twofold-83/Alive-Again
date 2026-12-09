@@ -37,10 +37,11 @@ for (const c of index.categories) {
       continue;
     }
     const say = (why) => (bad++, console.log(`${why}: ${it.slug} = "${t}"`));
-    if (typeof t !== 'string' || !/^[A-Z0-9][A-Za-z0-9 '’\-]*$/.test(t)) say('letters, digits, spaces, hyphens and apostrophes only, starting with a capital');
+    if (typeof t !== 'string' || !/^[A-Z0-9][A-Za-z0-9 '’\-]*$/.test(t))
+      say('letters, digits, spaces, hyphens and apostrophes only, starting with a capital');
     else if (t.length > 26) say('longer than 26 letters');
     else if (t.split(' ').length > 4) say('more than four words');
-    else if (/[A-Z]/.test(t.slice(1).replace(/\b(TV|CD|DVD|PC|UFO|AI|ATM|LED|VHS|X-ray|I)\b/g, ''))) say('only the first letter is a capital');
+    else if (/[A-Z]/.test(t.replace(/\b(TV|CD|DVD|PC|UFO|AI|ATM|LED|VHS|X-ray|I|3D|DJ)\b/g, '').slice(1))) say('only the first letter is a capital');
     if (seen.has(t)) say(`same title as ${seen.get(t)} in ${c.id}`);
     seen.set(t, it.slug);
   }
