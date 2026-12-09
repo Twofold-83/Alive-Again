@@ -99,7 +99,8 @@ module.exports = (kit) => {
     FIRE = hex('#d98b2b'),
     FIRE2 = hex('#e9c45a'),
     ASH = hex('#a4a29c'),
-    ASH2 = hex('#77747a');
+    ASH2 = hex('#77747a'),
+    TEA2 = hex('#8a5a2e');
 
   /* ---------- sweet things on silver ---------- */
   {
@@ -1549,6 +1550,391 @@ module.exports = (kit) => {
           x = view === 'used' ? 12 : 11;
         wisp(c, x, b - 18, 12, hex('#d0d4d2'), SMOKE);
         wisp(c, x + 3, b - 19, 6, SMOKE, SMOKE2);
+      },
+    });
+  }
+
+  /* ---------- porcelain and glass ---------- */
+  {
+    const NVB = T('#8a9cc8', '#5a70a8', '#3e5288', '#2c3c66', '#1e2a48');
+    const plateEdge = (c, y, x0, x1, chip) => {
+      for (let x = x0; x <= x1; x++) {
+        const t = ((x - x0) / (x1 - x0)) * 2 - 1;
+        c.set(x, y, (x - x0) % 3 === 1 ? (t < 0.3 ? GOLD.l : GOLD.d) : tone(NVB, t));
+      }
+      rowsT(c, [[y + 1, x0 + 3, x1 - 3]], POR);
+      if (chip) {
+        c.set(x0 + 7, y, POR.dd);
+        c.set(x0 + 8, y, POR.hi);
+      }
+    };
+    const stack = (c, b, n) => {
+      c.row(b, 9, 20, POR.d);
+      const y = b - 2 * n;
+      c.oval(2, y - 4, 27, y + 1, NVB.m); // the face of the top plate
+      c.oval(4, y - 3, 25, y, GOLD.m);
+      c.oval(5, y - 3, 24, y, POR.l);
+      c.oval(8, y - 2, 21, y - 1, POR.hi);
+      dots(c, `13,${y - 2} 14,${y - 2} 15,${y - 1} 16,${y - 2}`, NVB.l);
+      c.row(y - 4, 10, 16, NVB.l);
+      for (let i = 0; i < n; i++) plateEdge(c, b - 2 - 2 * i, 2 + (i % 3 === 1 ? 1 : 0), 27 - (i % 4 === 2 ? 1 : 0), i === 2);
+    };
+    const plateFace = (t) => {
+      t.oval(1, 1, 22, 18, GOLD.m);
+      t.oval(2, 2, 21, 17, NVB.m);
+      t.oval(2, 2, 16, 12, NVB.l);
+      t.oval(3, 3, 20, 16, NVB.m);
+      for (let a = 0; a < 16; a++) t.set(11.5 + Math.cos(a * 0.3927) * 8.3, 9.5 + Math.sin(a * 0.3927) * 6.3, a % 2 ? GOLD.l : GOLD.d);
+      t.oval(5, 5, 18, 14, GOLD.d);
+      t.oval(6, 6, 17, 13, POR.l);
+      t.oval(6, 6, 14, 11, POR.hi);
+      art(t, 9, 7, ['..b.b.', '.bBb..', 'b.b.gb', '..g.b.', '.g....'], { b: NVB.m, B: GOLD.m, g: NVB.d }); // a painted sprig
+      t.set(3, 12, POR.dd); // the chip
+      t.set(2, 11, POR.hi);
+    };
+    add('dinner-plates-gilt-stack', {
+      res: 3,
+      w: 30,
+      h: 21,
+      need: 'side used sideUsed',
+      u: [30, 39],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return stack(c, b, 6);
+        stack(c, b, 5);
+        tilted(c, 24, 20, plateFace, -12, 15, 12);
+      },
+    });
+
+    const SOUP = hex('#c8964e');
+    const tureen = (c, cx, b, R, open, side) => {
+      const l = Math.floor(cx),
+        sx = side ? 1 : 2;
+      rowsT(
+        c,
+        [
+          [b - 1, l - R - sx, l + R + sx],
+          [b, l - R + 2, l + R - 2],
+        ],
+        POR,
+      ); // its stand
+      c.row(b - 1, l - R - sx, l, POR.hi);
+      for (let x = l - R - sx + 1; x < l + R + sx; x += 2) c.set(x, b - 1, NVB.m);
+      c.row(b, l - R + 2, l + R - 2, POR.d);
+      span(c, cx, b - 3, R * 0.45, POR);
+      span(c, cx, b - 2, R * 0.55, POR);
+      c.row(b - 2, l - Math.floor(R * 0.55) + 1, l + Math.floor(R * 0.55) - 1, NVB.m);
+      for (let y = b - 12; y <= b - 4; y++) {
+        const t = (y - (b - 12)) / 8;
+        span(c, cx, y, R * Math.sqrt(1 - 0.66 * t * t), POR);
+      }
+      for (let x = l - R; x <= l + R; x++) {
+        if (c.get(x, b - 12)) c.set(x, b - 12, x > l + R * 0.4 ? NVB.d : NVB.m);
+        if ((x - l) % 2 === 0 && c.get(x, b - 11)) c.set(x, b - 11, NVB.l);
+      }
+      if (!side) {
+        art(c, l - 8, b - 10, ['.b...b.', 'bBb.b..', '.b.bbb.', '..b.b.b', '.b...b.'], { b: NVB.m, B: NVB.d }); // painted sprigs
+        art(c, l + 2, b - 10, ['..b.b..', '.b.bBb.', 'b.bb.b.', '.b..b..', '..b....'], { b: NVB.m, B: NVB.d });
+        dots(c, `${l - 1},${b - 6} ${l},${b - 5} ${l + 1},${b - 6}`, NVB.l);
+        for (const d of [-1, 1]) {
+          dots(c, `${l + d * (R + 1)},${b - 11} ${l + d * (R + 2)},${b - 10} ${l + d * (R + 2)},${b - 9} ${l + d * (R + 1)},${b - 8}`, d < 0 ? POR.l : POR.d); // the handles
+          c.set(l + d * (R + 2), b - 10, NVB.m);
+        }
+      } else {
+        c.oval(l - 2, b - 11, l + 2, b - 7, POR.hi); // the handle, facing out
+        c.oval(l - 1, b - 10, l + 1, b - 8, POR.dd);
+        dots(c, `${l - 2},${b - 9} ${l + 2},${b - 9} ${l},${b - 11}`, NVB.m);
+        dots(c, `${l - 4},${b - 6} ${l + 4},${b - 6} ${l - 5},${b - 9} ${l + 5},${b - 9} ${l},${b - 5}`, NVB.m);
+      }
+      dots(c, `${l - R + 3},${b - 8} ${l - R + 4},${b - 7} ${l - R + 4},${b - 6}`, POR.d); // the crazing
+      if (open) {
+        c.oval(l - R, b - 15, l + R, b - 12, POR.l);
+        c.oval(l - R, b - 15, l + 2, b - 13, POR.hi);
+        c.oval(l - R + 1, b - 14, l + R - 1, b - 13, SOUP);
+        c.row(b - 13, l - R + 3, l, lite(SOUP));
+        dots(c, `${l - 3},${b - 14} ${l + 4},${b - 13}`, hex('#7c9668'));
+        pipe(
+          c,
+          side
+            ? [
+                [l + 2, b - 14],
+                [l + 6, b - 21],
+              ]
+            : [
+                [l + 3, b - 14],
+                [l + 10, b - 22],
+              ],
+          SIL.l,
+          SIL.d,
+        ); // the ladle
+        return;
+      }
+      span(c, cx, b - 13, R + 0.5, POR);
+      c.row(b - 13, l - R, l + 2, POR.hi);
+      for (let y = b - 19; y <= b - 14; y++) span(c, cx, y, (R - 0.5) * Math.sqrt(1 - ((b - 13 - y) / 7) ** 2), POR);
+      for (let x = l - R; x <= l + R; x++) if ((x - l) % 2 === 0 && c.get(x, b - 14)) c.set(x, b - 14, NVB.m);
+      dots(c, `${l - 4},${b - 17} ${l - 3},${b - 16} ${l - 5},${b - 16} ${l - 4},${b - 16} ${l + 3},${b - 17} ${l + 4},${b - 16} ${l + 2},${b - 16}`, NVB.m);
+      c.row(b - 19, l - 2, l + 3, NVB.l);
+      lathe(
+        c,
+        cx,
+        [
+          [b - 22, 0.8],
+          [b - 21, 1.8],
+          [b - 20, 1.3],
+        ],
+        NVB,
+      ); // the pine cone
+      c.set(l, b - 21, NVB.hi);
+    };
+    add('porcelain-tureen-blue', {
+      res: 3,
+      w: 33,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [33, 30],
+      su: [21, 33],
+      f(c, used) {
+        tureen(c, 16, c.h - 3, 12, used, false);
+      },
+      s(c, used) {
+        tureen(c, 10, c.h - 3, 7, used, true);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const b = c.h - 3;
+        if (view === 'used') {
+          wisp(c, 10, b - 16, 9);
+          wisp(c, 16, b - 17, 6);
+        } else {
+          wisp(c, 7, b - 16, 12);
+          wisp(c, 11, b - 20, 8);
+        }
+      },
+    });
+
+    const teapot = (c, cx, b, side) => {
+      const l = Math.floor(cx);
+      if (!side) {
+        pipe(
+          c,
+          [
+            [l - 7, b - 4],
+            [l - 10, b - 7],
+            [l - 11, b - 10],
+            [l - 12, b - 12],
+          ],
+          OX.l,
+          OX.d,
+        );
+        c.set(l - 12, b - 12, GOLD.m);
+        pipe(
+          c,
+          [
+            [l + 7, b - 11],
+            [l + 10, b - 12],
+            [l + 12, b - 9],
+            [l + 12, b - 6],
+            [l + 10, b - 3],
+            [l + 7, b - 2],
+          ],
+          OX.m,
+          OX.dd,
+        );
+        dots(c, `${l + 10},${b - 12} ${l + 11},${b - 11}`, OX.hi);
+      }
+      for (let y = b - 13; y <= b - 1; y++) {
+        const t = (y - (b - 7)) / 6;
+        span(c, cx, y, 8.5 * Math.sqrt(1 - 0.5 * t * t), OX);
+      }
+      span(c, cx, b, 5, OX);
+      c.row(b - 1, l - 5, l + 6, GOLD.d);
+      c.row(b - 1, l - 5, l - 1, GOLD.m);
+      dots(c, `${l - 5},${b - 10} ${l - 6},${b - 9} ${l - 6},${b - 8}`, OX.hi);
+      span(c, cx, b - 14, 4.6, GOLD); // the gilt collar
+      span(c, cx, b - 15, 4, OX);
+      span(c, cx, b - 16, 3, OX);
+      span(c, cx, b - 17, 1.6, OX);
+      span(c, cx, b - 18, 1, GOLD);
+      span(c, cx, b - 19, 0.6, GOLD);
+      c.set(l - 1, b - 16, OX.hi);
+      if (side) {
+        c.rect(l, b - 9, l + 1, b - 4, OX.l); // the spout, toward us
+        c.col(l, b - 11, b - 4, OX.hi);
+        c.col(l + 2, b - 9, b - 4, OX.dd);
+        c.row(b - 11, l, l + 1, GOLD.m);
+        c.set(l + 1, b - 10, OX.dd);
+        dots(c, `${l - 5},${b - 9} ${l - 4},${b - 10} ${l - 5},${b - 6} ${l - 4},${b - 5} ${l - 3},${b - 4} ${l - 6},${b - 7}`, GOLD.m); // the dragon's tail coming round
+        dots(c, `${l + 5},${b - 9} ${l + 6},${b - 8} ${l + 5},${b - 5} ${l + 6},${b - 6}`, GOLD.d);
+        return;
+      }
+      art(c, l - 5, b - 11, ['..gg.....gg.', '.gKgg...g..g', '.wg.gg.gg..g', '.....ggg..gd', '..g.gg...gd.', '.gg.g..gdd..', '.g..gggd..d.', '..gd....d...'], {
+        g: GOLD.m,
+        K: OX.dd,
+        w: GOLD.hi,
+        d: GOLD.d,
+      });
+      dots(c, `${l - 4},${b - 12} ${l - 2},${b - 12}`, GOLD.l); // its horns
+    };
+    add('teapot-gilt-dragon', {
+      res: 3,
+      w: 30,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [33, 30],
+      su: [21, 30],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return teapot(c, 14.5, b);
+        tilted(c, 30, 24, (t) => teapot(t, 14.5, 21), -30, 18, 12);
+        c.col(5, 17, b, TEA2);
+        c.col(6, 16, 19, TEA2);
+        dots(c, `5,19 5,23`, hex('#c08a48'));
+        c.row(b, 3, 8, TEA2);
+      },
+      s(c) {
+        teapot(c, 10.5, c.h - 3, true);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const b = c.h - 3;
+        if (view === 'used') wisp(c, 3, 14, 9);
+        else wisp(c, 10, b - 13, 12);
+      },
+    });
+
+    const ROS = T('#c06a68', '#a04048', '#7a2a34', '#561c26', '#3a121a');
+    const roseBowl = (c, cx, b) => {
+      for (let y = b - 12; y <= b; y++) {
+        const t = (y - (b - 6)) / 6.5;
+        span(c, cx, y, 11 * Math.sqrt(1 - 0.6 * t * t), CRY);
+      }
+      for (let y = b - 10; y <= b - 2; y++)
+        for (let x = 2; x <= 30; x++) if (c.get(x, y) && ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0)) c.set(x, y, x < cx - 2 ? CRY.hi : x < cx + 5 ? CRY.l : CRY.m);
+      for (let x = Math.ceil(cx - 8); x <= cx + 8; x += 3) c.row(b - 8, x, x + 1, hex('#c8c4b0')); // the water stain
+      c.row(b - 12, Math.ceil(cx - 7), Math.floor(cx + 5), CRY.hi);
+      c.row(b, Math.ceil(cx - 6), Math.floor(cx + 6), CRY.dd);
+      lathe(
+        c,
+        cx,
+        [
+          [b - 16, 4],
+          [b - 15, 6.5],
+          [b - 14, 8],
+          [b - 13, 8.6],
+        ],
+        SIL,
+      ); // the grille
+      c.row(b - 16, Math.ceil(cx - 4), Math.floor(cx), SIL.hi);
+      for (let y = b - 15; y <= b - 14; y++) for (let x = Math.ceil(cx - 6); x <= cx + 6; x++) if ((x + y * 2) % 3 === 0 && c.get(x, y)) c.set(x, y, SIL.dd);
+    };
+    const rose = (c, x, y) => art(c, x, y, ['.rRr.', 'rRdRr', 'RdrdR', 'rRdRd', '.dDd.'], { r: ROS.hi, R: ROS.l, d: ROS.m, D: ROS.d });
+    add('rose-bowl-cut-glass', {
+      res: 3,
+      w: 27,
+      h: 21,
+      need: 'side used sideUsed',
+      u: [33, 27],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return roseBowl(c, 13, b);
+        roseBowl(c, 14, b);
+        dots(c, `7,${b - 17} 12,${b - 18} 18,${b - 17} 21,${b - 16} 9,${b - 21} 15,${b - 16} 6,${b - 16} 20,${b - 19} 13,${b - 22}`, LEAF.m);
+        dots(c, `8,${b - 17} 19,${b - 17} 14,${b - 17} 21,${b - 17}`, LEAF.d);
+        rose(c, 8, b - 22);
+        rose(c, 14, b - 22);
+        rose(c, 5, b - 19);
+        rose(c, 17, b - 19);
+        rose(c, 11, b - 19);
+        c.rect(27, b - 1, 29, b, ROS.l); // a petal, fallen
+        c.set(27, b - 1, ROS.hi);
+        c.set(29, b, ROS.d);
+        c.clear(29, b - 1);
+      },
+    });
+
+    const CHOC = hex('#4a2a1c'),
+      CHOC2 = hex('#7a4c30');
+    const chocPot = (c, cx, b, side, used) => {
+      c.col(cx, 4, b - 22, WAL.l); // the stirring stick
+      c.rect(cx - 1, 2, cx + 1, 3, WAL.m);
+      c.set(cx - 1, 2, WAL.hi);
+      c.set(cx + 1, 3, WAL.d);
+      span(c, cx, b - 21, 3, POR);
+      span(c, cx, b - 20, 4.4, POR);
+      span(c, cx, b - 19, 5, POR);
+      c.row(b - 19, cx - 5, cx + 5, GOLD.d);
+      c.row(b - 19, cx - 5, cx - 1, GOLD.l);
+      for (let y = b - 18; y <= b; y++) span(c, cx, y, 4.6 + (2 * (y - (b - 18))) / 18, POR);
+      c.row(b, cx - 6, cx + 6, POR.dd);
+      c.row(b - 1, cx - 6, cx + 6, GOLD.d);
+      c.row(b - 1, cx - 6, cx - 2, GOLD.l);
+      c.col(cx - 3, b - 16, b - 4, POR.hi);
+      const fl = { g: GOLD.m, G: GOLD.l, d: GOLD.d };
+      art(c, cx - 2, b - 16, ['.g.', 'gGg', '.g.', '.d.'], fl); // gilt flowers
+      art(c, cx + 2, b - 12, ['.g.', 'gdg', '.g.'], fl);
+      art(c, cx - 4, b - 7, ['.g.', 'gGg', '.g.', 'd..'], fl);
+      art(c, cx + 1, b - 6, ['.g.', 'gdg', '.g.'], fl);
+      if (!side) {
+        rowsT(
+          c,
+          [
+            [b - 17, cx - 8, cx - 5],
+            [b - 16, cx - 7, cx - 5],
+            [b - 15, cx - 6, cx - 5],
+          ],
+          { ...POR, m: POR.l },
+        ); // the lip
+        c.set(cx - 8, b - 17, GOLD.m);
+        c.oval(cx - 1, b - 12, cx + 2, b - 9, WAL.m); // the handle, toward us
+        dots(c, `${cx},${b - 12} ${cx - 1},${b - 11}`, WAL.hi);
+        dots(c, `${cx + 1},${b - 10} ${cx + 2},${b - 10} ${cx + 1},${b - 9}`, WAL.dd);
+        return;
+      }
+      c.row(b - 17, cx - 2, cx + 2, POR.hi); // the lip, toward us
+      c.row(b - 16, cx - 1, cx + 1, used ? CHOC : POR.dd);
+      c.row(b - 15, cx - 2, cx + 2, POR.hi);
+      c.row(b - 14, cx - 1, cx + 1, POR.l);
+      c.set(cx, b - 13, POR.l);
+      if (used) {
+        c.col(cx, b - 15, b - 3, CHOC);
+        dots(c, `${cx},${b - 12} ${cx},${b - 7}`, CHOC2);
+        dots(c, `${cx},${b - 2} ${cx},${b}`, CHOC);
+      }
+      c.rect(cx + 6, b - 13, cx + 7, b - 10, POR.m); // the socket and the turned handle
+      c.row(b - 13, cx + 6, cx + 7, POR.hi);
+      c.rect(cx + 8, b - 13, cx + 12, b - 11, WAL.m);
+      c.row(b - 13, cx + 8, cx + 12, WAL.l);
+      c.row(b - 11, cx + 8, cx + 12, WAL.dd);
+      c.col(cx + 10, b - 13, b - 11, WAL.d);
+      c.set(cx + 12, b - 12, WAL.hi);
+    };
+    add('chocolate-pot-porcelain', {
+      res: 3,
+      w: 21,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [24, 30],
+      su: [24, 30],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return chocPot(c, 10, b, false);
+        tilted(c, 21, 30, (t) => chocPot(t, 10, 27, false), -12, 12, 14);
+        c.rect(2, 13, 3, b, CHOC);
+        c.col(2, 13, b, CHOC2);
+        dots(c, `3,12 4,12`, CHOC);
+        c.row(b, 2, 6, CHOC);
+      },
+      s(c, used) {
+        chocPot(c, 9, c.h - 3, true, used);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') dots(c, '5,2 4,3 11,1 12,2 4,5', SMOKE); // the stick twirling
+        else dots(c, '6,1 5,2 12,1 13,2 5,4 13,4', SMOKE);
       },
     });
   }
