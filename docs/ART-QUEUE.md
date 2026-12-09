@@ -154,7 +154,7 @@ Two workers at a time is what the usage limit bears (a batch takes one worker 20
 - [ ] `ord-objects-3` (1)
 - [x] `ord-accessories-1` (1)
 - [x] `ord-accessories-2` (1)
-- [ ] `ord-accessories-3` (1)
+- [x] `ord-accessories-3` (1)
 - [ ] `clues-1` (1)
 - [ ] `clues-2` (1)
 - [ ] `ord-luxuries-1` (1)
