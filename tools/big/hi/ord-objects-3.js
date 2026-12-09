@@ -907,23 +907,22 @@ module.exports = (kit) => {
       f(c, used) {
         const b = c.h - 3,
           cx = 10;
-        lathe(c, cx, [[b - 9, 1.5], [b - 5, 1.5], [b - 4, 2.5], [b - 3, 1.5], [b - 2, 2.5], [b, 3]], WDL); // the handle
-        c.row(b, 7, 13, WDL.dd);
-        c.poly([[7, 14], [10, 14], [9, 20], [8, b - 5], [5, b - 4], [3, b - 6], [3, 19], [5, 16]], WOOL.m); // the foot of the sock, hanging
-        c.poly([[10, 14], [13, 14], [16, 17], [17, b - 8], [12, b - 8], [11, 19]], WOOL.d); // and the leg
-        c.col(3, 19, b - 6, WOOL.l);
-        dots(c, `4,17 4,18 5,16`, WOOL.l);
-        c.line(7, 15, 6, b - 6, WOOL.d); // folds
-        c.line(9, 15, 8, b - 6, WOOL.dd);
-        c.rect(4, b - 6, 7, b - 5, WOOL.d); // the toe, a darker wool
-        c.row(b - 4, 5, 8, WOOL.dd);
-        c.line(13, 15, 14, b - 11, WOOL.dd);
-        for (let x = 12; x <= 17; x++) c.col(x, b - 10, b - 8, x % 2 ? WOOL.l : WOOL.dd); // the ribbed cuff
-        const R = [3, 5, 6, 6.5, 6.5, 6.5, 6.5, 6.5, 6, 5, 3.5, 3.5];
+        lathe(c, cx + 1, [[14, 1.5], [b - 5, 1.5], [b - 4, 2.5], [b - 3, 1.5], [b - 2, 3.5], [b, 3.5]], WDL); // the handle
+        c.row(b, 8, 14, WDL.dd);
+        c.row(b - 2, 8, 12, WDL.hi);
+        c.poly([[5, 13], [11, 13], [10, 18], [9, b - 7], [8, b - 3], [3, b - 3], [3, 20], [4, 15]], WOOL.m); // the leg of the sock, hanging
+        c.col(3, 19, b - 3, WOOL.l);
+        dots(c, `4,16 4,17 4,18 5,14`, WOOL.l);
+        c.line(6, 14, 5, b - 7, WOOL.d); // folds
+        c.line(9, 14, 7, b - 7, WOOL.dd);
+        c.line(10, 14, 9, b - 8, WOOL.d);
+        for (let x = 3; x <= 8; x++) c.col(x, b - 6, b - 3, x % 2 ? WOOL.l : WOOL.dd); // the ribbed cuff
+        c.row(b - 7, 3, 9, WOOL.dd);
+        const R = [4, 5.5, 6.5, 7, 7, 7, 7, 6.5, 5.5, 3.5];
         R.forEach((r, i) => span(c, cx, 3 + i, r, WOOL)); // the dome, the heel stretched over it
-        for (let y = 4; y <= 11; y += 2) for (let x = 5; x <= 15; x += 2) if (c.get(x, y)) c.set(x, y, x < 8 ? WOOL.hi : x > 12 ? WOOL.dd : WOOL.l); // the knit
-        c.row(13, 7, 13, WOOL.dd); // gathered under it
-        dots(c, `8,14 10,14 12,14`, WOOL.dd);
+        for (let y = 4; y <= 10; y += 2) for (let x = 4; x <= 16; x += 2) if (c.get(x, y)) c.set(x, y, x < 8 ? WOOL.hi : x > 12 ? WOOL.dd : WOOL.l); // the knit
+        c.row(12, 7, 13, WOOL.dd); // gathered under it
+        dots(c, `8,13 10,13 6,13`, WOOL.dd);
         c.oval(9, 5, 13, 9, WOOL.dd); // the hole in the heel, the wood showing
         c.oval(10, 6, 12, 8, WDL.m);
         c.set(10, 6, WDL.l);
@@ -1287,6 +1286,455 @@ module.exports = (kit) => {
         const b = c.h - 3;
         if (used) tinLid(c, 17, 27, b);
         tin(c, 2, 15, b, used);
+      },
+    });
+  }
+
+  /* ---------- things of prayer and of play ---------- */
+  {
+    const RW = { hi: hex('#b48258'), l: hex('#80523a'), m: hex('#5e3a2a'), d: hex('#44281e'), dd: hex('#2c1812') },
+      CW = { hi: hex('#c69a6c'), l: hex('#9a6e4c'), m: hex('#744a32'), d: hex('#503022') },
+      CORD = hex('#9a8a64');
+    const bead = (c, x, y, worn) => {
+      c.set(x, y, worn ? RW.hi : RW.l);
+      c.set(x + 1, y, RW.m);
+      c.set(x, y + 1, RW.m);
+      c.set(x + 1, y + 1, RW.d);
+    };
+    /** Beads on a loop of cord: n of them round the oval with its middle at cx, cy. */
+    const loop = (c, cx, cy, rx, ry, n, a0 = 0, a1 = 1) => {
+      for (let i = 0; i < n; i++) {
+        const a = (a0 + ((a1 - a0) * (i + 0.5)) / n) * 2 * Math.PI;
+        bead(c, Math.round(cx + rx * Math.sin(a) - 0.5), Math.round(cy - ry * Math.cos(a) - 0.5), i % 4 === 1);
+      }
+    };
+    add('rosary-wooden', {
+      res: 3,
+      w: 21,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 9,
+      u: [30, 18],
+      su: [24, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          ring(c, 3, 3, 18, 23, CORD);
+          loop(c, 10.5, 13, 7, 9.5, 20, 0.02, 1.02);
+          c.rect(10, 22, 11, 27, CORD);
+          c.rect(9, 21, 12, 23, RW.m); // where the loop is joined
+          c.row(21, 9, 12, RW.hi);
+          c.row(23, 9, 12, RW.d);
+          bead(c, 10, 25, true);
+          c.rect(10, 27, 11, b, CW.m); // the plain cross
+          c.rect(8, 29, 13, 30, CW.m);
+          c.col(10, 27, b, CW.l);
+          c.row(29, 8, 13, CW.l);
+          c.set(10, 27, CW.hi);
+          c.set(8, 29, CW.hi);
+          c.row(30, 8, 13, CW.d);
+          c.rect(10, 29, 11, 30, CW.m);
+          c.set(10, 29, CW.l);
+          c.row(b, 10, 11, CW.d);
+          return;
+        }
+        c.oval(3, b - 7, 26, b, RW.dd); // pooled in a heap
+        ring(c, 3, b - 7, 17, b - 1, CORD);
+        loop(c, 10, b - 4, 7, 3, 12);
+        loop(c, 19, b - 3.5, 7, 3, 11);
+        loop(c, 14, b - 5, 5, 2.5, 7, 0.55, 1.4);
+        dots(c, `6,${b - 3} 12,${b - 2} 17,${b - 4} 22,${b - 2}`, CORD);
+        c.rect(8, b - 9, 18, b - 8, CW.m); // the cross, on top
+        c.rect(14, b - 11, 15, b - 6, CW.m);
+        c.row(b - 9, 8, 18, CW.l);
+        c.col(14, b - 11, b - 6, CW.l);
+        c.set(8, b - 9, CW.hi);
+        c.set(14, b - 11, CW.hi);
+        c.row(b - 8, 8, 18, CW.d);
+        c.rect(14, b - 9, 15, b - 8, CW.m);
+        c.set(14, b - 9, CW.l);
+        c.set(6, b - 8, CORD);
+        c.set(7, b - 8, CORD);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(4, 3, 5, 27, CORD); // the loop, seen from its edge
+          for (let y = 3; y <= 19; y += 3) bead(c, 4, y, y % 4 === 1);
+          c.rect(4, 21, 5, 23, RW.m);
+          c.row(21, 4, 5, RW.hi);
+          bead(c, 4, 25, true);
+          c.rect(4, 27, 5, b, CW.m);
+          c.col(4, 27, b, CW.l);
+          c.rect(3, 29, 6, 30, CW.m);
+          c.set(3, 29, CW.hi);
+          c.row(30, 3, 6, CW.d);
+          return;
+        }
+        c.oval(3, b - 7, 20, b, RW.dd);
+        loop(c, 8, b - 4, 5, 3, 9);
+        loop(c, 14.5, b - 3.5, 5.5, 3, 9);
+        loop(c, 11, b - 5, 4, 2.5, 6, 0.55, 1.4);
+        dots(c, `5,${b - 3} 10,${b - 2} 17,${b - 2}`, CORD);
+        c.rect(7, b - 9, 14, b - 8, CW.m);
+        c.rect(11, b - 10, 12, b - 7, CW.m);
+        c.row(b - 9, 7, 14, CW.l);
+        c.set(7, b - 9, CW.hi);
+        c.col(11, b - 10, b - 7, CW.l);
+        c.row(b - 8, 7, 14, CW.d);
+      },
+    });
+
+    const PLS = { hi: hex('#eef4f0'), l: hex('#d2e0dc'), m: hex('#b2c6c8'), d: hex('#8ca4ac'), dd: hex('#6c848e') },
+      WAT = { hi: hex('#dcecec'), l: hex('#b8d4da'), m: hex('#94b8c6'), d: hex('#7096a8'), dd: hex('#527688') },
+      CB = { hi: hex('#86a2cc'), l: hex('#6484b8'), m: hex('#3a5a94'), d: hex('#2a4270'), dd: hex('#1e3054') };
+    /** The blue crown that is its cap: five wide, its points at y. */
+    const crown = (c, x, y) => {
+      c.rect(x, y + 1, x + 4, y + 3, CB.m);
+      dots(c, `${x},${y} ${x + 2},${y} ${x + 4},${y}`, CB.l);
+      c.col(x, y + 1, y + 3, CB.l);
+      c.col(x + 4, y + 1, y + 3, CB.d);
+      c.row(y + 3, x + 1, x + 4, CB.d);
+      c.set(x + 1, y + 1, CB.hi);
+      c.set(x + 2, y + 2, CB.d);
+    };
+    const madonna = (c, cx, side, used) => {
+      const b = c.h - 3,
+        T = b - 25,
+        k = side ? 0.78 : 1,
+        lv = T + 11,
+        X = Math.round(cx);
+      lathe(c, cx, [[T + 4, 2.5], [T + 5, 3], [T + 8, 3], [T + 9, 3.5 * k], [T + 11, 5.5 * k], [T + 14, 5.5 * k], [T + 22, 6 * k], [T + 24, 6.5 * k], [b, 6.5 * k]], PLS);
+      if (side) {
+        c.col(X + 3, T + 5, T + 10, PLS.d); // the veil down her back
+        c.col(X + 4, T + 7, T + 11, PLS.dd);
+        c.set(X - 4, T + 6, PLS.l); // her nose
+        c.rect(X - 6, T + 13, X - 5, T + 15, PLS.l); // her hands
+        c.row(T + 15, X - 6, X - 5, PLS.d);
+      }
+      const map = new Map([[PLS.hi, WAT.hi], [PLS.l, WAT.l], [PLS.m, WAT.m], [PLS.d, WAT.d], [PLS.dd, WAT.dd]]);
+      for (let y = lv; y <= b; y++) for (let x = 0; x < c.w; x++) if (map.has(c.get(x, y))) c.set(x, y, y === lv ? WAT.hi : map.get(c.get(x, y))); // the water in her
+      const x0 = Math.ceil(cx - 6.5 * k),
+        x1 = Math.floor(cx + 6.5 * k);
+      c.row(b, x0, x1, WAT.dd);
+      c.row(b - 2, x0 + 1, x1 - 1, WAT.d); // the foot she stands on
+      for (const [dx, col] of side ? [[-2, WAT.d], [1, WAT.hi], [3, WAT.dd]] : [[-4, WAT.d], [-2, WAT.hi], [1, WAT.d], [3, WAT.dd]]) c.col(X + dx, T + 17, b - 3, col); // the folds of the robe
+      if (!side) {
+        c.col(X - 2, T + 5, T + 9, PLS.d); // the veil round her face
+        c.col(X + 2, T + 5, T + 9, PLS.dd);
+        c.rect(X - 1, T + 5, X + 1, T + 8, PLS.hi);
+        dots(c, `${X - 1},${T + 5} ${X},${T + 5} ${X + 1},${T + 7} ${X},${T + 7}`, hex('#d8bca4')); // what paint is left on her face
+        c.set(X - 1, T + 6, hex('#5a6470')); // one eye
+        c.set(X, T + 8, hex('#c09088'));
+        dots(c, `${X - 3},${T + 8} ${X + 3},${T + 6} ${X - 5},${T + 12} ${X + 4},${T + 10}`, CB.l); // and of her blue mantle
+        c.line(X - 5, T + 12, X - 2, T + 15, WAT.d); // her sleeves
+        c.line(X + 5, T + 12, X + 2, T + 15, WAT.dd);
+        c.rect(X - 1, T + 13, X + 1, T + 14, PLS.hi); // her folded hands
+        c.set(X, T + 13, PLS.m);
+        c.row(T + 15, X - 1, X + 1, WAT.dd);
+      } else {
+        c.rect(X - 3, T + 5, X - 2, T + 8, PLS.hi);
+        c.set(X - 3, T + 5, hex('#d8bca4'));
+        c.set(X - 2, T + 7, hex('#d8bca4'));
+        c.set(X - 3, T + 6, hex('#5a6470'));
+        dots(c, `${X + 3},${T + 6} ${X + 4},${T + 9}`, CB.l);
+        c.line(X + 1, T + 11, X - 4, T + 14, WAT.d);
+      }
+      if (!used) return crown(c, X - 2, T);
+      c.rect(X - 1, T + 2, X + 1, T + 3, PLS.l); // the neck, open
+      c.row(T + 2, X - 1, X + 1, PLS.dd);
+      c.row(T + 3, X - 1, X + 1, PLS.m);
+      c.set(X + 1, T + 3, PLS.d);
+      dots(c, `${X + 2},${T + 4} ${X + 3},${T + 5}`, WAT.hi); // water running from it
+      c.rect(X + 5, T + 7, X + 6, T + 9, WAT.m); // and falling
+      c.set(X + 5, T + 7, WAT.hi);
+      c.set(X + 6, T + 9, WAT.d);
+      crown(c, x1 + 3, b - 3);
+    };
+    add('holy-water-bottle-madonna', {
+      res: 3,
+      w: 21,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [27, 33],
+      su: [24, 33],
+      f: (c, used) => madonna(c, 10, false, used),
+      s: (c, used) => madonna(c, 9, true, used),
+    });
+
+    const CH = { hi: hex('#eef0ec'), l: hex('#c6caca'), m: hex('#9a9ea4'), d: hex('#6e727a'), dd: hex('#4a4e56') },
+      WDL = { hi: hex('#d8b888'), l: hex('#c09a68'), m: hex('#a47e50'), d: hex('#7e5c38'), dd: hex('#5a4028') },
+      HOLE = hex('#1e1b24');
+    const harp = (c) => {
+      c.rect(2, 6, 27, 9, WDL.m); // the wooden comb
+      c.row(6, 2, 27, WDL.l);
+      c.row(9, 2, 27, WDL.d);
+      c.rect(4, 6, 25, 9, hex('#3a3038'));
+      for (let x = 5; x <= 23; x += 2) c.rect(x, 7, x, 8, HOLE); // ten holes
+      for (let x = 4; x <= 24; x += 2) c.rect(x, 6, x, 9, x < 14 ? WDL.m : WDL.d);
+      c.row(6, 4, 25, WDL.l);
+      c.row(9, 4, 25, WDL.dd);
+      c.rect(2, 4, 27, 5, CH.l); // the covers: plating over brass
+      c.row(3, 4, 25, CH.hi);
+      c.row(5, 2, 27, CH.m);
+      c.rect(2, 10, 27, 11, CH.m);
+      c.row(12, 4, 25, CH.d);
+      c.row(11, 2, 27, CH.d);
+      c.row(10, 3, 12, CH.l);
+      dots(c, '10,4 11,4 12,4 13,4 14,4 15,4 16,4 17,4 12,3 13,3 14,3 15,3 11,5 12,5 13,5 14,5 15,5 16,5', BR.m); // worn through where the mouth goes
+      dots(c, '12,4 13,4 14,3 13,5', BR.l);
+      dots(c, '14,10 15,10 16,10 17,10 15,11 16,11', BR.d);
+      dots(c, '3,4 26,4 3,11 26,11', CH.dd); // the pins
+      dots(c, '5,4 6,3 7,4', CH.hi);
+      c.col(27, 4, 5, CH.d);
+      dots(c, '20,4 22,5 23,4', CH.m); // dents
+    };
+    const harpEnd = (c) => {
+      c.rect(3, 6, 8, 9, WDL.m); // end on: the comb between its covers
+      c.row(6, 3, 8, WDL.l);
+      c.row(9, 3, 8, WDL.d);
+      dots(c, '5,7 6,8 4,8', WDL.dd);
+      c.rect(2, 4, 9, 5, CH.l);
+      c.row(3, 3, 8, CH.hi);
+      c.row(5, 2, 9, CH.m);
+      c.rect(2, 10, 9, 11, CH.m);
+      c.row(12, 3, 8, CH.d);
+      c.col(2, 6, 9, CH.l);
+      c.col(9, 6, 9, CH.d);
+      dots(c, '5,4 6,4 6,3', BR.m);
+      dots(c, '3,4 8,11', CH.dd);
+    };
+    add('harmonica-tin', {
+      res: 3,
+      w: 30,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [36, 24],
+      su: [18, 21],
+      f: (c, used) => (used ? tilted(c, 30, 15, harp, -18, 15.5, 12) : harp(c)),
+      s: (c, used) => (used ? tilted(c, 12, 15, harpEnd, -18, 7.5, 11.5) : harpEnd(c)),
+      after(c, view, used) {
+        if (!used) return;
+        const S1 = hex('#e4dca8'),
+          x = view === 'used' ? 29 : 12;
+        dots(c, `${x},3 ${x + 1},2 ${x + 2},2 ${x + 3},3`, S1); // a shimmer of sound
+        dots(c, `${x + 2},6 ${x + 3},5 ${x + 4},5 ${x + 5},6`, hex('#b8b08a'));
+        if (view === 'used') dots(c, `${x - 4},1 ${x - 3},0 ${x - 2},0`, hex('#b8b08a'));
+      },
+    });
+
+    const LE = { hi: hex('#b58a5c'), l: hex('#96683f'), m: hex('#7a4f30'), d: hex('#5a3822'), dd: hex('#3c2416') },
+      PIP = hex('#2a2428');
+    const PIPS = [0, '2,3', '1,2 3,4', '1,2 2,3 3,4', '1,2 3,2 1,4 3,4', '1,2 3,2 2,3 1,4 3,4', '1,2 3,2 1,3 3,3 1,4 3,4'];
+    /** A bone die, five wide and six high (its top face is the first row), showing n. */
+    const die = (c, x, y, n) => {
+      c.rect(x, y + 1, x + 4, y + 5, BONE.l);
+      c.row(y, x, x + 4, BONE.hi);
+      c.col(x + 4, y + 1, y + 5, BONE.d);
+      c.row(y + 5, x, x + 4, BONE.d);
+      c.set(x, y + 1, BONE.hi);
+      dots(c, PIPS[n], PIP, x, y);
+    };
+    add('dice-cup-leather', {
+      res: 3,
+      w: 33,
+      h: 21,
+      need: 'side used sideUsed',
+      u: [42, 21],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          lathe(c, 9.5, [[2, 5.5], [3, 6], [b - 3, 7.5], [b - 2, 8], [b, 8]], LE); // mouth down
+          c.row(2, 4, 15, LE.hi);
+          c.row(4, 4, 15, LE.dd); // the band round its foot
+          c.row(5, 4, 9, LE.l);
+          c.row(b - 3, 2, 17, LE.dd); // and the thick lip
+          c.row(b - 2, 3, 9, LE.hi);
+          c.row(b, 2, 17, LE.dd);
+          for (let y = 6; y <= b - 4; y += 2) c.set(11, y, LE.hi); // the stitched seam
+          for (let y = 7; y <= b - 4; y += 2) c.set(11, y, LE.dd);
+          c.col(12, 6, b - 4, LE.dd);
+          dots(c, `5,8 5,9 5,10 6,7`, LE.hi);
+          dots(c, `7,12 8,13 6,${b - 5} 14,9 15,12 9,10`, LE.d); // scuffs
+          dots(c, `8,12 14,8`, LE.hi);
+          die(c, 20, b - 5, 5);
+          die(c, 26, b - 6, 2);
+          c.clearRect(26, b, 30, b); // the second one sits a little further back
+          c.row(b - 1, 26, 30, BONE.d);
+          return;
+        }
+        for (let x = 2; x <= 18; x++) {
+          const h = 11 + Math.round(((x - 2) * 5) / 16); // tipped over, its mouth to the right
+          for (let y = b - h + 1; y <= b; y++) c.set(x, y, tone(LE, ((y - (b - h + 1)) / (h - 1)) * 2 - 1));
+        }
+        c.col(2, b - 9, b - 1, LE.d);
+        c.col(4, b - 10, b, LE.dd);
+        c.col(5, b - 10, b - 6, LE.l);
+        for (let x = 6; x <= 14; x += 2) c.set(x, b - 6, LE.hi);
+        for (let x = 7; x <= 14; x += 2) c.set(x, b - 6, LE.dd);
+        c.row(b - 5, 6, 14, LE.dd);
+        dots(c, `8,${b - 10} 9,${b - 10} 10,${b - 11} 12,${b - 3} 9,${b - 2}`, LE.hi);
+        c.oval(15, b - 16, 21, b, LE.l); // the mouth
+        ring(c, 15, b - 16, 21, b, LE.d, (x, y) => x > 0);
+        c.oval(16, b - 14, 20, b - 2, LE.dd);
+        c.oval(17, b - 13, 20, b - 3, hex('#241610'));
+        die(c, 23, b - 5, 4);
+        c.poly([[32, b - 14], [36, b - 10], [32, b - 6], [28, b - 10]], BONE.l); // one in the air, turning
+        c.line(28, b - 10, 32, b - 14, BONE.hi);
+        c.line(32, b - 6, 36, b - 10, BONE.d);
+        dots(c, `30,${b - 10} 32,${b - 10} 34,${b - 10} 32,${b - 12} 32,${b - 8}`, PIP);
+        die(c, 35, b - 5, 6);
+      },
+    });
+
+    const CK = { hi: hex('#cc9064'), l: hex('#8e4c2e'), m: hex('#673222'), d: hex('#4a2118'), dd: hex('#301410') },
+      SCAR = { l: hex('#dcc89e'), m: hex('#b89e70') },
+      LACE = { l: hex('#c8b080'), m: hex('#a08a5c'), d: hex('#6e5c3c') };
+    const conker = (c, x, y) => {
+      c.oval(x, y, x + 11, y + 10, CK.m);
+      ring(c, x, y, x + 11, y + 10, CK.l, (dx, dy) => dx + dy < -2);
+      ring(c, x, y, x + 11, y + 10, CK.d, (dx, dy) => dx + dy > 1);
+      ring(c, x + 1, y + 1, x + 10, y + 9, CK.d, (dx, dy) => dx + dy > 4);
+      ring(c, x, y, x + 11, y + 10, CK.dd, (dx, dy) => dy > 2 && dx > -2);
+      dots(c, `3,2 2,3 3,3 2,4`, CK.hi, x, y); // the shine on it
+      c.set(x + 4, y + 2, CK.l);
+      c.oval(x + 4, y, x + 8, y + 2, SCAR.m); // the pale scar
+      c.row(y, x + 5, x + 7, SCAR.l);
+      dots(c, `8,3 8,4 9,5 8,6 9,7 9,8`, CK.dd, x, y); // a crack in its shell
+      dots(c, `7,4 8,5 8,7`, hex('#a8683e'), x, y);
+    };
+    add('conker-on-string', {
+      res: 3,
+      w: 18,
+      h: 33,
+      need: 'side used sideUsed',
+      u: [36, 33],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          strap(c, [[8, 4], [8, 9], [9, 12], [9, 15], [8, 18]], 2, LACE, true);
+          c.rect(7, 2, 10, 4, LACE.m); // the knot it is held by
+          c.row(2, 8, 9, LACE.l);
+          c.set(10, 4, LACE.d);
+          c.set(7, 3, LACE.l);
+          conker(c, 3, b - 12);
+          c.rect(8, b - 1, 9, b, LACE.m); // and the knot that holds it on
+          c.set(8, b - 1, LACE.l);
+          c.set(9, b, LACE.d);
+          return;
+        }
+        strap(c, [[5, 4], [24, 19]], 2, LACE); // swung hard
+        c.rect(3, 2, 6, 4, LACE.m);
+        c.row(2, 4, 5, LACE.l);
+        c.set(6, 4, LACE.d);
+        conker(c, 21, b - 13);
+        c.rect(32, b - 3, 33, b - 2, LACE.m);
+        c.set(33, b - 2, LACE.d);
+        c.rect(31, 9, 32, 10, CK.l); // a chip flying off
+        c.set(32, 10, CK.d);
+        c.set(31, 9, SCAR.l);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const M = hex('#c8c0a0');
+        dots(c, '13,26 14,27 15,28 17,29 18,29 11,22 11,23 12,24', M); // the way it swung
+        dots(c, '30,12 29,13 34,8 35,7', M);
+      },
+    });
+
+    const CARD = { l: hex('#b0a080'), m: hex('#8e7e62'), d: hex('#6a5c48') },
+      LIDC = { l: hex('#6e8898'), m: hex('#506a7a'), d: hex('#3a4e5e') },
+      TAPE = hex('#d2c49c'),
+      SKY = { l: hex('#b4c8cc'), m: hex('#8eaab6') },
+      SEA = { l: hex('#7e9ca6'), m: hex('#56788a') };
+    /** The faded picture on the lid, in the rows y..y+4 between x0 and x1: sky, sea, a lighthouse on its rock at lx. */
+    const picture = (c, x0, x1, y, lx) => {
+      c.rect(x0, y, x1, y + 2, SKY.m);
+      c.rect(x0, y + 3, x1, y + 4, SEA.m);
+      for (let x = x0 + 1; x < x1; x += 4) c.set(x, y + 4 - (x % 3 === 0 ? 1 : 0), SEA.l);
+      dots(c, `${x0 + 2},${y + 1} ${x0 + 3},${y + 1} ${x0 + 4},${y} ${x0 + 5},${y + 1}`, SKY.l); // a cloud
+      c.rect(lx - 2, y + 3, lx + 4, y + 4, hex('#4c4a42')); // the rock
+      c.set(lx - 2, y + 3, SEA.m);
+      c.set(lx + 4, y + 3, SEA.m);
+      c.rect(lx, y, lx + 1, y + 3, hex('#e0dccc')); // the tower
+      c.row(y + 2, lx, lx + 1, hex('#a04a40'));
+      c.set(lx + 1, y + 1, hex('#b8b4a4'));
+      c.row(y, lx, lx + 1, hex('#d8c468')); // its lamp
+      c.col(x0, y, y + 4, hex('#c8c4b0')); // the white border
+      c.col(x1, y, y + 4, hex('#aeaa98'));
+    };
+    /** The box from one side, x0..x1 wide, its lid on. */
+    const jigsawBox = (c, x0, x1, b, lx) => {
+      picture(c, x0, x1, b - 13, lx);
+      c.clear(x0, b - 13);
+      c.rect(x0, b - 8, x1, b - 3, LIDC.m); // the side of the lid
+      c.row(b - 8, x0, x1, LIDC.l);
+      c.row(b - 3, x0, x1, LIDC.d);
+      c.rect(x0 + 6, b - 6, x1 - 8, b - 5, hex('#b8b49c')); // a label, its print gone
+      dots(c, `${x0 + 7},${b - 6} ${x0 + 9},${b - 6} ${x0 + 10},${b - 5} ${x0 + 12},${b - 6}`, hex('#7a7868'));
+      c.rect(x0, b - 2, x1, b, CARD.m); // the tray under it
+      c.row(b - 2, x0, x1, CARD.d);
+      c.row(b, x0, x1, CARD.d);
+      c.rect(x0, b - 8, x0 + 1, b - 3, TAPE); // the corners split and taped
+      c.set(x0 + 2, b - 7, TAPE);
+      c.rect(x1 - 1, b - 8, x1, b - 5, TAPE);
+      c.set(x1 - 2, b - 8, TAPE);
+      c.col(x1 - 1, b - 4, b - 3, LIDC.d);
+      c.set(x1, b - 3, null);
+      c.clear(x1, b - 3);
+      dots(c, `${x0 + 4},${b - 4} ${x1 - 5},${b - 7} ${x1 - 4},${b - 4}`, LIDC.l); // scuffs
+    };
+    const BITS = [SKY.m, SEA.m, hex('#e0dccc'), SKY.l, hex('#6a8262'), hex('#4c4a42'), SEA.l, CARD.l];
+    /** The tray with the lid off, x0..x1 wide: the pieces heaped in it. */
+    const jigsawTray = (c, x0, x1, b) => {
+      c.oval(x0 + 1, b - 12, x1 - 1, b - 2, SKY.m);
+      for (let y = b - 12; y <= b - 6; y++)
+        for (let x = x0 + 1; x <= x1 - 1; x++)
+          if (c.get(x, y)) {
+            const k = ((x >> 1) * 7 + ((y + (x >> 2)) >> 1) * 13) % 8;
+            c.set(x, y, (x + y) % 4 === 0 ? hex('#3a4248') : BITS[k]);
+          }
+      c.rect(x0, b - 6, x1, b, CARD.m);
+      c.row(b - 6, x0, x1, CARD.l);
+      c.row(b, x0, x1, CARD.d);
+      c.col(x1, b - 5, b, CARD.d);
+      c.rect(x0, b - 6, x0 + 1, b - 1, TAPE);
+      c.rect(x1 - 1, b - 4, x1, b, TAPE);
+      dots(c, `${x0 + 5},${b - 3} ${x0 + 9},${b - 2} ${x1 - 5},${b - 4}`, CARD.d);
+      c.rect(x0 + 4, b - 7, x0 + 5, b - 6, BITS[2]); // one piece over the edge
+      c.set(x0 + 5, b - 5, SKY.m);
+    };
+    add('jigsaw-box-pieces', {
+      res: 3,
+      w: 33,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [54, 18],
+      su: [21, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return jigsawBox(c, 2, 30, b, 21);
+        jigsawTray(c, 2, 22, b);
+        c.rect(26, b - 4, 51, b, SKY.m); // the edge, half done
+        c.row(b - 4, 26, 51, hex('#c8c4b0'));
+        c.col(26, b - 4, b, hex('#c8c4b0'));
+        dots(c, `29,${b - 2} 30,${b - 2} 31,${b - 3} 44,${b - 2} 45,${b - 1} 46,${b - 2}`, SKY.l);
+        for (let x = 31; x <= 47; x += 5) {
+          c.col(x, b - 3, b, hex('#56707c')); // where the pieces join
+          c.set(x + (x % 2 ? 1 : -1), b - 2, hex('#56707c'));
+        }
+        for (let x = 27; x <= 51; x++) if ((x - 26) % 5 === 3) c.clear(x, b); // the ragged inner edge
+        c.row(b, 47, 51, null);
+        c.clearRect(37, b - 3, 40, b); // one gap in the sky
+        c.clearRect(48, b - 1, 51, b);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) return jigsawBox(c, 2, 18, b, 10);
+        jigsawTray(c, 2, 18, b);
       },
     });
   }
