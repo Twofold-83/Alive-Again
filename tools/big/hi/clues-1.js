@@ -1400,5 +1400,397 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- lockets and a watch ---------- */
+  {
+    const SEP = pal('#d2be94', '#aa926a', '#86704e', '#5e4c36', '#3a2e22'),
+      HAIR = pal('#d0a060', '#a87840', '#805a2c', '#5a3e1e', '#3c2812'),
+      VELVET = hex('#3e1c28');
+    const HEART = ['..###...###..', '.#####.#####.', '#############', '#############', '#############', '#############', '.###########.', '.###########.', '..#########..', '...#######...', '....#####....', '.....###.....', '......#......'],
+      OVAL = Array.from({ length: 13 }, (_, j) => Array.from({ length: 13 }, (_, i) => (inOval(i, j, 0, 0, 12, 12) ? '#' : '.')).join(''));
+    const on = (rows, i, j) => !!rows[j] && rows[j][i] === '#',
+      deep = (rows, i, j) => [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([a, b]) => on(rows, i + a, j + b)); // prettier-ignore
+    /** One half of a locket's case, lit from the upper left; well(i, j) colours what lies inside its rim. */
+    const half = (c, x, y, rows, p, well) => {
+      rows.forEach((r, j) =>
+        [...r].forEach((ch, i) => {
+          if (ch !== '#') return;
+          if (well && deep(rows, i, j)) c.set(x + i, y + j, !deep(rows, i - 1, j - 1) ? well(i, j, true) : well(i, j, false));
+          else c.set(x + i, y + j, !on(rows, i - 1, j - 1) ? p.l : !on(rows, i + 1, j + 1) ? p.d : p.m);
+        }),
+      );
+    };
+    const chain = (c, cx, cy, rx, ry, p) => {
+      let last = '',
+        n = 0;
+      for (let a = 0; a < Math.PI * 2; a += 0.05) {
+        const x = Math.round(cx + Math.sin(a) * rx),
+          y = Math.round(cy - Math.cos(a) * ry);
+        if (`${x},${y}` === last) continue;
+        last = `${x},${y}`;
+        c.set(x, y, n++ % 2 ? p.l : p.d);
+      }
+    };
+    const face = (i, j, rim) => {
+      if (rim) return SEP.dd;
+      if (j <= 3 && Math.abs(i - 6) <= 2) return SEP.dd; // hair
+      if (j <= 6 && Math.abs(i - 6) <= (j === 6 ? 0 : 1)) return j === 5 && i !== 6 ? SEP.l : SEP.hi; // a face
+      if (j === 4 && Math.abs(i - 6) === 2) return SEP.dd;
+      if (j >= 7 && Math.abs(i - 6) <= j - 5) return i === 6 && j < 9 ? SEP.hi : SEP.dd; // dark shoulders, a white collar
+      return SEP.m;
+    };
+    const CURL = '5,3 6,2 7,2 8,3 8,4 7,5 6,5 5,6 4,7 4,8 5,9 6,9 7,8 8,7'.split(' ');
+    const lock = (i, j, rim) => {
+      const k = CURL.indexOf(`${i},${j}`);
+      if (k >= 0) return k === 6 || k === 7 ? C.white : k % 3 === 0 ? HAIR.hi : HAIR.l; // a curl, tied with thread
+      if (CURL.includes(`${i - 1},${j}`)) return HAIR.d;
+      return rim ? hex('#24101a') : VELVET;
+    };
+    const locket = (c, open, p, rows, sprig) => {
+      const b = c.h - 3,
+        y = b - rows.length + 1;
+      if (!open) {
+        chain(c, 10, 6, 6, 4, p);
+        c.rect(9, y - 3, 11, y - 1, p.m); // the loop it hangs by
+        c.set(9, y - 3, p.hi);
+        c.set(10, y - 2, K);
+        c.col(11, y - 3, y - 1, p.d);
+        half(c, 4, y, rows, p);
+        art(c, 7, y + 3, sprig, { d: p.d, h: p.hi }); // engraved
+        dots(c, `6,${y + 2} 5,${y + 3}`, p.hi);
+        c.set(16, y + 5, p.dd); // the catch
+        return;
+      }
+      chain(c, 8, 6, 6, 4, p);
+      c.rect(7, y - 3, 9, y - 1, p.m);
+      c.set(7, y - 3, p.hi);
+      c.set(8, y - 2, K);
+      c.col(9, y - 3, y - 1, p.d);
+      half(c, 2, y, rows, p, face);
+      half(c, 15, y, rows, p, lock);
+      c.rect(14, y + 4, 15, y + 6, p.d); // the hinge
+      c.set(14, y + 4, p.hi);
+      c.set(15, y + 6, p.dd);
+      dots(c, `4,${y + 2} 17,${y + 2}`, p.hi);
+    };
+    const SPRIG_H = ['.d...d.', 'd.d.d.d', '..ddd..', '...d...', '..d.d..'],
+      SPRIG_O = ['..ddd..', '.d...d.', '.d.d.d.', '.d...d.', '..ddd..', '...d...', '..ddd..'];
+    add('locket-closed', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'used',
+      u: [30, 27],
+      f: (c, used) => locket(c, used, STEEL, HEART, SPRIG_H),
+    });
+    add('locket-open', {
+      res: 3,
+      w: 30,
+      h: 27,
+      need: 'used',
+      u: [21, 27],
+      f: (c, used) => locket(c, !used, GOLD, OVAL, SPRIG_O),
+    });
+
+    const DIAL = hex('#e6e0cc');
+    /** The watch, its case 15 across from x: stopped, the glass cracked. */
+    const watch = (c, x) => {
+      ring(c, x + 5, 2, x + 9, 6, 1, GOLD); // the bow
+      c.rect(x + 6, 6, x + 8, 7, GOLD.m); // the crown
+      c.row(6, x + 6, x + 8, GOLD.hi);
+      c.set(x + 8, 7, GOLD.dd);
+      disc(c, x, 7, x + 14, 21, GOLD, 1);
+      dots(c, `${x + 3},9 ${x + 2},10 ${x + 2},11`, GOLD.hi);
+      c.oval(x + 2, 9, x + 12, 19, PG.d);
+      c.oval(x + 2, 9, x + 12, 19, DIAL);
+      for (let yy = 9; yy <= 19; yy++) for (let xx = x + 2; xx <= x + 12; xx++) if (inOval(xx, yy, x + 2, 9, x + 12, 19) && !inOval(xx - 1, yy - 1, x + 2, 9, x + 12, 19)) c.set(xx, yy, PG.d); // the bezel's shadow
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        c.set(Math.round(x + 7 + Math.sin(a) * 4.3), Math.round(14 - Math.cos(a) * 4.3), i % 3 ? FADE : INK); // the hours
+      }
+      c.line(x + 7, 14, x + 7, 11, INK); // the minute it stopped at
+      c.line(x + 7, 14, x + 5, 16, INK);
+      c.set(x + 7, 14, GOLD.d);
+      c.line(x + 10, 10, x + 8, 13, C.glass); // the crack across the glass
+      c.line(x + 8, 13, x + 10, 15, C.glass);
+      c.line(x + 10, 15, x + 9, 19, C.glass);
+      c.line(x + 8, 13, x + 4, 12, C.glassLight);
+      dots(c, `${x + 11},12 ${x + 10},16`, C.glassLight);
+      dots(c, `${x + 4},11 ${x + 5},10`, C.white); // a glint
+    };
+    add('pocket-watch', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'used',
+      u: [27, 24],
+      f(c, used) {
+        if (used) {
+          disc(c, 14, 8, 24, 20, GOLD, 1); // the lid, sprung open
+          c.oval(16, 10, 22, 18, GOLD.d);
+          c.oval(17, 10, 23, 18, GOLD.m);
+          dots(c, '19,12 20,13 19,14 21,15 20,16', GOLD.l); // a few words cut inside it
+          dots(c, '22,11 23,12', GOLD.hi);
+        }
+        watch(c, 3);
+        if (used) {
+          c.rect(17, 13, 18, 15, GOLD.d); // its hinge
+          c.set(17, 13, GOLD.hi);
+        } else {
+          let n = 0;
+          for (const [x, y] of [[13, 3], [14, 2], [15, 2], [16, 3], [17, 4], [18, 5], [18, 6], [18, 7], [17, 8]]) c.set(x, y, n++ % 2 ? GOLD.l : GOLD.d); // prettier-ignore — a few links of its chain
+        }
+      },
+    });
+  }
+
+  /* ---------- lights, and a bottle ---------- */
+  {
+    const MB = pal('#869ebc', '#5a739a', '#42587c', '#30415e', '#212e44'),
+      WOODP = pal('#e2cfa4', '#ccb588', '#b09a6e', '#8a7752', '#665838'),
+      STRIKE = hex('#4a3426'),
+      HEAD = hex('#a8322a'),
+      CORE = hex('#f6eec4');
+    add('matchbox', {
+      res: 3,
+      w: 24,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [33, 15],
+      f(c, used) {
+        if (used) {
+          c.rect(20, 3, 30, 8, WOODP.d); // the tray, pushed out
+          c.row(3, 20, 30, WOODP.l);
+          c.col(30, 3, 8, WOODP.l);
+          c.rect(20, 9, 30, 11, WOODP.m);
+          c.row(9, 20, 30, WOODP.hi);
+          c.row(11, 20, 30, WOODP.dd);
+          for (let y = 4; y <= 7; y++) {
+            c.row(y, 20, 27, y % 2 ? WOODP.hi : WOODP.l); // the matches in it
+            c.rect(28, y, 29, y, y === 6 ? hex('#1f1a18') : HEAD);
+            c.set(28, y, y === 6 ? hex('#3a302a') : hex('#c8483c'));
+          }
+          c.row(6, 24, 27, hex('#3a302a')); // one of them struck, and put back
+          c.row(8, 21, 29, WOODP.dd);
+        }
+        c.rect(2, 2, 21, 8, MB.m); // the sleeve: its top…
+        c.row(2, 2, 21, MB.l);
+        c.row(8, 2, 21, MB.d);
+        c.col(21, 3, 8, MB.d);
+        c.rect(4, 3, 19, 7, PG.hi); // the label
+        c.row(7, 4, 19, PG.m);
+        c.frame(5, 4, 18, 6, HEAD);
+        c.rect(6, 5, 17, 5, PG.hi);
+        art(c, 10, 4, ['.r.r', 'rrr.', '.r.r'], { r: HEAD }); // a little red sun
+        dots(c, '6,5 7,5 15,5 16,5 17,5', INK);
+        c.rect(2, 9, 21, 12, STRIKE); // …and the side they are struck on
+        c.row(9, 2, 21, hex('#6a4c38'));
+        c.row(12, 2, 21, hex('#2e2018'));
+        c.speckle(2, 10, 21, 11, hex('#6a4c38'), 4, 3);
+        c.line(7, 10, 13, 11, hex('#8a6a50')); // where one was struck
+        c.line(14, 11, 16, 11, hex('#8a6a50'));
+        if (used) c.col(21, 3, 8, MB.dd);
+      },
+      s(c, used) {
+        c.rect(2, 2, 12, 8, MB.m); // end on
+        c.row(2, 2, 12, MB.l);
+        c.row(8, 2, 12, MB.d);
+        c.rect(4, 3, 10, 7, PG.hi);
+        c.row(7, 4, 10, PG.m);
+        c.frame(5, 4, 9, 6, HEAD);
+        c.set(7, 5, HEAD);
+        c.rect(2, 9, 12, 12, MB.d); // the sleeve's end, the tray in it
+        c.row(9, 2, 12, MB.l);
+        c.row(12, 2, 12, MB.dd);
+        c.col(2, 9, 12, MB.m);
+        c.rect(4, 10, 10, 11, used ? hex('#2a2018') : WOODP.m);
+        if (!used) {
+          c.row(10, 4, 10, WOODP.hi);
+          c.set(7, 11, WOODP.dd); // the thumb notch
+          c.set(7, 10, WOODP.d);
+        } else {
+          for (let x = 4; x <= 10; x += 2) {
+            c.set(x, 10, hex('#c8483c')); // the tray is out: their heads
+            c.set(x, 11, HEAD);
+          }
+          c.set(8, 10, hex('#3a302a'));
+          c.set(8, 11, hex('#1f1a18'));
+        }
+      },
+    });
+    add('match-lit', {
+      res: 3,
+      w: 15,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        const b = c.h - 3;
+        c.col(7, 12, b, WOODP.l); // the stick
+        c.col(8, 12, b, WOODP.d);
+        c.set(7, b, WOODP.d);
+        if (!used) {
+          art(c, 4, 2, ['...o....', '...oo...', '..ooo...', '..oyoo..', '.ooyyo..', '.oyyyoo.', '.oywyyo.', '.oywwyo.', '..oyyo..'], { o: C.flame, y: C.flameLight, w: CORE });
+          c.rect(7, 9, 8, 11, hex('#2a2220')); // the head, burning
+          c.set(7, 9, hex('#5a3a22'));
+          c.set(7, 10, C.flameLight);
+          c.set(8, 12, hex('#5a3a22'));
+          c.set(7, 12, hex('#8a6a40'));
+          return;
+        }
+        c.rect(7, 12, 8, 15, hex('#2a2220')); // burnt half way down, and curled over
+        c.set(7, 16, hex('#5a3a22'));
+        c.set(8, 16, hex('#3a2a20'));
+        c.set(7, 17, hex('#8a6a40'));
+        dots(c, '8,11 8,10 9,9 9,8 10,7 11,7', hex('#2a2220'));
+        dots(c, '9,10 10,8', hex('#3a302a'));
+        c.set(11, 7, hex('#6a6660'));
+      },
+      after(c, view, used) {
+        if (used) dots(c, '11,4 11,3 10,2 10,1 11,0', hex('#8d8a84')); // a last thread of smoke
+        else dots(c, '7,0 3,4 12,5', C.flameLight);
+      },
+    });
+    add('lantern-dim', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        const p = IRON,
+          b = c.h - 3;
+        for (let a = -1.25; a <= 1.25; a += 0.05) c.set(10 + Math.sin(a) * 7.2, 9.5 - Math.cos(a) * 7.5, p.l); // the carrying handle
+        c.rect(8, 3, 12, 5, p.m); // the cap and its vents
+        c.row(3, 8, 12, p.l);
+        c.row(5, 7, 13, p.d);
+        dots(c, '9,4 11,4', p.dd);
+        c.row(2, 9, 11, p.l);
+        for (const x of [3, 16]) {
+          c.col(x, 7, b - 4, p.l); // the side tubes
+          c.col(x + 1, 7, b - 4, p.d);
+        }
+        c.row(6, 3, 17, p.m);
+        c.row(6, 3, 9, p.l);
+        c.oval(6, 6, 14, 16, used ? C.flame : C.glass); // the globe
+        c.oval(7, 7, 13, 15, used ? C.flameLight : hex('#46626c'));
+        if (used) {
+          c.oval(8, 8, 12, 15, C.glow); // turned up
+          art(c, 9, 9, ['.w.', '.w.', 'www', 'www', 'yww', '.y.'], { w: CORE, y: C.flameLight });
+          dots(c, '7,8 7,9', CORE);
+        } else {
+          c.oval(8, 10, 12, 15, hex('#6a7a6c')); // turned low: hardly a glow
+          art(c, 9, 11, ['.y.', '.y.', 'oyo', '.o.'], { y: C.flameLight, o: C.flame });
+          dots(c, '7,8 7,9 8,7', C.glassLight);
+        }
+        c.row(11, 5, 15, p.d); // the guard wire
+        c.set(5, 11, p.l);
+        c.rect(7, 16, 13, 16, BRASS.m); // the burner
+        c.row(16, 7, 9, BRASS.hi);
+        c.rect(3, b - 4, 17, b, p.m); // the tank
+        c.rect(4, b - 5, 16, b - 5, p.l);
+        c.row(b - 4, 3, 17, p.l);
+        c.row(b - 3, 4, 9, p.hi);
+        c.row(b - 1, 3, 17, p.d);
+        c.row(b, 3, 17, p.dd);
+        c.rect(18, b - 6, 18, b - 5, BRASS.l); // the wick wheel
+        c.rect(17, b - 6, 17, b - 5, BRASS.d);
+        dots(c, `14,${b - 5} 15,${b - 5}`, BRASS.m); // the filler cap
+        dots(c, `12,${b - 2} 6,${b - 1}`, RUST.m);
+      },
+    });
+    add('torch-electric', {
+      res: 3,
+      w: 33,
+      h: 15,
+      need: 'used',
+      f(c, used) {
+        const p = IRON,
+          s = STEEL;
+        c.rect(13, 4, 28, 10, p.m); // the barrel
+        c.row(4, 13, 28, p.l);
+        c.row(5, 13, 28, p.hi);
+        c.row(9, 13, 28, p.d);
+        c.row(10, 13, 28, p.dd);
+        for (let x = 20; x <= 27; x += 2) c.col(x, 5, 9, p.dd); // the grip
+        for (let x = 20; x <= 27; x += 2) c.set(x, 5, p.m);
+        c.poly([[5, 2], [9, 2], [12, 4], [12, 10], [9, 12], [5, 12]], s.m); // prettier-ignore — the head
+        c.row(2, 5, 9, s.l);
+        c.line(9, 2, 12, 4, s.l);
+        c.row(3, 6, 10, s.hi);
+        c.row(11, 6, 10, s.d);
+        c.row(12, 5, 9, s.dd);
+        c.col(8, 4, 10, s.d); // the ring that screws on
+        c.col(9, 4, 10, s.l);
+        c.rect(5, 2, 6, 12, used ? C.glass : C.flameLight); // the glass
+        c.col(5, 3, 11, used ? hex('#3c5560') : CORE);
+        if (used) dots(c, '5,4 5,5', C.glassLight);
+        else dots(c, '6,2 6,12 6,7', C.flame);
+        c.rect(29, 4, 30, 10, s.m); // the end cap
+        c.row(4, 29, 30, s.l);
+        c.row(10, 29, 30, s.dd);
+        c.col(30, 5, 9, s.d);
+        c.rect(used ? 17 : 15, 2, used ? 19 : 17, 3, used ? hex('#6e1c18') : C.red); // the switch
+        c.set(used ? 17 : 15, 2, used ? hex('#96281f') : hex('#d8695a'));
+        c.row(4, 14, 19, p.dd);
+        dots(c, '14,8 22,10 16,9', RUST.m);
+      },
+      after(c, view, used) {
+        if (!used) dots(c, '1,3 2,5 0,6 2,8 1,10 0,12 2,11 0,2', C.glow); // a weak beam, flickering
+      },
+    });
+    const AM = pal('#cc8e4c', '#96602c', '#6e4420', '#4c2e16', '#32200e'),
+      CORK = pal('#d8b888', '#b89464', '#96744a', '#705434', '#4c3822');
+    add('bottle-laudanum', {
+      res: 3,
+      w: 18,
+      h: 24,
+      need: 'used',
+      u: [27, 24],
+      f(c, used) {
+        const b = c.h - 3;
+        c.rect(4, 9, 13, b, AM.m); // brown glass, six sided
+        c.rect(5, 8, 12, 8, AM.m);
+        c.rect(6, 7, 11, 7, AM.l);
+        c.rect(7, 4, 10, 6, AM.m); // the neck
+        c.rect(6, 3, 11, 4, AM.l); // the lip
+        c.row(3, 6, 11, AM.hi);
+        c.col(4, 9, b, AM.l);
+        c.col(5, 9, b - 1, AM.hi);
+        c.col(6, 9, b, AM.l);
+        c.col(11, 9, b, AM.d);
+        c.col(12, 9, b, AM.dd);
+        c.col(13, 9, b, AM.d);
+        c.row(b, 4, 13, AM.dd);
+        c.col(7, 4, 6, AM.hi);
+        c.col(10, 5, 6, AM.dd);
+        c.row(used ? 19 : 10, 7, 10, AM.dd); // how much is left in it
+        if (used) c.rect(7, 9, 10, 18, AM.l);
+        c.rect(5, 11, 12, 18, PG.hi); // the label
+        c.col(12, 11, 18, PG.m);
+        c.row(18, 5, 12, PG.d);
+        c.rect(5, 11, 12, 12, HEAD); // red for poison
+        art(c, 7, 13, ['.kk.', 'k..k', 'kkkk', '.kk.'], { k: INK }); // a skull, more or less
+        dots(c, '6,17 7,17 9,17 10,17 11,17', FADE);
+        dots(c, '5,18 12,11', PG.d);
+        if (!used) {
+          c.rect(7, 2, 10, 3, CORK.m); // corked
+          c.row(2, 7, 10, CORK.l);
+          c.set(7, 2, CORK.hi);
+          c.col(10, 2, 3, CORK.d);
+          return;
+        }
+        c.row(3, 7, 10, K); // open
+        c.row(4, 7, 10, AM.dd);
+        c.rect(18, b - 2, 23, b, CORK.m); // its cork, beside it
+        c.row(b - 2, 18, 23, CORK.l);
+        c.row(b, 18, 23, CORK.d);
+        c.col(18, b - 2, b, CORK.hi);
+        c.col(23, b - 2, b, CORK.dd);
+        dots(c, `20,${b - 1} 22,${b - 1}`, CORK.d);
+        c.rect(22, b - 2, 23, b, hex('#6a4a34')); // stained where it sat in the neck
+        dots(c, `15,${b} 16,${b}`, AM.d); // a drop spilt
+      },
+    });
+  }
+
   return done();
 };
