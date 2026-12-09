@@ -6,6 +6,7 @@ import { ENVIRONMENTS, OBJECT_CATS, environmentItems } from '../../shared/enviro
 import { G } from '../guided.js';
 import { glyphNode } from '../../core/picture.js';
 import { openSpriteEditor, forgetOwn } from '../../build/spriteed.js';
+import { openTinker } from '../../build/tinker.js';
 
 /** Categories of the pixel-art library for one "Add something" branch. */
 function groupCats(g) {
@@ -164,7 +165,21 @@ export function screenAddOwn(kit) {
             : 'in ' + ((PIXEL.find((x) => x.id === o.cat) || {}).label || 'the library');
   add(
     p,
-    h('button', { id: 'drawNew', class: 'primary', onclick: () => openSpriteEditor({ onSave: (id) => place('c:' + id) }) }, 'Draw a new object'),
+    h(
+      'div',
+      { class: 'row ownmake' },
+      h('button', { id: 'drawNew', class: 'primary', onclick: () => openSpriteEditor({ onSave: (id) => place('c:' + id) }) }, 'Draw a new object'),
+      h(
+        'button',
+        {
+          id: 'tinkerNew',
+          class: 'primary',
+          title: 'Put pictures together: copy, turn, stretch, shrink, colour and cut them, and save the lot as a new object',
+          onclick: () => openTinker({ onSave: (id) => place('c:' + id) }),
+        },
+        'Tinker together',
+      ),
+    ),
     h('b', { class: 'actlab' }, 'My objects and campaign sprites'),
     own.length
       ? h(
@@ -181,6 +196,15 @@ export function screenAddOwn(kit) {
               ),
               h('span', { class: 'grow' }, h('b', {}, o.name), h('small', { class: 'dim' }, ' ' + kindOf(o))),
               h('button', { title: 'Edit', onclick: () => openSpriteEditor({ edit: o, onSave: () => c.rebuild() }) }, '✎'),
+              h(
+                'button',
+                {
+                  class: 'owntinker',
+                  title: o.tinker ? 'Go on tinkering with it' : 'Tinker with it: it becomes a piece of a new object',
+                  onclick: () => openTinker({ edit: o, onSave: () => c.rebuild() }),
+                },
+                'Tinker',
+              ),
               h(
                 'button',
                 {
@@ -201,7 +225,7 @@ export function screenAddOwn(kit) {
             ),
           ),
         )
-      : label('Nothing yet. Draw an object, or press “Edit drawing” on anything on the stage.'),
+      : label('Nothing yet. Draw an object, tinker one together, or press “Edit drawing” on anything on the stage.'),
     c.maker('sprite', (id) => place('c:' + id)),
     h(
       'div',

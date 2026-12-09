@@ -7,6 +7,7 @@ import { FX, EMOTES, LIGHTS } from '../../../shared/options.js';
 import { G } from '../../guided.js';
 import { shineSelect } from '../scene/mood.js';
 import { openSpriteEditor } from '../../../build/spriteed.js';
+import { openTinker } from '../../../build/tinker.js';
 import { isBeing } from './fight.js';
 import { treeOfThing } from '../../../shared/dialogue.js';
 
@@ -67,6 +68,7 @@ export function screenThing(kit) {
       btn('Move / animate', () => enter('move')),
       !isHero && btn(sel.base ? 'Base point ✓' : 'Base point', () => enter('base'), !!sel.base),
       btn('Edit drawing', () => editDrawing(kit)),
+      btn('Tinker with it', () => tinkerWith(kit)),
       btn('Turn into…', () => {
         G.step.q = '';
         enter('swap');
@@ -200,4 +202,19 @@ async function editDrawing(kit) {
   const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
     cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
   openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, res: all.res, urls }, onSave: swap });
+}
+/** Tinker together, starting from this thing: what is put together takes its place on the stage. A thing that was
+ * tinkered together on this device is opened as it was left, piece by piece. */
+async function tinkerWith(kit) {
+  const { sel, title, edit } = kit;
+  const swap = edit((id) => {
+    sel.asset = 'c:' + id;
+    sel.pose = null;
+  });
+  const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
+  if (mine && mine.tinker) return openTinker({ edit: mine, onSave: swap });
+  if (isDoll(sel.asset)) return openTinker({ from: [{ name: title(sel), src: await dollDataUrl(sel.asset, sel.feel), res: 1 }], onSave: swap });
+  const all = picturesOf(kit.code, sel.asset);
+  if (!all) return kit.c.toast('This one is not a picture: there is nothing to tinker with');
+  openTinker({ from: [{ name: title(sel), src: all.pics[''].url, res: all.res }], onSave: swap });
 }

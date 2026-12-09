@@ -113,7 +113,7 @@ choice → narrower choices.
 | Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays, and eases back to the whole stage when the turn has played. |
 | Battle | Pick the enemies and one of six difficulties; the fight then belongs to the Player (see below). |
 | Tell Claude | Describe the step in words; Claude stages it (needs `ANTHROPIC_API_KEY` and `npm install`; see `server/director-ai.js`). |
-| Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them. |
+| Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them; tinker pictures together into new objects. |
 | Story settings | Layers, how the Player plays, the line on top, the Player's controls (adventures), turn time, invite link, end the story (on one of the campaign's endings, if it has any). Locked settings show greyed. |
 
 **A thing on the stage.** Clicking anything opens its tools; dragging moves it. Every thing has:
@@ -524,7 +524,20 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
 - **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
-  other player sees them. The character maker has mutations: more heads, arms and legs.
+  other player sees them. The character maker has mutations: more heads, arms and legs. A finely drawn thing stays
+  as fine in the editor: its copy has every pixel of it and stands as large on the stage as the original.
+- **Tinker together.** A table to put pictures together into a new object ("Tinker together" under Sprite editor;
+  "Tinker with it" on anything on the stage; "Tinker" beside each of My objects). Any thing of the library (found by a
+  word), any object of your own and any picture of the story is a piece: drag it where it should lie, make it larger
+  or smaller, stretch it wider or taller, turn it (freely, or by quarter turns), lean it, flip it either way, colour
+  it (light and shade stay), make it lighter or darker, make it see-through, cut it away from any side, copy it, lay
+  its mirrored twin on the other side (the second wing), put it over or under the others, take it off. Every change
+  can be taken back (Undo, Ctrl+Z); the arrow keys nudge the chosen piece. The table is six tiles each way; "Drawn
+  coarse / fine / finer / finest" sets how many pixels the new object has to one pixel of a figure (1 to 4), so a
+  shrunken or turned piece keeps its shape. Saved, the lot is one object under My objects — as large on the stage as
+  it lay on the table, however fine — and the object remembers how it was put together: opened again, every piece
+  lies where it was left. The sprite editor can draw on it afterwards (`public/build/tinker.js`; a picture of one's
+  own says how fine it is with `res`, which the server, saves and campaigns carry).
 - **Environments.** Things, beings and rooms are grouped by setting (`public/shared/environments.js`): Victorian,
   Modern home, Apartment complex, Child's room, Attic, Basement, Toilet, Cottage, Garden, School, Hospital,
   Electronics, Street, Urban, Horror, Graveyard, Dream world, Weird, Castle and dungeon, Wild places, Apocalypse,
@@ -750,7 +763,7 @@ public/                   the browser
                           load — this stage, rooms, cast, places, campaigns, games, files), overview.js (the Campaign Overview: title,
                           hero, settings and locks, ways between scenes, endings, variables, close-ups) with map.js as its Map tab (scenes,
                           campaigns, ready-made places in scenarios.js), dollmaker.js (characters), spriteed.js (all
-                          four pictures of a thing)
+                          four pictures of a thing), tinker.js (Tinker together: pictures put together into a new object)
   dungeon/                Dungeon mode: screen.js and its parts (see Dungeon mode)
   shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters),
                           invite.js, modes.js (story or Dungeon mode)
@@ -804,7 +817,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene) on shared
+prepsync, backup, turn, look, cutscene, tinker) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

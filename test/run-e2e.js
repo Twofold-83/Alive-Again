@@ -24,6 +24,7 @@ const ALL = [
   'actionbar',
   'look',
   'cutscene',
+  'tinker',
   'library',
   'campaign',
   'overview',

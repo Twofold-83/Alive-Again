@@ -17,7 +17,7 @@ import { ask } from '../core/ask.js';
 import { topModal } from '../core/overlay.js';
 import { act } from '../core/net.js';
 import { app } from '../core/state.js';
-import { OWN, keepOwn, PIXEL } from '../core/catalog.js';
+import { OWN, keepOwn, PIXEL, knowCustom } from '../core/catalog.js';
 import { overlay, actBtn, dragOn, loadImage } from './overlay.js';
 
 const PALETTE = [
@@ -148,6 +148,7 @@ export async function useOwn(o) {
   const have = o.in && o.in[app.code];
   if (have && app.S.assets.some((a) => a.id === have)) return have;
   const main = await act('addAsset', { kind: 'sprite', name: o.name, dataUrl: o.pics[''], base: o.base, res: o.res });
+  knowCustom(main.asset.id, o);
   for (const k of VIEWS.slice(1))
     if (o.pics[k]) await act('addAsset', { kind: 'sprite', name: o.name, dataUrl: o.pics[k], of: main.asset.id, view: k });
   o.in = { ...(o.in || {}), [app.code]: main.asset.id };

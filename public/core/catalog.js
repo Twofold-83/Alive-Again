@@ -118,6 +118,12 @@ export function setCustomAssets(assets) {
   CUSTOM.clear();
   for (const a of assets || []) if (a.views || a.base || a.res) CUSTOM.set(a.id, { v: a.views || {}, base: a.base || 'front', res: a.res || 1 });
 }
+/** A picture just sent into the story: what is known of it is known here at once, before the story says so itself
+ * (so it stands on the stage at its true size from the first moment). */
+export function knowCustom(id, { base, res } = {}) {
+  const had = CUSTOM.get(id) || { v: {} };
+  CUSTOM.set(id, { ...had, base: base || had.base || 'front', res: res || had.res || 1 });
+}
 export function assetUrl(code, id) {
   return `/api/rooms/${code}/assets/${id.slice(2)}`;
 }

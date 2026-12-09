@@ -369,7 +369,7 @@ try {
     assert.match(d.state.camp.name, /^New campaign, \d+ \w{3}$/, 'every story has a campaign: the Director’s');
     assert.equal(d.state.camp.hero.asset, 'p:hero');
     assert(!('camp' in p.state), 'the Player is not sent the campaign');
-    const png = await act(D, 'addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG });
+    const png = await act(D, 'addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG, res: 3 }); // drawn three times as fine
     const svg = await act(D, 'generate', { kind: 'backdrop', prompt: 'purple night swamp' });
     assert.equal(png.ok && svg.ok, true);
     await act(D, 'settings', {
@@ -413,6 +413,8 @@ try {
     assert.equal(save.camp.id, d.state.camp.id, 'a saved game carries its campaign');
     assert.equal(save.name, 'Night one');
     assert.equal(save.assets.length, 2);
+    assert.equal(save.assets.find((a) => a.name === 'blob').res, 3, 'a saved game keeps how fine a picture is drawn');
+    assert.equal(d.state.assets.find((a) => a.name === 'blob').res, 3, 'and both sides are told');
     assert(
       save.assets.every((a) => a.data),
       'every picture comes along',
