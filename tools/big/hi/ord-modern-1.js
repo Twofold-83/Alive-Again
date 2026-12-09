@@ -998,10 +998,12 @@ module.exports = (kit) => {
         c.row(6, 8, 15, BK.hi);
         c.col(6, 8, 14, BK.hi);
         c.row(16, 8, 15, BK.d);
-        c.rect(7, 7, 16, 15, SC.deep);
+        c.rect(7, 7, 16, 15, used ? SC.deep : SC.off);
         c.rect(18, 9, 18, 11, BK.hi); // the crown
         if (!used) {
-          dots(c, '9,8 8,9 10,8 8,10 12,8 8,12', SC.glint);
+          dots(c, '9,8 8,9 10,8 8,10 12,8 8,12 11,8 8,11', hex('#56686f'));
+          c.row(15, 7, 16, SC.deep);
+          c.col(16, 7, 15, SC.deep);
         } else {
           art(c, 8, 8, ['.gggggg.', 'g......g', 'g.pp.p.g', 'g.pp.p.g', 'g......d', '.d.....d', '..ddggg.'], { g: lite(GRN), d: hex('#35503a'), p: SC.pale }); // a ring filling, a time shape
         }
@@ -1045,11 +1047,10 @@ module.exports = (kit) => {
         const o = c.h - 20;
         if (used) {
           rr(c, 4, o - 4, 15, o + 6, WH.m, 3); // the lid flipped up, its inside to us
-          c.rect(6, o - 2, 13, o + 4, WH.d);
+          rr(c, 6, o - 2, 13, o + 5, WH.d, 2); // hollow
+          c.row(o - 2, 8, 11, WH.dd);
           c.row(o - 4, 7, 12, WH.hi);
           c.col(4, o - 1, o + 4, WH.l);
-          c.rect(6, o - 2, 8, o + 1, WH.dd); // the hollows for the buds
-          c.rect(11, o - 2, 13, o + 1, WH.dd);
           c.rect(8, o + 6, 11, o + 7, AL.d); // the hinge
         }
         rr(c, 4, o + 5, 15, o + 17, WH.l, 3); // the pebble
@@ -1162,18 +1163,16 @@ module.exports = (kit) => {
       f(c, used) {
         const o = c.h - 18;
         c.oval(2, o + 7, 24, o + 15, BK.d); // the round fabric pad, lying flat
-        c.oval(2, o + 6, 24, o + 14, BK.m);
-        for (let y = o + 7; y <= o + 13; y++) for (let x = 3; x <= 23; x++) if ((x + y * 2) % 4 === 0 && c.get(x, y) === BK.m) c.set(x, y, BK.l); // the weave
-        if (used) for (let y = o + 6; y <= o + 15; y++) for (let x = 2; x <= 24; x++) if (c.get(x, y) && (!c.get(x - 1, y) || !c.get(x + 1, y) || !c.get(x, y + 1) || !c.get(x, y - 1))) c.set(x, y, y > o + 10 ? lite(BLUE) : BLUE); // a ring of light
-        c.poly([[8, o + 3], [19, o + 3], [21, o + 11], [6, o + 11]], BACK.m); // the phone on it, face down
-        c.line(8, o + 3, 6, o + 11, BACK.l);
-        c.row(o + 3, 9, 18, BACK.l);
-        c.row(o + 11, 6, 21, BACK.dd);
-        c.row(o + 12, 7, 20, BK.dd);
-        c.rect(9, o + 4, 11, o + 6, BACK.dd); // its lenses
-        dots(c, `9,${o + 4} 11,${o + 6}`, LENS.glass);
-        c.set(10, o + 5, LENS.glint);
-        dots(c, `14,${o + 7} 15,${o + 7}`, BACK.d);
+        c.oval(2, o + 5, 24, o + 14, BK.m);
+        for (let y = o + 6; y <= o + 13; y++) for (let x = 3; x <= 23; x++) if ((x + y * 2) % 4 === 0 && c.get(x, y) === BK.m) c.set(x, y, BK.l); // the weave
+        if (used) for (let y = o + 5; y <= o + 15; y++) for (let x = 2; x <= 24; x++) if (c.get(x, y) && (!c.get(x - 1, y) || !c.get(x + 1, y) || !c.get(x, y + 1) || !c.get(x, y - 1))) c.set(x, y, y > o + 10 ? lite(BLUE) : BLUE); // a ring of light
+        c.poly([[9, o + 7], [18, o + 7], [19, o + 11], [7, o + 11]], BACK.m); // the phone on it, face down
+        c.line(9, o + 7, 7, o + 11, BACK.l);
+        c.row(o + 7, 9, 18, BACK.l);
+        c.row(o + 12, 7, 19, BACK.dd);
+        c.rect(10, o + 8, 11, o + 9, BACK.dd); // its lenses
+        c.set(10, o + 8, LENS.glint);
+        dots(c, `14,${o + 9} 15,${o + 9}`, BACK.d);
         dots(c, `25,${o + 12} 26,${o + 13} 27,${o + 14} 27,${o + 15}`, BK.l); // the thin cable
       },
       s(c, used) {
@@ -1190,6 +1189,452 @@ module.exports = (kit) => {
         if (!used) return;
         if (view === 'sideUsed') air(c, '0,8 1,6 0,10 19,6 20,8 20,10 3,4 17,4', hex('#4a6c94'));
         else air(c, '0,13 0,16 1,10 26,9 27,11 1,19 4,20 9,20 14,20 19,20 23,20 27,18 28,16', hex('#4a6c94'));
+      },
+    });
+  }
+
+  /* ---------- cameras, frames and small machines ---------- */
+  {
+    const CASE = hex('#7c98a0'), // a clear case, where its edge catches the light
+      mount = (c, x) => {
+        c.rect(x, 15, x + 3, 16, GY.l); // a bendy mount: three knuckles
+        c.rect(x + 1, 17, x + 4, 18, GY.m);
+        c.rect(x, 19, x + 3, 20, GY.l);
+        c.rect(x + 1, 21, x + 2, 22, GY.d);
+        c.row(16, x, x + 3, GY.d);
+        c.row(18, x + 1, x + 4, GY.dd);
+        c.row(20, x, x + 3, GY.d);
+        c.set(x + 4, 15, BK.m); // the thumb screw
+        c.set(x + 5, 15, BK.l);
+        rr(c, x - 3, 23, x + 6, 25, GY.m, 1);
+        c.row(23, x - 2, x + 5, GY.l);
+        c.row(25, x - 2, x + 5, GY.dd);
+      };
+    put('action-camera-mount', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      u: [20, 32],
+      f(c, used) {
+        const t = canvas(20, 28);
+        rr(t, 3, 2, 16, 14, CASE, 1); // the clear waterproof case
+        rr(t, 4, 3, 15, 13, BK.m, 1); // the little black box in it
+        t.row(3, 5, 14, BK.l);
+        t.row(13, 5, 14, BK.dd);
+        lens(t, 4, 4, 12, 12, used);
+        dots(t, '6,9 7,10 8,10', hex('#56687c')); // a scratch on the lens
+        t.rect(13, 4, 15, 6, SC.off); // a tiny screen
+        t.set(13, 4, SC.glint);
+        t.set(14, 9, used ? lite(RED) : hex('#4a2a2c'));
+        dots(t, '3,2 16,2 3,14 16,14', hex('#a8c0c4'));
+        t.rect(8, 2, 11, 2, GY.l); // the catch on top
+        if (used) t.rect(12, 2, 13, 2, lite(RED)); // the red light
+        mount(t, 8);
+        c.stamp(t, 0, c.h - 28);
+      },
+      s(c, used) {
+        rr(c, 6, 2, 14, 14, CASE, 1); // turned a quarter: the lens looks left
+        rr(c, 7, 3, 13, 13, BK.m, 1);
+        c.row(3, 8, 12, BK.l);
+        c.row(13, 8, 12, BK.dd);
+        c.col(13, 4, 12, BK.d);
+        c.rect(3, 5, 5, 11, CASE); // the lens port
+        c.rect(4, 6, 5, 10, LENS.rim);
+        c.col(3, 6, 10, LENS.glass);
+        c.set(3, 6, used ? C.white : LENS.glint);
+        c.col(6, 3, 13, hex('#a8c0c4'));
+        c.rect(9, 6, 11, 7, BK.d); // a button
+        c.row(6, 9, 11, BK.hi);
+        dots(c, '10,10 11,10 10,11 11,11', BK.dd);
+        c.rect(14, 5, 15, 9, GY.d); // the case's hinge
+        c.rect(8, 2, 9, 2, used ? lite(RED) : GY.l);
+        mount(c, 8);
+      },
+      after(c, view, used) {
+        if (used && view === 'used') air(c, '12,2 13,1 10,2 15,3 12,0 9,3', hex('#8a4a44'));
+      },
+    });
+
+    const PB = { hi: hex('#c8dde4'), l: hex('#a6c4d0'), m: hex('#88aabb'), d: hex('#66879b'), dd: hex('#496578') },
+      PRINT = [hex('#e4e0d2'), hex('#c4c0b2'), hex('#aab2ae')];
+    put('instant-camera-retro', {
+      res: 4,
+      w: 28,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [36, 44],
+      su: [32, 28],
+      f(c, used) {
+        const X = used ? 4 : 0,
+          o = used ? 10 : 0;
+        if (used) {
+          c.rect(X + 9, o + 19, X + 18, o + 31, PRINT[0]); // a pale print sliding out, not yet developed
+          c.rect(X + 10, o + 21, X + 17, o + 28, PRINT[2]);
+          c.row(o + 21, X + 10, X + 17, hex('#949c98'));
+          c.col(X + 18, o + 20, o + 31, PRINT[1]);
+          c.row(o + 31, X + 9, X + 18, PRINT[1]);
+          dots(c, `${X + 11},${o + 23} ${X + 12},${o + 24}`, hex('#bcc4c0'));
+        }
+        rr(c, X + 3, o + 4, X + 24, o + 21, PB.m, 2); // the chunky body
+        c.row(o + 4, X + 5, X + 22, PB.hi);
+        c.row(o + 5, X + 4, X + 23, PB.l);
+        c.col(X + 3, o + 6, o + 19, PB.l);
+        c.col(X + 24, o + 6, o + 19, PB.d);
+        c.row(o + 20, X + 4, X + 23, PB.d);
+        c.row(o + 21, X + 5, X + 22, PB.dd);
+        c.rect(X + 3, o + 16, X + 24, o + 16, PB.d); // a seam
+        c.oval(X + 8, o + 5, X + 19, o + 16, WH.l); // the big lens in its pale ring
+        c.oval(X + 9, o + 6, X + 18, o + 15, WH.d);
+        lens(c, X + 10, o + 7, X + 17, o + 14, used);
+        dots(c, `${X + 9},${o + 7} ${X + 10},${o + 6} ${X + 11},${o + 5}`, WH.hi);
+        c.rect(X + 4, o + 6, X + 7, o + 8, used ? C.white : hex('#d4d8cc')); // the flash
+        if (!used) c.col(X + 6, o + 6, o + 8, hex('#aeb4aa')), c.row(o + 8, X + 4, X + 7, hex('#aeb4aa'));
+        c.rect(X + 21, o + 6, X + 22, o + 7, LENS.rim); // the finder
+        c.set(X + 21, o + 6, LENS.glass);
+        c.rect(X + 5, o + 2, X + 8, o + 3, hex('#c08a84')); // the button
+        c.row(o + 2, X + 5, X + 8, hex('#d8a8a0'));
+        c.row(o + 18, X + 7, X + 20, PB.dd); // the slot
+        if (!used) {
+          c.rect(X + 9, o + 18, X + 18, o + 21, PRINT[0]); // a white print poking from it
+          c.row(o + 18, X + 9, X + 18, PRINT[1]);
+          c.rect(X + 10, o + 20, X + 17, o + 21, hex('#5a5a58'));
+          c.col(X + 18, o + 19, o + 21, PRINT[1]);
+        } else c.row(o + 19, X + 9, X + 18, PRINT[1]);
+        dots(c, `${X + 22},${o + 12} ${X + 22},${o + 13}`, PB.dd);
+      },
+      s(c, used) {
+        const X = c.w - 24,
+          o = c.h - 24;
+        rr(c, X + 6, o + 4, X + 18, o + 21, PB.m, 2); // a boxy profile, the lens to the left
+        c.row(o + 4, X + 8, X + 16, PB.hi);
+        c.row(o + 5, X + 7, X + 17, PB.l);
+        c.col(X + 6, o + 6, o + 19, PB.l);
+        c.col(X + 18, o + 6, o + 19, PB.d);
+        c.row(o + 21, X + 8, X + 16, PB.dd);
+        c.row(o + 20, X + 7, X + 17, PB.d);
+        c.row(o + 16, X + 6, X + 18, PB.d);
+        c.rect(X + 3, o + 6, X + 5, o + 15, WH.l); // the lens barrel
+        c.row(o + 6, X + 3, X + 5, WH.hi);
+        c.row(o + 15, X + 3, X + 5, WH.d);
+        c.col(X + 5, o + 7, o + 14, WH.d);
+        c.col(X + 2, o + 8, o + 13, LENS.glass);
+        c.set(X + 2, o + 8, used ? C.white : LENS.glint);
+        c.rect(X + 9, o + 2, X + 12, o + 3, hex('#c08a84'));
+        c.row(o + 2, X + 9, X + 12, hex('#d8a8a0'));
+        c.rect(X + 14, o + 2, X + 16, o + 3, PB.d); // the finder's hump
+        c.rect(X + 6, o + 6, X + 6, o + 8, used ? C.white : hex('#d4d8cc')); // the flash, edge on
+        c.rect(X + 10, o + 9, X + 14, o + 12, PB.l); // a grip pad
+        c.row(o + 12, X + 10, X + 14, PB.d);
+        dots(c, `${X + 19},${o + 7} ${X + 19},${o + 8}`, GY.d); // the strap lug
+        if (!used) {
+          c.rect(X + 2, o + 18, X + 5, o + 18, PRINT[0]); // the print, edge on
+          c.row(o + 19, X + 3, X + 5, PRINT[1]);
+        } else {
+          dots(c, `${X + 5},${o + 18} ${X + 4},${o + 18} ${X + 3},${o + 18} ${X + 2},${o + 18} ${X + 1},${o + 18} ${X},${o + 19} ${X - 1},${o + 19} ${X - 2},${o + 19} ${X - 3},${o + 20} ${X - 4},${o + 20} ${X - 5},${o + 21}`, PRINT[0]); // the print coming out
+          dots(c, `${X + 5},${o + 19} ${X + 4},${o + 19} ${X + 3},${o + 19} ${X + 2},${o + 19} ${X + 1},${o + 19} ${X},${o + 20} ${X - 1},${o + 20} ${X - 2},${o + 20} ${X - 3},${o + 21} ${X - 4},${o + 21}`, PRINT[2]);
+        }
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const W = hex('#dcdccc'),
+          D = hex('#a8a898');
+        if (view === 'used') {
+          for (let i = 2; i <= 13; i++) {
+            if (i % 3 !== 1) air(c, `${9 - i},${17 - i} ${9 + i},${17 - i} ${9},${17 - i - 1}`, i < 8 ? W : D); // the flash bursting
+            if (i % 2 === 0 && i < 9) air(c, `${9 - i - 1},17 ${9 - Math.round(i / 2)},${17 - i - 1} ${9 + Math.round(i / 2)},${17 - i - 1}`, D);
+          }
+          air(c, '5,13 13,13 9,11 7,12 11,12', W);
+        } else {
+          air(c, '11,10 9,9 7,8 5,7 3,6 12,7 11,5 10,3 9,1 11,12 9,13 7,14 5,15 3,16', W);
+          air(c, '10,8 8,6 6,4 9,11 6,11 3,11 1,11 12,4 13,2', D);
+        }
+      },
+    });
+
+    const OR = { hi: hex('#eeaa64'), l: hex('#dc8a40'), m: hex('#c4702e'), d: hex('#9c5522'), dd: hex('#723c1a') };
+    put('kids-tablet-rubber-case', {
+      res: 3,
+      w: 24,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [30, 30],
+      su: [30, 27],
+      f(c, used) {
+        const X = (c.w - 24) / 2,
+          o = c.h - 27;
+        rr(c, X + 6, o + 2, X + 17, o + 9, OR.m, 2); // the handle
+        c.row(o + 2, X + 8, X + 15, OR.hi);
+        c.col(X + 6, o + 4, o + 8, OR.l);
+        c.clearRect(X + 9, o + 5, X + 14, o + 7);
+        c.row(o + 4, X + 8, X + 15, OR.d);
+        rr(c, X + 2, o + 8, X + 21, o + 24, OR.m, 2); // the fat rubber case
+        c.row(o + 8, X + 4, X + 19, OR.hi);
+        c.row(o + 9, X + 3, X + 20, OR.l);
+        c.col(X + 2, o + 10, o + 22, OR.l);
+        c.col(X + 3, o + 10, o + 22, OR.l);
+        c.col(X + 21, o + 10, o + 22, OR.d);
+        c.row(o + 23, X + 3, X + 20, OR.d);
+        c.row(o + 24, X + 4, X + 19, OR.dd);
+        dots(c, `${X + 3},${o + 9} ${X + 20},${o + 9} ${X + 3},${o + 23}`, OR.hi); // the bumpers
+        c.rect(X + 5, o + 11, X + 18, o + 21, OR.dd);
+        scr(c, X + 6, o + 12, X + 17, o + 20, used);
+        if (!used) {
+          dots(c, `${X + 12},${o + 15} ${X + 13},${o + 15} ${X + 13},${o + 16} ${X + 14},${o + 17} ${X + 9},${o + 18} ${X + 10},${o + 19} ${X + 15},${o + 13}`, hex('#34444a')); // sticky smears
+        } else {
+          c.rect(X + 6, o + 12, X + 17, o + 17, hex('#a9cad6')); // a cartoon in pale colours
+          c.rect(X + 6, o + 18, X + 17, o + 20, hex('#a8c490'));
+          c.rect(X + 14, o + 13, X + 16, o + 15, hex('#e4d48a')); // a sun
+          c.oval(X + 8, o + 14, X + 12, o + 19, hex('#dca0b0')); // a round pink someone
+          dots(c, `${X + 9},${o + 16} ${X + 11},${o + 16}`, hex('#4a3a48'));
+          c.set(X + 10, o + 18, hex('#b86a80'));
+          dots(c, `${X + 7},${o + 13} ${X + 8},${o + 13} ${X + 9},${o + 13}`, C.white);
+          dots(c, `${X + 15},${o + 19} ${X + 16},${o + 18}`, hex('#7ea468'));
+        }
+        dots(c, `${X + 19},${o + 23} ${X + 20},${o + 21} ${X + 18},${o + 24}`, OR.dd); // toothmarks on one corner
+        c.clear(X + 20, o + 23);
+        c.clear(X + 19, o + 24);
+        c.clear(X + 21, o + 22);
+      },
+      s(c, used) {
+        const X = c.w - 24;
+        slant(c, X + 12, 24, X + 15, 12, [OR.d, OR.dd]); // the handle swung out as a stand
+        slant(c, X + 16, 24, X + 15, 12, [OR.d, OR.dd]);
+        c.row(24, X + 13, X + 17, OR.dd);
+        slant(c, X + 4, 24, X + 9, 3, [used ? SC.on : SC.off, OR.l, OR.m, OR.m, OR.d]); // the case, a thick slab leaning back
+        c.row(2, X + 10, X + 13, OR.hi);
+        c.row(24, X + 4, X + 8, OR.dd);
+        dots(c, `${X + 9},3 ${X + 8},7 ${X + 4},24 ${X + 5},20`, OR.l);
+        dots(c, `${X + 9},11 ${X + 9},13`, OR.dd); // buttons
+        if (used) dots(c, `${X + 7},10 ${X + 6},15`, SC.pale);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'sideUsed') glow(c, 1, 3, 13, 23, SC.air, (x, y) => 10 + Math.round(((24 - y) * 5) / 21) - x <= 3 + ((y * 7) % 5) && x < 10 + Math.round(((24 - y) * 5) / 21));
+        else air(c, '2,14 1,17 2,20 1,23 2,26 27,14 28,17 27,20 28,23 27,26 4,10 25,10 0,20 29,20', SC.air);
+      },
+    });
+
+    const PHOTO = { sky: hex('#a8b8b6'), far: hex('#8a9c8c'), skin: hex('#d4c4aa'), a: hex('#5a6480'), b: hex('#8c5e64'), k: hex('#b49c6c'), hair: hex('#5a4a40') };
+    put('digital-photo-frame', {
+      res: 3,
+      w: 27,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [33, 30],
+      su: [24, 24],
+      f(c, used) {
+        const X = (c.w - 27) / 2,
+          o = c.h - 24;
+        c.poly([[X + 9, o + 21], [X + 11, o + 18], [X + 15, o + 18], [X + 17, o + 21]], BK.d); // the foot of the stand
+        c.row(o + 21, X + 9, X + 17, BK.dd);
+        rr(c, X + 2, o + 2, X + 24, o + 19, BK.m, 1); // the black frame
+        c.row(o + 2, X + 3, X + 23, BK.l);
+        c.col(X + 2, o + 3, o + 18, BK.l);
+        c.row(o + 19, X + 3, X + 23, BK.dd);
+        dots(c, `${X + 5},${o + 2} ${X + 6},${o + 2} ${X + 11},${o + 2} ${X + 15},${o + 2} ${X + 16},${o + 2} ${X + 21},${o + 2}`, GY.l); // dust on the top edge
+        c.rect(X + 4, o + 4, X + 22, o + 17, WH.l); // the white mount
+        c.row(o + 4, X + 4, X + 22, WH.hi);
+        c.row(o + 17, X + 4, X + 22, WH.d);
+        c.col(X + 22, o + 5, o + 16, WH.m);
+        c.rect(X + 6, o + 6, X + 20, o + 15, PHOTO.sky);
+        const A = X + 6,
+          B = o + 6;
+        if (!used) {
+          c.rect(A, B + 7, A + 14, B + 9, PHOTO.far); // a pale photo of a family
+          c.row(B + 6, A, A + 4, PHOTO.far);
+          c.rect(A + 2, B + 5, A + 5, B + 9, PHOTO.a);
+          c.rect(A + 3, B + 2, A + 4, B + 4, PHOTO.skin);
+          c.row(B + 2, A + 3, A + 4, PHOTO.hair);
+          c.rect(A + 9, B + 5, A + 12, B + 9, PHOTO.b);
+          c.rect(A + 10, B + 2, A + 11, B + 4, PHOTO.skin);
+          c.rect(A + 9, B + 2, A + 12, B + 2, PHOTO.hair);
+          c.set(A + 12, B + 3, PHOTO.hair);
+          c.rect(A + 6, B + 7, A + 8, B + 9, PHOTO.k);
+          c.rect(A + 6, B + 5, A + 7, B + 6, PHOTO.skin);
+          c.row(B + 4, A + 6, A + 7, PHOTO.hair);
+          dots(c, `${A},${B} ${A + 1},${B} ${A},${B + 1}`, hex('#c4d0cc')); // glass
+        } else {
+          c.rect(A, B, A + 14, B + 9, hex('#bcc8c4')); // the photo changing: one face fading into another
+          c.oval(A + 1, B + 1, A + 8, B + 9, PHOTO.skin);
+          c.rect(A + 1, B + 1, A + 8, B + 2, PHOTO.hair);
+          c.col(A + 1, B + 2, B + 4, PHOTO.hair);
+          dots(c, `${A + 3},${B + 5} ${A + 6},${B + 5}`, PHOTO.hair);
+          c.row(B + 7, A + 4, A + 5, PHOTO.b);
+          for (let y = B; y <= B + 9; y++)
+            for (let x = A + 5; x <= A + 14; x++) {
+              const inFace = ((x - A - 10) / 4) ** 2 + ((y - B - 5.5) / 4.6) ** 2 <= 1;
+              if ((x + y) % 2 === 0 || x > A + 9) c.set(x, y, inFace ? (y < B + 3 ? hex('#8a8478') : (x === A + 8 || x === A + 12) && y === B + 5 ? PHOTO.hair : hex('#ccc2ae')) : (x + y) % 2 === 0 && x <= A + 9 ? hex('#bcc8c4') : hex('#a4b2b0'));
+            }
+        }
+      },
+      s(c, used) {
+        const X = c.w - 18;
+        slant(c, X + 12, 21, X + 8, 8, [BK.d, BK.dd]); // the fold-out stand
+        c.row(21, X + 11, X + 14, BK.dd);
+        slant(c, X + 4, 21, X + 7, 2, [used ? SC.on : WH.d, BK.l, BK.m]); // the thin frame, leaning back
+        c.row(21, X + 4, X + 6, BK.dd);
+        dots(c, `${X + 7},2 ${X + 8},2`, GY.l);
+        dots(c, `${X + 4},21 ${X + 4},20 ${X + 7},3 ${X + 7},2`, BK.l);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'sideUsed') glow(c, 1, 3, 12, 20, SC.air, (x, y) => 10 + Math.round(((21 - y) * 3) / 19) - x <= 2 + ((y * 5) % 4) && x < 10 + Math.round(((21 - y) * 3) / 19));
+        else air(c, '2,10 1,14 2,18 1,22 30,10 31,14 30,18 31,22 6,5 11,4 16,5 21,4 26,5 9,2 23,2', hex('#7c8c8a'));
+      },
+    });
+
+    const RECEIPT = [hex('#e4e0d2'), hex('#c4c0b2'), hex('#8a877c')];
+    put('contactless-card-reader', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      u: [20, 40],
+      su: [20, 40],
+      f(c, used) {
+        const o = c.h - 28;
+        if (used) {
+          c.rect(7, 4, 12, o + 3, RECEIPT[0]); // a receipt curling out
+          c.col(12, 4, o + 3, RECEIPT[1]);
+          for (let y = 6; y <= o + 1; y += 2) c.row(y, 8, y % 3 ? 10 : 11, RECEIPT[2]);
+          rr(c, 7, 2, 14, 5, RECEIPT[0], 1);
+          c.row(5, 12, 14, RECEIPT[1]);
+          c.set(13, 4, RECEIPT[2]);
+        }
+        rr(c, 5, o + 2, 14, o + 6, BK.l, 2); // the hump of the paper roll
+        c.row(o + 3, 7, 12, BK.dd);
+        if (!used) c.row(o + 2, 8, 11, RECEIPT[1]);
+        else c.row(o + 3, 7, 12, RECEIPT[1]);
+        rr(c, 4, o + 5, 15, o + 25, BK.m, 2);
+        c.col(4, o + 7, o + 23, BK.l);
+        c.row(o + 5, 6, 13, BK.l);
+        c.col(15, o + 7, o + 23, BK.d);
+        c.row(o + 25, 6, 13, BK.dd);
+        c.rect(6, o + 7, 13, o + 12, BK.dd); // the little screen
+        c.rect(7, o + 8, 12, o + 11, used ? hex('#a8c4a0') : hex('#34443a'));
+        if (!used) dots(c, `7,${o + 8} 8,${o + 8} 7,${o + 9}`, hex('#4c5e52'));
+        else dots(c, `8,${o + 10} 9,${o + 9} 9,${o + 11} 10,${o + 8} 10,${o + 10} 11,${o + 9} 11,${o + 11} 12,${o + 8}`, hex('#3a5a40')), c.set(8, o + 10, hex('#3a5a40')); // the curves of a card held near
+        for (let i = 0; i < 4; i++) c.set(7 + i * 2, o + 6, used ? lite(GRN) : i ? BK.dd : OFF);
+        for (let j = 0; j < 4; j++)
+          for (let i = 0; i < 3; i++) {
+            const x = 6 + i * 3,
+              y = o + 14 + j * 3,
+              k = j < 3 ? GY.m : [hex('#a84a40'), hex('#b89a44'), hex('#5c8a50')][i];
+            c.rect(x, y, x + 1, y + 1, k); // the rubber keys
+            c.row(y + 1, x, x + 1, dark(k));
+            if (j < 3) c.set(x, y, GY.l);
+          }
+        dots(c, `10,${o + 13} 13,${o + 16} 5,${o + 19} 12,${o + 22} 6,${o + 23}`, BK.l); // greasy fingerprints
+        dots(c, `11,${o + 13} 14,${o + 17} 5,${o + 20}`, BK.hi);
+      },
+      s(c, used) {
+        const o = c.h - 28;
+        if (used) {
+          dots(c, `9,${o + 2} 9,${o + 1} 9,${o} 9,${o - 1} 10,${o - 2} 10,${o - 3} 10,${o - 4} 11,${o - 5} 12,${o - 6} 13,${o - 6} 14,${o - 5} 15,${o - 4} 15,${o - 3} 14,${o - 2} 13,${o - 2}`, RECEIPT[0]); // the receipt curling over
+          dots(c, `10,${o + 2} 10,${o + 1} 10,${o} 10,${o - 1} 11,${o - 2} 11,${o - 3} 11,${o - 4} 12,${o - 5} 13,${o - 5} 14,${o - 4} 14,${o - 3}`, RECEIPT[1]);
+        }
+        c.poly([[6, o + 25], [4, o + 8], [6, o + 3], [13, o + 2], [15, o + 6], [13, o + 25]], BK.m); // a thick wedge, its face to the left
+        c.line(6, o + 25, 4, o + 8, BK.l);
+        c.line(4, o + 8, 6, o + 3, BK.hi);
+        c.row(o + 2, 8, 13, BK.l);
+        c.line(15, o + 6, 13, o + 25, BK.d);
+        c.row(o + 25, 7, 13, BK.dd);
+        c.oval(8, o + 4, 13, o + 9, BK.d); // the paper roll inside its hump
+        c.oval(9, o + 5, 12, o + 8, BK.l);
+        c.rect(10, o + 6, 11, o + 7, BK.dd);
+        c.row(o + 2, 9, 11, BK.dd); // the slot
+        if (!used) c.row(o + 2, 9, 10, RECEIPT[1]);
+        c.set(5, o + 6, used ? lite(GRN) : OFF);
+        c.col(4, o + 9, o + 12, used ? hex('#a8c4a0') : hex('#34443a'));
+        dots(c, `5,${o + 15} 5,${o + 17} 5,${o + 19} 6,${o + 21}`, GY.l); // the keys
+        c.line(9, o + 12, 10, o + 23, BK.d); // a seam
+        dots(c, `12,${o + 14} 12,${o + 15}`, BK.hi);
+      },
+      after(c, view, used) {
+        if (used && view === 'sideUsed') air(c, '1,19 1,22 0,21 2,24 1,17', hex('#5c7a50'));
+      },
+    });
+
+    const BEAM = hex('#cfcfb6'),
+      BEAMD = hex('#9c9c88');
+    put('mini-projector', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [32, 32],
+      su: [64, 36],
+      f(c, used) {
+        const X = (c.w - 24) / 2,
+          o = c.h - 24;
+        c.rect(X + 10, o + 20, X + 13, o + 21, BK.l); // the tripod stub
+        c.row(o + 21, X + 9, X + 14, BK.d);
+        c.rect(X + 13, o + 2, X + 16, o + 3, GY.d); // the focus wheel
+        dots(c, `${X + 13},${o + 2} ${X + 15},${o + 2}`, GY.l);
+        rr(c, X + 4, o + 4, X + 19, o + 19, GY.m, 1); // a small grey cube
+        c.row(o + 4, X + 5, X + 18, GY.hi);
+        c.row(o + 5, X + 4, X + 19, GY.l);
+        c.col(X + 4, o + 6, o + 18, GY.l);
+        c.col(X + 19, o + 6, o + 18, GY.d);
+        c.row(o + 18, X + 4, X + 19, GY.d);
+        c.row(o + 19, X + 5, X + 18, GY.dd);
+        c.oval(X + 5, o + 6, X + 15, o + 16, AL.l); // the lens in its ring
+        c.oval(X + 6, o + 7, X + 14, o + 15, AL.d);
+        lens(c, X + 7, o + 8, X + 13, o + 14, used);
+        if (used) c.oval(X + 8, o + 9, X + 12, o + 13, BEAM), c.oval(X + 9, o + 10, X + 11, o + 12, C.white);
+        dots(c, `${X + 6},${o + 8} ${X + 7},${o + 7} ${X + 8},${o + 6}`, AL.hi);
+        c.set(X + 17, o + 7, used ? lite(GRN) : OFF);
+        for (let y = o + 12; y <= o + 16; y += 2) c.row(y, X + 16, X + 18, GY.dd); // a grille
+      },
+      s(c, used) {
+        const X = c.w - 24,
+          o = c.h - 24;
+        c.rect(X + 10, o + 20, X + 13, o + 21, BK.l);
+        c.row(o + 21, X + 9, X + 14, BK.d);
+        c.rect(X + 7, o + 2, X + 9, o + 3, GY.d);
+        c.set(X + 7, o + 2, GY.l);
+        rr(c, X + 5, o + 4, X + 19, o + 19, GY.m, 1); // turned a quarter: the lens looks left
+        c.row(o + 4, X + 6, X + 18, GY.hi);
+        c.row(o + 5, X + 5, X + 19, GY.l);
+        c.col(X + 5, o + 6, o + 18, GY.l);
+        c.col(X + 19, o + 6, o + 18, GY.d);
+        c.row(o + 18, X + 5, X + 19, GY.d);
+        c.row(o + 19, X + 6, X + 18, GY.dd);
+        c.rect(X + 3, o + 8, X + 4, o + 14, AL.d); // the lens barrel
+        c.row(o + 8, X + 3, X + 4, AL.l);
+        c.col(X + 2, o + 9, o + 13, used ? C.white : LENS.glass);
+        if (!used) c.set(X + 2, o + 9, LENS.glint);
+        for (let y = o + 8; y <= o + 15; y += 2) c.row(y, X + 9, X + 16, GY.dd); // the fan grille
+        for (let y = o + 9; y <= o + 15; y += 2) c.row(y, X + 9, X + 16, GY.d);
+        c.set(X + 7, o + 7, used ? lite(GRN) : OFF);
+        dots(c, `${X + 17},${o + 17} ${X + 15},${o + 17}`, BK.d); // sockets
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') {
+          for (let y = 0; y < 32; y++)
+            for (let x = 0; x < 32; x++) {
+              const d = Math.hypot(x - 14, y - 19);
+              if (c.get(x, y) || d > 15) continue;
+              if ((d > 9.5 && d < 10.5 && (x + y) % 2 === 0) || (d > 13.5 && d < 14.6 && (x + y) % 3 === 0) || ((x - 14 === y - 19 || x - 14 === 19 - y || x === 14 || y === 19) && d % 4 < 2)) c.set(x, y, d < 11 ? BEAM : BEAMD); // light pouring out
+            }
+          air(c, '4,6 25,9 6,27 23,3 2,15', C.white); // dust motes
+        } else {
+          for (let x = 0; x <= 41; x++) {
+            const t = (41 - x) / 41,
+              y0 = Math.round(23 - 1 - t * 20),
+              y1 = Math.round(23 + 1 + t * 11);
+            for (let y = y0; y <= y1; y++) {
+              if (c.get(x, y)) continue;
+              const edge = y === y0 || y === y1;
+              if (t < 0.3 ? edge || (x + y) % 2 === 0 : t < 0.65 ? (edge && x % 2 === 0) || (x + 2 * y) % 4 === 0 : (edge && x % 3 === 0) || (x % 4 === 0 && (y + x / 4) % 4 === 0)) c.set(x, y, t < 0.3 ? BEAM : BEAMD); // the beam crossing the room
+            }
+          }
+          for (const [x, y] of [[30, 21], [24, 17], [18, 24], [12, 12], [8, 26], [20, 13], [5, 18]]) c.set(x, y, C.white); // dust motes in it
+        }
       },
     });
   }
