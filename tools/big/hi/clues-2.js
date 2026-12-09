@@ -62,8 +62,8 @@ module.exports = (kit) => {
           lit = -(dx + dy) / (r * 1.414 || 1),
           a = Math.atan2(dy, dx) / (2 * Math.PI) + 1;
         let col = lit > 0.35 ? p.l : lit < -0.45 ? p.d : p.m;
-        if (b > 0 && g < 0.22) col = p.dd;
-        else if ((a * (n - (bands - 1 - b) * 8) + g * 1.1) % 1 < 0.3) col = col === p.l ? p.m : col === p.m ? p.d : p.dd;
+        if (b > 0 && g < 0.3) col = p.dd;
+        else if ((a * (n - (bands - 1 - b) * 8) + g * 1.1) % 1 < 0.25) col = col === p.l ? p.m : col === p.m ? p.d : p.dd;
         c.set(x, y, col);
       }
   };
@@ -155,11 +155,12 @@ module.exports = (kit) => {
   {
     const AMB = { hi: hex('#d9a060'), l: hex('#b0733a'), m: hex('#8a5226'), d: hex('#643a1c'), dd: hex('#452712') };
     const pill = (c, x, y) => {
-      c.row(y, x + 1, x + 2, WHT.hi);
-      c.row(y + 1, x, x + 3, WHT.l);
-      c.row(y + 2, x + 1, x + 2, WHT.d);
+      c.row(y, x + 1, x + 3, WHT.hi);
+      c.row(y + 1, x, x + 4, WHT.l);
+      c.row(y + 2, x, x + 4, WHT.m);
+      c.row(y + 3, x + 1, x + 3, WHT.dd);
       c.set(x, y + 1, WHT.hi);
-      c.set(x + 2, y + 1, WHT.d); // the score
+      c.row(y + 2, x + 2, x + 3, WHT.d); // the score
     };
     add('pills-spilled', {
       res: 3,
@@ -192,13 +193,12 @@ module.exports = (kit) => {
         if (!used) {
           dots(c, '12,9 13,10 11,10 12,10 13,8', WHT.l); // more inside
           dots(c, '12,11 13,11', WHT.d);
-          pill(c, 20, 8);
-          pill(c, 21, 12);
+          pill(c, 20, 7);
           pill(c, 15, 14);
-          pill(c, 9, 16);
+          pill(c, 9, 15);
         }
-        pill(c, 3, 15);
-        pill(c, 20, 16);
+        pill(c, 2, 15);
+        pill(c, 20, 14);
       },
     });
   }
@@ -280,9 +280,17 @@ module.exports = (kit) => {
           c.row(15, 9, 11, HEMP.dd);
           return;
         }
-        ropeRing(c, 11.5, 13.5, 10, 6.4, 0.34, LOW);
-        ropeRing(c, 11.5, 11, 10, 6.4, 0.34, LOW);
-        ropeRing(c, 11.5, 8.5, 10, 6.4, 0.34, HEMP);
+        c.oval(2, 8, 21, 20, HEMP.d); // the turns underneath
+        c.oval(2, 6, 21, 18, LOW.dd);
+        c.oval(2, 5, 21, 17, HEMP.d);
+        c.oval(2, 3, 21, 15, LOW.dd);
+        for (let x = 3; x <= 20; x += 3) {
+          dots(c, `${x},${x < 6 || x > 17 ? 14 : 17} ${x + 1},${x < 6 || x > 17 ? 17 : 20}`, HEMP.dd);
+          dots(c, `${x + 1},${x < 6 || x > 17 ? 14 : 17} ${x + 2},${x < 6 || x > 17 ? 16 : 19}`, HEMP.m);
+        }
+        ropeRing(c, 11.5, 8.5, 10, 6.4, 0.44, HEMP, 2, 20);
+        c.oval(8, 7, 15, 10, LOW.dd); // down the middle
+        c.row(10, 9, 14, HEMP.dd);
         path(c, [[17, 18], [19, 19], [20, 20], [20, 21]], HEMP.m); // the loose end
         path(c, [[17, 19], [18, 20], [19, 21]], HEMP.d);
         dots(c, '18,19 20,21', HEMP.l);
@@ -337,6 +345,268 @@ module.exports = (kit) => {
           path(c, [[6, 20], [6, 22]], TAPE.l);
           dots(c, '9,24 13,21 22,24 24,21', TAPE.d);
         }
+      },
+    });
+  }
+
+  /** A ball lit from the upper left: flat tones in crescents. */
+  const ball = (c, x0, y0, x1, y1, p) => {
+    const cx = (x0 + x1) / 2,
+      cy = (y0 + y1) / 2,
+      rx = (x1 - x0 + 1) / 2,
+      ry = (y1 - y0 + 1) / 2;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const dx = (x - cx) / rx,
+          dy = (y - cy) / ry,
+          r = Math.hypot(dx, dy),
+          t = (dx + dy) / 1.414;
+        if (r > 1) continue;
+        c.set(x, y, r > 0.84 && t > 0.25 ? p.dd : t > 0.42 ? p.d : t > 0.05 || (r > 0.86 && t > -0.5) ? p.m : Math.hypot(dx + 0.4, dy + 0.4) < 0.26 ? p.hi : p.l);
+      }
+  };
+
+  /* ---------- the reel of film ---------- */
+  {
+    const IR = { hi: hex('#a2a2b0'), l: hex('#737381'), m: hex('#555561'), d: hex('#3b3b46'), dd: hex('#26262e') },
+      FILM = { l: hex('#6e5a48'), m: hex('#3e3028'), d: hex('#241c1a') };
+    const reel = (c) => {
+      ball(c, 2, 2, 21, 21, { hi: IR.l, l: IR.l, m: IR.m, d: IR.m, dd: IR.d });
+      for (const [x, y] of [[5, 5], [14, 5], [5, 14], [14, 14]]) {
+        c.oval(x, y, x + 4, y + 4, FILM.d); // the film, seen through the holes
+        c.row(y + 2, x, x + 4, FILM.m);
+        c.set(x + 1, y + 1, FILM.l);
+      }
+      c.oval(5, 4, 9, 8, FILM.d);
+      c.oval(14, 4, 18, 8, FILM.d);
+      c.oval(5, 15, 9, 19, FILM.d);
+      c.oval(14, 15, 18, 19, FILM.d);
+      c.oval(4, 5, 8, 9, FILM.m);
+      c.oval(15, 5, 19, 9, FILM.m);
+      c.oval(4, 14, 8, 18, FILM.m);
+      c.oval(15, 14, 19, 18, FILM.m);
+      dots(c, '5,6 6,5 16,5 17,6 5,15 16,15', FILM.l);
+      dots(c, '7,8 18,8 7,17 18,17 6,9 17,9', FILM.d);
+      c.oval(8, 8, 15, 15, IR.m); // the hub
+      c.oval(9, 9, 14, 14, IR.l);
+      c.row(9, 10, 13, IR.hi);
+      c.rect(11, 11, 12, 12, IR.dd);
+      dots(c, '11,10 13,12 10,13', IR.d);
+      c.rect(11, 2, 12, 7, IR.m); // the spokes
+      c.rect(11, 16, 12, 21, IR.m);
+      c.rect(2, 11, 7, 12, IR.m);
+      c.rect(16, 11, 21, 12, IR.d);
+      c.col(11, 2, 7, IR.l);
+      c.row(11, 2, 7, IR.l);
+      dots(c, '4,5 5,4 6,3 7,3 3,6 3,7 8,2 9,2', IR.hi); // the rim catches the light
+      dots(c, '19,17 18,18 17,19 16,20 20,16 20,15', IR.dd);
+    };
+    add('film-reel', {
+      res: 3,
+      w: 24,
+      h: 24,
+      need: 'used',
+      u: [42, 24],
+      f(c, used) {
+        if (used) {
+          const top = (x) => 17 + Math.round(1.4 * Math.sin((x - 20) / 2.6)) - (x > 34 ? Math.round(((x - 34) * (x - 34)) / 5) : 0);
+          for (let x = 17; x <= 39; x++) {
+            const y = top(x);
+            c.col(x, y, y + 4, FILM.m);
+            c.set(x, y, FILM.l);
+            c.set(x, y + 4, FILM.d);
+            if (x % 5 < 3) c.col(x, y + 1, y + 2, hex('#8a7a66')); // the frames
+            if (x % 5 === 1) c.set(x, y + 1, hex('#b0a088'));
+            if (x % 2) c.set(x, y + 3, hex('#1a1414')); // the holes
+          }
+        } else {
+          c.rect(18, 19, 21, 21, FILM.m); // the loose end
+          c.row(19, 18, 21, FILM.l);
+          dots(c, '19,20 21,20', hex('#8a7a66'));
+        }
+        reel(c);
+      },
+    });
+  }
+
+  /* ---------- the key of a music box ---------- */
+  {
+    const pal = { h: BRS.hi, l: BRS.l, m: BRS.m, d: BRS.d, k: BRS.dd };
+    add('music-box-key', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'used',
+      u: [16, 28],
+      f(c, used) {
+        if (used) {
+          art(c, 2, 2, [
+            '.....ll.....',
+            '....hlmd....',
+            '....hlmd....',
+            '....hlmd....',
+            '....hlmd....',
+            '....hlmd....',
+            '....hlmd....',
+            '....hlmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '...hlmmdk...',
+            '...hlmmdk...',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '....lmmd....',
+            '...hlmmdk...',
+            '...lmkkmd...',
+            '...lmkkmd...',
+          ], pal);
+          return;
+        }
+        art(c, 2, 2, [
+          '.hll........lll.',
+          'hlmml......lmmmd',
+          'lm.mml....lmm.md',
+          'lm..mml..lmm..md',
+          'lm...mmllmm...md',
+          'lm....mmmm....md',
+          '.lm...lmmd...md.',
+          '..lmmmlmmdmmmd..',
+          '...dddlmmdddk...',
+          '......lmmd......',
+          '.....hlmmdk.....',
+          '.....hlmmdk.....',
+          '......lmmd......',
+          '......lmmd......',
+          '......hmmd......',
+          '......hmmd......',
+          '......lmmd......',
+          '......lmmd......',
+          '......lmmd......',
+          '......lmmd......',
+          '......lmmd......',
+          '.....hlmmdk.....',
+          '.....lmkkmd.....',
+          '.....lmkkmd.....',
+        ], pal);
+      },
+    });
+  }
+
+  /* ---------- the tin soldier ---------- */
+  {
+    const RED = P(hex('#a8322a')),
+      NAVY = P(hex('#2c3654')),
+      FL = P(hex('#c79f7c')),
+      pal = { k: hex('#1e1b24'), K: hex('#3a3644'), y: BRS.l, g: BRS.hi, f: FL.m, F: FL.l, d: FL.d, e: hex('#2a2030'), m: hex('#5a3a2a'), n: STL.d, t: STL.l, T: STL.hi, R: RED.l, r: RED.m, q: RED.d, w: WHT.l, j: NAVY.m, J: NAVY.l, i: NAVY.d, p: hex('#b3342c') };
+    const head = (c, x, y) =>
+      art(c, x, y, ['...pp....', '..kkkkk..', '.kKkkkkk.', '.kKkgkkk.', '.kkkgkkk.', '.yyyyyyy.', 'kkkkkkkk.', '.fFffffd.', '.Feffefd.', '.ffmmmfd.', '..fffdd..'], pal);
+    const BODY = [
+      '....ntnnn.....',
+      '..yRrrwrrqy...',
+      '.RRrwrgrwrqq..',
+      '.RRrrwgwrrqq..',
+      '.Rrrrwgrwrqq..',
+      '.fRwwwwwwwqf..',
+      '...rrrgrrq....',
+      '...jJjj.tn....',
+      '...jJjj.......',
+      '...jJji.......',
+      '...kKkk.......',
+      '..kkkkk.......',
+    ];
+    add('toy-soldier-broken', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'used',
+      u: [18, 27],
+      f(c, used) {
+        if (used) {
+          head(c, 4, 2);
+          art(c, 2, 13, BODY, pal); // mended, on the one leg
+          return;
+        }
+        head(c, 2, 5); // the head stands where it rolled
+        const t = canvas(14, 12);
+        art(t, 0, 0, BODY, pal);
+        for (let y = 0; y < 12; y++) for (let x = 0; x < 14; x++) if (t.get(x, y)) c.set(13 + y, 4 + x, t.get(x, y)); // the rest lies on its back
+        dots(c, '13,9 13,11', STL.hi); // the bright break at the neck
+      },
+    });
+  }
+
+  /* ---------- the doll's head and the doll's eye ---------- */
+  {
+    const HAIR = { h: hex('#7a5238'), H: hex('#4e3224'), k: hex('#2e1e18') },
+      PORC = { W: hex('#efe8da'), w: hex('#ddd3c2'), s: hex('#bfb3a2'), d: hex('#9a8e80') },
+      IRIS = P(hex('#3f6f9c'));
+    add('dolls-head', {
+      res: 3,
+      w: 24,
+      h: 21,
+      need: 'used',
+      f(c, used) {
+        const pal = { ...HAIR, ...PORC, c: hex('#3a3238'), b: hex('#6a4a38'), E: WHT.hi, i: IRIS.m, I: IRIS.l, p: INKY, l: hex('#8a7466'), P: hex('#d0a09a'), r: hex('#a83a36'), R: hex('#c85a50'), n: hex('#b8a898') };
+        art(c, 2, 2, [
+          '.....hhHHHHHhh......',
+          '...hHHHhHHHHHHHh....',
+          '..hHHhHHHHHHhHHHH...',
+          '.hHHwWWwwwwwwwHHHk..',
+          '.HHwWWWwwwcwwwwHHk..',
+          'hHHWWwwwwwwcwwwsHHk.',
+          'hHwbbbbwwwwcbbbbsHk.',
+          'HHwEiIEwwwcwwwwwsHH.',
+          'HHwEipEwwwwcllllsHk.',
+          'hHwwEEwwnwwwcwwssHk.',
+          'hHwPPwwwnnwwwcPPsHk.',
+          '.HHwPwwwwwwwwwPsHk..',
+          '.kHwwwwrRRrwwwssHk..',
+          '..kwwwwwrrwwwssk....',
+          '...swwwwwwwwssd.....',
+          '.....sswwwssd.......',
+          '......swcccd........',
+        ], pal);
+        if (used) {
+          art(c, 13, 9, ['bbbb', 'EiIE', 'EipE', '.EE.'], { ...pal, i: BLD.l, I: BLD.hi }); // the other eye, open
+          art(c, 5, 9, ['EiIE', 'EipE'], { ...pal, i: BLD.l, I: BLD.hi });
+          dots(c, '13,8 14,8 15,8 16,8', pal.w);
+          dots(c, '13,9 14,9 15,9 16,9', pal.b);
+          dots(c, '14,12 15,12', pal.E);
+        }
+      },
+    });
+    const eye = (c, ix, iy, look) => {
+      ball(c, 2, 2, 21, 21, { hi: WHT.hi, l: WHT.hi, m: WHT.l, d: WHT.m, dd: WHT.d });
+      c.oval(ix, iy, ix + 9, iy + 9, IRIS.d);
+      c.oval(ix + 1, iy + 1, ix + 8, iy + 8, IRIS.m);
+      for (let a = 0; a < 8; a++) c.set(ix + 4.5 + 3.4 * Math.cos(a * 0.785 + 0.4), iy + 4.5 + 3.4 * Math.sin(a * 0.785 + 0.4), IRIS.l); // the spokes of the iris
+      c.oval(ix + 3, iy + 3, ix + 6, iy + 6, INKY);
+      c.rect(ix + 2, iy + 2, ix + 3, iy + 3, WHT.hi); // the glint
+      c.set(ix + 6, iy + 7, IRIS.hi);
+      if (look) {
+        path(c, [[18, 5], [17, 6], [16, 6], [15, 7]], hex('#b86a64')); // little veins
+        path(c, [[19, 9], [18, 9], [17, 10]], hex('#b86a64'));
+        dots(c, '14,4 13,5', hex('#c8908a'));
+      } else {
+        path(c, [[4, 15], [5, 15], [6, 14], [7, 14]], hex('#b86a64'));
+        path(c, [[8, 19], [8, 18], [9, 17]], hex('#b86a64'));
+        dots(c, '5,12 6,17', hex('#c8908a'));
+      }
+    };
+    add('dolls-eye', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        if (used) eye(c, 4, 9, true);
+        else eye(c, 9, 4, false);
       },
     });
   }

@@ -3,7 +3,7 @@
  * Writing and print are rows of specks, never letters. */
 module.exports = (kit) => {
   const { add, done } = require('./_kit.js')(kit);
-  const { C, hex, mix, blend, dark, lite, canvas, rnd } = kit;
+  const { C, hex, canvas, rnd } = kit;
   const K = C.K;
 
   /* ---------- helpers ---------- */
@@ -27,18 +27,6 @@ module.exports = (kit) => {
             dk = !out(x + 1, y + 1) || inn(x - 1, y - 1);
           c.set(x, y, li && !dk ? p.l : dk && !li ? p.d : p.m);
         }
-  };
-  /** Draw a thing on a canvas of its own and turn it by deg (clockwise) about its middle, the middle put on cx, cy of c. */
-  const tilted = (c, w, h, draw, deg, cx, cy) => {
-    const t = canvas(w, h),
-      co = Math.cos((deg * Math.PI) / 180),
-      si = Math.sin((deg * Math.PI) / 180);
-    draw(t);
-    for (let Y = 0; Y < c.h; Y++)
-      for (let X = 0; X < c.w; X++) {
-        const p = t.get(Math.round(w / 2 - 0.5 + (X - cx) * co + (Y - cy) * si), Math.round(h / 2 - 0.5 - (X - cx) * si + (Y - cy) * co));
-        if (p) c.set(X, Y, p);
-      }
   };
   /** A line of writing: little words of 1 to 3 specks with gaps between. */
   const print = (c, x0, x1, y, seed, col) => {
@@ -65,9 +53,8 @@ module.exports = (kit) => {
   /** Cut a ragged edge: the right side of rows y0…, each row loses n[i] pixels counted from x1 leftwards. */
   const tearR = (c, x1, y0, n) => n.forEach((k, i) => k > 0 && c.clearRect(x1 - k + 1, y0 + i, x1, y0 + i));
   const tearL = (c, x0, y0, n) => n.forEach((k, i) => k > 0 && c.clearRect(x0, y0 + i, x0 + k - 1, y0 + i));
-  /** …and the bottom of columns x0…, each column loses n[i] pixels counted from y1 upwards; the top likewise. */
+  /** …and the bottom of columns x0…, each column loses n[i] pixels counted from y1 upwards. */
   const tearB = (c, x0, y1, n) => n.forEach((k, i) => k > 0 && c.clearRect(x0 + i, y1 - k + 1, x0 + i, y1));
-  const tearT = (c, x0, y0, n) => n.forEach((k, i) => k > 0 && c.clearRect(x0 + i, y0, x0 + i, y0 + k - 1));
 
   const IRON = pal('#9a9ca6', '#6e6f7c', '#4e4e5a', '#383842', '#26262e'),
     STEEL = pal('#dcdfe4', '#b4b8c0', '#8b8e98', '#62656f', '#44464e'),
@@ -774,17 +761,18 @@ module.exports = (kit) => {
 
   /* ---------- a diary, photographs, plans ---------- */
   {
-    const PL = pal('#8f72a6', '#6d5186', '#523a66', '#3b2a4c', '#281c34'),
+    const PL = pal('#a06068', '#7c3e48', '#5e2a34', '#441c26', '#2e1219'),
       SEP = pal('#d2be94', '#aa926a', '#86704e', '#5e4c36', '#3a2e22'),
       MOUNT = hex('#dcd6c4');
     /** A splash of blood about x, y: a blot, a run, a few drops. */
-    const splash = (c, x, y) => {
-      c.oval(x - 3, y - 2, x + 2, y + 2, BLOOD.m);
-      c.oval(x - 2, y - 1, x, y + 1, BLOOD.d);
-      dots(c, `${x - 3},${y - 2} ${x + 3},${y + 1} ${x - 1},${y + 3} ${x - 1},${y + 4} ${x + 2},${y + 3}`, BLOOD.m);
-      dots(c, `${x + 4},${y - 2} ${x - 5},${y + 2} ${x + 5},${y + 3} ${x - 1},${y + 5}`, BLOOD.l);
-      dots(c, `${x + 1},${y - 2} ${x + 2},${y - 1}`, BLOOD.hi);
+    const splash = (c, x, y, p = BLOOD) => {
+      c.oval(x - 3, y - 2, x + 2, y + 2, p.m);
+      c.oval(x - 2, y - 1, x, y + 1, p.d);
+      dots(c, `${x - 3},${y - 2} ${x + 3},${y + 1} ${x - 1},${y + 3} ${x - 1},${y + 4} ${x + 2},${y + 3}`, p.m);
+      dots(c, `${x + 4},${y - 2} ${x - 5},${y + 2} ${x + 5},${y + 3} ${x - 1},${y + 5}`, p.l);
+      dots(c, `${x + 1},${y - 2} ${x + 2},${y - 1}`, p.hi);
     };
+    const WET = { hi: hex('#e0584a'), l: BLOOD.hi, m: BLOOD.l, d: BLOOD.m }; // blood on dark leather has to be brighter to show
     add('diary-bloodstained', {
       res: 3,
       w: 27,
@@ -823,9 +811,9 @@ module.exports = (kit) => {
           c.rect(19, 12, 20, 12, K);
           c.row(6, 10, 17, GOLD.d); // what is left of the gilt word
           dots(c, '10,6 12,6 13,6 16,6', GOLD.l);
-          splash(c, 11, 13);
-          dots(c, '8,17 9,18 14,18 6,9', BLOOD.d);
-          c.col(12, 16, 18, BLOOD.m); // it ran
+          splash(c, 11, 13, WET);
+          dots(c, '8,17 9,18 14,18 6,9', WET.m);
+          c.col(12, 16, 18, WET.m); // it ran
           return;
         }
         c.rect(2, 3, 36, b, PL.m); // open at the last entry
@@ -1431,12 +1419,12 @@ module.exports = (kit) => {
       }
     };
     const face = (i, j, rim) => {
-      if (rim) return SEP.dd;
+      if (rim) return SEP.d;
       if (j <= 3 && Math.abs(i - 6) <= 2) return SEP.dd; // hair
       if (j <= 6 && Math.abs(i - 6) <= (j === 6 ? 0 : 1)) return j === 5 && i !== 6 ? SEP.l : SEP.hi; // a face
       if (j === 4 && Math.abs(i - 6) === 2) return SEP.dd;
-      if (j >= 7 && Math.abs(i - 6) <= j - 5) return i === 6 && j < 9 ? SEP.hi : SEP.dd; // dark shoulders, a white collar
-      return SEP.m;
+      if (j >= 7 && Math.abs(i - 6) <= j - 5) return i === 6 && j === 7 ? SEP.hi : SEP.dd; // dark shoulders, a white throat
+      return SEP.l;
     };
     const CURL = '5,3 6,2 7,2 8,3 8,4 7,5 6,5 5,6 4,7 4,8 5,9 6,9 7,8 8,7'.split(' ');
     const lock = (i, j, rim) => {
@@ -1658,42 +1646,42 @@ module.exports = (kit) => {
       f(c, used) {
         const p = IRON,
           b = c.h - 3;
-        for (let a = -1.25; a <= 1.25; a += 0.05) c.set(10 + Math.sin(a) * 7.2, 9.5 - Math.cos(a) * 7.5, p.l); // the carrying handle
-        c.rect(8, 3, 12, 5, p.m); // the cap and its vents
-        c.row(3, 8, 12, p.l);
-        c.row(5, 7, 13, p.d);
-        dots(c, '9,4 11,4', p.dd);
-        c.row(2, 9, 11, p.l);
-        for (const x of [3, 16]) {
-          c.col(x, 7, b - 4, p.l); // the side tubes
-          c.col(x + 1, 7, b - 4, p.d);
-        }
-        c.row(6, 3, 17, p.m);
-        c.row(6, 3, 9, p.l);
-        c.oval(6, 6, 14, 16, used ? C.flame : C.glass); // the globe
-        c.oval(7, 7, 13, 15, used ? C.flameLight : hex('#46626c'));
+        ring(c, 8, 2, 12, 6, 1, p); // the ring it is carried by
+        c.set(9, 2, p.hi);
+        c.rect(8, 6, 12, 7, p.m); // the cap and its vents
+        c.row(6, 8, 12, p.l);
+        dots(c, '9,7 11,7', p.dd);
+        c.row(8, 7, 13, p.d); // its skirt
+        c.row(8, 7, 9, p.l);
+        c.oval(5, 8, 15, 17, used ? C.flame : C.glass); // the globe
+        c.oval(6, 9, 14, 16, used ? C.flameLight : hex('#46626c'));
         if (used) {
-          c.oval(8, 8, 12, 15, C.glow); // turned up
-          art(c, 9, 9, ['.w.', '.w.', 'www', 'www', 'yww', '.y.'], { w: CORE, y: C.flameLight });
-          dots(c, '7,8 7,9', CORE);
+          c.oval(7, 9, 13, 16, C.glow); // turned up
+          art(c, 9, 10, ['.w.', '.w.', 'www', 'www', 'yww', '.y.'], { w: CORE, y: C.flameLight });
+          dots(c, '6,11 7,10', CORE);
         } else {
-          c.oval(8, 10, 12, 15, hex('#6a7a6c')); // turned low: hardly a glow
-          art(c, 9, 11, ['.y.', '.y.', 'oyo', '.o.'], { y: C.flameLight, o: C.flame });
-          dots(c, '7,8 7,9 8,7', C.glassLight);
+          c.oval(8, 11, 12, 16, hex('#6a7a6c')); // turned low: hardly a glow
+          art(c, 9, 12, ['.y.', '.y.', 'oyo', '.o.'], { y: C.flameLight, o: C.flame });
+          dots(c, '6,11 7,10 7,11', C.glassLight);
         }
-        c.row(11, 5, 15, p.d); // the guard wire
-        c.set(5, 11, p.l);
-        c.rect(7, 16, 13, 16, BRASS.m); // the burner
-        c.row(16, 7, 9, BRASS.hi);
-        c.rect(3, b - 4, 17, b, p.m); // the tank
-        c.rect(4, b - 5, 16, b - 5, p.l);
-        c.row(b - 4, 3, 17, p.l);
-        c.row(b - 3, 4, 9, p.hi);
-        c.row(b - 1, 3, 17, p.d);
-        c.row(b, 3, 17, p.dd);
-        c.rect(18, b - 6, 18, b - 5, BRASS.l); // the wick wheel
-        c.rect(17, b - 6, 17, b - 5, BRASS.d);
-        dots(c, `14,${b - 5} 15,${b - 5}`, BRASS.m); // the filler cap
+        c.row(14, 5, 15, p.d); // the wire guard
+        c.set(5, 14, p.l);
+        c.set(6, 14, p.l);
+        c.set(10, 14, used ? CORE : C.flame);
+        c.rect(7, 17, 13, 17, BRASS.m); // the burner
+        c.row(17, 7, 9, BRASS.hi);
+        c.set(13, 17, BRASS.dd);
+        c.rect(4, b - 3, 16, b, p.m); // the tank
+        c.row(b - 3, 5, 15, p.l);
+        c.row(b - 2, 5, 10, p.hi);
+        c.col(4, b - 2, b - 1, p.l);
+        c.row(b - 1, 5, 16, p.d);
+        c.row(b, 4, 16, p.dd);
+        c.clear(4, b - 3);
+        c.clear(16, b - 3);
+        c.rect(14, 17, 15, 17, BRASS.l); // the wick wheel
+        c.set(16, 17, BRASS.d);
+        dots(c, `13,${b - 2} 14,${b - 2}`, BRASS.m); // the filler cap
         dots(c, `12,${b - 2} 6,${b - 1}`, RUST.m);
       },
     });
