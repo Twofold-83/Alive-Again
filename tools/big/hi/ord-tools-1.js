@@ -820,6 +820,333 @@ module.exports = (kit) => {
     });
   }
 
+  {
+    const OCT = [BOX, ROSE, BEECH, BOX, ROSE, BEECH, BOX];
+    /* a gouge leaning: from its foot fx, fy up to its top tx, ty; the top five rows are the eight-sided handle */
+    const lean = (c, fx, fy, tx, ty, p) => {
+      for (let y = ty; y <= fy; y++) {
+        const x = Math.round(tx + ((fx - tx) * (y - ty)) / (fy - ty)),
+          wood = y < ty + 5;
+        c.set(x, y, wood ? (y === ty ? p.hi : p.l) : STEEL.l);
+        c.set(x + 1, y, wood ? (y === ty + 4 ? BRASS.m : p.d) : STEEL.d);
+        if (y === ty + 4) c.set(x, y, BRASS.l);
+      }
+    };
+    const tray = (c, x, y, w) => {
+      c.rect(x, y, x + w - 1, y + 5, hex('#7a5a3c'));
+      c.row(y, x, x + w - 1, hex('#a07c54'));
+      c.row(y + 1, x + 1, x + w - 2, hex('#4a3424')); // the dark inside under the rim
+      c.row(y + 5, x, x + w - 1, hex('#4e3826'));
+      c.col(x, y, y + 5, hex('#8e6c48'));
+      c.col(x + w - 1, y, y + 5, hex('#5e4430'));
+      for (let i = x + 3; i < x + w - 2; i += 4) c.set(i, y + 3, hex('#5e4430'));
+      dots(c, `${x + 1},${y + 1} ${x + 2},${y + 1} ${x + w - 2},${y + 1} ${x + w - 3},${y}`, PINE.hi); // shavings in the corners
+    };
+    /* one gouge lifted, edge up, a shaving on its tip */
+    const lifted = (c, x, y) => {
+      curl(c, x - 1, y, false);
+      c.rect(x, y + 3, x + 2, y + 4, STEEL.hi); // the curved edge
+      c.set(x + 1, y + 4, STEEL.d);
+      vbar(c, x, x + 1, y + 5, y + 7, STEEL);
+      c.row(y + 8, x, x + 1, BRASS.l);
+      vbar(c, x - 1, x + 2, y + 9, y + 12, BOX);
+      c.row(y + 12, x - 1, x + 2, BOX.dd);
+    };
+    add('carving-gouges-tray', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [30, 36],
+      su: [18, 36],
+      f(c, used) {
+        const y = c.h - 16;
+        for (let i = 0; i < 7; i++) if (!(used && i === 3)) lean(c, 5 + i * 3, y + 8, 2 + i * 4, y + (i % 2), OCT[i]);
+        tray(c, 2, y + 8, 26);
+        if (used) lifted(c, 14, 2);
+      },
+      s(c, used) {
+        const y = c.h - 16;
+        lean(c, 6, y + 8, 5, y, OCT[0]);
+        if (!used) lean(c, 9, y + 8, 8, y + 2, OCT[1]);
+        lean(c, 11, y + 8, 11, y + 1, OCT[2]);
+        tray(c, 3, y + 8, 12);
+        if (used) lifted(c, 8, 2);
+      },
+    });
+  }
+
+  {
+    /* a turned handle standing on its tang: 4 x 8 */
+    const grip = (t, x, y) => art(t, x, y, ['.aA.', 'aAao', 'aaoO', 'aaoO', 'aooO', '.oO.', '.Gq.', '.sz.']);
+    /* the drawknife, 32 x 11 */
+    const flat = (t, x = 0, y = 0) => {
+      grip(t, x, y);
+      grip(t, x + 28, y);
+      t.rect(x + 1, y + 8, x + 30, y + 9, STEEL.m); // the back
+      t.row(y + 8, x + 1, x + 30, STEEL.d);
+      for (const i of [4, 5, 9, 14, 15, 16, 21, 25, 26]) t.set(x + i, y + 8, C.rust);
+      dots(t, `${x + 10},${y + 8} ${x + 22},${y + 8}`, hex('#a8623a'));
+      t.row(y + 9, x + 1, x + 30, STEEL.l);
+      t.row(y + 10, x + 2, x + 29, STEEL.hi); // the edge
+      t.set(x + 30, y + 9, STEEL.d);
+    };
+    const BARK = P(hex('#5e4632'));
+    add('drawknife-two-handled', {
+      res: 3,
+      w: 36,
+      h: 15,
+      need: 'side used sideUsed',
+      sh: 9,
+      u: [48, 36],
+      su: [42, 27],
+      f(c, used) {
+        if (!used) return flat(c, 2, 2);
+        hbar(c, 8, 39, 31, 33, P(hex('#7a5c40'))); // the shaving horse
+        c.oval(16, 16, 31, 31, BARK.m); // the log, end-on
+        c.oval(17, 17, 30, 30, PINE.m);
+        c.oval(19, 19, 28, 28, PINE.l);
+        c.oval(21, 21, 26, 26, PINE.m);
+        c.rect(23, 23, 24, 24, PINE.d);
+        c.rect(18, 16, 29, 17, PINE.hi); // shaved flat on top
+        flat(c, 8, 7);
+        art(c, 21, 2, ['..MPP.', '.M...P', '.P.MP.', '.P.P.P', '.P..P.', '..PPn.', '..Pn..', '.MPn..', '.MP...', '..MP..', '..MPn.', '...Pn.', '...Pn.', '..MPn.'], L); // a long ribbon of wood
+      },
+      s(c, used) {
+        if (!used) {
+          c.rect(5, 4, 30, 5, STEEL.m); // from above: a thin line with two knobs
+          c.row(4, 5, 30, STEEL.d);
+          dots(c, '9,4 10,4 17,4 24,4 25,4', C.rust);
+          c.row(5, 5, 30, STEEL.hi);
+          for (const x of [2, 30]) {
+            c.oval(x, 2, x + 3, 6, ROSE.m);
+            dots(c, `${x + 1},3 ${x + 1},4`, ROSE.hi);
+            dots(c, `${x + 3},5 ${x + 2},6`, ROSE.dd);
+          }
+          return;
+        }
+        c.rect(2, 15, 39, 24, BARK.m); // the log, lengthwise
+        c.row(24, 2, 39, BARK.dd);
+        c.speckle(2, 17, 39, 23, BARK.d, 5, 3);
+        c.speckle(2, 17, 39, 23, BARK.l, 11, 6);
+        c.rect(2, 14, 39, 15, PINE.l);
+        c.row(14, 2, 21, PINE.hi);
+        c.row(14, 22, 39, PINE.m); // not yet shaved
+        c.rect(22, 13, 39, 13, BARK.l);
+        c.oval(2, 14, 5, 24, PINE.m);
+        place(c, 4, 8, (t) => grip(t, 0, 0), 55, 1.5, 7.5, 21, 13); // one handle, the blade end-on under it
+        c.rect(20, 12, 22, 13, STEEL.hi);
+        art(c, 12, 2, ['..MPP...', '.M...P..', 'M..MP.P.', 'P.P..P.P', 'P..PP..P', '.P....P.', '..PPPP.P', '.......P', '......MP', '.....MPn', '....MPn.', '.....Pn.'], L);
+      },
+    });
+  }
+
+  {
+    const pal = { ...L, k: BLACK.m, K: BLACK.dd, i: BLACK.l, I: IRON.l, U: IRON.hi };
+    /* the spokeshave, 23 x 7 */
+    const flat = (t, x = 0, y = 0) =>
+      art(t, x, y, ['........kUIIIIk........', '........IsSSSSzk.......', '.kUIk..kIsSGgSzkk.kUIk.', 'kIiiiUIIisSSSSziIIIiiik', 'kiiikkkkkzzzzzzkkkkkiiK', '.kKK...kiWWWWWWkK..kKK.', '........kkkkkkkK.......'], pal);
+    const end = (c, x, y) => art(c, x, y, ['...kUIk....', '..kIsSzk...', '.kUIiiiik..', '.IiiiiikK..', '.kiikkkK...', '..kWWSK....'], pal);
+    add('spokeshave-iron', {
+      res: 3,
+      w: 27,
+      h: 11,
+      need: 'side used sideUsed',
+      sw: 15,
+      sh: 10,
+      u: [39, 27],
+      su: [36, 24],
+      f(c, used) {
+        if (!used) return flat(c, 2, 2);
+        hbar(c, 9, 29, 22, 24, P(hex('#7a5c40'))); // the horse
+        c.oval(15, 14, 23, 22, PINE.m); // the chair leg, end-on
+        c.oval(16, 15, 21, 20, PINE.l);
+        c.oval(18, 17, 20, 19, PINE.m);
+        dots(c, '17,16 18,16', PINE.hi);
+        dots(c, '21,21 22,20 20,22', PINE.dd);
+        flat(c, 8, 8);
+        curl(c, 17, 2, true);
+      },
+      s(c, used) {
+        if (!used) return end(c, 2, 2);
+        c.rect(2, 13, 33, 18, PINE.m); // the leg, lengthwise: turned, tapering
+        c.row(13, 2, 33, PINE.hi);
+        c.row(14, 2, 33, PINE.l);
+        c.row(18, 2, 33, PINE.dd);
+        c.row(17, 2, 33, PINE.d);
+        c.clearRect(24, 13, 33, 13);
+        c.clearRect(24, 18, 33, 18);
+        c.row(14, 24, 33, PINE.hi);
+        c.row(17, 24, 33, PINE.dd);
+        c.rect(6, 12, 8, 19, PINE.m); // a turned ring
+        c.col(6, 12, 19, PINE.l);
+        c.col(8, 12, 19, PINE.d);
+        hbar(c, 2, 5, 19, 21, IRON); // held in a vice
+        end(c, 13, 7);
+        curl(c, 21, 5, true);
+      },
+      after(c, view, used) {
+        if (used) dots(c, view === 'used' ? '11,5 27,4 29,6' : '10,10 28,9 30,11', DUST);
+      },
+    });
+  }
+
+  {
+    const CLUB = { hi: hex('#b89a6e'), l: hex('#a08258'), m: hex('#866a46'), d: hex('#664e34'), dd: hex('#4a3826') };
+    /* the club standing on its head: 7 x 18 */
+    const club = (t, x = 0, y = 0) => {
+      vbar(t, x + 2, x + 4, y, y + 8, CLUB);
+      t.row(y, x + 2, x + 4, CLUB.hi);
+      t.rect(x, y + 8, x + 6, y + 17, CLUB.m);
+      t.col(x, y + 9, y + 16, CLUB.hi);
+      t.col(x + 1, y + 8, y + 17, CLUB.l);
+      t.col(x + 5, y + 8, y + 17, CLUB.d);
+      t.col(x + 6, y + 9, y + 16, CLUB.dd);
+      dots(t, `${x + 3},${y + 10} ${x + 2},${y + 13} ${x + 4},${y + 14} ${x + 3},${y + 16} ${x + 5},${y + 11}`, CLUB.dd); // battered
+      dots(t, `${x + 2},${y + 11} ${x + 4},${y + 12}`, CLUB.d);
+      t.row(y + 17, x + 1, x + 5, CLUB.dd);
+    };
+    /* the froe: its blade lying on its edge, bl long, the handle up through the eye at the left */
+    const froe = (c, x, y, bl, hh) => {
+      c.rect(x, y, x + bl - 1, y + 3, IRON.m);
+      c.row(y, x, x + bl - 1, IRON.l);
+      c.row(y + 3, x + 3, x + bl - 1, STEEL.l); // the edge
+      c.row(y + 2, x + 3, x + bl - 1, IRON.d);
+      dots(c, `${x + 7},${y + 1} ${x + 12},${y} ${x + 15},${y + 1}`, C.rust);
+      vbar(c, x, x + 2, y - hh, y - 1, GREY); // the handle
+      c.row(y - hh, x, x + 2, GREY.hi);
+      c.rect(x, y, x + 2, y + 3, IRON.l); // the eye
+      c.col(x, y, y + 3, IRON.hi);
+      c.col(x + 3, y, y + 3, IRON.dd);
+    };
+    const log = (c, x0, x1, y0, split) => {
+      const b = c.h - 3;
+      c.rect(x0, y0, x1, b, PINE.m);
+      c.col(x0, y0, b, hex('#5e4632'));
+      c.col(x0 + 1, y0, b, hex('#7a5c40'));
+      c.col(x1, y0, b, hex('#4a3626'));
+      c.row(y0, x0 + 1, x1 - 1, PINE.hi);
+      for (let x = x0 + 4; x < x1 - 1; x += 3) c.col(x, y0 + 2 + (x % 5), b - 1 - (x % 4), PINE.d);
+      c.row(b, x0, x1, PINE.dd);
+      c.col(split, y0, b - 6, hex('#33241a')); // the split running down
+      c.col(split + 1, y0, y0 + 7, hex('#33241a'));
+      c.col(split + 2, y0, y0 + 3, hex('#33241a'));
+      c.col(split + 3, y0 + 1, b - 8, PINE.hi);
+    };
+    add('froe-and-club', {
+      res: 3,
+      w: 30,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [42, 42],
+      su: [30, 39],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          froe(c, 2, b - 3, 20, 14);
+          place(c, 7, 18, club, 24, 3, 17, 23, b);
+          return;
+        }
+        log(c, 9, 29, 21, 20);
+        froe(c, 4, 18, 24, 14);
+        place(c, 7, 18, club, -118, 3, 17, 24, 17);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          vbar(c, 3, 5, 4, b - 4, GREY); // the blade edge-on: a wedge under the handle
+          c.row(4, 3, 5, GREY.hi);
+          c.rect(3, b - 3, 5, b - 1, IRON.m);
+          c.col(3, b - 3, b - 1, IRON.hi);
+          c.rect(4, b, 4, b, STEEL.l);
+          club(c, 9, b - 17);
+          return;
+        }
+        log(c, 6, 23, 19, 13);
+        c.oval(15, 7, 22, 14, CLUB.m); // the club coming down, end-on
+        c.oval(16, 8, 19, 11, CLUB.l);
+        dots(c, '20,13 21,12 21,11', CLUB.dd);
+        dots(c, '18,10 19,12', CLUB.d);
+        vbar(c, 12, 14, 2, 14, GREY);
+        c.row(2, 12, 14, GREY.hi);
+        c.rect(12, 15, 14, 18, IRON.m);
+        c.col(12, 15, 18, IRON.hi);
+        c.rect(13, 19, 13, 21, STEEL.l);
+      },
+      after(c, view, used) {
+        if (view === 'used') {
+          dots(c, '30,12 32,14 31,17 27,7', MOVE);
+          dots(c, '19,15 28,19', DUST);
+        } else if (view === 'sideUsed') dots(c, '24,9 25,12 10,16 17,16', MOVE);
+      },
+    });
+  }
+
+  {
+    const WAX = { hi: hex('#e6cc6a'), l: hex('#d2b450'), m: hex('#b8963a'), d: hex('#8e7028'), dd: hex('#665018') };
+    const pal = { ...L, y: WAX.l, Y: WAX.hi, w: WAX.m, u: WAX.d, c: WAX.dd };
+    /* the awl lying flat, point to the left: 13 x 6 */
+    const awl = (t, x = 0, y = 0) => art(t, x, y, ['.........aA..', '.......GaAAao', 'WSSsssSgaaaoO', '.zzzzzzqaoooO', '.......qoooOQ', '.........oO..'], pal);
+    const spool = (c, x, y) =>
+      art(c, x, y, ['.DBBBBv.', 'DBbbbbvV', '.YyywwW.'.replace('W', 'u'), '.yYywwu.', '.Yywywu.', '.yYywuu.', '.Yywwwu.', '.yywuwc.', 'DBbbbbvV', '.vvvvvV.'], pal);
+    const strap = (c, x0, x1, y0, y1) => {
+      c.rect(x0, y0, x1, y1, LEATHER.m);
+      c.row(y0, x0, x1, LEATHER.hi);
+      c.row(y0 + 1, x0, x1, LEATHER.l);
+      c.row(y1, x0, x1, LEATHER.dd);
+      c.row(y1 - 1, x0, x1, LEATHER.d);
+    };
+    add('leather-awl-and-thread', {
+      res: 4,
+      w: 27,
+      h: 16,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [40, 32],
+      su: [24, 28],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          awl(c, 2, b - 5);
+          spool(c, 17, b - 9);
+          dots(c, '16,13 15,13 15,12', WAX.l); // the loose end
+          return;
+        }
+        strap(c, 2, 37, 20, 27);
+        for (let x = 5; x <= 16; x += 4) c.rect(x, 23, x + 2, 23, WAX.l); // the stitches done
+        for (let x = 22; x <= 34; x += 4) c.set(x, 23, LEATHER.dd); // holes to come
+        place(c, 13, 6, awl, -52, 0, 2.5, 19, 24);
+        c.line(17, 23, 12, 14, WAX.l); // the thread drawn through
+        c.line(12, 14, 6, 10, WAX.l);
+        c.line(6, 10, 3, 12, WAX.m);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.oval(2, b - 6, 8, b, ROSE.m); // the awl end-on
+          c.oval(3, b - 5, 6, b - 2, ROSE.l);
+          dots(c, `4,${b - 4}`, ROSE.hi);
+          dots(c, `7,${b - 1} 6,${b} 8,${b - 2}`, ROSE.dd);
+          c.oval(12, b - 8, 20, b, hex('#94744e')); // the spool from above
+          c.oval(13, b - 7, 19, b - 1, WAX.l);
+          c.oval(13, b - 7, 17, b - 3, WAX.hi);
+          c.oval(14, b - 6, 18, b - 2, WAX.m);
+          c.oval(15, b - 5, 17, b - 3, BEECH.m);
+          c.set(16, b - 4, BEECH.dd);
+          dots(c, `18,${b - 1} 19,${b - 2} 17,${b}`, WAX.dd);
+          return;
+        }
+        strap(c, 2, 21, 15, 18);
+        place(c, 13, 6, awl, -90, 6, 2.5, 12, 14);
+        c.line(11, 19, 7, 24, WAX.l); // the thread hanging through
+        c.line(7, 24, 5, 21, WAX.l);
+        c.col(5, 19, 21, WAX.m);
+      },
+    });
+  }
+
   /*NEXT*/
   return done();
 };
