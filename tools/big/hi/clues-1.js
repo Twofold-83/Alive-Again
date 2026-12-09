@@ -1146,5 +1146,259 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- tickets, coins, rings ---------- */
+  {
+    const TK = pal('#e6dab6', '#d4c69a', '#bcae80', '#988c64', '#746a4a'),
+      TR = pal('#d8695a', '#b83c32', '#96281f', '#6e1c18', '#4c1210'),
+      CREAM = hex('#e2d6b0');
+    add('ticket-train', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'used',
+      f(c, used) {
+        sheet(c, 2, 2, 24, 12, TK);
+        c.rect(19, 3, 21, 11, TR.m); // the band of its class
+        c.col(19, 3, 11, TR.l);
+        c.col(21, 3, 11, TR.d);
+        for (let y = 3; y <= 11; y += 2) c.set(7, y, TK.d); // the half that is kept
+        c.row(4, 9, 16, INK); // where to
+        c.row(5, 9, 16, INK);
+        dots(c, '11,4 11,5 14,5 14,4', TK.l);
+        print(c, 9, 17, 7, 5, FADE);
+        print(c, 9, 15, 9, 2, FADE);
+        dots(c, '9,11 10,11 12,11 13,11 14,11', TR.m); // its number
+        dots(c, '4,5 5,5 4,7 5,8 4,10', FADE);
+        dots(c, '23,4 23,6 23,9', TK.d);
+        for (const [x, y] of [[2, 2], [24, 2], [2, 12], [24, 12]]) c.clear(x, y); // prettier-ignore
+        dots(c, '3,11 4,11 22,3', TK.d); // thumbed
+        if (used) {
+          c.clearRect(12, 8, 13, 9); // punched by the guard
+          c.clear(14, 8);
+          c.clear(11, 9);
+          dots(c, '11,8 12,7 13,7', TK.hi);
+          c.clearRect(5, 2, 6, 3); // and nicked at the gate
+          c.clear(7, 2);
+        }
+      },
+    });
+    add('ticket-carnival', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'used',
+      u: [18, 15],
+      f(c, used) {
+        c.rect(2, 2, 24, 12, TR.m);
+        c.row(2, 2, 24, TR.l);
+        c.row(12, 2, 24, TR.dd);
+        c.col(24, 3, 11, TR.d);
+        c.frame(4, 4, 22, 10, CREAM); // a cream line round it
+        dots(c, '4,4 22,4 4,10 22,10', TR.m);
+        for (let y = 5; y <= 9; y += 2) c.set(10, y, TR.dd); // the stub's perforation
+        c.set(10, 4, TR.dd);
+        c.set(10, 10, TR.dd);
+        art(c, 13, 5, ['..c..', 'ccccc', '.ccc.', 'c.c.c', '.....'], { c: CREAM }); // a star
+        dots(c, '19,6 20,6 19,8 20,8 21,8 18,7', CREAM); // admit one
+        dots(c, '6,6 7,6 8,6 6,8 7,8', CREAM); // its number, twice
+        dots(c, '15,7', TR.l);
+        for (const y of [3, 6, 9]) {
+          c.clear(2, y); // scalloped ends
+          c.clear(2, y + 1);
+          c.clear(24, y);
+          c.clear(24, y + 1);
+        }
+        dots(c, '12,11 16,3 20,11', TR.d);
+        c.speckle(3, 3, 23, 11, TR.l, 16, 6); // faded
+        if (used) {
+          c.clearRect(11, 0, 26, 14); // torn off at the gate: the stub is yours
+          tearR(c, 10, 2, [0, 1, 0, 0, 1, 2, 1, 0, 0, 1, 0]);
+          edge(c, 8, 2, 11, 12, [TR.hi]);
+        }
+      },
+    });
+
+    /** A design standing proud of a coin: 'l' and 'h' are metal, and each casts a shadow to the lower right. */
+    const relief = (c, x, y, rows, p) => {
+      const on = (i, j) => rows[j] && rows[j][i] && rows[j][i] !== '.';
+      rows.forEach((r, j) =>
+        [...r].forEach((ch, i) => {
+          if (on(i, j)) c.set(x + i, y + j, ch === 'h' ? p.hi : ch === 'k' ? p.dd : p.l);
+          else if (on(i - 1, j - 1) || on(i - 1, j)) c.set(x + i, y + j, p.dd);
+        }),
+      );
+    };
+    const coin = (c, x0, y0, x1, y1, p, t = 2) => {
+      disc(c, x0, y0, x1, y1, p, t);
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++)
+          if (inOval(x, y, x0 + t, y0 + t, x1 - t, y1 - t)) {
+            const li = !inOval(x - 1, y - 1, x0 + t, y0 + t, x1 - t, y1 - t), // the field sunk inside the rim
+              dk = !inOval(x + 1, y + 1, x0 + t, y0 + t, x1 - t, y1 - t);
+            c.set(x, y, li ? p.dd : dk ? p.m : p.d);
+          }
+    };
+    const CO = pal('#dcc474', '#b89c48', '#94783a', '#6a5428', '#46381c'),
+      VERD = hex('#6f7a50');
+    add('coin-old', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        coin(c, 2, 2, 21, 21, CO);
+        if (!used)
+          relief(
+            c,
+            6,
+            4,
+            ['...h.h.h....', '...hlhlh....', '...lllll....', '..lllllll...', '..llllllll..', '.lllkklllll.', '.lllkkllll..', '.llllllll...', '.lllllllk...', '..lllllll...', '..llllll....', '...llll.....', '..llllll....', '.lllllllll..', 'lllllllllll.'],
+            CO,
+          ); // a king nobody remembers, crowned, one great eye
+        else
+          relief(
+            c,
+            5,
+            4,
+            ['..l..l..l..l..', '...l.l..l.l...', 'l...ll..ll...l', '.l...llll...l.', '..ll..ll..ll..', '....l.ll.l....', '.....llll.....', '......ll......', '......ll......', '......ll......', '.....llll.....', '...llllllll...', '..l..l..l..l..', '.l...l..l...l.'],
+            CO,
+          ); // the other face: a bare tree and its roots
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8 + 0.2;
+          if (i % 4 !== (used ? 1 : 3)) c.set(Math.round(11.5 + Math.sin(a) * 7.2), Math.round(11.5 - Math.cos(a) * 7.2), i % 2 ? CO.d : CO.l); // what is left of the words round it
+        }
+        c.speckle(4, 4, 19, 19, CO.m, 14, used ? 4 : 2); // worn
+        dots(c, used ? '6,16 7,17 16,5 15,18' : '5,14 6,15 17,6 16,17 17,16', VERD); // tarnish
+        dots(c, '5,5 6,4 7,4', CO.hi);
+      },
+    });
+    const OB = pal('#d0a878', '#aa8050', '#86623c', '#5e442a', '#3c2a1a');
+    const obol = (c, x, y) => {
+      coin(c, x, y, x + 11, y + 11, OB, 1);
+      relief(c, x + 2, y + 4, ['.l....l.', '..llll..', '.l.ll.l.', '...ll...'], OB); // a closed eye on each
+      dots(c, `${x + 2},${y + 3} ${x + 3},${y + 2}`, OB.hi);
+      dots(c, `${x + 8},${y + 9} ${x + 4},${y + 9}`, VERD);
+    };
+    add('coins-eyes', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'used',
+      u: [18, 18],
+      f(c, used) {
+        if (used) return obol(c, 3, 4); // one paid over; one left
+        obol(c, 2, 2);
+        obol(c, 16, 4);
+      },
+    });
+
+    const GEM = pal('#c8584a', '#a3302a', '#7c1e1e', '#561416', '#380c10');
+    add('ring-signet', {
+      res: 4,
+      w: 24,
+      h: 28,
+      need: 'used',
+      u: [40, 28],
+      f(c, used) {
+        const p = GOLD;
+        ring(c, 3, 8, 20, 25, 3, p); // the band
+        dots(c, '5,12 5,13 6,11 6,10', p.hi);
+        dots(c, '17,22 18,21 18,20', p.dd);
+        c.poly([[5, 9], [7, 4], [16, 4], [18, 9], [16, 11], [7, 11]], p.m); // prettier-ignore — the shoulders
+        c.rect(6, 3, 17, 9, p.m); // the seal's plate
+        c.rect(7, 2, 16, 2, p.hi);
+        c.row(3, 6, 17, p.l);
+        c.col(6, 3, 9, p.l);
+        c.col(17, 4, 9, p.d);
+        c.row(10, 7, 17, p.dd);
+        c.row(9, 7, 16, p.d);
+        c.rect(8, 4, 15, 8, GEM.m); // a dark red stone, cut with the crest
+        c.row(4, 8, 15, GEM.dd);
+        c.col(8, 4, 8, GEM.dd);
+        c.row(8, 9, 15, GEM.l);
+        c.col(15, 5, 8, GEM.l);
+        art(c, 10, 5, ['d..d', '.dd.', '.dd.'], { d: GEM.dd });
+        c.set(13, 5, GEM.hi);
+        c.set(14, 6, GEM.hi);
+        dots(c, '4,10 19,10', p.d);
+        if (used) {
+          c.oval(24, 13, 37, 25, GEM.m); // pressed into wax: the crest, the right way round
+          dots(c, '23,18 24,22 30,26 38,17 37,22 27,12 33,12 36,25', GEM.m);
+          disc(c, 25, 14, 36, 24, GEM, 1);
+          c.oval(26, 15, 35, 23, GEM.d);
+          c.oval(27, 16, 35, 23, GEM.m);
+          art(c, 28, 16, ['l....l', 'l....l', '.l..l.', '..ll..', '..ll..', '..ll..'], { l: GEM.hi });
+          dots(c, '29,17 34,17 30,18 33,18 31,19 32,19 31,22 33,20', GEM.dd);
+          dots(c, '26,14 27,14 25,16', GEM.hi);
+        }
+      },
+    });
+
+    const FL = pal('#dcc8ac', '#c2aa8e', '#a48e76', '#7e6c5a', '#5a4c40'),
+      NAIL = hex('#d2cdbd');
+    const finger = (c, x) => {
+      c.rect(x + 2, 6, x + 17, 13, FL.m);
+      c.rect(x + 18, 7, x + 18, 12, FL.m);
+      c.rect(x + 19, 8, x + 19, 11, FL.d);
+      c.row(6, x + 2, x + 16, FL.l);
+      c.row(7, x + 2, x + 17, FL.hi);
+      c.row(8, x + 2, x + 17, FL.l);
+      c.row(12, x + 2, x + 18, FL.d);
+      c.row(13, x + 2, x + 17, FL.dd);
+      c.rect(x + 14, 6, x + 18, 8, NAIL); // the nail
+      c.row(6, x + 14, x + 17, C.white);
+      c.col(x + 13, 6, 8, FL.d);
+      c.row(9, x + 14, x + 18, FL.d);
+      c.set(x + 18, 6, null);
+      c.clear(x + 18, 6);
+      dots(c, `${x + 9},7 ${x + 10},8 ${x + 9},9 ${x + 11},7 ${x + 12},12 ${x + 8},12`, FL.d); // the knuckle
+      dots(c, `${x + 10},7 ${x + 16},11`, FL.dd);
+      c.rect(x, 7, x + 1, 12, BLOOD.d); // where it was cut
+      c.col(x + 2, 6, 13, BLOOD.m);
+      dots(c, `${x},6 ${x + 1},13 ${x},10`, BLOOD.m);
+      c.rect(x, 9, x + 1, 10, BONE.l);
+      c.set(x + 1, 10, BONE.d);
+      dots(c, `${x + 3},13 ${x + 3},12 ${x + 4},13 ${x + 3},8`, BLOOD.l);
+      dots(c, `${x + 1},14 ${x + 2},15 ${x + 1},15`, BLOOD.d); // it has not been long
+    };
+    add('ring-finger', {
+      res: 3,
+      w: 24,
+      h: 18,
+      need: 'used',
+      u: [36, 18],
+      f(c, used) {
+        const p = GOLD;
+        if (!used) {
+          finger(c, 2);
+          c.rect(8, 5, 11, 14, p.m); // the ring, still on
+          c.col(8, 5, 14, p.l);
+          c.col(9, 5, 14, p.hi);
+          c.col(11, 5, 14, p.d);
+          c.row(14, 8, 11, p.dd);
+          c.rect(8, 2, 11, 4, GEM.m); // its stone
+          c.row(2, 8, 11, GEM.l);
+          c.set(9, 3, GEM.hi);
+          c.col(11, 3, 4, GEM.dd);
+          c.col(7, 6, 13, FL.d); // the flesh swollen about it
+          c.col(12, 6, 13, FL.d);
+          return;
+        }
+        ring(c, 2, 5, 11, 15, 2, p); // worked off at last
+        c.rect(5, 2, 8, 5, GEM.m);
+        c.row(2, 5, 8, GEM.l);
+        c.set(6, 3, GEM.hi);
+        c.col(8, 3, 5, GEM.dd);
+        dots(c, '4,5 9,5', p.l);
+        dots(c, '3,7 4,6', p.hi);
+        finger(c, 14);
+        c.rect(20, 6, 22, 13, FL.hi); // the white groove it left
+        c.col(19, 6, 13, FL.d);
+        c.col(23, 6, 13, FL.d);
+        c.row(13, 20, 22, FL.m);
+      },
+    });
+  }
+
   return done();
 };
