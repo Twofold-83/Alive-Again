@@ -590,26 +590,8 @@ module.exports = (kit) => {
   {
     const SARD = T('#a8704a', '#84573a', '#6a442e', '#4e3020', '#382014'),
       SHELL = hex('#e6dcc6'),
-      HAIR = hex('#d2c4a8'),
-      face = [
-        '.....hhhhh....',
-        '...hhhhhhhh...',
-        '..hhhhhhhhhhh.',
-        '..hWWWhhhhhhhh',
-        '.hWWWWWhhhhhhh',
-        '.WWWWWWWhhhhh.',
-        '.WWWWWWWhh....',
-        'WWWWWWWWh.....',
-        '.WWWWWWWh.....',
-        '..WWWWWW......',
-        '.WWWWWWW......',
-        '..WWWWWW......',
-        '....WWWW......',
-        '....WWWW......',
-        '...WWWWWW.....',
-        '.WWWWWWWWWW...',
-        'WWWWWWWWWWWW..',
-      ];
+      HAIR = hex('#c2ae8c'),
+      face = ['...hhhh..', '..hhhhhh.', '.hWWhhhhh', '.WWWWhhhh', '.WWWWWhh.', 'WWWWWW...', '.WWWWW...', '.WWWWW...', '..WWWW...', '...WWW...', '...WWW...', '..WWWWW..', '.WWWWWWW.', 'WWWWWWWWW'];
     const cameo = (c) => {
       c.oval(0, 0, 19, 23, GOLD.m);
       twist(c, 0, 0, 19, 23, 3.2, 11, GOLD); // the rope-twist frame, gone dull
@@ -618,10 +600,10 @@ module.exports = (kit) => {
       over(c, 3, 5, 3, 16, SARD.d);
       over(c, 15, 12, 16, 20, SARD.l);
       over(c, 8, 19, 16, 20, SARD.l);
-      art(c, 3, 3, face, { W: SHELL, h: HAIR });
-      dots(c, '7,8 6,13', HAIR); // eye, mouth
-      dots(c, '9,7 10,8 12,5 13,6 11,6 14,7', dark(HAIR)); // the hair's waves
-      dots(c, '7,18 9,18 11,19', HAIR);
+      art(c, 6, 5, face, { W: SHELL, h: HAIR });
+      dots(c, '8,9 8,13', HAIR); // eye, mouth
+      dots(c, '10,7 12,8 11,6 13,7', dark(HAIR)); // the hair's waves
+      dots(c, '8,17 10,18 12,18', HAIR);
     };
     add('cameo-brooch-oval', {
       res: 4,
@@ -1576,19 +1558,19 @@ module.exports = (kit) => {
       RG = { l: ROSE.hi, m: ROSE.l, d: ROSE.m, dd: ROSE.d };
     /** The swansdown puff, its underside on row yb. */
     const puff = (c, cx, yb) => {
-      c.oval(cx - 8, yb - 7, cx + 8, yb + 2, DOWN.l);
-      c.oval(cx - 10, yb - 4, cx - 5, yb + 1, DOWN.l);
-      c.oval(cx + 5, yb - 5, cx + 10, yb, DOWN.m);
-      c.oval(cx - 5, yb - 9, cx + 1, yb - 4, DOWN.hi);
-      c.oval(cx + 1, yb - 8, cx + 6, yb - 4, DOWN.l);
+      c.oval(cx - 6, yb - 5, cx + 6, yb + 2, DOWN.l);
+      c.oval(cx - 8, yb - 3, cx - 4, yb + 1, DOWN.l);
+      c.oval(cx + 4, yb - 4, cx + 8, yb, DOWN.m);
+      c.oval(cx - 4, yb - 7, cx + 1, yb - 3, DOWN.hi);
+      c.oval(cx + 1, yb - 6, cx + 5, yb - 3, DOWN.l);
       c.clearRect(cx - 11, yb + 1, cx + 11, yb + 3);
-      over(c, cx - 6, yb - 1, cx + 9, yb, DOWN.d); // a bit grey underneath
-      over(c, cx + 5, yb - 3, cx + 9, yb - 2, DOWN.m);
-      dots(c, `${cx - 6},${yb - 5} ${cx - 3},${yb - 7} ${cx - 7},${yb - 3} ${cx - 1},${yb - 5} ${cx - 4},${yb - 3}`, DOWN.hi);
-      dots(c, `${cx + 2},${yb - 3} ${cx - 2},${yb - 2} ${cx + 4},${yb - 6} ${cx - 8},${yb - 1} ${cx + 7},${yb - 4} ${cx},${yb - 7}`, DOWN.m); // tufts
-      dots(c, `${cx + 3},${yb - 1} ${cx - 3},${yb} ${cx + 6},${yb - 2}`, DOWN.dd);
-      c.rect(cx - 1, yb - 10, cx, yb - 10, ROSE.m); // a satin loop to lift it by
-      c.set(cx - 1, yb - 10, ROSE.l);
+      over(c, cx - 5, yb - 1, cx + 7, yb, DOWN.d); // a bit grey underneath
+      over(c, cx + 4, yb - 3, cx + 7, yb - 2, DOWN.m);
+      dots(c, `${cx - 5},${yb - 3} ${cx - 3},${yb - 5} ${cx - 6},${yb - 2} ${cx - 1},${yb - 4}`, DOWN.hi);
+      dots(c, `${cx + 2},${yb - 3} ${cx - 2},${yb - 2} ${cx + 3},${yb - 5} ${cx - 7},${yb - 1} ${cx + 6},${yb - 3}`, DOWN.m); // tufts
+      dots(c, `${cx + 3},${yb - 1} ${cx - 3},${yb} ${cx + 5},${yb - 2}`, DOWN.dd);
+      c.rect(cx - 1, yb - 7, cx, yb - 7, ROSE.m); // a satin loop to lift it by
+      c.set(cx - 1, yb - 7, ROSE.l);
     };
     const powderJar = (c, cx, b) => {
       lathe(
@@ -1616,12 +1598,13 @@ module.exports = (kit) => {
         if (!used) {
           puff(c, 11.5, b - 12);
           powderJar(c, 11.5, b);
-          c.rect(2, b - 11, 21, b - 10, ROSE.l); // the lid
-          c.row(b - 11, 2, 21, ROSE.hi);
-          c.row(b - 10, 2, 21, ROSE.m);
-          c.set(21, b - 11, ROSE.m);
-          c.set(21, b - 10, ROSE.d);
-          dots(c, `3,${b - 10} 20,${b - 10} 4,${b - 11} 19,${b - 11}`, DOWN.l); // the down spilling over
+          c.rect(2, b - 11, 21, b - 9, ROSE.l); // the lid
+          c.row(b - 11, 3, 20, ROSE.hi);
+          c.row(b - 9, 2, 21, ROSE.d);
+          c.col(21, b - 11, b - 10, ROSE.m);
+          c.clear(2, b - 11);
+          c.clear(21, b - 11);
+          dots(c, `6,${b - 11} 7,${b - 11} 16,${b - 11} 8,${b - 10}`, DOWN.l); // the down spilling over
           return;
         }
         puff(c, 11.5, 13);
@@ -1707,25 +1690,535 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) return saltJar(c, true);
         const b = c.h - 3;
-        tilted(c, 20, 28, (t) => saltJar(t, false, false), 90, 9.5, 10); // tipped over
-        over(c, 6, 13, 16, 15, VIO.m); // what has not run out
-        over(c, 8, 12, 14, 12, VIO.l);
+        tilted(c, 20, 28, (t) => saltJar(t, false), 90, 15, 10.5); // tipped over
+        for (let y = 5; y <= 9; y++) for (let x = 5; x <= 15; x++) if (c.get(x, y) && c.get(x, y - 1) && c.get(x - 1, y)) c.set(x, y, (x + y) % 4 ? CRY.l : CRY.hi); // half run out
+        over(c, 6, 10, 14, 10, VIO.hi);
+        over(c, 18, 11, 21, 12, VIO.m);
         c.poly(
           [
-            [18, b],
-            [21, b - 3],
-            [26, b - 4],
+            [21, b],
+            [23, b - 3],
+            [27, b - 4],
             [31, b - 2],
             [34, b],
           ],
           VIO.m,
         ); // the scatter
-        dots(c, `22,${b - 3} 24,${b - 4} 25,${b - 3} 27,${b - 3} 21,${b - 1} 29,${b - 2} 23,${b - 1}`, VIO.hi);
-        dots(c, `20,${b} 24,${b} 28,${b} 30,${b - 1} 26,${b - 1} 32,${b}`, VIO.d);
-        dots(c, `36,${b} 37,${b - 1} 35,${b - 1} 19,${b - 2}`, VIO.l);
-        glob(c, 37, b - 5, 42, b, { hi: GLINT, l: CRY.hi, m: CRY.l, d: CRY.m, dd: CRY.d }); // the stopper, rolled off
-        dots(c, `39,${b - 2} 41,${b - 3}`, CRY.m);
-        c.set(36, b, VIO.l);
+        dots(c, `24,${b - 3} 26,${b - 4} 27,${b - 3} 29,${b - 2} 23,${b - 1} 25,${b - 1}`, VIO.hi);
+        dots(c, `22,${b} 26,${b} 28,${b} 30,${b - 1} 27,${b - 1} 32,${b}`, VIO.d);
+        dots(c, `35,${b} 22,${b - 2}`, VIO.l);
+        glob(c, 36, b - 5, 41, b, { hi: GLINT, l: CRY.hi, m: CRY.l, d: CRY.m, dd: CRY.d }); // the stopper, rolled off
+        dots(c, `38,${b - 2} 40,${b - 3}`, CRY.m);
+      },
+    });
+  }
+
+  /* ---------- bottles and decanters ---------- */
+  const BG = T('#6a8a6e', '#3e5a48', '#263a30', '#1a2a22', '#121c18'),
+    BGL = { l: BG.l, m: BG.m, d: BG.d, dd: BG.dd },
+    GOLDL = { l: GOLD.hi, m: GOLD.l, d: GOLD.m, dd: GOLD.d },
+    SL = { l: SIL.hi, m: SIL.l, d: SIL.m, dd: SIL.d },
+    CG = { hi: GLINT, l: CRY.hi, m: CRY.l, d: CRY.m, dd: CRY.d },
+    FOAM = hex('#eee8d8'),
+    FOAMD = hex('#c9c4b6'),
+    FADE = hex('#8a836e');
+
+  {
+    /** A champagne bottle: its top at t. Open: the cork gone, foam over the lip. */
+    const champ = (c, cx, t, b, open) => {
+      lathe(
+        c,
+        cx,
+        [
+          [t + 9, 2.5],
+          [t + 14, 5.5],
+          [b - 1, 5.5],
+          [b, 5],
+        ],
+        BGL,
+      );
+      dots(c, `${cx - 2},${t + 11} ${cx - 3},${t + 13} ${cx - 3},${t + 14} ${cx - 3},${t + 15} ${cx - 3},${b - 1}`, BG.hi);
+      lathe(
+        c,
+        cx,
+        open
+          ? [
+              [t + 3, 2],
+              [t + 3, 2],
+              [t + 4, 1.5],
+              [t + 8, 2],
+              [t + 9, 2.5],
+            ]
+          : [
+              [t, 1.5],
+              [t + 1, 2],
+              [t + 2, 2],
+              [t + 3, 1.5],
+              [t + 8, 2],
+              [t + 9, 2.5],
+            ],
+        GOLDL,
+      ); // the foil
+      dots(c, `${cx - 2},${t + 10} ${cx},${t + 10} ${cx + 2},${t + 10} ${cx + 1},${t + 9}`, GOLD.d); // its torn edge
+      c.set(cx - 1, t + 6, GLINT);
+      if (!open) {
+        c.row(t + 3, cx - 1, cx + 1, BR.dd); // the wire cage
+        dots(c, `${cx - 1},${t + 1} ${cx + 1},${t + 2} ${cx},${t + 2}`, BR.d);
+        c.set(cx - 1, t, GOLD.hi);
+      } else {
+        c.row(t + 3, cx - 1, cx + 1, BG.dd);
+        c.rect(cx - 2, t + 1, cx + 2, t + 2, FOAM); // foam over the lip
+        c.row(t, cx - 1, cx + 1, FOAM);
+        dots(c, `${cx - 2},${t + 3} ${cx - 2},${t + 4} ${cx + 2},${t + 3} ${cx - 3},${t + 5} ${cx - 2},${t + 6} ${cx + 2},${t + 5} ${cx - 3},${t + 8}`, FOAM);
+        dots(c, `${cx + 1},${t + 2} ${cx + 2},${t + 2} ${cx + 2},${t + 4} ${cx - 2},${t + 7}`, FOAMD);
+      }
+      lathe(
+        c,
+        cx,
+        [
+          [t + 17, 5.5],
+          [t + 23, 5.5],
+        ],
+        { l: IV.hi, m: IV.l, d: IV.m, dd: IV.d },
+      ); // a cream label, no words
+      over(c, cx - 5, t + 17, cx + 5, t + 17, GOLD.d);
+      over(c, cx - 5, t + 23, cx + 5, t + 23, GOLD.d);
+      dots(c, `${cx},${t + 19} ${cx - 1},${t + 19} ${cx + 1},${t + 19} ${cx},${t + 18}`, BR.m);
+      dots(c, `${cx - 3},${t + 21} ${cx - 2},${t + 21} ${cx},${t + 21} ${cx + 1},${t + 21} ${cx + 3},${t + 21} ${cx - 1},${t + 22} ${cx + 2},${t + 22}`, FADE);
+      c.row(b, cx - 5, cx + 5, BG.dd);
+    };
+    add('champagne-bottle-foil', {
+      res: 3,
+      w: 15,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [15, 36],
+      f(c, used) {
+        champ(c, 7, used ? 8 : 2, c.h - 3, used);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        dots(c, '7,6 5,4 9,5 6,2 10,3 4,6', FOAM);
+        dots(c, '8,3 3,3 11,6', SOFT);
+      },
+    });
+
+    /** The bucket and what stands in it; side: one ring handle edge-on, the bottle leaning your way. */
+    const bucket = (c, b, side, open) => {
+      const top = b - 13;
+      for (let i = 0; i <= (side ? 9 : 12); i++) {
+        const y = top - i,
+          x = Math.round(side ? 8 : 11 - i * 0.42),
+          p = i < 5 ? [BG.l, BG.m, BG.d] : [GOLD.hi, GOLD.m, GOLD.d];
+        c.set(x - 1, y, p[0]); // the neck of the bottle
+        c.set(x, y, p[1]);
+        c.set(x + 1, y, p[2]);
+        if (i === (side ? 7 : 9)) c.row(y, x - 1, x + 1, BR.dd);
+      }
+      const nx = side ? 8 : 6,
+        ny = top - (side ? 9 : 12);
+      if (open) {
+        c.row(ny, nx - 1, nx + 1, FOAM);
+        c.rect(nx - 1, ny - 2, nx + 1, ny - 1, FOAM);
+        dots(c, `${nx - 2},${ny} ${nx - 2},${ny + 1} ${nx + 2},${ny + 1} ${nx - 2},${ny + 3} ${nx + 1},${ny - 3}`, FOAM);
+        dots(c, `${nx + 1},${ny - 1} ${nx + 2},${ny}`, FOAMD);
+      } else c.row(ny, nx - 1, nx + 1, GOLD.l);
+      for (const [x, y, w] of side
+        ? [
+            [11, top - 2, 3],
+            [14, top - 1, 2],
+            [4, top - 1, 2],
+          ]
+        : [
+            [4, top - 2, 3],
+            [7, top - 1, 2],
+            [13, top - 1, 2],
+          ]) {
+        c.rect(x, y, x + w - 1, top, CRY.l); // ice
+        c.row(y, x, x + w - 1, CRY.hi);
+        c.col(x + w - 1, y + 1, top, CRY.m);
+      }
+      lathe(
+        c,
+        10,
+        [
+          [top, 7.5],
+          [top, 7.5],
+        ],
+        SL,
+      );
+      lathe(
+        c,
+        10,
+        [
+          [top + 1, 6.5],
+          [b - 2, 5.5],
+        ],
+        SL,
+      );
+      lathe(
+        c,
+        10,
+        [
+          [b - 1, 4.5],
+          [b, 5.5],
+        ],
+        SL,
+      );
+      c.row(top + 1, 4, 16, SIL.d); // under the rolled rim
+      c.row(b - 2, 5, 15, SIL.dd);
+      c.col(12, top + 2, b - 3, SIL.d); // a dark reflection
+      c.col(13, top + 4, b - 5, SIL.dd);
+      dots(c, `6,${b - 6} 7,${b - 5} 8,${b - 5}`, SIL.dd); // a dent
+      dots(c, `7,${b - 7} 8,${b - 6}`, SIL.hi);
+      dots(c, `5,${top + 4} 9,${top + 3} 10,${b - 4} 15,${top + 5} 6,${b - 3} 11,${top + 6} 14,${b - 4}`, GLINT); // beaded with cold
+      if (side) {
+        c.set(10, top + 2, SIL.dd);
+        c.col(10, top + 3, top + 6, SIL.dd); // the ring, edge-on
+        c.col(9, top + 3, top + 5, SIL.hi);
+        c.poly(
+          [
+            [3, top - 1],
+            [7, top - 2],
+            [8, top + 1],
+            [7, top + 6],
+            [4, top + 7],
+            [2, top + 4],
+          ],
+          IV.hi,
+        ); // the napkin
+        c.line(5, top - 1, 4, top + 6, IV.m);
+        c.line(7, top, 7, top + 5, IV.d);
+        over(c, 3, top + 6, 7, top + 7, IV.d);
+        return;
+      }
+      dots(c, `3,${top + 2} 2,${top + 3} 2,${top + 4} 2,${top + 5} 3,${top + 6}`, SIL.d); // a ring handle
+      c.set(2, top + 3, SIL.l);
+      c.poly(
+        [
+          [11, top - 2],
+          [16, top - 2],
+          [18, top],
+          [18, top + 6],
+          [15, top + 7],
+          [13, top + 4],
+          [12, top],
+        ],
+        IV.hi,
+      ); // a folded napkin over the rim
+      c.line(14, top - 1, 15, top + 6, IV.m);
+      c.line(16, top - 1, 17, top + 5, IV.m);
+      c.col(18, top, top + 6, IV.d);
+      over(c, 14, top + 6, 18, top + 7, IV.d);
+      c.row(top - 2, 11, 16, IV.l);
+    };
+    add('champagne-ice-bucket-silver', {
+      res: 3,
+      w: 21,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [21, 33],
+      su: [21, 33],
+      f(c, used) {
+        bucket(c, c.h - 3, false, used);
+      },
+      s(c, used) {
+        bucket(c, c.h - 3, true, used);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const side = view === 'sideUsed',
+          top = c.h - 16;
+        star(c, side ? 12 : 5, top - 2, true); // the ice glittering
+        dots(c, side ? '8,2 6,3 10,4 9,1' : '6,2 4,3 8,3 7,1', FOAM);
+        c.set(side ? 15 : 8, top - 1, GLINT);
+      },
+    });
+
+    /** The square decanter on a canvas of 18 x 27. */
+    const dec = (c, o = {}) => {
+      const b = 24;
+      if (o.stopper !== false) {
+        glob(c, 6, 2, 11, 6, CG); // a round faceted stopper
+        dots(c, '8,4 10,3 7,5 10,5', CRY.m);
+        c.rect(8, 7, 9, 7, CRY.m);
+      }
+      c.row(8, 6, 11, CRY.l);
+      c.set(6, 8, CRY.hi);
+      c.set(11, 8, CRY.m);
+      c.rect(7, 9, 10, 10, CRY.l);
+      c.col(7, 9, 10, CRY.hi);
+      c.col(10, 9, 10, CRY.m);
+      c.row(11, 4, 13, CRY.l);
+      c.row(11, 4, 6, CRY.hi);
+      c.rect(2, 12, 15, b, CRY.l);
+      if (o.corner) c.rect(9, 12, 15, b, CRY.m);
+      if (o.pour) {
+        c.rect(3, 13, 7, b - 2, AMB.m); // the whisky run to the low side
+        c.col(3, 13, b - 2, AMB.l);
+        c.col(7, 13, b - 2, AMB.hi);
+        c.rect(7, 8, 8, 12, AMB.m);
+      } else {
+        c.rect(3, 17, 14, b - 2, AMB.m); // half way up
+        c.rect(3, 18, 5, b - 2, AMB.l);
+        c.rect(o.corner ? 9 : 12, 18, 14, b - 2, AMB.d);
+        c.row(17, 3, 14, AMB.hi);
+      }
+      for (let y = 12; y <= b - 2; y++)
+        for (let x = 3; x <= 14; x++) {
+          const amber = c.get(x, y) !== CRY.l && c.get(x, y) !== CRY.m;
+          if (y < 17 ? x % 3 === 1 && y > 12 : (x + y) % 4 === 0) c.set(x, y, amber ? AMB.hi : CRY.hi); // the cuts
+          else if (y >= 17 && (x - y + 40) % 4 === 0) c.set(x, y, amber ? AMB.dd : CRY.d);
+        }
+      c.col(2, 12, b, CRY.hi);
+      c.col(15, 12, b, CRY.d);
+      c.row(b - 1, 3, 14, CRY.m); // the heavy foot
+      c.row(b, 2, 15, CRY.d);
+      if (o.corner) c.col(8, 12, b, GLINT); // the near corner
+      if (o.pour) return;
+      const tx = o.corner ? 3 : 6;
+      dots(c, `6,10 ${tx},11 ${tx},12 11,10 ${tx + 4},11 ${tx + 4},12`, SIL.d); // the label on its chain
+      dots(c, `7,10 10,10`, SIL.l);
+      c.rect(tx, 13, tx + 4, 15, SIL.l);
+      c.row(13, tx, tx + 4, SIL.hi);
+      c.row(15, tx, tx + 4, SIL.d);
+      c.col(tx + 4, 13, 15, SIL.m);
+    };
+    add('whisky-decanter-crystal', {
+      res: 3,
+      w: 18,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [30, 30],
+      f(c, used) {
+        if (!used) return dec(c);
+        const b = c.h - 3;
+        tilted(c, 18, 27, (t) => dec(t, { stopper: false, pour: true }), -105, 15, 11);
+        c.col(9, 14, b, AMB.m); // a thin amber stream
+        dots(c, `9,15 9,19 9,23`, AMB.hi);
+        dots(c, `8,${b} 10,${b}`, AMB.l);
+        glob(c, 20, b - 5, 25, b, CG); // the stopper, set down
+        dots(c, `22,${b - 3} 24,${b - 4}`, CRY.m);
+      },
+      s(c, used) {
+        if (!used) return dec(c, { corner: true });
+        const b = c.h - 3,
+          t = canvas(18, 27);
+        dec(t, { corner: true, stopper: false, pour: true });
+        for (let y = 11; y <= 24; y++) for (let x = 0; x < 18; x++) if (t.get(x, y)) c.set(x, y - 9, t.get(x, y)); // tipped toward you
+        c.rect(3, 4, 7, 13, AMB.m);
+        c.col(3, 4, 13, AMB.l);
+        for (let y = 4; y <= 13; y++) for (let x = 3; x <= 7; x++) if ((x + y) % 4 === 0) c.set(x, y, AMB.hi);
+        c.oval(5, 14, 12, 18, CRY.l); // the mouth
+        c.oval(6, 15, 11, 17, AMB.d);
+        c.row(14, 6, 11, CRY.hi);
+        c.rect(8, 17, 9, b, AMB.m); // the stream
+        c.col(8, 17, b, AMB.l);
+        dots(c, `7,${b} 10,${b}`, AMB.l);
+      },
+    });
+
+    const GLS = { l: CRY.l, m: hex('#86a4ac'), d: hex('#6a8a94'), dd: hex('#527078') };
+    /** The balloon glass on a canvas of 28 x 28. */
+    const snifter = (c, swirl) => {
+      const cx = 13.5;
+      lathe(
+        c,
+        cx,
+        [
+          [2, 6],
+          [8, 11.5],
+          [11, 11.5],
+          [14, 9.5],
+          [16, 6],
+          [17, 3.5],
+        ],
+        GLS,
+      );
+      c.row(2, 8, 19, CRY.hi); // the thin rim
+      c.row(3, 9, 18, GLS.dd);
+      for (let y = 5; y <= 17; y++)
+        for (let x = 2; x <= 25; x++) {
+          const level = swirl ? 12.5 - (x - cx) * 0.6 : 13.5;
+          if (y < level || !c.get(x - 1, y) || !c.get(x + 1, y) || !c.get(x, y + 1)) continue;
+          c.set(x, y, y - level < 1 ? AMB.hi : x < 9 ? AMB.l : x < 18 ? AMB.m : AMB.d); // the cognac
+        }
+      dots(c, '5,6 4,7 4,8 3,9 3,10 4,11 7,4', CRY.hi);
+      dots(c, '5,7 5,8 4,9 4,10', CRY.l);
+      dots(c, '19,7 20,8 19,9 21,8 20,6', GLS.l); // a smudge on the bowl
+      c.rect(13, 18, 14, 21, CRY.l); // the short stem
+      c.col(13, 18, 21, CRY.hi);
+      c.row(19, 12, 15, CRY.l);
+      c.set(15, 19, CRY.m);
+      c.row(22, 11, 16, CRY.l);
+      c.row(23, 8, 19, CRY.l);
+      c.row(24, 6, 21, CRY.m);
+      c.row(25, 7, 20, CRY.d);
+      dots(c, '9,23 10,23 7,24 8,24 12,22', CRY.hi);
+      dots(c, '18,23 19,23', CRY.m);
+    };
+    add('cognac-snifter-balloon', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      u: [32, 28],
+      f(c, used) {
+        if (!used) return snifter(c);
+        tilted(c, 28, 28, (t) => snifter(t, true), 5, 16, 13.5);
+      },
+    });
+
+    const PG = { l: CRY.l, m: hex('#8aa4a8'), d: hex('#6a868c'), dd: hex('#506a72') },
+      PORT = { l: OX.hi, m: OX.l, d: OX.m, dd: OX.d };
+    /** The ship's decanter on a canvas of 21 x 24: nothing tips it. */
+    const ship = (c, o = {}) => {
+      const cx = 10,
+        b = 21;
+      if (o.stopper !== false) mushroom(c, cx, 2);
+      lathe(
+        c,
+        cx,
+        [
+          [5, 3],
+          [5, 3],
+          [6, 2],
+          [10, 2],
+          [11, 3],
+          [18, 8],
+          [b - 1, 8],
+          [b, 7.5],
+        ],
+        PG,
+      );
+      over(c, 8, 7, 12, 7, CRY.hi); // the neck rings
+      over(c, 8, 9, 12, 9, CRY.hi);
+      c.set(12, 7, CRY.m);
+      c.set(12, 9, CRY.m);
+      if (o.pour) {
+        for (let y = 5; y <= b - 2; y++) for (let x = 3; x <= cx - 1; x++) if (c.get(x - 1, y) && c.get(x, y - 1) && x >= cx - 1 - Math.max(0, (y - 9) * 0.5)) c.set(x, y, x === cx - 1 ? OX.hi : OX.l);
+        c.rect(cx - 1, 5, cx, 9, OX.l);
+      } else {
+        lathe(
+          c,
+          cx,
+          [
+            [13, 3.4],
+            [18, 7],
+            [b - 2, 7],
+          ],
+          PORT,
+        ); // ruby port
+        c.row(13, 7, 13, OX.hi);
+        dots(c, '6,17 5,18 5,19 6,18 7,16', GAR.hi); // the glow in the broad base
+        c.row(b - 2, 4, 16, OX.dd);
+      }
+      dots(c, '4,17 14,15 8,12 15,19', hex('#a8b8b8')); // the glass a little cloudy
+      c.row(b, 3, 17, hex('#506a72'));
+    };
+    function mushroom(c, cx, y) {
+      c.row(y, cx - 2, cx + 2, CRY.hi);
+      c.row(y + 1, cx - 3, cx + 3, CRY.l);
+      c.set(cx + 3, y + 1, CRY.d);
+      c.set(cx + 2, y, CRY.m);
+      c.rect(cx - 1, y + 2, cx + 1, y + 2, CRY.m);
+      c.set(cx - 1, y + 2, CRY.l);
+    }
+    add('port-ships-decanter', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [30, 30],
+      f(c, used) {
+        if (!used) return ship(c);
+        const b = c.h - 3;
+        tilted(c, 21, 24, (t) => ship(t, { stopper: false, pour: true }), -105, 16, 13);
+        c.col(9, 16, b, OX.l); // a dark red ribbon
+        c.col(10, 17, b - 1, OX.m);
+        dots(c, `8,${b} 11,${b}`, OX.l);
+        mushroom(c, 22, b - 2);
+        c.row(b, 21, 23, CRY.d);
+      },
+    });
+
+    const BG2 = { l: hex('#34483c'), m: hex('#1e2c26'), d: hex('#141e1a'), dd: hex('#0c1410') },
+      WAX = T('#b8564a', '#963c32', '#7a2a24', '#561a18', '#3a1010'),
+      CORK = T('#d2b084', '#b08a5a', '#8c6a40', '#6a4e2e', '#4a361e'),
+      WEB = hex('#b4b4ae');
+    const cellar = (c, cx, b, open) => {
+      lathe(
+        c,
+        cx,
+        [
+          [5, 1.5],
+          [10, 1.5],
+          [12, 3],
+          [13, 5],
+          [14, 5.5],
+          [b - 1, 5.5],
+          [b, 5],
+        ],
+        BG2,
+      );
+      c.col(cx - 3, 15, b - 2, hex('#5a7260'));
+      if (!open) {
+        c.rect(cx - 2, 2, cx + 2, 4, WAX.m); // the wax over the cork
+        c.row(2, cx - 1, cx + 1, WAX.l);
+        c.set(cx - 1, 2, WAX.hi);
+        c.col(cx + 2, 3, 4, WAX.d);
+        dots(c, `${cx - 2},5 ${cx + 1},5 ${cx + 1},6 ${cx - 1},5`, WAX.m); // run down the neck
+        c.set(cx, 2, DUST);
+      } else {
+        c.row(4, cx - 2, cx + 2, hex('#5a7260')); // the lip, bare
+        c.row(4, cx - 1, cx, BG2.dd);
+        dots(c, `${cx - 2},5 ${cx + 2},6 ${cx + 2},5`, WAX.m); // what is left of the wax
+        dots(c, `${cx - 1},5 ${cx - 1},6 ${cx - 1},7`, hex('#7a1a28')); // a dark red drip
+      }
+      c.row(12, cx - 2, cx + 2, DUST); // dust thick on the shoulders
+      c.row(13, cx - 4, cx + 3, DUST);
+      dots(c, `${cx - 5},14 ${cx - 3},14 ${cx - 2},14 ${cx + 1},14 ${cx + 4},14 ${cx - 1},11 ${cx},11`, DUST);
+      dots(c, `${cx - 3},13 ${cx + 2},13 ${cx},12 ${cx + 4},15`, hex('#8a877e'));
+      c.speckle(2, 15, 12, b, hex('#6a6a62'), 9, 4);
+      lathe(
+        c,
+        cx,
+        [
+          [17, 5.5],
+          [23, 5.5],
+        ],
+        { l: hex('#c8bea3'), m: hex('#b5a47c'), d: hex('#8f7c54'), dd: hex('#6a5a3c') },
+      ); // a stained label
+      dots(c, `${cx + 2},21 ${cx + 3},21 ${cx + 3},22 ${cx + 2},22 ${cx + 1},22 ${cx - 4},18`, hex('#8a6a48'));
+      dots(c, `${cx - 3},19 ${cx - 2},19 ${cx},19 ${cx + 1},19 ${cx - 3},21 ${cx - 1},21 ${cx - 2},22`, FADE);
+      c.set(cx - 5, 17, BG2.m); // a torn corner
+      c.set(cx - 5, 18, BG2.m);
+      c.line(cx + 1, 7, cx + 5, 14, WEB); // a cobweb
+      c.line(cx + 1, 9, cx + 3, 13, WEB);
+      dots(c, `${cx + 2},10 ${cx + 3},11 ${cx + 4},11`, hex('#8a877e'));
+      c.row(b, cx - 5, cx + 5, BG2.dd);
+    };
+    add('wine-bottle-cellar-dust', {
+      res: 3,
+      w: 15,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [21, 30],
+      f(c, used) {
+        const b = c.h - 3;
+        cellar(c, 7, b, used);
+        if (!used) return;
+        c.rect(14, b - 2, 18, b, CORK.m); // the cork, drawn
+        c.row(b - 2, 14, 18, CORK.l);
+        c.row(b, 14, 18, CORK.d);
+        c.col(18, b - 2, b, hex('#7a1a28'));
+        dots(c, `15,${b - 1} 17,${b - 1}`, CORK.d);
+        dots(c, `14,${b - 3} 13,${b}`, WAX.m); // crumbs of wax
+        c.set(14, b - 3, WAX.l);
+      },
+      after(c, view, used) {
+        dots(c, '13,9 13,10', WEB); // a strand hanging off
+        if (used) c.set(13, 11, DIM);
       },
     });
   }

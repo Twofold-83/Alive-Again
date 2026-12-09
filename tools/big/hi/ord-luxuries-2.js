@@ -516,5 +516,499 @@ module.exports = (kit) => {
     });
   }
 
+  /** A brass corner piece at x, y, its arms pointing dx, dy. */
+  const corner = (c, x, y, dx, dy, n = 3) => {
+    for (let i = 0; i < n; i++) {
+      c.set(x + i * dx, y, BR.m);
+      c.set(x, y + i * dy, BR.m);
+    }
+    c.set(x + dx, y + dy, BR.d);
+    c.set(x, y, BR.hi);
+  };
+  /** A row of cigars seen from the front, each 3 wide, from x on rows y0..y1; skip: the one that is gone. */
+  const cigars = (c, x, n, y0, y1, skip) => {
+    for (let i = 0; i < n; i++, x += 3) {
+      if (i === skip) continue;
+      c.rect(x, y0, x + 2, y1, TOB.m);
+      c.col(x, y0, y1, TOB.l);
+      c.col(x + 2, y0, y1, TOB.d);
+      c.row(y0 + 1, x, x + 2, hex('#8f3a30'));
+      c.set(x + 1, y0 + 1, GOLD.l);
+    }
+  };
+
+  {
+    add('humidor-mahogany', {
+      res: 3,
+      w: 30,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [30, 36],
+      su: [21, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        panel(c, 2, b - 11, 27, b - 2, MAH, 3);
+        c.col(2, b - 11, b - 2, MAH.l);
+        c.line(6, b - 4, 10, b - 10, MAH.l); // the gloss
+        c.line(7, b - 4, 11, b - 10, MAH.hi);
+        c.line(20, b - 4, 22, b - 8, MAH.l);
+        dots(c, `15,${b - 4} 16,${b - 5} 16,${b - 6} 17,${b - 6} 24,${b - 9} 25,${b - 8} 13,${b - 9}`, MAH.dd); // crazed varnish
+        c.rect(2, b - 1, 27, b, MAH.d); // the plinth
+        c.row(b - 1, 2, 27, MAH.l);
+        c.row(b, 2, 27, MAH.dd);
+        corner(c, 2, b - 2, 1, -1);
+        corner(c, 27, b - 2, -1, -1);
+        c.rect(14, b - 10, 15, b - 8, BR.m); // the lock
+        c.set(14, b - 10, BR.hi);
+        c.set(15, b - 9, MAH.dd);
+        if (!used) {
+          panel(c, 2, 2, 27, b - 13, MAH, 7);
+          c.row(2, 2, 27, MAH.hi);
+          c.col(2, 2, b - 13, MAH.l);
+          c.row(b - 12, 2, 27, MAH.dd);
+          corner(c, 2, 2, 1, 1);
+          corner(c, 27, 2, -1, 1);
+          dots(c, `5,5 6,4 7,4 22,6 23,5`, MAH.hi);
+          c.oval(11, 2, 18, 8, BR.m); // the hygrometer
+          c.oval(11, 2, 16, 6, BR.l);
+          c.oval(12, 3, 17, 7, IV.l);
+          dots(c, '13,4 16,4 12,5 17,5', IV.d);
+          c.line(14, 6, 16, 4, BLK.d);
+          c.set(14, 6, BR.d);
+          c.set(13, 3, GLINT);
+          return;
+        }
+        panel(c, 2, 2, 27, b - 15, MAH, 7); // the lid up
+        c.row(2, 2, 27, MAH.hi);
+        c.col(2, 2, b - 15, MAH.l);
+        panel(c, 4, 4, 25, b - 17, CED, 2);
+        c.frame(4, 4, 25, b - 17, CED.d);
+        c.rect(11, 7, 18, 12, BR.m); // the brass damper
+        c.row(7, 11, 18, BR.hi);
+        c.row(12, 11, 18, BR.d);
+        dots(c, '13,9 15,9 17,9 12,10 14,10 16,10', BR.dd);
+        c.rect(2, b - 14, 27, b - 12, CED.dd); // the tray
+        cigars(c, 3, 8, b - 14, b - 12, 6);
+        c.row(b - 12, 2, 27, CED.l);
+        c.row(b - 11, 2, 27, MAH.hi);
+        c.rect(19, b - 16, 25, b - 14, SIL.m); // the cutter
+        c.row(b - 16, 19, 25, SIL.hi);
+        c.row(b - 14, 19, 25, SIL.d);
+        c.rect(21, b - 15, 23, b - 15, BLK.dd);
+        c.set(25, b - 15, SIL.dd);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        panel(c, 2, b - 11, 18, b - 2, MAH, 4);
+        c.col(2, b - 11, b - 2, MAH.l);
+        c.line(5, b - 4, 8, b - 10, MAH.l);
+        c.line(6, b - 4, 9, b - 10, MAH.hi);
+        dots(c, `12,${b - 5} 13,${b - 6} 13,${b - 7} 15,${b - 9}`, MAH.dd);
+        c.rect(2, b - 1, 18, b, MAH.d);
+        c.row(b - 1, 2, 18, MAH.l);
+        c.row(b, 2, 18, MAH.dd);
+        corner(c, 2, b - 2, 1, -1);
+        corner(c, 18, b - 2, -1, -1);
+        if (!used) {
+          panel(c, 2, 2, 18, b - 13, MAH, 8);
+          c.row(2, 2, 18, MAH.hi);
+          c.col(2, 2, b - 13, MAH.l);
+          c.row(b - 12, 2, 18, MAH.dd);
+          corner(c, 2, 2, 1, 1);
+          corner(c, 18, 2, -1, 1);
+          dots(c, '5,5 6,4 7,4', MAH.hi);
+          dots(c, `16,${b - 12} 17,${b - 12}`, BR.m); // a hinge
+          return;
+        }
+        c.rect(15, 2, 18, b - 12, MAH.m); // the lid on edge, at the back
+        c.col(15, 3, b - 13, CED.l);
+        c.col(16, 2, b - 12, MAH.l);
+        c.row(2, 15, 18, MAH.hi);
+        corner(c, 18, 2, -1, 1, 2);
+        dots(c, `16,${b - 12} 17,${b - 12}`, BR.m);
+        c.row(b - 12, 2, 14, CED.l);
+        for (let x = 3; x <= 12; x += 3) {
+          c.rect(x, b - 14, x + 1, b - 13, TOB.m); // cigar ends
+          c.set(x, b - 14, TOB.l);
+          c.set(x + 1, b - 13, TOB.dd);
+        }
+        c.row(b - 11, 2, 18, MAH.hi);
+      },
+    });
+
+    const ONX = T('#b8d4ac', '#86ac88', '#5e886a', '#40664e', '#2a4636');
+    const egg = (c, cx, b) => {
+      lathe(
+        c,
+        cx,
+        [
+          [b - 17, 4.2],
+          [b - 14, 6.6],
+          [b - 9, 7.5],
+          [b - 5, 6.6],
+          [b - 2, 4.4],
+        ],
+        ONX,
+      );
+      for (let k = 0; k < 4; k++)
+        for (let x = 2; x <= 17; x++) {
+          const y = b - 15 + k * 4 + Math.round(Math.sin(x * 0.8 + k * 2) * 1.3);
+          if (c.get(x, y) && y > b - 17 && y < b - 1) c.set(x, y, k % 2 ? (x > cx + 2 ? ONX.dd : ONX.d) : x > cx + 3 ? ONX.m : ONX.hi);
+        }
+      dots(c, `6,${b - 12} 6,${b - 11} 5,${b - 10}`, hex('#d8e8cc')); // the shine
+      c.clear(6, b - 2); // the chip
+      c.clear(6, b - 3);
+      dots(c, `7,${b - 2} 7,${b - 3} 6,${b - 4}`, hex('#d8e8cc'));
+      span(c, cx, b - 1, 4.6, SIL);
+      span(c, cx, b, 5.2, SIL);
+      c.row(b - 1, 5, 8, SIL.hi);
+      c.row(b, 9, 14, SIL.d);
+      span(c, cx, b - 19, 3.6, SIL); // the collar
+      span(c, cx, b - 18, 4.2, SIL);
+      c.row(b - 19, 6, 8, SIL.hi);
+    };
+    add('table-lighter-onyx', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      u: [24, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        egg(c, 9.5, b);
+        if (!used) {
+          c.rect(6, b - 23, 13, b - 20, SIL.m); // the cap
+          c.row(b - 23, 6, 13, SIL.hi);
+          c.col(6, b - 22, b - 20, SIL.l);
+          c.col(13, b - 23, b - 20, SIL.d);
+          c.row(b - 20, 7, 13, SIL.d);
+          dots(c, `8,${b - 21} 10,${b - 21}`, SIL.dd);
+          c.rect(14, b - 21, 15, b - 20, SIL.d); // the thumb wheel
+          dots(c, `14,${b - 21} 15,${b - 20}`, SIL.dd);
+          c.set(7, b - 22, GLINT);
+          return;
+        }
+        c.rect(8, b - 22, 11, b - 20, SIL.m); // the wind guard
+        c.col(8, b - 22, b - 20, SIL.hi);
+        c.col(11, b - 22, b - 20, SIL.d);
+        dots(c, `9,${b - 21} 10,${b - 20}`, SIL.dd);
+        c.rect(14, b - 21, 15, b - 20, SIL.d);
+        dots(c, `14,${b - 21} 15,${b - 20}`, SIL.dd);
+        c.rect(15, b - 27, 18, b - 22, SIL.m); // the cap flicked back
+        c.col(15, b - 27, b - 22, SIL.hi);
+        c.col(18, b - 27, b - 22, SIL.d);
+        c.row(b - 27, 15, 18, SIL.l);
+        c.rect(16, b - 25, 17, b - 23, SIL.dd);
+        art(c, 7, b - 30, ['..y...', '..yy..', '.yyy..', '.yoyy.', 'yyowy.', 'yowwy.', '.ybby.', '..bb..'], {
+          y: FIRE2,
+          o: FIRE,
+          w: hex('#f4eeb8'),
+          b: hex('#5a7a9c'),
+        });
+      },
+      after(c, view, used) {
+        if (!used) star(c, 6, c.h - 3 - 12, true);
+      },
+    });
+
+    const LEA = T('#8e6e54', '#6e523c', '#52392a', '#38281c', '#261a12'),
+      VB = T('#7084b4', '#4e6090', '#384870', '#263252', '#1a2238'),
+      MEE = T('#f2e4b8', '#dec890', '#c2a468', '#987a4c', '#705636'),
+      MP = { h: MEE.hi, l: MEE.l, m: MEE.m, d: MEE.d, K: MEE.dd, e: FIRE, f: hex('#5a3a22') };
+    const faceFront = ['.dffffd.', 'hllmmmmd', '.lllmmd.', '.dKlmKd.', '.llhmmd.', '.lmddmd.', 'hlhlhmdd', '.hlhlhd.', '.lhlhmd.', '..lhmd..'],
+      faceSide = ['..dffffd', '.hllmmmd', '..llmmmd', '.dKlmmd.', 'hllmmmd.', 'hhlmmmd.', '.ddlmmd.', 'hlhlmmd.', 'lhlhmmd.', '.lhlmd..'];
+    add('meerschaum-pipe-in-case', {
+      res: 3,
+      w: 24,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [24, 24],
+      su: [15, 27],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(2, 2, 21, 9, LEA.m); // the lid, standing
+          c.row(2, 2, 21, LEA.l);
+          c.rect(3, 3, 20, 9, VB.m);
+          c.row(3, 3, 20, VB.l);
+          c.oval(5, 4, 10, 8, VB.d); // the hollow for the bowl
+          c.rect(10, 6, 18, 7, VB.d);
+          c.row(8, 6, 9, VB.dd);
+          c.row(7, 11, 18, VB.dd);
+          dots(c, '4,4 13,4 14,4 19,5', VB.hi);
+          c.row(10, 2, 21, LEA.dd);
+          c.rect(2, 11, 21, 16, VB.m); // the bed
+          c.col(2, 11, 16, LEA.l);
+          c.col(21, 11, 16, LEA.d);
+          dots(c, '4,11 12,11 19,15 18,11', VB.l);
+          c.rect(5, 16, 19, 16, VB.dd);
+          c.oval(4, 11, 9, 16, MEE.m); // the bowl, the face up
+          c.oval(4, 11, 8, 14, MEE.l);
+          c.row(11, 5, 8, MEE.dd);
+          dots(c, '5,13 7,13', MEE.dd);
+          dots(c, '5,15 6,15 7,15 6,16 5,14 7,14', MEE.hi);
+          dots(c, '9,14 9,15 8,16', MEE.d);
+          c.rect(10, 13, 14, 14, MEE.m); // the shank
+          c.row(13, 10, 14, MEE.l);
+          c.col(15, 13, 14, SIL.l);
+          art(c, 16, 12, ['..ll', 'llmd', 'md..'], { l: AMB.l, m: AMB.m, d: AMB.d }); // the amber stem
+          c.rect(2, 17, 21, b, LEA.m); // the front of the case
+          c.row(17, 2, 21, LEA.l);
+          c.row(b, 2, 21, LEA.dd);
+          dots(c, '6,18 16,18 19,17', LEA.d);
+          c.rect(11, 17, 12, b, BR.m);
+          c.set(11, 17, BR.hi);
+          return;
+        }
+        art(c, 3, b - 9, faceSide, MP);
+        dots(c, `6,${b - 9} 7,${b - 9}`, FIRE);
+        c.rect(10, b - 3, 14, b - 1, MEE.m); // the shank
+        c.row(b - 3, 10, 14, MEE.l);
+        c.row(b - 1, 10, 14, MEE.d);
+        c.rect(15, b - 3, 15, b - 1, SIL.l);
+        for (let i = 0; i < 6; i++) {
+          c.set(16 + i, b - 3 - i, AMB.l);
+          c.set(16 + i, b - 2 - i, AMB.m);
+          if (i < 5) c.set(16 + i, b - 1 - i, AMB.d);
+        }
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(16, 2, 18, b - 4, LEA.m); // the lid on edge
+          c.col(16, 3, b - 4, VB.l);
+          c.col(17, 2, b - 4, LEA.l);
+          c.oval(6, b - 10, 11, b - 4, MEE.m); // the bowl in its bed
+          c.oval(6, b - 10, 10, b - 6, MEE.l);
+          c.row(b - 10, 7, 10, MEE.dd);
+          dots(c, `7,${b - 8}`, MEE.hi);
+          dots(c, `11,${b - 6} 10,${b - 5} 11,${b - 7}`, MEE.d);
+          c.rect(2, b - 4, 18, b, LEA.m);
+          c.row(b - 4, 3, 15, VB.m);
+          c.row(b - 3, 2, 18, LEA.l);
+          c.row(b, 2, 18, LEA.dd);
+          dots(c, `5,${b - 1} 12,${b - 2}`, LEA.d);
+          dots(c, `17,${b - 4} 18,${b - 4}`, BR.m);
+          return;
+        }
+        c.rect(10, b - 13, 11, b - 8, AMB.m); // the stem behind
+        c.col(10, b - 13, b - 8, AMB.l);
+        art(c, 3, b - 9, faceFront, MP);
+        dots(c, `5,${b - 9} 6,${b - 9}`, FIRE);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const b = c.h - 3;
+        if (view === 'used') wisp(c, 8, b - 12, 9);
+        else wisp(c, 6, b - 12, 11);
+      },
+    });
+
+    const SKY = hex('#a8c0c8'),
+      HILL = hex('#7a9a64'),
+      HILL2 = hex('#4e6e4a');
+    const chased = (c, x0, x1, b) => {
+      c.rect(x0, b - 5, x1, b, GOLD.m);
+      c.row(b - 5, x0, x1, GOLD.hi);
+      c.row(b - 4, x0, x1, GOLD.d);
+      c.row(b, x0, x1, GOLD.dd);
+      for (let x = x0 + 1; x < x1; x++) {
+        if ((x - x0) % 3 === 1) dots(c, `${x},${b - 3} ${x + 1},${b - 2} ${x},${b - 1}`, GOLD.l);
+        if ((x - x0) % 3 === 0) c.set(x, b - 2, GOLD.d);
+      }
+      c.col(x0, b - 5, b, GOLD.l);
+    };
+    add('snuff-box-enamel', {
+      res: 4,
+      w: 24,
+      h: 16,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [24, 32],
+      su: [20, 24],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(2, 2, 21, b - 6, GOLD.l); // the lid, seen from above
+          c.row(2, 2, 21, GOLD.hi);
+          c.col(21, 2, b - 6, GOLD.d);
+          c.rect(4, 3, 19, 6, SKY);
+          dots(c, '6,3 7,3 13,3', hex('#d0dcd8')); // a cloud
+          c.row(5, 4, 19, HILL);
+          c.row(6, 4, 19, HILL2);
+          c.row(4, 5, 9, HILL);
+          c.row(4, 13, 18, HILL2);
+          dots(c, '16,3 15,3 17,3 16,4', hex('#34503a')); // a tree
+          dots(c, '8,5 9,5', POR.hi); // two sheep
+          c.set(11, 5, hex('#b85a58')); // and a shepherdess
+          c.set(11, 4, C.flesh);
+          dots(c, '5,3 6,4 7,4 8,5 9,6', hex('#5a5a52')); // the crack
+          chased(c, 2, 21, b);
+          c.rect(11, b - 6, 12, b - 5, GOLD.hi); // the thumb piece
+          return;
+        }
+        c.rect(2, b - 18, 21, b - 7, GOLD.m); // the lid flipped up
+        c.frame(2, b - 18, 21, b - 7, GOLD.l);
+        c.row(b - 18, 2, 21, GOLD.hi);
+        c.frame(3, b - 17, 20, b - 8, GOLD.d);
+        c.line(6, b - 9, 12, b - 16, GOLD.l);
+        c.line(7, b - 9, 13, b - 16, GOLD.hi);
+        c.line(15, b - 9, 18, b - 13, GOLD.l);
+        c.rect(3, b - 6, 20, b - 6, TOB.d); // the snuff
+        c.row(b - 6, 2, 21, GOLD.d);
+        c.rect(3, b - 6, 20, b - 6, TOB.m);
+        dots(c, `5,${b - 6} 9,${b - 6} 14,${b - 6} 18,${b - 6}`, TOB.l);
+        dots(c, `7,${b - 6} 11,${b - 6} 12,${b - 6} 16,${b - 6}`, TOB.dd);
+        chased(c, 2, 21, b);
+        c.rect(10, b - 23, 12, b - 22, TOB.m); // a pinch
+        c.set(10, b - 23, TOB.l);
+        c.set(12, b - 22, TOB.d);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        chased(c, 2, 13, b);
+        if (!used) {
+          c.rect(2, b - 8, 13, b - 6, GOLD.l);
+          c.row(b - 8, 3, 12, SKY);
+          dots(c, `6,${b - 8} 7,${b - 8} 10,${b - 8}`, HILL);
+          c.row(b - 7, 2, 13, GOLD.hi);
+          c.row(b - 6, 2, 13, GOLD.d);
+          dots(c, `13,${b - 6} 13,${b - 5}`, GOLD.dd); // the hinge
+          return;
+        }
+        c.rect(12, b - 17, 14, b - 6, GOLD.m); // the lid on edge
+        c.col(12, b - 17, b - 6, GOLD.hi);
+        c.col(14, b - 16, b - 7, SKY);
+        dots(c, `14,${b - 10} 14,${b - 9} 14,${b - 13}`, HILL);
+        c.row(b - 6, 3, 11, TOB.m);
+        dots(c, `4,${b - 6} 8,${b - 6}`, TOB.l);
+        c.rect(6, b - 14, 8, b - 13, TOB.m);
+        c.set(6, b - 14, TOB.l);
+        c.set(8, b - 13, TOB.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const b = c.h - 3,
+          x = view === 'used' ? 11 : 7,
+          y = view === 'used' ? b - 25 : b - 16;
+        dots(c, `${x - 2},${y} ${x + 1},${y - 1} ${x - 1},${y - 2} ${x + 3},${y} ${x},${y + 5} ${x + 1},${y + 7}`, hex('#a8906a'));
+        dots(c, `${x + 2},${y - 2} ${x - 3},${y - 1} ${x},${y - 3}`, hex('#7a6448'));
+      },
+    });
+
+    const BZ = T('#7a9a6a', '#587a52', '#3e5e42', '#2c4634', '#1e3026');
+    const oakBody = (c, x0, x1, b, seed) => {
+      panel(c, x0, b - 12, x1, b, OAK, seed);
+      c.col(x0, b - 12, b, OAK.l);
+      c.row(b, x0, x1, OAK.dd);
+      c.row(b - 1, x0, x1, OAK.d);
+      c.speckle(x0 + 1, b - 11, x1 - 1, b - 2, OAK.l, 11, seed);
+    };
+    const oakLid = (c, x0, x1, seed) => {
+      panel(c, x0, 2, x1, 7, OAK, seed);
+      c.row(2, x0, x1, OAK.hi);
+      c.col(x0, 2, 7, OAK.l);
+      c.row(8, x0, x1, OAK.dd);
+    };
+    const forkUp = (c, x, y, p) => {
+      dots(c, `${x},${y} ${x + 2},${y} ${x},${y + 1} ${x + 2},${y + 1} ${x},${y + 2} ${x + 1},${y + 2} ${x + 2},${y + 2}`, p.l);
+      c.set(x + 1, y + 1, p.d);
+      c.col(x + 1, y + 3, y + 8, p.m);
+      c.set(x + 1, y + 3, p.l);
+      dots(c, `${x},${y + 8} ${x + 2},${y + 8} ${x + 1},${y + 9}`, p.m);
+      c.set(x, y, p.hi);
+    };
+    const spoonUp = (c, x, y, p) => {
+      c.oval(x, y, x + 2, y + 3, p.m);
+      c.col(x, y + 1, y + 2, p.hi);
+      c.set(x + 2, y + 2, p.d);
+      c.col(x + 1, y + 4, y + 8, p.m);
+      dots(c, `${x},${y + 8} ${x + 2},${y + 8} ${x + 1},${y + 9}`, p.m);
+    };
+    add('cutlery-canteen-open', {
+      res: 3,
+      w: 36,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [36, 36],
+      su: [24, 33],
+      f(c, used) {
+        const b = c.h - 3;
+        oakBody(c, 2, 33, b, 5);
+        corner(c, 2, b, 1, -1);
+        corner(c, 33, b, -1, -1);
+        c.rect(17, b - 11, 18, b - 8, BR.m); // the keyhole plate
+        c.set(17, b - 11, BR.hi);
+        dots(c, `17,${b - 10} 18,${b - 9}`, OAK.dd);
+        if (!used) {
+          oakLid(c, 2, 33, 3);
+          corner(c, 2, 2, 1, 1);
+          corner(c, 33, 2, -1, 1);
+          c.rect(14, 3, 21, 6, BR.m); // a blank brass plate let into the lid
+          c.row(3, 14, 21, BR.hi);
+          c.row(6, 14, 21, BR.d);
+          c.col(21, 3, 6, BR.d);
+          dots(c, '14,3 21,3 14,6 21,6', OAK.m);
+          dots(c, '16,4 17,5', BR.l);
+          return;
+        }
+        panel(c, 2, 2, 33, b - 17, OAK, 3); // the lid up
+        c.row(2, 2, 33, OAK.hi);
+        c.col(2, 2, b - 17, OAK.l);
+        c.rect(4, 4, 31, b - 18, BZ.m);
+        c.row(4, 4, 31, BZ.d);
+        c.col(4, 4, b - 18, BZ.d);
+        dots(c, '9,13 24,6 30,11', OAK.d); // the moth has been at it
+        dots(c, '17,14 5,8', BZ.dd);
+        forkUp(c, 6, 5, SIL);
+        forkUp(c, 10, 5, SIL);
+        forkUp(c, 14, 5, { hi: BZ.d, l: BZ.d, m: BZ.d, d: BZ.m }); // the shape where one was
+        spoonUp(c, 19, 5, SIL);
+        spoonUp(c, 23, 5, SIL);
+        spoonUp(c, 27, 5, SIL);
+        c.rect(2, b - 16, 33, b - 13, BZ.d); // the tray: knives lying along
+        c.row(b - 16, 2, 33, OAK.dd);
+        c.row(b - 15, 5, 17, SIL.hi);
+        c.row(b - 15, 18, 24, IV.m);
+        c.set(4, b - 15, SIL.l);
+        c.row(b - 14, 11, 23, SIL.l);
+        c.row(b - 14, 24, 30, IV.d);
+        c.set(10, b - 14, SIL.m);
+        dots(c, `27,${b - 15} 30,${b - 15}`, BZ.m);
+        c.row(b - 13, 2, 33, BZ.dd);
+        c.row(b - 12, 2, 33, OAK.hi);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        oakBody(c, 2, 21, b, 8);
+        corner(c, 2, b, 1, -1);
+        corner(c, 21, b, -1, -1);
+        dots(c, `8,${b - 9} 15,${b - 9}`, BR.hi); // the carrying handle
+        c.col(8, b - 8, b - 6, BR.m);
+        c.col(15, b - 8, b - 6, BR.d);
+        c.row(b - 5, 9, 14, BR.m);
+        c.row(b - 4, 9, 14, OAK.dd);
+        if (!used) {
+          oakLid(c, 2, 21, 4);
+          corner(c, 2, 2, 1, 1);
+          corner(c, 21, 2, -1, 1);
+          return;
+        }
+        c.rect(18, 2, 21, b - 13, OAK.m); // the lid on edge
+        c.col(18, 3, b - 14, BZ.m);
+        c.col(19, 2, b - 13, OAK.l);
+        c.row(2, 18, 21, OAK.hi);
+        dots(c, `19,${b - 13} 20,${b - 13}`, BR.m);
+        c.row(b - 13, 3, 17, BZ.d);
+        for (let x = 4; x <= 16; x += 3) dots(c, `${x},${b - 14} ${x},${b - 13}`, x === 10 ? BZ.dd : SIL.l);
+        dots(c, `4,${b - 14} 7,${b - 14}`, SIL.hi);
+        c.row(b - 12, 2, 21, OAK.hi);
+      },
+    });
+  }
+
   return done();
 };
