@@ -1145,5 +1145,467 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- mixers and choppers ---------- */
+  const GLC = pal('#e6eeec #c6d6d6 #a8bcbe #889ca0 #6a7e84'), // clear plastic, clouded
+    BRN = pal('#9a7a5c #7a5c42 #5e4432 #443226 #2e221a'); // brown plastic
+  {
+    const GD = pal('#ecd078 #d8b450 #bc963a #8e6e2a #624a1e'),
+      BAT = hex('#e6dcb4');
+    /** One beater: a wire cage on a shaft, x its middle, from y0 down to y1. */
+    const beater = (t, x, y0, y1) => {
+      t.col(x, y0, y1, ST.m);
+      arc(t, x, (y0 + 2 + y1) / 2, 2.6, (y1 - y0 - 1) / 2, 1.1, ST.l);
+      t.set(x - 2, y0 + 4, ST.hi);
+      t.row(y1, x - 1, x + 1, ST.d);
+    };
+    const whirl = (t, x0, x1, y0, y1) => {
+      t.oval(x0, y0, x1, y1, ST.l);
+      t.oval(x0 + 1, y0 + 1, x1 - 2, y1 - 2, ST.hi);
+      for (let y = y0 + 1; y < y1; y += 2) t.row(y, x0 + 2 + (y % 3), x1 - 2 - (y % 4), ST.l);
+      t.row((y0 + y1) >> 1, x0 + 1, x1 - 1, ST.m);
+    };
+    const front = (t, on) => {
+      t.rect(5, 2, 20, 4, WH.l); // the handle
+      t.row(2, 6, 19, WH.hi);
+      t.row(4, 5, 20, WH.d);
+      t.rect(5, 4, 7, 8, WH.l);
+      t.rect(18, 4, 20, 8, WH.m);
+      t.col(20, 3, 8, WH.d);
+      t.rect(3, 9, 21, 15, GD.m); // the body
+      t.row(9, 4, 20, GD.hi);
+      t.row(10, 3, 21, GD.l);
+      t.rect(3, 14, 21, 15, GD.d);
+      t.row(15, 4, 20, GD.dd);
+      t.clear(3, 9);
+      t.clear(21, 9);
+      t.clear(3, 15);
+      t.rect(2, 11, 2, 13, GD.l); // its blunt nose
+      t.rect(9, 11, 14, 12, BK.d); // the slide switch
+      t.rect(on ? 12 : 9, 11, on ? 14 : 11, 12, WH.l);
+      for (const x of [17, 19]) t.col(x, 11, 13, GD.dd); // vents
+      dots(t, '5,12 6,12 6,13', GD.hi);
+      dots(t, '15,13 8,14', GD.d);
+      flex(t, '22,13 23,14 23,15 22,16 21,17 22,18 23,19 23,20 22,21 22,22 23,23 23,24', BK.l, BK.dd); // a kinked flex
+      if (on) return whirl(t, 3, 14, 17, 24);
+      beater(t, 6, 16, 24);
+      beater(t, 11, 16, 24);
+    };
+    const side = (t, on) => {
+      t.rect(5, 2, 9, 8, WH.l); // the handle, end on
+      t.row(2, 6, 8, WH.hi);
+      t.col(9, 3, 8, WH.d);
+      t.col(5, 3, 8, WH.hi);
+      t.rect(4, 9, 10, 15, GD.m);
+      t.row(9, 5, 9, GD.hi);
+      t.col(4, 10, 14, GD.l);
+      t.rect(9, 10, 10, 15, GD.d);
+      t.row(15, 5, 9, GD.dd);
+      t.clear(4, 9);
+      t.clear(10, 9);
+      t.clear(4, 15);
+      t.clear(10, 15);
+      t.oval(6, 11, 8, 13, GD.l); // the maker's badge, rubbed off
+      t.set(7, 12, GD.hi);
+      if (on) return whirl(t, 3, 11, 17, 24);
+      beater(t, 7, 16, 24);
+      dots(t, '6,18 8,18 6,22 8,22', ST.d); // the second one behind
+    };
+    add('hand-mixer-electric', {
+      res: 3,
+      w: 24,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [36, 27],
+      su: [27, 27],
+      f(c, used) {
+        stand(c, 24, 27, used ? 6 : 0, (t) => front(t, used));
+      },
+      s(c, used) {
+        stand(c, 15, 27, used ? 6 : 0, (t) => side(t, used));
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const x1 = view === 'used' ? 23 : 20;
+        dots(c, `5,19 3,16 2,21 6,23 4,24 ${x1},18 ${x1 + 2},16 ${x1 + 3},21 ${x1 + 1},23`, BAT); // spatters
+        dots(c, `4,19 2,22 ${x1 + 1},18 ${x1 + 3},22 7,15`, hex('#b8ae88'));
+      },
+    });
+
+    /* the food processor */
+    const CAR = hex('#d8823a'),
+      CARL = hex('#eca658'),
+      CARD = hex('#a85c26');
+    const bowl = (t, x0, x1, on) => {
+      t.rect(x0, 9, x1, 23, GLC.m);
+      t.rect(x0 + 1, 10, x1 - 4, 22, GLC.l);
+      t.col(x0, 9, 23, GLC.hi);
+      t.rect(x1 - 1, 9, x1, 23, GLC.d);
+      t.row(23, x0, x1, GLC.d);
+      t.rect(x0 - 1, 7, x1 + 1, 8, GLC.l); // the lid
+      t.row(7, x0 - 1, x1 + 1, GLC.hi);
+      t.row(8, x0 - 1, x1 + 1, GLC.d);
+      const mx = (x0 + x1) >> 1;
+      if (on) {
+        t.rect(x0 + 1, 13, x1 - 1, 22, CAR); // carrot, whirling
+        t.row(13, x0 + 3, x1 - 4, CARL);
+        for (const y of [15, 18, 21]) t.row(y, x0 + 2 + (y % 4), x1 - 3 - (y % 3), CARL);
+        for (const y of [16, 20]) t.row(y, x0 + 4, x1 - 2, CARD);
+        t.col(x0 + 1, 13, 22, CARL);
+        dots(t, `${x0 + 3},11 ${x0 + 7},10 ${x1 - 4},11 ${x1 - 7},12 ${mx},11`, CAR);
+        return;
+      }
+      t.col(mx, 12, 22, WH.d); // the spindle and the blade
+      t.col(mx - 1, 14, 22, WH.l);
+      t.row(21, mx - 6, mx + 5, ST.m);
+      t.row(20, mx - 6, mx - 2, ST.hi);
+      t.row(22, mx + 1, mx + 5, ST.d);
+      dots(t, `${x0 + 2},12 ${x0 + 3},13 ${x0 + 4},14 ${x1 - 5},17 ${x1 - 4},18 ${x0 + 3},19 ${x0 + 4},20`, GLC.hi); // scratches
+      dots(t, `${x0 + 6},16 ${x0 + 7},16 ${x1 - 6},12 ${x1 - 7},13 ${x1 - 3},21`, GLC.m); // clouded
+    };
+    const tube = (t, x) => {
+      t.rect(x, 2, x + 5, 6, GLC.m);
+      t.col(x, 2, 6, GLC.hi);
+      t.col(x + 5, 2, 6, GLC.d);
+      t.rect(x + 1, 2, x + 4, 3, WH.l); // the pusher
+      t.row(2, x + 1, x + 4, WH.hi);
+      t.row(4, x + 1, x + 4, GLC.d);
+    };
+    const base = (t, x0, x1) => {
+      t.rect(x0, 24, x1, 32, WH.m);
+      t.row(24, x0, x1, WH.hi);
+      t.col(x0, 25, 32, WH.l);
+      t.row(32, x0, x1, WH.d);
+      t.rect(x0 + 2, 33, x0 + 4, 33, BK.m);
+      t.rect(x1 - 4, 33, x1 - 2, 33, BK.m);
+    };
+    const pFront = (t, on) => {
+      tube(t, 5);
+      bowl(t, 4, 22, on);
+      base(t, 3, 23);
+      for (const [i, x] of [6, 11, 16].entries()) {
+        t.rect(x, 27, x + 3, 29, on && i === 1 ? SWO : BRN.m);
+        t.row(27, x, x + 3, on && i === 1 ? hex('#f8c070') : BRN.hi);
+        t.row(29, x, x + 3, on && i === 1 ? hex('#b05c20') : BRN.dd);
+      }
+      t.row(31, 6, 19, WH.d);
+      dots(t, '21,26 5,30', CHIP);
+    };
+    const pSide = (t, on) => {
+      tube(t, 9);
+      t.rect(22, 11, 26, 12, WH.m); // the bowl's handle
+      t.rect(25, 11, 26, 21, WH.m);
+      t.rect(22, 20, 26, 21, WH.d);
+      t.row(11, 22, 26, WH.hi);
+      t.col(26, 12, 21, WH.d);
+      bowl(t, 4, 21, on);
+      base(t, 3, 22);
+      for (const y of [27, 29]) t.row(y, 8, 17, WH.dd); // vents
+      t.row(28, 8, 17, WH.l);
+      flex(t, '23,30 24,31 25,32 26,33 27,33', WH.d, WH.dd);
+    };
+    const SWO = hex('#f08a30');
+    add('food-processor-1980s', {
+      res: 3,
+      w: 27,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 30,
+      f(c, used) {
+        pFront(c, used);
+      },
+      s(c, used) {
+        pSide(c, used);
+      },
+    });
+
+    /* the can opener */
+    const TINR = pal('#d86050 #c04438 #a8322c #7c2420 #561a18');
+    const tin = (c, x, y) => {
+      c.rect(x, y, x + 8, y + 9, ST.m);
+      c.row(y, x, x + 8, ST.hi);
+      c.row(y + 1, x, x + 8, ST.d);
+      c.rect(x, y + 2, x + 8, y + 7, TINR.m); // its label
+      c.col(x, y + 2, y + 7, TINR.l);
+      c.rect(x + 7, y + 2, x + 8, y + 7, TINR.d);
+      c.rect(x + 2, y + 3, x + 5, y + 5, CR.l);
+      dots(c, `${x + 3},${y + 4} ${x + 4},${y + 4}`, TINR.d);
+      c.row(y + 6, x + 1, x + 6, hex('#d8b450'));
+      c.row(y + 8, x, x + 8, ST.l);
+      c.row(y + 9, x, x + 8, ST.d);
+      c.line(x, y - 1, x + 8, y - 3, ST.hi); // the lid coming away
+      c.line(x + 1, y - 1, x + 8, y - 2, ST.d);
+    };
+    const oFront = (t, on) => {
+      t.rect(3, 5, 14, 23, CR.m);
+      t.row(5, 4, 13, CR.hi);
+      t.col(3, 6, 23, CR.l);
+      t.rect(13, 6, 14, 23, CR.d);
+      t.clear(3, 5);
+      t.clear(14, 5);
+      t.rect(2, 22, 15, 24, CR.d); // the foot
+      t.row(22, 2, 15, CR.m);
+      t.row(24, 2, 15, CR.dd);
+      t.rect(5, 7, 12, 13, CR.d); // the works, set into the front
+      t.row(7, 5, 12, CR.dd);
+      t.rect(6, 2, 11, 5, CH.m); // the lever, coming at us
+      t.row(2, 6, 11, CH.hi);
+      t.col(6, 3, 5, CH.l);
+      t.row(5, 6, 11, CH.d);
+      t.oval(5, 8, 9, 12, C.rust); // the cutter wheel in its ring of rust
+      t.oval(6, 9, 8, 11, ST.l);
+      t.set(7, 10, BK.m);
+      t.set(6, 9, ST.hi);
+      t.rect(10, 8, 12, 9, BK.m); // the magnet arm
+      t.rect(10, 10, 12, 11, IR.l);
+      t.row(10, 10, 12, IR.hi);
+      t.rect(6, 16, 11, 17, CH.m); // a blank plate
+      t.row(16, 6, 11, CH.hi);
+      for (const y of [19, 20]) t.row(y, 6, 11, y % 2 ? CR.dd : CR.hi);
+      dots(t, '4,14 12,15 5,21', CHIP);
+      dots(t, '4,8 4,9 9,13 8,14', GREASE);
+    };
+    const oSide = (t, on) => {
+      t.rect(8, 5, 14, 23, CR.m);
+      t.row(5, 9, 13, CR.hi);
+      t.col(8, 6, 23, CR.l);
+      t.rect(13, 6, 14, 23, CR.d);
+      t.clear(8, 5);
+      t.clear(14, 5);
+      t.rect(6, 22, 15, 24, CR.d);
+      t.row(22, 6, 15, CR.m);
+      t.row(24, 6, 15, CR.dd);
+      t.rect(2, on ? 5 : 3, 9, on ? 6 : 4, CH.m); // the lever, sticking out
+      t.row(on ? 5 : 3, 2, 9, CH.hi);
+      t.rect(2, on ? 5 : 3, 3, on ? 7 : 5, CH.l);
+      t.rect(6, 8, 7, 11, C.rust); // the cutter
+      t.col(6, 9, 10, ST.l);
+      t.rect(5, 7, 7, 7, BK.m); // the magnet
+      t.row(8, 4, 5, IR.l);
+      for (const y of [10, 12, 14]) t.row(y, 10, 12, CR.dd);
+      flex(t, '15,20 15,21', CR.dd, BK.m);
+      dots(t, '9,17 11,19', CHIP);
+    };
+    add('can-opener-electric', {
+      res: 3,
+      w: 18,
+      h: 27,
+      need: 'side used sideUsed',
+      su: [27, 27],
+      f(c, used) {
+        oFront(c, used);
+        if (used) tin(c, 4, 12);
+      },
+      s(c, used) {
+        stand(c, 18, 27, used ? 9 : 0, (t) => oSide(t, used));
+        if (used) tin(c, 5, 10);
+      },
+    });
+  }
+
+  /* ---------- the slow cooker and the fryer ---------- */
+  {
+    const FLO = hex('#d07a34'),
+      FLOD = hex('#a85a26'),
+      LEAF = hex('#7a8a4c'),
+      STEW = hex('#6a4028'),
+      CROCK = hex('#6b4630');
+    const flower = (t, x, y, big) => {
+      dots(t, `${x - 1},${y} ${x + 1},${y} ${x},${y - 1} ${x},${y + 1}`, FLO);
+      t.set(x, y, FLOD);
+      if (big) dots(t, `${x - 1},${y - 1} ${x + 1},${y + 1}`, hex('#dc9a5c'));
+      t.set(x + (big ? 2 : -1), y + (big ? 2 : 1), LEAF);
+    };
+    const cooker = (t, on, crack) => {
+      const ly = crack ? -2 : 0;
+      dome(t, 16, 5 + ly, 8 + ly, 11, GLC, 2.4); // the glass lid
+      if (on) {
+        for (let y = 6 + ly; y <= 8 + ly; y++)
+          for (let x = 7; x <= 25; x++) if (t.get(x, y)) t.set(x, y, blend(STEW, GLC.m, y === 6 + ly ? 0.6 : (x + y) % 3 ? 0.3 : 0.45));
+        dots(t, `9,${7 + ly} 13,${6 + ly} 18,${7 + ly} 22,${8 + ly} 15,${8 + ly}`, GLC.hi); // the wet running down inside
+        dots(t, `9,${8 + ly} 18,${8 + ly}`, GLC.l);
+      } else dots(t, `8,${7 + ly} 9,${6 + ly} 10,${6 + ly} 20,${7 + ly} 14,${7 + ly}`, GLC.hi);
+      t.rect(14, 3 + ly, 18, 4 + ly, BK.m); // its knob
+      t.row(2 + ly, 15, 17, BK.l);
+      t.set(15, 2 + ly, BK.hi);
+      if (crack) {
+        t.rect(6, 7, 26, 8, STEW);
+        t.row(7, 7, 25, hex('#8a5a34'));
+        dots(t, '9,7 14,7 20,7', hex('#b07a40'));
+      }
+      t.row(9, 4, 28, CROCK); // the crock's lip
+      t.row(9, 4, 12, hex('#8c6240'));
+      lathe(
+        t,
+        16,
+        [
+          [10, 12.5],
+          [18, 12.5],
+          [20, 11.5],
+        ],
+        CR,
+      );
+      t.row(20, 5, 27, CR.dd);
+      t.rect(2, 11, 3, 13, BK.m); // side handles
+      t.set(2, 11, BK.hi);
+      t.rect(29, 11, 30, 13, BK.m);
+      flower(t, 8, 13, true);
+      flower(t, 24, 14, true);
+      flower(t, 11, 17, false);
+      flower(t, 21, 18, false);
+      flower(t, 6, 17, false);
+      flower(t, 26, 11, false);
+      dots(t, '9,16 23,17', LEAF);
+      knob(t, 14, 13, BK, on, 5); // the dial
+      dots(t, '13,12 19,12 12,15 20,15', CR.dd);
+      t.rect(16, 19, 17, 19, on ? LAMP : LAMP0);
+      dots(t, '5,19 27,16 12,11', CHIP);
+      t.rect(7, 21, 9, 21, BK.m);
+      t.rect(23, 21, 25, 21, BK.m);
+    };
+    add('slow-cooker-orange-flowers', {
+      res: 3,
+      w: 33,
+      h: 24,
+      need: 'side used sideUsed',
+      su: [33, 39],
+      f(c, used) {
+        stand(c, 33, 24, 0, (t) => cooker(t, used, c.h > 24));
+      },
+      after(c, view) {
+        if (view !== 'sideUsed') return;
+        wisp(c, 9, c.h - 20, 12);
+        wisp(c, 22, c.h - 20, 14, 3);
+        puff(c, 10, c.h - 34, 2);
+      },
+    });
+
+    /* the deep fat fryer */
+    const OIL = hex('#c8962c'),
+      OILL = hex('#e8c050'),
+      FRY = pal('#f0d478 #e0b848 #c89a34 #9c7426 #6e501c');
+    const fBody = (t, x0, x1, y) => {
+      t.rect(x0, y, x1, y + 14, WH.m);
+      t.col(x0, y, y + 13, WH.l);
+      t.row(y, x0, x1, WH.l);
+      t.rect(x1 - 1, y + 1, x1, y + 14, WH.d);
+      t.row(y + 14, x0 + 1, x1 - 1, WH.d);
+      t.clear(x0, y + 14);
+      t.clear(x1, y + 14);
+      t.rect(x0 + 2, y + 15, x0 + 4, y + 15, BK.m);
+      t.rect(x1 - 4, y + 15, x1 - 2, y + 15, BK.m);
+    };
+    const fLid = (t, x0, x1) => {
+      t.rect(x0, 5, x1, 8, WH.l);
+      t.row(4, x0 + 2, x1 - 2, WH.hi);
+      t.row(5, x0 + 1, x1 - 1, WH.hi);
+      t.clear(x0, 5);
+      t.clear(x1, 5);
+      t.row(8, x0, x1, WH.dd); // where the lid meets the tub
+    };
+    const basket = (c, x0, x1, y) => {
+      c.rect(x0, y, x1, y + 5, ST.d);
+      for (let x = x0; x <= x1; x += 2) c.col(x, y, y + 5, ST.l);
+      c.row(y, x0, x1, ST.hi);
+      c.row(y + 3, x0, x1, ST.m);
+      c.row(y + 5, x0, x1, ST.dd);
+      for (let x = x0 + 1; x < x1; x += 3) {
+        c.line(x, y - 1, x + 1, y - 3, FRY.l); // chips
+        c.set(x + 2, y - 1, FRY.m);
+        c.set(x + 1, y - 2, FRY.hi);
+      }
+      c.row(y - 1, x0 + 1, x1 - 1, FRY.d);
+      for (let x = x0 + 2; x < x1; x += 5) c.set(x, y - 1, FRY.l);
+      dots(c, `${x0 + 2},${y + 6} ${x0 + 2},${y + 7} ${x1 - 3},${y + 6} ${(x0 + x1) >> 1},${y + 6} ${(x0 + x1) >> 1},${y + 7}`, OILL); // dripping oil
+    };
+    const yFront = (t, on) => {
+      fBody(t, 3, 29, 9);
+      if (!on) {
+        fLid(t, 3, 29);
+        t.rect(10, 5, 22, 7, BK.d); // the window in the lid
+        t.row(5, 10, 22, BK.dd);
+        dots(t, '12,6 13,6 14,7', GLASS);
+      }
+      t.rect(13, 11, 19, 15, BK.m); // the basket handle, jutting at us
+      t.row(11, 13, 19, BK.hi);
+      t.rect(14, 12, 18, 14, BK.l);
+      t.row(14, 14, 18, BK.m);
+      t.col(19, 12, 15, BK.d);
+      knob(t, 22, 16, BK, on, 5); // the dial, and the fingerprints round it
+      dots(t, '21,15 27,16 21,21 27,20 24,22 28,18', GREASE);
+      dots(t, '20,17 26,22 23,23', hex('#b89a64'));
+      t.rect(6, 18, 7, 19, on ? LAMP : LAMP0);
+      dots(t, '5,12 6,13 5,14 9,21 10,22 11,17', hex('#d8caa0')); // greasy runs
+      dots(t, '8,16 9,22 27,11', WH.d);
+    };
+    const ySide = (t, on) => {
+      fBody(t, 7, 28, 9);
+      if (!on) {
+        fLid(t, 7, 28);
+        t.rect(27, 6, 29, 9, WH.d); // the hinge
+        t.rect(2, 11, 4, 14, BK.m); // the handle, a stick at the front end
+        t.row(11, 2, 4, BK.hi);
+        t.rect(5, 12, 6, 13, BK.l);
+      }
+      for (const y of [13, 15, 17]) t.row(y, 14, 22, WH.dd);
+      for (const y of [14, 16, 18]) t.row(y, 14, 22, WH.hi);
+      dots(t, '9,12 10,13 9,14 11,20 24,21', hex('#d8caa0'));
+      dots(t, '9,20 25,12', WH.d);
+      flex(t, '29,20 29,21 29,22 29,23 29,24', WH.dd, BK.m);
+    };
+    add('deep-fat-fryer', {
+      res: 3,
+      w: 33,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [36, 36],
+      su: [33, 36],
+      f(c, used) {
+        const oy = stand(c, 33, 27, 0, (t) => yFront(t, used));
+        if (!used) return;
+        c.rect(4, oy - 6, 28, oy + 3, WH.m); // the lid up at the back
+        c.row(oy - 6, 5, 27, WH.hi);
+        c.clear(4, oy - 6);
+        c.clear(28, oy - 6);
+        c.col(4, oy - 5, oy + 3, WH.l);
+        c.rect(6, oy - 4, 26, oy + 2, WH.d);
+        c.rect(10, oy - 3, 22, oy, GLASSL);
+        c.row(oy - 3, 10, 22, GLASS);
+        dots(c, `12,${oy - 1} 13,${oy - 2}`, WH.hi);
+        c.rect(4, oy + 4, 28, oy + 8, hex('#4a3a20')); // the tub open, the oil dark in it
+        c.rect(5, oy + 7, 27, oy + 8, OIL);
+        dots(c, `8,${oy + 7} 15,${oy + 8} 22,${oy + 7}`, OILL);
+        basket(c, 8, 24, oy + 1);
+      },
+      s(c, used) {
+        const oy = stand(c, 33, 27, 0, (t) => ySide(t, used));
+        if (!used) return;
+        c.poly(
+          [
+            [28, oy + 8],
+            [25, oy + 8],
+            [22, oy - 6],
+            [25, oy - 7],
+          ],
+          WH.m,
+        ); // the lid up on its hinge
+        c.line(25, oy + 8, 22, oy - 6, WH.d);
+        c.line(28, oy + 8, 25, oy - 7, WH.hi);
+        c.row(oy + 8, 7, 24, hex('#4a3a20'));
+        basket(c, 9, 20, oy);
+        c.rect(2, oy + 2, 8, oy + 3, BK.m); // the handle holding it up
+        c.row(oy + 2, 2, 8, BK.hi);
+        c.rect(2, oy + 1, 4, oy + 4, BK.m);
+        c.set(2, oy + 1, BK.hi);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const oy = c.h - 27;
+        wisp(c, view === 'used' ? 30 : 14, oy - (view === 'used' ? 1 : 5), 6, 2);
+        dots(c, view === 'used' ? `31,${oy + 4} 32,${oy + 2}` : `17,${oy - 6} 18,${oy - 8}`, STM2);
+      },
+    });
+  }
+
   return done();
 };

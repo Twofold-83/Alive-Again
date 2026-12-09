@@ -1298,7 +1298,6 @@ module.exports = (kit) => {
           ball(c, 3, 17, 10, 24, HB, -0.1);
           L(c, '4,15:8,16 2,16:3,18', RED.m); // the comb falls forward
           L(c, '4,15:6,15', RED.l);
-          L(c, '8,23:9,25', RED.m);
           L(c, '3,23:4,24 2,25:3,26', YEL.m);
           L(c, '3,26', YEL.d);
           c.set(5, 20, K);
@@ -1410,7 +1409,7 @@ module.exports = (kit) => {
         if (used) {
           nnBody(c, 9, 3);
           nnNeck(c, '18,19 15,13 9,9'); // craning
-          L(c, '17,18:22,20', BLK.m);
+          L(c, '17,18:22,21', BLK.m);
           L(c, '17,18:20,18', BLK.l);
           nnHead(c, 5, 5, true);
           return;
@@ -1582,6 +1581,340 @@ module.exports = (kit) => {
         L(c, '9,7 11,7 9,8:11,8', YEL.d);
         L(c, '7,5 13,5', K);
         L(c, '7,4 13,4', GRN.hi);
+      },
+    });
+  }
+
+  /* ---------- the garden: robin, sparrow, blackbird, starling, wren ---------- */
+  {
+    const RB = P('#6e5e44', { l: '#857456', hi: '#9a8a68', d: '#54472f', dd: '#403522' }),
+      RR = P('#b85e34', { l: '#cc7a4a', hi: '#dc9460', d: '#96482a', dd: '#763822' }),
+      RLEG = hex('#5a4a40');
+    const robinFront = (c, sing) => {
+      legs(c, [[10, 22, 25], [17, 22, 25]], RLEG, 1, true);
+      L(c, '12,21:15,24', RB.d); // the tail tip, behind
+      ball(c, 5, 7, 22, 22, RB);
+      tint(c, '7,6~20,19', RB, RR); // the red breast, puffed out
+      tint(c, '9,18~18,24', RB, CREAM);
+      tint(c, '9,18~18,24', RR, CREAM);
+      on(c, '7,12-7,19', RB.dd);
+      on(c, '20,12-20,19', RB.dd);
+      ball(c, 7, 3, 20, 13, RB, -0.1);
+      tint(c, '9,5~18,16', RB, RR);
+      L(c, '9,7:10,8 17,7:18,8', K);
+      L(c, '9,7 17,7', EYE);
+      if (sing) {
+        L(c, '13,8:14,8', DARKBEAK.m);
+        L(c, '12,9:15,11', MOUTH);
+        L(c, '13,10:14,11', TONGUE);
+        L(c, '12,12:15,12', DARKBEAK.d);
+      } else {
+        L(c, '13,9:14,10', DARKBEAK.m);
+        L(c, '13,11', DARKBEAK.d);
+      }
+    };
+    const robinSide = (c) => {
+      c.poly([[22, 12], [27, 5], [29, 7], [25, 16]], RB.d); // the tail tipped up
+      L(c, '27,5-22,12', RB.m);
+      legs(c, [[14, 21, 25], [18, 21, 25]], RLEG, 1);
+      ball(c, 7, 9, 24, 21, RB);
+      tint(c, '5,8~15,20', RB, RR);
+      tint(c, '9,17~21,23', RB, CREAM);
+      tint(c, '11,18~20,23', RR, CREAM);
+      ball(c, 13, 10, 24, 18, RB, 0.25);
+      on(c, '14,15-22,17 15,13-23,15', RB.dd);
+      L(c, '14,11:18,11', RB.l);
+      ball(c, 5, 3, 15, 13, RB, -0.1);
+      tint(c, '4,5~11,14', RB, RR);
+      L(c, '9,6:10,7', K);
+      c.set(9, 6, EYE);
+      beak(c, 5, 8, 3, DARKBEAK);
+    };
+    add('robin-redbreast', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 32,
+      u: [36, 32],
+      su: [44, 28],
+      f(c, used) {
+        if (!used) return robinFront(c);
+        ball(c, 6, 12, 29, 27, RB); // singing: the breast swells
+        tint(c, '7,11~28,25', RB, RR);
+        tint(c, '12,23~23,28', RR, CREAM);
+        on(c, '10,15:12,16 9,18', RR.hi);
+        put(c, 28, 28, (t) => robinFront(t, true), 4, 4);
+      },
+      s(c, used) {
+        if (!used) return robinSide(c);
+        L(c, '2,23:9,25', MUD); // tugging a worm out of the ground
+        L(c, '3,23:7,23', lite(MUD));
+        tilted(c, 32, 28, robinSide, 8, 29, 13);
+        L(c, '15,7-6,22 16,7-7,22', WORM);
+        L(c, '15,7-6,22', lite(WORM));
+        L(c, '11,14 9,18', dark(WORM));
+        L(c, '14,6:17,7', DARKBEAK.m);
+      },
+    });
+
+    const SP = P('#7a5e40', { l: '#94744e', hi: '#a88a60', d: '#5c452e', dd: '#4e3a2a' }),
+      CAP = P('#7c7a7c', { l: '#94929a', d: '#626064' }),
+      CHEEK = P('#b4aa94', { l: '#c8bea8', d: '#948a76' }),
+      BELLY = P('#a89878', { l: '#bcae8e', d: '#8a7a5e', dd: '#6e6048' }),
+      SLEG = hex('#8a6a58');
+    const spFront = (c, o = {}) => {
+      if (!o.bath) legs(c, [[11, 19, 21], [16, 19, 21]], SLEG, 1, true);
+      ball(c, 6, 7, 21, 20, SP);
+      tint(c, '8,9~19,21', SP, BELLY);
+      on(c, '6,11 7,13 6,15 7,17 21,11 20,13 21,15 20,17', SP.dd);
+      ball(c, 7, 2, 20, 12, SP, -0.1);
+      tint(c, '8,2:19,4', SP, CAP); // the grey cap
+      tint(c, '7,7~11,11 16,7~20,11', SP, CHEEK);
+      on(c, '11,11~16,16 12,10:15,10', BLK.m); // the black bib
+      on(c, '14,13:16,16', BLK.d);
+      if (o.bath) L(c, '9,7:11,7 16,7:18,7', K);
+      else {
+        L(c, '10,6:11,7 16,6:17,7', K);
+        L(c, '10,6 16,6', EYE);
+      }
+      if (o.chirp) {
+        L(c, '13,7:14,7', DARKBEAK.m);
+        L(c, '12,8:15,10', MOUTH);
+        L(c, '13,11:14,11', DARKBEAK.d);
+      } else {
+        L(c, '13,8:14,9', DARKBEAK.m);
+        L(c, '13,10:14,10', DARKBEAK.d);
+      }
+    };
+    add('sparrow-house-brown', {
+      res: 4,
+      w: 28,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [44, 28],
+      su: [28, 28],
+      f(c, used) {
+        if (used) {
+          L(c, '3,18~9,23 34,17~40,22 5,11~8,14 36,10~39,13', BELLY.m); // dust flying
+          L(c, '4,18:6,19 35,17:37,18 5,11:6,12 36,10:37,11', BELLY.l);
+          L(c, '7,22:8,23 38,21:39,22', BELLY.d);
+          c.poly([[15, 14], [6, 9], [3, 14], [8, 21], [15, 22]], SP.m); // a wing out, mirrored below
+          L(c, '6,9-15,14', SP.l);
+          L(c, '6,11-13,16 5,14-12,18 7,18-13,20', SP.dd);
+          L(c, '7,12:9,12', CHEEK.m);
+          cut(c, '3,16 5,19');
+          c.mirror();
+          on(c, '29,9:41,22', (p) => (p === SP.m ? SP.d : p === SP.l ? SP.m : null));
+          put(c, 28, 24, (t) => spFront(t, { bath: true }), 8, 5);
+          L(c, '15,10 18,6 28,7 31,11 13,17 31,18', SP.l); // fluffed up
+          L(c, '11,25:32,25', BELLY.d);
+          return;
+        }
+        c.poly([[20, 11], [25, 10], [25, 13], [21, 15]], SP.d);
+        L(c, '20,11-25,10', SP.m);
+        L(c, '13,19-12,21 17,19-16,21 10,21:12,21 14,21:16,21', SLEG); // hopping
+        ball(c, 7, 7, 22, 19, SP);
+        tint(c, '5,11~17,21', SP, BELLY);
+        ball(c, 12, 8, 22, 16, SP, 0.15);
+        on(c, '13,10-16,14 16,9-19,14 19,10-21,14', SP.dd); // the streaked back
+        L(c, '12,10:15,10', CHEEK.m);
+        ball(c, 4, 3, 13, 11, SP, -0.1);
+        tint(c, '5,2:12,4', SP, CAP);
+        tint(c, '5,7~10,11', SP, CHEEK);
+        on(c, '4,9:7,10 5,11:8,13', BLK.m);
+        on(c, '10,5:12,6', SP.dd);
+        L(c, '8,5:9,6', K);
+        c.set(8, 5, EYE);
+        beak(c, 4, 7, 2, DARKBEAK);
+      },
+      s: (c, used) => (used ? put(c, 28, 24, (t) => spFront(t, { chirp: true }), 0, 4) : spFront(c)),
+    });
+
+    const BEAKY = P('#d09a34', { l: '#e0b24a', d: '#a87826' }),
+      RING = hex('#d8c060'),
+      BLEG = hex('#4a4248');
+    add('blackbird-yellow-beak', {
+      res: 3,
+      w: 24,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [27, 21],
+      f(c, used) {
+        if (used) {
+          c.poly([[17, 10], [21, 3], [24, 4], [21, 13]], BLK.d); // scolding: the tail flicks up
+          L(c, '21,3-17,10', BLK.l);
+        } else {
+          c.poly([[16, 10], [21, 11], [21, 13], [17, 14]], BLK.d);
+          L(c, '16,10-21,11', BLK.l);
+        }
+        legs(c, [[11, 15, 18], [14, 15, 18]], BLEG, 1);
+        ball(c, 6, 7, 19, 15, BLK);
+        ball(c, 10, 8, 19, 13, BLK, 0.2);
+        L(c, '11,9:14,9', BLK.hi); // glossy
+        on(c, '11,12-18,13', BLK.dd);
+        ball(c, 4, 3, 11, 10, BLK, -0.1);
+        L(c, '6,4:8,4', BLK.hi);
+        L(c, '7,5 6,6 8,6 7,7', RING); // the yellow eye ring
+        c.set(7, 6, K);
+        beak(c, 4, used ? 5 : 6, 2, BEAKY, used);
+      },
+      s(c, used) {
+        const y = used ? 3 : 0;
+        legs(c, [[8, 16, 18], [12, 16, 18]], BLEG, 1, true);
+        ball(c, 5, 7, 15, 17, BLK);
+        L(c, '7,9:8,9', BLK.hi);
+        on(c, '5,10:5,14 15,10:15,14', BLK.dd);
+        ball(c, 6, 2 + y, 14, 10 + y, BLK, -0.1);
+        L(c, `8,${3 + y}:9,${3 + y}`, BLK.hi);
+        L(c, `8,${5 + y} 7,${6 + y} 9,${6 + y} 8,${7 + y} 12,${5 + y} 11,${6 + y} 13,${6 + y} 12,${7 + y}`, RING);
+        L(c, `8,${6 + y} 12,${6 + y}`, K);
+        L(c, `10,${6 + y}:10,${8 + y} 9,${7 + y}:11,${7 + y}`, BEAKY.m);
+        L(c, `10,${6 + y}`, BEAKY.l);
+        L(c, `10,${8 + y}`, BEAKY.d);
+        if (used) {
+          L(c, '10,12:10,14 11,15:11,16 10,17:10,18', WORM); // pulling a worm
+          L(c, '10,12 11,15', lite(WORM));
+          L(c, '8,18:13,18', MUD);
+        }
+      },
+    });
+
+    const ST = P('#443e52', { l: '#5a5468', hi: '#72698a', d: '#342f40', dd: '#262230' }),
+      PUR = P('#5e4672', { l: '#745a8a', hi: '#8a70a0', d: '#463456', dd: '#34263f' }),
+      GRE = P('#3e5e52', { l: '#52786a', hi: '#669080', d: '#2e463e', dd: '#22342e' }),
+      SPK = hex('#b8b094'),
+      PLEG = hex('#b08a80');
+    const stFront = (c, y) => {
+      legs(c, [[8, 16 + y, 18 + y], [12, 16 + y, 18 + y]], PLEG, 1, true);
+      ball(c, 5, 7 + y, 15, 17 + y, ST);
+      tint(c, `7,${8 + y}~13,${16 + y}`, ST, PUR);
+      tint(c, `5,${9 + y}:6,${15 + y} 14,${9 + y}:15,${15 + y}`, ST, GRE);
+      on(c, `8,${10 + y} 12,${10 + y} 10,${11 + y} 7,${12 + y} 13,${12 + y} 9,${13 + y} 11,${13 + y} 10,${15 + y} 8,${15 + y} 12,${15 + y} 6,${11 + y} 14,${13 + y}`, SPK); // speckled
+      ball(c, 6, 2 + y, 14, 10 + y, PUR, -0.1);
+      L(c, `8,${3 + y} 12,${4 + y} 7,${7 + y} 13,${8 + y}`, SPK);
+      L(c, `8,${5 + y} 12,${5 + y}`, K);
+    };
+    add('starling-speckled', {
+      res: 3,
+      w: 24,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [27, 21],
+      su: [21, 24],
+      f(c, used) {
+        c.poly([[17, 10], [21, 12], [20, 14], [17, 14]], ST.d);
+        legs(c, [[11, 15, 18], [14, 15, 18]], PLEG, 1);
+        ball(c, 6, 7, 19, 15, ST);
+        tint(c, '5,9~11,16', ST, PUR);
+        if (used) {
+          c.poly([[11, 10], [17, 3], [22, 5], [19, 12]], GRE.m); // wings shivering
+          L(c, '17,3-11,10', GRE.l);
+          L(c, '18,4-14,11 20,5-17,12', GRE.dd);
+          L(c, '23,7:24,8 22,10:23,10', GRE.l);
+          L(c, '18,6 16,9 20,8', SPK);
+        } else {
+          ball(c, 10, 8, 19, 13, GRE, 0.1);
+          on(c, '11,12-18,13', GRE.dd);
+          L(c, '11,9:13,9', GRE.hi);
+        }
+        ball(c, 5, 3, 12, 10, PUR, -0.1);
+        L(c, '7,4:8,4', PUR.hi);
+        on(c, '7,11 9,13 8,15 11,14 13,10 15,9 17,11 14,12 16,13 10,7 11,5 18,13 11,11 6,13 9,9', SPK);
+        if (used) L(c, '5,10 4,11 6,12 4,13 5,14', PUR.l); // throat feathers puffed
+        c.set(8, 5, K);
+        c.set(8, 4, PUR.hi);
+        beak(c, 5, used ? 5 : 6, 3, YEL, used);
+      },
+      s(c, used) {
+        if (used) {
+          stFront(c, 3);
+          L(c, '9,8:11,8', YEL.l); // beak wide, whistling
+          L(c, '9,9:11,11', MOUTH);
+          L(c, '10,10', TONGUE);
+          L(c, '9,12:11,12', YEL.d);
+          return;
+        }
+        stFront(c, 0);
+        L(c, '10,6:10,9 9,6:11,6', YEL.m);
+        L(c, '10,6', YEL.l);
+        L(c, '10,9', YEL.d);
+      },
+    });
+
+    const WR = P('#7a5a3a', { l: '#94714a', hi: '#aa8658', d: '#54402c', dd: '#402e20' }),
+      WBELLY = P('#a88a62', { l: '#bca078', d: '#8a6e4a', dd: '#6e563a' }),
+      WLEG = hex('#8a6a58');
+    const wrFront = (c, sing) => {
+      L(c, '12,2:15,9', WR.d); // the tail cocked straight up
+      L(c, '12,2:13,9', WR.m);
+      L(c, '12,3:15,3 12,5:15,5 12,7:15,7', WR.dd);
+      legs(c, [[11, 23, 25], [16, 23, 25]], WLEG, 1, true);
+      ball(c, 5, 10, 22, 24, WR);
+      tint(c, '8,13~19,25', WR, WBELLY);
+      on(c, '5,14:7,14 5,16:7,16 6,18:8,18 20,14:22,14 20,16:22,16 19,18:21,18 7,20:9,20 18,20:20,20', WR.dd); // barred
+      on(c, '10,21:12,21 15,21:17,21 12,23:15,23', WBELLY.d);
+      ball(c, 7, 5, 20, 15, WR, -0.1);
+      tint(c, '10,11~17,16', WR, WBELLY);
+      L(c, '8,8:11,8 16,8:19,8', CREAM.m); // the pale eyebrows
+      L(c, '9,9:10,10 17,9:18,10', K);
+      L(c, '9,9 17,9', EYE);
+      if (sing) {
+        L(c, '13,9:14,9', DARKBEAK.m);
+        L(c, '12,10:15,12', MOUTH);
+        L(c, '13,11:14,12', TONGUE);
+        L(c, '13,13:14,13', DARKBEAK.d);
+      } else {
+        L(c, '13,10:14,11', DARKBEAK.m);
+        L(c, '13,12', DARKBEAK.d);
+      }
+    };
+    const wrSide = (c) => {
+      c.poly([[17, 11], [20, 3], [23, 4], [21, 13]], WR.d);
+      L(c, '20,3-17,11', WR.m);
+      on(c, '19,5:22,5 19,7:22,7 18,9:21,9', WR.dd);
+      legs(c, [[12, 19, 21], [16, 19, 21]], WLEG, 1);
+      ball(c, 6, 9, 21, 19, WR);
+      tint(c, '5,13~16,21', WR, WBELLY);
+      ball(c, 11, 10, 20, 16, WR, 0.15);
+      on(c, '12,11:12,15 14,11:14,15 16,11:16,15 18,12:18,15', WR.dd); // barred wings
+      ball(c, 4, 5, 13, 14, WR, -0.1);
+      tint(c, '4,10~9,15', WR, WBELLY);
+      L(c, '6,7:11,7', CREAM.m);
+      L(c, '8,8:9,9', K);
+      c.set(8, 8, EYE);
+      beak(c, 4, 10, 2, DARKBEAK);
+    };
+    add('wren-tiny', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sh: 24,
+      u: [44, 32],
+      su: [32, 28],
+      f(c, used) {
+        if (!used) return wrFront(c);
+        c.poly([[14, 16], [6, 11], [3, 15], [7, 22], [14, 23]], WR.m); // singing: the whole bird shakes
+        L(c, '6,11-14,16', WR.l);
+        L(c, '5,13-12,17 4,16-11,20 6,20-12,22 8,12-9,21 11,14-11,22', WR.dd);
+        cut(c, '3,17 5,20');
+        c.mirror();
+        on(c, '30,11:41,23', (p) => (p === WR.m ? WR.d : p === WR.l ? WR.m : null));
+        put(c, 28, 28, (t) => wrFront(t, true), 8, 4);
+      },
+      s(c, used) {
+        if (!used) return wrSide(c);
+        L(c, '8,7:12,23', C.night); // darting into a crack in the wall
+        put(c, 28, 24, wrSide, 3, 4);
+        L(c, '2,2:8,25 9,2:12,6 9,23:12,25', STONE.m);
+        L(c, '2,2:12,2 2,3:2,25', STONE.l);
+        L(c, '2,9:8,9 2,17:8,17 5,3:5,8 4,18:4,25 9,6:12,6 6,10:6,16', STONE.d);
+        L(c, '3,10:5,10 3,18 6,3:8,3', STONE.l);
+        L(c, '8,7:8,22 9,23:12,23', STONE.d);
+        L(c, '8,10 8,15 8,19', C.night);
       },
     });
   }
