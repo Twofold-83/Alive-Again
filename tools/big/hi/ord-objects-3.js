@@ -340,11 +340,10 @@ module.exports = (kit) => {
         dots(c, '4,5 6,5 3,7 5,8 7,7 3,10 4,13 4,16 5,20 6,10', HAIR.l);
         dots(c, '5,6 4,9 6,11 3,14 4,19 7,9', HAIR.d);
       },
-      after(c, view, used) {
+      after(c, view) {
         const H = hex('#2c2224');
         if (view === 'front') dots(c, '13,15 13,16 13,17 12,18 12,19 12,20 13,21 13,22 1,13 1,14 1,15 0,16 0,17 1,18 1,19', H);
         if (view === 'side') dots(c, '3,18 3,19 2,20 2,21 2,22 3,23', H);
-        void used;
       },
     });
 
@@ -930,8 +929,8 @@ module.exports = (kit) => {
         if (!used) {
           c.line(13, 9, 17, 4, NEEDLE); // the needle, stuck in
           c.set(17, 4, hex('#8b8e98'));
-          dots(c, `12,10 11,10 10,11 9,11 8,10 7,10 6,9`, YARN.m); // its thread
-          dots(c, `11,10 8,10`, YARN.l);
+          dots(c, `14,9 15,10 15,11 14,12 13,12`, YARN.m); // its thread
+          dots(c, `15,10 14,12`, YARN.l);
           return;
         }
         for (let x = 9; x <= 13; x++) for (let y = 7; y <= 9; y++) c.set(x, y, (x + y) % 2 ? YARN.m : YARN.l); // half a darn, woven
@@ -1338,23 +1337,24 @@ module.exports = (kit) => {
           c.row(b, 10, 11, CW.d);
           return;
         }
-        c.oval(3, b - 7, 26, b, RW.dd); // pooled in a heap
-        ring(c, 3, b - 7, 17, b - 1, CORD);
-        loop(c, 10, b - 4, 7, 3, 12);
-        loop(c, 19, b - 3.5, 7, 3, 11);
-        loop(c, 14, b - 5, 5, 2.5, 7, 0.55, 1.4);
-        dots(c, `6,${b - 3} 12,${b - 2} 17,${b - 4} 22,${b - 2}`, CORD);
-        c.rect(8, b - 9, 18, b - 8, CW.m); // the cross, on top
-        c.rect(14, b - 11, 15, b - 6, CW.m);
-        c.row(b - 9, 8, 18, CW.l);
-        c.col(14, b - 11, b - 6, CW.l);
-        c.set(8, b - 9, CW.hi);
-        c.set(14, b - 11, CW.hi);
-        c.row(b - 8, 8, 18, CW.d);
-        c.rect(14, b - 9, 15, b - 8, CW.m);
-        c.set(14, b - 9, CW.l);
-        c.set(6, b - 8, CORD);
-        c.set(7, b - 8, CORD);
+        c.oval(3, b - 6, 21, b, RW.dd); // pooled in a heap
+        loop(c, 9, b - 3, 6, 2.5, 10);
+        loop(c, 15, b - 3, 6, 2.5, 10);
+        loop(c, 12, b - 4.5, 4, 2, 6, 0.55, 1.4);
+        dots(c, `6,${b - 2} 12,${b - 1} 17,${b - 3}`, CORD);
+        c.row(b, 21, 26, CORD); // one end of it straying off
+        bead(c, 22, b - 1, true);
+        bead(c, 25, b - 1);
+        c.rect(7, b - 9, 17, b - 8, CW.l); // the cross, on top
+        c.rect(13, b - 11, 14, b - 6, CW.l);
+        c.row(b - 9, 7, 17, CW.hi);
+        c.col(13, b - 11, b - 6, CW.hi);
+        c.row(b - 8, 7, 17, CW.m);
+        c.col(14, b - 11, b - 6, CW.m);
+        c.rect(13, b - 9, 14, b - 8, CW.l);
+        c.set(13, b - 9, CW.hi);
+        c.row(b - 7, 7, 12, RW.dd);
+        c.row(b - 7, 15, 17, RW.dd);
       },
       s(c, used) {
         const b = c.h - 3;
@@ -1371,17 +1371,17 @@ module.exports = (kit) => {
           c.row(30, 3, 6, CW.d);
           return;
         }
-        c.oval(3, b - 7, 20, b, RW.dd);
-        loop(c, 8, b - 4, 5, 3, 9);
-        loop(c, 14.5, b - 3.5, 5.5, 3, 9);
-        loop(c, 11, b - 5, 4, 2.5, 6, 0.55, 1.4);
-        dots(c, `5,${b - 3} 10,${b - 2} 17,${b - 2}`, CORD);
-        c.rect(7, b - 9, 14, b - 8, CW.m);
-        c.rect(11, b - 10, 12, b - 7, CW.m);
-        c.row(b - 9, 7, 14, CW.l);
-        c.set(7, b - 9, CW.hi);
-        c.col(11, b - 10, b - 7, CW.l);
-        c.row(b - 8, 7, 14, CW.d);
+        c.oval(3, b - 6, 20, b, RW.dd);
+        loop(c, 8, b - 3, 5, 2.5, 8);
+        loop(c, 14.5, b - 3, 5.5, 2.5, 8);
+        loop(c, 11, b - 4.5, 4, 2, 5, 0.55, 1.4);
+        dots(c, `5,${b - 2} 10,${b - 1} 17,${b - 2}`, CORD);
+        c.rect(7, b - 9, 14, b - 8, CW.l);
+        c.rect(11, b - 10, 12, b - 7, CW.l);
+        c.row(b - 9, 7, 14, CW.hi);
+        c.col(11, b - 10, b - 7, CW.hi);
+        c.row(b - 8, 7, 14, CW.m);
+        c.col(12, b - 10, b - 7, CW.m);
       },
     });
 
@@ -1644,8 +1644,8 @@ module.exports = (kit) => {
       },
     });
 
-    const CARD = { l: hex('#b0a080'), m: hex('#8e7e62'), d: hex('#6a5c48') },
-      LIDC = { l: hex('#6e8898'), m: hex('#506a7a'), d: hex('#3a4e5e') },
+    const CARD = { l: hex('#b4a686'), m: hex('#988a6c'), d: hex('#6a5c48') },
+      LIDC = { l: hex('#94866a'), m: hex('#766850'), d: hex('#584c3a') },
       TAPE = hex('#d2c49c'),
       SKY = { l: hex('#b4c8cc'), m: hex('#8eaab6') },
       SEA = { l: hex('#7e9ca6'), m: hex('#56788a') };
@@ -1682,7 +1682,6 @@ module.exports = (kit) => {
       c.rect(x1 - 1, b - 8, x1, b - 5, TAPE);
       c.set(x1 - 2, b - 8, TAPE);
       c.col(x1 - 1, b - 4, b - 3, LIDC.d);
-      c.set(x1, b - 3, null);
       c.clear(x1, b - 3);
       dots(c, `${x0 + 4},${b - 4} ${x1 - 5},${b - 7} ${x1 - 4},${b - 4}`, LIDC.l); // scuffs
     };
@@ -1727,7 +1726,6 @@ module.exports = (kit) => {
           c.set(x + (x % 2 ? 1 : -1), b - 2, hex('#56707c'));
         }
         for (let x = 27; x <= 51; x++) if ((x - 26) % 5 === 3) c.clear(x, b); // the ragged inner edge
-        c.row(b, 47, 51, null);
         c.clearRect(37, b - 3, 40, b); // one gap in the sky
         c.clearRect(48, b - 1, 51, b);
       },
@@ -1735,6 +1733,321 @@ module.exports = (kit) => {
         const b = c.h - 3;
         if (!used) return jigsawBox(c, 2, 18, b, 10);
         jigsawTray(c, 2, 18, b);
+      },
+    });
+  }
+
+  /* ---------- playthings ---------- */
+  {
+    const MB = [hex('#ccbe9e'), hex('#7e5e72'), hex('#c2b290'), hex('#5e7a78'), hex('#ccbe9e'), hex('#9c7c8c'), hex('#84a09a')],
+      FROST = { hi: hex('#eef2ec'), m: hex('#cfd8d4'), d: hex('#9aaab0') },
+      NIGHT = hex('#141218');
+    /** Marbled paper: wavy bands of faded colour. */
+    const marble = (x, y) => {
+      const r = y >> 1,
+        q = Math.floor((x + (r % 2) * 2) / 3),
+        k = (q * 5 + r * 3 + ((q * r) % 4)) % 7;
+      return MB[k < MB.length ? k : 0]; // blots of colour, combed
+    };
+    const KAL = { y: hex('#e8d468'), r: hex('#c44a40'), o: hex('#d8843a'), v: hex('#8a5aa8'), b: hex('#4a7ac0'), g: hex('#5aa868'), w: hex('#f4f0d8'), c: hex('#6ac0c8') };
+    /** Looking in at the eyepiece: a brass rim of radius R round a star of glass chips, the same in every eighth. */
+    const kal = (c, cx, cy, R, glow) => {
+      const s = (R - 3) / 8;
+      for (let dy = -R; dy <= R; dy++)
+        for (let dx = -R; dx <= R; dx++) {
+          const d2 = dx * dx + dy * dy;
+          if (d2 > (R + 0.4) ** 2) continue;
+          let col = NIGHT;
+          if (d2 > (R - 1.6) ** 2) col = dx + dy < -R * 0.5 ? BR.hi : dx + dy < 0 ? BR.l : dx + dy < R * 0.8 ? BR.m : BR.d;
+          else if (d2 <= (R - 2.6) ** 2) {
+            const u = Math.max(Math.abs(dx), Math.abs(dy)) / s,
+              v = Math.min(Math.abs(dx), Math.abs(dy)) / s;
+            if (u < 1.2) col = glow ? KAL.w : KAL.y;
+            else if (v < 0.7) col = u < 3.5 ? KAL.r : u < 6 ? KAL.o : KAL.v;
+            else if (u - v < 0.8) col = u < 2.6 ? KAL.o : u < 4.4 ? KAL.b : KAL.g;
+            else if (Math.abs(v - u * 0.5) < 0.6) col = u > 2.8 && u < 4.6 ? KAL.g : u > 5.4 && u < 7.2 ? KAL.c : NIGHT;
+            else if (glow && u > 6 && u < 7.4 && v > 1.2 && v < 2.2) col = KAL.y;
+            else if (glow && u < 2.4) col = KAL.y;
+          }
+          c.set(cx + dx, cy + dy, col);
+        }
+    };
+    add('kaleidoscope-tube', {
+      res: 3,
+      w: 33,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 15,
+      sh: 15,
+      u: [27, 27],
+      su: [39, 39],
+      f(c, used) {
+        if (used) return kal(c, 13, 13, 11, false);
+        for (let x = 7; x <= 27; x++)
+          for (let y = 3; y <= 12; y++) {
+            const m = marble(x, y);
+            c.set(x, y, y <= 3 ? lite(m) : y <= 5 ? blend(m, lite(m), 0.5) : y >= 12 ? dark(dark(m)) : y >= 10 ? dark(m) : m);
+          }
+        c.row(4, 9, 25, hex('#e6dfc8')); // the light along the tube
+        c.rect(27, 3, 28, 12, hex('#8e7e62')); // the card at its far end
+        c.set(27, 3, hex('#b0a080'));
+        c.set(28, 3, hex('#b0a080'));
+        c.row(12, 27, 28, hex('#6a5c48'));
+        c.rect(29, 4, 30, 11, FROST.m); // the frosted glass
+        c.row(4, 29, 30, FROST.hi);
+        c.rect(29, 9, 30, 11, FROST.d);
+        c.clear(30, 4);
+        c.clear(30, 11);
+        for (let y = 4; y <= 11; y++) c.row(y, 3, 6, y <= 4 ? BR.l : y === 5 ? BR.hi : y <= 8 ? BR.m : y <= 10 ? BR.d : BR.dd); // the brass eyepiece
+        for (let y = 3; y <= 12; y++) c.set(6, y, y <= 4 ? BR.hi : y <= 8 ? BR.l : BR.d);
+        for (let y = 5; y <= 10; y++) c.set(2, y, y <= 6 ? BR.m : BR.d);
+        c.col(4, 5, 10, BR.d); // a turned groove
+        dots(c, '12,7 19,9 23,6', hex('#8e7e62')); // the paper rubbed through
+      },
+      s(c, used) {
+        if (used) return kal(c, 19, 19, 17, true);
+        for (let y = 2; y <= 12; y++) for (let x = 2; x <= 12; x++) if ((x - 7) ** 2 + (y - 7) ** 2 <= 30.5) c.set(x, y, marble(x * 2, y * 2));
+        c.oval(3, 3, 11, 11, BR.m); // the eyepiece
+        ring(c, 3, 3, 11, 11, BR.hi, (x, y) => x + y < -2);
+        ring(c, 3, 3, 11, 11, BR.d, (x, y) => x + y > 2);
+        ring(c, 4, 4, 10, 10, BR.l, (x, y) => x + y < 0);
+        c.oval(5, 5, 9, 9, NIGHT);
+        ring(c, 5, 5, 9, 9, BR.dd, (x, y) => x + y < 0);
+        c.set(6, 6, hex('#5a6a7a'));
+        c.set(8, 8, hex('#3a2a40'));
+      },
+    });
+
+    const CBX = { hi: hex('#b2c0c8'), l: hex('#9aaab4'), m: hex('#8798a4'), d: hex('#6e7f8c'), dd: hex('#4c5a64') },
+      CHK = { l: hex('#f0ece0'), m: hex('#d6d2c6'), d: hex('#aeaaa0') },
+      DUST = hex('#e2dfd4');
+    /** The box of chalk from one side, x0..x1 wide; open: its lid gone, the sticks showing. */
+    const chalkBox = (c, x0, x1, b, open, end) => {
+      c.rect(x0, b - 7, x1, b, CBX.m);
+      c.col(x0, b - 7, b, CBX.l);
+      c.col(x1, b - 7, b, CBX.d);
+      c.row(b, x0, x1, CBX.dd);
+      const a = x0 + (end ? 2 : 4),
+        z = x1 - (end ? 2 : 4);
+      c.rect(a, b - 4, z, b - 2, hex('#d8cca4')); // a label
+      c.row(b - 2, a, z, hex('#b8ac84'));
+      for (let x = a + 1; x < z; x += 3) c.set(x, b - 3, hex('#6a7484'));
+      if (!open) {
+        c.rect(x0, b - 10, x1, b - 8, CBX.l); // the lid
+        c.row(b - 10, x0 + 1, x1 - 1, CBX.hi);
+        c.clear(x0, b - 10);
+        c.clear(x1, b - 10);
+        c.row(b - 7, x0, x1, CBX.d);
+        c.row(b - 5, x0, x1, CBX.d); // how far down the lid comes
+        const m = (x0 + x1) >> 1;
+        c.rect(m - 1, b - 5, m + 1, b - 4, CHK.l); // the thumb notch, chalk showing in it
+        c.set(m, b - 4, CHK.d);
+        c.set(m + 1, b - 5, CHK.m);
+      } else {
+        c.rect(x0, b - 9, x1, b - 8, CBX.dd); // the inside of the far wall
+        c.row(b - 7, x0, x1, CBX.hi);
+      }
+      dots(c, `${x0 + 1},${b - 1} ${x0 + 2},${b} ${x0 + 3},${b} ${x1 - 2},${b - 6} ${x1 - 3},${b - 6} ${x1 - 2},${b - 5} ${x0 + 2},${b - 6}`, DUST); // white dust over everything
+      if (!open) dots(c, `${x0 + 3},${b - 9} ${x0 + 4},${b - 9} ${x1 - 4},${b - 8} ${x0 + 7},${b - 10}`, DUST);
+      c.row(b, x1 - 5, x1 - 1, DUST);
+    };
+    add('chalk-box-school', {
+      res: 3,
+      w: 30,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [51, 18],
+      su: [15, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        chalkBox(c, 2, 27, b, used, false);
+        if (!used) return;
+        for (const [x, y, n] of [[4, b - 11, 7], [14, b - 11, 5], [21, b - 11, 5], [3, b - 9, 5], [10, b - 9, 9], [21, b - 9, 4]]) {
+          c.rect(x, y, x + n - 1, y + 1, CHK.l); // sticks worn to stubs
+          c.row(y + 1, x, x + n - 1, CHK.d);
+          c.set(x + n - 1, y, CHK.m);
+        }
+        c.row(b - 7, 2, 27, CBX.hi);
+        c.row(b, 26, 46, DUST); // dust spilling
+        c.row(b - 1, 28, 33, DUST);
+        dots(c, `30,${b - 2} 35,${b - 1} 38,${b - 1} 43,${b - 1} 48,${b} 44,${b}`, CHK.m);
+        c.rect(30, b - 3, 35, b - 2, CHK.l); // one snapped in two
+        c.row(b - 2, 30, 35, CHK.d);
+        c.set(35, b - 3, CHK.m);
+        c.rect(38, b - 2, 42, b - 1, CHK.l);
+        c.row(b - 1, 38, 42, CHK.d);
+        c.set(38, b - 2, CHK.d);
+        c.set(37, b - 1, CHK.l);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        chalkBox(c, 2, 12, b, used, true);
+        if (!used) return;
+        for (const [x, y] of [[4, b - 12], [8, b - 12], [3, b - 10], [6, b - 10], [9, b - 10]]) {
+          c.rect(x, y, x + 2, y + 2, CHK.l); // the ends of the sticks
+          c.set(x + 2, y + 2, CHK.d);
+          c.set(x + 1, y + 2, CHK.m);
+          c.set(x + 2, y + 1, CHK.m);
+        }
+        c.row(b - 7, 2, 12, CBX.hi);
+      },
+    });
+
+    const RP = { hi: hex('#dc9a84'), l: hex('#c47a66'), m: hex('#a85a4a'), d: hex('#804034'), dd: hex('#5c2c26') },
+      WDL = { hi: hex('#d8b888'), l: hex('#c09a68'), m: hex('#a47e50'), d: hex('#7e5c38'), dd: hex('#5a4028') },
+      RB = [hex('#6e88a4'), hex('#ccae5c'), hex('#b4604e'), hex('#d0c4a0')];
+    /** The rattle on a canvas 21 wide: a cage of spindles on a turned handle; jump: its beads in the air. */
+    const rattle = (c, jump) => {
+      const b = c.h - 3;
+      lathe(c, 10, [[b - 12, 1.5], [b - 11, 2.5], [b - 10, 1.5], [b - 8, 1.5], [b - 6, 2], [b - 4, 1.5], [b - 3, 2], [b - 2, 3], [b - 1, 3], [b, 2]], WDL);
+      c.row(b - 11, 8, 12, RP.m); // rings of red paint, mostly worn off
+      c.set(8, b - 11, RP.l);
+      c.row(b - 6, 8, 10, RP.m);
+      c.set(9, b - 2, WDL.hi);
+      c.rect(4, 5, 16, 11, hex('#2a2026')); // the cage
+      [4, 7, 10, 13, 16].forEach((x, i) => c.col(x, 5, 11, [WDL.hi, WDL.l, WDL.m, WDL.d, WDL.dd][i]));
+      [[5, 10], [8, 10], [11, 10], [14, 10]].forEach(([x, y], i) => {
+        const yy = jump ? [6, 8, 5, 7][i] : y; // loose beads
+        c.rect(x, yy, x + 1, yy + 1, RB[i]);
+        c.set(x + 1, yy + 1, dark(RB[i]));
+        c.set(x, yy, lite(RB[i]));
+        if (jump) c.col(x, yy + 2, yy + 3, hex('#4a3a40')); // blurred
+      });
+      lathe(c, 10, [[2, 4.5], [3, 6.5], [4, 6.5]], RP);
+      lathe(c, 10, [[12, 6.5], [13, 6.5], [14, 4.5]], RP);
+      c.row(2, 7, 11, RP.hi);
+      c.row(4, 4, 16, RP.d);
+      c.row(12, 4, 9, RP.hi);
+      dots(c, '6,3 12,3 13,13 8,13', WDL.m); // the wood through the paint
+      dots(c, '14,3 15,13', RP.dd);
+    };
+    add('rattle-wooden-bobbin', {
+      res: 3,
+      w: 21,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [30, 33],
+      f: (c, used) => (used ? tilted(c, 21, 30, (t) => rattle(t, true), 18, 16, 16) : rattle(c, false)),
+      after(c, view, used) {
+        if (!used) return;
+        const M = hex('#c8c0a0');
+        dots(c, '6,3 5,4 4,6 4,7 3,1 2,2 1,4', M); // shaken
+        dots(c, '28,12 29,14 29,15 28,17 26,20 27,19', M);
+      },
+    });
+
+    const OR = { hi: hex('#e8bc80'), l: hex('#d8a468'), m: hex('#c48a4c'), d: hex('#a06c36'), dd: hex('#7c5028') },
+      VIN = { hi: hex('#7a7886'), l: hex('#4a4854'), m: hex('#26242c'), d: hex('#18161e') },
+      LBL = { l: hex('#a4bcac'), m: hex('#7e9e8e'), d: hex('#5a7c6e') };
+    /** The paper sleeve, twenty square, its round window showing what is behind. */
+    const sleeve = (c, x, y, behind) => {
+      c.rect(x, y, x + 19, y + 19, OR.m);
+      c.col(x, y, y + 19, OR.l);
+      c.row(y, x, x + 19, OR.hi);
+      c.col(x + 19, y, y + 19, OR.d);
+      c.row(y + 19, x, x + 19, OR.d);
+      ring(c, x + 1, y + 1, x + 18, y + 18, OR.l, (dx, dy) => dx < -2 || dy < -6); // the ring the record has worn in it
+      ring(c, x + 2, y + 2, x + 17, y + 17, OR.d, (dx, dy) => dx > 2 && dy > -4);
+      dots(c, `3,16 4,17 15,3 16,4 5,3`, OR.d, x, y); // foxing
+      dots(c, `17,17 16,18`, OR.dd, x, y);
+      c.clear(x + 19, y); // a turned corner
+      c.set(x + 18, y, OR.d);
+      c.set(x + 19, y + 1, OR.hi);
+      c.oval(x + 6, y + 6, x + 13, y + 13, VIN.m); // the window
+      ring(c, x + 6, y + 6, x + 13, y + 13, OR.dd, (dx, dy) => dx + dy < 0);
+      if (behind) {
+        c.oval(x + 7, y + 7, x + 12, y + 12, LBL.m); // the label
+        dots(c, `8,7 9,7 7,8 8,8`, LBL.l, x, y);
+        dots(c, `11,12 12,11 10,12`, LBL.d, x, y);
+        c.rect(x + 9, y + 9, x + 10, y + 10, VIN.d);
+        dots(c, `8,10 11,9`, hex('#3e5a50'), x, y);
+      } else dots(c, `8,8 9,7 10,7 11,12 10,12`, VIN.l, x, y);
+    };
+    add('record-sleeve-single', {
+      res: 3,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 9,
+      u: [33, 24],
+      su: [12, 24],
+      f(c, used) {
+        if (used) {
+          c.oval(12, 3, 30, 21, VIN.m); // the record, half out
+          ring(c, 12, 3, 30, 21, VIN.l, (x, y) => x + y < -6 || (x > 5 && y > 3));
+          ring(c, 14, 5, 28, 19, VIN.l, (x, y) => (y < -2 && x > 1) || (y > 5 && x > 0));
+          ring(c, 16, 7, 26, 17, VIN.hi, (x, y) => y < -2 && x > 1 && x < 4);
+          ring(c, 13, 4, 29, 20, VIN.hi, (x, y) => y < -4 && x > 3 && x < 6);
+          c.oval(18, 9, 24, 15, LBL.m);
+          dots(c, '22,10 23,11 22,11', LBL.l);
+          dots(c, '23,13 22,14 23,14', LBL.d);
+          c.set(22, 12, hex('#3e5a50'));
+          c.set(21, 12, VIN.d);
+        }
+        sleeve(c, 2, 2, !used);
+      },
+      s(c, used) {
+        c.rect(3, 2, 5, 21, OR.m); // edge on
+        c.col(3, 2, 21, OR.l);
+        c.col(5, 2, 21, OR.d);
+        c.set(4, 2, VIN.m);
+        c.set(4, 21, OR.dd);
+        dots(c, '3,2 3,3', OR.hi);
+        if (!used) return;
+        c.rect(6, 3, 7, 20, VIN.m); // the record come out toward us
+        c.col(6, 4, 19, VIN.l);
+        dots(c, '6,6 6,7 6,8', VIN.hi);
+        c.rect(6, 11, 7, 12, LBL.m);
+      },
+    });
+
+    const GS = { hi: hex('#d0dac8'), l: hex('#aab8a2'), m: hex('#8a9a86'), d: hex('#6a7a6a'), dd: hex('#4e5c50') },
+      GG = { hi: hex('#f6ffdc'), l: hex('#d4f67e'), m: hex('#a2de46'), d: hex('#70b02e'), dd: hex('#4c7e24') },
+      GCORD = { l: hex('#a8a294'), m: hex('#827c70') };
+    add('glow-stick-snapped', {
+      res: 3,
+      w: 18,
+      h: 33,
+      need: 'side used sideUsed',
+      u: [36, 39],
+      f(c, used) {
+        const b = c.h - 3,
+          x = used ? 16 : 7,
+          p = used ? GG : GS;
+        ring(c, x - 2, b - 28, x + 5, b - 19, GCORD.m); // the cord it hangs by
+        ring(c, x - 2, b - 28, x + 5, b - 19, GCORD.l, (dx, dy) => dx < 0 && dy < 0);
+        c.rect(x, b - 20, x + 3, b - 18, hex('#5c605e')); // its cap
+        c.row(b - 20, x + 1, x + 2, hex('#8a8e8a'));
+        c.col(x, b - 19, b - 18, hex('#7a7e7a'));
+        c.col(x + 3, b - 19, b - 18, hex('#3e4240'));
+        c.rect(x, b - 17, x + 3, b - 1, p.m); // the tube
+        c.row(b, x + 1, x + 2, p.d);
+        c.col(x, b - 17, b - 1, p.l);
+        c.col(x + 3, b - 17, b - 1, p.d);
+        c.col(x + 1, b - 16, b - 3, p.hi);
+        c.row(b - 17, x, x + 3, used ? p.l : p.d);
+        if (!used) {
+          c.col(x + 2, b - 14, b - 4, GS.d); // the little glass phial inside, whole
+          dots(c, `${x + 2},${b - 15} ${x + 2},${b - 3}`, GS.dd);
+          c.set(x + 1, b - 9, GS.l);
+          return;
+        }
+        dots(c, `${x + 2},${b - 13} ${x + 2},${b - 12} ${x + 2},${b - 7} ${x + 1},${b - 5} ${x + 2},${b - 3}`, GG.l); // the phial in pieces
+        dots(c, `${x + 2},${b - 10} ${x + 1},${b - 14}`, hex('#ffffff'));
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const b = c.h - 3;
+        for (let y = 0; y < c.h; y++)
+          for (let x = 0; x < c.w; x++) {
+            const p = c.get(x, y),
+              d = ((x - 17.5) / 12) ** 2 + ((y - (b - 9)) / 15) ** 2,
+              pool = ((x - 17.5) / 16) ** 2 + ((y - b) / 2.6) ** 2;
+            if (p === C.K) c.set(x, y, hex('#1c3412')); // its own light on its edge
+            else if (!p && (d <= 0.3 || pool <= 0.45)) c.set(x, y, [150, 215, 70, 150]); // a pool of green light
+            else if (!p && (d <= 1 || pool <= 1)) c.set(x, y, [120, 190, 60, 70]);
+          }
       },
     });
   }
