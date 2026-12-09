@@ -1829,5 +1829,620 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- bags, pails and bundles ---------- */
+  {
+    const KR = { hi: hex('#c4a274'), l: hex('#b08e62'), m: hex('#9a7a50'), d: hex('#7a5e3a'), dd: hex('#5e4628') },
+      GREASE = hex('#86683f'),
+      GLOW = hex('#a8875a'),
+      CRUST = hex('#7a5232'),
+      CRUMB = hex('#b89a68'),
+      BREAD = hex('#c8ad7a');
+    /** The top rolled down twice, x0..x1 from y. */
+    const roll = (c, x0, x1, y) => {
+      c.row(y, x0 + 1, x1 - 1, KR.hi);
+      c.row(y + 1, x0, x1, KR.l);
+      c.row(y + 2, x0, x1, KR.d);
+      c.row(y + 3, x0, x1, KR.l);
+      c.row(y + 4, x0, x1, KR.dd);
+      c.set(x0, y + 1, KR.m);
+      c.set(x0 + 4, y, KR.l);
+      c.set(x0 + 5, y + 2, KR.dd);
+      c.set(x1 - 2, y + 3, KR.m);
+    };
+    const grease = (c, x0, y0, x1, y1) => {
+      c.oval(x0, y0, x1, y1, GREASE);
+      c.set(x0 + 1, y0 + 1, GLOW);
+      c.set(x1, y1 + 1, GREASE);
+      c.set(x0 - 1, Math.round((y0 + y1) / 2), GREASE);
+    };
+    const spill = (c, x, b) => {
+      art(c, x, b - 4, ['..CC..', '.CbbC.', 'CbbbbC', 'Cb..bC', 'C....C'], { C: CRUST, b: BREAD });
+      art(c, x + 7, b - 2, ['CCCC.', 'bbbbC', '.bbbb'], { C: CRUST, b: BREAD });
+      art(c, x + 13, b - 1, ['CC.', 'bbC'], { C: CRUST, b: BREAD });
+    };
+    const crumbs = (c, x, b) => dots(c, `${x},${b} ${x + 3},${b - 1} ${x + 6},${b} ${x - 6},${b - 4} ${x - 2},${b - 2}`, CRUMB);
+    add('paper-bag-rolled-top', {
+      res: 3,
+      w: 18,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [33, 27],
+      su: [27, 27],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          for (let y = 6; y <= b; y++) c.row(y, y < 9 ? 3 : 2, y < 9 ? 14 : 15, KR.m);
+          c.col(2, 9, b, KR.l);
+          c.col(3, 6, 8, KR.l);
+          c.col(15, 9, b, KR.d);
+          c.col(9, 8, b - 1, KR.d); // the crease down the middle
+          c.col(8, 9, 14, KR.l);
+          c.line(3, 11, 6, 8, KR.l); // crumpled
+          c.line(11, 8, 14, 12, KR.d);
+          c.line(12, 8, 14, 10, KR.l);
+          c.line(3, b - 1, 7, b - 4, KR.d); // the folded foot
+          c.line(14, b - 1, 11, b - 4, KR.d);
+          c.row(b, 2, 15, KR.d);
+          grease(c, 4, 11, 7, 15); // gone clear with grease
+          grease(c, 11, 14, 13, 18);
+          dots(c, '6,17 5,18', GREASE);
+          roll(c, 3, 14, 2);
+          return;
+        }
+        /* unrolled, torn down one side, crusts spilling */
+        c.rect(2, 6, 12, b, KR.m);
+        c.poly(
+          [
+            [3, 3],
+            [6, 4],
+            [9, 2],
+            [12, 4],
+            [12, 7],
+            [2, 7],
+            [2, 5],
+          ],
+          KR.m,
+        );
+        c.poly(
+          [
+            [4, 5],
+            [7, 5],
+            [9, 4],
+            [11, 5],
+            [11, 7],
+            [3, 7],
+          ],
+          KR.dd,
+        ); // the dark inside
+        c.row(7, 3, 11, hex('#46341e'));
+        c.col(2, 5, b, KR.l);
+        for (const y of [9, 11]) c.row(y, 2, 12, KR.d); // where it was rolled
+        c.row(10, 3, 11, KR.l);
+        c.col(7, 12, b - 1, KR.d);
+        grease(c, 3, 13, 6, 17);
+        c.line(3, b - 1, 6, b - 4, KR.d);
+        c.row(b, 2, 12, KR.d);
+        const tear = [12, 12, 11, 12, 11, 10, 11, 10, 10, 9, 10, 9, 9, 10, 9, 10, 10, 11];
+        for (let y = 7; y <= b; y++) {
+          const x = tear[y - 7];
+          c.row(y, x + 1, 12, KR.dd); // torn open
+          c.set(x, y, KR.hi);
+        }
+        c.poly(
+          [
+            [13, 9],
+            [16, 12],
+            [15, 16],
+            [13, 18],
+          ],
+          KR.l,
+        ); // the flap hanging off
+        c.line(13, 9, 13, 18, KR.d);
+        dots(c, '15,13 14,15', KR.m);
+        spill(c, 13, b);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(3, 6, 11, b, KR.m);
+          c.col(3, 6, b, KR.l);
+          c.col(11, 6, b, KR.d);
+          c.col(7, 7, b, KR.dd); // the gusset folded in
+          c.col(6, 7, b, KR.d);
+          c.col(8, 7, b, KR.l);
+          c.line(4, b, 7, b - 5, KR.d);
+          c.line(10, b, 7, b - 5, KR.d);
+          c.line(4, 10, 5, 8, KR.l);
+          grease(c, 9, 12, 10, 15);
+          c.row(b, 3, 11, KR.d);
+          roll(c, 3, 11, 2);
+          return;
+        }
+        c.rect(2, 7, 9, b, KR.m);
+        c.poly(
+          [
+            [2, 4],
+            [5, 5],
+            [7, 3],
+            [9, 5],
+            [9, 7],
+            [2, 7],
+          ],
+          KR.m,
+        );
+        c.rect(3, 6, 8, 7, KR.dd);
+        c.set(5, 5, KR.dd);
+        c.set(6, 5, KR.dd);
+        c.col(2, 5, b, KR.l);
+        for (const y of [9, 11]) c.row(y, 2, 9, KR.d);
+        c.col(5, 12, b, KR.dd);
+        c.col(4, 12, b, KR.d);
+        c.col(6, 12, b, KR.l);
+        c.line(7, b, 9, b - 6, KR.dd); // torn
+        c.line(8, b, 9, b - 4, KR.dd);
+        c.set(8, b - 5, KR.hi);
+        c.row(b, 2, 7, KR.d);
+        spill(c, 9, b);
+      },
+      after(c, view, used) {
+        if (used) crumbs(c, view === 'used' ? 28 : 24, c.h - 3);
+      },
+    });
+  }
+  {
+    const ST = hex('#b0a078'),
+      STD = hex('#8a7c58'),
+      NET = hex('#3a3028'),
+      WO = { l: hex('#a8855c'), m: hex('#8a6a44'), d: hex('#6a4e30') },
+      OR = { hi: hex('#dc9a4c'), l: hex('#c8843a'), m: hex('#b0682a'), d: hex('#8a4e20'), dd: hex('#6a3a18') };
+    const mesh = (x, y) => (x + y) % 4 === 0 || (((x - y) % 4) + 4) % 4 === 0;
+    const knot = (x, y) => (x + y) % 4 === 0 && (((x - y) % 4) + 4) % 4 === 0;
+    /** A dull orange in the box x0..x1, y0..y1; net: the string lies over it. */
+    const orange = (c, x0, y0, x1, y1, net) => {
+      const cx = (x0 + x1) / 2,
+        cy = (y0 + y1) / 2,
+        r = (x1 - x0 + 1) / 2;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          const dx = (x - cx) / r,
+            dy = (y - cy) / r,
+            d = dx * dx + dy * dy;
+          if (d > 1) continue;
+          const t = dx * 0.6 + dy * 0.8;
+          let col = t < -0.45 ? OR.l : t < 0.25 ? OR.m : t < 0.6 ? OR.d : OR.dd;
+          if (net && mesh(x, y)) col = knot(x, y) ? ST : t < 0.25 ? OR.d : OR.dd;
+          c.set(x, y, col);
+        }
+      if (!net) {
+        c.set(x0 + 2, y0 + 1, OR.hi);
+        c.set(Math.round(cx) + 1, y0 + 1, hex('#5a5a34')); // the stalk end
+      } else c.set(x0 + 2, y0 + 2, OR.hi);
+    };
+    /** A patch of slack net: fn(y) gives [x0, x1] of each row. */
+    const net = (c, y0, y1, fn) => {
+      for (let y = y0; y <= y1; y++) {
+        const [x0, x1] = fn(y);
+        for (let x = x0; x <= x1; x++) c.set(x, y, mesh(x, y) ? (knot(x, y) ? ST : STD) : NET);
+        c.set(x0, y, ST);
+        c.set(x1, y, STD);
+      }
+    };
+    const hw = [1, 1, 1.5, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6, 5, 3.5];
+    const hanging = (c) => {
+      const b = c.h - 3;
+      net(c, 5, b, (y) => [Math.ceil(8.5 - hw[y - 5]), Math.floor(8.5 + hw[y - 5])]);
+      for (let y = 5; y <= 9; y++) for (let x = 6; x <= 11; x++) if (c.get(x, y)) c.set(x, y, x % 2 ? STD : ST); // gathered to the handles
+      c.rect(5, 2, 12, 4, WO.m); // two wooden handles, held together
+      c.row(2, 5, 12, WO.l);
+      c.row(3, 6, 11, WO.d);
+      c.row(4, 5, 12, WO.m);
+      c.set(5, 3, WO.l);
+      c.set(12, 3, WO.d);
+      orange(c, 5, 12, 11, 18, true);
+      orange(c, 2, 18, 8, 24, true);
+      orange(c, 9, 19, 15, 25, true);
+      dots(c, `7,${b} 8,${b} 9,${b} 10,${b}`, STD);
+    };
+    add('string-bag-oranges', {
+      res: 3,
+      w: 18,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [42, 15],
+      su: [24, 15],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return hanging(c);
+        /* tipped on its side, the oranges rolling out of the mouth */
+        net(c, 4, b, (y) => [y < 7 ? 28 - (y - 4) * 2 : 22, y < 6 ? 36 + (y - 4) : y > b - 2 ? 38 : 39]);
+        for (let y = 8; y <= b; y++) for (let x = 21; x <= 25; x++) c.set(x, y, y % 2 ? STD : ST);
+        c.clearRect(21, 8, 23, 8);
+        c.rect(18, 5, 20, b, WO.m); // the handles
+        c.col(18, 5, b, WO.l);
+        c.col(20, 5, b, WO.d);
+        c.row(8, 18, 20, WO.d);
+        orange(c, 31, 6, 37, b, true);
+        orange(c, 2, 6, 8, b, false);
+        orange(c, 10, 6, 16, b, false);
+        c.set(13, 7, OR.l);
+        c.set(15, 9, hex('#5a5a34'));
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) return hanging(c);
+        net(c, 3, b, (y) => [y < 5 ? 5 - (y - 3) : y > b - 2 ? 3 : 2, y < 5 ? 9 + (y - 3) : y > b - 2 ? 11 : 12]); // end-on
+        orange(c, 4, 5, 10, 11, true);
+        dots(c, '6,3 7,3 8,3', ST);
+        orange(c, 14, 6, 20, b, false);
+      },
+    });
+  }
+  {
+    const TN = { hi: hex('#c2c4c4'), l: hex('#a2a4a6'), m: hex('#8a8c90'), d: hex('#6e7074'), dd: hex('#55575c') },
+      WIRE = hex('#6a6c72'),
+      WIREL = hex('#a8aaac'),
+      COAL = hex('#33333a'),
+      PAP = hex('#d0c8b0'),
+      PAPD = hex('#b0a890'),
+      POT = { l: hex('#96724a'), m: hex('#7a5a3a'), d: hex('#5c422a') };
+    /** The pail's body round cx, half width r, from y0 to the foot b; lid: the fitted lid on it. */
+    const pail = (c, cx, r, y0, b, lid) => {
+      lathe(
+        c,
+        cx,
+        [
+          [y0 + 3, r],
+          [b - 1, r],
+          [b, r - 1],
+        ],
+        TN,
+      );
+      const x0 = Math.ceil(cx - r),
+        x1 = Math.floor(cx + r);
+      c.row(y0 + 6, x0, x1, TN.d); // a seam, coal dust in it
+      c.row(b - 1, x0, x1, TN.dd);
+      for (let x = x0 + 1; x < x1; x += 3) c.set(x, y0 + 6, COAL);
+      for (let x = x0 + 2; x < x1; x += 2) c.set(x, b - 1, COAL);
+      c.col(x0 + 2, y0 + 4, y0 + 5, TN.hi);
+      c.col(x0 + 2, y0 + 8, b - 3, TN.hi);
+      if (lid) {
+        lathe(
+          c,
+          cx,
+          [
+            [y0, r - 0.5],
+            [y0 + 1, r + 0.5],
+            [y0 + 2, r + 0.5],
+          ],
+          { ...TN, m: TN.l, l: TN.hi, d: TN.m, dd: TN.d },
+        );
+        c.row(y0 + 3, x0, x1, COAL);
+        c.set(x0 + 1, y0 + 3, TN.dd);
+        c.set(x1 - 2, y0 + 3, TN.dd);
+      }
+    };
+    const dent = (c, x, y) => {
+      c.set(x, y, TN.dd);
+      c.set(x + 1, y + 1, TN.dd);
+      c.set(x + 1, y, TN.hi);
+      c.set(x + 2, y + 1, TN.l);
+    };
+    const bail = (c) => {
+      dots(c, '3,11 3,10 3,9 3,8 4,7 4,6 5,5 6,4 14,4 15,5 16,6 16,7 17,8 17,9 17,10 17,11', WIRE);
+      dots(c, '7,3 8,2 9,2 10,2 11,2 12,2 13,3', WIREL);
+      dots(c, '5,5 6,4', WIREL);
+    };
+    /** What is inside: a sandwich in paper and a cold potato, standing out of the mouth round cx at y. */
+    const dinner = (c, cx, y, narrow) => {
+      const x = cx - (narrow ? 3 : 5);
+      art(c, x, y - 5, narrow ? ['.pp...', 'pppq..', 'ppqqbb', 'pqqbBb', 'pqqbbd'] : ['..ppp.....', '.ppppq....', 'pppppqq.bb', 'ppppqqqbBbb', 'pppqqqqbbbd', '.ppqqqqbbdd'], {
+        p: PAP,
+        q: PAPD,
+        b: POT.m,
+        B: POT.l,
+        d: POT.d,
+      });
+      c.set(x + 1, y - 2, hex('#a89a78')); // a spot of grease
+    };
+    add('lunch-pail-tin', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [33, 24],
+      su: [15, 24],
+      f(c, used) {
+        const b = c.h - 3;
+        bail(c);
+        pail(c, 10, 7.5, 9, b, !used);
+        dent(c, 6, 13);
+        dent(c, 12, 17);
+        dots(c, '3,12 17,12', COAL); // the lugs of the handle
+        if (!used) {
+          c.row(9, 5, 12, TN.hi);
+          return;
+        }
+        c.oval(3, 9, 17, 13, TN.dd); // the open mouth
+        c.oval(4, 10, 16, 12, COAL);
+        c.row(13, 5, 15, TN.l);
+        c.row(9, 6, 14, TN.d);
+        dinner(c, 10, 13);
+        c.row(13, 5, 15, TN.l); // the near rim
+        c.row(12, 3, 4, TN.l);
+        c.row(12, 16, 17, TN.d);
+        /* the lid, lying beside it */
+        lathe(
+          c,
+          25,
+          [
+            [b - 3, 4.5],
+            [b - 2, 5.5],
+            [b, 5.5],
+          ],
+          { ...TN, m: TN.l, l: TN.hi, d: TN.m, dd: TN.d },
+        );
+        c.row(b, 20, 30, TN.dd);
+        c.row(b - 3, 22, 26, TN.hi);
+        dots(c, `22,${b} 26,${b} 28,${b}`, COAL);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        c.col(7, 2, 11, WIRE); // the handle, edge-on
+        c.set(7, 2, WIREL);
+        c.set(7, 3, WIREL);
+        pail(c, 7, 4.5, 9, b, !used);
+        dent(c, 5, 16);
+        c.set(7, 12, COAL);
+        if (!used) {
+          c.row(9, 4, 8, TN.hi);
+          return;
+        }
+        c.oval(3, 10, 11, 13, TN.dd);
+        c.row(11, 4, 10, COAL);
+        dinner(c, 7, 13, true);
+        c.col(7, 2, 6, WIRE);
+        c.row(13, 4, 10, TN.l);
+      },
+    });
+  }
+  {
+    const RD = { hi: hex('#bc6258'), l: hex('#a04a40'), m: hex('#8a3a34'), d: hex('#6a2a28'), dd: hex('#4e1e1e') },
+      SP = hex('#d0c8b0'),
+      SPD = hex('#a39a86'),
+      WO = { l: hex('#96724a'), m: hex('#7a5a36'), d: hex('#5c452c'), dd: hex('#45321f') },
+      TIN = { l: hex('#b4b6b8'), m: hex('#8f9296'), d: hex('#6a6c72'), dd: hex('#55585e') },
+      CRUST = hex('#7a5232'),
+      BREAD = hex('#b08a58'),
+      SOCK = { l: hex('#b8b4a6'), m: hex('#a39f92'), d: hex('#807c70') };
+    const spot = (x, y) => (x % 6 < 2 && y % 6 < 2) || ((x + 3) % 6 < 2 && (y + 3) % 6 < 2);
+    /** The knotted bundle: a lumpy ball of spotted cloth round cx, cy. */
+    const bundle = (c, cx, cy, rx, ry) => {
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+        for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+          const dx = (x - cx) / rx,
+            dy = (y - cy) / ry;
+          if (dx * dx + dy * dy > 1) continue;
+          const t = dx * 0.65 + dy * 0.75,
+            col = t < -0.5 ? RD.l : t < 0.2 ? RD.m : t < 0.62 ? RD.d : RD.dd;
+          c.set(x, y, spot(x, y) ? (t < 0.2 ? SP : SPD) : col);
+        }
+      c.line(cx, cy - ry + 1, cx - rx * 0.55, cy + 1, RD.d); // folds running down from the knot
+      c.line(cx + 1, cy - ry + 1, cx + rx * 0.4, cy + 2, RD.dd);
+      c.line(cx - 1, cy - ry + 2, cx - 1, cy - 1, RD.d);
+      art(c, Math.round(cx) - 4, Math.round(cy - ry) - 4, ['.l.....l.', 'lml...mmd', '.mml.mmd.', '..mmmmd..', '..lmmdd..', '...mmd...'], { l: RD.l, m: RD.m, d: RD.d }); // the knot and its ears
+      c.set(Math.round(cx) - 3, Math.round(cy - ry) - 3, SP);
+      c.set(Math.round(cx) + 3, Math.round(cy - ry) - 3, SPD);
+    };
+    const stick = (c, x0, y0, x1, y1) => {
+      c.line(x0 + 1, y0 + 1, x1 + 1, y1 + 1, WO.dd);
+      c.line(x0, y0 + 1, x1, y1 + 1, WO.d);
+      c.line(x0 + 1, y0, x1 + 1, y1, WO.m);
+      c.line(x0, y0, x1, y1, WO.l);
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let i = 4; i < n; i += 7) c.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), WO.dd); // knots
+    };
+    /** The cloth spread on the ground between x0 and x1, its near edge at b. */
+    const spread = (c, x0, x1, b) => {
+      c.poly(
+        [
+          [x0 + 2, b - 10],
+          [x1 - 2, b - 11],
+          [x1, b - 2],
+          [x1 - 8, b],
+          [x0 + 6, b],
+          [x0, b - 3],
+        ],
+        RD.m,
+      );
+      for (let y = b - 11; y <= b; y++)
+        for (let x = x0; x <= x1; x++) {
+          if (!c.get(x, y)) continue;
+          if (spot(x, y)) c.set(x, y, y > b - 3 ? SPD : SP);
+          else if (y >= b - 1) c.set(x, y, RD.d);
+        }
+      c.line(x0 + 3, b - 9, x0 + 10, b - 2, RD.d); // creased where it was knotted
+      c.line(x1 - 4, b - 9, x1 - 10, b - 3, RD.d);
+      dots(c, `${x0 + 2},${b - 10} ${x0 + 3},${b - 10} ${x1 - 2},${b - 11} ${x1 - 3},${b - 11}`, RD.hi);
+      dots(c, `${x0 + 1},${b - 3} ${x1 - 1},${b - 3}`, RD.l);
+    };
+    const cup = (c, x, b) => {
+      c.rect(x, b - 7, x + 6, b, TIN.m); // a tin cup
+      c.col(x, b - 7, b, TIN.l);
+      c.col(x + 1, b - 6, b - 1, TIN.l);
+      c.col(x + 5, b - 7, b, TIN.d);
+      c.col(x + 6, b - 7, b, TIN.dd);
+      c.row(b - 8, x, x + 6, TIN.l);
+      c.row(b - 7, x + 1, x + 5, TIN.dd);
+      c.row(b, x + 1, x + 5, TIN.dd);
+      c.clear(x, b);
+      c.clear(x + 6, b);
+      dots(c, `${x + 7},${b - 6} ${x + 8},${b - 5} ${x + 8},${b - 4} ${x + 7},${b - 3}`, TIN.d);
+      c.set(x + 3, b - 3, C.rust);
+    };
+    const crust = (c, x, b) => art(c, x, b - 3, ['.CCCC..', 'CbbbbC.', 'Cbbbbb.', '.CCCCCC'], { C: CRUST, b: BREAD });
+    const sock = (c, x, b) =>
+      art(c, x, b - 5, ['lll.....', 'lmm.....', 'lmmm....', '.lmmmmml', '.dmmmmmd', '..ddddd.'], { l: SOCK.l, m: SOCK.m, d: SOCK.d });
+    add('bindle-spotted', {
+      res: 3,
+      w: 36,
+      h: 33,
+      need: 'side used sideUsed',
+      sw: 24,
+      sh: 30,
+      u: [42, 21],
+      su: [27, 21],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          stick(c, 2, b - 1, 29, 3);
+          bundle(c, 25, 17, 8, 7.5);
+          dots(c, '10,21 11,21 17,13', WO.dd); // a twig cut off short
+          dots(c, '9,21', WO.l);
+          return;
+        }
+        stick(c, 2, 5, 38, 3); // untied on the ground
+        spread(c, 2, 39, b);
+        cup(c, 7, b - 4);
+        crust(c, 18, b - 3);
+        sock(c, 28, b - 3);
+        dots(c, '31,12 32,13', hex('#6a5a5a')); // darned
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          stick(c, 14, 15, 19, b - 1);
+          dots(c, '15,3 16,2 14,4', WO.l);
+          dots(c, '16,3 17,2', WO.d);
+          bundle(c, 10, 12, 8, 7.5);
+          return;
+        }
+        stick(c, 17, 5, 23, 3);
+        spread(c, 2, 24, b);
+        cup(c, 4, b - 4);
+        sock(c, 14, b - 3);
+        art(c, 11, b - 9, ['.CCC', 'CbbC'], { C: CRUST, b: BREAD });
+      },
+    });
+  }
+  {
+    const GB = { hi: hex('#b4b2a8'), l: hex('#a3a198'), m: hex('#8a8880'), d: hex('#77756e'), dd: hex('#5e5c57') },
+      WORN = hex('#c2beb4'),
+      STR = C.white,
+      STRD = hex('#b0ab9c'),
+      PEN = hex('#6a665e'),
+      HAIR = hex('#6a4426'),
+      HAIRL = hex('#8c6238'),
+      PH = hex('#5a5a64'),
+      RIB = hex('#6a7a9a');
+    /** The box from the side: lid x0..x1 on a body one pixel in, the lid's top at y. */
+    const box = (c, x0, x1, y, b, lidOn) => {
+      c.rect(x0 + 1, y + 4, x1 - 1, b, GB.m);
+      c.col(x0 + 1, y + 4, b, GB.l);
+      c.col(x1 - 1, y + 4, b, GB.d);
+      c.row(b, x0 + 1, x1 - 1, GB.dd);
+      c.speckle(x0 + 2, y + 5, x1 - 2, b - 1, GB.d, 9, 3); // grey board
+      dots(c, `${x0 + 1},${b} ${x0 + 1},${b - 1} ${x0 + 2},${b} ${x1 - 1},${b - 1} ${x1 - 1},${b}`, WORN); // scuffed corners
+      if (!lidOn) return;
+      c.rect(x0, y, x1, y + 3, GB.l);
+      c.row(y, x0, x1, GB.hi);
+      c.row(y + 3, x0, x1, GB.d);
+      c.col(x1, y, y + 3, GB.d);
+      c.row(y + 4, x0 + 1, x1 - 1, GB.dd);
+      dots(c, `${x0},${y} ${x0},${y + 1} ${x1},${y} ${x0},${y + 3}`, WORN);
+    };
+    const bow = (c, x, y) => {
+      art(c, x - 4, y - 3, ['.ww...ww.', 'wWWw.wWWw', 'wWWwWwWWw', '.wwWwWww.'], { w: STR, W: STRD });
+      dots(c, `${x - 2},${y + 1} ${x - 3},${y + 2} ${x + 2},${y + 1} ${x + 3},${y + 2}`, STR); // the ends
+    };
+    /** What is kept in it, standing out of the open box between x0 and x1, the rim at y. */
+    const keepsakes = (c, x0, x1, y) => {
+      c.rect(x0 + 1, y - 5, x0 + 6, y, PG.l); // old letters, tied
+      c.row(y - 5, x0 + 1, x0 + 6, PG.hi);
+      c.col(x0 + 6, y - 5, y, PG.d);
+      c.line(x0 + 1, y - 5, x0 + 3, y - 3, PG.d);
+      c.line(x0 + 6, y - 5, x0 + 4, y - 3, PG.d);
+      c.row(y - 1, x0 + 1, x0 + 6, RIB);
+      c.rect(x0 + 3, y - 3, x0 + 8, y, PG.m);
+      c.row(y - 3, x0 + 3, x0 + 8, PG.l);
+      print(c, x0 + 4, x0 + 7, y - 1, 3, FADE);
+      if (x1 - x0 > 14) {
+        c.rect(x1 - 7, y - 6, x1 - 2, y, WORN); // a photograph
+        c.rect(x1 - 6, y - 5, x1 - 3, y, PH);
+        dots(c, `${x1 - 5},${y - 3} ${x1 - 4},${y - 3} ${x1 - 5},${y - 2} ${x1 - 4},${y - 1} ${x1 - 5},${y - 1}`, hex('#9a9aa0'));
+        c.set(x1 - 5, y - 4, hex('#b4b4b8'));
+      }
+      const hx = x1 - x0 > 14 ? x0 + 10 : x1 - 5; // a lock of hair in a ribbon
+      art(c, hx, y - 4, ['.hH.', 'hHh.', '.rr.', 'hHhh', '.hH.'], { h: HAIR, H: HAIRL, r: RIB });
+    };
+    add('shoebox-tied-string', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [36, 21],
+      su: [21, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          box(c, 2, 24, 6, b, true);
+          dots(c, '4,8 5,7 6,8 7,7 8,8 9,8 10,7 16,8 17,7 18,8 19,8 20,7', GB.dd); // a pencil scrawl, faded
+          c.col(13, 6, b, STR); // the string
+          c.set(13, 9, STRD);
+          c.set(13, 10, STRD);
+          c.row(12, 3, 23, STR);
+          dots(c, '13,12 4,12 9,12 18,12 23,12', STRD);
+          bow(c, 13, 5);
+          return;
+        }
+        box(c, 2, 24, 5, b, false);
+        c.row(9, 3, 23, GB.hi); // the open rim
+        c.row(8, 4, 22, GB.dd);
+        keepsakes(c, 4, 22, 8);
+        c.row(9, 3, 23, GB.hi);
+        c.poly(
+          [
+            [25, b],
+            [28, b],
+            [33, 7],
+            [30, 7],
+          ],
+          GB.l,
+        ); // the lid, leaning
+        c.line(25, b, 30, 7, GB.hi);
+        c.line(28, b, 33, 7, GB.d);
+        c.line(27, b, 32, 7, GB.d);
+        dots(c, `25,${b} 30,7 31,7`, WORN);
+        dots(c, `20,${b} 19,${b - 1} 18,${b}`, STR);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          box(c, 2, 18, 6, b, true);
+          c.rect(5, 11, 11, 14, PG.l); // the maker's label on the end
+          c.row(11, 5, 11, PG.hi);
+          c.row(12, 6, 9, FADE);
+          dots(c, '10,13 6,13', INK);
+          c.col(10, 6, b, STR);
+          c.set(10, 9, STRD);
+          c.row(12, 12, 17, STR);
+          c.row(12, 3, 4, STR);
+          bow(c, 10, 5);
+          return;
+        }
+        box(c, 2, 18, 5, b, false);
+        c.row(8, 4, 16, GB.dd);
+        keepsakes(c, 4, 16, 8);
+        c.row(9, 3, 17, GB.hi);
+        c.rect(5, 11, 11, 14, PG.l);
+        c.row(11, 5, 11, PG.hi);
+        c.row(12, 6, 9, FADE);
+        dots(c, '10,13 6,13', INK);
+      },
+    });
+  }
+
   return done();
 };

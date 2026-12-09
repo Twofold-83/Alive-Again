@@ -143,6 +143,13 @@ module.exports = (kit) => {
       done2 += seg[i];
     }
   };
+  /** Lay a spare canvas (the size of c) over what is drawn, with a one-pixel line of shadow round it on what lies beneath. */
+  const lay = (c, t, shadow) => {
+    for (let y = 0; y < c.h; y++)
+      for (let x = 0; x < c.w; x++)
+        if (!t.get(x, y) && c.get(x, y) && (t.get(x - 1, y) || t.get(x + 1, y) || t.get(x, y - 1) || t.get(x, y + 1))) c.set(x, y, shadow);
+    c.stamp(t, 0, 0);
+  };
   /** Set single pixels: dots(c, col, [x, y], [x, y], …). */
   const dots = (c, col, ...pts) => pts.forEach(([x, y]) => c.set(x, y, col));
   const SOUND = hex('#b8b4a8'), // a line of sound
@@ -963,15 +970,15 @@ module.exports = (kit) => {
       su: [18, 30],
       f(c, used) {
         if (!used) {
-          card(c, 3, 13, false);
-          c.rect(8, 13, 9, 14, STEEL[3]);
+          card(c, 3, 14, false);
+          c.rect(8, 13, 9, 15, STEEL[3]);
           return straps(c);
         }
         // swung round on its clip: the back of the card
         const t = canvas(12, 14);
         card(t, 0, 0, true);
-        shear(c, t, 3, 13, 0.34);
-        c.rect(8, 13, 9, 14, STEEL[3]);
+        shear(c, t, 3, 14, 0.34);
+        c.rect(8, 13, 9, 15, STEEL[3]);
         straps(c);
       },
       s(c, used) {
@@ -983,11 +990,11 @@ module.exports = (kit) => {
         c.row(10, 3, 6, STEEL[4]);
         c.row(12, 3, 6, STEEL[1]);
         if (!used) {
-          c.col(4, 13, 26, CARD[3]);
-          c.col(5, 13, 26, CARD[0]);
+          c.col(4, 13, 27, CARD[3]);
+          c.col(5, 13, 27, CARD[0]);
         } else {
-          c.line(4, 13, 10, 26, CARD[3]);
-          c.line(5, 13, 11, 26, CARD[0]);
+          c.line(4, 13, 10, 27, CARD[3]);
+          c.line(5, 13, 11, 27, CARD[0]);
           c.line(6, 16, 7, 18, MAG[1]);
         }
       },
@@ -1269,12 +1276,12 @@ module.exports = (kit) => {
               else c.set(x, y, p.fr < 0.3 ? RF[4] : p.fr < 0.55 ? RF[3] : p.fr < 0.72 ? RF[2] : RF[1]);
             } else if (y > p.cy && !p.limp) {
               let j = 0;
-              for (let k = 1; k <= 3; k++) if (!j && at(x, y - k).in) j = k;
+              for (let k = 1; k <= 4; k++) if (!j && at(x, y - k).in) j = k;
               if (j) {
                 const q = at(x, y - j);
-                c.set(x, y, q.fr > 0.86 || q.fr < 0.06 ? RF[0] : j === 2 && q.fr > 0.3 && q.fr < 0.62 ? NECK : j === 3 ? RF[1] : q.fr < 0.5 ? RF[3] : RF[2]);
+                c.set(x, y, q.fr > 0.86 || q.fr < 0.06 ? RF[0] : j === 2 && q.fr > 0.3 && q.fr < 0.62 ? NECK : j === 4 ? RF[1] : q.fr < 0.5 ? RF[3] : RF[2]);
               }
-            } else if (p.limp && y > p.cy && at(x, y - 1).in) c.set(x, y, RF[0]);
+            } else if (p.limp && y > p.cy && (at(x, y - 1).in || at(x, y - 2).in)) c.set(x, y, at(x, y - 1).in ? RF[1] : RF[0]);
           }
         // the tie at the back
         dots(c, RF[4], [16, 4], [19, 4]);
@@ -1390,14 +1397,16 @@ module.exports = (kit) => {
           b = canvas(11, 33);
         lying(b, 2, 0, mk(0.76), false);
         lying(a, 1, 0, mk(), true);
-        shear(c, b, 12, 2, -0.31);
-        shear(c, a, 1, 2, 0.31);
+        shear(c, b, 12, 2, -0.385);
+        const top = canvas(24, 36);
+        shear(top, a, 1, 2, 0.385);
+        lay(c, top, hex('#5e5a4c'));
       },
       s(c, used) {
         const R = mk(),
           D = mk(0.84);
         if (used) {
-          heap(c, 12, 27, D);
+          heap(c, 10, 27, D);
           // the standing glove in profile: the fingers hook forward
           c.rect(6, 14, 9, 33, R[2]);
           c.rect(5, 6, 9, 13, R[2]);
@@ -1571,8 +1580,10 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) {
           // crossed at the wrists
-          shear(c, flat(0.8, false), 2, 3, 0.2);
-          shear(c, flat(1, true), 15, 3, -0.2);
+          c.stamp(flat(0.8, false), 3, 3);
+          const top = canvas(30, 21);
+          top.stamp(flat(1, true), 14, 3);
+          lay(c, top, hex('#4a3420'));
           return;
         }
         c.stamp(flat(0.86, false), 2, 6);
@@ -1696,7 +1707,9 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) {
           c.stamp(limp(0.78, true, false), 13, 2);
-          c.stamp(limp(1, false, true), 2, 2);
+          const top = canvas(30, 24);
+          top.stamp(limp(1, false, true), 2, 2);
+          lay(c, top, hex('#5a4c20'));
           return;
         }
         // blown up like a balloon: the fingers swollen and standing, the cuff knotted below
@@ -2143,9 +2156,9 @@ module.exports = (kit) => {
       su: [18, 24],
       f(c, used) {
         if (!used) {
-          art(c, 2, 2, SHOE, PAL);
-          art(c, 20, 2, KEY, PAL);
-          art(c, 2, 10, BIRD, PAL);
+          art(c, 2, 10, SHOE, PAL);
+          art(c, 8, 10, KEY, PAL);
+          art(c, 12, 12, BIRD, PAL);
           art(c, 19, 11, SKULL, PAL);
           return;
         }
@@ -2170,12 +2183,11 @@ module.exports = (kit) => {
       },
       after(c, view) {
         if (view === 'front') {
-          wire(c, [[7, 8], [8, 6], [11, 5], [15, 5], [18, 6], [19, 8], [18, 10], [15, 11], [11, 11], [8, 10], [7, 8]], link);
-          wire(c, [[7, 5], [8, 6]], link);
-          wire(c, [[19, 7], [20, 6]], link);
-          wire(c, [[8, 10], [7, 11]], link);
-          wire(c, [[18, 10], [19, 11]], link);
-          c.rect(12, 5, 13, 5, C.white);
+          const pts = [];
+          for (let i = 0; i <= 20; i++) pts.push([Math.round(13 + 9.6 * Math.cos((i / 20) * Math.PI * 2)), Math.round(6.5 + 4.2 * Math.sin((i / 20) * Math.PI * 2))]);
+          wire(c, pts, link);
+          c.rect(12, 2, 14, 2, C.white);
+          c.set(13, 3, SV[0]);
         } else if (view === 'used') {
           wire(c, [[13, 3], [11, 5], [10, 10], [11, 13], [13, 15], [15, 13], [16, 10], [15, 5], [13, 3]], link);
           wire(c, [[9, 12], [10, 11]], link);
@@ -2412,16 +2424,16 @@ module.exports = (kit) => {
       f(c, used) {
         if (used) return strip(c, 2, 37, true);
         const W = mkW();
-        hoop(c, 13.5, 7, 11.5, 5, 5, { wall: W[2], rim: RIMW, inner: INW, th: 1.4 });
+        hoop(c, 13.5, 8, 11.5, 5, 5, { wall: W[2], rim: RIMW, inner: INW, th: 1.4 });
         cyl(c, W, 2, 0, 25, 19);
-        over(c, 2, 10, 25, 17, (x, y, p) => (idx(W, p) >= 0 && !c.get(x, y + 1) ? W[Math.max(0, idx(W, p) - 1)] : null));
+        over(c, 2, 10, 25, 18, (x, y, p) => (idx(W, p) >= 0 && !c.get(x, y + 1) ? W[Math.max(0, idx(W, p) - 1)] : null));
         // the blank name slip under its window, the holes for the stud, the stud
-        c.rect(8, 12, 19, 16, BLUE[2]);
-        c.rect(9, 13, 18, 15, SLIP);
-        c.row(16, 8, 19, BLUE[1]);
-        dots(c, K, [4, 12], [6, 13]);
-        studAt(c, 22, 12);
-        c.col(21, 11, 15, W[1]);
+        c.rect(8, 13, 19, 17, BLUE[2]);
+        c.rect(9, 14, 18, 16, SLIP);
+        c.row(17, 8, 19, BLUE[1]);
+        dots(c, K, [4, 13], [6, 14]);
+        studAt(c, 22, 13);
+        c.col(21, 12, 16, W[1]);
       },
       s(c, used) {
         if (used) return strip(c, 2, 16, false);
