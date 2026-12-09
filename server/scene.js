@@ -23,6 +23,7 @@ export function cutEstimate(scene, before, by) {
     for (const e of sc.entities) if (e.say && old.get(e.id) !== e.say) ms += T.sayMs(e.say.length);
     if (sc.narration && !(prev && prev.narration === sc.narration)) ms += T.narrationMs(sc.narration.length);
     if (sc.card) ms += T.CARD_MS + T.CARD_GAP_MS;
+    if (sc.letter) ms += T.letterMs(sc.letter.text.length) + T.CARD_GAP_MS;
     if (sc.travel) ms += T.TRAVEL_MS;
     if (sc.award) ms += T.AWARD_MS;
     if (sc.levelup) ms += T.levelupMs(sc.levelup);

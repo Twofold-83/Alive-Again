@@ -158,6 +158,7 @@ function recap(scene, film) {
   let told = ''; // (an older story carried a step's narration into the steps after it: listed once)
   for (const f of [...(scene.steps || []), scene]) {
     if (f.card && !(ended && f === scene)) lines.push(h('div', { class: 'dim' }, '— ' + f.card + ' —'));
+    if (f.letter) lines.push(h('div', { class: 'recapletter' }, f.letter.text));
     if (f.narration && f.narration !== told) lines.push(h('div', {}, h('i', {}, f.narration)));
     told = f.narration || '';
     for (const e of f.entities) if (e.say) lines.push(h('div', {}, glyphNode(app.code, e.asset, 'mini'), ' “' + e.say + '”'));

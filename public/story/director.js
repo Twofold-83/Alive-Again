@@ -887,7 +887,7 @@ async function campaignFile(entry) {
 /* ---------- campaigns: into this story from the library, and out of it ---------- */
 /** Pictures kept on this device come into this story under their own ids (only those it does not have yet), a few at a
  * time so that no request is large. */
-async function bringPictures(ids) {
+export async function bringPictures(ids) {
   const have = new Set((app.S.assets || []).map((a) => a.id)),
     recs = await getPictures(ids.filter((id) => !have.has(id)));
   let batch = [],

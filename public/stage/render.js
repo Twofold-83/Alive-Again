@@ -99,6 +99,25 @@ function setClass(node, cls) {
   }
 }
 /** Set a text only when it changes. */
+/** The page of a letter over the stage: what is written so far, the pen, and — unseen — the rest, so that no word
+ * jumps to the next line while it is being written. */
+function letterPart() {
+  const ink = h('span', { class: 'ink' }),
+    pen = h('span', { class: 'pen' }),
+    rest = h('span', { class: 'rest' }),
+    el = h('div', { class: 'letterov', hidden: true }, h('div', { class: 'sheet' }, ink, pen, rest));
+  return Object.assign(el, { _ink: ink, _rest: rest });
+}
+/** o.letter: { text, paper, n } — n letters of it written so far (none given: all of it). */
+function drawLetter(el, L) {
+  if (el.hidden !== !L) el.hidden = !L;
+  if (!L) return;
+  if (el.dataset.paper !== L.paper) el.dataset.paper = L.paper;
+  const n = L.n == null ? L.text.length : L.n;
+  setText(el._ink, L.text.slice(0, n));
+  setText(el._rest, L.text.slice(n));
+  el.classList.toggle('writing', n < L.text.length);
+}
 function setText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
@@ -162,6 +181,7 @@ export function renderStage(root, scene, o = {}) {
       act: part('strip act'),
       narr: part('strip narr'),
       card: part('cardov'),
+      letter: letterPart(),
       dice: part('diceov'),
       award: part('awardov'),
       bubbles: part('bubbles'),
@@ -179,6 +199,7 @@ export function renderStage(root, scene, o = {}) {
       st.act,
       st.narr,
       st.card,
+      st.letter,
       st.dice,
       st.award,
       part('bar top'),
@@ -496,6 +517,7 @@ export function renderStage(root, scene, o = {}) {
   const card = o.travel ? 'Travelling to\n' + o.travel : o.card || '';
   setText(st.card, card);
   st.card.classList.toggle('travel', !!o.travel);
+  drawLetter(st.letter, o.letter);
   const dice = o.dice ? (o.dice.rolling ? '' : String(o.dice.value)) : '';
   setText(st.dice, dice);
   st.dice.classList.toggle('rolling', !!(o.dice && o.dice.rolling));

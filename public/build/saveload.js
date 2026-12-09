@@ -636,7 +636,7 @@ function castTab() {
     mine = (S.camp && S.camp.cast) || [],
     lib = kept.casts.all(),
     people = kept.cast.all(),
-    shelf = kept.shelf.all(),
+    shelf = kept.shelf.all().filter((x) => !x.cut), // (cut scenes are played from the shelf itself)
     put = (things, what) => {
       if (SL.c.addThings(things)) SL.c.toast(`${what} ${things.length === 1 ? 'is' : 'are'} on the stage`);
     };

@@ -100,7 +100,7 @@ choice → narrower choices.
 | Move or animate | Pose a character (head, arms, legs, a feeling), glide, record a path (up to 10 seconds per step), walk to the hero, enter from outside the screen, jump, tremble. Different things move together; one thing's moves follow each other. |
 | Narrate | One narration per step. |
 | Moment and sound | Shake, flash, confetti; sound effects in five groups — click one to hear it. |
-| Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
+| Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, **a letter** (a page written out over the stage letter by letter: a letter, a note, parchment, a telegram, a typewritten sheet, a diary page), an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
 | Draw on the stage | Freehand lines that draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
 | Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, or pick a tile from the floor to paint with. |
 | Save / Load | Every save and every load: this stage and its variations, rooms, cast set-ups, places, campaigns, games, files — see below. |
@@ -138,6 +138,15 @@ choice → narrower choices.
 
 The **shelf** under the stage is the Director's alone: the cast from the character maker and anything put
 aside with "Keep for later" wait there, and come back exactly as they were prepared.
+
+**Cut scenes.** A turn is a chain of steps, and a chain can be kept. *+ Cut scene* on the shelf keeps the steps of
+the turn as they stand — a series of letters being written, a storm rolling in, two people arguing — under a name,
+with every picture of its own it uses. It waits on the shelf as a reel: press it in any later turn, of this story or
+another, and choose *Play, then back here* (its steps play, then the stage is as it was) or *Play and stay there*
+(the stage stays as its last step left it). What was being made in the turn becomes a step before it. A cut scene
+brings how the place looks, who is there and what happens; it never touches the hero's sheet, the map or what the
+Player was asked, and its hero is the story's hero. To prepare one without playing it, make its steps, keep them,
+and press *Clear steps*.
 
 ### Rooms, the map and campaigns
 
@@ -795,7 +804,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look) on shared
+prepsync, backup, turn, look, cutscene) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

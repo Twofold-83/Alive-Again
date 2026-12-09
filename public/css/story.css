@@ -1109,3 +1109,26 @@ button.foe.on {
   background: var(--black);
   color: var(--dim);
 }
+
+/* ---- a letter, on the Director's screen for it and in what was told ---- */
+.letterov.letterprev {
+  --u: 34px;
+  position: relative;
+  inset: auto;
+  min-height: 170px;
+  padding: 12px 0;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.letterov.letterprev .sheet {
+  width: 82%;
+  animation: none;
+}
+.recapletter {
+  margin: 4px 0;
+  padding: 6px 10px;
+  background: #e9e1c8;
+  color: #2a2118;
+  white-space: pre-wrap;
+  border-left: 3px solid #8f7140;
+}

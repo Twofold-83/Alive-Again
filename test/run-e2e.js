@@ -23,6 +23,7 @@ const ALL = [
   'stage',
   'actionbar',
   'look',
+  'cutscene',
   'library',
   'campaign',
   'overview',

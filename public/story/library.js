@@ -57,6 +57,14 @@ export async function keepRoom(name, scene) {
   return keepWith('rooms', room, await storyPictures(room.pics), 'name');
 }
 
+/** Keep a cut scene — the steps of a turn — on the shelf, with the pictures of its own it uses. Kept over the cut scene
+ * of the same name. */
+export async function keepCut(name, frames) {
+  const old = kept.shelf.all().find((x) => x.cut && x.name === name),
+    item = { asset: old ? old.asset : 'cut:' + rid(), cut: true, name, at: Date.now(), frames, pics: picsOf(frames, app.S.assets || []) };
+  return keepWith('shelf', item, await storyPictures(item.pics), 'asset');
+}
+
 /** Keep a cast set-up ({ id, name, at, things }) in the library, with the pictures of its own its things use. Saved
  * over one of the same name. */
 export async function keepCast(set) {

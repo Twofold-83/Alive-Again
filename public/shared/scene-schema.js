@@ -9,7 +9,7 @@
  *          telling  narration, camera, the earlier steps       ask     what the Director wants of the Player next
  *          did      what the Player did (never sent back)      roll    the die of a turn (either side may roll)
  */
-import { str, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
+import { str, text, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
 import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS, MAX_EXITS } from './limits.js';
 import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
@@ -383,6 +383,9 @@ export function spreadSigns(exits) {
 }
 
 /* ---------- the scene ---------- */
+/** The papers a letter can be written on, and how long it may be. */
+export const PAPERS = ['letter', 'note', 'parchment', 'telegram', 'typed', 'diary'];
+export const MAX_LETTER = 400;
 export const SCENE = [
   { key: 'backdrop', def: 'b:room', life: 'place', clean: (v, s, c) => str(v, 80) || c.prev.backdrop || 'b:room' }, // nothing sent: as it was
   { key: 'mood', def: 'm:none', life: 'place', clean: (v) => str(v, 40) || 'm:none' }, // the music
@@ -423,6 +426,15 @@ export const SCENE = [
   { key: 'burst', def: '', life: 'step', clean: line(12) },
   { key: 'sfx', def: '', life: 'step', clean: line(12) },
   { key: 'card', def: '', life: 'step', clean: line(60) },
+  {
+    key: 'letter', // a page written out over the stage before the step plays: { text, paper } (a letter, a note, a telegram…)
+    def: null,
+    life: 'step',
+    clean(v) {
+      const t = v && typeof v === 'object' ? text(v.text, MAX_LETTER) : '';
+      return t ? { text: t, paper: PAPERS.includes(v.paper) ? v.paper : PAPERS[0] } : null;
+    },
+  },
   {
     key: 'choices', // the options a Player of limited will picks from
     def: () => [],
