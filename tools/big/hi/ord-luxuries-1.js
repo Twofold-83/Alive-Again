@@ -1993,27 +1993,40 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) return dec(c);
         const b = c.h - 3;
-        tilted(c, 18, 27, (t) => dec(t, { stopper: false, pour: true }), -105, 15, 11);
-        c.col(9, 14, b, AMB.m); // a thin amber stream
-        dots(c, `9,15 9,19 9,23`, AMB.hi);
-        dots(c, `8,${b} 10,${b}`, AMB.l);
+        tilted(c, 18, 27, (t) => dec(t, { stopper: false, pour: true }), -90, 14, 10);
+        c.col(8, 12, b, AMB.m); // a thin amber stream
+        c.set(9, 11, AMB.m);
+        dots(c, `8,14 8,18 8,22`, AMB.hi);
+        dots(c, `7,${b} 9,${b}`, AMB.l);
         glob(c, 20, b - 5, 25, b, CG); // the stopper, set down
         dots(c, `22,${b - 3} 24,${b - 4}`, CRY.m);
       },
       s(c, used) {
         if (!used) return dec(c, { corner: true });
-        const b = c.h - 3,
-          t = canvas(18, 27);
-        dec(t, { corner: true, stopper: false, pour: true });
-        for (let y = 11; y <= 24; y++) for (let x = 0; x < 18; x++) if (t.get(x, y)) c.set(x, y - 9, t.get(x, y)); // tipped toward you
-        c.rect(3, 4, 7, 13, AMB.m);
-        c.col(3, 4, 13, AMB.l);
-        for (let y = 4; y <= 13; y++) for (let x = 3; x <= 7; x++) if ((x + y) % 4 === 0) c.set(x, y, AMB.hi);
-        c.oval(5, 14, 12, 18, CRY.l); // the mouth
-        c.oval(6, 15, 11, 17, AMB.d);
-        c.row(14, 6, 11, CRY.hi);
-        c.rect(8, 17, 9, b, AMB.m); // the stream
-        c.col(8, 17, b, AMB.l);
+        const b = c.h - 3;
+        c.rect(2, 3, 15, 13, CRY.l); // tipped toward you: the body, end-on
+        c.rect(9, 3, 15, 13, CRY.m);
+        c.row(3, 2, 15, CRY.hi);
+        c.row(4, 3, 14, CRY.m);
+        c.rect(3, 9, 14, 13, AMB.m); // the whisky run forward
+        c.rect(3, 10, 5, 13, AMB.l);
+        c.rect(10, 10, 14, 13, AMB.d);
+        c.row(9, 3, 14, AMB.hi);
+        for (let y = 5; y <= 13; y++)
+          for (let x = 3; x <= 14; x++)
+            if ((x + y) % 4 === 0) c.set(x, y, y > 9 ? AMB.hi : CRY.hi);
+            else if (y > 9 && (x - y + 40) % 4 === 0) c.set(x, y, AMB.dd);
+        c.col(2, 3, 13, CRY.hi);
+        c.col(15, 3, 13, CRY.d);
+        c.col(8, 3, 13, GLINT);
+        c.row(14, 4, 13, CRY.m);
+        c.oval(5, 13, 12, 19, CRY.l); // the mouth
+        c.oval(6, 14, 11, 18, AMB.dd);
+        c.oval(6, 16, 11, 18, AMB.m);
+        dots(c, '6,13 7,13 8,13 5,15', CRY.hi);
+        dots(c, '12,16 11,18', CRY.d);
+        c.rect(8, 18, 9, b, AMB.m); // the stream
+        c.col(8, 18, b, AMB.l);
         dots(c, `7,${b} 10,${b}`, AMB.l);
       },
     });
@@ -2096,8 +2109,9 @@ module.exports = (kit) => {
       c.set(12, 7, CRY.m);
       c.set(12, 9, CRY.m);
       if (o.pour) {
-        for (let y = 5; y <= b - 2; y++) for (let x = 3; x <= cx - 1; x++) if (c.get(x - 1, y) && c.get(x, y - 1) && x >= cx - 1 - Math.max(0, (y - 9) * 0.5)) c.set(x, y, x === cx - 1 ? OX.hi : OX.l);
-        c.rect(cx - 1, 5, cx, 9, OX.l);
+        for (let y = 6; y <= b - 2; y++) for (let x = 3; x <= 7; x++) if (c.get(x - 1, y) && c.get(x, y - 1)) c.set(x, y, x === 7 ? OX.hi : x < 5 ? OX.m : OX.l); // the port run to the low side
+        c.col(9, 5, 12, OX.l);
+        c.col(8, 11, 13, OX.l);
       } else {
         lathe(
           c,
@@ -2133,10 +2147,11 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) return ship(c);
         const b = c.h - 3;
-        tilted(c, 21, 24, (t) => ship(t, { stopper: false, pour: true }), -105, 16, 13);
-        c.col(9, 16, b, OX.l); // a dark red ribbon
-        c.col(10, 17, b - 1, OX.m);
-        dots(c, `8,${b} 11,${b}`, OX.l);
+        tilted(c, 21, 24, (t) => ship(t, { stopper: false, pour: true }), -90, 15, 10.5);
+        c.col(8, 13, b, OX.l); // a dark red ribbon
+        c.col(9, 14, b - 1, OX.m);
+        c.set(9, 12, OX.l);
+        dots(c, `7,${b} 10,${b}`, OX.l);
         mushroom(c, 22, b - 2);
         c.row(b, 21, 23, CRY.d);
       },
@@ -2219,6 +2234,490 @@ module.exports = (kit) => {
       after(c, view, used) {
         dots(c, '13,9 13,10', WEB); // a strand hanging off
         if (used) c.set(13, 11, DIM);
+      },
+    });
+  }
+
+  {
+    const PORTL = { l: OX.hi, m: OX.l, d: OX.m, dd: OX.d };
+    /** The claret jug on a canvas of 21 x 30 (o.cx 7 and o.side for the quarter turn). */
+    const jug = (c, o = {}) => {
+      const cx = o.cx || 10;
+      if (!o.side) {
+        dots(c, '14,8 15,7 16,7 17,8 18,9 18,10 18,11 18,12 18,13 17,14 17,15 17,16 16,17 16,18 17,19', SIL.m); // the scroll handle
+        dots(c, '16,7 17,8 18,10 18,11', SIL.hi);
+        dots(c, '18,13 17,16 16,18 17,19', SIL.d);
+      }
+      lathe(
+        c,
+        cx,
+        [
+          [10, 2.5],
+          [12, 4],
+          [15, 6],
+          [21, 6],
+          [24, 4.5],
+          [25, 3],
+        ],
+        GL,
+      );
+      if (o.pour) {
+        for (let y = 11; y <= 24; y++) for (let x = cx - 5; x <= cx - 1; x++) if (c.get(x - 1, y)) c.set(x, y, x === cx - 1 ? OX.hi : x < cx - 3 ? OX.m : OX.l);
+        c.col(cx - 2, 8, 10, OX.l);
+      } else {
+        lathe(
+          c,
+          cx,
+          [
+            [14, 4.4],
+            [15, 5],
+            [21, 5],
+            [24, 3.5],
+          ],
+          PORTL,
+        ); // the claret
+        c.row(14, cx - 4, cx + 4, OX.hi);
+      }
+      dots(c, `${cx - 3},17 ${cx - 2},16 ${cx - 1},17 ${cx},18 ${cx + 1},17 ${cx + 2},16 ${cx + 3},17 ${cx - 2},20 ${cx + 2},20 ${cx},21`, CRY.hi); // the engraving: a vine
+      dots(c, `${cx - 2},17 ${cx + 2},17 ${cx},19 ${cx - 1},21`, SIL.dd); // tarnish in it
+      lathe(
+        c,
+        cx,
+        [
+          [26, 2.5],
+          [27, 4.5],
+        ],
+        SL,
+      );
+      lathe(
+        c,
+        cx,
+        [
+          [8, 3],
+          [9, 3],
+          [10, 3.5],
+        ],
+        SL,
+      ); // the silver mount
+      over(c, cx - 3, 9, cx + 3, 9, SIL.d);
+      lathe(
+        c,
+        cx,
+        [
+          [4, 1.5],
+          [5, 2.5],
+          [7, 3],
+        ],
+        SL,
+      ); // the lid
+      c.set(cx, 3, SIL.l);
+      c.set(cx, 2, SIL.hi);
+      if (o.side) {
+        dots(c, `${cx - 1},7 ${cx + 1},7 ${cx},8 ${cx - 1},6 ${cx + 1},6`, SIL.hi); // the spout, toward you
+        c.set(cx, 7, SIL.dd);
+        c.set(cx, 9, SIL.d);
+        c.set(cx, 6, SIL.dd);
+        return;
+      }
+      dots(c, '6,7 6,8 5,6 5,7 4,6', SIL.l); // the spout
+      dots(c, '4,5 5,5', SIL.hi);
+      dots(c, '5,8 6,9 4,7', SIL.d);
+      c.set(14, 6, SIL.m); // the thumbpiece
+      c.set(13, 6, SIL.d);
+    };
+    add('claret-jug-silver-mount', {
+      res: 3,
+      w: 21,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [33, 27],
+      su: [21, 24],
+      f(c, used) {
+        if (!used) return jug(c);
+        const b = c.h - 3;
+        tilted(c, 21, 30, (t) => jug(t, { pour: true }), -90, 16, 11);
+        c.col(6, 18, b, OX.l); // red wine from the spout
+        c.col(7, 19, b - 1, OX.m);
+        dots(c, `5,${b} 8,${b}`, OX.l);
+      },
+      s(c, used) {
+        if (!used) return jug(c, { cx: 7, side: true });
+        const b = c.h - 3;
+        glob(c, 4, 2, 16, 14, CG); // tipped toward you
+        for (let y = 8; y <= 13; y++) for (let x = 5; x <= 15; x++) if (c.get(x - 1, y) && c.get(x + 1, y) && c.get(x, y + 1)) c.set(x, y, y === 8 ? OX.hi : x < 9 ? OX.l : OX.m);
+        dots(c, '7,5 8,4 9,5 11,5 12,4 13,5', CRY.d);
+        c.oval(6, 10, 14, 17, SIL.m); // the mount, its mouth
+        c.oval(6, 10, 13, 16, SIL.l);
+        c.oval(8, 12, 12, 15, OX.d);
+        dots(c, '7,11 8,10 9,10', SIL.hi);
+        dots(c, '9,17 10,18 11,17', SIL.hi); // the lip
+        c.rect(10, 17, 10, b, OX.l);
+        c.col(11, 19, b - 1, OX.m);
+        dots(c, `9,${b} 12,${b}`, OX.l);
+        dots(c, '9,1 10,1 11,1', SIL.d);
+      },
+    });
+
+    /** The shaker on a canvas of 15 x 24. */
+    const shaker = (c, frost) => {
+      lathe(
+        c,
+        7,
+        [
+          [2, 1],
+          [3, 2],
+          [5, 2],
+        ],
+        SL,
+      ); // the domed cap
+      lathe(
+        c,
+        7,
+        [
+          [6, 2.5],
+          [9, 4.5],
+        ],
+        SL,
+      );
+      lathe(
+        c,
+        7,
+        [
+          [10, 5],
+          [21, 4],
+        ],
+        SL,
+      );
+      c.row(6, 5, 9, SIL.dd);
+      c.row(10, 2, 12, SIL.d);
+      over(c, 9, 11, 9, 20, SIL.dd); // what the chrome reflects
+      over(c, 10, 12, 10, 19, SIL.d);
+      over(c, 8, 7, 8, 9, SIL.dd);
+      over(c, 5, 15, 8, 15, SIL.m);
+      dots(c, '4,13 5,14 4,16 5,18 4,19', SIL.m); // streaks and finger marks
+      dots(c, '6,17 7,18 6,19', SIL.d);
+      c.row(21, 3, 11, SIL.dd);
+      dots(c, '3,12 6,13 11,17 5,20 8,16', GLINT); // cold beads
+      if (frost) {
+        c.speckle(2, 10, 12, 21, FROST.hi, 3, 5);
+        c.speckle(3, 6, 11, 9, FROST.l, 4, 2);
+      }
+    };
+    add('cocktail-shaker-chrome', {
+      res: 3,
+      w: 15,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [27, 27],
+      f(c, used) {
+        if (!used) return shaker(c);
+        tilted(c, 15, 24, (t) => shaker(t, true), 38, 13, 13.5);
+        dots(c, '23,6 24,6 23,7', CRY.l); // a drop flying off
+        c.set(23, 6, GLINT);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        dots(c, '9,3 7,5 12,2 20,22 22,20 17,24', DIM); // shaken
+        dots(c, '8,4 21,21', SOFT);
+      },
+    });
+
+    const TIN = T('#a8b8c8', '#7c90a4', '#5a6e84', '#3e5066', '#2a3848'),
+      MOP = T('#f4ece8', '#e4dcd8', '#d8c0c8', '#b8ccd4', '#9aa8b0'),
+      ROE = T('#8a8898', '#4a4856', '#2a2832', '#1c1a22', '#121018');
+    add('caviar-tin-on-ice', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      u: [30, 24],
+      f(c, used) {
+        const b = c.h - 3,
+          top = b - 8;
+        c.poly(
+          [
+            [4, top],
+            [5, top - 2],
+            [8, top - 3],
+            [16, top - 3],
+            [19, top - 2],
+            [20, top],
+          ],
+          CRY.l,
+        ); // crushed ice
+        dots(c, `5,${top - 1} 6,${top - 2} 18,${top - 2} 19,${top - 1} 4,${top}`, CRY.hi);
+        dots(c, `7,${top - 3} 17,${top - 3} 6,${top - 1} 18,${top - 1}`, CRY.m);
+        if (!used) {
+          c.rect(7, top - 5, 17, top - 2, TIN.m); // the tin, its lid on
+          c.row(top - 6, 8, 16, TIN.hi);
+          c.row(top - 5, 7, 17, TIN.l);
+          c.row(top - 4, 7, 17, TIN.d);
+          c.row(top - 3, 7, 17, GOLD.d);
+          dots(c, `8,${top - 3} 9,${top - 3} 12,${top - 3}`, GOLD.l);
+          c.col(7, top - 5, top - 2, TIN.l);
+          c.rect(16, top - 5, 17, top - 2, TIN.d);
+          dots(c, `10,${top - 6} 11,${top - 6}`, GLINT);
+        } else {
+          c.line(14, top - 6, 20, top - 12, MOP.l); // the little spoon dipped in
+          c.line(15, top - 6, 21, top - 12, MOP.m);
+          dots(c, `20,${top - 12} 18,${top - 10}`, MOP.hi);
+          c.set(21, top - 11, MOP.d);
+          c.rect(7, top - 4, 17, top - 2, TIN.m);
+          c.row(top - 3, 7, 17, GOLD.d);
+          c.col(7, top - 4, top - 2, TIN.l);
+          c.rect(16, top - 4, 17, top - 2, TIN.d);
+          c.oval(7, top - 8, 17, top - 3, ROE.d); // glossy black roe, heaped
+          c.speckle(7, top - 8, 17, top - 4, ROE.l, 4, 3);
+          c.speckle(7, top - 8, 17, top - 4, ROE.dd, 5, 8);
+          dots(c, `9,${top - 6} 10,${top - 7} 12,${top - 7}`, ROE.hi);
+          c.row(top - 4, 7, 17, TIN.l); // the rim of the tin
+          c.set(17, top - 4, TIN.d);
+          c.rect(22, b - 1, 27, b, TIN.m); // the lid, laid down
+          c.row(b - 1, 22, 27, TIN.hi);
+          c.row(b, 22, 27, TIN.d);
+          c.set(22, b, GOLD.d);
+        }
+        lathe(
+          c,
+          12,
+          [
+            [top, 10],
+            [top, 10],
+          ],
+          GL,
+        ); // the glass bowl
+        lathe(
+          c,
+          12,
+          [
+            [top + 1, 9.5],
+            [top + 5, 5],
+          ],
+          GL,
+        );
+        c.row(top, 3, 21, CRY.hi);
+        dots(c, `6,${top + 2} 9,${top + 1} 12,${top + 2} 15,${top + 1} 10,${top + 3} 14,${top + 3} 8,${top + 4} 12,${top + 4}`, CRY.m); // ice, through the glass
+        dots(c, `7,${top + 2} 11,${top + 1} 13,${top + 3} 17,${top + 2}`, CRY.d);
+        dots(c, `5,${top + 1} 5,${top + 2} 6,${top + 3}`, GLINT);
+        c.rect(11, top + 6, 13, top + 6, CRY.m);
+        c.row(top + 7, 8, 16, CRY.l);
+        c.row(b, 7, 17, CRY.d);
+        dots(c, `9,${top + 7} 10,${top + 7}`, CRY.hi);
+        if (!used) {
+          c.rect(23, b - 1, 24, b, MOP.l); // a mother-of-pearl spoon
+          c.set(23, b - 1, MOP.hi);
+          c.set(24, b, MOP.d);
+          c.row(b, 25, 27, MOP.m);
+          c.set(26, b, MOP.d);
+          c.set(22, b, MOP.m);
+        }
+      },
+      after(c, view, used) {
+        if (used) star(c, 10, c.h - 18);
+      },
+    });
+
+    const SH = T('#c4c2b6', '#a8a69c', '#8a8a84', '#6a6a66', '#4a4a48'),
+      FL = T('#eee8d8', '#d4cdb8', '#c4bca4', '#b8b09a', '#9a9280'),
+      LEM = T('#f0e6a8', '#d6c684', '#b8a45e', '#8f7c40', '#6a5a2c');
+    const oyster = (c, x, y, over) => {
+      if (over) {
+        c.row(y, x + 1, x + 3, SH.d); // empty, turned over
+        c.row(y + 1, x, x + 4, SH.dd);
+        c.row(y + 2, x, x + 4, SH.d);
+        dots(c, `${x + 1},${y + 1} ${x + 3},${y + 1} ${x + 2},${y}`, SH.m);
+        return;
+      }
+      c.row(y, x + 1, x + 3, SH.l);
+      c.row(y + 1, x, x + 4, SH.m);
+      c.row(y + 2, x + 1, x + 3, SH.d);
+      c.row(y + 1, x + 1, x + 3, FL.l); // the oyster in its shell
+      c.set(x + 1, y + 1, FL.hi);
+      c.set(x + 3, y + 1, FL.dd);
+      c.set(x, y + 1, SH.hi);
+      c.set(x + 4, y + 1, SH.d);
+    };
+    const lemon = (c, x, y, squeezed) => {
+      if (squeezed) {
+        c.row(y + 1, x, x + 4, LEM.m);
+        c.row(y + 2, x + 1, x + 3, LEM.d);
+        dots(c, `${x + 1},${y + 1} ${x + 3},${y + 1}`, LEM.l);
+        return;
+      }
+      c.row(y, x + 1, x + 3, LEM.hi);
+      c.row(y + 1, x, x + 4, LEM.l);
+      c.row(y + 2, x + 1, x + 3, LEM.d);
+      c.set(x, y + 1, LEM.m);
+      c.set(x + 4, y + 1, LEM.d);
+      c.set(x + 2, y + 1, LEM.hi);
+    };
+    /** The silver platter with its gadrooned rim and its bed of crushed ice. */
+    const platter = (c, x0, x1, b) => {
+      for (let y = b - 5; y <= b - 3; y++) for (let x = x0 + (b - 3 - y); x <= x1 - (b - 3 - y); x++) c.set(x, y, [CRY.l, CRY.hi, CRY.l, CRY.m, CRY.l][(x * 7 + y * 3) % 5]);
+      for (let x = x0; x <= x1; x++) c.set(x, b - 2, x % 2 ? SIL.hi : SIL.m);
+      c.row(b - 1, x0 + 1, x1 - 1, SIL.d);
+      c.row(b, x0 + 5, x1 - 5, SIL.dd);
+      dots(c, `${x0 + 6},${b} ${x0 + 7},${b}`, SIL.m);
+      c.set(x1, b - 2, SIL.d);
+    };
+    const fork = (c, x0, y0, x1, y1) => {
+      c.line(x0, y0, x1, y1, SIL.l);
+      c.line(x0, y0 + 1, x1, y1 + 1, SIL.d);
+      dots(c, `${x0 - 1},${y0 - 1} ${x0 - 2},${y0 - 2} ${x0 - 2},${y0} ${x0 - 3},${y0 - 1} ${x0 - 1},${y0 + 1}`, SIL.hi); // its tines
+    };
+    add('oysters-on-silver-platter', {
+      res: 3,
+      w: 36,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 24,
+      sh: 18,
+      u: [36, 18],
+      su: [24, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        platter(c, 2, 33, b);
+        for (const x of [6, 12, 24]) oyster(c, x, b - 9, used && x === 12);
+        lemon(c, 17, b - 10, used);
+        for (const x of [3, 9, 15, 21, 27]) oyster(c, x, b - 7, used && x % 2 === 1 && x !== 3);
+        lemon(c, 29, b - 9, false);
+        if (used) fork(c, 23, b - 10, 33, b - 4);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        platter(c, 2, 21, b);
+        oyster(c, 9, b - 11, false); // heaped
+        lemon(c, 14, b - 10, used);
+        for (const x of [6, 12]) oyster(c, x, b - 9, used && x === 6);
+        for (const x of [3, 9, 15]) oyster(c, x + (used && x === 9 ? 1 : 0), b - 7, used && x !== 3);
+        if (used) fork(c, 14, b - 12, 20, b - 6);
+      },
+    });
+
+    const LOB = T('#e8825a', '#c85a3a', '#a8402c', '#7c2c20', '#561c14'),
+      LET = T('#a8c080', '#8aa864', '#6a8a4c', '#4e6a3a', '#3a5030'),
+      MEAT = hex('#eee4d0'),
+      MEATD = hex('#dcc0ac');
+    const salver = (c, x0, x1, b) => {
+      for (let x = x0 + 2; x <= x1 - 2; x++) {
+        const k = (x * 5) % 7;
+        c.set(x, b - 5, k < 3 ? LET.l : LET.m); // a bed of lettuce
+        c.set(x, b - 4, k < 2 ? LET.hi : k < 5 ? LET.m : LET.d);
+        c.set(x, b - 3, k % 2 ? LET.d : LET.dd);
+        if (k === 1) c.set(x, b - 6, LET.m);
+      }
+      c.row(b - 2, x0, x1, SIL.l);
+      c.row(b - 2, x0 + 2, x0 + 9, SIL.hi);
+      c.row(b - 1, x0 + 1, x1 - 1, SIL.d);
+      c.row(b, x0 + 6, x1 - 6, SIL.dd);
+      c.set(x1, b - 2, SIL.d);
+      dots(c, `${x0 + 12},${b - 1} ${x0 + 13},${b - 1}`, SIL.m);
+    };
+    const claw = (c, x, y, p, flip) => {
+      const X = (i) => (flip ? x + 5 - i : x + i);
+      for (const [i0, i1, j] of [
+        [1, 4, 0],
+        [0, 5, 1],
+        [0, 5, 2],
+        [0, 5, 3],
+        [1, 4, 4],
+      ])
+        for (let i = i0; i <= i1; i++) c.set(X(i), y + j, j === 0 ? LOB.l : j > 2 ? LOB.d : p);
+      c.set(X(1), y + 1, LOB.hi);
+      for (let i = 0; i <= 2; i++) c.set(X(i), y + 2, LOB.dd); // the pincer's gape
+      c.set(X(0), y + 3, LOB.m);
+    };
+    /** The lobster lengthwise, head to the left, its belly on row y. */
+    const lobster = (c, y, cracked) => {
+      c.line(10, y - 6, 13, y - 9, LOB.d); // feelers
+      c.line(13, y - 9, 17, y - 9, LOB.d);
+      c.line(9, y - 6, 8, y - 9, LOB.d);
+      for (let i = 0; i < 5; i++) {
+        const x = 19 + i * 2,
+          t = y - 5 + (i > 2 ? 1 : 0);
+        if (cracked && i > 0) {
+          c.rect(x, t - 1, x + 1, t, LOB.m); // the tail split: white meat
+          c.rect(x, t + 1, x + 1, y - 2, i % 2 ? MEAT : MEATD);
+          c.rect(x, y - 1, x + 1, y, LOB.d);
+          c.set(x, t - 1, LOB.l);
+          continue;
+        }
+        c.rect(x, t, x + 1, y, i % 2 ? LOB.l : LOB.m);
+        c.set(x, t, LOB.hi);
+        c.col(x + 1, t + 1, y, LOB.d);
+        c.row(y, x, x + 1, LOB.dd);
+      }
+      c.poly(
+        [
+          [29, y - 4],
+          [32, y - 5],
+          [32, y],
+          [29, y - 1],
+        ],
+        LOB.m,
+      ); // the tail fan
+      c.line(29, y - 3, 32, y - 4, LOB.l);
+      c.line(29, y - 2, 32, y - 1, LOB.d);
+      glob(c, 10, y - 6, 19, y, LOB);
+      dots(c, `12,${y - 4} 14,${y - 3} 16,${y - 4} 13,${y - 2}`, LOB.d); // its knobbly back
+      c.rect(8, y - 4, 10, y - 1, LOB.m);
+      c.set(7, y - 3, LOB.l);
+      c.set(9, y - 5, C.night); // a dull eye
+      c.row(y - 4, 8, 10, LOB.l);
+      dots(c, `11,${y + 1} 13,${y + 1} 15,${y + 1} 17,${y + 1}`, LOB.d); // legs, tucked under
+      c.line(9, y - 5, 7, y - 6, LOB.d);
+      claw(c, 3, y - 9, LOB.m);
+      c.line(7, y - 2, 9, y - 2, LOB.d);
+      claw(c, 2, y - 4, LOB.l);
+      if (cracked) {
+        c.rect(4, y - 3, 6, y - 1, MEAT); // a claw cracked too
+        c.set(6, y - 1, MEATD);
+        c.set(5, y - 4, LOB.dd);
+      }
+    };
+    add('lobster-on-silver-salver', {
+      res: 3,
+      w: 36,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [45, 18],
+      su: [24, 18],
+      f(c, used) {
+        const b = c.h - 3;
+        salver(c, 2, 33, b);
+        lobster(c, b - 4, used);
+        if (!used) return;
+        c.line(36, b, 42, b - 4, SIL.l); // the crackers
+        c.line(36, b, 42, b - 1, SIL.m);
+        c.line(37, b, 42, b, SIL.d);
+        dots(c, `38,${b - 1} 39,${b - 2}`, SIL.dd);
+        c.set(42, b - 4, SIL.hi);
+        dots(c, `35,${b - 1} 34,${b}`, LOB.m); // a bit of shell
+      },
+      s(c, used) {
+        const b = c.h - 3,
+          y = b - 4;
+        salver(c, 2, 21, b);
+        c.line(10, y - 6, 6, y - 9, LOB.d); // feelers
+        c.line(13, y - 6, 17, y - 9, LOB.d);
+        glob(c, 8, y - 6, 15, y, LOB);
+        dots(c, `10,${y - 5} 13,${y - 5}`, C.night); // eyes
+        dots(c, `10,${y - 6} 13,${y - 6}`, LOB.l);
+        dots(c, `11,${y - 1} 12,${y - 1} 11,${y - 2}`, LOB.dd);
+        dots(c, `7,${y + 1} 16,${y + 1} 9,${y + 1} 14,${y + 1}`, LOB.d);
+        c.row(y - 2, 6, 8, LOB.d);
+        claw(c, 2, y - 3, LOB.l);
+        if (!used) {
+          c.row(y - 2, 15, 17, LOB.d);
+          claw(c, 16, y - 3, LOB.m, true);
+          return;
+        }
+        c.rect(15, y - 3, 16, y - 2, MEAT); // a claw broken off
+        c.set(16, y - 2, MEATD);
+        claw(c, 16, y - 1, LOB.m, true);
+        c.set(16, y, MEAT);
       },
     });
   }
