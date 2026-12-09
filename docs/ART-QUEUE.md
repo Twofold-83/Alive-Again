@@ -150,7 +150,7 @@ How to draw a batch:
 Two workers at a time is what the usage limit bears (a batch takes one worker 20–25 minutes).
 
 - [x] `ord-objects-1` (1)
-- [ ] `ord-objects-2` (1)
+- [x] `ord-objects-2` (1)
 - [ ] `ord-objects-3` (1)
 - [x] `ord-accessories-1` (1)
 - [x] `ord-accessories-2` (1)
