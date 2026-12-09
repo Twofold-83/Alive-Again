@@ -288,9 +288,9 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) {
           // the short handle, standing
-          ell(c, 13, 8.5, 5.5, 6.5, H[2], 2);
+          ell(c, 13, 9, 7.6, 7, H[2], 2);
           relight(c, H, { hi: 0.6, lite: 0.2 });
-          dots(c, H[4], [10, 4], [11, 3]);
+          dots(c, H[4], [8, 4], [9, 3], [10, 3]);
           body(c, 2, 24, 12, 24);
           // the brass frame and its clasp
           c.rect(3, 9, 23, 11, BR[2]);
@@ -454,13 +454,14 @@ module.exports = (kit) => {
             }
             dots(t, F[1], [5, 9], [6, 10], [14, 9]);
           });
-          c.col(10, 15, 18, F[0]);
-          c.col(9, 16, 17, F[0]);
-          c.col(11, 16, 17, F[0]);
-          c.rect(8, 16, 12, 17, BONE[2]);
-          c.row(16, 8, 12, BONE[3]);
-          dots(c, BONE[0], [12, 17], [8, 17]);
-          c.set(10, 16, BONE[1]);
+          c.rect(8, 15, 12, 17, F[0]);
+          c.rect(9, 14, 11, 18, BONE[2]);
+          c.col(9, 14, 18, BONE[3]);
+          c.col(11, 15, 18, BONE[1]);
+          c.row(16, 8, 12, F[0]);
+          dots(c, F[3], [8, 15], [12, 15]);
+          c.set(10, 14, BONE[3]);
+          c.set(11, 18, BONE[0]);
         } else {
           // the flap thrown up: its pale inside, the thong loop dangling from its tip
           c.poly([[3, 7], [17, 7], [16, 4], [13, 2], [7, 2], [4, 4]], IN[2]);
@@ -478,11 +479,11 @@ module.exports = (kit) => {
           c.row(11, 12, 15, BONE[0]);
           dots(c, HOLLOW, [13, 9], [14, 10]);
           // the toggle left on the front
-          c.rect(8, 16, 12, 17, BONE[2]);
-          c.row(16, 8, 12, BONE[3]);
-          dots(c, BONE[0], [12, 17], [8, 17]);
-          c.set(10, 16, F[0]);
-          c.set(10, 17, F[0]);
+          c.rect(9, 15, 11, 19, BONE[2]);
+          c.col(9, 15, 19, BONE[3]);
+          c.col(11, 16, 19, BONE[1]);
+          c.row(17, 9, 11, F[0]);
+          c.set(11, 19, BONE[0]);
         }
       },
       s(c, used) {
@@ -698,19 +699,19 @@ module.exports = (kit) => {
           // the case
           c.rect(2, 8, 27, 24, B[2]);
           for (const [x, y] of [[2, 8], [27, 8], [2, 24], [27, 24]]) c.clear(x, y);
-          relight(c, B, { hi: 0.88, lite: 0.5, dark: -0.5, deep: -0.9 });
+          relight(c, B, { lx: 0.2, ly: 0.9, hi: 0.86, lite: 0.5, dark: -0.45, deep: -0.86 });
           // where the lid meets the base, a line of piping above it
           c.row(13, 2, 27, B[0]);
           c.row(12, 3, 26, B[4]);
           c.row(14, 3, 26, B[3]);
           // stitching round the edge
           for (let x = 4; x <= 25; x += 2) {
-            c.set(x, 10, B[1]);
+            c.set(x, 10, B[2]);
             c.set(x, 22, B[0]);
           }
           for (let y = 16; y <= 21; y += 2) {
-            c.set(4, y, B[1]);
-            c.set(25, y, B[0]);
+            c.set(4, y, B[3]);
+            c.set(25, y, B[1]);
           }
           // scuffs on the vinyl
           dots(c, B[1], [9, 18], [10, 19], [18, 17], [21, 20], [22, 20]);
@@ -736,7 +737,7 @@ module.exports = (kit) => {
           // the base, the tray's dark rim
           c.rect(2, 17, 27, 27, B[2]);
           for (const [x, y] of [[2, 27], [27, 27]]) c.clear(x, y);
-          relight(c, B, { hi: 0.9, lite: 0.5, dark: -0.5, deep: -0.9, y0: 17 });
+          relight(c, B, { lx: 0.2, ly: 0.9, hi: 0.86, lite: 0.5, dark: -0.45, deep: -0.86, y0: 17 });
           c.row(17, 2, 27, B[0]);
           c.rect(3, 18, 26, 19, HOLLOW);
           c.row(20, 3, 26, B[4]);
@@ -780,17 +781,17 @@ module.exports = (kit) => {
           c.set(12, 7, BR[0]);
           c.rect(2, 8, 18, 24, B[2]);
           for (const [x, y] of [[2, 8], [18, 8], [2, 24], [18, 24]]) c.clear(x, y);
-          relight(c, B, { hi: 0.88, lite: 0.5, dark: -0.5, deep: -0.9 });
+          relight(c, B, { lx: 0.2, ly: 0.9, hi: 0.86, lite: 0.5, dark: -0.45, deep: -0.86 });
           c.row(13, 2, 18, B[0]);
           c.row(12, 3, 17, B[4]);
           c.row(14, 3, 17, B[3]);
           for (let x = 4; x <= 16; x += 2) {
-            c.set(x, 10, B[1]);
+            c.set(x, 10, B[2]);
             c.set(x, 22, B[0]);
           }
           for (let y = 16; y <= 21; y += 2) {
-            c.set(4, y, B[1]);
-            c.set(16, y, B[0]);
+            c.set(4, y, B[3]);
+            c.set(16, y, B[1]);
           }
           dots(c, B[1], [8, 18], [9, 19], [12, 17]);
           dots(c, CREAM[2], [3, 23], [17, 23]);
@@ -807,7 +808,7 @@ module.exports = (kit) => {
           c.col(15, 3, 15, B[0]);
           c.rect(2, 17, 18, 27, B[2]);
           for (const [x, y] of [[2, 27], [18, 27]]) c.clear(x, y);
-          relight(c, B, { hi: 0.9, lite: 0.5, dark: -0.5, deep: -0.9, y0: 17 });
+          relight(c, B, { lx: 0.2, ly: 0.9, hi: 0.86, lite: 0.5, dark: -0.45, deep: -0.86, y0: 17 });
           c.row(17, 2, 18, B[0]);
           c.rect(3, 18, 13, 19, HOLLOW);
           c.row(20, 3, 17, B[4]);
@@ -828,6 +829,577 @@ module.exports = (kit) => {
           c.set(10, 13, GOLD[4]);
           // an open catch on the front
           c.rect(2, 20, 2, 23, BR[2]);
+        }
+      },
+    });
+  }
+
+  /* ---------- nylon bum bag ---------- */
+  {
+    const PU = ramp(hex('#66507a'), 0.2),
+      TE = ramp(hex('#3f7474'), 0.2),
+      WEB = [hex('#2c2a34'), hex('#3c3a46'), hex('#4f4d5a'), hex('#666472')],
+      PL = [hex('#121118'), hex('#201e28'), hex('#34323e'), hex('#56545f')];
+    // the pouch with its left edge at x0, lying on y1
+    const pouch = (c, x0, x1, y0, y1, open) => {
+      const cx = (x0 + x1) / 2;
+      ell(c, cx, y0 + 5, (x1 - x0) / 2 + 0.4, 5.4, PU[2]);
+      c.rect(x0 + 1, y0 + 5, x1 - 1, y1, PU[2]);
+      c.row(y1 - 1, x0, x1, PU[2]);
+      c.row(y1 - 2, x0, x1, PU[2]);
+      c.row(y1 - 3, x0, x1, PU[2]);
+      relight(c, PU, { hi: 0.8, lite: 0.35 });
+      // the teal front pocket, its seam
+      remap(c, x0 + 2, y0 + 7, x1 - 2, y1, PU, TE);
+      c.row(y0 + 6, x0 + 2, x1 - 2, PU[0]);
+      for (let x = x0 + 3; x <= x1 - 3; x += 2) c.set(x, y0 + 8, TE[4]);
+      dots(c, TE[1], [x0 + 5, y1 - 2], [x0 + 6, y1 - 1], [x1 - 6, y1 - 2]);
+      // creases in the nylon
+      dots(c, PU[4], [x0 + 3, y0 + 2], [x0 + 4, y0 + 1], [x0 + 5, y0 + 1]);
+      dots(c, PU[1], [x1 - 5, y0 + 2], [x1 - 4, y0 + 3]);
+      if (!open) {
+        // the zip, shut, its tab hanging
+        for (let x = x0 + 3; x <= x1 - 3; x++) c.set(x, y0 + 3, (x - x0) % 2 ? STEEL[3] : STEEL[1]);
+        c.rect(x1 - 4, y0 + 4, x1 - 3, y0 + 5, STEEL[2]);
+        c.set(x1 - 4, y0 + 4, STEEL[4]);
+      } else {
+        // the zip open: the dark inside, the teeth along both lips
+        ell(c, cx, y0 + 3, (x1 - x0) / 2 - 2.6, 2, HOLLOW);
+        for (let x = x0 + 3; x <= x1 - 3; x += 2) {
+          if (c.get(x, y0 + 1) !== HOLLOW && c.get(x, y0 + 2) === HOLLOW) c.set(x, y0 + 1, STEEL[2]);
+          c.set(x, y0 + 5, STEEL[3]);
+        }
+        c.rect(x0 + 1, y0 + 3, x0 + 2, y0 + 4, STEEL[2]);
+        c.set(x0 + 1, y0 + 3, STEEL[4]);
+      }
+    };
+    const clip = (c, x, y) => {
+      c.rect(x, y, x + 2, y + 4, PL[2]);
+      c.col(x, y, y + 4, PL[3]);
+      c.col(x + 2, y + 1, y + 4, PL[1]);
+      c.set(x + 1, y + 2, PL[0]);
+    };
+    add('bum-bag-nylon', {
+      res: 3,
+      w: 33,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [33, 21],
+      su: [21, 21],
+      f(c, used) {
+        const o = used ? 3 : 0;
+        // the webbing strap trailing away, its end in a buckle
+        tube(c, [[20, 9 + o], [23, 11 + o], [26, 14 + o], [29, 13 + o]], 1, 1, WEB[2]);
+        over(c, 20, 6 + o, 31, 16 + o, (x, y, p) => (p === WEB[2] ? (!c.get(x, y - 1) || c.get(x, y - 1) === PU[2] ? WEB[3] : (x + y) % 2 ? WEB[1] : null) : null));
+        clip(c, 28, 11 + o);
+        // the other half of the buckle on its short strap
+        c.rect(3, 8 + o, 5, 10 + o, WEB[2]);
+        c.row(8 + o, 3, 5, WEB[3]);
+        c.rect(2, 7 + o, 3, 11 + o, PL[2]);
+        c.col(2, 7 + o, 11 + o, PL[3]);
+        c.set(3, 9 + o, PL[0]);
+        pouch(c, 5, 20, 4 + o, 15 + o, used);
+        if (used) {
+          // a key standing in the mouth, coins at the lip
+          c.col(14, 3, 8, BR[2]);
+          c.col(15, 5, 6, BR[1]);
+          c.set(15, 7, BR[2]);
+          ell(c, 14, 3.5, 1.6, 1.6, BR[3], 0.8);
+          c.set(13, 2, BR[4]);
+          coin(c, 9, 7, 1.8, 1.3, GOLD);
+          coin(c, 11.5, 8, 1.6, 1.2, SILVER);
+        }
+      },
+      s(c, used) {
+        const o = used ? 3 : 0;
+        // the strap coming round, the clip on its end
+        c.rect(13, 8 + o, 17, 10 + o, WEB[2]);
+        c.row(8 + o, 13, 17, WEB[3]);
+        c.row(10 + o, 13, 17, WEB[1]);
+        clip(c, 16, 7 + o);
+        pouch(c, 3, 13, 4 + o, 15 + o, used);
+        if (used) {
+          c.col(8, 3, 8, BR[2]);
+          c.set(9, 6, BR[1]);
+          ell(c, 8, 3.5, 1.6, 1.6, BR[3], 0.8);
+          c.set(7, 2, BR[4]);
+          coin(c, 6, 8, 1.4, 1.1, GOLD);
+        }
+      },
+    });
+  }
+
+  /* ---------- postman's bag ---------- */
+  {
+    const L = ramp(hex('#7a5436'), 0.25),
+      F = ramp(hex('#62412a'), 0.25),
+      ST = ramp(hex('#4a3022'), 0.25),
+      PAPER = [hex('#8e856c'), hex('#b0a688'), C.paper, hex('#ddd5bc')],
+      STAMP = hex('#8a3a34');
+    // an envelope: a pale oblong with its flap's V and a stamp
+    const letter = (c, x, y, w, h, tone = 0, stamp = true) => {
+      const P = tone ? LINEN.slice(1) : PAPER;
+      c.rect(x, y, x + w - 1, y + h - 1, P[2]);
+      c.row(y, x, x + w - 1, P[3]);
+      c.row(y + h - 1, x, x + w - 1, P[1]);
+      c.col(x + w - 1, y, y + h - 1, P[1]);
+      c.line(x, y, x + (w >> 1), y + Math.min(h - 2, w >> 1) - 1, P[0]);
+      c.line(x + w - 1, y, x + (w >> 1), y + Math.min(h - 2, w >> 1) - 1, P[0]);
+      if (stamp) c.set(x + w - 2, y + 1, STAMP);
+    };
+    const buckle = (c, x, y) => {
+      c.rect(x - 1, y, x + 2, y + 3, BR[2]);
+      c.rect(x, y + 1, x + 1, y + 2, ST[1]);
+      c.row(y, x - 1, x + 2, BR[4]);
+      c.row(y + 3, x - 1, x + 2, BR[0]);
+      c.set(x + 1, y + 1, BR[3]);
+    };
+    const bodyFront = (c, y0) => {
+      c.rect(2, y0, 30, 30, L[2]);
+      for (const [x, y] of [[2, 30], [3, 30], [2, 29], [30, 30], [29, 30], [30, 29]]) c.clear(x, y);
+      relight(c, L, { hi: 0.9, lite: 0.5, dark: -0.3, deep: -0.8 });
+      // stitching, scuffs, a crease
+      for (let x = 4; x <= 28; x += 2) c.set(x, 28, L[0]);
+      dots(c, L[1], [12, 25], [13, 26], [14, 26], [20, 24], [21, 25]);
+      dots(c, L[4], [3, 28], [4, 29], [28, 29]);
+      // the two straps and their brass buckles
+      for (const x of [7, 24]) {
+        c.rect(x, y0, x + 1, 27, ST[2]);
+        c.col(x, y0, 27, ST[3]);
+        dots(c, ST[0], [x, 26], [x + 1, 24]);
+      }
+    };
+    add('postman-bag-leather', {
+      res: 3,
+      w: 33,
+      h: 33,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [42, 33],
+      su: [27, 33],
+      f(c, used) {
+        // the wide strap, hanging from a point
+        tube(c, [[4, 13], [9, 8], [15, 4], [16, 3.6], [17, 4], [23, 8], [28, 13]], 1.1, 1.1, ST[2]);
+        over(c, 2, 2, 31, 13, (x, y, p) => (p === ST[2] ? (!c.get(x, y - 1) ? ST[4] : x > 17 && !c.get(x, y + 1) ? ST[0] : x > 22 ? ST[1] : null) : null));
+        dots(c, ST[0], [8, 9], [13, 5], [24, 9]);
+        if (!used) {
+          bodyFront(c, 12);
+          // the flap, buckled down
+          part(c, L[0], (t) => {
+            t.rect(2, 11, 30, 22, F[2]);
+            for (const [x, y] of [[2, 22], [3, 22], [2, 21], [30, 22], [29, 22], [30, 21], [2, 11], [30, 11]]) t.clear(x, y);
+            relight(t, F, { hi: 0.86, lite: 0.45, dark: -0.4 });
+            for (let x = 4; x <= 28; x += 2) t.set(x, 20, F[4]);
+            dots(t, F[1], [11, 15], [12, 16], [13, 16], [19, 14], [20, 14], [16, 18]);
+            dots(t, F[4], [5, 13], [6, 12], [26, 21]);
+            for (const x of [7, 24]) {
+              t.rect(x, 14, x + 1, 22, ST[2]);
+              t.col(x, 14, 22, ST[3]);
+              t.row(13, x, x + 1, ST[4]);
+            }
+          });
+          buckle(c, 7, 22);
+          buckle(c, 24, 22);
+        } else {
+          // the flap thrown back, the letters standing in the mouth
+          c.rect(3, 9, 29, 13, F[1]);
+          c.row(9, 4, 28, F[3]);
+          c.row(13, 3, 29, HOLLOW);
+          c.row(12, 3, 29, HOLLOW);
+          turned(c, 12, 12, -14, 0, 11, 6, 14, (t) => letter(t, 0, 0, 9, 11));
+          turned(c, 12, 12, 8, 0, 11, 13, 14, (t) => letter(t, 0, 0, 10, 10, 1));
+          letter(c, 21, 6, 7, 9, 0, false);
+          bodyFront(c, 14);
+          c.row(14, 2, 30, L[4]);
+          // the undone straps hang, the buckles on the front
+          buckle(c, 7, 22);
+          buckle(c, 24, 22);
+          // letters spilled on the ground beside it
+          letter(c, 30, 26, 10, 5, 1);
+          turned(c, 12, 8, 24, 0, 6, 31, 25, (t) => letter(t, 0, 0, 9, 6));
+          c.rect(33, 27, 39, 30, PAPER[2]);
+          c.row(27, 33, 39, PAPER[3]);
+          c.row(30, 33, 39, PAPER[0]);
+          c.line(33, 27, 36, 29, PAPER[0]);
+          c.line(39, 27, 36, 29, PAPER[0]);
+          c.set(38, 28, STAMP);
+        }
+      },
+      s(c, used) {
+        // the strap straight up, its ring on the gusset
+        c.rect(8, 2, 10, 12, ST[2]);
+        c.col(8, 2, 12, ST[3]);
+        c.col(10, 3, 12, ST[1]);
+        dots(c, ST[0], [9, 5], [9, 8]);
+        // the thick gusset
+        c.rect(3, 12, 15, 30, L[2]);
+        for (const [x, y] of [[3, 30], [15, 30], [3, 12], [15, 12]]) c.clear(x, y);
+        relight(c, L, { hi: 0.9, lite: 0.45 });
+        c.col(5, 14, 29, L[0]);
+        c.col(13, 14, 29, L[0]);
+        for (let y = 15; y <= 28; y += 2) {
+          c.set(6, y, L[4]);
+          c.set(12, y, L[1]);
+        }
+        dots(c, L[1], [9, 22], [10, 23], [8, 26]);
+        c.rect(8, 12, 10, 14, BR[2]);
+        c.set(9, 13, ST[0]);
+        c.set(8, 12, BR[4]);
+        if (!used) {
+          // the flap coming over the top and down the front
+          c.rect(2, 11, 15, 13, F[2]);
+          c.row(11, 3, 14, F[4]);
+          c.rect(2, 13, 4, 22, F[2]);
+          c.col(2, 12, 22, F[3]);
+          c.col(4, 14, 22, F[0]);
+          c.clear(2, 11);
+          c.clear(15, 11);
+          // a strap and buckle seen from the side
+          c.rect(2, 22, 3, 25, BR[2]);
+          c.set(2, 22, BR[4]);
+          c.set(3, 25, BR[0]);
+          c.rect(8, 11, 10, 12, ST[2]);
+        } else {
+          // the flap flung back, letters standing out of the top
+          c.poly([[15, 13], [15, 11], [22, 7], [23, 8], [23, 9], [17, 13]], F[2]);
+          c.line(15, 11, 22, 7, F[4]);
+          c.line(17, 13, 23, 9, F[0]);
+          c.rect(4, 11, 14, 12, HOLLOW);
+          c.rect(4, 5, 6, 12, PAPER[2]);
+          c.col(4, 5, 12, PAPER[3]);
+          c.rect(7, 7, 8, 12, LINEN[2]);
+          c.col(8, 7, 12, LINEN[0]);
+          c.rect(11, 6, 13, 12, PAPER[2]);
+          c.col(13, 6, 12, PAPER[0]);
+          c.set(12, 7, STAMP);
+          c.rect(8, 8, 10, 12, ST[2]);
+          c.col(8, 8, 12, ST[3]);
+          c.rect(2, 22, 3, 25, BR[2]);
+          c.set(2, 22, BR[4]);
+          // one fallen at its foot
+          c.rect(16, 28, 24, 30, PAPER[2]);
+          c.row(28, 16, 24, PAPER[3]);
+          c.row(30, 16, 24, PAPER[0]);
+          c.set(23, 29, STAMP);
+        }
+      },
+    });
+  }
+
+  /* ---------- gas mask box on a string ---------- */
+  {
+    const B = ramp(hex('#a08c62'), 0.18),
+      LAB = [hex('#9a8a66'), hex('#bca880'), hex('#d0c098')],
+      STR = [hex('#8e856c'), hex('#c2b89c')],
+      RUB = [hex('#22262a'), hex('#333a3a'), hex('#4a524e'), hex('#69726a')],
+      EYE = [hex('#4a6670'), C.glass, C.glassLight, hex('#dce8e4')];
+    const box = (c, x0, x1, y0, y1, label) => {
+      c.rect(x0, y0, x1, y1, B[2]);
+      relight(c, B, { lx: 0.3, ly: 0.8, hi: 0.9, lite: 0.5, dark: -0.4, deep: -0.85, y0 });
+      // the lid's deep rim, the shadow under it
+      c.row(y0 + 4, x0, x1, B[0]);
+      c.row(y0, x0, x1, B[4]);
+      c.row(y0 + 3, x0, x1, B[1]);
+      c.row(y0 + 5, x0 + 1, x1 - 1, B[3]);
+      // scuffed corners, a dent, a torn edge
+      dots(c, B[4], [x0, y1], [x0 + 1, y1], [x0, y1 - 1], [x1 - 1, y0 + 1]);
+      dots(c, B[1], [x0 + 3, y1 - 2], [x0 + 4, y1 - 1], [x1 - 4, y0 + 7], [x1 - 3, y0 + 8], [x1 - 3, y0 + 2]);
+      if (label) {
+        c.rect(x0 + 5, y0 + 7, x1 - 5, y0 + 10, LAB[1]);
+        c.row(y0 + 7, x0 + 5, x1 - 5, LAB[2]);
+        c.row(y0 + 9, x0 + 6, x1 - 7, LAB[0]);
+        c.set(x1 - 5, y0 + 10, B[2]);
+      }
+    };
+    const eye = (c, cx, cy) => {
+      ell(c, cx, cy, 2.4, 2.4, STEEL[1]);
+      ell(c, cx, cy, 1.5, 1.5, EYE[1]);
+      c.set(Math.floor(cx), Math.floor(cy), EYE[3]);
+      c.set(Math.ceil(cx + 0.5), Math.ceil(cy + 0.5), EYE[0]);
+    };
+    add('gas-mask-box-string', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      su: [24, 27],
+      f(c, used) {
+        if (used) {
+          // the lid tipped back, the mask rising out with its round eyes
+          c.rect(3, 6, 17, 9, B[1]);
+          c.row(6, 3, 17, B[3]);
+          ell(c, 10, 9, 6.6, 5.6, RUB[2]);
+          relight(c, RUB.concat([RUB[3]]), { hi: 0.75, lite: 0.3 });
+          eye(c, 7, 8.5);
+          eye(c, 13, 8.5);
+          // the head straps, the top of the snout
+          dots(c, RUB[0], [10, 4], [10, 5], [4, 7], [16, 7]);
+          c.rect(8, 11, 12, 12, RUB[1]);
+          c.row(11, 8, 12, RUB[3]);
+          dots(c, RUB[0], [9, 12], [11, 12]);
+          box(c, 2, 18, 13, 24, true);
+          c.row(13, 2, 18, HOLLOW);
+        } else box(c, 2, 18, 11, 24, true);
+      },
+      s(c, used) {
+        if (used) {
+          // the lid hinged up at the back, the mask in profile: the snout and its filter
+          c.poly([[19, 13], [20, 13], [21, 4], [20, 3], [19, 4]], B[2]);
+          c.col(19, 4, 13, B[4]);
+          c.col(21, 4, 8, B[0]);
+          ell(c, 12, 9, 5.6, 5.6, RUB[2]);
+          relight(c, RUB.concat([RUB[3]]), { hi: 0.75, lite: 0.3 });
+          ell(c, 9, 8.5, 1.4, 2.4, STEEL[1]);
+          c.col(9, 7, 9, EYE[1]);
+          c.set(9, 7, EYE[3]);
+          c.rect(4, 10, 7, 13, RUB[1]);
+          c.col(4, 10, 13, RUB[3]);
+          c.col(3, 10, 13, STEEL[1]);
+          c.set(3, 10, STEEL[3]);
+          dots(c, RUB[0], [13, 4], [14, 5], [15, 6], [16, 8]);
+          box(c, 4, 20, 13, 24, false);
+          c.row(13, 4, 20, HOLLOW);
+        } else box(c, 2, 18, 11, 24, false);
+      },
+      after(c, view, used) {
+        const s = (i) => (i % 2 ? STR[0] : STR[1]);
+        if (view === 'front') wire(c, [[3, 10], [6, 6], [10, 2], [14, 6], [17, 10]], s);
+        else if (view === 'side') wire(c, [[10, 10], [10, 2]], s);
+        else if (view === 'used') {
+          wire(c, [[2, 14], [1, 18], [2, 22]], s);
+          wire(c, [[18, 14], [19, 18], [18, 22]], s);
+        } else wire(c, [[12, 15], [10, 19], [12, 23], [14, 24]], s);
+      },
+    });
+  }
+
+  /* ---------- hair sporran ---------- */
+  {
+    const HAIR = [hex('#8e897c'), hex('#b0aa9a'), hex('#cfc9b8'), hex('#e2ddce'), hex('#f1eee2')],
+      TAR = [hex('#3c3e44'), hex('#5a5d64'), hex('#7e8188'), hex('#a4a6a8'), hex('#cfd0c8')],
+      BLK = [hex('#15131a'), hex('#24222c'), hex('#3a3844')],
+      PKT = [hex('#33221a'), hex('#4a3224'), hex('#6a4a34')];
+    // long goat hair between x0 and x1 from y0 down to a ragged end near y1
+    const hair = (c, x0, x1, y0, y1, seed = 0) => {
+      for (let x = x0; x <= x1; x++) {
+        const k = (x * 7 + seed * 3) % 5,
+          end = y1 - (k === 0 ? 2 : k === 3 ? 1 : 0) - (x === x0 || x === x1 ? 2 : 0),
+          t = (x - x0) / Math.max(1, x1 - x0);
+        for (let y = y0; y <= end; y++) {
+          const strand = (x * 3 + seed) % 4;
+          let i = t < 0.18 ? 3 : t > 0.85 ? 1 : 2;
+          if (strand === 0) i = Math.max(0, i - 1);
+          else if (strand === 2 && t < 0.6) i = Math.min(4, i + 1);
+          if (y > end - 2 && strand !== 2) i = Math.max(0, i - 1);
+          c.set(x, y, HAIR[i]);
+        }
+      }
+    };
+    // a black tassel hanging from a silver cone
+    const tassel = (c, x, y, len) => {
+      c.rect(x, y, x + 2, y + 1, TAR[2]);
+      c.set(x + 1, y - 1, TAR[3]);
+      c.set(x, y, TAR[4]);
+      c.set(x + 2, y + 1, TAR[0]);
+      c.rect(x, y + 2, x + 2, y + len, BLK[1]);
+      c.col(x, y + 2, y + len - 1, BLK[2]);
+      c.col(x + 2, y + 3, y + len, BLK[0]);
+      c.set(x + 1, y + len + 1, BLK[1]);
+    };
+    const cantle = (c0, cx, y, rx) => {
+      const c = canvas(c0.w, c0.h);
+      ell(c, cx, y + 5, rx, 5.4, TAR[2]);
+      c.clearRect(0, y + 6, c.w - 1, y + 12);
+      relight(c, TAR, { hi: 0.7, lite: 0.3, dark: -0.3, y0: y, y1: y + 5 });
+      // the chased rim and studs, tarnished dark in the hollows
+      for (let x = Math.ceil(cx - rx + 1); x <= cx + rx - 1; x++) c.set(x, y + 5, (x + 1) % 2 ? TAR[0] : TAR[3]);
+      if (rx > 5) dots(c, TAR[0], [cx - 5, y + 3], [cx, y + 2], [cx + 5, y + 3], [cx - 3, y + 2], [cx + 3, y + 2]);
+      if (rx > 5) dots(c, TAR[4], [cx - 5, y + 2], [cx, y + 1], [cx - 3, y + 1]);
+      c0.stamp(c, 0, 0);
+    };
+    add('sporran-hair', {
+      res: 3,
+      w: 27,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [27, 33],
+      su: [15, 33],
+      f(c, used) {
+        const o = used ? 5 : 0;
+        hair(c, 2, 24, 8 + o, (used ? 25 : 27) + o, 1);
+        // the leather pocket hidden under the hair shows when the top is lifted
+        if (used) {
+          c.rect(3, 7, 23, 13, PKT[1]);
+          ell(c, 13, 9.6, 8.6, 2.6, HOLLOW);
+          c.row(13, 3, 23, PKT[2]);
+          c.row(12, 5, 21, PKT[0]);
+          coin(c, 10, 10, 2, 1.3, GOLD);
+          coin(c, 15.5, 10.6, 1.8, 1.2, SILVER);
+          // the hinge pins at both ends
+          c.rect(2, 7, 3, 10, TAR[1]);
+          c.rect(23, 7, 24, 10, TAR[0]);
+        }
+        cantle(c, 13, used ? 1 : 3, 11.4);
+        tassel(c, 6, 10 + o, 7);
+        tassel(c, 12, 11 + o, 8);
+        tassel(c, 18, 10 + o, 7);
+      },
+      s(c, used) {
+        const o = used ? 5 : 0;
+        hair(c, 4, 10, 8 + o, (used ? 25 : 27) + o, 2);
+        if (used) {
+          c.rect(4, 7, 9, 13, PKT[1]);
+          c.rect(6, 8, 10, 11, HOLLOW);
+          c.row(13, 4, 9, PKT[2]);
+          c.rect(7, 10, 8, 11, GOLD[2]);
+          c.set(7, 10, GOLD[4]);
+          c.rect(4, 7, 4, 10, TAR[1]);
+        }
+        cantle(c, 7, used ? 1 : 3, 4.4);
+        dots(c, TAR[0], [7, used ? 3 : 5]);
+        dots(c, TAR[4], [5, used ? 3 : 5]);
+        tassel(c, 9, 10 + o, 7);
+      },
+      after(c, view, used) {
+        const ch = (i) => (i % 2 ? TAR[1] : TAR[3]);
+        if (view === 'front') {
+          wire(c, [[7, 3], [4, 0]], ch);
+          wire(c, [[19, 3], [22, 0]], ch);
+        } else if (view === 'side') wire(c, [[7, 2], [7, 0]], ch);
+      },
+    });
+  }
+
+  /* ---------- canvas tote bag ---------- */
+  {
+    const N = ramp(hex('#b8ad8c'), 0.15),
+      HD = ramp(hex('#8e8464'), 0.15),
+      TREE = [hex('#55664a'), hex('#6a7a5c'), hex('#8a977a')],
+      TRUNK = hex('#7a6a54'),
+      TIN = [hex('#565a62'), hex('#8b8e98'), hex('#b4b8bc'), hex('#dcdfdc')],
+      BREAD = [hex('#7c5a30'), hex('#a57c44'), hex('#c8a060'), hex('#e0c088')],
+      APPLE = [hex('#5e1c1c'), hex('#9a3a32'), hex('#c2584a')],
+      ORANGE = [hex('#7c4818'), hex('#b8742e'), hex('#d89a48')],
+      GREEN = [hex('#34502e'), hex('#5a7a4a'), hex('#86a268')];
+    // the faded print: a tree, its crown at cx, cy
+    const tree = (c, cx, cy, lying) => {
+      const put = (i, j, col) => {
+        const x = lying ? cx - j : cx + i,
+          y = lying ? cy + i : cy + j;
+        if (idx(N, c.get(x, y)) >= 0) c.set(x, y, col);
+      };
+      for (let j = -4; j <= 3; j++) for (let i = -5; i <= 5; i++) if ((i / 5.4) ** 2 + ((j + 0.5) / 4.2) ** 2 <= 1 && (i * 3 + j * 5) % 7 !== 0) put(i, j, (i + j) % 3 === 0 ? TREE[0] : i < -1 && j < 0 ? TREE[2] : TREE[1]);
+      for (let j = 2; j <= 8; j++) put(0, j, TRUNK);
+      put(-1, 3, TRUNK);
+      put(1, 2, TRUNK);
+      put(-1, 8, TRUNK);
+      put(1, 8, TRUNK);
+    };
+    add('tote-bag-canvas', {
+      res: 3,
+      w: 30,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [45, 18],
+      su: [24, 18],
+      f(c, used) {
+        if (!used) {
+          // the bag, slumped: its top edge sagging in the middle
+          // the far handle, flopped to the right behind the bag
+          tube(c, [[16, 11], [19, 6], [23, 4.6], [25, 7], [22, 11]], 0.7, 0.7, HD[1]);
+          // the bag, slumped: its top edge sagging in the middle
+          c.poly([[3, 10], [8, 9], [14, 11], [21, 10], [26, 9], [27, 14], [27, 27], [2, 27], [2, 14]], N[2]);
+          relight(c, N, { hi: 0.9, lite: 0.5, dark: -0.45 });
+          // the hem, slump folds
+          for (let x = 3; x <= 26; x++) if (idx(N, c.get(x, 12)) >= 0 && x % 2) c.set(x, 12 + (x > 10 && x < 18 ? 1 : 0), N[1]);
+          c.line(4, 15, 6, 22, N[1]);
+          c.line(24, 14, 23, 19, N[1]);
+          c.line(23, 21, 25, 26, N[1]);
+          c.line(4, 23, 6, 26, N[3]);
+          tree(c, 14, 18, false);
+          // the near handle, fallen forward to the left
+          tube(c, [[13, 11], [12, 6], [8, 3.6], [5, 6], [7, 11]], 0.7, 0.7, HD[2]);
+          over(c, 3, 2, 15, 12, (x, y, p) => (p === HD[2] ? (!c.get(x - 1, y) || !c.get(x, y - 1) ? HD[4] : null) : null));
+          for (const x of [7, 12]) c.rect(x, 11, x + 1, 13, HD[3]);
+          dots(c, HD[0], [7, 14], [8, 14], [12, 14], [13, 14]);
+          dots(c, N[4], [2, 27], [3, 27]);
+        } else {
+          // tipped over: the bag lying, its mouth to the right
+          c.poly([[2, 6], [8, 4], [20, 4], [26, 3], [27, 15], [3, 15], [2, 12]], N[2]);
+          relight(c, N, { hi: 0.85, lite: 0.4, dark: -0.45 });
+          c.line(6, 6, 9, 13, N[1]);
+          c.line(21, 5, 22, 10, N[1]);
+          tree(c, 15, 9, true);
+          // the dark mouth
+          c.poly([[24, 4], [27, 3], [29, 6], [29, 15], [24, 15]], HOLLOW);
+          c.col(24, 5, 15, N[0]);
+          c.col(23, 4, 15, N[4]);
+          c.row(3, 24, 27, N[3]);
+          // a handle lying on the ground, one flopped over the top
+          tube(c, [[26, 3], [30, 2.6], [33, 3], [31, 5]], 0.7, 0.7, HD[2]);
+          relight(c, HD, { hi: 0.6, lite: 0.2 });
+          // the groceries rolled out: a loaf, greens, a tin, an apple, an orange
+          tube(c, [[26, 8], [33, 9], [38, 11]], 1.8, 1.6, BREAD[2]);
+          over(c, 24, 5, 41, 13, (x, y, p) => (p === BREAD[2] ? (!c.get(x, y - 1) || idx(BREAD, c.get(x, y - 1)) < 0 ? BREAD[3] : !c.get(x, y + 1) ? BREAD[0] : null) : null));
+          dots(c, BREAD[0], [29, 8], [32, 9], [35, 10]);
+          dots(c, BREAD[3], [30, 8], [33, 9], [36, 10]);
+          tube(c, [[27, 13], [32, 14]], 1, 1, GREEN[1]);
+          c.row(12, 27, 31, GREEN[2]);
+          dots(c, GREEN[0], [28, 14], [30, 15], [32, 15]);
+          c.rect(26, 12, 27, 15, LINEN[2]);
+          c.rect(33, 12, 37, 15, TIN[1]);
+          c.row(12, 33, 37, TIN[3]);
+          c.row(15, 33, 37, TIN[0]);
+          c.rect(34, 13, 36, 14, APPLE[1]);
+          c.set(34, 13, hex('#d8c890'));
+          ell(c, 40.5, 13.5, 2, 2, APPLE[1]);
+          dots(c, APPLE[2], [39, 12], [40, 12]);
+          dots(c, APPLE[0], [41, 15], [42, 14]);
+          c.set(41, 11, GREEN[0]);
+          ell(c, 40, 8, 1.8, 1.8, ORANGE[1]);
+          dots(c, ORANGE[2], [39, 7]);
+          dots(c, ORANGE[0], [41, 9], [40, 9]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // thin: a slumped fold of canvas, a handle drooping over
+          c.poly([[5, 7], [9, 6], [11, 12], [11, 27], [3, 27], [3, 14]], N[2]);
+          relight(c, N, { hi: 0.88, lite: 0.4 });
+          c.line(7, 9, 7, 26, N[0]);
+          c.line(6, 10, 5, 25, N[3]);
+          c.line(9, 12, 9, 24, N[1]);
+          for (let y = 12; y <= 26; y += 2) c.set(4, y, N[1]);
+          tube(c, [[6, 7], [4, 10], [5, 14]], 0.8, 0.8, HD[2]);
+          tube(c, [[8, 7], [11, 9], [12, 13]], 0.8, 0.8, HD[2]);
+          relight(c, HD, { hi: 0.6, lite: 0.2 });
+        } else {
+          // looking into the fallen bag's mouth, the groceries before it
+          ell(c, 10, 9, 8.4, 6.4, N[2]);
+          c.rect(2, 9, 18, 15, N[2]);
+          relight(c, N, { hi: 0.85, lite: 0.4 });
+          ell(c, 10, 9.6, 6.4, 4.8, HOLLOW);
+          c.rect(4, 10, 16, 14, HOLLOW);
+          c.row(15, 2, 18, N[1]);
+          dots(c, HD[3], [5, 3], [6, 2], [14, 2], [15, 3]);
+          // the loaf's end, the tin, an apple, an orange
+          ell(c, 8, 10, 2.4, 2.4, BREAD[2]);
+          dots(c, BREAD[3], [7, 8], [7, 9], [8, 8]);
+          dots(c, BREAD[0], [9, 12], [10, 11]);
+          c.rect(11, 10, 15, 15, TIN[1]);
+          ell(c, 13, 10, 2.4, 1.2, TIN[3]);
+          c.rect(11, 12, 15, 14, APPLE[1]);
+          c.col(15, 11, 15, TIN[0]);
+          c.set(12, 12, hex('#d8c890'));
+          ell(c, 5, 13.5, 2, 2, GREEN[1]);
+          dots(c, GREEN[2], [4, 12]);
+          ell(c, 19.5, 13.5, 2, 2, APPLE[1]);
+          dots(c, APPLE[2], [18, 12], [19, 12]);
+          dots(c, APPLE[0], [20, 15], [21, 14]);
+          c.set(20, 11, GREEN[0]);
         }
       },
     });
