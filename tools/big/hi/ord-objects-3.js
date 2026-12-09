@@ -602,12 +602,16 @@ module.exports = (kit) => {
       c.oval(x0 + 2, b - 11, x1 - 2, b - 9, SLOP.m);
       c.row(b - 11, x0 + 4, x1 - 4, SLOP.d);
       dots(c, `${x0 + 5},${b - 10} ${x0 + 6},${b - 10} ${x0 + 7},${b - 9} ${x1 - 6},${b - 10}`, SLOP.l);
-      const fx = Math.round(cx) + 3, // a fly over it
-        fy = b - 21;
-      c.rect(fx, fy, fx + 1, fy + 1, hex('#24222c'));
-      c.set(fx - 1, fy - 1, hex('#b4c0c4'));
-      c.set(fx + 2, fy - 1, hex('#b4c0c4'));
-      c.set(fx, fy, hex('#4a4a5a'));
+    };
+    /** A fly over it (drawn after the outline: it is only a speck). */
+    const fly = (c, view, used) => {
+      if (!used) return;
+      const fx = 15,
+        fy = c.h - 23;
+      c.rect(fx, fy, fx + 1, fy + 1, hex('#1a1820'));
+      c.set(fx + 2, fy + 1, hex('#1a1820'));
+      dots(c, `${fx - 1},${fy - 1} ${fx + 2},${fy - 1} ${fx - 2},${fy - 1} ${fx + 3},${fy - 2}`, hex('#c4d0d0'));
+      dots(c, `${fx + 4},${fy + 4} ${fx + 5},${fy + 6} ${fx + 3},${fy + 7}`, hex('#3a3440')); // the way it came
     };
     add('chamber-pot-enamel', {
       res: 3,
@@ -619,6 +623,7 @@ module.exports = (kit) => {
       su: [24, 30],
       f: (c, used) => pot(c, 11.5, used, true),
       s: (c, used) => pot(c, 11.5, used, false),
+      after: fly,
     });
 
     const LC = { hi: hex('#9a7460'), l: hex('#74503e'), m: hex('#56382c'), d: hex('#3e2820'), dd: hex('#2a1a16') },
@@ -836,9 +841,9 @@ module.exports = (kit) => {
         if (y < y1 + 5) {
           const k = y - y1; // the head
           if (dir) {
-            const a = dir > 0 ? x + 2 : x - 1,
-              n = k === 0 || k === 4 ? 3 : 2; // the end tufts bent outward
-            for (let j = 0; j < n; j++) c.set(a + j * dir, y + (j === 2 ? (k === 0 ? -1 : 1) : 0), j === 0 ? BRS.d : k % 2 ? BRS.m : BRS.l);
+            const a = dir > 0 ? x + 2 : x - 1;
+            c.set(a, y, k % 2 ? BRS.d : BRS.m);
+            c.set(a + dir, y + (k === 0 ? -1 : k === 4 ? 1 : 0), k % 2 ? BRS.m : BRS.l); // the end tufts bent outward
             if (wet && k === 2) c.set(a + dir, y, hex('#f8fcf8'));
           } else {
             c.rect(x - 1, y, x + 2, y, k % 2 ? BRS.m : BRS.l);
@@ -872,17 +877,416 @@ module.exports = (kit) => {
       sw: 18,
       f(c, used) {
         const b = c.h - 3;
-        toothbrush(c, 7, b - 9, 3, 3, TB1, 1, used);
-        if (!used) toothbrush(c, 9, b - 9, 13, 3, TB2, -1);
+        toothbrush(c, 7, b - 9, 4, 3, TB1, -1, used);
+        if (!used) toothbrush(c, 9, b - 9, 12, 3, TB2, 1);
         beaker(c);
-        if (used) dots(c, `6,9 6,10`, hex('#a8c8d8')); // a drop falling from it
+        if (used) dots(c, `3,10 3,11`, hex('#a8c8d8')); // a drop falling from it
       },
       s(c, used) {
         const b = c.h - 3;
-        if (!used) toothbrush(c, 9, b - 9, 6, 4, TB2, -1);
-        toothbrush(c, 7, b - 9, 9, 3, TB1, 0, used);
+        if (!used) toothbrush(c, 9, b - 9, 10, 6, TB2, 0);
+        toothbrush(c, 8, b - 9, 7, 3, TB1, 0, used);
         beaker(c);
-        if (used) dots(c, `12,7 12,8`, hex('#a8c8d8'));
+        if (used) dots(c, `7,9 7,10`, hex('#a8c8d8'));
+      },
+    });
+  }
+
+  /* ---------- mending, and the smoker's things ---------- */
+  {
+    const WOOL = { hi: hex('#b6b6b2'), l: hex('#9c9c9a'), m: hex('#828280'), d: hex('#666668'), dd: hex('#4a4a52') },
+      WDL = { hi: hex('#d8b888'), l: hex('#c09a68'), m: hex('#a47e50'), d: hex('#7e5c38'), dd: hex('#5a4028') },
+      YARN = { l: hex('#d47a62'), m: hex('#aa4a3a'), d: hex('#7a3028') },
+      NEEDLE = hex('#c8ccd0');
+    add('darning-mushroom-sock', {
+      res: 3,
+      w: 21,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [30, 30],
+      f(c, used) {
+        const b = c.h - 3,
+          cx = 10;
+        lathe(c, cx, [[b - 9, 1.5], [b - 5, 1.5], [b - 4, 2.5], [b - 3, 1.5], [b - 2, 2.5], [b, 3]], WDL); // the handle
+        c.row(b, 7, 13, WDL.dd);
+        c.poly([[7, 14], [10, 14], [9, 20], [8, b - 5], [5, b - 4], [3, b - 6], [3, 19], [5, 16]], WOOL.m); // the foot of the sock, hanging
+        c.poly([[10, 14], [13, 14], [16, 17], [17, b - 8], [12, b - 8], [11, 19]], WOOL.d); // and the leg
+        c.col(3, 19, b - 6, WOOL.l);
+        dots(c, `4,17 4,18 5,16`, WOOL.l);
+        c.line(7, 15, 6, b - 6, WOOL.d); // folds
+        c.line(9, 15, 8, b - 6, WOOL.dd);
+        c.rect(4, b - 6, 7, b - 5, WOOL.d); // the toe, a darker wool
+        c.row(b - 4, 5, 8, WOOL.dd);
+        c.line(13, 15, 14, b - 11, WOOL.dd);
+        for (let x = 12; x <= 17; x++) c.col(x, b - 10, b - 8, x % 2 ? WOOL.l : WOOL.dd); // the ribbed cuff
+        const R = [3, 5, 6, 6.5, 6.5, 6.5, 6.5, 6.5, 6, 5, 3.5, 3.5];
+        R.forEach((r, i) => span(c, cx, 3 + i, r, WOOL)); // the dome, the heel stretched over it
+        for (let y = 4; y <= 11; y += 2) for (let x = 5; x <= 15; x += 2) if (c.get(x, y)) c.set(x, y, x < 8 ? WOOL.hi : x > 12 ? WOOL.dd : WOOL.l); // the knit
+        c.row(13, 7, 13, WOOL.dd); // gathered under it
+        dots(c, `8,14 10,14 12,14`, WOOL.dd);
+        c.oval(9, 5, 13, 9, WOOL.dd); // the hole in the heel, the wood showing
+        c.oval(10, 6, 12, 8, WDL.m);
+        c.set(10, 6, WDL.l);
+        dots(c, `9,5 13,5 9,9 13,9 8,7 14,7`, WOOL.hi); // frayed ends
+        if (!used) {
+          c.line(13, 9, 17, 4, NEEDLE); // the needle, stuck in
+          c.set(17, 4, hex('#8b8e98'));
+          dots(c, `12,10 11,10 10,11 9,11 8,10 7,10 6,9`, YARN.m); // its thread
+          dots(c, `11,10 8,10`, YARN.l);
+          return;
+        }
+        for (let x = 9; x <= 13; x++) for (let y = 7; y <= 9; y++) c.set(x, y, (x + y) % 2 ? YARN.m : YARN.l); // half a darn, woven
+        dots(c, `10,5 12,5 10,6 12,6`, YARN.d); // the warp, waiting
+        c.set(14, 6, YARN.m);
+        c.line(24, 4, 27, 2, NEEDLE); // the needle drawn out
+        c.set(27, 2, hex('#8b8e98'));
+      },
+      after(c, view, used) {
+        if (used) c.line(15, 6, 23, 4, YARN.l); // the thread pulled tight
+      },
+    });
+
+    const SH = { hi: hex('#74747e'), l: hex('#4a4a54'), m: hex('#32323a'), d: hex('#26262c'), dd: hex('#1a1a20') },
+      SOLE = { l: hex('#6a5644'), m: hex('#463830'), d: hex('#2e2622') };
+    /** The shoe horn face on: cx its middle, from its hole end y0 down to its tongue y1. */
+    const horn = (c, cx, y0, y1) => {
+      const n = y1 - y0,
+        a = y0 + Math.round(n * 0.42),
+        m = y0 + Math.round(n * 0.7);
+      lathe(c, cx, [[y0, 1], [y0 + 1, 2], [y0 + 4, 2], [y0 + 6, 1], [a, 1], [m, 3.5], [y1 - 3, 4.5], [y1 - 1, 4], [y1, 3]], BR);
+      c.rect(cx, y0 + 2, cx, y0 + 3, BR.dd); // the hole to hang it by
+      c.set(cx - 1, y0 + 2, BR.hi);
+      c.col(cx - 1, y0 + 6, a + 2, BR.hi); // worn bright where it is held
+      c.col(cx, y0 + 8, a - 2, BR.l);
+      for (let y = a + 4; y <= y1 - 2; y++) {
+        const r = Math.min(3, Math.round(((y - a) / (y1 - a)) * 4)); // the hollow of the tongue
+        c.set(cx - r + 1, y, BR.d);
+        c.set(cx + r - 1, y, BR.hi);
+      }
+      dots(c, `${cx},${m + 2} ${cx + 1},${y1 - 5}`, BR.d); // scratches
+      c.row(y1, cx - 2, cx + 2, BR.d);
+    };
+    /** The shoe horn from its edge: a thin curved line between y0 and y1, its top at x. */
+    const hornEdge = (c, x, y0, y1) => {
+      for (let y = y0; y <= y1; y++) {
+        const k = (y - y0) / (y1 - y0),
+          xx = x - Math.round(2.4 * Math.sin(Math.PI * Math.min(1, k * 1.15)));
+        c.set(xx, y, k < 0.45 ? BR.hi : BR.l);
+        c.set(xx + 1, y, BR.d);
+      }
+    };
+    add('shoe-horn-brass', {
+      res: 3,
+      w: 15,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [21, 39],
+      su: [33, 39],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) return horn(c, 7, 2, b);
+        c.oval(4, b - 15, 16, b - 10, hex('#5a4634')); // the mouth of the shoe, seen from behind the heel
+        c.oval(5, b - 14, 15, b - 11, hex('#3a2c22'));
+        horn(c, 10, 2, b - 6);
+        lathe(c, 10, [[b - 12, 6], [b - 11, 6.5], [b - 9, 7], [b - 4, 7], [b - 3, 6.5]], SH); // the back of an old black shoe
+        c.row(b - 12, 5, 15, SH.l);
+        c.row(b - 12, 6, 9, SH.hi);
+        c.col(10, b - 11, b - 3, SH.dd); // its back seam
+        c.col(9, b - 10, b - 6, SH.l);
+        dots(c, `5,${b - 8} 5,${b - 7} 6,${b - 9}`, SH.hi);
+        dots(c, `13,${b - 6} 14,${b - 7} 7,${b - 4} 12,${b - 9}`, hex('#5a5a62')); // scuffs
+        c.rect(5, b - 2, 15, b, SOLE.m); // the heel, worn down on one side
+        c.row(b - 2, 4, 16, SOLE.l);
+        c.row(b, 5, 15, SOLE.d);
+        c.col(15, b - 1, b, SOLE.d);
+        c.clearRect(13, b, 15, b);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) return hornEdge(c, 6, 2, b);
+        hornEdge(c, 28, 2, b - 9);
+        c.poly([[3, b - 2], [2, b - 5], [4, b - 8], [9, b - 10], [15, b - 12], [18, b - 15], [29, b - 16], [30, b - 10], [30, b - 3], [22, b - 3], [15, b - 2]], SH.m);
+        c.line(2, b - 5, 4, b - 8, SH.l); // the toe
+        c.line(4, b - 8, 9, b - 10, SH.l);
+        c.line(9, b - 10, 15, b - 12, SH.l);
+        dots(c, `4,${b - 6} 5,${b - 7} 6,${b - 8} 7,${b - 8}`, SH.hi);
+        c.line(10, b - 9, 9, b - 3, SH.dd); // the toe cap
+        c.row(b - 16, 19, 29, SH.l); // the mouth
+        c.row(b - 15, 20, 28, hex('#5a4634'));
+        c.line(18, b - 15, 15, b - 12, SH.hi);
+        dots(c, `14,${b - 10} 16,${b - 11} 13,${b - 8} 15,${b - 9} 12,${b - 6} 14,${b - 7}`, hex('#8a8a92')); // eyelets, the lace long gone
+        c.line(25, b - 15, 24, b - 3, SH.dd); // the counter
+        c.col(30, b - 12, b - 3, SH.d);
+        dots(c, `27,${b - 8} 28,${b - 6} 20,${b - 5} 6,${b - 4}`, hex('#5a5a62'));
+        c.rect(3, b - 3, 30, b - 2, SH.d);
+        c.rect(2, b - 1, 14, b, SOLE.m); // sole and heel
+        c.rect(15, b - 2, 22, b - 1, SOLE.m);
+        c.rect(23, b - 2, 30, b, SOLE.m);
+        c.row(b - 1, 2, 14, SOLE.l);
+        c.row(b - 2, 15, 30, SOLE.l);
+        c.row(b, 23, 30, SOLE.d);
+        c.row(b, 3, 14, SOLE.d);
+      },
+    });
+
+    const ASH = { hi: hex('#c4c0b8'), l: hex('#a8a49c'), m: C.ash, d: hex('#6a6866'), dd: hex('#4a4848') },
+      CIG = { l: hex('#ece8d8'), m: hex('#cfcab8'), d: hex('#a8a290') },
+      FILT = { l: hex('#d0a060'), m: hex('#b08040'), d: hex('#86602c') },
+      CHAR = hex('#2a2424'),
+      LIP = hex('#b02c40');
+    add('ashtray-glass-full', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'side used sideUsed',
+      u: [27, 30],
+      f(c, used) {
+        const b = c.h - 3,
+          GP = { hi: GL.hi, l: GL.l, m: GL.m, d: GL.d, dd: GL.dd };
+        drum(c, 2, b - 10, 24, b - 5, 5, GP, GL.l);
+        for (let y = b - 7; y <= b; y++)
+          for (let x = 2; x <= 24; x++)
+            if (c.get(x, y) && ((x - 13) / 11.5) ** 2 + ((y - (b - 7.5)) / 3) ** 2 > 1) {
+              if (x % 4 === 1) c.set(x, y, x < 14 ? GL.hi : GL.l); // the cuts in the glass
+              if (x % 4 === 3) c.set(x, y, x < 14 ? GL.d : GL.dd);
+            }
+        ring(c, 2, b - 7, 24, b - 2, GL.m, (x, y) => y > 1.5); // the heavy foot
+        ring(c, 2, b - 10, 24, b - 5, GL.hi);
+        c.oval(4, b - 9, 22, b - 6, ASH.d);
+        c.oval(5, b - 12, 21, b - 6, ASH.m); // ash, heaped
+        c.oval(7, b - 12, 17, b - 9, ASH.l);
+        dots(c, `9,${b - 11} 10,${b - 12} 13,${b - 11} 6,${b - 8} 12,${b - 9}`, ASH.hi);
+        dots(c, `8,${b - 8} 15,${b - 8} 19,${b - 9} 11,${b - 7} 17,${b - 7} 14,${b - 10} 20,${b - 7}`, ASH.dd);
+        ring(c, 2, b - 10, 24, b - 5, GL.hi, (x, y) => y > 0);
+        ring(c, 3, b - 10, 23, b - 6, GL.l, (x, y) => y > 1);
+        dots(c, `8,${b - 5} 9,${b - 5} 17,${b - 5} 18,${b - 5}`, GL.dd); // the rests cut in the rim
+        c.rect(8, b - 13, 13, b - 12, CIG.l); // a stub lying
+        c.row(b - 12, 8, 13, CIG.d);
+        c.rect(8, b - 13, 9, b - 12, FILT.m);
+        c.set(8, b - 13, FILT.l);
+        c.set(13, b - 12, CHAR);
+        c.set(14, b - 12, ASH.dd);
+        c.rect(16, b - 14, 17, b - 10, CIG.l); // one stubbed out upright, lipstick on it
+        c.col(17, b - 14, b - 10, CIG.d);
+        c.rect(16, b - 14, 17, b - 13, FILT.m);
+        c.row(b - 12, 16, 17, LIP);
+        c.set(16, b - 14, FILT.l);
+        c.row(b - 9, 15, 18, CHAR);
+        c.line(3, b - 11, 7, b - 8, CIG.l); // and one on the rim
+        c.line(3, b - 10, 7, b - 7, CIG.d);
+        dots(c, `3,${b - 11} 3,${b - 10} 4,${b - 10}`, FILT.m);
+        c.set(8, b - 7, used ? C.flame : CHAR);
+        if (used) c.set(7, b - 7, C.flameLight);
+        c.rect(19, b - 10, 21, b - 9, CIG.m); // a crushed one
+        c.set(21, b - 10, FILT.m);
+        c.set(19, b - 9, CHAR);
+      },
+      after(c, view, used) {
+        if (used) wisp(c, 8, c.h - 12, 15, SMOKE);
+      },
+    });
+
+    const PR = { hi: hex('#c46e60'), l: hex('#a8524a'), m: hex('#8a3a36'), d: hex('#6a2a2a'), dd: hex('#4a1c1e') },
+      WB = { l: hex('#dcd8c8'), m: hex('#c0bcac'), d: hex('#9a9688') },
+      FOIL = { l: hex('#d4d8d8'), m: hex('#a8aeb0'), d: hex('#787e84') };
+    /** One bent cigarette poking up from x, y. */
+    const bentCig = (c, x, y) => {
+      c.rect(x, y - 5, x + 2, y, CIG.l);
+      c.col(x + 2, y - 5, y, CIG.d);
+      c.rect(x + 1, y - 8, x + 3, y - 6, CIG.l); // the bend in it
+      c.col(x + 3, y - 8, y - 6, CIG.d);
+      c.rect(x + 2, y - 10, x + 4, y - 9, CIG.l);
+      c.col(x + 4, y - 10, y - 9, CIG.d);
+      c.row(y - 11, x + 2, x + 4, hex('#8a6a40')); // tobacco at its end
+      c.set(x + 3, y - 11, hex('#5a4026'));
+      c.row(y - 5, x, x + 1, CIG.d);
+    };
+    add('cigarette-packet-crushed', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 20,
+      u: [28, 36],
+      su: [20, 36],
+      f(c, used) {
+        const T = c.h - 28;
+        if (used) bentCig(c, 12, T + 7);
+        c.poly([[4, T + 7], [12, T + 4], [22, T + 6], [25, T + 12], [23, T + 24], [12, T + 25], [3, T + 23], [5, T + 15]], PR.m);
+        c.poly([[4, T + 7], [12, T + 4], [14, T + 12], [5, T + 15]], PR.l); // crumpled: each face takes the light its own way
+        c.poly([[15, T + 13], [25, T + 12], [23, T + 24], [16, T + 25]], PR.d);
+        c.poly([[5, T + 12], [14, T + 10], [25, T + 11], [25, T + 15], [14, T + 14], [5, T + 16]], WB.l); // the plain band
+        c.poly([[15, T + 11], [25, T + 11], [25, T + 15], [15, T + 14]], WB.d);
+        c.line(14, T + 5, 15, T + 24, PR.dd); // the creases
+        c.line(13, T + 5, 14, T + 24, PR.hi);
+        c.col(14, T + 10, T + 14, WB.m);
+        c.line(5, T + 15, 13, T + 19, PR.dd);
+        c.line(5, T + 16, 12, T + 20, PR.l);
+        c.line(16, T + 17, 24, T + 20, PR.dd);
+        c.line(16, T + 18, 23, T + 21, PR.m);
+        c.line(7, T + 8, 12, T + 9, PR.hi);
+        c.line(18, T + 7, 22, T + 10, PR.dd);
+        dots(c, `4,${T + 22} 8,${T + 24} 20,${T + 23} 22,${T + 22} 9,${T + 22} 10,${T + 23}`, PR.dd);
+        dots(c, `6,${T + 20} 7,${T + 21} 18,${T + 21}`, PR.hi);
+        c.poly([[7, T + 6], [12, T + 4], [21, T + 6], [20, T + 7], [8, T + 8]], FOIL.m); // the foil at its top
+        dots(c, `9,${T + 6} 10,${T + 5} 13,${T + 5} 17,${T + 6}`, FOIL.l);
+        dots(c, `11,${T + 7} 15,${T + 6} 19,${T + 7}`, FOIL.d);
+        if (!used) return;
+        c.poly([[9, T + 5], [18, T + 5], [18, T + 7], [9, T + 7]], hex('#3a2a28')); // torn open
+        dots(c, `8,${T + 4} 9,${T + 3} 10,${T + 4} 17,${T + 4} 19,${T + 3} 20,${T + 4} 19,${T + 5} 8,${T + 5}`, FOIL.l);
+        dots(c, `9,${T + 4} 18,${T + 4} 19,${T + 4}`, FOIL.m);
+        c.rect(12, T + 5, 14, T + 7, CIG.l);
+        c.col(14, T + 5, T + 7, CIG.d);
+      },
+      s(c, used) {
+        const T = c.h - 28;
+        if (used) bentCig(c, 8, T + 8);
+        c.poly([[5, T + 8], [11, T + 5], [16, T + 8], [17, T + 20], [14, T + 25], [6, T + 24], [3, T + 16]], PR.m);
+        c.poly([[5, T + 8], [11, T + 5], [10, T + 14], [3, T + 16]], PR.l);
+        c.poly([[11, T + 14], [17, T + 13], [17, T + 20], [14, T + 25], [11, T + 24]], PR.d);
+        c.poly([[4, T + 12], [10, T + 10], [16, T + 11], [17, T + 15], [10, T + 14], [3, T + 16]], WB.l);
+        c.poly([[11, T + 11], [16, T + 11], [17, T + 15], [11, T + 14]], WB.d);
+        c.line(11, T + 6, 10, T + 24, PR.dd);
+        c.line(10, T + 6, 9, T + 24, PR.hi);
+        c.col(10, T + 10, T + 14, WB.m);
+        c.line(4, T + 17, 9, T + 20, PR.dd);
+        c.line(12, T + 18, 16, T + 20, PR.dd);
+        dots(c, `5,${T + 22} 7,${T + 23} 13,${T + 23} 15,${T + 22}`, PR.dd);
+        c.poly([[7, T + 7], [11, T + 5], [15, T + 8], [8, T + 9]], FOIL.m);
+        dots(c, `9,${T + 7} 11,${T + 6}`, FOIL.l);
+        dots(c, `13,${T + 8} 10,${T + 8}`, FOIL.d);
+        if (!used) return;
+        c.poly([[8, T + 6], [13, T + 6], [13, T + 8], [8, T + 8]], hex('#3a2a28'));
+        dots(c, `7,${T + 5} 8,${T + 4} 13,${T + 5} 14,${T + 4} 14,${T + 6} 7,${T + 6}`, FOIL.l);
+        c.rect(8, T + 6, 10, T + 8, CIG.l);
+        c.col(10, T + 6, T + 8, CIG.d);
+      },
+    });
+
+    const BRI = { hi: hex('#b46a48'), l: hex('#8c4632'), m: hex('#6c3024'), d: hex('#4e2019'), dd: hex('#341410') },
+      VUL = { hi: hex('#74727e'), l: hex('#4a4852'), m: hex('#2c2a32'), d: hex('#201e26'), dd: hex('#16141c') },
+      PSMOKE = hex('#8c98a8');
+    add('pipe-briar-bent', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 15,
+      sh: 21,
+      u: [30, 33],
+      su: [15, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        strap(c, [[11, b - 4], [14, b - 5], [18, b - 6]], 4, BRI); // the shank
+        c.rect(18, b - 7, 19, b - 2, hex('#a8aaa6')); // a band
+        c.col(19, b - 7, b - 2, hex('#5e6068'));
+        c.set(18, b - 7, hex('#d0d2cc'));
+        strap(c, [[20, b - 6], [22, b - 7], [24, b - 9], [26, b - 11]], 3, VUL); // the stem, bent
+        strap(c, [[20, b - 3], [22, b - 4]], 1, VUL);
+        c.rect(26, b - 12, 27, b - 9, VUL.m); // the bit
+        c.row(b - 13, 26, 27, VUL.l);
+        c.set(27, b - 12, VUL.hi);
+        dots(c, `23,${b - 8} 21,${b - 6}`, VUL.hi);
+        dots(c, `26,${b - 11} 27,${b - 10}`, hex('#5a5862')); // tooth marks
+        lathe(c, 7, [[b - 13, 4.5], [b - 11, 5], [b - 5, 5], [b - 2, 4], [b, 2.5]], BRI); // the bowl
+        c.row(b - 13, 3, 11, CHAR); // charred at the rim
+        c.row(b - 12, 2, 12, BRI.d);
+        dots(c, `4,${b - 13} 7,${b - 13} 9,${b - 13}`, used ? C.flame : ASH.d);
+        if (used) dots(c, `5,${b - 13} 8,${b - 13} 6,${b - 13}`, C.flameLight);
+        if (used) c.row(b - 12, 4, 10, hex('#8a3a20'));
+        dots(c, `4,${b - 9} 4,${b - 8} 4,${b - 7} 5,${b - 10}`, BRI.hi); // the polish
+        dots(c, `7,${b - 8} 8,${b - 6} 6,${b - 4} 9,${b - 9} 7,${b - 3}`, BRI.d); // the grain
+        dots(c, `6,${b - 7} 8,${b - 4}`, BRI.l);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        c.rect(6, b - 16, 8, b - 12, VUL.m); // the stem, behind
+        c.col(6, b - 16, b - 12, VUL.l);
+        c.row(b - 16, 6, 8, VUL.hi);
+        c.set(7, b - 15, VUL.dd);
+        lathe(c, 7, [[b - 10, 5], [b - 5, 5], [b - 2, 4], [b, 2.5]], BRI);
+        c.oval(2, b - 13, 12, b - 8, BRI.m); // the mouth of the bowl
+        ring(c, 2, b - 13, 12, b - 8, BRI.l, (x, y) => x < 0);
+        ring(c, 2, b - 13, 12, b - 8, BRI.d, (x, y) => x > 2);
+        c.oval(3, b - 12, 11, b - 9, CHAR);
+        c.row(b - 10, 5, 9, used ? C.flame : ASH.dd);
+        c.row(b - 11, 5, 9, used ? hex('#8a3a20') : CHAR);
+        dots(c, `6,${b - 10} 8,${b - 10}`, used ? C.flameLight : ASH.m);
+        if (used) dots(c, `5,${b - 11} 9,${b - 11} 7,${b - 11}`, C.flame);
+        dots(c, `4,${b - 6} 4,${b - 5} 4,${b - 4}`, BRI.hi);
+        dots(c, `7,${b - 5} 8,${b - 3} 6,${b - 2} 9,${b - 6}`, BRI.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        wisp(c, 6, c.h - 18, 13, PSMOKE, 2);
+        if (view === 'sideUsed') wisp(c, 9, c.h - 19, 9, PSMOKE);
+      },
+    });
+
+    const TG = { hi: hex('#90a480'), l: hex('#708662'), m: hex('#586c4e'), d: hex('#40523a'), dd: hex('#2c3a28') },
+      TOB = { l: hex('#96683a'), m: hex('#6e4628'), d: hex('#4a2e1a') },
+      TININ = { l: hex('#b4b2a0'), m: hex('#94927e'), d: hex('#6e6c5e') };
+    /** The flat oval tin, its lid the oval x0..x1 above the bottom edge b. */
+    const tin = (c, x0, x1, b, open) => {
+      const y0 = b - 12,
+        y1 = b - 4;
+      drum(c, x0, y0, x1, y1, 4, TG, TG.m);
+      c.row(b, x0 + 5, x1 - 5, TG.dd);
+      if (!open) {
+        ring(c, x0, y0, x1, y1, TG.l, (x, y) => x + y < 0);
+        ring(c, x0, y0, x1, y1, TG.d, (x, y) => x + y > 3);
+        ring(c, x0, y0 + 2, x1, y1 + 2, TG.dd, (x, y) => y > 1); // the lip of the lid
+        ring(c, x0 + 2, y0 + 1, x1 - 2, y1 - 1, TG.d);
+        c.oval(x0 + 4, y0 + 2, x1 - 4, y1 - 2, TG.l); // a plain panel where the name was
+        ring(c, x0 + 4, y0 + 2, x1 - 4, y1 - 2, TG.hi, (x, y) => y < 0);
+        const mx = (x0 + x1) >> 1;
+        dots(c, `${mx - 3},${y0 + 5} ${mx - 2},${y0 + 4} ${mx - 1},${y0 + 3} ${mx + 2},${y0 + 5} ${mx + 3},${y0 + 4}`, TG.hi); // scratches
+        dots(c, `${mx},${y0 + 5} ${mx + 1},${y0 + 4} ${mx - 4},${y0 + 4}`, TG.d);
+        dots(c, `${x0 + 3},${b - 3} ${x0 + 4},${b - 2}`, C.rust);
+        return;
+      }
+      c.oval(x0, y0, x1, y1, TG.l);
+      c.oval(x0 + 1, y0 + 1, x1 - 1, y1 - 1, TININ.d);
+      c.oval(x0 + 2, y0 + 2, x1 - 2, y1 - 1, TOB.m); // shredded tobacco
+      for (let y = y0 + 2; y <= y1 - 1; y++) for (let x = x0 + 2; x <= x1 - 2; x++) if (c.get(x, y) === TOB.m && (x * 5 + y * 3) % 7 < 3) c.set(x, y, (x + y * 2) % 3 ? TOB.d : TOB.l);
+      const a = x0 + 4,
+        z = x1 - 5;
+      c.rect(a, y0 + 4, z, y0 + 5, CIG.l); // a cigarette, half rolled
+      c.row(y0 + 4, a + 1, z - 1, TOB.l);
+      dots(c, `${a + 2},${y0 + 4} ${z - 3},${y0 + 4}`, TOB.d);
+      c.row(y0 + 5, a, z, CIG.m);
+      c.set(z, y0 + 5, CIG.d);
+      c.row(y0 + 3, a + 1, a + 3, CIG.l); // the paper not yet turned over
+    };
+    /** Its lid, lying upside down with the papers in it. */
+    const tinLid = (c, x0, x1, b) => {
+      drum(c, x0, b - 7, x1, b - 2, 2, TG, TG.l);
+      c.oval(x0 + 1, b - 6, x1 - 1, b - 3, TININ.m);
+      ring(c, x0 + 1, b - 6, x1 - 1, b - 3, TININ.d, (x, y) => y < 0);
+      const mx = (x0 + x1) >> 1;
+      c.rect(mx - 2, b - 6, mx + 2, b - 4, hex('#d8cca0')); // the packet of papers
+      c.row(b - 5, mx - 2, mx + 2, hex('#b8703a'));
+      c.row(b - 4, mx - 2, mx + 2, hex('#b0a47c'));
+      c.set(mx + 2, b - 6, hex('#b0a47c'));
+    };
+    add('tobacco-tin-rolling', {
+      res: 3,
+      w: 24,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [36, 21],
+      su: [30, 21],
+      f(c, used) {
+        const b = c.h - 3;
+        if (used) tinLid(c, 22, 33, b);
+        tin(c, 2, 21, b, used);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (used) tinLid(c, 17, 27, b);
+        tin(c, 2, 15, b, used);
       },
     });
   }

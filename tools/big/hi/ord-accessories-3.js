@@ -2132,7 +2132,6 @@ module.exports = (kit) => {
           c.set(bow(y) + 1, y, T[1]);
         }
         dots(c, T[4], [4, 3], [4, 5], [3, 10]);
-        c.set(5, 2, null);
         if (used) {
           laceOn(c, (t) => {
             t.poly([[4, 1], [8, 3], [11, 9], [14, 18], [15, 24], [9, 24], [8, 14], [6, 9], [3, 8], [2, 3]], LACE[1]);
@@ -2664,6 +2663,329 @@ module.exports = (kit) => {
           c.col(3, 12, 19, PB[4]);
           c.col(4, 13, 19, PB[1]);
           c.clear(3, 12);
+        }
+      },
+    });
+  }
+
+  /* ---------- powder compact ---------- */
+  {
+    const EN = [hex('#4a6270'), hex('#6a8494'), hex('#7f9aa6'), hex('#a0b8c0'), hex('#c8dad8')],
+      MIR = [hex('#3a4a52'), C.glass, hex('#86a6b0'), C.glassLight, hex('#dce8e4')],
+      PUFF = [hex('#8a6862'), hex('#b08a84'), hex('#c8a09a'), hex('#dcbab2'), hex('#ecd4cc')];
+    // a gilt disc with whatever fills it, round cx, cy
+    const disc = (c, cx, cy, fill) => {
+      ell(c, cx, cy, 9.6, 9.6, GOLD[2]);
+      relight(c, GOLD, { hi: 0.72, lite: 0.3, dark: -0.3, deep: -0.75, y0: Math.floor(cy - 10), y1: Math.ceil(cy + 10) });
+      ell(c, cx, cy, 7.4, 7.4, fill);
+      // the engine-turned rim: nicks all the way round
+      for (let a = 0; a < 16; a++) {
+        const x = Math.round(cx + 8.6 * Math.cos((a * Math.PI) / 8 + 0.2)),
+          y = Math.round(cy + 8.6 * Math.sin((a * Math.PI) / 8 + 0.2)),
+          k = idx(GOLD, c.get(x, y));
+        if (k > 0) c.set(x, y, GOLD[k - 1]);
+      }
+    };
+    add('powder-compact-mirror', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      sh: 12,
+      u: [24, 40],
+      su: [24, 24],
+      f(c, used) {
+        if (!used) {
+          // the hinge at the back, the thumb catch in front
+          c.rect(9, 1, 14, 2, GOLD[1]);
+          c.rect(10, 21, 13, 22, GOLD[3]);
+          c.row(22, 10, 13, GOLD[0]);
+          disc(c, 11.5, 11.5, EN[2]);
+          // the enamel lid: a sunburst from a small flower, light across the upper left
+          over(c, 4, 4, 19, 19, (x, y, p) => {
+            if (p !== EN[2]) return null;
+            const dx = x - 11.5,
+              dy = y - 11.5,
+              a = Math.atan2(dy, dx),
+              d = Math.hypot(dx, dy),
+              ray = Math.cos(a * 8) > 0.55 && d > 3;
+            return ray ? (dx + dy < 0 ? EN[4] : EN[1]) : dx + dy < -5 ? EN[3] : dx + dy > 6 ? EN[1] : null;
+          });
+          for (const [i, j] of [[0, -2], [2, 0], [0, 2], [-2, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) c.set(11.5 + i - 0.5, 11.5 + j - 0.5, i && j ? hex('#c8a09a') : hex('#e0c4bc'));
+          c.rect(11, 11, 12, 12, GOLD[3]);
+          c.set(11, 11, GOLD[4]);
+          dots(c, EN[4], [7, 6], [6, 7], [8, 5]);
+          dots(c, EN[0], [17, 15], [16, 17], [15, 18]);
+        } else {
+          // open: the mirror in the lid, cracked across
+          disc(c, 11.5, 11.5, MIR[2]);
+          over(c, 4, 4, 19, 19, (x, y, p) => (p === MIR[2] ? (x + y < 17 ? MIR[3] : x + y > 29 ? MIR[1] : x + y === 21 || x + y === 22 ? MIR[4] : null) : null));
+          for (const [x0, y0, x1, y1] of [[6, 14, 10, 11], [10, 11, 13, 12], [13, 12, 18, 8], [10, 11, 9, 5], [13, 12, 15, 18]]) c.line(x0, y0, x1, y1, MIR[0]);
+          dots(c, MIR[4], [7, 14], [11, 10], [14, 11], [16, 9], [10, 7], [14, 16]);
+          // the hinge between the halves
+          c.rect(8, 20, 15, 22, GOLD[1]);
+          c.row(20, 8, 15, GOLD[3]);
+          dots(c, GOLD[0], [10, 21], [13, 21]);
+          // the powder and its puff
+          disc(c, 11.5, 28.5, hex('#d8b8a8'));
+          ell(c, 11.5, 28.5, 7.4, 7.4, PUFF[0]);
+          ell(c, 11.5, 28.5, 6.4, 6.4, PUFF[2]);
+          over(c, 4, 21, 19, 36, (x, y, p) => (p === PUFF[2] ? (x + y - 40 < -5 ? PUFF[4] : x + y - 40 < -1 ? PUFF[3] : x + y - 40 > 5 ? PUFF[1] : (x * 3 + y * 5) % 7 === 0 ? PUFF[3] : null) : null));
+          // the puff's ribbon loop
+          c.rect(9, 28, 14, 29, hex('#8a5a62'));
+          c.row(28, 9, 14, hex('#b07a84'));
+          dots(c, PUFF[0], [8, 29], [15, 29]);
+          // spilt powder on the rim
+          dots(c, PUFF[4], [4, 33], [5, 34], [18, 34], [12, 37]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // edge-on: a thin gilt disc, the seam, the hinge and the catch
+          c.rect(3, 4, 20, 8, GOLD[2]);
+          c.rect(2, 5, 21, 7, GOLD[2]);
+          relight(c, GOLD, { lx: 0.3, ly: 0.85, hi: 0.6, lite: 0.2, dark: -0.3, deep: -0.8 });
+          c.row(6, 2, 21, GOLD[0]);
+          c.row(3, 5, 18, EN[2]);
+          c.row(3, 5, 9, EN[4]);
+          c.rect(21, 5, 22, 7, GOLD[1]);
+          c.set(2, 6, GOLD[4]);
+          dots(c, GOLD[4], [6, 5], [7, 5], [8, 5]);
+        } else {
+          // the base lying, the lid stood up on its hinge, the puff a pink cushion
+          c.rect(3, 18, 20, 20, GOLD[2]);
+          c.row(21, 4, 19, GOLD[2]);
+          relight(c, GOLD, { lx: 0.3, ly: 0.85, hi: 0.6, lite: 0.2, dark: -0.3, deep: -0.8 });
+          ell(c, 11, 17, 6, 2, PUFF[2]);
+          c.row(15, 7, 12, PUFF[4]);
+          c.row(17, 6, 16, PUFF[1]);
+          c.rect(9, 14, 12, 14, hex('#b07a84'));
+          c.rect(18, 2, 21, 19, GOLD[2]);
+          c.col(18, 3, 17, MIR[3]);
+          c.col(19, 3, 18, GOLD[3]);
+          c.col(20, 3, 18, EN[2]);
+          c.col(21, 3, 18, EN[0]);
+          c.clear(18, 2);
+          c.clear(21, 2);
+          c.set(18, 9, MIR[0]);
+          c.set(18, 4, MIR[4]);
+          c.rect(19, 18, 21, 20, GOLD[1]);
+        }
+      },
+    });
+  }
+
+  /* ---------- daisy chain crown ---------- */
+  {
+    const FR = { w: [hex('#a8a393'), hex('#d6d1c0'), hex('#f0ecdf')], y: [hex('#9a7e3a'), hex('#c8a84a'), hex('#e6cc6a')], g: [hex('#3c5230'), hex('#5a7a48'), hex('#7e9a60')] },
+      OLD = { w: [hex('#8a8068'), hex('#b8ae90'), hex('#cfc6a8')], y: [hex('#6e5a2a'), hex('#9a7e3a'), hex('#b0944a')], g: [hex('#4a4a2c'), hex('#6a6a40'), hex('#84845a')] },
+      BROWN = hex('#7a6240');
+    // one daisy: petals round a yellow eye; small: a far one, foreshortened; wilt: petals missing and browned
+    const daisy = (c, x, y, P, small, wilt) => {
+      const pet = (i, j, k) => c.set(x + i, y + j, wilt && (i + j + x) % 3 === 0 ? BROWN : P.w[k]);
+      if (small) {
+        pet(-1, 0, 1);
+        pet(1, 0, 0);
+        pet(0, -1, 2);
+        if (!wilt) pet(-1, -1, 1);
+        if (!wilt) pet(1, -1, 1);
+        c.set(x, y, P.y[1]);
+      } else {
+        pet(-1, -1, 2);
+        pet(0, -2, 2);
+        pet(1, -1, 1);
+        pet(-2, 0, 2);
+        pet(2, 0, 0);
+        pet(-1, 1, 1);
+        if (!wilt) pet(0, 2, 0);
+        pet(1, 1, 0);
+        pet(-1, 0, 2);
+        pet(1, 0, 1);
+        pet(0, -1, 2);
+        pet(0, 1, 1);
+        c.set(x, y, P.y[wilt ? 0 : 2]);
+      }
+    };
+    // the ring of slit stems round cx, cy, daisies at the given angles (in twelfths of a turn)
+    const ring = (c, cx, cy, rx, ry, P, at, wilt) => {
+      for (let a = 0; a < 96; a++) {
+        if (wilt && a > 64 && a < 70) continue;
+        const an = (a * Math.PI) / 48,
+          x = Math.round(cx + rx * Math.cos(an)),
+          y = Math.round(cy + ry * Math.sin(an));
+        c.set(x, y, Math.sin(an) < -0.2 ? P.g[0] : a % 5 === 0 ? P.g[2] : P.g[1]);
+      }
+      // far ones first, near ones over them
+      for (const pass of [0, 1])
+        for (const t of at) {
+          const an = (t * Math.PI) / 6,
+            far = Math.sin(an) < -0.1;
+          if (far === !pass) daisy(c, Math.round(cx + rx * Math.cos(an)), Math.round(cy + ry * Math.sin(an)), P, far, wilt);
+        }
+    };
+    add('daisy-chain-crown', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [33, 18],
+      su: [27, 18],
+      f(c, used) {
+        if (!used) ring(c, 13, 7, 9, 3.4, FR, [0.4, 2, 3.6, 5.4, 6.8, 8.2, 9.6, 11], false);
+        else {
+          ring(c, 15, 8, 11, 3.6, OLD, [0.4, 2.2, 4, 6, 7.4, 9.2, 11], true);
+          // the chain parted: a loose stem trailing
+          c.line(9, 4, 6, 2, OLD.g[1]);
+          c.set(5, 2, OLD.g[2]);
+        }
+      },
+      s(c, used) {
+        if (!used) ring(c, 10, 7, 6, 3.4, FR, [0.6, 3, 5.4, 7.4, 9, 10.6], false);
+        else {
+          ring(c, 12, 8, 8, 3.6, OLD, [0.6, 3.2, 5.6, 7.6, 10.6], true);
+          c.line(8, 4, 6, 2, OLD.g[1]);
+        }
+      },
+      after(c, view, used) {
+        if (!used) return;
+        // fallen petals, each a pale fleck with a dark edge
+        const P = view === 'used' ? [[3, 14], [8, 15], [20, 15], [28, 14], [30, 5], [2, 7]] : [[3, 14], [9, 15], [19, 15], [23, 13], [24, 5]];
+        P.forEach(([x, y], i) => wire(c, [[x, y], [x + 1, y + (i % 2 ? 0 : -1)]], (k) => (k ? OLD.w[1] : i % 3 ? OLD.w[2] : BROWN)));
+      },
+    });
+  }
+
+  /* ---------- Sam Browne belt ---------- */
+  {
+    const L = ramp(hex('#7a5436'), 0.25),
+      D = ramp(hex('#553a26'), 0.25);
+    // a brass buckle frame with its tongue, round a strap
+    const buckle = (c, x0, y0, x1, y1) => {
+      c.rect(x0, y0, x1, y1, BR[2]);
+      c.row(y0, x0, x1, BR[4]);
+      c.col(x0, y0, y1, BR[4]);
+      c.row(y1, x0, x1, BR[0]);
+      c.col(x1, y0 + 1, y1, BR[0]);
+      c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, D[1]);
+      c.row((y0 + y1) >> 1, x0 + 1, x1, BR[3]);
+    };
+    // a length of strap between two points, three or four pixels wide, stitched
+    const strapTo = (c, R, x0, y0, x1, y1, w = 3) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1;
+      for (let i = 0; i <= n; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / n),
+          y = Math.round(y0 + ((y1 - y0) * i) / n);
+        c.set(x, y, R[4]);
+        for (let k = 1; k < w - 1; k++) c.set(x + k, y, i % 3 === 1 && k === 1 ? R[1] : R[2]);
+        c.set(x + w - 1, y, R[0]);
+      }
+    };
+    add('sam-browne-belt', {
+      res: 3,
+      w: 30,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [36, 21],
+      su: [24, 15],
+      f(c, used) {
+        if (!used) {
+          // the strap behind, hanging straight from the peg
+          strapTo(c, D, 4, 3, 4, 16, 3);
+          // the cross strap running down from the same peg to the far hip
+          strapTo(c, L, 5, 2, 21, 16, 4);
+          buckle(c, 12, 8, 17, 12);
+          c.rect(4, 2, 7, 3, BR[2]);
+          c.set(4, 2, BR[4]);
+          c.set(7, 3, BR[0]);
+          // the broad waist belt
+          c.rect(2, 16, 27, 24, L[2]);
+          for (const [x, y] of [[2, 16], [2, 24], [27, 16], [27, 24]]) c.clear(x, y);
+          relight(c, L, { lx: 0.2, ly: 0.9, hi: 0.7, lite: 0.35, dark: -0.35, deep: -0.8, y0: 16 });
+          for (let x = 4; x <= 26; x += 2) {
+            c.set(x, 17, L[1]);
+            c.set(x, 23, L[0]);
+          }
+          // its big brass buckle with two tongues, the keeper, the punched holes, D rings for the straps
+          buckle(c, 11, 15, 17, 25);
+          c.row(18, 12, 17, BR[3]);
+          c.row(22, 12, 17, BR[3]);
+          c.row(20, 12, 16, D[1]);
+          c.rect(19, 16, 20, 24, D[2]);
+          c.col(19, 16, 24, D[3]);
+          dots(c, HOLLOW, [22, 18], [22, 22], [24, 18], [24, 22]);
+          c.rect(4, 15, 6, 16, BR[3]);
+          c.rect(21, 15, 23, 16, BR[3]);
+          dots(c, BR[4], [4, 15], [21, 15]);
+          dots(c, L[1], [7, 20], [8, 21]);
+        } else {
+          // unbuckled and coiled on the ground: the belt on its edge, turn inside turn
+          for (let k = 0; k <= 5; k++) ell(c, 14, 7 + k, 11.6, 4.8, L[2]);
+          relight(c, L, { lx: 0.85, ly: 0.2, hi: 0.72, lite: 0.3, dark: -0.3, deep: -0.75 });
+          ell(c, 14, 7, 10.2, 3.8, D[1]);
+          over(c, 3, 3, 25, 12, (x, y, p) => (p === D[1] ? (x < 9 ? D[3] : x > 19 ? D[0] : null) : null));
+          for (let k = 0; k <= 2; k++) ell(c, 14, 8 + k, 6.6, 2.4, L[2]);
+          over(c, 6, 5, 22, 13, (x, y, p) => (p === L[2] ? (x < 11 ? L[4] : x > 17 ? L[1] : L[3]) : null));
+          ell(c, 14, 8, 5.2, 1.5, HOLLOW);
+          // the rims of both turns catching the light
+          for (let x = 3; x <= 25; x++) {
+            const y = Math.round(7 + 4 * Math.sqrt(Math.max(0, 1 - ((x - 14) / 11) ** 2)));
+            c.set(x, y, x < 13 ? L[4] : L[3]);
+          }
+          for (let x = 4; x <= 24; x += 2) {
+            const y = Math.round(7 + 4 * Math.sqrt(Math.max(0, 1 - ((x - 14) / 11) ** 2)));
+            c.set(x, y + 4, L[0]);
+          }
+          dots(c, HOLLOW, [8, 12], [11, 13], [14, 14]);
+          // the loose end with its buckle, the cross strap trailing
+          c.rect(24, 10, 29, 14, L[2]);
+          c.row(10, 24, 29, L[4]);
+          c.row(14, 24, 29, L[0]);
+          buckle(c, 28, 8, 33, 16);
+          c.row(11, 29, 33, BR[3]);
+          c.row(14, 29, 33, BR[3]);
+          strapTo(c, D, 18, 15, 24, 18, 3);
+          strapTo(c, D, 24, 18, 31, 18, 1);
+          c.rect(24, 17, 31, 18, D[2]);
+          c.row(17, 24, 31, D[4]);
+          c.rect(31, 16, 33, 18, BR[2]);
+          c.set(31, 16, BR[4]);
+          c.set(32, 17, D[1]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // turned: the straps one thin line, the belt's end, the buckle standing proud
+          strapTo(c, D, 6, 3, 6, 16, 3);
+          c.rect(6, 2, 8, 3, BR[2]);
+          c.set(6, 2, BR[4]);
+          c.rect(6, 9, 9, 11, BR[2]);
+          c.set(6, 9, BR[4]);
+          c.set(9, 11, BR[0]);
+          c.rect(4, 16, 10, 24, L[2]);
+          for (const [x, y] of [[4, 16], [4, 24], [10, 16], [10, 24]]) c.clear(x, y);
+          relight(c, L, { hi: 0.75, lite: 0.35, y0: 16 });
+          c.col(6, 17, 23, L[1]);
+          c.col(8, 17, 23, L[0]);
+          for (let y = 18; y <= 22; y += 2) c.set(5, y, L[4]);
+          c.rect(2, 16, 3, 24, BR[2]);
+          c.col(2, 16, 24, BR[4]);
+          c.set(3, 24, BR[0]);
+          c.set(3, 20, D[1]);
+        } else {
+          // the coil seen from the side: a low drum of leather, the buckle at its end
+          c.rect(2, 4, 17, 12, L[2]);
+          for (const [x, y] of [[2, 4], [2, 12], [17, 4], [17, 12]]) c.clear(x, y);
+          cyl(c, L, 2, 4, 17, 12);
+          c.row(4, 3, 16, L[4]);
+          c.row(12, 3, 16, L[0]);
+          for (let x = 4; x <= 16; x += 2) c.set(x, 6, L[1]);
+          for (let x = 4; x <= 16; x += 2) c.set(x, 10, L[0]);
+          c.col(13, 5, 11, L[0]);
+          buckle(c, 17, 3, 21, 12);
+          c.row(6, 18, 21, BR[3]);
+          c.row(9, 18, 21, BR[3]);
         }
       },
     });
