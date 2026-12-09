@@ -1151,18 +1151,18 @@ module.exports = (kit) => {
     const fibre = (t, used, ph) => {
       const ox = 11.5,
         oy = 25,
-        n = 19,
+        n = 21,
         tips = [];
       for (let k = 0; k < n; k++) {
         const s = -1 + (2 * k) / (n - 1),
-          len = 19 + ((k * 7) % 4),
+          len = 20 + ((k * 7) % 3),
           col = FB[(k * 2 + (k >> 2)) % 3];
         let x = ox,
           y = oy;
         for (let i = 0; i <= 44; i++) {
           const u = i / 44;
-          x = ox + s * 9.5 * u ** 1.7;
-          y = oy - len * u + Math.abs(s) ** 1.6 * 12 * u * u;
+          x = ox + s * 9.5 * u ** 1.2;
+          y = oy - len * u + Math.abs(s) ** 1.5 * 14 * u * u;
           t.set(x, y, col);
         }
         tips.push([Math.round(x), Math.round(y), k]);
@@ -1535,7 +1535,7 @@ module.exports = (kit) => {
         } else {
           sound(c, 8, dy + 12, -1, SND, 3);
           [22, 29].forEach((x, i) => rise(c, x, 2 + i * 2, 10, HEAT, i * 3));
-          halo(c, 36, dy + 12, 5, 8, AMB);
+          halo(c, 35, dy + 12, 3, 7, AMB);
         }
       },
     });
@@ -1694,7 +1694,347 @@ module.exports = (kit) => {
           bow(c, 19, 6, 2, -1, SND);
           bow(c, 16, 6, 3, -1, SND);
           bow(c, 13, 6, 4, -1, SND);
-        } else halo(c, 5, 8, 5, 5, LEDON);
+        } else halo(c, 6, 8, 3, 3, LEDON);
+      },
+    });
+  }
+
+  /* ---------- a player, a telephone, a chime and a fly killer ---------- */
+  {
+    const MT = { hi: hex('#d4d8dc'), l: hex('#b0b4bc'), m: hex('#8e929c'), d: hex('#6a6e7a'), dd: hex('#484a56') },
+      BL = { hi: hex('#7e9ece'), l: hex('#567aae'), m: hex('#3e5c8a'), d: hex('#2c4468'), dd: hex('#1e2e4a') },
+      FO = { hi: hex('#f0b46a'), l: hex('#dc9448'), m: hex('#c07632'), d: hex('#945628'), dd: hex('#6a3c1e') },
+      TAPE = hex('#5a3a28'),
+      REEL = hex('#dcd8c8');
+    const player = (c, x, used) => {
+      for (const [i, col] of [[2, IOB.l], [5, IOB.l], [8, hex('#d07a2a')]]) c.rect(x + i, used && i === 8 ? 5 : 4, x + i + 1, 5, col); // the keys on top
+      c.rect(x + 12, 4, x + 13, 5, CH.m); // the socket
+      c.box(x, 6, x + 15, 25, BL.m);
+      c.row(6, x, x + 15, BL.hi);
+      c.rect(x + 1, 8, x + 14, 20, MT.m); // the brushed metal door
+      c.row(8, x + 1, x + 14, MT.hi);
+      c.col(x + 1, 9, 20, MT.l);
+      c.row(20, x + 1, x + 14, MT.dd);
+      c.col(x + 14, 9, 20, MT.d);
+      for (const y of [17, 19]) c.row(y, x + 3, x + 12, MT.l);
+      c.row(18, x + 3, x + 12, MT.d);
+      c.rect(x + 3, 10, x + 12, 15, hex('#1c1a22')); // the window
+      c.row(10, x + 3, x + 12, IOB.dd);
+      c.row(15, x + 4, x + 11, TAPE);
+      c.rect(x + 4, 13, x + 4, 14, TAPE); // the tape wound on one side
+      for (const rx of [x + 5, x + 9]) {
+        c.rect(rx, 11, rx + 2, 13, REEL);
+        c.set(rx + 1, 12, IOB.dd);
+        if (used) dots(c, `${rx},11 ${rx + 2},13`, hex('#8a8678')); // turning
+        else dots(c, `${rx + 1},11 ${rx + 1},13`, hex('#8a8678'));
+      }
+      dots(c, `${x + 12},11 ${x + 11},12`, hex('#4a4856')); // a glint on the window
+      c.row(22, x + 2, x + 9, BL.l); // a moulded stripe
+      c.row(23, x + 2, x + 9, BL.d);
+      c.rect(x + 11, 22, x + 13, 23, used ? hex('#f0463a') : hex('#6e2a26'));
+      c.rect(x + 15, 12, x + 15, 15, IOB.m); // the volume wheel
+      dots(c, `${x + 15},13`, IOB.hi);
+    };
+    const pad = (c, x0, y0, x1, y1) => {
+      ball(c, x0, y0, x1, y1, FO);
+      for (let y = y0 + 1; y < y1; y += 2) for (let x = x0 + 1 + ((y >> 1) % 2); x < x1; x += 2) if (c.get(x, y) === FO.m) c.set(x, y, FO.d);
+    };
+    add('cassette-walkman', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [56, 28],
+      su: [36, 28],
+      f(c, used) {
+        if (!used) {
+          c.row(2, 6, 21, MT.m); // the band of the headphones, lying round it
+          c.row(2, 7, 13, MT.hi);
+          dots(c, '5,3 4,4 22,3 23,4', MT.m);
+          c.col(3, 5, 12, MT.l);
+          c.col(24, 5, 12, MT.d);
+          pad(c, 2, 12, 5, 20);
+          pad(c, 22, 12, 25, 20);
+          dots(c, '3,21 3,22 4,23 5,24', IOB.l); // the wire
+          player(c, 6, false);
+        } else {
+          player(c, 2, true);
+          for (let a = 0; a <= 40; a++) {
+            const an = (a / 40) * Math.PI,
+              x = Math.round(40 - Math.cos(an) * 9.5),
+              y = Math.round(18 - Math.sin(an) * 13);
+            c.set(x, y, a < 16 ? MT.hi : a < 30 ? MT.m : MT.d);
+            c.set(x, y + 1, a < 30 ? MT.m : MT.d);
+          }
+          pad(c, 28, 17, 33, 25);
+          pad(c, 47, 17, 52, 25);
+          dots(c, '16,3 17,2 18,2 19,3 20,4 20,5 21,6 21,8 22,10 22,13 23,16 23,19 24,22 25,24 26,25 27,25', IOB.l);
+        }
+      },
+      s(c, used) {
+        c.box(5, 6, 10, 25, BL.m);
+        c.row(6, 5, 10, BL.hi);
+        c.col(5, 8, 20, MT.l); // the metal door, edge on
+        c.col(6, 8, 20, MT.d);
+        c.col(8, 7, 24, BL.d); // the seam
+        for (const [y, col] of [[9, IOB.l], [12, IOB.l], [15, hex('#d07a2a')]]) c.rect(used && y === 15 ? 10 : 11, y, 11, y + 1, col); // the keys
+        c.rect(7, 4, 8, 5, CH.m);
+        c.rect(9, 19, 10, 22, IOB.m);
+        c.set(9, 20, IOB.hi);
+        if (used) {
+          c.col(23, 5, 15, MT.m); // the headphones on their wire
+          c.col(24, 5, 15, MT.d);
+          c.rect(22, 4, 25, 4, MT.l);
+          pad(c, 19, 14, 28, 25);
+          c.oval(22, 18, 25, 21, FO.dd);
+          dots(c, '8,3 9,2 10,2 11,3 12,5 12,8 13,12 13,16 14,20 15,23 16,25 17,25 18,25', IOB.l);
+        }
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') {
+          bow(c, 54, 21, 2, 1, SND);
+          bow(c, 26, 20, 2, -1, SND);
+          dots(c, '36,22 37,21 37,20 38,20 42,23 43,22 43,21 44,21', SND);
+        } else {
+          bow(c, 31, 20, 3, 1, SND);
+          bow(c, 33, 20, 4, 1, SND);
+        }
+      },
+    });
+
+    const G1 = { hi: hex('#e6e6e0'), l: hex('#cccbc4'), m: hex('#acaba6'), d: hex('#86868c'), dd: hex('#5e5e68') },
+      G2 = { hi: hex('#9a9aa6'), l: hex('#7a7a86'), m: hex('#5e5e6a'), d: hex('#464650'), dd: hex('#30303a') },
+      RING = hex('#8aa890'),
+      RINGON = hex('#b0f4b8');
+    const handset = (c, x, y, tilt) => {
+      const t = (i) => y + (tilt ? Math.round((i - 10) * tilt) : 0);
+      for (let i = 2; i <= 18; i++) {
+        c.set(x + i, t(i) + 1, G1.l);
+        c.set(x + i, t(i) + 2, G1.d);
+      }
+      for (const i0 of [0, 16]) {
+        for (let i = i0; i <= i0 + 4; i++) {
+          c.set(x + i, t(i), G1.l);
+          c.set(x + i, t(i) + 1, G1.m);
+          c.set(x + i, t(i) + 2, G1.m);
+          c.set(x + i, t(i) + 3, G1.d);
+        }
+        c.clear(x + i0, t(i0));
+        c.clear(x + i0 + 4, t(i0 + 4));
+        c.set(x + i0 + 1, t(i0 + 1), G1.hi);
+      }
+    };
+    add('telephone-trimphone', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 30,
+      u: [51, 27],
+      su: [42, 27],
+      f(c, used) {
+        const dx = used ? 12 : 0,
+          dy = c.h - 18;
+        sub(c, 27, 18, dx, dy, (t) => {
+          t.poly([[4, 8], [22, 8], [24, 15], [2, 15]], G2.m);
+          t.row(8, 4, 22, G2.l);
+          t.row(15, 2, 24, G2.dd);
+          t.line(4, 8, 2, 14, G2.hi);
+          t.poly([[6, 9], [20, 9], [21, 14], [5, 14]], G1.m); // the pale front
+          t.row(9, 6, 20, G1.l);
+          t.row(14, 5, 21, G1.d);
+          t.oval(9, 9, 17, 14, used ? RINGON : RING); // the dial and its ring
+          t.oval(10, 10, 16, 13, G1.l);
+          dots(t, '11,10 13,10 15,10 10,12 16,12 11,13 13,13 15,13', G2.d);
+          t.rect(12, 11, 14, 12, G1.hi);
+          t.set(14, 12, G1.m);
+          dots(t, '7,12 19,12', G2.m);
+          dots(t, '3,9 2,10 3,11 2,12', G1.d); // the curly cord
+          t.rect(8, 7, 18, 7, G2.dd); // the cradle
+        });
+        if (used) handset(c, dx + 3, dy + 1, -0.12);
+        else handset(c, 3, 4, 0);
+      },
+      s(c, used) {
+        const dx = used ? 6 : 0,
+          dy = c.h - 18;
+        sub(c, 30, 18, dx, dy, (t) => {
+          t.poly([[2, 12], [5, 10], [24, 6], [27, 8], [27, 15], [2, 15]], G2.m);
+          t.row(15, 2, 27, G2.dd);
+          t.col(27, 9, 14, G2.d);
+          t.poly([[5, 10], [24, 6], [26, 7], [26, 9], [4, 13]], G1.m); // the sloping top
+          t.line(5, 10, 24, 6, G1.hi);
+          t.line(4, 13, 26, 9, G1.d);
+          t.line(6, 9, 13, 8, used ? RINGON : RING); // the dial, edge on
+          t.line(7, 10, 14, 9, G1.l);
+          t.line(3, 13, 12, 14, G2.l);
+          dots(t, '6,14 22,14', G2.dd);
+          dots(t, '28,10 28,12 28,14', G1.d);
+        });
+        const hy = dy + (used ? 0 : 2);
+        c.rect(dx + 16, hy, dx + 21, hy + 4, G1.m); // the handset, end-on
+        c.row(hy, dx + 17, dx + 20, G1.hi);
+        c.col(dx + 16, hy + 1, hy + 3, G1.l);
+        c.row(hy + 4, dx + 17, dx + 20, G1.d);
+        c.clear(dx + 16, hy);
+        c.clear(dx + 21, hy);
+        c.clear(dx + 16, hy + 4);
+        c.clear(dx + 21, hy + 4);
+        c.rect(dx + 18, hy + 2, dx + 19, hy + 2, G1.d);
+        dots(c, `${dx + 22},${hy + 4} ${dx + 23},${hy + 5} ${dx + 23},${hy + 6}`, G1.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const dy = c.h - 18,
+          r = view === 'used' ? 40 : 38,
+          l = view === 'used' ? 10 : 4;
+        sound(c, r, dy + 6, 1, SND, view === 'used' ? 3 : 1);
+        sound(c, l, dy + 6, -1, SND, view === 'used' ? 3 : 1);
+        if (view === 'used') dots(c, '15,5 17,4 20,3 31,2 34,3 36,5', SND);
+        else dots(c, '20,5 22,4 29,4 31,5', SND);
+      },
+    });
+
+    const BRS = { hi: hex('#f2dc92'), l: hex('#d2ac52'), m: hex('#aa8430'), d: hex('#7c5e24'), dd: hex('#56421a') },
+      STR = hex('#6e6550');
+    const tube = (c, x, y0, y1, lean) => {
+      for (let y = y0; y <= y1; y++) {
+        const xx = x + Math.round(((y - y0) * lean) / 10);
+        c.set(xx, y, y === y0 ? BRS.hi : BRS.l);
+        c.set(xx + 1, y, y === y1 ? BRS.d : BRS.m);
+        c.set(xx + 2, y, y === y1 ? BRS.dd : BRS.d);
+        if (y === y0 + 2) c.set(xx + 1, y, BRS.dd); // the hole for the cord
+        if (y > y0 + 3 && y < y1 - 2 && y % 5 === 0) c.set(xx, y, BRS.hi);
+      }
+    };
+    add('doorbell-chime-box', {
+      res: 3,
+      w: 24,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [48, 30],
+      su: [27, 30],
+      f(c, used) {
+        const dx = used ? 12 : 0;
+        tube(c, dx + 6, 14, 27, used ? -3 : 0);
+        tube(c, dx + 14, 14, 23, used ? 3 : 0);
+        c.col(dx + 7, 12, 13, STR);
+        c.col(dx + 15, 12, 13, STR);
+        sub(c, 24, 14, dx, 0, (t) => {
+          t.box(2, 2, 21, 11, CRM.m);
+          t.row(2, 3, 20, CRM.hi);
+          t.clear(2, 2);
+          t.clear(21, 2);
+          t.rect(3, 3, 20, 4, CRM.l);
+          for (const y of [5, 7]) {
+            t.row(y, 6, 17, CRM.dd); // the slots the sound comes out of
+            t.row(y + 1, 6, 17, CRM.l);
+          }
+          t.row(10, 3, 20, BRS.m); // a gilt line
+          t.row(10, 3, 9, BRS.l);
+          dots(t, '4,6 19,6', CRM.d);
+          t.row(11, 3, 20, CRM.dd);
+        });
+      },
+      s(c, used) {
+        const dx = used ? 6 : 0;
+        if (used) tube(c, dx + 8, 14, 23, 2);
+        else {
+          c.col(dx + 8, 14, 23, BRS.d); // the far tube, just showing
+          c.set(dx + 8, 23, BRS.dd);
+        }
+        tube(c, dx + 4, 14, 27, used ? -2 : 0);
+        c.col(dx + 5, 12, 13, STR);
+        if (used) c.col(dx + 9, 12, 13, STR);
+        sub(c, 15, 14, dx, 0, (t) => {
+          t.box(3, 2, 9, 11, CRM.m);
+          t.row(2, 4, 9, CRM.hi);
+          t.clear(3, 2);
+          t.rect(4, 3, 9, 4, CRM.l);
+          t.row(10, 4, 9, BRS.m);
+          t.row(11, 4, 9, CRM.dd);
+          t.rect(10, 2, 11, 11, CRM.d); // the plate it hangs on
+          t.col(11, 2, 11, CRM.dd);
+          dots(t, '6,6 6,8', CRM.d);
+        });
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') {
+          sound(c, 12, 21, -1, SND, 3);
+          sound(c, 35, 20, 1, SND, 3);
+          dots(c, '22,25 23,26 24,25', SND);
+        } else {
+          sound(c, 5, 21, -1, SND, 2);
+          sound(c, 21, 20, 1, SND, 2);
+        }
+      },
+    });
+
+    const ZG = { hi: hex('#c6c8cc'), l: hex('#9c9ea6'), m: hex('#7a7c86'), d: hex('#5a5c66'), dd: hex('#3c3e48') },
+      ZBG = hex('#22202c'),
+      TB = { l: hex('#6872aa'), m: hex('#4c5486'), d: hex('#363c64') },
+      TBON = { l: hex('#f2eeff'), m: hex('#b0a4ff'), d: hex('#7c6ce4') },
+      TRAY = hex('#d0ccbc'),
+      DEAD = hex('#2a2420');
+    const zapper = (t, x1, used, turned) => {
+      const cx = (3 + x1) >> 1,
+        tb = used ? TBON : TB,
+        hw = turned ? 1 : 2;
+      dots(t, `${cx - 1},3 ${cx + 1},3 ${cx},2`, CH.d); // a ring to hang it by
+      t.box(3, 4, x1, 6, ZG.m);
+      t.row(4, 3, x1, ZG.hi);
+      t.rect(3, 7, x1, 19, ZBG);
+      if (used) {
+        t.rect(cx - hw - 2, 7, cx + hw + 2, 19, hex('#2e2a56'));
+        t.rect(cx - hw - 1, 7, cx + hw + 1, 19, hex('#463e86'));
+      }
+      t.rect(cx - hw, 8, cx + hw, 18, tb.m); // the tube
+      t.col(cx - hw, 8, 18, tb.d);
+      t.col(cx + hw, 8, 18, tb.d);
+      t.col(cx, 8, 18, tb.l);
+      t.rect(cx - hw, 7, cx + hw, 7, ZG.d);
+      t.rect(cx - hw, 19, cx + hw, 19, ZG.d);
+      for (let x = 3; x <= x1; x += 2) t.col(x, 7, 19, x === 3 ? ZG.hi : x >= x1 - 1 ? ZG.d : used && Math.abs(x - cx) < 4 ? hex('#b8b4e0') : ZG.l); // the wire cage
+      for (const y of [10, 14, 18]) for (let x = 3; x <= x1; x++) if (t.get(x, y) === ZBG || x % 2 === 0) t.set(x, y, ZG.m);
+      t.rect(2, 20, x1 + 1, 22, ZG.m); // the tray
+      t.row(20, 2, x1 + 1, TRAY);
+      t.row(22, 2, x1 + 1, ZG.dd);
+      t.col(2, 21, 22, ZG.l);
+      for (let x = 4; x <= x1 - 1; x += turned ? 3 : 2) if ((x * 5) % 7 < 4) t.set(x, 20, DEAD); // full of dead flies
+      t.set(cx + 1, 20, DEAD);
+      t.rect(4, 23, 5, 24, BK.m);
+      t.rect(x1 - 2, 23, x1 - 1, 24, BK.m);
+    };
+    const spark = (c, x, y) => {
+      dots(c, `${x},${y} ${x - 1},${y} ${x + 1},${y} ${x},${y - 1} ${x},${y + 1}`, hex('#ffffff'));
+      dots(c, `${x - 2},${y - 2} ${x + 2},${y - 2} ${x - 2},${y + 2} ${x - 3},${y} ${x},${y - 3}`, hex('#fff2a8'));
+      dots(c, `${x - 4},${y - 1} ${x - 5},${y - 1} ${x - 4},${y - 2}`, DEAD); // the fly
+      dots(c, `${x - 5},${y - 3} ${x - 3},${y - 3}`, AIR);
+    };
+    add('bug-zapper-blue', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [45, 36],
+      su: [36, 36],
+      f(c, used) {
+        sub(c, 21, 27, used ? 12 : 0, c.h - 27, (t) => zapper(t, 17, used, false));
+      },
+      s(c, used) {
+        sub(c, 15, 27, used ? 11 : 0, c.h - 27, (t) => zapper(t, 11, used, true));
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const dy = c.h - 27,
+          cx = view === 'used' ? 22 : 18;
+        halo(c, cx, dy + 13, view === 'used' ? 15 : 12, 15, TBON.d);
+        spark(c, view === 'used' ? 14 : 13, dy + 12);
       },
     });
   }

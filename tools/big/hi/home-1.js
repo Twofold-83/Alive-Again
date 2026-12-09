@@ -964,20 +964,20 @@ module.exports = (kit) => {
         c.oval(8, 5 + o, 18, 7 + o, WH.hi);
         c.row(9 + o, 11, 20, WH.m);
         if (!used) return;
-        dots(c, '9,9 10,10 11,9 19,11 20,10 21,11 22,9', hex('#8a6a40')); // gravy, crumbs
-        dots(c, '10,9 20,11 17,12 12,11', TS0.m);
-        c.line(10, 8, 20, 5, C.bone); // a gnawed bone
-        c.line(10, 7, 20, 4, C.bone);
-        c.line(11, 8, 19, 6, hex('#a8a088'));
-        c.rect(8, 6, 10, 9, C.bone);
-        c.set(9, 6, WH.hi);
-        c.set(8, 9, hex('#a8a088'));
-        c.set(10, 9, hex('#a8a088'));
-        c.rect(20, 3, 22, 6, C.bone);
-        c.set(20, 3, WH.hi);
-        c.set(22, 6, hex('#a8a088'));
-        c.set(21, 2, C.bone);
-        dots(c, '14,6 15,6', hex('#8f5a4a')); // a shred of meat left on it
+        const GV = hex('#7a5632'),
+          B1 = hex('#f0e8cc'),
+          B2 = hex('#b4a47c'),
+          B3 = hex('#5e4a30');
+        c.oval(8, 9, 22, 12, GV); // what is left of the gravy
+        c.row(10, 11, 17, hex('#96703f'));
+        dots(c, '6,10 24,9 23,11 7,8', GV);
+        dots(c, '5,9 19,13 25,10', TS0.m); // crumbs
+        c.line(11, 11, 19, 7, B3); // a gnawed bone, one end up on the rim
+        c.line(11, 10, 19, 6, B2);
+        c.line(11, 9, 19, 5, B1);
+        art(c, 7, 8, ['.ww.', 'wwww', 'wwss', '.wsd', '.sd.'], { w: B1, s: B2, d: B3 });
+        art(c, 19, 2, ['.ww.', 'wwws', '.wws', 'wwss', '.sd.'], { w: B1, s: B2, d: B3 });
+        dots(c, '14,8 15,7', hex('#8f5a4a')); // a shred of meat left on it
       },
     });
 
@@ -1066,6 +1066,328 @@ module.exports = (kit) => {
         c.row(b - 1, 6, 12, GLS.hi);
         c.row(b, 6, 17, GLS.d);
         c.set(5, b, GLS.d);
+      },
+    });
+  }
+
+  /* ---------- the kitchen: tea, and the baking drawer ---------- */
+  {
+    const TEA = pal('#c89058', '#a06a38', '#7c4a28', '#5a3218', '#3c2010'),
+      RD = pal('#de7c6c', '#c9544a', '#a8342c', '#7a2020', '#521616'),
+      PW = pal('#d6b888', '#bc9a68', '#a8855c', '#86663f', '#63492c'), // pale wood
+      CR = pal('#f6f0dc', '#e8dfc2', '#d2c6a2', '#b0a47e', '#8a7e5e'); // cream
+    const teacup = (c, used, side) => {
+      const cx = 10;
+      if (!side) {
+        c.rect(17, 6, 20, 7, WH.l); // the handle
+        c.row(6, 17, 20, WH.hi);
+        c.rect(20, 7, 21, 11, WH.m);
+        c.col(21, 8, 11, WH.d);
+        c.rect(16, 11, 20, 12, WH.m);
+        c.row(12, 16, 20, WH.d);
+      }
+      lathe(c, cx, [[5, 7.5], [8, 7], [11, 5.5], [13, 4]], WH); // the cup
+      c.row(14, cx - 3, cx + 3, WH.d);
+      c.row(7, 3, 17, BLU); // the blue line
+      dots(c, '3,7 4,7', hex('#8fa2b4'));
+      c.col(5, 8, 10, WH.hi);
+      c.set(6, 11, WH.hi);
+      lathe(c, cx, [[15, 8.5], [16, 8.5]], { ...WH, m: WH.l, l: WH.hi }); // the saucer
+      c.row(15, cx - 4, cx + 4, WH.m);
+      c.row(16, 4, 16, BLU);
+      c.row(17, 4, 16, WH.m);
+      c.row(18, 7, 13, WH.d);
+      c.oval(2, 2, 18, 5, WH.l); // the rim
+      c.row(2, 5, 12, WH.hi);
+      c.row(5, 5, 15, WH.m);
+      if (!used) {
+        c.row(3, 4, 16, TEA.d); // tea to the brim
+        c.row(4, 4, 16, TEA.m);
+        c.row(4, 6, 9, TEA.hi);
+        c.set(13, 4, TEA.l);
+      } else {
+        c.row(3, 4, 16, WH.dd); // drunk: a ring, the dregs
+        c.row(4, 4, 16, WH.d);
+        dots(c, '4,4 5,4 16,4 15,3', TEA.l);
+        dots(c, '9,4 10,4 11,4', TEA.d);
+        c.rect(12, 5, 12, 10, TEA.m); // a stain run down the side
+        c.set(13, 5, TEA.m);
+        c.set(12, 11, TEA.d);
+        c.set(13, 15, TEA.l);
+      }
+      if (side) {
+        c.rect(cx - 1, 7, cx, 11, WH.l); // the handle, turned to us
+        c.row(6, cx - 1, cx, WH.hi);
+        c.col(cx + 1, 7, 11, WH.d);
+        c.col(cx - 2, 8, 11, WH.m);
+        c.row(12, cx - 1, cx + 1, WH.d);
+      }
+    };
+    add('teacup', {
+      res: 3,
+      w: 24,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 21,
+      f: (c, used) => teacup(c, used, false),
+      s: (c, used) => teacup(c, used, true),
+    });
+
+    /** A white china teapot. front: seen spout on. oy: pushed down, to leave room for the steam. */
+    const teapot = (c, oy, front) => {
+      const cx = front ? 11.5 : 15,
+        Y = (y) => y + oy;
+      if (!front) {
+        c.rect(3, Y(9), 7, Y(10), WH.l); // the handle
+        c.row(Y(9), 3, 7, WH.hi);
+        c.rect(2, Y(10), 3, Y(17), WH.l);
+        c.col(3, Y(11), Y(16), WH.m);
+        c.rect(3, Y(17), 6, Y(18), WH.m);
+        c.row(Y(18), 3, 6, WH.d);
+        c.poly([[24, Y(13)], [26, Y(12)], [28, Y(8)], [30, Y(8)], [30, Y(10)], [28, Y(14)], [25, Y(19)], [24, Y(19)]], WH.m); // the spout
+        c.line(25, Y(12), 28, Y(8), WH.hi);
+        c.line(29, Y(12), 26, Y(18), WH.d);
+        c.row(Y(8), 28, 29, WH.l);
+        c.set(30, Y(8), WH.dd);
+      }
+      lathe(c, cx, [[Y(7), 5.5], [Y(9), 8], [Y(13), 9.5], [Y(17), 9.5], [Y(21), 7.5], [Y(22), 6], [Y(24), 6]], WH); // the belly
+      c.row(Y(22), Math.ceil(cx - 6), Math.floor(cx + 6), WH.dd);
+      c.row(Y(24), Math.ceil(cx - 6), Math.floor(cx + 6), WH.d);
+      lathe(c, cx, [[Y(5), 3.5], [Y(6), 5.5]], { ...WH, m: WH.l, l: WH.hi }); // the lid and its knob
+      c.row(Y(7), Math.ceil(cx - 5), Math.floor(cx + 5), WH.d);
+      lathe(c, cx, [[Y(2), 1], [Y(3), 1.6]], { ...WH, m: WH.l, l: WH.hi });
+      c.row(Y(4), Math.ceil(cx - 0.6), Math.floor(cx + 0.6), WH.d);
+      c.row(Y(11), Math.ceil(cx - 8.7), Math.floor(cx + 8.7), BLU); // two blue lines
+      c.row(Y(19), Math.ceil(cx - 8.5), Math.floor(cx + 8.5), BLU);
+      const xl = Math.ceil(cx - 6);
+      c.col(xl, Y(12), Y(17), WH.hi); // the shine
+      c.col(xl + 1, Y(13), Y(15), WH.hi);
+      c.set(xl + 1, Y(9), WH.hi);
+      if (front) {
+        c.rect(10, Y(10), 13, Y(16), WH.l); // the spout, mouth on
+        c.rect(11, Y(9), 12, Y(9), WH.l);
+        c.rect(11, Y(10), 12, Y(11), TEA.dd);
+        c.col(10, Y(11), Y(16), WH.hi);
+        c.col(13, Y(11), Y(16), WH.d);
+        c.row(Y(17), 10, 13, WH.d);
+        c.col(14, Y(13), Y(17), WH.m);
+      } else {
+        dots(c, `14,${Y(15)} 16,${Y(15)} 15,${Y(14)} 15,${Y(16)} 12,${Y(15)} 18,${Y(15)}`, BLU); // a painted flower
+        c.set(15, Y(15), SP.m);
+      }
+    };
+    add('teapot', {
+      res: 3,
+      w: 33,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [33, 33],
+      su: [24, 33],
+      f: (c, used) => teapot(c, used ? 6 : 0, false),
+      s: (c, used) => teapot(c, used ? 6 : 0, true),
+      after(c, view) {
+        if (view === 'used') steam(c, 29, 11, 1);
+        if (view === 'sideUsed') steam(c, 11, 14, 1);
+      },
+    });
+
+    const board = (c, used, side) => {
+      const x0 = 2,
+        x1 = side ? 21 : 33;
+      c.rect(x0, 7, x1, 9, PW.l); // the top of the board
+      c.row(6, x0 + 1, x1 - 1, PW.hi);
+      c.row(9, x0, x1, PW.m);
+      c.rect(x0, 10, x1, 12, WD.l); // its near edge
+      c.row(10, x0, x1, PW.d);
+      c.row(12, x0, x1, WD.m);
+      c.row(11, x0 + 2, x0 + (side ? 7 : 12), PW.m);
+      for (let x = x0 + 4; x < x1 - 1; x += side ? 5 : 6) c.set(x, 11, WD.d); // the glued staves
+      dots(c, `${x0 + 3},8 ${x0 + 4},8 ${x0 + 5},7 ${x1 - 9},8 ${x1 - 8},8 ${x1 - 7},9 ${x0 + 9},9`, PW.d); // knife marks
+      if (side) {
+        c.rect(11, 3, 12, 5, ST.m); // the knife, point on
+        c.col(11, 3, 5, ST.hi);
+        c.set(12, 3, IR.m);
+      } else {
+        c.rect(x1 - 4, 7, x1 - 3, 8, WD.dd); // the hole it hangs by
+        c.rect(11, 3, 20, 5, ST.m); // the knife left lying on it
+        c.row(3, 12, 20, ST.l);
+        c.row(5, 10, 20, ST.hi);
+        c.clear(11, 3);
+        c.set(10, 4, ST.m);
+        c.rect(21, 3, 27, 4, IR.m);
+        c.row(3, 21, 27, IR.hi);
+        dots(c, '23,4 26,4', BR.l);
+        c.row(6, 11, 22, PW.d); // its shadow
+      }
+      if (!used) return;
+      art(c, 3, 2, ['..rrr..', '.rhrrd.', 'rhrrrdd', 'rrrrrdd'], { r: RD.m, h: RD.hi, d: RD.d }); // half a tomato, cut side down
+      c.set(6, 2, LF.m);
+      c.row(6, 3, 9, RD.dd);
+      if (side) {
+        dots(c, '5,8 6,8 8,7 14,8', RD.l); // juice and pips
+        dots(c, '7,8 15,9', hex('#e0c880'));
+        c.set(11, 5, RD.m);
+        return;
+      }
+      art(c, 4, 7, ['.rrrr.', 'rpyrpr', '.rrrr.'], { r: RD.l, p: RD.hi, y: hex('#e0c880') }); // a slice lying flat
+      dots(c, '12,8 14,7 15,9 9,11 13,11', RD.m); // juice
+      dots(c, '13,8 16,8', hex('#e0c880'));
+      dots(c, '12,5 13,5 14,5 15,4', RD.m); // and on the blade
+    };
+    add('chopping-board', {
+      res: 3,
+      w: 36,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 24,
+      f: (c, used) => board(c, used, false),
+      s: (c, used) => board(c, used, true),
+    });
+
+    add('rolling-pin', {
+      res: 3,
+      w: 36,
+      h: 9,
+      need: 'side used sideUsed',
+      sw: 15,
+      sh: 15,
+      f(c, used) {
+        [PW.hi, PW.l, PW.m, PW.m, PW.d].forEach((t, i) => c.row(2 + i, 8, 27, t)); // the roller
+        c.col(8, 2, 6, PW.d);
+        c.col(27, 2, 6, PW.dd);
+        c.col(9, 3, 5, PW.l);
+        c.row(3, 10, 14, PW.hi);
+        dots(c, '13,4 14,4 15,4 16,4 20,5 21,5 22,5 23,5 24,5 11,5 12,5', PW.d); // the grain
+        dots(c, '18,4 19,4 20,4 24,3 25,3', PW.l);
+        for (const [a, n, e] of [[3, 7, 2], [32, 28, 33]]) {
+          c.rect(Math.min(a, a + (n > a ? 3 : -3)), 3, Math.max(a, a + (n > a ? 3 : -3)), 5, WD.m); // a turned handle at each end
+          c.row(3, Math.min(a, a + (n > a ? 3 : -3)), Math.max(a, a + (n > a ? 3 : -3)), WD.l);
+          c.row(5, Math.min(a, a + (n > a ? 3 : -3)), Math.max(a, a + (n > a ? 3 : -3)), WD.d);
+          c.set(n, 4, WD.dd);
+          c.set(e, 4, n > a ? WD.l : WD.d);
+        }
+        c.set(4, 3, WD.hi);
+        if (!used) return;
+        dots(c, '11,2 12,2 13,2 17,2 18,2 22,2 13,3 14,3 16,3 21,3 22,3 23,3 15,4 21,4 25,2', WH.hi); // flour
+        dots(c, '12,3 19,3 24,4 17,5 10,4', WH.m);
+      },
+      s(c, used) {
+        c.oval(2, 2, 12, 12, PW.m); // end on: the roller's end, the handle in the middle
+        dots(c, '5,2 6,2 4,3 3,3 3,4 2,5 2,6 7,2 3,5', PW.hi);
+        c.oval(3, 3, 8, 8, PW.l);
+        c.oval(4, 4, 10, 10, PW.d);
+        dots(c, '11,10 10,11 12,8 9,12 12,9 11,9 9,11', PW.d);
+        c.oval(5, 5, 9, 9, WD.m);
+        dots(c, '6,5 5,6 6,6 7,5', WD.l);
+        dots(c, '8,9 9,8 9,7 7,9', WD.d);
+        c.set(7, 7, WD.dd);
+        if (used) {
+          dots(c, '5,3 7,2 3,6 4,4 9,3 8,2 2,7 3,9', WH.hi);
+          dots(c, '10,4 6,3', WH.m);
+        }
+      },
+    });
+
+    add('whisk', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      f(c, used) {
+        const cx = 10,
+          hw = (y) => (y < 2 || y > 15 ? -1 : y <= 8 ? Math.sqrt(42.25 - (8 - y) ** 2) : 6.5 - ((y - 8) * 5) / 7),
+          inside = (x, y) => Math.abs(x - cx) <= hw(y);
+        for (let y = 2; y <= 15; y++)
+          for (let x = 3; x <= 17; x++) {
+            if (!inside(x, y)) continue;
+            const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1),
+              k = Math.abs(x - cx) / (hw(y) || 1),
+              mid = Math.abs(Math.abs(x - cx) - Math.round(hw(y) * 0.5)) < 0.5 && y > 3;
+            c.set(x, y, edge ? (x <= cx ? ST.l : ST.m) : x === cx ? ST.hi : mid ? (x < cx ? ST.l : ST.d) : k > 2 ? ST.m : hex('#23232d')); // the wires, the dark between them
+          }
+        c.row(2, 8, 10, ST.hi);
+        c.rect(8, 15, 12, 16, ST.m); // the ferrule
+        c.row(15, 8, 11, ST.hi);
+        c.row(16, 8, 12, ST.d);
+        lathe(c, cx, [[17, 1.5], [20, 2.5], [23, 2.2], [24, 1.5]], IR); // the handle
+        c.col(9, 18, 22, IR.hi);
+        c.set(10, 23, hex('#121018'));
+        if (!used) return;
+        c.oval(3, 2, 17, 9, CR.l); // whipped cream on it
+        c.oval(4, 7, 9, 11, CR.l);
+        c.oval(11, 7, 16, 10, CR.l);
+        c.oval(5, 2, 12, 5, CR.hi);
+        c.rect(6, 11, 7, 13, CR.l);
+        c.set(7, 13, CR.m);
+        dots(c, '13,6 14,7 15,5 12,9 15,8 8,10 9,8', CR.m);
+        dots(c, '16,6 14,9 8,11 16,7', CR.d);
+        dots(c, '7,6 8,7', CR.hi);
+      },
+    });
+
+    const DARK = hex('#121018');
+    add('spatula', {
+      res: 3,
+      w: 18,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 12,
+      f(c, used) {
+        c.rect(3, 3, 14, 10, IR.m); // the blade
+        c.row(2, 4, 13, IR.hi);
+        c.row(3, 3, 14, IR.l);
+        c.col(3, 3, 9, IR.l);
+        c.col(4, 4, 8, IR.hi);
+        c.row(10, 4, 13, IR.d);
+        c.col(14, 3, 9, IR.d);
+        c.clear(3, 10);
+        c.clear(14, 10);
+        c.col(6, 4, 8, DARK); // its slots
+        c.rect(8, 4, 9, 8, DARK);
+        c.col(11, 4, 8, DARK);
+        c.row(11, 6, 11, IR.m);
+        c.rect(8, 12, 9, 15, IR.m); // the neck
+        c.col(8, 11, 15, IR.l);
+        c.rect(7, 16, 10, 24, WD.d); // a wooden handle
+        c.col(7, 17, 23, WD.m);
+        c.col(8, 18, 21, WD.l);
+        c.col(10, 16, 24, WD.dd);
+        c.row(16, 7, 10, ST.m);
+        c.set(7, 16, ST.hi);
+        c.clear(7, 24);
+        c.clear(10, 24);
+        c.row(24, 8, 9, WD.dd);
+        c.rect(8, 22, 9, 22, DARK);
+        if (!used) return;
+        c.oval(2, 2, 15, 8, WH.l); // a fried egg on it
+        c.oval(3, 5, 9, 9, WH.l);
+        c.oval(4, 2, 10, 4, WH.hi);
+        dots(c, '13,7 14,6 8,9 12,8 5,9', WH.m);
+        dots(c, '2,5 15,5 4,9 14,7', TS0.m); // crisp at the edge
+        c.oval(7, 3, 11, 6, SP.m);
+        dots(c, '8,4 9,3', SP.hi);
+        dots(c, '10,6 11,5 9,6', SP.d);
+      },
+      s(c, used) {
+        c.rect(4, 16, 6, 24, WD.d);
+        c.col(4, 17, 23, WD.m);
+        c.col(6, 16, 24, WD.dd);
+        c.row(16, 4, 6, ST.m);
+        c.rect(5, 11, 6, 15, IR.m); // edge on: the neck bends up into the blade
+        c.col(5, 11, 15, IR.l);
+        c.rect(6, 6, 7, 10, IR.m);
+        c.col(6, 6, 10, IR.l);
+        c.rect(7, 2, 8, 5, IR.m);
+        c.col(7, 2, 5, IR.hi);
+        if (!used) return;
+        c.oval(4, 2, 9, 6, WH.l);
+        c.set(8, 7, WH.m);
+        c.set(6, 2, WH.hi);
+        c.rect(4, 3, 6, 4, SP.m);
+        c.set(4, 3, SP.hi);
+        c.set(6, 4, SP.d);
+        c.set(9, 5, TS0.m);
       },
     });
   }
