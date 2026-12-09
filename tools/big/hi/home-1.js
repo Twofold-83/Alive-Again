@@ -652,7 +652,7 @@ module.exports = (kit) => {
     });
 
     const SM = pal('#eab4b0', '#d48c8c', '#b86a70', '#8e4c56', '#64343e'),
-      GLS = pal('#dcecec', '#b4cdd0', '#8fb0b8', '#6a8e9a', '#4c6c7a');
+      GLS = pal('#dcecec', '#b4cdd0', '#8fb0b8', '#6a8e9a', '#4c6c7a'); // glass
     add('blender', {
       res: 3,
       w: 24,
@@ -762,6 +762,310 @@ module.exports = (kit) => {
         c.rect(10, 12, 11, 16, WH.l);
         c.set(11, 17, WH.m);
         c.col(11, 13, 16, WH.m);
+      },
+    });
+  }
+
+  /* ---------- the kitchen: cutlery and crockery ---------- */
+  const SP = pal('#f0c070', '#dca044', '#c08030', '#946024', '#6a4218'), // soup, yolk, honey
+    TS0 = pal('#e0b878', '#c8964e', '#a87436', '#7c5226', '#553618'), // crumbs
+    WT = pal('#a4c4d0', '#6f9cb0', '#4a7890', '#34566b', '#243e50'), // water
+    GLS = pal('#dcecec', '#b4cdd0', '#8fb0b8', '#6a8e9a', '#4c6c7a'), // glass
+    BLU = hex('#6c8298'); // the blue line on the china
+  /** The handle of a fork or a spoon, from the neck at y0 down to the floor. */
+  const stalk = (c, y0) => {
+    const b = c.h - 3;
+    c.rect(9, y0, 10, 18, ST.m);
+    c.col(9, y0, 18, ST.l);
+    c.rect(8, 19, 11, b, ST.m);
+    c.col(8, 19, b - 1, ST.l);
+    c.col(9, 19, 22, ST.hi);
+    c.col(11, 19, b - 1, ST.d);
+    c.clear(8, b);
+    c.clear(11, b);
+    c.row(b, 9, 10, ST.d);
+    dots(c, `9,${b - 2} 10,${b - 2} 10,${b - 3}`, ST.d); // a pressed leaf on the end
+  };
+  /** The same, edge on: a thin strip, bent where the head begins. */
+  const stalkSide = (c) => {
+    const b = c.h - 3;
+    c.rect(4, 13, 5, b, ST.m);
+    c.col(4, 13, b, ST.l);
+    c.set(5, b, ST.d);
+    c.rect(5, 10, 6, 12, ST.m);
+    c.col(5, 10, 12, ST.l);
+  };
+  {
+    add('kitchen-knife', {
+      res: 3,
+      w: 36,
+      h: 12,
+      need: 'side used sideUsed',
+      sw: 12,
+      sh: 27,
+      f(c, used) {
+        for (let x = 2; x <= 20; x++) {
+          const bot = Math.min(9, 3 + Math.round(6 * Math.sqrt((x - 2) / 15))); // the belly of the edge
+          for (let y = 3; y <= bot; y++) {
+            let t = y === 3 ? ST.l : y === bot ? ST.hi : y === bot - 1 ? ST.l : y === bot - 2 && bot > 7 ? ST.d : ST.m;
+            if (used && (x < 8 || (x < 12 && y >= bot - 1 - (11 - x)))) t = y === 3 || (x + y) % 5 === 0 ? C.red : C.blood;
+            c.set(x, y, t);
+          }
+        }
+        dots(c, '14,5 15,5 16,5 17,5', ST.l); // the maker's line, worn off
+        if (used) dots(c, '13,9 14,9 16,9 12,8 9,5', C.blood);
+        c.rect(21, 3, 22, 7, ST.m); // the bolster
+        c.row(3, 21, 22, ST.hi);
+        c.col(22, 4, 7, ST.d);
+        c.rect(23, 3, 33, 6, IR.m); // the handle
+        c.row(3, 23, 32, IR.hi);
+        c.row(6, 23, 32, IR.dd);
+        c.clear(33, 3);
+        c.clear(33, 6);
+        c.col(33, 4, 5, IR.d);
+        dots(c, '25,4 28,4 31,4', BR.l); // three rivets
+        dots(c, '25,5 28,5 31,5', IR.d);
+      },
+      s(c, used) {
+        for (let y = 2; y <= 15; y++) {
+          const left = 7 - Math.min(3, Math.round(3 * Math.sqrt((y - 2) / 8)));
+          for (let x = left; x <= 7; x++) {
+            let t = x === left ? ST.hi : x === 7 ? ST.d : x === left + 1 ? ST.l : ST.m;
+            if (used && (y < 8 || (y < 11 && x === left))) t = x === left || y === 4 ? C.red : C.blood;
+            c.set(x, y, t);
+          }
+        }
+        if (used) dots(c, '5,12 6,9', C.blood);
+        c.rect(4, 16, 7, 16, ST.l); // the bolster
+        c.set(7, 16, ST.d);
+        c.rect(5, 17, 7, 24, IR.m); // the handle
+        c.col(5, 17, 23, IR.hi);
+        c.col(7, 17, 24, IR.dd);
+        c.row(24, 5, 7, IR.dd);
+        dots(c, '6,18 6,21 6,23', BR.l);
+      },
+    });
+
+    const tines = (c, y0, y1) => {
+      for (const x of [3, 7, 11, 15]) {
+        c.rect(x, Math.max(y0, 3), x + 1, y1, ST.m);
+        c.col(x, Math.max(y0, 3), y1, x === 3 ? ST.hi : ST.l);
+        if (y0 <= 2) c.set(x, 2, ST.l);
+      }
+    };
+    add('fork', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 12,
+      f(c, used) {
+        tines(c, 2, 10);
+        c.rect(3, 10, 16, 12, ST.m); // the root of the tines
+        c.row(10, 5, 14, ST.d);
+        c.row(11, 3, 12, ST.l);
+        c.col(3, 10, 11, ST.hi);
+        c.clear(3, 12);
+        c.clear(16, 12);
+        c.row(13, 6, 13, ST.m);
+        c.row(13, 6, 9, ST.l);
+        c.row(14, 8, 11, ST.m);
+        c.set(8, 14, ST.l);
+        c.col(16, 10, 11, ST.d);
+        stalk(c, 15);
+        if (!used) return;
+        c.oval(2, 4, 17, 10, TC.m); // a bite of meat on it
+        c.oval(3, 4, 12, 7, TC.l);
+        c.row(5, 5, 9, TC.hi);
+        c.oval(9, 8, 17, 10, TC.d);
+        dots(c, '6,8 11,7 14,6 8,9', TC.dd);
+        dots(c, '13,8 15,7', TC.m);
+        tines(c, 2, 3);
+        for (const x of [3, 7, 11, 15]) c.set(x + 1, 4, TC.dd);
+      },
+      s(c, used) {
+        stalkSide(c);
+        c.rect(6, 6, 7, 9, ST.m); // the head, curving forward
+        c.col(6, 6, 9, ST.l);
+        c.rect(7, 3, 8, 5, ST.m);
+        c.col(7, 3, 5, ST.l);
+        c.set(8, 2, ST.l);
+        if (!used) return;
+        c.oval(4, 3, 9, 8, TC.m);
+        c.oval(4, 3, 7, 5, TC.l);
+        c.set(5, 4, TC.hi);
+        dots(c, '8,7 7,8 9,6', TC.d);
+        dots(c, '6,6', TC.dd);
+        c.set(8, 2, ST.l);
+      },
+    });
+
+    add('spoon', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 12,
+      f(c, used) {
+        c.oval(4, 2, 15, 11, ST.l); // the bowl: its rim
+        c.oval(5, 3, 14, 10, ST.d); // the hollow, dark where the light cannot reach
+        c.oval(6, 4, 14, 10, ST.m);
+        dots(c, '12,8 13,7 12,9 11,9', ST.hi);
+        dots(c, '5,4 6,3 7,2 8,2', ST.hi);
+        dots(c, '13,10 14,9 15,7 15,8 12,11', ST.d);
+        if (used) {
+          c.oval(5, 3, 14, 10, SP.m); // a spoonful of soup
+          c.oval(6, 4, 11, 7, SP.l);
+          dots(c, '7,5 8,4', SP.hi);
+          dots(c, '12,9 13,8 11,10 10,10', SP.d);
+          dots(c, '10,7', hex('#7c8c4c')); // a shred of something green
+        }
+        c.rect(8, 12, 11, 12, ST.m);
+        c.set(8, 12, ST.l);
+        stalk(c, 13);
+      },
+      s(c, used) {
+        stalkSide(c);
+        c.rect(6, 9, 7, 10, ST.m); // the bowl, edge on: a shallow curve
+        c.rect(7, 5, 8, 8, ST.m);
+        c.rect(6, 3, 7, 4, ST.m);
+        c.set(5, 2, ST.m);
+        c.set(6, 2, ST.l);
+        dots(c, '6,9 6,10 7,5 7,6 7,7 7,8 6,3 6,4', ST.l);
+        c.col(8, 5, 8, ST.d);
+        if (!used) return;
+        c.rect(5, 4, 6, 8, SP.m); // the soup heaped in it
+        c.col(5, 5, 7, SP.l);
+        c.set(4, 6, SP.l);
+        c.set(6, 8, SP.d);
+        c.set(6, 3, SP.m);
+      },
+    });
+
+    /** A ring of dots round an ellipse: the painted line on a plate. */
+    const ring = (c, cx, cy, rx, ry, col, n = 20) => {
+      for (let i = 0; i < n; i++) if (i % 2 === 0) c.set(cx + rx * Math.cos((i / n) * 2 * Math.PI), cy + ry * Math.sin((i / n) * 2 * Math.PI), col);
+    };
+    add('plate', {
+      res: 3,
+      w: 30,
+      h: 15,
+      need: 'side used sideUsed',
+      u: [30, 18],
+      f(c, used) {
+        const o = used ? 3 : 0;
+        c.oval(2, 3 + o, 27, 12 + o, WH.d); // the thickness of it
+        c.oval(2, 2 + o, 27, 11 + o, WH.l); // the rim
+        c.oval(3, 2 + o, 20, 6 + o, WH.hi);
+        c.oval(4, 3 + o, 25, 10 + o, WH.l);
+        ring(c, 14.5, 6.5 + o, 11.5, 4, BLU, 28);
+        c.oval(6, 4 + o, 23, 9 + o, WH.d); // the well: its near wall in shade
+        c.oval(7, 5 + o, 23, 9 + o, WH.l);
+        c.oval(8, 5 + o, 18, 7 + o, WH.hi);
+        c.row(9 + o, 11, 20, WH.m);
+        if (!used) return;
+        dots(c, '9,9 10,10 11,9 19,11 20,10 21,11 22,9', hex('#8a6a40')); // gravy, crumbs
+        dots(c, '10,9 20,11 17,12 12,11', TS0.m);
+        c.line(10, 8, 20, 5, C.bone); // a gnawed bone
+        c.line(10, 7, 20, 4, C.bone);
+        c.line(11, 8, 19, 6, hex('#a8a088'));
+        c.rect(8, 6, 10, 9, C.bone);
+        c.set(9, 6, WH.hi);
+        c.set(8, 9, hex('#a8a088'));
+        c.set(10, 9, hex('#a8a088'));
+        c.rect(20, 3, 22, 6, C.bone);
+        c.set(20, 3, WH.hi);
+        c.set(22, 6, hex('#a8a088'));
+        c.set(21, 2, C.bone);
+        dots(c, '14,6 15,6', hex('#8f5a4a')); // a shred of meat left on it
+      },
+    });
+
+    add('bowl', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      u: [30, 21],
+      f(c, used) {
+        const o = used ? 3 : 0,
+          cx = 14.5;
+        if (used) {
+          c.oval(5, 2, 24, 10, SP.m); // filled to the brim and over
+          c.oval(6, 2, 18, 6, SP.l);
+          c.row(3, 9, 14, SP.hi);
+          dots(c, '8,5 9,5 20,5 21,6 15,5', hex('#b8683a')); // carrot
+          dots(c, '12,4 18,3 22,5', hex('#7c8c4c')); // a green leaf or two
+          dots(c, '17,6 11,6 23,7 7,7', SP.d);
+        }
+        lathe(c, cx, [[5 + o, 13], [7 + o, 12.2], [10 + o, 10], [13 + o, 6.5]], WH); // the bowl
+        lathe(c, cx, [[14 + o, 5.5], [15 + o, 5.5]], { ...WH, m: WH.d, l: WH.m }); // its foot
+        c.row(8 + o, 3, 26, BLU); // the blue line
+        dots(c, `3,${8 + o} 4,${8 + o}`, hex('#8fa2b4'));
+        c.rect(6, 6 + o, 7, 11 + o, WH.hi); // the shine
+        c.set(8, 12 + o, WH.hi);
+        c.oval(2, 2 + o, 27, 5 + o, WH.l); // the rim
+        c.row(2 + o, 6, 16, WH.hi);
+        c.row(5 + o, 5, 24, WH.m);
+        if (!used) {
+          c.oval(4, 3, 25, 4, WH.d); // looking a little way in
+          c.row(3, 6, 23, WH.dd);
+          c.row(4, 6, 23, WH.d);
+        } else {
+          c.row(3 + o, 4, 25, SP.d);
+          c.row(4 + o, 5, 24, SP.m);
+          c.row(4 + o, 6, 14, SP.l);
+          c.rect(20, 5 + o, 21, 9 + o, SP.m); // a dribble down the front
+          c.set(21, 10 + o, SP.d);
+          c.col(21, 6 + o, 9 + o, SP.d);
+        }
+      },
+    });
+
+    add('glass', {
+      res: 4,
+      w: 24,
+      h: 28,
+      need: 'side used sideUsed',
+      f(c, used) {
+        const b = c.h - 3,
+          cx = 11.5,
+          R = (y) => 9.5 - ((y - 2) * 2.5) / (b - 2);
+        for (let y = 2; y <= b; y++) {
+          const r = R(y),
+            xa = Math.ceil(cx - r),
+            xb = Math.floor(cx + r),
+            wet = !used && y >= 8 && y <= b - 3;
+          for (let x = xa; x <= xb; x++) {
+            const t = (x - cx) / r;
+            c.set(x, y, wet ? tone(WT, t) : t > 0.5 ? hex('#4f6f7c') : C.glass);
+          }
+          c.set(xa, y, GLS.l); // the wall of the glass
+          c.set(xa + 1, y, wet ? WT.hi : GLS.m);
+          c.set(xb, y, GLS.d);
+          c.set(xb - 1, y, wet ? WT.d : GLS.m);
+        }
+        c.oval(2, 2, 21, 4, GLS.l); // the mouth
+        c.row(3, 4, 19, hex('#4f6f7c'));
+        c.row(2, 5, 13, GLS.hi);
+        c.row(4, 5, 18, GLS.m);
+        if (!used) {
+          c.row(8, 4, 19, WT.hi); // the water's skin
+          c.row(9, 5, 14, WT.l);
+          dots(c, '15,14 15,15 16,17 9,19', WT.hi); // bubbles
+        } else {
+          dots(c, '9,21 10,21 11,21 12,21 13,21 14,21', WT.m); // a last mouthful
+          dots(c, '8,21 15,21', WT.l);
+          dots(c, '14,12 14,13 15,16', WT.hi); // drops on the wall
+        }
+        c.col(6, 6, 18, GLS.hi); // light down the side
+        c.col(7, 7, 12, GLS.hi);
+        c.col(17, 10, 14, GLS.l);
+        c.rect(5, b - 2, 18, b, GLS.m); // the thick foot
+        c.row(b - 2, 5, 18, GLS.d);
+        c.row(b - 1, 6, 12, GLS.hi);
+        c.row(b, 6, 17, GLS.d);
+        c.set(5, b, GLS.d);
       },
     });
   }

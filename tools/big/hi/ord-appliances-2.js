@@ -94,6 +94,7 @@ module.exports = (kit) => {
     AMB = hex('#e9a03a'),
     AMBL = hex('#f6d27a'),
     PINK2 = hex('#f48aa0'),
+    CRM = { hi: hex('#ece5cc'), l: hex('#dad0b2'), m: hex('#c6ba98'), d: hex('#9e9272'), dd: hex('#726852') }, // cream plastic
     IOB = { hi: hex('#7a7688'), l: hex('#4c4856'), m: hex('#34313c'), d: hex('#24212a'), dd: hex('#16141a') }, // black plastic that still shows on the outline
     BR2 = { hi: hex('#a87e58'), l: hex('#86603e'), m: hex('#6c4a32'), d: hex('#4c3324'), dd: hex('#33221a') };
 
@@ -1140,7 +1141,7 @@ module.exports = (kit) => {
       after(c, view, used) {
         if (!used) return;
         halo(c, 14.5, 25, 15, 2.4, GL.l); // a warm pool below
-        halo(c, 14.5, 8, 14.5, 9.5, GL.m, 3);
+        halo(c, 14.5, 8, 14, 9.5, GL.m);
       },
     });
 
@@ -1153,20 +1154,21 @@ module.exports = (kit) => {
         n = 19,
         tips = [];
       for (let k = 0; k < n; k++) {
-        const a = ((-72 + (144 * k) / (n - 1)) * Math.PI) / 180,
-          len = 20 + ((k * 7) % 4),
+        const s = -1 + (2 * k) / (n - 1),
+          len = 19 + ((k * 7) % 4),
           col = FB[(k * 2 + (k >> 2)) % 3];
         let x = ox,
           y = oy;
         for (let i = 0; i <= 44; i++) {
           const u = i / 44;
-          x = ox + Math.sin(a) * 9.6 * (u * 0.55 + u * u * 0.45);
-          y = oy - Math.cos(a) * len * u + Math.sin(a) ** 2 * 6.5 * u * u;
+          x = ox + s * 9.5 * u ** 1.7;
+          y = oy - len * u + Math.abs(s) ** 1.6 * 12 * u * u;
           t.set(x, y, col);
         }
         tips.push([Math.round(x), Math.round(y), k]);
       }
       for (const [x, y, k] of tips) t.set(x, y, used ? TIPH[(k + ph) % 3] : hex('#e4e4da'));
+      if (used) for (const [x, y, k] of tips) t.set(x, y + 1, TIPS[(k + ph) % 3]);
       lathe(t, 11.5, [[25, 2.5], [27, 3.5], [28, 6], [32, 7.5], [33, 7.5]], IOB);
       t.row(28, 6, 17, CH.d); // a bright ring
       t.row(28, 7, 10, CH.l);
@@ -1180,9 +1182,7 @@ module.exports = (kit) => {
       const t = canvas(24, 36);
       for (const [x, y, k] of fibre(t, true, ph)) {
         const col = TIPS[(k + ph) % 3];
-        e(c, x, y - 1, col);
-        e(c, x + (x < 12 ? -1 : 1), y, col);
-        if (k % 3 === ph % 3) e(c, x, y - 2, col);
+        for (const [i, j] of [[0, -1], [x < 12 ? -1 : 1, 0]].concat(k % 3 === ph % 3 ? [[0, -2]] : [])) if (!c.get(x + i, y + j) || c.get(x + i, y + j) === C.K) c.set(x + i, y + j, col);
       }
     };
     add('fibre-optic-lamp', {
@@ -1356,6 +1356,345 @@ module.exports = (kit) => {
       },
       s(c, used) {
         plasma(c, used, 1);
+      },
+    });
+  }
+
+  /* ---------- radios ---------- */
+  {
+    const RD = { hi: hex('#d86e5e'), l: hex('#c04c40'), m: hex('#a23830'), d: hex('#7a2824'), dd: hex('#541c1c') },
+      GD = { hi: hex('#f2dc88'), l: hex('#d6b250'), m: hex('#b08c36'), d: hex('#7e6226'), dd: hex('#57431c') },
+      LEA = P(hex('#7a5232')),
+      TICK = hex('#6e6550');
+    const aerial = (c, x0, y0, x1, y1) => {
+      const mx = Math.round(x0 + (x1 - x0) * 0.45),
+        my = Math.round(y0 + (y1 - y0) * 0.45);
+      c.line(x0, y0, mx, my, CH.m);
+      c.line(x0 + 1, y0, mx + 1, my, CH.d);
+      c.line(mx, my, x1, y1, CH.l);
+      c.set(mx, my, CH.hi);
+      c.rect(x1, y1 - 1, x1 + 1, y1, CH.hi);
+    };
+    add('transistor-radio-1960s', {
+      res: 3,
+      w: 24,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [45, 36],
+      su: [21, 36],
+      f(c, used) {
+        const dx = used ? 12 : 0,
+          dy = c.h - 18;
+        if (used) aerial(c, dx + 19, dy + 4, 40, 4);
+        sub(c, 24, 18, dx, dy, (t) => {
+          t.row(2, 6, 17, LEA.m); // the leather strap
+          dots(t, '5,3 4,4 18,3 19,4', LEA.m);
+          dots(t, '6,2 7,2 5,3', LEA.l);
+          dots(t, '10,2 14,2', LEA.dd);
+          t.box(2, 5, 21, 15, RD.m);
+          t.rect(2, 5, 21, 7, CRM.m); // the cream top with the scale
+          t.row(5, 2, 21, CRM.hi);
+          t.row(7, 2, 21, CRM.d);
+          t.col(2, 5, 7, CRM.l);
+          for (let x = 5; x <= 17; x += 2) t.set(x, 6, TICK);
+          t.set(11, 6, RD.l);
+          t.set(19, 6, used ? AMBL : CRM.dd); // the dial light
+          t.row(8, 2, 21, RD.l);
+          t.rect(4, 9, 13, 14, CH.l); // the chrome grille
+          for (let y = 9; y <= 14; y++) for (let x = 4; x <= 13; x++) if ((x + y) % 2) t.set(x, y, CH.d);
+          t.row(9, 4, 13, CH.hi);
+          t.col(4, 9, 14, CH.hi);
+          t.row(14, 4, 13, CH.dd);
+          t.col(13, 9, 14, CH.dd);
+          art(t, 15, 9, ['.###.', '#ooo#', '#o+d#', '#ddd#', '.###.'], { '#': GD.m, o: GD.hi, d: GD.l, '+': GD.dd }); // the tuning wheel
+          dots(t, '15,10 16,9', GD.l);
+          dots(t, '19,12 18,13 17,13', GD.d);
+          t.row(15, 3, 20, RD.dd);
+        });
+      },
+      s(c, used) {
+        const dx = used ? 6 : 0,
+          dy = c.h - 18;
+        if (used) aerial(c, dx + 6, dy + 4, dx + 9, 4);
+        sub(c, 12, 18, dx, dy, (t) => {
+          t.col(6, 2, 4, LEA.m);
+          t.set(6, 2, LEA.l);
+          t.box(4, 5, 8, 15, RD.m);
+          t.rect(4, 5, 8, 7, CRM.m);
+          t.row(5, 4, 8, CRM.hi);
+          t.row(7, 4, 8, CRM.d);
+          t.col(6, 8, 14, RD.d); // the seam of the two shells
+          t.col(4, 8, 14, RD.l);
+          t.col(9, 9, 13, GD.m); // the tuning wheel stands out of the edge
+          dots(t, '9,9 9,11 9,13', GD.hi);
+          t.set(5, 12, BK.m); // the earphone socket
+          t.row(15, 5, 7, RD.dd);
+        });
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const dy = c.h - 18;
+        if (view === 'used') {
+          sound(c, 10, dy + 11, -1, SND, 3);
+          dots(c, '37,24 39,22 40,23 39,27 41,28', SND);
+        } else {
+          sound(c, 7, dy + 11, -1, SND, 2);
+          bow(c, 17, dy + 11, 2, 1, SND);
+        }
+      },
+    });
+
+    const BKL = { hi: hex('#b07a50'), l: hex('#825236'), m: hex('#5e3a28'), d: hex('#42281e'), dd: hex('#2a1814') },
+      CL = { l: hex('#c4ae7a'), m: hex('#a68f60'), d: hex('#84704a') },
+      DIALOFF = hex('#8a6c3a');
+    add('valve-radio-bakelite', {
+      res: 3,
+      w: 36,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 27,
+      u: [66, 39],
+      su: [45, 39],
+      f(c, used) {
+        sub(c, 36, 27, used ? 15 : 0, c.h - 27, (t) => {
+          t.oval(2, 2, 33, 18, BKL.m); // the arched case
+          t.rect(2, 10, 33, 22, BKL.m);
+          for (let x = 2; x <= 33; x++)
+            for (let y = 2; y <= 10; y++)
+              if (t.get(x, y)) {
+                t.set(x, y, x < 24 ? BKL.l : BKL.m);
+                if (x > 4 && x < 15) t.set(x, y + 1, BKL.l);
+                break;
+              }
+          dots(t, '6,6 7,5 8,5 9,4 11,4 5,8', BKL.hi); // the shine of the bakelite
+          t.col(2, 10, 22, BKL.l);
+          t.col(33, 10, 22, BKL.d);
+          t.rect(3, 23, 32, 24, BKL.d); // the plinth
+          t.row(23, 3, 32, BKL.dd);
+          t.rect(3, 24, 6, 24, BKL.dd);
+          t.rect(29, 24, 32, 24, BKL.dd);
+          for (let y = 5; y <= 14; y++)
+            for (let x = 7; x <= 28; x++) {
+              const d = ((x - 17.5) / 11) ** 2 + ((y - 15) / 10.5) ** 2;
+              if (d <= 1) t.set(x, y, d > 0.8 || y === 14 ? BKL.d : y % 2 ? CL.m : CL.l); // the cloth in its opening
+            }
+          for (const a of [22, 52, 90, 128, 158]) {
+            // a sunrise fret
+            const an = (a * Math.PI) / 180;
+            for (let r = 3; r <= 9.5; r += 0.5) {
+              const x = Math.round(17.5 - Math.cos(an) * r * 1.05),
+                y = Math.round(14 - Math.sin(an) * r);
+              if (t.get(x, y) === CL.m || t.get(x, y) === CL.l) t.set(x, y, a < 100 ? BKL.l : BKL.m);
+            }
+          }
+          for (let y = 10; y <= 13; y++) for (let x = 14; x <= 21; x++) if (((x - 17.5) / 4) ** 2 + ((y - 14) / 4) ** 2 <= 1) t.set(x, y, y === 10 || x < 16 ? BKL.l : BKL.m);
+          t.rect(10, 16, 25, 18, used ? AMB : DIALOFF); // the glass dial
+          t.row(16, 10, 25, used ? AMBL : hex('#a8874a'));
+          t.frame(9, 15, 26, 19, BKL.d);
+          for (let x = 11; x <= 24; x += 2) t.set(x, 18, used ? hex('#8a5a20') : BKL.d);
+          t.col(19, 16, 18, RD.m);
+          for (const x of [5, 27]) {
+            art(t, x, 19, ['.##.', '#oo#', '#od#', '.dd.'], { '#': CRM.m, o: CRM.hi, d: CRM.d }); // the knobs
+          }
+          dots(t, '28,5 29,6 29,7 30,8 31,8 31,9 32,10 30,9 30,10', BKL.dd); // cracked at one corner
+          t.clear(32, 7);
+          t.clear(33, 10);
+        });
+      },
+      s(c, used) {
+        sub(c, 27, 27, used ? 9 : 0, c.h - 27, (t) => {
+          t.rect(3, 2, 22, 22, BKL.m);
+          for (const [x, y] of [[3, 2], [4, 2], [3, 3], [22, 2], [21, 2], [22, 3]]) t.clear(x, y);
+          t.row(2, 5, 20, BKL.l);
+          t.row(3, 4, 21, BKL.l);
+          dots(t, '6,4 7,4 8,4 5,5 5,6', BKL.hi);
+          t.col(3, 4, 22, BKL.l);
+          t.rect(20, 4, 22, 22, hex('#6a5a44')); // the board at the back
+          t.col(20, 4, 22, BKL.dd);
+          for (const y of [8, 11, 14, 17]) t.row(y, 21, 22, used ? AMB : hex('#3a3026'));
+          for (const x of [13, 15, 17]) {
+            t.col(x, 7, 13, used ? hex('#b06a2a') : BKL.dd); // louvres in the side
+            t.col(x + 1, 7, 13, BKL.l);
+          }
+          t.col(5, 6, 20, BKL.d); // the front, edge on
+          t.rect(2, 19, 2, 21, CRM.m); // a knob
+          t.set(2, 19, CRM.hi);
+          t.rect(4, 23, 21, 24, BKL.d);
+          t.row(23, 4, 21, BKL.dd);
+          dots(t, '23,20 24,21 24,22', BK.m); // the flex
+        });
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const dy = c.h - 27;
+        if (view === 'used') {
+          sound(c, 12, dy + 12, -1, SND, 3);
+          sound(c, 53, dy + 12, 1, SND, 3);
+          [24, 33, 41].forEach((x, i) => rise(c, x, 2 + (i % 2) * 2, 10, HEAT, i * 3));
+        } else {
+          sound(c, 8, dy + 12, -1, SND, 3);
+          [22, 29].forEach((x, i) => rise(c, x, 2 + i * 2, 10, HEAT, i * 3));
+          halo(c, 36, dy + 12, 5, 8, AMB);
+        }
+      },
+    });
+
+    const WIN = hex('#18161e'),
+      CARD = hex('#34323c'),
+      NUM = hex('#cac6b6');
+    add('clock-radio-flip-numbers', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [39, 21],
+      su: [27, 21],
+      f(c, used) {
+        sub(c, 27, 15, used ? 6 : 0, c.h - 15, (t) => {
+          t.rect(5, 2, 13, 3, CRM.l); // the snooze bar
+          t.row(2, 5, 13, CRM.hi);
+          t.col(13, 2, 3, CRM.d);
+          t.box(2, 4, 24, 12, BR2.m);
+          t.row(4, 2, 24, BR2.hi);
+          t.rect(3, 5, 23, 11, CRM.m); // the white face
+          t.row(5, 3, 23, CRM.l);
+          t.row(11, 3, 23, CRM.d);
+          t.rect(4, 6, 13, 10, used ? hex('#2c2016') : WIN); // the window
+          const n = used ? AMBL : NUM;
+          for (const x of [5, 10]) t.rect(x, 7, x + 2, 9, used ? hex('#4a3a26') : CARD);
+          dots(t, '5,7 5,8 5,9 7,7 7,9 6,7 6,9', n);
+          if (!used) dots(t, '10,7 11,7 12,7 12,8 10,9 11,9 12,9', n);
+          else {
+            dots(t, '10,9 11,9 12,9 12,8', n);
+            t.row(7, 9, 13, NUM); // a card falling
+            t.row(6, 10, 12, hex('#8a8474'));
+          }
+          t.row(8, 5, 6, used ? hex('#4a3a26') : CARD);
+          t.rect(8, 7, 8, 7, used ? AMB : hex('#6e6a5e'));
+          t.rect(8, 9, 8, 9, used ? AMB : hex('#6e6a5e'));
+          for (let y = 6; y <= 10; y += 2) t.row(y, 15, 22, CRM.dd); // the grille
+          for (let y = 7; y <= 9; y += 2) t.row(y, 15, 22, CRM.d);
+          t.rect(4, 12, 6, 12, BK.m);
+          t.rect(20, 12, 22, 12, BK.m);
+        });
+      },
+      s(c, used) {
+        sub(c, 18, 15, used ? 6 : 0, c.h - 15, (t) => {
+          t.rect(7, 2, 11, 3, CRM.l);
+          t.row(2, 7, 11, CRM.hi);
+          t.poly([[5, 4], [15, 4], [15, 12], [2, 12]], BR2.m);
+          t.row(4, 5, 15, BR2.hi);
+          t.col(15, 5, 12, BR2.d);
+          t.row(12, 2, 15, BR2.dd);
+          t.line(4, 5, 2, 11, CRM.l); // the sloping face, edge on
+          t.line(5, 5, 3, 11, used ? AMB : CRM.d);
+          dots(t, '8,7 11,7 13,9 9,10 12,6', BR2.d); // grain printed on the plastic
+          dots(t, '7,8 10,9', BR2.l);
+          t.rect(16, 9, 16, 10, BK.m);
+        });
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const dy = c.h - 15;
+        if (view === 'used') {
+          sound(c, 34, dy + 8, 1, SND, 2);
+          sound(c, 4, dy + 8, -1, SND, 2);
+          dots(c, '12,1 14,2 16,1 18,2 26,2 28,1', SND);
+        } else {
+          sound(c, 4, dy + 8, -1, SND, 2);
+          bow(c, 23, dy + 8, 2, 1, SND);
+          dots(c, '10,1 12,2 14,1', SND);
+        }
+      },
+    });
+
+    const SV = { hi: hex('#e0e2e4'), l: hex('#b8bcc2'), m: hex('#9498a0'), d: hex('#6c707a') },
+      LEDON = hex('#f0463a'),
+      LEDOFF = hex('#6e2a26');
+    const mic = (c, x, y) => {
+      c.rect(x, y, x + 3, y + 6, IOB.m);
+      c.col(x, y, y + 6, IOB.l);
+      c.row(y, x + 1, x + 2, IOB.hi);
+      c.clear(x, y);
+      c.clear(x + 3, y);
+      for (const j of [1, 3]) c.row(y + j, x + 1, x + 2, CH.d); // its little grille
+      c.set(x + 1, y + 1, CH.m);
+      c.rect(x, y + 4, x, y + 5, LEDOFF); // the key
+    };
+    add('cb-radio-set', {
+      res: 3,
+      w: 30,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 27,
+      u: [30, 27],
+      su: [33, 15],
+      f(c, used) {
+        const dy = c.h - 15;
+        sub(c, 30, 15, 0, dy, (t) => {
+          t.box(2, 3, 22, 12, IOB.m);
+          t.row(3, 2, 22, IOB.hi);
+          t.rect(3, 4, 21, 11, SV.m); // the silver faceplate
+          t.row(4, 3, 21, SV.hi);
+          t.row(11, 3, 21, SV.d);
+          for (const y of [6, 8, 10]) for (let x = 3; x <= 21; x += 4) t.set(x, y, SV.l);
+          t.rect(4, 5, 9, 8, hex('#d8d0b4')); // the meter
+          t.frame(4, 5, 9, 8, IOB.d);
+          dots(t, '5,6 6,6', IOB.m);
+          dots(t, '7,6 8,6', RD.m);
+          if (used) dots(t, '6,7 7,6 8,6', IOB.dd);
+          else dots(t, '6,7 5,6', IOB.dd);
+          art(t, 11, 5, ['.###.', '#o###', '#####', '####d', '.#dd.'], { '#': IOB.m, o: SV.hi, d: IOB.dd }); // the channel dial
+          for (const y of [5, 8]) {
+            t.rect(18, y, 19, y + 1, IOB.m);
+            t.set(18, y, IOB.hi);
+          }
+          t.set(5, 10, used ? LEDON : LEDOFF);
+          t.set(4, 10, used ? hex('#ffb4a4') : LEDOFF);
+          dots(t, '7,10 9,10 14,10 16,10', IOB.d);
+          t.rect(4, 12, 6, 12, BK.d);
+          t.rect(18, 12, 20, 12, BK.d);
+          t.set(23, 5, CH.d); // the hook
+          if (!used) {
+            mic(t, 24, 4);
+            dots(t, '25,11 24,12 26,12 23,12 27,11', IOB.l); // the coiled cord
+          }
+        });
+        if (used) {
+          mic(c, 22, 3); // the mic held up
+          for (let y = 10; y <= dy + 5; y++) c.set(24 + (y % 2 ? 1 : -1) + (y > 13 ? -1 : 0), y, IOB.l);
+          c.set(24, 10, IOB.l);
+        }
+      },
+      s(c, used) {
+        sub(c, 27, 15, used ? 6 : 0, 0, (t) => {
+          t.box(4, 4, 22, 12, IOB.m);
+          t.row(4, 4, 22, IOB.hi);
+          t.col(4, 5, 11, SV.m); // the faceplate, edge on
+          t.col(5, 5, 11, IOB.d);
+          t.rect(2, 6, 3, 7, IOB.m); // knobs
+          t.rect(2, 9, 3, 10, IOB.m);
+          t.set(2, 6, IOB.hi);
+          t.set(2, 9, IOB.hi);
+          for (let x = 9; x <= 17; x += 2) t.col(x, 6, 8, IOB.dd); // vents
+          t.rect(11, 2, 15, 3, CH.d); // the bracket
+          t.row(2, 11, 15, CH.m);
+          dots(t, '7,10 20,10', SV.m);
+          t.rect(6, 12, 8, 12, BK.d);
+          t.rect(18, 12, 20, 12, BK.d);
+          dots(t, '23,10 24,11 23,12 24,12', IOB.l); // the cord trailing
+          if (used) t.set(3, 8, LEDON);
+        });
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') {
+          bow(c, 19, 6, 2, -1, SND);
+          bow(c, 16, 6, 3, -1, SND);
+          bow(c, 13, 6, 4, -1, SND);
+        } else halo(c, 5, 8, 5, 5, LEDON);
       },
     });
   }
