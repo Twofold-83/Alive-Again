@@ -1593,7 +1593,10 @@ module.exports = (kit) => {
     const robinFront = (c, sing) => {
       legs(c, [[10, 22, 25], [17, 22, 25]], RLEG, 1, true);
       L(c, '12,21:15,24', RB.d); // the tail tip, behind
-      ball(c, 5, 7, 22, 22, RB);
+      if (sing) {
+        ball(c, 3, 7, 24, 23, RB); // singing: the breast swells
+        tint(c, '5,6~22,20', RB, RR);
+      } else ball(c, 5, 7, 22, 22, RB);
       tint(c, '7,6~20,19', RB, RR); // the red breast, puffed out
       tint(c, '9,18~18,24', RB, CREAM);
       tint(c, '9,18~18,24', RR, CREAM);
@@ -1640,10 +1643,6 @@ module.exports = (kit) => {
       su: [44, 28],
       f(c, used) {
         if (!used) return robinFront(c);
-        ball(c, 6, 12, 29, 27, RB); // singing: the breast swells
-        tint(c, '7,11~28,25', RB, RR);
-        tint(c, '12,23~23,28', RR, CREAM);
-        on(c, '10,15:12,16 9,18', RR.hi);
         put(c, 28, 28, (t) => robinFront(t, true), 4, 4);
       },
       s(c, used) {
@@ -1671,8 +1670,8 @@ module.exports = (kit) => {
       ball(c, 7, 2, 20, 12, SP, -0.1);
       tint(c, '8,2:19,4', SP, CAP); // the grey cap
       tint(c, '7,7~11,11 16,7~20,11', SP, CHEEK);
-      on(c, '11,11~16,16 12,10:15,10', BLK.m); // the black bib
-      on(c, '14,13:16,16', BLK.d);
+      on(c, '12,11:15,13 13,14:14,14', BLK.m); // the black bib
+      on(c, '15,12:15,13', BLK.d);
       if (o.bath) L(c, '9,7:11,7 16,7:18,7', K);
       else {
         L(c, '10,6:11,7 16,6:17,7', K);
@@ -1683,8 +1682,8 @@ module.exports = (kit) => {
         L(c, '12,8:15,10', MOUTH);
         L(c, '13,11:14,11', DARKBEAK.d);
       } else {
-        L(c, '13,8:14,9', DARKBEAK.m);
-        L(c, '13,10:14,10', DARKBEAK.d);
+        L(c, '13,8:14,9', hex('#6e6468'));
+        L(c, '13,10:14,10', DARKBEAK.m);
       }
     };
     add('sparrow-house-brown', {
@@ -1756,7 +1755,7 @@ module.exports = (kit) => {
         on(c, '11,12-18,13', BLK.dd);
         ball(c, 4, 3, 11, 10, BLK, -0.1);
         L(c, '6,4:8,4', BLK.hi);
-        L(c, '7,5 6,6 8,6 7,7', RING); // the yellow eye ring
+        L(c, '6,5:8,7', RING); // the yellow eye ring
         c.set(7, 6, K);
         beak(c, 4, used ? 5 : 6, 2, BEAKY, used);
       },
@@ -1768,7 +1767,7 @@ module.exports = (kit) => {
         on(c, '5,10:5,14 15,10:15,14', BLK.dd);
         ball(c, 6, 2 + y, 14, 10 + y, BLK, -0.1);
         L(c, `8,${3 + y}:9,${3 + y}`, BLK.hi);
-        L(c, `8,${5 + y} 7,${6 + y} 9,${6 + y} 8,${7 + y} 12,${5 + y} 11,${6 + y} 13,${6 + y} 12,${7 + y}`, RING);
+        L(c, `7,${5 + y}:7,${7 + y} 13,${5 + y}:13,${7 + y} 8,${5 + y} 12,${5 + y}`, RING);
         L(c, `8,${6 + y} 12,${6 + y}`, K);
         L(c, `10,${6 + y}:10,${8 + y} 9,${7 + y}:11,${7 + y}`, BEAKY.m);
         L(c, `10,${6 + y}`, BEAKY.l);
@@ -1908,13 +1907,344 @@ module.exports = (kit) => {
       s(c, used) {
         if (!used) return wrSide(c);
         L(c, '8,7:12,23', C.night); // darting into a crack in the wall
-        put(c, 28, 24, wrSide, 3, 4);
+        put(c, 28, 24, wrSide, -2, 4);
         L(c, '2,2:8,25 9,2:12,6 9,23:12,25', STONE.m);
         L(c, '2,2:12,2 2,3:2,25', STONE.l);
         L(c, '2,9:8,9 2,17:8,17 5,3:5,8 4,18:4,25 9,6:12,6 6,10:6,16', STONE.d);
         L(c, '3,10:5,10 3,18 6,3:8,3', STONE.l);
         L(c, '8,7:8,22 9,23:12,23', STONE.d);
         L(c, '8,10 8,15 8,19', C.night);
+      },
+    });
+  }
+
+  /* ---------- the roof and the barn: jackdaw, dove, swallow, barn owl ---------- */
+  {
+    const NAPE = P('#7c7c86', { l: '#9696a0', hi: '#aaaab4', d: '#62626c', dd: '#4c4c56' }),
+      SILVER = hex('#d0d4d8'),
+      JBEAK = P('#6e6a74', { d: '#504c56' }),
+      JLEG = hex('#4a4248');
+    const jdFront = (c, peck) => {
+      const y = peck ? 2 : 0;
+      legs(c, peck ? [[5, 16, 18], [14, 16, 18]] : [[7, 19, 21], [12, 19, 21]], JLEG, 2, true);
+      ball(c, 4, 9 - y * 2, 16, 20 - y * 2, BLK);
+      L(c, `7,${12 - y * 2}:8,${12 - y * 2}`, BLK.hi);
+      ball(c, 5, 3 + y * 2, 15, 11 + y * 2, BLK, -0.1);
+      tint(c, `5,${6 + y * 2}:6,${11 + y * 2} 14,${6 + y * 2}:15,${11 + y * 2}`, BLK, NAPE); // the grey shawl
+      if (!peck) on(c, '5,11:7,12 13,11:15,12', NAPE.m);
+      L(c, `8,${3 + y * 2}:10,${3 + y * 2}`, BLK.hi);
+      L(c, `7,${6 + y * 2}:8,${7 + y * 2} 12,${6 + y * 2}:13,${7 + y * 2}`, SILVER); // pale eyes, staring
+      L(c, `8,${7 + y * 2} 12,${7 + y * 2}`, K);
+      L(c, `10,${7 + y * 2}:10,${9 + y * 3} 9,${7 + y * 2}:11,${7 + y * 2}`, JBEAK.m);
+      L(c, `10,${9 + y * 3}`, JBEAK.d);
+      if (peck) {
+        L(c, '9,17:11,18', C.gold); // something glinting
+        L(c, '9,17', EYE);
+        L(c, '11,18', dark(C.gold));
+      }
+    };
+    add('jackdaw-grey-nape', {
+      res: 3,
+      w: 27,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [30, 27],
+      su: [21, 21],
+      f(c, used) {
+        if (used) {
+          c.poly([[21, 16], [27, 18], [27, 21], [22, 21]], BLK.d);
+          L(c, '21,16-27,18', BLK.l);
+          legs(c, [[13, 21, 24], [17, 21, 24]], JLEG, 2);
+          c.poly([[14, 13], [12, 4], [16, 3], [18, 12]], BLK.d); // the far wing
+          ball(c, 8, 12, 23, 22, BLK);
+          c.poly([[14, 14], [19, 3], [25, 4], [26, 10], [21, 17]], BLK.m); // wings half raised
+          L(c, '19,3-14,14', BLK.hi);
+          L(c, '19,3-25,4', BLK.l);
+          L(c, '21,5-17,15 23,6-19,16 25,8-21,16', BLK.dd);
+          ball(c, 5, 6, 13, 14, BLK, -0.1);
+          tint(c, '10,7:13,14', BLK, NAPE);
+          L(c, '7,7:9,7', BLK.hi);
+          L(c, '7,8:8,9', SILVER);
+          c.set(7, 9, K);
+          beak(c, 5, 10, 3, JBEAK, true); // calling
+          return;
+        }
+        c.poly([[18, 12], [24, 13], [24, 16], [19, 17]], BLK.d);
+        L(c, '18,12-24,13', BLK.l);
+        legs(c, [[11, 18, 21], [15, 18, 21]], JLEG, 2);
+        ball(c, 5, 9, 21, 19, BLK);
+        ball(c, 10, 10, 21, 16, BLK, 0.2);
+        L(c, '11,11:15,11', BLK.hi);
+        on(c, '11,15-19,16 13,13-20,14', BLK.dd);
+        ball(c, 6, 3, 14, 11, BLK, -0.1); // the head turned back over the shoulder
+        tint(c, '6,5:9,11', BLK, NAPE);
+        on(c, '5,10:8,12', NAPE.m);
+        L(c, '9,3:11,3', BLK.hi);
+        L(c, '14,6:17,7', JBEAK.m);
+        L(c, '17,7 14,7:16,7', JBEAK.d);
+        L(c, '11,5:12,6', SILVER);
+        c.set(12, 6, K);
+      },
+      s: jdFront,
+    });
+
+    const DFEET = hex('#b87a78'),
+      DBEAK = P('#b89088', { d: '#946c66' });
+    const FAN = { hi: WH.l, l: WH.m, m: WH.d, d: WH.dd, dd: hex('#6e6a5e') };
+    const dvFront = (c, y, coo) => {
+      ball(c, 3, 2 + y, 29, 28 + y, FAN); // the tail spread behind like a fan
+      cut(c, `2,${21 + y}:30,${30 + y}`);
+      L(c, `16,${18 + y}-4,${12 + y} 16,${18 + y}-7,${5 + y} 16,${18 + y}-12,${3 + y} 16,${18 + y}-16,${2 + y} 16,${18 + y}-20,${3 + y} 16,${18 + y}-25,${5 + y} 16,${18 + y}-28,${12 + y}`, WH.dd);
+      on(c, `5,${7 + y}:6,${9 + y} 9,${4 + y}:10,${5 + y} 13,${3 + y}:14,${4 + y}`, WH.m);
+      cut(c, `10,${3 + y} 14,${2 + y} 18,${2 + y} 22,${3 + y} 6,${6 + y} 26,${6 + y} 3,${12 + y} 29,${12 + y}`);
+      legs(c, [[13, 25 + y, 27 + y], [18, 25 + y, 27 + y]], DFEET, 1, true);
+      ball(c, 9, 11 + y, 23, 26 + y, WH, -0.1);
+      if (coo) {
+        ball(c, 8, 8 + y, 24, 21 + y, WH, -0.25); // the neck swollen
+        on(c, `11,${19 + y}-21,${19 + y}`, WH.d);
+        ball(c, 12, 4 + y, 20, 11 + y, WH, -0.15);
+        L(c, `14,${8 + y} 18,${8 + y}`, K);
+        L(c, `15,${10 + y}:17,${10 + y} 16,${11 + y}:16,${12 + y}`, DBEAK.m);
+        L(c, `16,${12 + y}`, DBEAK.d);
+        return;
+      }
+      ball(c, 12, 5 + y, 20, 13 + y, WH, -0.15);
+      L(c, `14,${8 + y} 18,${8 + y}`, K);
+      L(c, `15,${9 + y}:17,${9 + y} 16,${10 + y}`, DBEAK.m);
+      L(c, `16,${10 + y}`, DBEAK.d);
+      on(c, `12,${16 + y} 15,${19 + y} 19,${17 + y} 17,${22 + y} 13,${22 + y}`, WH.d);
+    };
+    add('dove-white-fantail', {
+      res: 3,
+      w: 27,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 33,
+      sh: 30,
+      u: [39, 33],
+      su: [33, 33],
+      f(c, used) {
+        if (used) {
+          L(c, '4,22:5,22 6,23 32,6:33,6 34,7 28,29:29,29 9,5:10,5 8,6', WH.m); // feathers loose
+          c.poly([[24, 20], [33, 19], [35, 25], [27, 26]], WH.m);
+          L(c, '25,21-33,20 26,23-34,23 27,25-34,25', WH.d);
+          c.poly([[18, 14], [13, 3], [19, 2], [22, 13]], WH.d); // the far wing
+          L(c, '14,4-19,13 17,3-21,13', WH.dd);
+          L(c, '17,25:18,27 21,25:22,27', DFEET);
+          ball(c, 11, 13, 27, 25, WH);
+          c.poly([[19, 15], [22, 2], [29, 3], [30, 10], [25, 18]], WH.m); // wings up in a clatter
+          L(c, '22,2-19,15', WH.hi);
+          L(c, '22,2-29,3', WH.l);
+          L(c, '24,4-21,15 27,4-23,16 29,6-25,17', WH.d);
+          ball(c, 7, 9, 14, 16, WH, -0.1);
+          c.set(9, 12, K);
+          beak(c, 7, 13, 2, DBEAK);
+          return;
+        }
+        c.poly([[15, 13], [16, 3], [22, 2], [24, 8], [21, 15]], WH.m); // the upright fan
+        L(c, '16,12-17,3 17,12-20,3 18,12-23,5 19,13-23,9', WH.d);
+        L(c, '16,3-22,2', WH.l);
+        cut(c, '18,2 20,2 24,6');
+        legs(c, [[11, 19, 21], [14, 19, 21]], DFEET, 1);
+        ball(c, 7, 9, 20, 19, WH);
+        ball(c, 4, 8, 12, 17, WH); // chest out
+        ball(c, 11, 10, 20, 16, WH, 0.25);
+        on(c, '12,14-19,16 13,12-19,14', WH.dd);
+        ball(c, 7, 3, 13, 9, WH, -0.1);
+        c.set(9, 5, K);
+        beak(c, 7, 6, 2, DBEAK);
+      },
+      s: (c, used) => dvFront(c, used ? 3 : 0, used),
+    });
+
+    const SWB = P('#2e3c5a', { l: '#4a5c80', hi: '#6478a0', d: '#222c44', dd: '#181f30' }),
+      SRED = P('#a8503a', { l: '#c0664a', hi: '#d07c5c', d: '#863c2c', dd: '#6a2e22' }),
+      WIRE = hex('#4a464e');
+    const swFront = (c, x, twit) => {
+      L(c, `${8 + x},18:${8 + x},21 ${12 + x},18:${12 + x},21`, SWB.d); // the tail streamers
+      ball(c, 5 + x, 7, 15 + x, 18, CREAM);
+      if (!twit) {
+        L(c, `${4 + x},9:${5 + x},19 ${15 + x},9:${16 + x},19`, SWB.m); // wings folded
+        L(c, `${4 + x},9:${4 + x},18`, SWB.l);
+        L(c, `${16 + x},9:${16 + x},19 ${5 + x},20 ${15 + x},20`, SWB.d);
+      }
+      ball(c, 5 + x, 3, 15 + x, 10, SWB, -0.1);
+      L(c, `${7 + x},3:${9 + x},3`, SWB.hi);
+      tint(c, `${7 + x},6~${13 + x},12`, SWB, SRED); // the red throat
+      on(c, `${9 + x},5:${11 + x},5`, SRED.m);
+      L(c, `${7 + x},6 ${13 + x},6`, K);
+      L(c, `${7 + x},5 ${13 + x},5`, SWB.hi);
+      if (twit) {
+        L(c, `${9 + x},6:${11 + x},6`, DARKBEAK.m); // beak wide open
+        L(c, `${9 + x},7:${11 + x},9`, hex('#c8a050'));
+        L(c, `${10 + x},8:${10 + x},9`, MOUTH);
+        L(c, `${9 + x},10:${11 + x},10`, DARKBEAK.d);
+      } else L(c, `${10 + x},7:${10 + x},8 ${9 + x},7:${11 + x},7`, DARKBEAK.m);
+      L(c, `${8 + x},17:${8 + x},18 ${12 + x},17:${12 + x},18`, DARKBEAK.d);
+    };
+    add('swallow-forked-tail', {
+      res: 3,
+      w: 30,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 21,
+      sh: 24,
+      u: [45, 24],
+      su: [33, 24],
+      f(c, used) {
+        if (used) {
+          c.poly([[15, 13], [24, 19], [30, 21], [21, 13]], SWB.d); // the far wing
+          L(c, '24,11-41,6 24,12-41,7 24,13-41,17 24,14-41,18', SWB.d); // the tail forked open
+          c.poly([[24, 11], [31, 10], [31, 15], [24, 14]], SWB.m);
+          L(c, '27,12:30,13', SWB.d);
+          ball(c, 7, 8, 26, 15, SWB);
+          tint(c, '7,12:24,16', SWB, CREAM);
+          c.poly([[13, 10], [27, 2], [32, 2], [22, 12]], SWB.m); // wings swept back
+          L(c, '13,10-27,2', SWB.hi);
+          L(c, '17,10-30,3', SWB.dd);
+          ball(c, 3, 7, 11, 14, SWB, -0.1);
+          tint(c, '3,10:7,14', SWB, SRED);
+          L(c, '5,8:7,8', SWB.hi);
+          c.set(7, 10, K);
+          L(c, '2,10:3,10', DARKBEAK.m);
+          return;
+        }
+        L(c, '2,17:27,17', WIRE); // perched on a wire
+        stroke(c, '17,14 20,23', 2, SWB.d); // the streamers hang down
+        stroke(c, '19,13 24,22', 2, SWB.m);
+        ball(c, 6, 7, 18, 16, SWB);
+        tint(c, '5,10~15,17', SWB, CREAM);
+        c.poly([[10, 8], [16, 8], [25, 18], [23, 19], [11, 13]], SWB.d); // long wings
+        L(c, '10,8-16,8 16,8-25,18', SWB.l);
+        L(c, '12,11-22,17', SWB.dd);
+        L(c, '12,9:14,9', SWB.hi);
+        ball(c, 4, 3, 11, 10, SWB, -0.1);
+        L(c, '6,4:8,4', SWB.hi);
+        tint(c, '4,6:7,10', SWB, SRED);
+        L(c, '4,5:5,5', SRED.m);
+        c.set(8, 6, K);
+        c.set(8, 5, SWB.hi);
+        L(c, '2,6:3,6', DARKBEAK.m);
+        L(c, '9,16:10,17 12,16:13,17', DARKBEAK.d);
+        L(c, '2,17:8,17 14,17:16,17', WIRE);
+      },
+      s(c, used) {
+        if (!used) {
+          L(c, '2,18:18,18', WIRE);
+          return swFront(c, 0);
+        }
+        L(c, '2,18:30,18', WIRE);
+        c.poly([[12, 9], [5, 6], [2, 10], [6, 16], [12, 17]], SWB.m); // wings quivering
+        L(c, '5,6-12,9', SWB.hi);
+        L(c, '4,9-11,12 4,12-11,14 6,15-11,16', SWB.dd);
+        cut(c, '2,12 4,15');
+        c.mirror();
+        on(c, '21,6:30,17', (p) => (p === SWB.m ? SWB.d : null));
+        swFront(c, 6, true);
+      },
+    });
+
+    const OW = P('#e2ddd0', { l: '#f0ece0', hi: '#f8f5ec', d: '#c4bfb0', dd: '#a49e90' }),
+      BUFF = P('#b08a50', { l: '#c8a468', hi: '#dcb87c', d: '#8a6a3c', dd: '#6a5030' }),
+      FLECK = hex('#8a8478'),
+      OLEG = hex('#cdc4ae'),
+      TALON = hex('#8a7a58'),
+      OBEAK = hex('#c8a898');
+    /** The heart of a face, its middle on x, its top at y. */
+    const owlFace = (c, x, y, open) => {
+      ball(c, x - 8, y, x + 8, y + 13, BUFF, -0.1);
+      L(c, `${x - 7},${y + 2}~${x},${y + 12} ${x},${y + 2}~${x + 7},${y + 12} ${x - 2},${y + 11}:${x + 2},${y + 12} ${x - 1},${y + 13}:${x + 1},${y + 13}`, OW.m);
+      L(c, `${x - 5},${y + 3}:${x - 2},${y + 4} ${x - 6},${y + 5}:${x - 5},${y + 7} ${x + 2},${y + 3}:${x + 4},${y + 3}`, OW.l);
+      L(c, `${x + 5},${y + 8}:${x + 6},${y + 10} ${x + 2},${y + 11}:${x + 4},${y + 11} ${x - 4},${y + 11}:${x - 2},${y + 11}`, OW.d);
+      L(c, `${x},${y + 1}:${x},${y + 4}`, BUFF.m); // the dip of the heart
+      L(c, `${x},${y + 5}`, BUFF.d);
+      L(c, `${x - 2},${y + 7}:${x - 1},${y + 9} ${x + 1},${y + 7}:${x + 2},${y + 9}`, OW.d);
+      L(c, `${x - 4},${y + 6}:${x - 3},${y + 7} ${x + 3},${y + 6}:${x + 4},${y + 7}`, K); // black eyes
+      L(c, `${x - 4},${y + 6} ${x + 3},${y + 6}`, hex('#4a4552'));
+      if (open) {
+        L(c, `${x},${y + 8}:${x},${y + 9}`, OBEAK);
+        L(c, `${x - 1},${y + 10}:${x + 1},${y + 11}`, MOUTH);
+        L(c, `${x},${y + 12}`, dark(OBEAK));
+      } else {
+        L(c, `${x},${y + 8}:${x},${y + 10}`, OBEAK);
+        L(c, `${x},${y + 10}`, dark(OBEAK));
+      }
+    };
+    const post = (c, x0, x1) => {
+      L(c, `${x0},30:${x1},33`, POST.m);
+      L(c, `${x0},30:${x1},30 ${x0},31:${x0},33`, POST.l);
+      L(c, `${x1 - 1},31:${x1},33 ${x0 + 3},32:${x0 + 3},33`, POST.d);
+    };
+    const owlFront = (c, spread) => {
+      post(c, 9, 17);
+      L(c, '10,26:11,30 15,26:16,30', OLEG); // long pale legs
+      L(c, '11,26:11,29 16,26:16,29', dark(OLEG));
+      L(c, '9,30:12,30 14,30:17,30', TALON);
+      if (!spread) {
+        ball(c, 4, 13, 9, 29, BUFF, 0.1);
+        ball(c, 17, 13, 22, 29, BUFF, 0.3);
+        L(c, '5,17 6,21 5,24 19,18 20,22 19,25', FLECK);
+        L(c, '6,18 5,22 20,19 19,23', OW.d);
+      }
+      ball(c, 6, 12, 20, 28, OW);
+      on(c, '10,18 14,17 12,21 16,22 9,23 13,25 11,27 15,26 8,19', FLECK);
+      owlFace(c, 13, 2, spread);
+    };
+    add('barn-owl-white-face', {
+      res: 3,
+      w: 27,
+      h: 36,
+      need: 'side used sideUsed',
+      u: [57, 36],
+      su: [48, 36],
+      f(c, used) {
+        if (!used) return owlFront(c);
+        c.poly([[23, 13], [12, 5], [4, 6], [2, 14], [6, 23], [23, 26]], OW.m); // a wing spread wide and pale, mirrored below
+        L(c, '23,13-12,5 12,5-4,6 23,14-12,6', BUFF.m);
+        L(c, '12,5-4,6', BUFF.l);
+        L(c, '6,9-8,22 10,8-12,24 14,9-16,25 18,11-19,25', OW.d);
+        L(c, '5,12:7,12 9,13:11,13 13,14:15,14 5,17:7,17 10,18:12,18 14,19:16,19 17,16:19,16 8,21:9,21 17,22:19,22', OW.dd);
+        L(c, '4,8:8,9 12,8:17,10', OW.l);
+        cut(c, '2,16:2,18 4,21 9,24 13,25 17,26');
+        c.mirror();
+        put(c, 27, 36, (t) => owlFront(t, true), 15, 0);
+      },
+      s(c, used) {
+        if (used) {
+          c.poly([[24, 14], [30, 2], [38, 3], [33, 15]], BUFF.d); // swooping: the far wing
+          L(c, '31,4-27,13 34,4-30,14', BUFF.dd);
+          c.poly([[32, 18], [42, 20], [42, 25], [33, 24]], BUFF.d);
+          L(c, '36,19:36,24 39,20:39,25', BUFF.dd);
+          L(c, '33,23-42,24', OW.d);
+          stroke(c, '20,23 16,29', 2, OLEG); // talons dropping
+          stroke(c, '26,23 23,30', 2, OLEG);
+          L(c, '14,30:18,31 14,32 16,32 18,32 21,31:25,32 21,33 23,33 25,33', TALON);
+          ball(c, 14, 11, 36, 25, OW);
+          tint(c, '14,11:36,15', OW, BUFF);
+          on(c, '20,19 24,21 28,19 31,22 18,22 26,23', FLECK);
+          c.poly([[22, 15], [32, 2], [44, 4], [45, 12], [32, 19]], BUFF.m);
+          L(c, '22,15-32,2', BUFF.hi);
+          L(c, '32,2-44,4', BUFF.l);
+          L(c, '34,4-27,16 38,5-30,17 42,6-33,18', BUFF.dd);
+          L(c, '31,8 35,9 39,8 33,13 37,13 41,11 43,7', FLECK);
+          L(c, '32,9 36,10 40,9 34,14 38,14', OW.d);
+          owlFace(c, 13, 8);
+          return;
+        }
+        post(c, 8, 16);
+        L(c, '15,28:20,33', BUFF.d); // the tail
+        L(c, '15,30:20,30 15,32:20,32', BUFF.dd);
+        L(c, '10,26:11,30', OLEG);
+        L(c, '11,26:11,29', dark(OLEG));
+        L(c, '8,30:12,30', TALON);
+        ball(c, 6, 12, 19, 28, OW);
+        on(c, '9,18 11,22 8,23 10,26 12,19', FLECK);
+        ball(c, 11, 12, 22, 31, BUFF, 0.1); // the golden back, flecked grey
+        on(c, '13,20-20,24 13,24-20,28', BUFF.dd);
+        on(c, '14,16 18,17 16,21 20,22 14,26 18,27 20,18', FLECK);
+        on(c, '15,17 19,18 17,22 15,27', OW.d);
+        owlFace(c, 12, 2);
       },
     });
   }
