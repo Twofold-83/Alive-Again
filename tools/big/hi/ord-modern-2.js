@@ -988,5 +988,592 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- the small watchers on the walls of a wired house ---------- */
+  /** The edge of an ellipse, broken into n dashes: a grille, a ring of slots. */
+  const ringDash = (c, x0, y0, x1, y1, col, n) => {
+    const cx = (x0 + x1) / 2,
+      cy = (y0 + y1) / 2,
+      rx = (x1 - x0 + 1) / 2,
+      ry = (y1 - y0 + 1) / 2,
+      ins = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++)
+        if (ins(x, y) && !(ins(x - 1, y) && ins(x + 1, y) && ins(x, y - 1) && ins(x, y + 1)) && Math.floor(((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI)) * n) % 2 === 0) c.set(x, y, col);
+  };
+  /** A dotted arc in the air (degrees, clockwise from the right), on empty pixels only: sound. */
+  const arc = (c, cx, cy, r, a0, a1, col) => {
+    for (let a = a0; a <= a1; a += 2) {
+      const X = Math.round(cx + r * Math.cos((a * Math.PI) / 180)),
+        Y = Math.round(cy + r * Math.sin((a * Math.PI) / 180));
+      if (!c.get(X, Y)) c.set(X, Y, col);
+    }
+  };
+  /** A cone of light falling from the row y0 (x0..x1) down to y1, widening by k a row; on empty pixels only. */
+  const cone = (c, x0, x1, y0, y1, k, col, far, lean = 0) => {
+    for (let y = y0; y <= y1; y++) {
+      const d = y - y0;
+      for (let x = Math.round(x0 - d * k + d * lean); x <= Math.round(x1 + d * k + d * lean); x++)
+        if (!c.get(x, y) && (d < (y1 - y0) * 0.45 ? (x + y) % 2 === 0 : x % 2 === 0 && y % 2 === 0)) c.set(x, y, d < (y1 - y0) * 0.45 ? col : far);
+    }
+  };
+  const PL = { hi: hex('#ded8c6'), l: hex('#cfc8b4'), m: hex('#b8b19c'), d: hex('#989280'), dd: hex('#787364') }; // a wall plate, older than what is plugged into it
+
+  put('smart-thermostat-round', {
+    res: 4,
+    w: 24,
+    h: 24,
+    need: 'side used sideUsed',
+    sw: 16,
+    u: [32, 32],
+    su: [24, 32],
+    f(c, used) {
+      const x = (c.w - 24) >> 1,
+        y = (c.h - 24) >> 1;
+      ball(c, x + 2, y + 2, x + 21, y + 21, AL); // the steel ring you turn
+      ring(c, x + 2, y + 2, x + 21, y + 21, AL.hi, 'top');
+      c.oval(x + 4, y + 4, x + 19, y + 19, AL.dd);
+      c.oval(x + 5, y + 5, x + 18, y + 18, used ? ORA : SC.off); // the glass face
+      if (!used) {
+        ring(c, x + 5, y + 5, x + 18, y + 18, SC.deep);
+        c.line(x + 8, y + 10, x + 11, y + 7, SC.glint);
+        c.line(x + 8, y + 12, x + 13, y + 7, SC.glint);
+        c.set(x + 8, y + 9, hex('#5a6c74'));
+        c.rect(x + 11, y + 16, x + 12, y + 16, hex('#2c3c44')); // the eye that sees you pass
+        return;
+      }
+      ring(c, x + 5, y + 5, x + 18, y + 18, OR.d);
+      for (let k = 0; k < 12; k++) c.set(Math.round(x + 11.5 + 5.4 * Math.cos((k * Math.PI) / 6 + 0.26)), Math.round(y + 11.5 + 5.4 * Math.sin((k * Math.PI) / 6 + 0.26)), k > 5 && k < 10 ? hex('#f6e2b4') : OR.hi); // a ring of ticks
+      art(c, x + 8, y + 9, ['www.www', '..w.w.w', 'www.w.w', 'w...w.w', 'www.www'], { w: hex('#f6e2b4') }); // a large number
+      c.rect(x + 11, y + 16, x + 12, y + 16, OR.d);
+    },
+    s(c, used) {
+      const x = c.w - 16,
+        y = (c.h - 24) >> 1;
+      c.rect(x + 11, y + 4, x + 13, y + 19, PL.m); // the plate on the wall
+      c.col(x + 11, y + 4, y + 19, PL.l);
+      c.row(y + 19, x + 11, x + 13, PL.d);
+      for (let j = 0; j < 20; j++) c.row(y + 2 + j, x + (j < 1 || j > 18 ? 6 : 5), x + 10, tone(AL, (j - 9.5) / 10)); // a short cylinder
+      c.row(y + 3, x + 6, x + 9, AL.hi);
+      c.col(x + 9, y + 3, y + 20, AL.dd);
+      c.col(x + 10, y + 5, y + 18, AL.d);
+      c.col(x + 4, y + 3, y + 20, used ? ORA : SC.off); // the glass, bulging a little
+      c.col(x + 3, y + 6, y + 17, used ? OR.hi : SC.off);
+      if (used) c.col(x + 3, y + 9, y + 13, hex('#f6e2b4'));
+      else dots(c, `${x + 3},${y + 7} ${x + 3},${y + 8} ${x + 4},${y + 5}`, SC.glint);
+    },
+    after(c, v, used) {
+      if (!used) return;
+      if (turned(v)) halo(c, 10, 16, 10, 14, ORA, OR.d, (x) => x < 13);
+      else halo(c, 15.5, 15.5, 16, 16, ORA, OR.d);
+    },
+  });
+
+  put('smart-doorbell-camera', {
+    res: 4,
+    w: 20,
+    h: 28,
+    need: 'side used sideUsed',
+    sw: 16,
+    u: [28, 36],
+    su: [24, 36],
+    f(c, used) {
+      const x = (c.w - 20) >> 1,
+        y = (c.h - 28) >> 1,
+        RING = used ? lite(BLUE) : mix(BLUE, 0.7);
+      rr(c, x + 4, y + 2, x + 15, y + 25, BK.m, 3); // the slim body
+      c.col(x + 4, y + 5, y + 22, BK.l);
+      c.row(y + 2, x + 7, x + 12, BK.hi);
+      rr(c, x + 5, y + 3, x + 14, y + 13, BK.d, 2); // the glossy top half
+      c.col(x + 5, y + 5, y + 11, BK.l);
+      c.row(y + 14, x + 5, x + 14, BK.dd);
+      lens(c, x + 6, y + 4, x + 13, y + 11, used);
+      c.rect(x + 9, y + 12, x + 10, y + 12, hex('#4a2a30')); // its night lamp
+      c.oval(x + 6, y + 16, x + 13, y + 23, RING); // the ringed button
+      if (used) dots(c, `${x + 8},${y + 16} ${x + 9},${y + 16} ${x + 7},${y + 17} ${x + 6},${y + 18} ${x + 6},${y + 19} ${x + 12},${y + 22} ${x + 13},${y + 20}`, C.white); // the light running round it
+      c.oval(x + 7, y + 17, x + 12, y + 22, BK.d);
+      c.oval(x + 8, y + 18, x + 11, y + 21, BK.m);
+      c.set(x + 8, y + 19, BK.hi);
+      dots(c, `${x + 14},${y + 8} ${x + 14},${y + 9} ${x + 14},${y + 10} ${x + 5},${y + 16} ${x + 5},${y + 17} ${x + 14},${y + 19} ${x + 14},${y + 20} ${x + 14},${y + 21}`, hex('#5a7480')); // rain streaks
+      dots(c, `${x + 14},${y + 11} ${x + 5},${y + 18} ${x + 14},${y + 22}`, GL.l);
+    },
+    s(c, used) {
+      const x = c.w - 16,
+        y = (c.h - 28) >> 1,
+        RING = used ? lite(BLUE) : mix(BLUE, 0.7);
+      c.poly([[x + 10, y + 3], [x + 13, y + 3], [x + 13, y + 24], [x + 11, y + 24]], GY.d); // the wedge that angles it off the frame
+      c.col(x + 13, y + 3, y + 24, GY.dd);
+      rr(c, x + 5, y + 2, x + 9, y + 25, BK.m, 1); // a thin profile
+      c.col(x + 5, y + 3, y + 24, BK.hi);
+      c.col(x + 6, y + 3, y + 24, BK.l);
+      c.col(x + 9, y + 3, y + 24, BK.d);
+      c.row(y + 14, x + 6, x + 9, BK.dd);
+      c.rect(x + 4, y + 5, x + 4, y + 10, LENS.glass); // the lens, bulging
+      c.set(x + 4, y + 6, LENS.glint);
+      c.rect(x + 4, y + 17, x + 4, y + 22, RING); // the button
+      c.rect(x + 3, y + 18, x + 3, y + 21, BK.l);
+      if (used) c.set(x + 4, y + 17, C.white);
+      dots(c, `${x + 7},${y + 7} ${x + 7},${y + 8} ${x + 8},${y + 18} ${x + 8},${y + 19}`, hex('#5a7480'));
+    },
+    after(c, v, used) {
+      if (!used) return;
+      const y = (c.h - 28) >> 1;
+      if (turned(v)) halo(c, 9, y + 19.5, 9, 10, BLUE, SC.air, (x) => x < 12);
+      else halo(c, 13.5, y + 19.5, 13, 12, BLUE, SC.air);
+    },
+  });
+
+  put('smart-lock-keypad', {
+    res: 3,
+    w: 18,
+    h: 27,
+    need: 'side used sideUsed',
+    sw: 15,
+    u: [24, 30],
+    su: [21, 30],
+    f(c, used) {
+      const x = (c.w - 18) >> 1,
+        o = c.h - 27;
+      rr(c, x + 4, o + 2, x + 14, o + 16, BK.d, 1); // the glass panel
+      c.col(x + 4, o + 3, o + 15, BK.l);
+      c.row(o + 2, x + 5, x + 13, BK.hi);
+      c.row(o + 16, x + 5, x + 13, BK.dd);
+      if (!used) dots(c, `${x + 6},${o + 4} ${x + 5},${o + 5} ${x + 7},${o + 4} ${x + 5},${o + 6}`, SC.glint);
+      c.rect(x + 9, o + 4, x + 10, o + 4, used ? lite(GRN) : BK.m); // the light
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) c.set(x + 6 + i * 3, o + 7 + j * 2, used ? lite(BLUE) : hex('#56626c')); // the number dots
+      if (used) dots(c, `${x + 9},${o + 9} ${x + 12},${o + 13}`, C.white);
+      c.rect(x + 6, o + 17, x + 12, o + 24, AL.d); // the plate below
+      c.col(x + 6, o + 17, o + 24, AL.m);
+      c.oval(x + 6, o + 16, x + 12, o + 21, AL.m); // the rose of the handle
+      ring(c, x + 6, o + 16, x + 12, o + 21, AL.hi, 'top');
+      if (!used) {
+        c.rect(x + 9, o + 18, x + 15, o + 19, AL.l); // the lever
+        c.row(o + 18, x + 9, x + 15, AL.hi);
+        c.set(x + 15, o + 20, AL.d);
+      } else {
+        c.line(x + 9, o + 18, x + 14, o + 22, AL.hi); // ...turning
+        c.line(x + 9, o + 19, x + 14, o + 23, AL.l);
+        c.line(x + 9, o + 20, x + 13, o + 23, AL.d);
+      }
+      c.rect(x + 9, o + 22, x + 9, o + 23, BK.dd); // the key hole
+      dots(c, `${x + 8},${o + 22} ${x + 10},${o + 23} ${x + 8},${o + 24} ${x + 11},${o + 22}`, AL.hi); // scratched all round
+    },
+    s(c, used) {
+      const x = c.w - 15,
+        o = c.h - 27;
+      c.rect(x + 11, o + 3, x + 12, o + 24, AL.d); // the plate on the door's edge
+      c.col(x + 12, o + 3, o + 24, AL.dd);
+      c.rect(x + 9, o + 2, x + 10, o + 16, BK.m); // the panel, thin
+      c.col(x + 9, o + 2, o + 16, used ? mix(BLUE, 0.8) : BK.hi);
+      c.set(x + 9, o + 4, used ? lite(GRN) : BK.l);
+      c.rect(x + 9, o + 17, x + 10, o + 24, AL.m);
+      c.rect(x + 8, o + 16, x + 10, o + 21, AL.m); // the rose
+      c.col(x + 8, o + 16, o + 21, AL.hi);
+      c.rect(x + 5, o + 18, x + 7, o + 19, AL.l); // the neck of the handle
+      c.row(o + 18, x + 5, x + 7, AL.hi);
+      const h = used ? o + 19 : o + 17;
+      c.rect(x + 2, h, x + 4, h + 3, AL.l); // the lever, sticking out
+      c.row(h, x + 2, x + 4, AL.hi);
+      c.row(h + 3, x + 2, x + 4, AL.d);
+      c.col(x + 2, h + 1, h + 2, AL.hi);
+    },
+    after(c, v, used) {
+      if (!used) return;
+      const o = c.h - 27;
+      if (turned(v)) halo(c, 9, o + 4, 5, 5, GRN, hex('#4a6a44'), (x) => x < 13);
+      else halo(c, 12.5, o + 2, 7, 5, GRN, hex('#4a6a44'));
+    },
+  });
+
+  {
+    const COT = { l: hex('#a8b8a0'), m: hex('#6f8a70'), d: hex('#4a6452'), dd: hex('#34483c') };
+    const cam = (c, x, o) => {
+      c.rect(x + 6, o + 13, x + 9, o + 15, WH.d); // the stand
+      c.col(x + 6, o + 13, o + 15, WH.m);
+      rr(c, x + 3, o + 16, x + 12, o + 18, WH.m, 1);
+      c.row(o + 16, x + 4, x + 11, WH.hi);
+      c.row(o + 18, x + 4, x + 11, WH.d);
+      ball(c, x + 2, o + 2, x + 13, o + 13, WH); // the round camera
+    };
+    put('baby-monitor-camera', {
+      res: 3,
+      w: 27,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [36, 24],
+      su: [30, 24],
+      f(c, used) {
+        const x = (c.w - 27) >> 1,
+          o = c.h - 21;
+        cam(c, x, o);
+        c.oval(x + 4, o + 4, x + 11, o + 11, WH.d);
+        lens(c, x + 5, o + 5, x + 10, o + 10, false);
+        if (used) dots(c, `${x + 7},${o + 4} ${x + 8},${o + 11} ${x + 4},${o + 7} ${x + 11},${o + 8} ${x + 5},${o + 5} ${x + 10},${o + 5} ${x + 5},${o + 10} ${x + 10},${o + 10}`, hex('#d8604a')); // the dots that see in the dark
+        c.col(x + 23, o + 2, o + 6, BK.l); // the parent unit: its aerial
+        rr(c, x + 15, o + 6, x + 24, o + 18, WH.m, 1);
+        c.row(o + 6, x + 16, x + 23, WH.hi);
+        c.col(x + 15, o + 7, o + 17, WH.l);
+        c.row(o + 18, x + 16, x + 23, WH.d);
+        if (used) {
+          c.rect(x + 16, o + 8, x + 23, o + 13, COT.m); // a grey-green cot
+          c.rect(x + 16, o + 8, x + 23, o + 9, COT.d);
+          c.frame(x + 17, o + 10, x + 22, o + 13, COT.dd);
+          for (const bx of [x + 19, x + 21]) c.col(bx, o + 11, o + 13, COT.dd);
+          dots(c, `${x + 18},${o + 11} ${x + 20},${o + 11} ${x + 20},${o + 12}`, COT.l);
+        } else scr(c, x + 16, o + 8, x + 23, o + 13, false);
+        dots(c, `${x + 17},${o + 16} ${x + 19},${o + 16}`, GY.m);
+        c.set(x + 22, o + 16, used ? lite(GRN) : mix(GRN, 0.45));
+        c.row(o + 15, x + 17, x + 20, WH.d); // its speaker
+      },
+      s(c, used) {
+        const x = (c.w - 24) >> 1,
+          o = c.h - 21;
+        cam(c, x, o);
+        c.oval(x + 1, o + 4, x + 5, o + 11, WH.d); // the lens, turned away to the left
+        c.oval(x + 1, o + 5, x + 3, o + 10, LENS.glass);
+        c.set(x + 2, o + 6, LENS.glint);
+        if (used) dots(c, `${x + 3},${o + 4} ${x + 4},${o + 6} ${x + 4},${o + 9} ${x + 3},${o + 11}`, hex('#d8604a'));
+        c.col(x + 19, o + 2, o + 6, BK.l);
+        c.rect(x + 17, o + 6, x + 19, o + 18, WH.m); // the screen, edge-on
+        c.col(x + 17, o + 7, o + 14, used ? COT.l : SC.off);
+        c.col(x + 19, o + 6, o + 18, WH.d);
+        c.row(o + 6, x + 17, x + 19, WH.hi);
+        c.line(x + 20, o + 13, x + 22, o + 18, WH.d); // its little prop
+      },
+      after(c, v, used) {
+        if (!used) return;
+        const o = c.h - 21,
+          x = turned(v) ? (c.w - 24) >> 1 : (c.w - 27) >> 1;
+        if (turned(v)) {
+          halo(c, x, o + 7.5, 5, 8, hex('#a03c34'), hex('#7a2c2a'), (X) => X < x + 2);
+          air(c, `${x + 15},${o + 8} ${x + 14},${o + 10} ${x + 15},${o + 12}`, COT.m);
+        } else {
+          halo(c, x + 7.5, o + 7.5, 10, 10, hex('#a03c34'), hex('#7a2c2a'), (X) => X < x + 15);
+          halo(c, x + 20, o + 10, 9, 9, COT.m, COT.d, (X) => X > x + 25);
+        }
+      },
+    });
+  }
+
+  put('smart-plug-socket', {
+    res: 4,
+    w: 20,
+    h: 24,
+    need: 'side used sideUsed',
+    u: [28, 32],
+    su: [28, 32],
+    f(c, used) {
+      const x = (c.w - 20) >> 1,
+        y = (c.h - 24) >> 1;
+      rr(c, x + 2, y + 2, x + 17, y + 21, PL.m, 1); // the socket on the wall
+      c.row(y + 2, x + 3, x + 16, PL.hi);
+      c.col(x + 2, y + 3, y + 20, PL.l);
+      c.row(y + 21, x + 3, x + 16, PL.dd);
+      dots(c, `${x + 3},${y + 11} ${x + 16},${y + 11}`, AL.dd); // its screws
+      c.rect(x + 5, y + 18, x + 16, y + 19, PL.dd); // the shadow of the plug
+      rr(c, x + 4, y + 4, x + 15, y + 17, WH.l, 2); // the chunky plug
+      c.row(y + 4, x + 6, x + 13, WH.hi);
+      c.col(x + 4, y + 6, y + 15, WH.hi);
+      c.col(x + 15, y + 6, y + 15, WH.d);
+      c.row(y + 17, x + 6, x + 13, WH.d);
+      c.oval(x + 7, y + 5, x + 12, y + 10, used ? lite(GRN) : GY.m); // the button and its light ring
+      c.oval(x + 8, y + 6, x + 11, y + 9, WH.m);
+      c.set(x + 8, y + 7, WH.hi);
+      if (used) dots(c, `${x + 7},${y + 7} ${x + 9},${y + 5}`, C.white);
+      rr(c, x + 7, y + 12, x + 12, y + 16, BK.m, 1); // the lamp's plug in it
+      c.row(y + 12, x + 8, x + 11, BK.hi);
+      c.col(x + 7, y + 13, y + 15, BK.l);
+      c.rect(x + 9, y + 17, x + 10, c.h - 3, BK.d); // and its cable
+      c.col(x + 9, y + 17, c.h - 3, BK.l);
+    },
+    s(c, used) {
+      const x = c.w - 20,
+        y = (c.h - 24) >> 1;
+      c.rect(x + 15, y + 2, x + 17, y + 21, PL.m); // the socket, edge-on
+      c.col(x + 15, y + 2, y + 21, PL.hi);
+      c.col(x + 17, y + 2, y + 21, PL.d);
+      rr(c, x + 7, y + 4, x + 16, y + 17, WH.m, 2); // the plug, sticking out
+      c.rect(x + 13, y + 4, x + 14, y + 17, WH.m);
+      c.row(y + 4, x + 9, x + 14, WH.hi);
+      c.col(x + 7, y + 6, y + 15, WH.hi);
+      c.col(x + 8, y + 6, y + 15, WH.l);
+      c.row(y + 17, x + 9, x + 14, WH.dd);
+      c.col(x + 12, y + 5, y + 16, WH.d); // a seam
+      c.rect(x + 6, y + 6, x + 6, y + 9, used ? lite(GRN) : GY.m); // the button
+      c.rect(x + 5, y + 7, x + 5, y + 8, WH.m);
+      rr(c, x + 3, y + 12, x + 6, y + 16, BK.m, 1); // the lamp's plug
+      c.row(y + 12, x + 4, x + 6, BK.hi);
+      c.rect(x + 3, y + 16, x + 4, c.h - 3, BK.d); // its cable, drooping
+      c.col(x + 3, y + 16, c.h - 3, BK.l);
+    },
+    after(c, v, used) {
+      if (!used) return;
+      const y = (c.h - 24) >> 1;
+      if (turned(v)) {
+        halo(c, c.w - 16, y + 7.5, 8, 7, GRN, hex('#4a6a44'), (x) => x < c.w - 15);
+        air(c, `2,${y + 2} 3,${y + 3} 1,${y + 7} 2,${y + 7}`, WIND);
+      } else {
+        halo(c, 13.5, y + 7.5, 13, 9, GRN, hex('#4a6a44'), (x, yy) => yy < y + 2 || x < 4 || x > 23);
+        air(c, `1,${y + 1} 2,${y + 2} 26,${y + 1} 25,${y + 2} 13,0 14,0`, WIND); // a click
+      }
+    },
+  });
+
+  {
+    const FR = { hi: hex('#f0ece0'), l: hex('#dcd8ca'), m: hex('#c4c0b2'), d: hex('#a4a094'), dd: hex('#86837a') }, // frosted glass
+      LIT = { hi: hex('#ecd4f4'), l: hex('#c09ae0'), m: hex('#9a6cc8'), d: hex('#b04a78'), dd: hex('#a83a48') }; // violet, going over to red
+    put('smart-bulb-colour', {
+      res: 3,
+      w: 15,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [27, 33],
+      f(c, used) {
+        const x = (c.w - 15) >> 1,
+          k = used ? 3 : 0;
+        c.rect(x + 4, 2, x + 10, 3, WH.m); // the ceiling rose
+        c.row(2, x + 4, x + 10, WH.hi);
+        c.row(3, x + 5, x + 9, WH.d);
+        c.col(x + 7, 4, 10 + k, GY.d); // the flex
+        dots(c, `${x + 7},5 ${x + 7},8`, GY.l);
+        c.rect(x + 5, 11 + k, x + 9, 14 + k, WH.m); // the white collar
+        c.col(x + 5, 11 + k, 14 + k, WH.hi);
+        c.col(x + 9, 11 + k, 14 + k, WH.d);
+        c.row(12 + k, x + 5, x + 9, WH.d);
+        c.row(11 + k, x + 6, x + 8, WH.l);
+        ball(c, x + 2, 14 + k, x + 12, 24 + k, used ? LIT : FR); // the bulb
+        c.row(14 + k, x + 5, x + 9, used ? LIT.m : FR.d);
+        if (used) dots(c, `${x + 5},${17 + k} ${x + 6},${16 + k}`, C.white);
+        else dots(c, `${x + 7},${23 + k} ${x + 8},${23 + k}`, FR.dd);
+      },
+      after(c, v, used) {
+        if (!used) return;
+        halo(c, 13, 22, 13, 12, hex('#8a5cb8'), hex('#6a4a90'), (x, y) => y < 23);
+        halo(c, 13, 22, 13, 9, hex('#a8404e'), hex('#7c3040'), (x, y) => y >= 23);
+      },
+    });
+  }
+
+  {
+    const WEB = hex('#8e9c9e'),
+      SMOKE = hex('#6c6a72');
+    put('smoke-alarm-modern', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 28,
+      sh: 16,
+      u: [40, 40],
+      su: [44, 32],
+      f(c, used) {
+        const x = (c.w - 24) >> 1,
+          y = (c.h - 24) >> 1;
+        ball(c, x + 2, y + 2, x + 21, y + 21, WH); // the dome, seen from below
+        ringDash(c, x + 5, y + 5, x + 18, y + 18, WH.dd, 16); // its grille of slots
+        ringDash(c, x + 6, y + 6, x + 17, y + 17, WH.d, 16);
+        c.oval(x + 9, y + 9, x + 14, y + 14, WH.l); // the test button
+        ring(c, x + 9, y + 9, x + 14, y + 14, WH.hi, 'top');
+        ring(c, x + 9, y + 9, x + 14, y + 14, WH.d, 'bot');
+        if (used) {
+          c.rect(x + 11, y + 3, x + 12, y + 4, hex('#e2583c')); // flashing
+          c.set(x + 11, y + 3, hex('#f4b090'));
+        } else c.set(x + 11, y + 4, GRN);
+      },
+      s(c, used) {
+        const x = (c.w - 28) >> 1,
+          y = (c.h - 16) >> 1;
+        c.rect(x + 3, y + 2, x + 24, y + 3, WH.d); // the base on the ceiling
+        [
+          [2, WH.hi],
+          [2, WH.l],
+          [2, WH.m],
+          [2, WH.m],
+          [3, WH.m],
+          [4, WH.d],
+          [6, WH.d],
+          [9, WH.dd],
+        ].forEach(([i, t], j) => c.row(y + 4 + j, x + i, x + 27 - i, t)); // a shallow dome
+        c.col(x + 2, y + 5, y + 7, WH.hi);
+        c.row(y + 4, x + 3, x + 12, hex('#f0ece0'));
+        for (let xx = x + 4; xx <= x + 22; xx += 3) c.rect(xx, y + 6, xx + 1, y + 6, WH.dd); // the slots
+        for (let xx = x + 6; xx <= x + 20; xx += 3) c.rect(xx, y + 8, xx + 1, y + 8, WH.dd);
+        c.rect(x + 11, y + 12, x + 16, y + 13, WH.m); // the test button
+        c.row(y + 13, x + 11, x + 16, WH.d);
+        if (used) {
+          c.rect(x + 21, y + 9, x + 22, y + 10, hex('#e2583c'));
+          c.set(x + 21, y + 9, hex('#f4b090'));
+        } else c.set(x + 21, y + 9, GRN);
+      },
+      after(c, v, used) {
+        const x = turned(v) ? (c.w - 28) >> 1 : (c.w - 24) >> 1,
+          y = turned(v) ? (c.h - 16) >> 1 : (c.h - 24) >> 1;
+        if (turned(v)) air(c, `${x},${y} ${x + 1},${y + 1} ${x + 3},${y} ${x},${y + 3} ${x},${y + 5} ${x + 1},${y + 4} ${x + 26},${y} ${x + 27},${y + 1} ${x + 27},${y + 3}`, WEB); // a cobweb
+        else air(c, `${x + 23},${y} ${x + 22},${y + 1} ${x + 21},${y} ${x + 19},${y} ${x + 23},${y + 2} ${x + 23},${y + 4} ${x + 20},${y + 1} ${x + 22},${y + 3} ${x},${y + 23} ${x + 1},${y + 22}`, WEB);
+        if (!used) return;
+        if (turned(v)) {
+          const cx = c.w / 2 - 0.5,
+            cy = y + 8;
+          for (const [r, s] of [[17, 16], [20, 11]]) {
+            arc(c, cx, cy, r, -s, s + 8, WIND); // shrieking
+            arc(c, cx, cy, r, 172 - s, 180 + s, WIND);
+          }
+          arc(c, cx, cy, 11, 70, 110, WIND);
+          arc(c, cx, cy, 14, 76, 104, WIND);
+          halo(c, x + 22, y + 10, 5, 5, hex('#a03c34'), hex('#7a2c2a'));
+          haze(c, x + 5, y - 1, 1, SMOKE); // a wisp of smoke
+          haze(c, x + 9, y, 2, SMOKE, 2);
+        } else {
+          for (const [r, s] of [[14, 22], [17, 15]])
+            for (const a of [0, 90, 180]) arc(c, 19.5, 19.5, r, a - s, a + s, WIND);
+          halo(c, x + 11.5, y + 1, 5, 4, hex('#a03c34'), hex('#7a2c2a'));
+          haze(c, 10, 8, 1, SMOKE);
+          haze(c, 29, 7, 1, SMOKE, 3);
+          haze(c, 14, 5, 0, SMOKE, 1);
+        }
+      },
+    });
+  }
+
+  {
+    const NEST = { l: hex('#b0a07c'), m: hex('#96866a'), d: hex('#76684e'), dd: hex('#4e4434') },
+      BLAZE = hex('#f6f2dc');
+    const nest = (c, x, y) => {
+      ball(c, x, y, x + 5, y + 7, { hi: NEST.l, l: NEST.l, m: NEST.m, d: NEST.d, dd: NEST.d }); // a wasp nest
+      c.row(y + 2, x + 1, x + 4, NEST.d);
+      c.row(y + 4, x, x + 4, NEST.d);
+      c.row(y + 6, x + 1, x + 3, NEST.d);
+      c.set(x + 2, y + 7, NEST.dd);
+      c.set(x + 3, y + 5, NEST.dd);
+    };
+    put('smart-floodlight-camera', {
+      res: 3,
+      w: 27,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [39, 42],
+      su: [36, 42],
+      f(c, used) {
+        const x = (c.w - 27) >> 1;
+        c.rect(x + 9, 5, x + 17, 6, BK.d); // the arms
+        c.row(5, x + 9, x + 17, BK.l);
+        for (const lx of [x + 2, x + 16]) {
+          rr(c, lx, 2, lx + 8, 9, BK.m, 1); // a square lamp
+          c.row(2, lx + 1, lx + 7, BK.hi);
+          c.col(lx, 3, 8, BK.l);
+          c.rect(lx + 1, 3, lx + 7, 8, used ? BLAZE : GY.d);
+          if (used) c.frame(lx + 1, 3, lx + 7, 8, C.glow);
+          else {
+            for (let yy = 4; yy <= 7; yy += 2) for (let xx = lx + 2; xx <= lx + 6; xx += 2) c.set(xx, yy, GY.hi); // its rows of lamps
+            c.row(8, lx + 1, lx + 7, GY.dd);
+          }
+        }
+        rr(c, x + 11, 3, x + 15, 9, BK.m, 1); // the mount
+        c.col(x + 11, 4, 8, BK.l);
+        ball(c, x + 9, 9, x + 17, 17, BK); // the round camera
+        lens(c, x + 10, 10, x + 16, 16, used);
+        nest(c, x + 19, 11);
+        c.rect(x + 21, 10, x + 22, 10, NEST.dd);
+      },
+      s(c, used) {
+        const x = c.w - 18;
+        c.rect(x + 13, 3, x + 15, 17, BK.d); // the plate on the wall
+        c.col(x + 13, 3, 17, BK.l);
+        c.rect(x + 9, 5, x + 12, 6, BK.m);
+        c.row(5, x + 9, x + 12, BK.hi);
+        c.poly([[x + 2, 6], [x + 7, 2], [x + 10, 5], [x + 5, 9]], BK.m); // a lamp, tilted down
+        c.line(x + 2, 6, x + 7, 2, BK.hi);
+        c.line(x + 3, 6, x + 7, 3, BK.l);
+        c.line(x + 3, 8, x + 5, 10, used ? BLAZE : GY.d);
+        c.line(x + 2, 7, x + 4, 9, used ? C.glow : GY.dd);
+        ball(c, x + 7, 9, x + 14, 16, BK);
+        c.oval(x + 6, 10, x + 9, 15, LENS.rim); // the lens, looking out
+        c.oval(x + 6, 11, x + 7, 14, LENS.glass);
+        c.set(x + 6, 12, used ? C.white : LENS.glint);
+        nest(c, x + 10, 11);
+      },
+      after(c, v, used) {
+        if (!used) return;
+        if (turned(v)) {
+          cone(c, c.w - 17, c.w - 13, 9, 39, 0.3, C.glow, hex('#a8a070'), -0.35);
+        } else {
+          const x = (c.w - 27) >> 1;
+          cone(c, x + 2, x + 10, 10, 39, 0.16, C.glow, hex('#a8a070'), -0.1); // two cones of light falling
+          cone(c, x + 16, x + 24, 10, 39, 0.16, C.glow, hex('#a8a070'), 0.1);
+          air(c, `${x + 1},0 ${x + 6},0 ${x + 11},0 ${x + 15},0 ${x + 20},0 ${x + 25},0 ${x},4 ${x + 26},4`, C.glow);
+        }
+      },
+    });
+  }
+
+  {
+    const TREAT = { l: hex('#b8854e'), m: hex('#96663a'), d: hex('#6a4628') };
+    const treat = (c, x, y) => {
+      c.rect(x, y, x + 2, y + 1, TREAT.m); // a treat, flying
+      c.row(y, x, x + 1, TREAT.l);
+      c.set(x + 2, y + 1, TREAT.d);
+    };
+    const body = (c, x, o) => {
+      rr(c, x + 3, o + 2, x + 17, o + 24, WH.m, 4);
+      c.row(o + 2, x + 7, x + 13, WH.hi);
+      c.col(x + 3, o + 6, o + 20, WH.l);
+      c.col(x + 4, o + 5, o + 14, WH.hi);
+      c.col(x + 16, o + 5, o + 21, WH.d);
+      c.row(o + 24, x + 7, x + 13, WH.dd);
+      c.row(o + 23, x + 5, x + 15, WH.d);
+      c.row(o + 4, x + 5, x + 15, WH.d); // the lid of the treat hopper
+    };
+    put('pet-camera-treat', {
+      res: 3,
+      w: 21,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [36, 30],
+      su: [36, 30],
+      f(c, used) {
+        const o = c.h - 27;
+        body(c, 0, o);
+        rr(c, 5, o + 6, 15, o + 14, BK.d, 3); // the dark face
+        c.row(o + 6, 8, 12, BK.l);
+        lens(c, 7, o + 7, 13, o + 13, used);
+        c.set(10, o + 16, used ? lite(BLUE) : GY.m); // a light
+        rr(c, 6, o + 18, 14, o + 21, BK.dd, 1); // the treat slot
+        c.row(o + 22, 7, 13, WH.hi);
+        c.row(o + 18, 7, 13, C.K);
+        dots(c, `5,${o + 16} 6,${o + 17} 5,${o + 18} 13,${o + 16} 14,${o + 17} 12,${o + 15}`, WH.d); // nose smears
+        dots(c, `6,${o + 16} 14,${o + 16}`, WH.dd);
+        if (!used) return;
+        c.rect(9, o + 19, 10, o + 20, TREAT.d);
+        treat(c, 24, o + 9);
+        treat(c, 30, o + 15);
+      },
+      s(c, used) {
+        const x = c.w - 21,
+          o = c.h - 27;
+        body(c, x, o);
+        c.col(x + 10, o + 5, o + 22, WH.d); // a seam
+        rr(c, x + 2, o + 7, x + 5, o + 13, BK.d, 1); // the face, turned to the left
+        c.col(x + 2, o + 8, o + 12, LENS.glass);
+        c.set(x + 2, o + 9, used ? C.white : LENS.glint);
+        c.set(x + 3, o + 16, used ? lite(BLUE) : GY.m);
+        c.rect(x + 3, o + 18, x + 5, o + 21, BK.dd); // the slot
+        c.row(o + 22, x + 4, x + 6, WH.hi);
+        if (!used) return;
+        treat(c, x - 6, o + 12);
+        treat(c, x - 12, o + 6);
+      },
+      after(c, v, used) {
+        if (!used) return;
+        const o = c.h - 27;
+        if (turned(v)) {
+          const x = c.w - 21;
+          air(c, `${x - 1},${o + 18} ${x - 2},${o + 16} ${x - 8},${o + 9} ${x - 9},${o + 8} ${x - 13},${o + 12} ${x - 14},${o + 13}`, HAZE);
+          halo(c, x + 3, o + 16, 4, 3, BLUE, SC.air, (X) => X < x + 1);
+        } else air(c, `19,${o + 17} 21,${o + 14} 22,${o + 13} 28,${o + 9} 29,${o + 10} 34,${o + 18} 34,${o + 20}`, HAZE);
+      },
+    });
+  }
+
   return done();
 };
