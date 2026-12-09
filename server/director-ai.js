@@ -202,7 +202,8 @@ function describe({ text, scene, raw, rules, names }) {
 }
 
 /** Carry out operations on a scene (already sanitised; the result is sanitised again by the caller). */
-function applyOps(scene, ops, rules) {
+function applyOps(scene, ops, rules, o = {}) {
+  const maxInv = Math.min(MAX_INV, o.maxInv || MAX_INV); // how much the hero can carry: the Director may have set less
   const refs = new Map();
   const find = (op) =>
     scene.entities.find((e) => e.id === op.id) || scene.entities.find((e) => e.id === refs.get(op.ref) || e.id === refs.get(op.id));
@@ -269,7 +270,7 @@ function applyOps(scene, ops, rules) {
           .slice(0, 3);
     } else if (op.op === 'give' && rules.modules.inventory) {
       const e = find(op);
-      if (e && e.id !== scene.heroId && scene.sheet.inv.length < MAX_INV) {
+      if (e && e.id !== scene.heroId && scene.sheet.inv.length < maxInv) {
         scene.sheet.inv.push({ id: uid(), asset: e.asset, name: '' });
         scene.entities = scene.entities.filter((x) => x !== e);
         scene.tracks = scene.tracks.filter((t) => t.id !== e.id);

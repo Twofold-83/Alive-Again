@@ -6,11 +6,15 @@ import { uid, str, fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { cleanMapScenes } from '../public/shared/save.js';
 import { cleanCloseups } from '../public/shared/closeups.js';
+import { cleanActionUi } from '../public/shared/actionui.js';
 import { randomPlace } from './bots.js';
 import { campChanged } from './campaign.js';
 import { generateAsset } from './providers.js';
 
 const aiBusy = new Set(); // codes of stories whose last "Tell Claude" is still being worked on (never saved: a restart frees them)
+
+/** How many things the hero can carry in this story: the Director sets it for an adventure (the Player's screen). */
+const bagMax = (room) => (room.rules.type === 'adventure' ? cleanActionUi(room.settings.actionUi).bag.max : undefined);
 
 function storeAsset(room, kind, name, mime, data, link) {
   if (!ASSET_MIME.test(mime)) throw fail(400, 'Unsupported image type');
@@ -49,7 +53,11 @@ export async function actClaude(room, body) {
   try {
     const out = await directorAI.interpret(directorAI.describe({ text, scene, raw: said, rules: room.rules, names: room.names }));
     room.aiCalls = (room.aiCalls || 0) + 1;
-    return { ok: true, note: str(out && out.note, 300), scene: cleanScene(directorAI.applyOps(scene, out && out.ops, room.rules), room.scene) };
+    return {
+      ok: true,
+      note: str(out && out.note, 300),
+      scene: cleanScene(directorAI.applyOps(scene, out && out.ops, room.rules, { maxInv: bagMax(room) }), room.scene),
+    };
   } finally {
     aiBusy.delete(room.code);
   }
