@@ -3,7 +3,7 @@
  * edge of its canvas. Writing is specks and scribbles, never letters. */
 module.exports = (kit) => {
   const { add, done } = require('./_kit.js')(kit);
-  const { C, hex, mix, blend, dark, lite, canvas, rnd } = kit;
+  const { C, hex, dark, lite, canvas, rnd } = kit;
 
   /* ---------- helpers ---------- */
   /** Five tones of one material: highlight, light, mid, dark, deep shadow. */
@@ -82,7 +82,8 @@ module.exports = (kit) => {
 
   /* ---------- the vial of black that moves ---------- */
   {
-    const CORK = P(C.woodPale);
+    const CORK = P(C.woodPale),
+      GLS = { hi: hex('#a8c4a0'), l: hex('#6f946c'), m: hex('#46684a'), d: hex('#2f4a36'), dd: hex('#1f3226') }; // bottle green
     const vial = (c, x, empty) => {
       c.row(2, x + 11, x + 28, GLS.l);
       c.row(3, x + 10, x + 29, GLS.m);
@@ -1094,33 +1095,29 @@ module.exports = (kit) => {
     w: 27,
     h: 15,
     f(c) {
-      const CORD = { l: hex('#5a4a40'), m: hex('#3a2e2a'), d: hex('#241c1a') };
-      path(c, [[19, 6], [21, 4], [23, 3], [24, 5], [24, 8], [22, 10], [19, 11], [16, 12], [13, 11]], CORD.m); // the cord
-      path(c, [[21, 4], [23, 3]], CORD.l);
-      path(c, [[20, 11], [17, 12]], CORD.l);
+      const CORD = { l: hex('#96705a'), m: hex('#6e4e3e'), d: hex('#4a3428') };
+      path(c, [[19, 5], [21, 3], [23, 3], [24, 5], [24, 8], [22, 10], [19, 11], [16, 12], [13, 11]], CORD.m); // the cord
+      path(c, [[21, 3], [23, 3]], CORD.l);
+      path(c, [[21, 10], [17, 12]], CORD.l);
       dots(c, '12,11 11,12 12,12', CORD.m); // its knot
       dots(c, '10,12 13,12', CORD.d);
-      c.rect(2, 4, 10, 7, BRS.m); // the pipe, bent in the middle
-      c.rect(10, 5, 17, 8, BRS.m);
-      c.row(4, 2, 10, BRS.l);
-      c.row(5, 10, 17, BRS.l);
-      c.row(5, 3, 9, BRS.hi);
-      c.row(6, 11, 15, BRS.hi);
-      c.row(7, 2, 10, BRS.d);
-      c.row(8, 10, 17, BRS.d);
-      c.row(8, 9, 11, BRS.dd); // the dent
-      c.col(10, 5, 7, BRS.d);
-      c.set(9, 4, BRS.dd);
-      c.col(2, 4, 7, BRS.l); // the mouthpiece
-      c.col(4, 4, 7, BRS.d);
-      c.rect(6, 4, 7, 5, INKY); // the slot
-      c.col(15, 5, 8, BRS.d); // a band
-      c.col(16, 5, 8, BRS.l);
-      c.rect(18, 5, 19, 8, BRS.d); // the ring for the cord
-      c.set(18, 5, BRS.l);
-      c.set(19, 6, INKY);
-      c.set(19, 7, BRS.l);
-      dots(c, '12,7 13,6 6,6', hex('#5a7a62')); // verdigris
+      c.rect(2, 5, 9, 8, BRS.m); // the pipe, bent in the middle
+      c.rect(9, 4, 17, 7, BRS.m);
+      c.row(5, 2, 9, BRS.l);
+      c.row(4, 9, 17, BRS.l);
+      c.row(6, 3, 8, BRS.hi);
+      c.row(5, 10, 16, BRS.hi);
+      c.row(8, 2, 9, BRS.dd);
+      c.row(7, 10, 17, BRS.dd);
+      c.col(9, 5, 7, BRS.d); // the kink
+      c.set(8, 8, BRS.d);
+      c.col(2, 5, 8, BRS.l); // the mouthpiece
+      c.rect(5, 5, 6, 6, INKY); // the slot
+      c.col(15, 4, 7, BRS.d); // a band
+      c.rect(18, 4, 19, 7, BRS.d); // the ring for the cord
+      c.set(18, 4, BRS.l);
+      c.set(19, 5, INKY);
+      c.set(12, 6, hex('#5a7a62')); // verdigris
     },
   });
 
@@ -1129,15 +1126,15 @@ module.exports = (kit) => {
     const EB = { hi: hex('#77758e'), l: hex('#4c4a62'), m: hex('#302e3e'), d: hex('#201e2a'), dd: hex('#14131a') };
     const king = (c) => {
       c.rect(6, 0, 7, 4, EB.m); // the cross
-      c.row(1, 5, 8, EB.m);
+      c.rect(4, 1, 9, 2, EB.m);
       c.col(6, 0, 4, EB.l);
-      c.set(5, 1, EB.hi);
-      c.set(8, 1, EB.d);
-      lathe(c, 6.5, [[5, 3.6], [6, 3.4], [7, 2.8], [8, 2.2], [9, 3.4], [10, 3.4], [11, 2], [14, 2.2], [17, 3.2], [18, 4.6], [19, 4.6], [20, 5.6], [21, 6.5], [22, 6.5]], EB);
+      c.row(1, 4, 6, EB.hi);
+      c.set(9, 2, EB.d);
+      lathe(c, 6.5, [[5, 3.5], [6, 3.5], [7, 2.5], [8, 2.5], [9, 3.5], [10, 3.5], [11, 2.5], [15, 2.5], [16, 3.5], [17, 3.5], [18, 4.5], [19, 4.5], [20, 5.5], [21, 6.5], [22, 6.5]], EB);
       c.row(5, 3, 9, EB.l);
       dots(c, '3,5 5,5 7,5 9,5', EB.hi); // the points of the crown
-      c.row(9, 4, 10, EB.d); // the collar
-      c.row(18, 3, 11, EB.d);
+      c.row(10, 3, 10, EB.d); // the collar
+      c.row(19, 2, 11, EB.d);
       c.row(22, 1, 12, EB.dd);
       dots(c, '4,12 4,13 4,14 4,15 3,20 5,6 5,7', EB.hi); // the polish
       dots(c, '8,15 9,14', EB.l); // a chip
@@ -1209,8 +1206,8 @@ module.exports = (kit) => {
           c.set(10, 13, CARD.l);
         } else {
           art(c, 6, 8, SPADE, { k: INKY });
-          art(c, 4, 4, ['.k.', 'k.k', 'kkk', 'k.k', '...', '.k.', 'kkk', '.k.'], { k: INKY }); // the corner mark
-          art(c, 14, 16, ['.k.', 'kkk', '.k.', '...', 'k.k', 'kkk', 'k.k', '.k.'], { k: INKY });
+          art(c, 4, 4, ['.k.', 'kkk', 'kkk', '.k.'], { k: INKY }); // the corner marks
+          art(c, 14, 19, ['.k.', 'kkk', 'kkk', '.k.'], { k: INKY });
         }
         blood(c);
       },
@@ -1266,6 +1263,409 @@ module.exports = (kit) => {
       },
     });
   }
+
+  /* ---------- thimble, needle and black thread ---------- */
+  add('thimble-needle', {
+    res: 3,
+    w: 27,
+    h: 18,
+    need: 'used',
+    u: [30, 21],
+    f(c, used) {
+      const b = c.h - 3,
+        y0 = b - 11,
+        THR = hex('#45415a'),
+        THL = hex('#6a6682');
+      lathe(c, 6.5, [[y0, 2.5], [y0 + 1, 3.5], [y0 + 2, 4.5], [y0 + 9, 4.5], [y0 + 10, 5.5], [y0 + 11, 5.5]], STL); // the thimble
+      c.row(y0, 5, 7, STL.l);
+      c.row(y0 + 10, 1, 12, STL.l);
+      c.row(y0 + 10, 2, 5, STL.hi);
+      c.row(y0 + 11, 1, 12, STL.d);
+      c.row(y0 + 9, 2, 11, STL.dd);
+      for (let j = 0; j < 6; j++) for (let x = 3 + (j % 2); x <= 10; x += 2) c.set(x, y0 + 2 + j, x < 6 ? STL.m : STL.dd); // the dimples
+      dots(c, `3,${y0 + 4} 3,${y0 + 6}`, STL.hi);
+      const nx = 15;
+      c.line(nx, b, nx + 4, b - 11, STL.l); // the needle
+      c.line(nx + 1, b, nx + 5, b - 11, STL.d);
+      c.set(nx, b, STL.hi);
+      c.set(nx + 4, b - 10, INKY); // its eye
+      c.set(nx + 4, b - 12, STL.l);
+      if (!used) {
+        path(c, [[20, 5], [22, 5], [24, 7], [24, 11], [22, 14], [23, 15], [24, 15]], THR); // the thread
+        dots(c, '24,8 24,9 22,5', THL);
+        return;
+      }
+      path(c, [[20, 8], [23, 8], [26, 10], [27, 13], [25, 16], [22, 17], [23, 18], [27, 18]], THR); // run out long across the floor
+      dots(c, '27,11 27,12 24,16 22,8', THL);
+    },
+  });
+
+  /* ---------- the broken spectacles ---------- */
+  {
+    const LENS = { hi: hex('#d6e4e4'), l: hex('#a9c2c6'), m: hex('#86a4aa'), d: hex('#66868e') };
+    const rim = (c, x, y, glass) => {
+      c.oval(x, y, x + 10, y + 10, BRS.m);
+      for (let j = 0; j <= 10; j++) for (let i = 0; i <= 10; i++) if (c.get(x + i, y + j) === BRS.m) c.set(x + i, y + j, i + j < 7 ? BRS.hi : i + j > 13 ? BRS.d : BRS.l);
+      c.oval(x + 1, y + 1, x + 9, y + 9, glass ? LENS.m : BRS.dd);
+      if (!glass) {
+        for (let j = 2; j <= 8; j++) for (let i = 2; i <= 8; i++) if (((i - 5) / 3.6) ** 2 + ((j - 5) / 3.6) ** 2 <= 1) c.clear(x + i, y + j); // nothing in it
+        return;
+      }
+      c.oval(x + 1, y + 1, x + 8, y + 8, LENS.l);
+      c.line(x + 3, y + 5, x + 5, y + 3, LENS.hi); // the shine
+      c.line(x + 3, y + 7, x + 7, y + 3, LENS.hi);
+      dots(c, `${x + 7},${y + 8} ${x + 8},${y + 7} ${x + 8},${y + 6}`, LENS.d);
+    };
+    add('spectacles-broken', {
+      res: 3,
+      w: 33,
+      h: 18,
+      need: 'used',
+      f(c, used) {
+        rim(c, 3, 5, !used);
+        rim(c, 19, 5, true);
+        path(c, [[14, 9], [15, 8], [17, 8], [18, 9]], BRS.l); // the bridge
+        path(c, [[14, 10], [15, 9], [17, 9], [18, 10]], BRS.d);
+        path(c, [[3, 8], [2, 7], [2, 5], [3, 4]], BRS.m); // one arm folded behind
+        path(c, [[29, 8], [30, 6], [30, 4], [29, 2]], BRS.m); // the other bent up and away
+        c.set(30, 5, BRS.hi);
+        c.set(29, 2, BRS.l);
+        path(c, [[24, 10], [22, 7], [21, 7]], WHT.hi); // the cracked glass
+        path(c, [[24, 10], [26, 7], [26, 6]], WHT.hi);
+        path(c, [[24, 10], [27, 12], [28, 12]], WHT.hi);
+        path(c, [[24, 10], [23, 13], [22, 14]], WHT.hi);
+        c.set(24, 10, INKY);
+        c.poly([[24, 11], [26, 12], [25, 14]], INKY); // a piece gone
+        if (used) {
+          c.poly([[21, 8], [23, 10], [22, 13], [20, 11]], INKY); // and more of it
+          c.poly([[25, 7], [27, 8], [28, 11], [25, 10]], INKY);
+          dots(c, '9,16 12,15 13,16', LENS.l); // the other lens, in bits on the floor
+          dots(c, '10,16', LENS.hi);
+        }
+      },
+    });
+  }
+
+  /* ---------- the glove ---------- */
+  {
+    const LEA = { h: hex('#716d82'), l: hex('#4b485e'), m: hex('#302e3e'), d: hex('#201e2a'), k: hex('#14131a'), s: hex('#57546a'), b: BRS.l, r: BLD.m, R: BLD.l, q: BLD.d };
+    add('glove-single', {
+      res: 3,
+      w: 24,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        art(c, 2, 2, [
+          '......hl..hl........',
+          '.....lmmdlmmd.hl....',
+          '..hl.lmmdlmmdlmmd...',
+          '.lmmdlmmdlmmdlmmd...',
+          '.lmmdlmmdlmmdlmmd...',
+          '.lmmdlmmdlmmdlmmd...',
+          '.lmmdhmmdhmmdlmmd...',
+          '.lmmdlmmdlmmdlmmd.hl',
+          '.lmmklmmklmmklmmdlmd',
+          '.lmmmmmmmmmmmmmmkmmd',
+          '.lmmmmmmmmmmmmmmmmmd',
+          '.lmmsmmmsmmmsmmmmmd.',
+          '.lhmsmmmsmmmsmmmmd..',
+          '.lhmsmmmsmmmsmmmd...',
+          '..lmmmmmmmmmmmmd....',
+          '..lmmmmmmmmmmmdd....',
+          '...kkkkkkkkkkkk.....',
+          '...lhmmmmbmmmmd.....',
+          '...lmmmmmmmmmmd.....',
+          '...ddddddddddd......',
+        ], LEA);
+        if (used)
+          art(c, 2, 2, [
+            '......RR..RR........',
+            '.....RrrqRrrq.RR....',
+            '..RR.rrrqrrrqRrrq...',
+            '.RrrqrqrqrrqqRrrq...',
+            '.rrrq.r...r..rqrq...',
+            '.rqrq.........r.....',
+            '..r.................',
+          ], LEA); // the fingers have been in something
+      },
+    });
+  }
+
+  /* ---------- the child's shoe ---------- */
+  {
+    const SH = { h: hex('#8a5a48'), l: hex('#6a4034'), m: hex('#4e2e28'), d: hex('#38201e'), k: hex('#1e1416'), s: hex('#5c3830'), g: BRS.hi, G: BRS.m, w: hex('#a8926c'), o: hex('#2a2024'), e: C.earth, E: hex('#7a5c44'), f: hex('#3e2c22') };
+    add('shoe-child', {
+      res: 3,
+      w: 24,
+      h: 18,
+      need: 'used',
+      u: [27, 18],
+      f(c, used) {
+        art(c, 2, 2, [
+          '..hlll..............',
+          '.lkkkkl.............',
+          '.lkkkkml............',
+          '.lmkkkmssG..........',
+          '.lmmkmmsgGsl........',
+          '.lmmmmmmssmmlll.....',
+          '.lmmmmmmmmmmmhhll...',
+          '.lmmmmmmmmmmhhhmml..',
+          '.lmmmmmmmmmmmhmmmml.',
+          '.dmmmmmmmmmmmmmmmmd.',
+          '.dddmmmmmmmmmmmmddd.',
+          'wwwwwwwwwwwwwwwwwwww',
+          'oooooooooooooooooooo',
+          'oooo..oooooooooooo..',
+        ], SH);
+        dots(c, '8,11 10,11 12,11 14,12', SH.d); // punched holes over the toe
+        if (!used) return;
+        art(c, 2, 9, [
+          '....................',
+          '..............eE....',
+          '...e.......eeEeeee..',
+          '..eEe....eeefeeeeeEe.',
+          '.eeefe..eeeeeeefeeeeeE.',
+          'eefe....efeeeeeeefeeeeee',
+        ], SH); // clogged with mud
+      },
+    });
+  }
+
+  /* ---------- the hair ribbon ---------- */
+  {
+    const RR = { hi: hex('#d2604e'), l: hex('#b3382e'), m: hex('#8f2a26'), d: hex('#6a1e1e'), dd: hex('#481418') },
+      DIRT = hex('#5c4434');
+    add('ribbon-hair', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'used',
+      u: [40, 20],
+      f(c, used) {
+        if (used) {
+          for (let x = 2; x <= 37; x++) {
+            const y = 10 + Math.round(3.4 * Math.sin((x - 2) / 4.4)),
+              up = Math.cos((x - 2) / 4.4) < 0; // undone: it lies in waves
+            c.col(x, y, y + 4, up ? RR.l : RR.d);
+            c.set(x, y, up ? RR.hi : RR.m);
+            c.set(x, y + 4, up ? RR.m : RR.dd);
+          }
+          c.clear(2, 12);
+          c.clear(3, 12);
+          c.clear(2, 11);
+          c.clear(2, 13);
+          c.clear(37, 9);
+          c.clear(36, 9);
+          c.clear(37, 8);
+          c.clear(37, 10);
+          dots(c, '8,14 9,15 17,9 18,10 18,9 26,13 27,14 30,10 12,13', DIRT);
+          dots(c, '21,8 22,9', RR.dd); // where the knot was
+          return;
+        }
+        c.poly([[10, 13], [5, 25], [9, 25], [13, 14]], RR.d); // the tails
+        c.poly([[14, 14], [17, 25], [22, 24], [16, 13]], RR.m);
+        c.col(6, 22, 25, RR.m);
+        c.clear(7, 25);
+        c.clear(19, 25);
+        c.clear(20, 25);
+        path(c, [[15, 14], [18, 24]], RR.l);
+        c.poly([[12, 10], [5, 3], [2, 5], [2, 14], [5, 16], [12, 12]], RR.m); // the loops
+        c.poly([[14, 10], [21, 3], [25, 5], [25, 14], [22, 16], [14, 12]], RR.m);
+        path(c, [[5, 3], [11, 9]], RR.hi);
+        path(c, [[4, 4], [2, 5], [2, 13]], RR.l);
+        path(c, [[21, 3], [15, 9]], RR.l);
+        path(c, [[22, 3], [25, 5]], RR.hi);
+        c.poly([[6, 8], [11, 11], [6, 13]], RR.dd); // the dark inside the folds
+        c.poly([[21, 8], [16, 11], [21, 13]], RR.dd);
+        path(c, [[3, 15], [5, 16], [11, 12]], RR.d);
+        path(c, [[25, 14], [22, 16], [15, 12]], RR.dd);
+        c.col(25, 6, 13, RR.d);
+        c.rect(11, 8, 15, 13, RR.l); // the knot
+        c.row(8, 12, 14, RR.hi);
+        c.row(13, 11, 15, RR.d);
+        c.col(15, 9, 12, RR.d);
+        c.col(13, 10, 12, RR.m);
+        dots(c, '4,10 5,11 20,6 23,11 8,20 7,22 18,20 19,21 9,6', DIRT); // dirt from where it lay
+      },
+    });
+  }
+
+  /* ---------- coffin nails ---------- */
+  {
+    const FE = { hi: hex('#9a9aa6'), l: hex('#70707c'), m: hex('#50505c'), d: hex('#383842'), dd: hex('#25252c') },
+      RUST = hex('#84482a');
+    /** A cut nail, point down: head at x, y, len long. */
+    const nail = (c, x, y, len) => {
+      c.rect(x, y, x + 7, y + 2, FE.m); // the hammered head
+      c.row(y, x + 1, x + 6, FE.hi);
+      c.row(y + 2, x, x + 7, FE.d);
+      c.set(x, y + 1, FE.l);
+      for (let j = 3; j < len; j++) {
+        const w = j < len * 0.5 ? 4 : j < len * 0.75 ? 3 : j < len - 2 ? 2 : 1,
+          x0 = x + 2 + (w < 3 ? 1 : 0);
+        c.row(y + j, x0, x0 + w - 1, FE.m);
+        c.set(x0, y + j, FE.l);
+        if (w > 1) c.set(x0 + w - 1, y + j, FE.dd);
+      }
+      dots(c, `${x + 3},${y + 6} ${x + 4},${y + 11} ${x + 3},${y + 12} ${x + 5},${y + 1}`, RUST);
+    };
+    add('nail-coffin', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'used',
+      u: [24, 24],
+      f(c, used) {
+        if (!used) {
+          tilted(c, 8, 20, (t) => nail(t, 0, 0, 20), 24, 7, 15.5); // one leaning behind
+          tilted(c, 8, 18, (t) => nail(t, 0, 0, 18), -20, 13.5, 16.5);
+          nail(c, 6, 2, 24);
+          return;
+        }
+        nail(c, 2, 2, 13); // bent over double by the claw of a hammer
+        art(c, 4, 15, [
+          'lmmd..............',
+          'lmmmd.............',
+          '.lmmmllllllll.....',
+          '.lmmmmmmmmmmmlll..',
+          '..dmmmmmmmmmmmmml.',
+          '...ddddddddddd....',
+        ], { l: FE.l, m: FE.m, d: FE.dd });
+        dots(c, '7,17 12,18 6,10 5,8', RUST);
+        dots(c, '8,17 9,17', FE.hi);
+      },
+    });
+  }
+
+  /* ---------- the servants' bell ---------- */
+  {
+    const WD = P(C.wood),
+      FE = P(C.iron);
+    const bell = (c, swing) => {
+      lathe(c, 13.5, [[2, 1.5], [3, 2.5], [6, 2.5], [7, 1.5], [8, 1.5], [9, 2.5]], WD); // the handle
+      c.row(5, 11, 16, WD.d);
+      lathe(c, 13.5, [[10, 2.5], [11, 3.5], [12, 4.5], [14, 5.5], [18, 6.5], [20, 7.5], [21, 8.5], [22, 10.5], [23, 11.5]], BRS);
+      c.row(10, 11, 16, BRS.hi); // the ferrule
+      c.row(23, 2, 25, BRS.d);
+      c.row(22, 3, 12, BRS.hi); // the lip
+      c.row(19, 6, 20, BRS.d); // a turned line
+      dots(c, '9,13 9,14 8,15 8,16 8,17 7,20', BRS.hi);
+      const x = 12 + swing;
+      c.rect(x, 24, x + 2, 25, FE.m); // the clapper
+      c.set(x, 24, FE.l);
+      c.set(x + 2, 25, FE.dd);
+    };
+    add('bell-small', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'used',
+      f(c, used) {
+        if (!used) return bell(c, 0);
+        tilted(c, 28, 28, (t) => bell(t, 5), 14, 14.5, 14);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const W = hex('#e4dfd0');
+        path(c, [[2, 7], [3, 5], [5, 3]], W); // it rings
+        path(c, [[5, 9], [6, 7]], W);
+        path(c, [[24, 2], [26, 4], [27, 6]], W);
+        path(c, [[23, 5], [24, 7]], W);
+      },
+    });
+  }
+
+  /* ---------- the hourglass ---------- */
+  {
+    const WD = P(C.woodDark, { hi: hex('#9a7252'), l: hex('#73503a') }),
+      SAND = { l: hex('#d2ba74'), m: hex('#a8904e'), d: hex('#7e6a38') },
+      DEEP = hex('#22323a');
+    add('hourglass-sand', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'used',
+      f(c, used) {
+        for (let y = 5; y <= 18; y++) {
+          const r = y <= 11 ? 0.5 + 5 * Math.sqrt((11.5 - y) / 6.5) : 0.5 + 5 * Math.sqrt((y - 11.5) / 6.5);
+          for (let x = Math.ceil(10 - r); x <= Math.floor(10 + r); x++) c.set(x, y, DEEP);
+          c.set(Math.ceil(10 - r), y, GLS.l); // the glass
+          c.set(Math.floor(10 + r), y, GLS.d);
+        }
+        dots(c, '6,6 6,7 7,8 6,16 6,17 7,15', GLS.hi);
+        if (!used) {
+          c.row(9, 9, 11, SAND.m); // the last of it
+          c.row(10, 9, 11, SAND.d);
+          c.set(10, 8, SAND.l);
+          c.col(10, 11, 14, SAND.l); // falling
+          c.row(18, 6, 14, SAND.d);
+          c.row(17, 6, 14, SAND.m);
+          c.row(16, 7, 13, SAND.m);
+          c.row(15, 9, 11, SAND.l);
+          c.row(16, 8, 10, SAND.l);
+        } else {
+          c.row(18, 6, 14, SAND.d); // all of it, run through
+          c.rect(6, 16, 14, 17, SAND.m);
+          c.row(15, 7, 13, SAND.m);
+          c.row(14, 9, 11, SAND.l);
+          c.row(15, 8, 10, SAND.l);
+          c.row(16, 7, 9, SAND.l);
+        }
+        for (const y of [2, 19]) {
+          c.rect(2, y, 18, y + 2, WD.m); // the plates
+          c.row(y, 2, 18, WD.l);
+          c.row(y + 2, 2, 18, WD.dd);
+          c.row(y, 3, 8, WD.hi);
+        }
+        for (const x of [3, 16]) {
+          c.rect(x, 5, x + 1, 18, WD.m); // the posts
+          c.col(x, 5, 18, WD.l);
+          dots(c, `${x},8 ${x + 1},8 ${x},15 ${x + 1},15`, WD.dd);
+          dots(c, `${x},11 ${x},12`, WD.hi);
+        }
+      },
+    });
+  }
+
+  /* ---------- the compass ---------- */
+  add('compass-broken', {
+    res: 3,
+    w: 24,
+    h: 21,
+    need: 'used',
+    f(c, used) {
+      const FACE = { hi: hex('#e6e0cc'), l: hex('#d2caae'), m: hex('#b8ae90'), d: hex('#948a70') };
+      ball(c, 2, 2, 21, 18, { hi: BRS.hi, l: BRS.l, m: BRS.m, d: BRS.d, dd: BRS.dd });
+      c.oval(4, 4, 19, 16, BRS.dd);
+      c.oval(5, 5, 18, 15, FACE.l);
+      c.oval(5, 5, 17, 14, FACE.hi);
+      c.oval(6, 6, 18, 15, FACE.l);
+      dots(c, '11,6 12,6 6,10 17,10 11,14 12,14', INK); // the four quarters
+      dots(c, '8,7 8,13 15,13', FADE);
+      const RED = hex('#b3342c'),
+        DARK = hex('#3a3644');
+      if (used) {
+        c.line(11, 10, 8, 7, hex('#d0a8a0')); // where it was a moment ago
+        c.line(12, 10, 15, 13, hex('#a8a498'));
+        c.line(12, 9, 15, 6, hex('#d0a8a0'));
+        c.line(11, 11, 8, 14, hex('#a8a498'));
+        c.rect(12, 10, 17, 11, RED); // the needle, going round
+        c.rect(6, 10, 11, 11, DARK);
+        c.clear(17, 11);
+        c.set(17, 11, hex('#d2caae'));
+        c.set(6, 11, hex('#d2caae'));
+      } else
+        for (const o of [0, 1]) {
+          c.line(11 + o, 10, 7 + o, 6, RED); // the needle
+          c.line(11 + o, 10, 15 + o, 14, DARK);
+        }
+      c.rect(11, 10, 12, 10, BRS.hi);
+      path(c, [[15, 5], [16, 8], [15, 10], [17, 12], [17, 14]], hex('#8a9ea2')); // the cracked glass
+      path(c, [[16, 8], [18, 8]], hex('#8a9ea2'));
+      dots(c, '19,16 18,17 20,14', BRS.dd); // and the split case
+      c.set(19, 15, INKY);
+    },
+  });
 
   return done();
 };

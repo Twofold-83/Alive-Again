@@ -592,36 +592,36 @@ module.exports = (kit) => {
       SHELL = hex('#e6dcc6'),
       HAIR = hex('#c4b094'),
       face = [
-        '......hhhh....',
-        '....hhhhhhh...',
-        '...hhhhhhhhhh.',
-        '...hhWWhhhhhhh',
-        '..hhWWWWhhhhhh',
-        '..WWWWWWWhhhh.',
-        '..WWWWWWWhh...',
-        '.WWWWWWWWh....',
-        '..WWWWWWW.....',
+        '.....hhhhh....',
+        '...hhhhhhhh...',
+        '..hhhhhhhhhhh.',
+        '..hWWWhhhhhhhh',
+        '.hWWWWWhhhhhhh',
+        '.WWWWWWWhhhhh.',
+        '.WWWWWWWhh....',
+        'WWWWWWWWh.....',
+        '.WWWWWWWh.....',
         '..WWWWWW......',
-        '...WWWWW......',
+        '.WWWWWWW......',
+        '..WWWWWW......',
         '....WWWW......',
         '....WWWW......',
         '...WWWWWW.....',
-        '..WWWWWWWWh...',
-        '.WWWWWWWWWWh..',
-        '..hWWWWWWWh...',
+        '.WWWWWWWWWW...',
+        'WWWWWWWWWWWW..',
       ];
     const cameo = (c) => {
       c.oval(0, 0, 19, 23, GOLD.m);
       twist(c, 0, 0, 19, 23, 3.2, 11, GOLD); // the rope-twist frame, gone dull
       c.oval(3, 3, 16, 20, SARD.m);
-      c.oval(4, 5, 16, 20, SARD.l);
-      c.oval(4, 4, 15, 19, SARD.m);
       over(c, 3, 3, 16, 4, SARD.d);
       over(c, 3, 5, 3, 16, SARD.d);
+      over(c, 15, 12, 16, 20, SARD.l);
+      over(c, 8, 19, 16, 20, SARD.l);
       art(c, 3, 3, face, { W: SHELL, h: HAIR });
-      dots(c, '7,8 6,9 7,11', HAIR); // eye, nostril, mouth
-      dots(c, '9,7 10,8 12,5 13,6 11,6', dark(HAIR)); // the hair's waves
-      dots(c, '7,18 9,17', HAIR);
+      dots(c, '7,8 6,13', HAIR); // eye, mouth
+      dots(c, '9,7 10,8 12,5 13,6 11,6 14,7', dark(HAIR)); // the hair's waves
+      dots(c, '7,18 9,18 11,19', HAIR);
     };
     add('cameo-brooch-oval', {
       res: 4,
@@ -672,6 +672,578 @@ module.exports = (kit) => {
           star(c, 6, 6, true);
           star(c, 19, 20);
         }
+      },
+    });
+  }
+
+  {
+    const JET = T('#7a7888', '#4c4a58', '#2c2a36', '#1c1a24', '#121018'),
+      HB = T('#b08858', '#8a6240', '#6a442e', '#4e3020', '#382014'),
+      BACK = T('#b8963a', '#9a7a34', '#7a5e28', '#5a441c', '#3e2e12');
+    /** The brooch from the front, on a canvas of 24 x 24. */
+    const jet = (c, open) => {
+      c.oval(0, 0, 23, 23, JET.m);
+      twist(c, 0, 0, 23, 23, 8, 8, { hi: JET.l, m: JET.m, d: JET.dd }); // the big facets
+      twist(c, 0, 0, 23, 23, 2.6, 14, { hi: JET.hi, m: JET.l, d: JET.d }); // a ring of small ones round the edge
+      dots(c, '6,5 7,4 5,7 9,6', JET.hi);
+      c.oval(6, 6, 17, 17, JET.dd);
+      c.oval(7, 7, 16, 16, open ? JET.d : HB.m); // the little window
+      if (open) {
+        over(c, 7, 7, 16, 9, JET.dd);
+        return;
+      }
+      for (let y = 7; y <= 16; y++)
+        for (let x = 7; x <= 16; x++)
+          if (c.get(x, y) === HB.m) c.set(x, y, [HB.l, HB.m, HB.d, HB.m][(((x < 12 ? x + y : y - x + 40) % 4) + 4) % 4]); // the plait
+      dots(c, '11,8 12,9 11,11 12,12 11,14 12,15', HB.dd);
+      dots(c, '9,8 8,9 8,10 10,8', blend(HB.l, CRY.l, 0.6)); // the glass, clouded
+      c.set(9, 9, CRY.l);
+    };
+    /** The brooch edge-on: a dark lozenge, the glass a low dome on top; y is its top row. */
+    const lozenge = (c, y) => {
+      c.poly(
+        [
+          [2, y + 5],
+          [8, y + 1],
+          [19, y + 1],
+          [25, y + 5],
+          [19, y + 9],
+          [8, y + 9],
+        ],
+        JET.m,
+      );
+      over(c, 2, y + 1, 25, y + 2, JET.l);
+      over(c, 2, y + 7, 25, y + 9, JET.dd);
+      for (let x = 5; x <= 23; x += 4) {
+        c.line(x, y + 3, x + 1, y + 5, JET.hi); // facet edges
+        c.line(x + 1, y + 5, x, y + 7, JET.d);
+      }
+      c.row(y + 5, 2, 25, JET.d);
+      dots(c, `3,${y + 4} 6,${y + 2} 7,${y + 2} 10,${y + 1} 11,${y + 1}`, JET.hi);
+      c.rect(11, y, 16, y, blend(HB.m, CRY.m, 0.5));
+      c.rect(12, y - 1, 15, y - 1, CRY.l);
+      c.set(12, y - 1, CRY.hi);
+    };
+    add('jet-mourning-brooch', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 28,
+      sh: 20,
+      u: [36, 28],
+      su: [28, 24],
+      f(c, used) {
+        const t = canvas(24, 24);
+        jet(t, used);
+        if (!used) return c.stamp(t, 2, 2);
+        c.oval(19, 4, 33, 23, BACK.m); // the back, swung open
+        c.oval(21, 6, 32, 22, BACK.d);
+        c.oval(22, 6, 32, 21, BACK.m);
+        dots(c, '30,9 31,11 31,13', BACK.l);
+        dots(c, '25,12 26,12 27,12 25,15 26,15 27,15 28,15', BACK.dd); // a scratched line or two, no words
+        c.stamp(t, 2, 2);
+        c.rect(25, 12, 26, 15, BACK.l); // the hinge
+        for (let y = 16; y >= 3; y--) {
+          const x = Math.round(14 - (16 - y) * 0.28);
+          const k = y % 3;
+          c.set(x - 1, y, [HB.l, HB.m, HB.d][k]); // the plait of hair, lifted out
+          c.set(x, y, [HB.m, HB.d, HB.l][k]);
+          c.set(x + 1, y, [HB.d, HB.l, HB.m][k]);
+        }
+        c.row(5, 10, 12, JET.dd); // tied with black thread
+        dots(c, '10,2 12,2 9,3', HB.l);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        lozenge(c, 4);
+        if (!used) {
+          c.col(6, 14, 16, BACK.m); // the pin beneath, on its posts
+          c.col(21, 14, 16, BACK.m);
+          c.row(b, 4, 23, SIL.m);
+          c.row(b, 4, 8, SIL.l);
+          c.set(23, b - 1, BACK.d);
+          return;
+        }
+        c.col(6, 14, 16, BACK.m);
+        c.row(17, 4, 17, SIL.m);
+        c.row(17, 4, 8, SIL.l);
+        c.line(21, 14, 24, b, BACK.m); // the back flap hanging open
+        c.line(22, 14, 25, b, BACK.d);
+        c.set(21, 13, BACK.l);
+        dots(c, '12,2 13,1 14,2', HB.l); // a wisp of the hair standing up
+        c.set(13, 2, HB.d);
+      },
+    });
+
+    const OXS = T('#c0c4c8', '#8e929a', '#666a74', '#464852', '#2e3038');
+    /** The spider from above, on a canvas of 28 x 28. */
+    const spider = (c, glow) => {
+      const legs = [
+        [11, 8, 7, 5, 5, glow ? 3 : 2],
+        [11, 9, 5, 8, 2, 5],
+        [11, 10, 5, 13, 2, 16],
+        [11, 11, 7, 17, 4, glow ? 23 : 25],
+      ];
+      for (const [ax, ay, kx, ky, tx, ty] of legs)
+        for (const m of [0, 1]) {
+          const X = (x) => (m ? 27 - x : x);
+          c.line(X(ax), ay, X(kx), ky, m ? OXS.m : OXS.l);
+          c.line(X(kx), ky, X(tx), ty, m ? OXS.d : OXS.m);
+          c.set(X(kx), ky, m ? OXS.l : OXS.hi); // a knee
+          c.set(X(tx), ty, OXS.dd);
+        }
+      c.oval(11, 6, 16, 12, OXS.m);
+      dots(c, '12,7 12,8 13,7', OXS.hi);
+      over(c, 15, 8, 16, 12, OXS.d);
+      dots(c, '13,5 14,5', OXS.d); // the jaws
+      dots(c, '12,6 15,6', PEARL.hi); // seed-pearl eyes
+      c.oval(9, 11, 18, 23, OXS.d); // the setting
+      c.oval(10, 12, 17, 22, glow ? GAR.l : GAR.m);
+      c.oval(11, 13, 14, 17, glow ? GAR.hi : GAR.l);
+      over(c, 15, 17, 17, 22, glow ? GAR.m : GAR.d);
+      over(c, 12, 20, 15, 22, glow ? GAR.m : GAR.d);
+      c.line(13, 12, 15, 16, glow ? GAR.l : GAR.m); // a facet
+      dots(c, '11,14 12,14', glow ? GLINT : GAR.hi);
+      dots(c, '9,13 18,13 9,20 18,20 13,23', OXS.l); // claws
+    };
+    add('spider-brooch-jewelled', {
+      res: 4,
+      w: 28,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 28,
+      sh: 20,
+      u: [32, 28],
+      su: [28, 24],
+      f(c, used) {
+        if (!used) return spider(c);
+        tilted(c, 28, 28, (t) => spider(t, true), 12, 16, 14);
+      },
+      s(c, used) {
+        const b = c.h - 3,
+          k = b - 13;
+        for (const [ax, kx, tx, m] of [
+          [11, 6, 3, 0],
+          [11, 10, 8, 0],
+          [14, 17, 19, 1],
+          [15, 22, 25, 1],
+        ]) {
+          c.line(ax, b - 6, kx, k + (kx % 2), m ? OXS.m : OXS.l); // the legs, a low arch
+          c.line(kx, k + (kx % 2), tx, b, m ? OXS.d : OXS.m);
+          c.set(kx, k + (kx % 2), OXS.hi);
+          c.set(tx, b, OXS.dd);
+        }
+        c.oval(7, b - 9, 13, b - 3, OXS.m);
+        dots(c, `8,${b - 7} 9,${b - 8} 9,${b - 7}`, OXS.hi);
+        over(c, 7, b - 4, 13, b - 3, OXS.d);
+        c.set(7, b - 6, PEARL.hi);
+        c.set(6, b - 5, OXS.d);
+        c.oval(12, b - 11, 23, b - 2, OXS.d);
+        c.oval(13, b - 10, 22, b - 3, used ? GAR.l : GAR.m);
+        c.oval(14, b - 9, 18, b - 6, used ? GAR.hi : GAR.l);
+        over(c, 19, b - 6, 22, b - 3, used ? GAR.m : GAR.d);
+        over(c, 14, b - 4, 20, b - 3, used ? GAR.m : GAR.d);
+        dots(c, `15,${b - 8} 16,${b - 8}`, used ? GLINT : GAR.hi);
+        dots(c, `12,${b - 7} 23,${b - 7} 17,${b - 11}`, OXS.l);
+      },
+      after(c, view, used) {
+        if (view === 'used') {
+          star(c, 15, 15, true);
+          dots(c, '8,17 9,22 20,24 23,18 22,13', GAR.d); // the red it throws
+        }
+        if (view === 'sideUsed') star(c, 15, c.h - 11, true);
+      },
+    });
+  }
+
+  {
+    const EN = [T('#7a94b0', '#56708e', '#3e5670', '#2c4056', '#1e2c3e'), T('#c06a5a', '#a84a40', '#8a3a34', '#642824', '#461a18'), T('#7e9e7c', '#5e8460', '#4a6a4c', '#344e38', '#223626')],
+      GEMS = [hex('#c0403a'), hex('#5a84b4'), hex('#6aa070'), hex('#9a78b4'), hex('#d8d2c2')];
+    const roundel = (c, x, y, e) => {
+      c.oval(x, y, x + 5, y + 5, GOLD.d);
+      c.oval(x + 1, y + 1, x + 4, y + 4, e.m);
+      c.set(x + 2, y + 1, e.l);
+      c.set(x + 1, y + 2, e.l);
+      c.set(x + 3, y + 4, e.d);
+      c.set(x + 4, y + 3, e.d);
+    };
+    /** The coffer's body with its beaded rim and claw feet: x from x0 to x1, the rim at y. */
+    const coffer = (c, x0, x1, y, b) => {
+      c.rect(x0 + 1, y + 2, x1 - 1, b - 2, GOLD.m);
+      c.col(x0 + 1, y + 2, b - 2, GOLD.l);
+      c.col(x1 - 1, y + 2, b - 2, GOLD.d);
+      c.row(b - 2, x0, x1, GOLD.d);
+      c.row(b - 3, x0 + 1, x1 - 1, GOLD.m);
+      for (let x = x0; x <= x1; x++) c.set(x, y, x % 2 ? GOLD.hi : GOLD.d); // a beaded rim
+      c.row(y + 1, x0, x1, GOLD.dd);
+      dots(c, `${x0 + 1},${y + 2} ${x0 + 1},${y + 3} ${x0 + 1},${y + 4} ${x1 - 2},${y + 2}`, SIL.l); // the gilt rubbed to silver
+      for (const x of [x0 + 1, x1 - 3]) {
+        c.rect(x, b - 1, x + 2, b, GOLD.m); // a claw foot
+        c.set(x + 1, b - 1, GOLD.l);
+        c.set(x, b, SIL.m);
+        c.set(x + 1, b, GOLD.dd);
+        c.set(x + 2, b, GOLD.d);
+      }
+    };
+    /** A heap of rings and loose stones in a mound. */
+    const heap = (c, x0, x1, y0, y1, seed) => {
+      const cx = (x0 + x1) / 2,
+        r = rnd(seed);
+      for (let y = y0; y <= y1; y++) {
+        const hw = ((x1 - x0) / 2) * Math.sqrt((y - y0 + 1) / (y1 - y0 + 1));
+        for (let x = Math.ceil(cx - hw); x <= Math.floor(cx + hw); x++) {
+          const v = r();
+          c.set(x, y, v < 0.3 ? GOLD.l : v < 0.55 ? GOLD.d : v < 0.65 ? GOLD.hi : v < 0.8 ? GOLD.m : GEMS[Math.floor(r() * 5)]);
+        }
+      }
+    };
+    add('jewel-casket-silver-gilt', {
+      res: 3,
+      w: 30,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [30, 33],
+      su: [27, 30],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.row(2, 5, 24, GOLD.hi); // the domed lid
+          c.row(3, 3, 26, GOLD.l);
+          c.rect(2, 4, 27, 8, GOLD.m);
+          c.row(4, 2, 27, GOLD.l);
+          c.rect(2, 7, 27, 8, GOLD.d);
+          dots(c, '6,2 7,2 8,2 9,2 12,2 13,2 3,3 4,3 2,4 2,5 18,2', SIL.l);
+          dots(c, '10,2 11,2 5,3 2,6 26,3 27,4', SIL.m);
+          for (const x of [8, 21]) {
+            c.col(x, 2, 8, GOLD.dd); // a strap
+            c.col(x + 1, 3, 8, GOLD.l);
+            c.set(x, 5, SIL.l);
+          }
+          coffer(c, 2, 27, 9, b);
+          roundel(c, 5, 12, EN[0]);
+          roundel(c, 12, 12, EN[1]);
+          roundel(c, 19, 12, EN[2]);
+          c.rect(14, 7, 15, 11, SIL.m); // the hasp
+          c.set(14, 7, SIL.hi);
+          c.row(11, 14, 15, SIL.dd);
+          return;
+        }
+        c.row(2, 5, 24, GOLD.l); // the lid up: plain silver inside
+        c.row(3, 3, 26, GOLD.m);
+        c.rect(2, 4, 27, 16, GOLD.m);
+        c.rect(4, 4, 25, 16, SIL.m);
+        c.row(3, 6, 23, SIL.d);
+        c.rect(4, 4, 25, 6, SIL.dd);
+        c.rect(4, 7, 6, 16, SIL.d);
+        c.row(7, 7, 25, SIL.d);
+        c.rect(18, 10, 24, 15, SIL.l);
+        dots(c, '9,10 10,11 15,9 13,13 20,12', SIL.d); // scratches
+        c.col(2, 4, 16, GOLD.l);
+        c.col(27, 4, 16, GOLD.d);
+        heap(c, 4, 25, 12, 18, 7);
+        c.oval(8, 11, 12, 15, GOLD.l); // a ring on top of the heap
+        c.oval(9, 12, 11, 14, GOLD.dd);
+        c.rect(9, 10, 10, 11, GEMS[1]);
+        c.rect(17, 10, 19, 12, GEMS[0]);
+        c.set(17, 10, GAR.hi);
+        dots(c, '13,11 15,10 21,12 23,14 22,13', PEARL.l); // a rope of pearls
+        dots(c, '14,11 16,10 20,11', PEARL.d);
+        coffer(c, 2, 27, 18, b);
+        roundel(c, 5, 21, EN[0]);
+        roundel(c, 12, 21, EN[1]);
+        roundel(c, 19, 21, EN[2]);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.oval(2, 2, 18, 17, GOLD.m); // the end of the lid, a half round
+          c.oval(4, 4, 16, 15, GOLD.d);
+          c.oval(5, 5, 15, 14, GOLD.m);
+          dots(c, '6,3 7,2 8,2 9,2 4,4 3,5 2,7', SIL.l);
+          dots(c, '10,2 11,2 5,3', GOLD.hi);
+          dots(c, '10,5 10,6 10,7 7,6 8,7 13,6 12,7', GOLD.l); // a chased fan
+          over(c, 16, 5, 18, 8, GOLD.d);
+          c.clearRect(2, 9, 18, 17);
+          coffer(c, 2, 18, 9, b);
+          roundel(c, 7, 12, EN[1]);
+          c.col(2, 7, 12, SIL.l); // the hasp, on the front
+          c.set(2, 13, SIL.dd);
+          return;
+        }
+        c.oval(11, 3, 24, 17, GOLD.m); // the lid thrown back
+        c.clearRect(11, 3, 17, 17);
+        c.col(18, 3, 16, SIL.d);
+        over(c, 19, 4, 20, 6, GOLD.l);
+        over(c, 22, 6, 24, 16, GOLD.d);
+        over(c, 19, 14, 24, 17, GOLD.d);
+        c.set(20, 5, SIL.l);
+        heap(c, 3, 16, 9, 15, 11);
+        c.oval(6, 7, 10, 11, GOLD.l);
+        c.oval(7, 8, 9, 10, GOLD.dd);
+        c.rect(12, 9, 13, 10, GEMS[0]);
+        dots(c, '4,13 5,12 14,12', PEARL.l);
+        coffer(c, 2, 18, 15, b);
+        roundel(c, 7, 18, EN[1]);
+        c.rect(18, 14, 19, 16, GOLD.dd); // the hinge
+      },
+      after(c, view, used) {
+        if (view === 'used') {
+          star(c, 17, 10, true);
+          dots(c, '9,10 22,13 13,14 7,16', GLINT);
+        }
+        if (view === 'sideUsed') {
+          star(c, 12, 9, true);
+          dots(c, '5,12 9,13', GLINT);
+        }
+      },
+    });
+
+    const IN = hex('#232c32'),
+      CUSH = T('#a87a52', '#8a6240', '#5a3c26', '#402818', '#2c1a10'),
+      LED = hex('#7ad66a'),
+      LEDOFF = hex('#2c4a32');
+    add('watch-winder-box', {
+      res: 3,
+      w: 24,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 18,
+      f(c, used) {
+        const b = c.h - 3;
+        c.rect(2, 2, 21, b, BLK.m);
+        c.row(2, 2, 21, BLK.hi); // the lacquer's shine along the top
+        c.row(3, 2, 21, BLK.l);
+        c.col(2, 3, b, BLK.l);
+        c.col(21, 3, b, BLK.d);
+        c.row(b, 2, 21, BLK.dd);
+        c.rect(4, 5, 19, 14, IN); // behind the glass
+        c.frame(4, 5, 19, 14, SIL.dd);
+        c.row(5, 4, 19, BLK.dd);
+        c.oval(8, 6, 15, 13, CUSH.m); // the cushion
+        c.oval(9, 6, 13, 10, CUSH.l);
+        over(c, 13, 11, 15, 13, CUSH.d);
+        if (!used) {
+          c.rect(7, 9, 16, 10, BLK.dd); // the strap, round the cushion
+          dots(c, '8,9 15,9', BLK.l);
+          c.oval(10, 8, 13, 11, SIL.l);
+          c.rect(11, 9, 12, 10, IV.hi);
+          c.set(12, 9, BLK.dd);
+          c.set(14, 9, SIL.m);
+        } else {
+          c.line(7, 12, 16, 6, BLK.dd); // mid-turn
+          c.line(7, 13, 16, 7, BLK.dd);
+          c.set(15, 7, BLK.l);
+          c.oval(10, 8, 13, 11, SIL.l);
+          c.rect(11, 9, 12, 10, IV.hi);
+          c.set(11, 10, BLK.dd);
+          c.set(13, 7, SIL.m);
+          dots(c, '6,7 7,6 17,12 16,13', blend(IN, CRY.m, 0.4)); // the blur of the turn
+        }
+        dots(c, '5,8 6,7 5,10 6,9 7,8 5,7', blend(IN, CRY.m, 0.55)); // light on the glass
+        c.set(5, 6, CRY.l);
+        c.rect(5, 16, 6, 16, SIL.m); // a switch
+        c.set(6, 16, SIL.d);
+        c.row(16, 9, 14, BLK.d);
+        c.set(18, 16, used ? LED : LEDOFF);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        c.rect(2, 2, 15, b, BLK.m);
+        c.row(2, 2, 15, BLK.hi);
+        c.row(3, 4, 15, BLK.l);
+        c.col(15, 3, b, BLK.d);
+        c.row(b, 2, 15, BLK.dd);
+        c.col(2, 3, b - 1, CRY.d); // the glass front, edge-on
+        c.col(3, 2, b, SIL.dd);
+        c.set(2, 4, CRY.l);
+        c.frame(6, 6, 13, 15, BLK.d);
+        c.line(7, 13, 11, 7, BLK.l); // a long reflection
+        c.line(8, 13, 12, 7, BLK.l);
+        dots(c, '9,14 10,13', BLK.l);
+        if (used) {
+          c.rect(2, 15, 2, 17, hex('#3e7a48'));
+          c.set(2, 16, LED);
+        }
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') dots(c, '17,16 19,16 18,15 18,17', hex('#3e7a48'));
+        else dots(c, '4,16 3,16 5,16', hex('#3e7a48'));
+      },
+    });
+
+    const GRN = T('#5a8468', '#3e6a54', '#2f5040', '#223a2e', '#162820'),
+      IRON = T('#8b8e98', '#6a6a78', '#4a4a55', '#2e2e38', '#1e1e26'),
+      DARK = hex('#1a1820');
+    /** The safe's carcass: x0..x1, top at 2, on two iron feet. */
+    const carcass = (c, x0, x1, b) => {
+      c.rect(x0, 2, x1, b - 2, GRN.m);
+      c.row(2, x0, x1, GRN.hi);
+      c.row(3, x0, x1, GRN.l);
+      c.row(4, x0, x1, GRN.dd); // under the cornice
+      c.col(x0, 5, b - 2, GRN.l);
+      c.col(x1, 3, b - 2, GRN.d);
+      c.rect(x0, b - 3, x1, b - 2, GRN.d);
+      c.rect(x0 + 1, b - 1, x0 + 5, b, IRON.d);
+      c.rect(x1 - 5, b - 1, x1 - 1, b, IRON.d);
+      c.row(b - 1, x0 + 1, x0 + 4, IRON.m);
+      dots(c, `${x0},2 ${x0 + 1},2 ${x0},3 ${x1},${b - 2} ${x1 - 1},${b - 2} ${x1},2`, IRON.d); // chipped corners
+      dots(c, `${x0 + 1},3 ${x1 - 2},${b - 2}`, C.rust);
+    };
+    const goldLine = (c, x0, y0, x1, y1) => {
+      c.frame(x0, y0, x1, y1, GOLD.d);
+      dots(c, `${x0},${y0} ${x1},${y0} ${x0},${y1} ${x1},${y1}`, GRN.m);
+      dots(c, `${x0 + 1},${y0 + 1} ${x1 - 1},${y0 + 1} ${x0 + 1},${y1 - 1} ${x1 - 1},${y1 - 1}`, GOLD.m);
+      dots(c, `${x0 + 3},${y0} ${x0 + 4},${y0} ${x0},${y0 + 4}`, GOLD.l);
+    };
+    const dial = (c, x, y) => {
+      c.oval(x - 1, y - 1, x + 6, y + 6, BR.dd);
+      c.oval(x, y, x + 5, y + 5, BR.m);
+      dots(c, `${x + 1},${y + 1} ${x + 2},${y} ${x + 1},${y + 2}`, BR.hi);
+      c.rect(x + 2, y + 2, x + 3, y + 3, BR.d);
+      c.set(x + 2, y + 2, BR.l);
+      dots(c, `${x + 4},${y + 4} ${x + 5},${y + 3}`, BR.d);
+    };
+    const pearls = (c, pts) => pts.forEach(([x, y], i) => c.set(x, y, i % 2 ? PEARL.d : PEARL.l));
+    add('jewel-safe-green-iron', {
+      res: 3,
+      w: 30,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 27,
+      u: [48, 36],
+      su: [42, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          carcass(c, 2, 27, b);
+          c.frame(4, 6, 25, 29, GRN.dd); // the door
+          c.row(7, 5, 24, GRN.l);
+          c.col(5, 7, 28, GRN.l);
+          goldLine(c, 7, 9, 22, 26);
+          dial(c, 12, 11);
+          c.oval(11, 19, 15, 23, BR.dd); // the handle
+          c.oval(12, 20, 14, 22, BR.m);
+          c.rect(14, 20, 20, 21, BR.m);
+          c.row(20, 14, 20, BR.l);
+          c.set(20, 21, BR.d);
+          c.set(12, 20, BR.hi);
+          for (const y of [9, 24]) {
+            c.rect(3, y, 4, y + 2, IRON.m); // a hinge
+            c.set(3, y, IRON.l);
+            c.set(4, y + 2, IRON.d);
+          }
+          dots(c, '9,28 18,7 23,27', GRN.d);
+          return;
+        }
+        carcass(c, 20, 45, b);
+        c.rect(23, 6, 42, 28, DARK); // the inside
+        c.frame(22, 5, 43, 29, GRN.dd);
+        for (const y of [13, 21]) {
+          c.row(y, 23, 42, PL.l); // a velvet shelf
+          c.row(y + 1, 23, 42, PL.d);
+        }
+        c.row(28, 23, 42, PL.d);
+        c.oval(25, 8, 30, 14, OX.m); // a ring box
+        c.rect(25, 11, 30, 12, OX.d);
+        c.row(10, 25, 30, GOLD.m);
+        dots(c, '26,9 27,8', OX.l);
+        c.rect(33, 10, 40, 12, NV.m); // a flat case
+        c.row(10, 33, 40, NV.l);
+        c.set(36, 11, BR.l);
+        c.rect(34, 16, 40, 20, WAL.m); // a little coffer
+        c.row(16, 34, 40, WAL.l);
+        c.row(18, 34, 40, WAL.dd);
+        c.set(37, 19, BR.l);
+        c.set(34, 16, BR.m);
+        c.set(40, 16, BR.m);
+        c.poly(
+          [
+            [35, 27],
+            [36, 24],
+            [39, 24],
+            [41, 27],
+          ],
+          hex('#8a6a48'),
+        ); // a purse of coin
+        c.row(24, 37, 38, hex('#5a4630'));
+        dots(c, '36,25 37,26', hex('#a88a62'));
+        dots(c, '37,23 38,23', GOLD.l);
+        pearls(c, [
+          [24, 20],
+          [25, 20],
+          [26, 20],
+          [27, 20],
+          [28, 20],
+          [29, 20],
+          [30, 20],
+          [31, 21],
+          [31, 22],
+          [31, 23],
+          [31, 24],
+          [31, 25],
+          [30, 26],
+          [29, 27],
+          [28, 27],
+        ]); // a loose string of pearls
+        c.rect(2, 4, 19, 30, GRN.d); // the door, swung wide: its back
+        c.row(4, 2, 19, GRN.m);
+        c.col(2, 4, 30, GRN.m);
+        c.rect(2, 29, 19, 30, GRN.dd);
+        c.frame(4, 7, 17, 27, GRN.dd);
+        c.rect(7, 12, 14, 22, IRON.m); // the lock case
+        c.row(12, 7, 14, IRON.l);
+        c.col(14, 13, 22, IRON.d);
+        c.row(22, 7, 14, IRON.d);
+        dots(c, '8,13 13,13 8,21 13,21', IRON.hi); // rivets
+        c.oval(9, 15, 12, 18, IRON.d);
+        c.set(10, 16, BR.m);
+        for (const y of [14, 20]) {
+          c.row(y, 2, 7, IRON.l); // the bolts
+          c.set(2, y, IRON.hi);
+        }
+        for (const y of [8, 24]) c.rect(19, y, 20, y + 2, IRON.m);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          carcass(c, 2, 24, b);
+          c.col(3, 5, b - 4, GRN.dd); // the door's edge
+          goldLine(c, 7, 8, 20, 27);
+          dots(c, '11,14 12,15 16,22 10,23', GRN.l);
+          dots(c, '14,12 15,19', GRN.d);
+          return;
+        }
+        c.rect(2, 5, 15, 29, GRN.m); // the door standing out
+        c.row(5, 2, 15, GRN.l);
+        c.col(2, 5, 29, GRN.l);
+        c.rect(2, 28, 15, 29, GRN.d);
+        goldLine(c, 4, 7, 13, 26);
+        dial(c, 6, 10);
+        c.rect(7, 19, 11, 20, BR.m);
+        c.row(19, 7, 11, BR.l);
+        carcass(c, 16, 38, b);
+        c.rect(16, 5, 17, b - 4, DARK); // the open mouth
+        goldLine(c, 21, 8, 34, 27);
+        pearls(c, [
+          [17, 17],
+          [16, 17],
+          [15, 18],
+          [14, 19],
+          [14, 20],
+          [14, 21],
+          [14, 22],
+          [14, 23],
+          [15, 24],
+          [15, 25],
+        ]); // a pearl strand dangling
+        c.row(16, 16, 17, PL.l);
+      },
+      after(c, view) {
+        if (view === 'used') star(c, 31, 23);
+        if (view === 'sideUsed') star(c, 14, 21);
       },
     });
   }
