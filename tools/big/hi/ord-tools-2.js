@@ -1378,10 +1378,11 @@ module.exports = (kit) => {
       }
     };
     const hawk = (c, cx, py, half) => {
-      c.row(py - 1, cx - half + 1, cx + half - 1, ST.hi); // the plate, seen a little from above
+      c.row(py - 1, cx - half, cx + half, ST.hi); // the square plate, edge-on
       c.row(py, cx - half, cx + half, ST.l);
       c.row(py + 1, cx - half, cx + half, ST.d);
       dots(c, `${cx - half + 2},${py} ${cx + half - 3},${py - 1} ${cx + 4},${py}`, ST.m);
+      dots(c, `${cx + half - 1},${py - 1} ${cx + half - 4},${py - 1} ${cx + 3},${py - 1}`, PLA.l); // smears
       lathe(c, cx, [[py + 3, 1.5], [py + 4, 2], [py + 8, 2], [py + 9, 1.5], [py + 10, 2]], BEECH);
       c.rect(cx - 2, py + 2, cx + 2, py + 2, RUBBER.l);
       c.set(cx + 2, py + 2, RUBBER.dd);
@@ -1410,18 +1411,18 @@ module.exports = (kit) => {
       f(c, used) {
         if (!used) {
           hawk(c, 11, 8, 9);
-          mound(c, 7, 16, 7, 3);
+          mound(c, 5, 12, 7, 3);
           return float(c, 21, 18);
         }
         hawk(c, 12, 17, 10);
-        mound(c, 4, 14, 16, 4.5, 5);
+        mound(c, 4, 12, 16, 4, 5);
         dots(c, '17,17 19,17 20,17 22,17', PLA.m);
         tilted(c, 12, 9, (t) => float(t, 1, 7), 35, 20, 10);
       },
       s(c, used) {
         if (!used) {
           hawk(c, 10, 8, 8);
-          mound(c, 5, 13, 7, 3, 4);
+          mound(c, 6, 13, 7, 3, 4);
           c.rect(14, 16, 18, 18, PINE.m); // the float, end-on
           c.row(16, 14, 18, PINE.l);
           c.row(18, 14, 18, PLA.l);
@@ -1893,6 +1894,620 @@ module.exports = (kit) => {
           spray(c, 13, 13, -0.2, 1, 8, 24, 5, HOT, 0.5);
           dots(c, '13,12 12,13', HOT[0]);
         });
+      },
+    });
+  }
+
+  /* ---------- the garden, and the box it all goes in ---------- */
+  {
+    const RED = T('#d87060', '#b84034', '#962a22', '#6e1c1a', '#4a1212'),
+      LEAF = T('#8aa468', '#6a8650', '#4f6b3c', '#3a5030', '#283a24'),
+      ROSE = T('#d06a7c', '#a8405a', '#802a40', '#5c1a2e', '#3e101e'),
+      STRAW = T('#ecd890', '#d4bc6a', '#b89e4e', '#8c7636', '#5e5024'),
+      WET = [hex('#e8f2f2'), C.glassLight, C.glass],
+      VERD = hex('#5a9a8a'),
+      SOIL = T('#9a7a58', '#7c5e44', '#604632', '#463224', '#30221a');
+    /** Secateurs lying flat, the bolt on px, py; open: 0 shut, 1 wide. */
+    const secateurs = (c, px, py, o) => {
+      bar(c, px + 1, py - 3, px + 12, py - 5 - 3 * o, 3, RED); // the handles
+      bar(c, px + 1, py + 1, px + 12, py + 3 + 3 * o, 3, RED);
+      dots(c, `${px + 6},${py - 3 - o} ${px + 9},${py + 5 + 2 * o}`, RED.dd);
+      dots(c, `${px + 12},${py - 5 - 3 * o} ${px + 12},${py + 3 + 3 * o}`, RED.hi);
+      for (let x = px + 2; x <= px + 6 + o; x++) c.set(x, py + ((x - px) % 2 ? 0 : -1) + (o && x > px + 3 ? (x % 2 ? -1 : 1) : 0), x % 2 ? ST.l : ST.dd); // the spring
+      bar(c, px - 6, py + 1 + 3 * o, px, py + 1, 2, { l: ST.d, d: IR.d }); // the hook
+      c.set(px - 7, py + 3 * o, ST.d);
+      bar(c, px - 7, py - 1 - 3 * o, px, py - 2, 2, ST); // the blade
+      c.row(py - 3 - o, px - 4, px - 1, ST.l);
+      c.row(py - 2 - o * 2, px - 5, px - 2, ST.hi);
+      dots(c, `${px - 3},${py - 1 - o} ${px - 5},${py - 1 - o * 2}`, hex('#6a7048')); // sap
+      rrect(c, px - 1, py - 2, px + 1, py + 1, ST.m); // the bolt
+      c.set(px, py - 1, ST.hi);
+      c.set(px, py, IR.dd);
+    };
+    const rose = (c, x, y) => {
+      ball(c, x, y, 3, ROSE);
+      dots(c, `${x - 1},${y - 1} ${x},${y - 2}`, ROSE.hi);
+      dots(c, `${x},${y} ${x + 1},${y - 1} ${x - 1},${y + 1} ${x + 1},${y + 1}`, ROSE.dd);
+    };
+    const leaf = (c, x, y, d) => {
+      c.rect(x, y, x + 2 * d, y, LEAF.m);
+      c.set(x + d, y - 1, LEAF.l);
+      c.set(x + d, y + 1, LEAF.d);
+    };
+    thing('bypass-secateurs', {
+      res: 3,
+      w: 24,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 15,
+      sh: 9,
+      u: [33, 36],
+      su: [21, 36],
+      f(c, used) {
+        if (!used) return secateurs(c, 9, 7, 0);
+        bar(c, 10, 21, 10, 33, 2, LEAF); // the stem left standing
+        leaf(c, 12, 27, 1);
+        leaf(c, 9, 30, -1);
+        dots(c, '9,24 12,31', LEAF.dd); // thorns
+        c.row(20, 10, 11, LEAF.hi);
+        bar(c, 5, 6, 8, 15, 2, LEAF); // the cut end, falling
+        leaf(c, 4, 11, -1);
+        rose(c, 5, 5);
+        dots(c, '4,8 6,8', LEAF.d);
+        secateurs(c, 17, 18, 1);
+        late(c, () => dots(c, '3,13 2,15 11,12 12,10', C.ghost));
+      },
+      s(c, used) {
+        if (!used) {
+          c.rect(2, 4, 6, 5, ST.m); // the blades, edge-on
+          c.row(4, 2, 6, ST.hi);
+          c.row(5, 3, 6, ST.d);
+          c.rect(6, 3, 7, 6, ST.m);
+          c.set(6, 3, ST.hi);
+          c.set(7, 6, IR.d);
+          c.rect(8, 3, 12, 5, RED.m); // the handles, one on the other
+          c.row(3, 8, 12, RED.l);
+          c.row(5, 8, 12, RED.dd);
+          c.set(12, 4, RED.d);
+          c.set(9, 3, RED.hi);
+          return;
+        }
+        bar(c, 9, 21, 9, 33, 2, LEAF);
+        leaf(c, 11, 27, 1);
+        leaf(c, 8, 30, -1);
+        c.row(20, 9, 10, LEAF.hi);
+        bar(c, 6, 7, 8, 15, 2, LEAF);
+        rose(c, 6, 5);
+        c.rect(7, 17, 12, 19, ST.m); // the blades round the stem
+        c.row(17, 7, 12, ST.hi);
+        c.row(19, 7, 12, ST.d);
+        c.set(10, 18, IR.dd);
+        ball(c, 14, 15, 2, RED); // the two handles, end-on
+        ball(c, 14, 22, 2, RED);
+        c.col(14, 17, 20, ST.d);
+        dots(c, '13,14 13,21', RED.hi);
+        late(c, () => dots(c, '3,12 2,14 11,10', C.ghost));
+      },
+    });
+
+    const sickle = (c, cx, cy, R) => {
+      for (let i = 0; i <= 260; i++) {
+        const a = (i / 260) * 3.6,
+          t = 3.4 - 2.5 * (i / 260);
+        for (let k = 0; k <= t * 2; k++) {
+          const r = R - k / 2;
+          c.set(cx + r * Math.cos(a), cy - r * Math.sin(a), k < 2 ? IR.l : k / 2 > t - 0.9 ? (Math.floor(i / 7) % 2 ? ST.l : IR.dd) : IR.m); // the back, the flat, the toothed edge
+        }
+      }
+      dots(c, `${cx + R - 3},${cy - 5} ${cx - 2},${cy - R + 1} ${cx - R + 2},${cy - 2}`, C.rust);
+      lathe(c, cx + R - 1, [[cy + 1, 1.5], [cy + 2, 1.5], [cy + 3, 2], [cy + 7, 2], [cy + 8, 1.5], [cy + 9, 2]], OAK); // the handle
+      c.row(cy + 1, cx + R - 2, cx + R, BR.l);
+      c.col(cx + R - 2, cy + 3, cy + 7, OAK.hi);
+    };
+    const stalk = (c, x0, y0, x1, y1) => {
+      bar(c, x0, y0, x1, y1, 2, STRAW);
+      c.rect(x0 - 1, y0 - 5, x0 + 2, y0, STRAW.l); // the ear
+      c.col(x0 - 1, y0 - 5, y0, STRAW.hi);
+      dots(c, `${x0},${y0 - 4} ${x0 + 1},${y0 - 2} ${x0},${y0} ${x0 + 2},${y0 - 5} ${x0 + 2},${y0 - 1}`, STRAW.d);
+      dots(c, `${x0 - 1},${y0 - 7} ${x0 + 2},${y0 - 7} ${x0},${y0 - 6} ${x0 + 1},${y0 - 6}`, STRAW.m); // the awns
+    };
+    thing('sickle-crescent', {
+      res: 3,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [48, 45],
+      su: [30, 42],
+      f(c, used) {
+        if (!used) return sickle(c, 11, 12, 9);
+        for (const x of [4, 9, 14]) stalk(c, x, 10 + (x % 3), x + 1, 42); // the standing wheat
+        for (const x of [22, 27]) c.rect(x, 37, x + 1, 42, STRAW.d); // stubble
+        stalk(c, 8, 20, 20, 30); // the cut stalks, falling
+        stalk(c, 15, 12, 25, 28);
+        sickle(c, 30, 32, 9);
+        late(c, () => dots(c, '22,24 20,22 28,20 30,18', STRAW.l));
+      },
+      s(c, used) {
+        if (!used) {
+          c.col(6, 2, 12, IR.l); // the blade, edge-on
+          c.col(5, 3, 12, IR.dd);
+          c.set(6, 2, ST.hi);
+          dots(c, '6,6 6,10', C.rust);
+          lathe(c, 6, [[13, 1.5], [14, 1.5], [15, 2], [19, 2], [20, 1.5], [21, 2]], OAK);
+          c.row(13, 5, 7, BR.l);
+          c.col(5, 15, 19, OAK.hi);
+          return;
+        }
+        for (const x of [4, 22]) stalk(c, x, 9, x, 39);
+        for (const x of [10, 17]) c.rect(x, 34, x + 1, 39, STRAW.d);
+        stalk(c, 6, 16, 11, 30);
+        stalk(c, 23, 20, 18, 31);
+        c.col(14, 18, 30, IR.l);
+        c.col(13, 19, 30, IR.dd);
+        c.set(14, 18, ST.hi);
+        lathe(c, 14, [[31, 1.5], [32, 1.5], [33, 2], [37, 2], [38, 1.5], [39, 2]], OAK);
+        c.row(31, 13, 15, BR.l);
+        c.col(13, 33, 37, OAK.hi);
+      },
+    });
+
+    const LEATHER = T('#8a6444', '#6e4c34', '#543828', '#3c281e', '#281a14');
+    /** The tank from the front on ox, oy: straps, hoops, the cap. */
+    const tank = (c, ox, oy) => {
+      lathe(c, ox + 10.5, [[oy + 5, 3], [oy + 6, 5.5], [oy + 8, 7.5], [oy + 10, 8], [oy + 28, 8], [oy + 30, 7.5]], COPPER);
+      c.col(ox + 5, oy + 12, oy + 24, COPPER.hi);
+      c.rect(ox + 8, oy + 2, ox + 13, oy + 4, BR.m); // the cap
+      c.row(oy + 2, ox + 9, ox + 12, BR.hi);
+      c.row(oy + 4, ox + 8, ox + 13, BR.dd);
+      for (const y of [oy + 11, oy + 26]) {
+        c.row(y, ox + 3, ox + 18, BR.l); // the hoops
+        c.row(y + 1, ox + 3, ox + 18, BR.dd);
+      }
+      dots(c, `${ox + 4},${oy + 13} ${ox + 9},${oy + 10} ${ox + 16},${oy + 25} ${ox + 11},${oy + 28} ${ox + 17},${oy + 13}`, VERD);
+      c.rect(ox + 10, oy + 17, ox + 12, oy + 19, COPPER.dd); // a dent
+      c.row(oy + 20, ox + 10, ox + 12, COPPER.hi);
+      dots(c, `${ox + 9},${oy + 22} ${ox + 16},${oy + 16} ${ox + 4},${oy + 22}`, COPPER.dd);
+      for (const x of [ox + 6, ox + 14]) {
+        c.rect(x, oy + 8, x + 1, oy + 29, LEATHER.m); // the straps
+        c.col(x, oy + 8, oy + 29, LEATHER.l);
+        c.rect(x, oy + 15, x + 1, oy + 16, BR.l);
+        c.set(x + 1, oy + 16, BR.dd);
+        dots(c, `${x + 1},${oy + 21} ${x},${oy + 24}`, LEATHER.dd);
+      }
+    };
+    const tankSide = (c, ox, oy) => {
+      lathe(c, ox + 10, [[oy + 5, 2], [oy + 6, 3.5], [oy + 8, 4.5], [oy + 10, 5], [oy + 28, 5], [oy + 30, 4.5]], COPPER);
+      c.col(ox + 7, oy + 12, oy + 24, COPPER.hi);
+      c.rect(ox + 8, oy + 2, ox + 12, oy + 4, BR.m);
+      c.row(oy + 2, ox + 9, ox + 11, BR.hi);
+      c.row(oy + 4, ox + 8, ox + 12, BR.dd);
+      for (const y of [oy + 11, oy + 26]) {
+        c.row(y, ox + 5, ox + 15, BR.l);
+        c.row(y + 1, ox + 5, ox + 15, BR.dd);
+      }
+      dots(c, `${ox + 6},${oy + 13} ${ox + 13},${oy + 25} ${ox + 9},${oy + 28}`, VERD);
+      dots(c, `${ox + 11},${oy + 18} ${ox + 12},${oy + 19} ${ox + 9},${oy + 22}`, COPPER.dd);
+      c.col(ox + 2, oy + 12, oy + 23, LEATHER.m); // a strap, standing off the back
+      c.col(ox + 3, oy + 12, oy + 23, LEATHER.dd);
+      dots(c, `${ox + 3},${oy + 10} ${ox + 3},${oy + 11} ${ox + 4},${oy + 9} ${ox + 3},${oy + 24} ${ox + 4},${oy + 25}`, LEATHER.m);
+      c.rect(ox + 2, oy + 16, ox + 3, oy + 17, BR.l);
+      bar(c, ox + 17, oy + 7, ox + 15, oy + 20, 1, { m: IR.l }); // the pump lever
+      c.rect(ox + 16, oy + 3, ox + 18, oy + 7, OAK.m);
+      c.col(ox + 16, oy + 3, oy + 7, OAK.hi);
+      c.rect(ox + 15, oy + 20, ox + 16, oy + 21, IR.m);
+    };
+    const mist = (c, x, y, seed) => {
+      spray(c, x, y, -1, -0.1, 12, 60, seed, WET, 0.9);
+      spray(c, x, y, -1, 0.25, 8, 20, seed + 3, WET, 0.6);
+    };
+    thing('knapsack-sprayer-brass', {
+      res: 3,
+      w: 27,
+      h: 33,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [51, 36],
+      su: [42, 33],
+      f(c, used) {
+        if (!used) {
+          tank(c, 0, 0);
+          c.rect(21, 4, 22, 26, BR.m); // the lance, hooked on the side
+          c.col(21, 4, 26, BR.l);
+          c.rect(20, 2, 23, 3, BR.m);
+          c.row(2, 20, 23, BR.hi);
+          c.rect(20, 20, 23, 21, BR.d);
+          c.rect(19, 9, 20, 10, BR.l); // the hook
+          dots(c, '19,28 20,29 21,29 22,28 22,27', RUBBER.l); // the hose
+          c.set(21, 12, VERD);
+          return;
+        }
+        tank(c, 24, 3);
+        bar(c, 15, 8, 27, 20, 2, BR); // the lance held out
+        c.rect(13, 6, 15, 8, BR.l);
+        c.set(13, 6, BR.hi);
+        c.rect(24, 17, 26, 19, BR.d);
+        dots(c, '27,22 26,24 26,26 27,28 28,30', RUBBER.l);
+        late(c, () => mist(c, 12, 6, 3));
+      },
+      s(c, used) {
+        if (!used) return tankSide(c, 0, 0);
+        tankSide(c, 21, 0);
+        bar(c, 14, 10, 26, 19, 2, BR);
+        c.rect(12, 8, 14, 10, BR.l);
+        c.set(12, 8, BR.hi);
+        dots(c, '26,21 25,23 25,25 26,27', RUBBER.l);
+        late(c, () => mist(c, 11, 8, 6));
+      },
+    });
+
+    const HOSE = T('#a8c080', '#86a060', '#6a8448', '#4e6434', '#364824'),
+      FRM = T('#7a9a7a', '#5c7c5e', '#456048', '#324836', '#223226');
+    const wheel = (c, x, y) => {
+      ball(c, x, y, 3.5, RUBBER);
+      ball(c, x, y, 1.3, ST);
+    };
+    const reelFront = (c, ox, rmin) => {
+      const cx = ox + 17.5,
+        cy = 17;
+      c.rect(ox + 8, 2, ox + 27, 3, FRM.m); // the handle
+      c.row(2, ox + 8, ox + 27, FRM.l);
+      c.rect(ox + 8, 4, ox + 9, 9, FRM.m);
+      c.rect(ox + 26, 4, ox + 27, 9, FRM.d);
+      c.rect(ox + 13, 2, ox + 22, 3, RUBBER.m);
+      c.row(2, ox + 13, ox + 22, RUBBER.hi);
+      c.rect(ox + 16, 29, ox + 19, 33, FRM.d); // the foot
+      wheel(c, ox + 7.5, 30);
+      wheel(c, ox + 27.5, 30);
+      ball(c, cx, cy, 12, FRM, true); // the reel
+      for (let r = 10.5; r >= rmin; r -= 1.5) {
+        ball(c, cx, cy, r, HOSE);
+        ringOn(c, cx, cy, r - 1, r - 1, HOSE.dd);
+      }
+      ball(c, cx, cy, rmin - 1.5, FRM, true);
+      for (const a of [0.3, 2.4, 4.5]) c.line(cx, cy, cx + Math.cos(a) * (rmin - 2.5), cy + Math.sin(a) * (rmin - 2.5), FRM.l);
+      dots(c, `${ox + 10},13 ${ox + 12},24 ${ox + 24},22 ${ox + 21},9 ${ox + 15},26`, HOSE.dd); // cracks
+      dots(c, `${ox + 11},10 ${ox + 26},14`, FRM.dd);
+      c.line(cx, cy, cx + 5, cy - 5, ST.l); // the crank
+      c.line(cx + 1, cy, cx + 6, cy - 5, ST.d);
+      c.rect(ox + 22, 10, ox + 23, 11, RUBBER.m);
+      c.set(ox + 22, 10, RUBBER.hi);
+      ball(c, cx, cy, 1.3, ST);
+    };
+    const reelSide = (c, ox, loose) => {
+      c.rect(ox + 5, 2, ox + 24, 3, FRM.m);
+      c.row(2, ox + 5, ox + 24, FRM.l);
+      c.rect(ox + 5, 4, ox + 6, 27, FRM.m);
+      c.col(ox + 5, 4, 27, FRM.l);
+      c.rect(ox + 23, 4, ox + 24, 27, FRM.d);
+      c.rect(ox + 10, 2, ox + 19, 3, RUBBER.m);
+      c.row(2, ox + 10, ox + 19, RUBBER.hi);
+      c.row(30, ox + 7, ox + 22, ST.d); // the axle
+      c.rect(ox + 4, 27, ox + 6, 33, RUBBER.m);
+      c.col(ox + 4, 28, 32, RUBBER.hi);
+      c.rect(ox + 23, 27, ox + 25, 33, RUBBER.m);
+      c.col(ox + 25, 28, 32, RUBBER.dd);
+      c.rect(ox + 8, 5, ox + 9, 29, FRM.m); // the two cheeks
+      c.col(ox + 8, 5, 29, FRM.l);
+      c.rect(ox + 20, 5, ox + 21, 29, FRM.d);
+      const k = loose ? 3 : 0;
+      c.rect(ox + 10, 13, ox + 19, 21, FRM.dd);
+      for (let x = ox + 10; x <= ox + 19; x++) {
+        const odd = (x - ox) % 2;
+        c.col(x, 7 + k + odd, 27 - k - odd, odd ? HOSE.dd : HOSE.m); // turn after turn of hose
+        if (!odd) {
+          c.col(x, 7 + k, 12 + k, HOSE.l);
+          c.col(x, 23 - k, 27 - k, HOSE.d);
+          c.set(x, 8 + k, HOSE.hi);
+        }
+      }
+      dots(c, `${ox + 12},16 ${ox + 16},20 ${ox + 14},11 ${ox + 18},23`, HOSE.dd);
+      c.row(17, ox + 22, ox + 26, ST.l); // the crank
+      c.rect(ox + 26, 14, ox + 27, 17, RUBBER.m);
+      c.set(ox + 26, 14, RUBBER.hi);
+    };
+    /** A hose along the ground through the points, a brass nozzle on its first one. */
+    const hoseOut = (c, pts) => {
+      for (let i = 0; i < pts.length - 1; i++) bar(c, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 2, HOSE);
+      const [x, y] = pts[0];
+      c.rect(x - 3, y, x, y + 1, BR.m);
+      c.row(y, x - 3, x, BR.hi);
+      c.set(x - 3, y - 1, BR.l);
+    };
+    thing('hose-reel-cart', {
+      res: 3,
+      w: 36,
+      h: 36,
+      need: 'side used sideUsed',
+      sw: 30,
+      u: [72, 36],
+      su: [54, 36],
+      f(c, used) {
+        if (!used) {
+          reelFront(c, 0, 6);
+          c.col(5, 20, 27, HOSE.m); // the loose end and its nozzle
+          c.col(4, 21, 27, HOSE.l);
+          c.rect(4, 28, 5, 30, BR.m);
+          c.set(4, 28, BR.hi);
+          return;
+        }
+        reelFront(c, 36, 9);
+        hoseOut(c, [[19, 29], [26, 31], [33, 30], [40, 32], [45, 28]]);
+        dots(c, '24,30 31,31 38,31', HOSE.dd);
+        late(c, () => {
+          spray(c, 15, 29, -1, -0.75, 14, 46, 4, WET, 0.35);
+          dots(c, '3,31 5,32 2,33 7,33 9,31', WET[1]);
+        });
+      },
+      s(c, used) {
+        if (!used) return reelSide(c, 0, false);
+        reelSide(c, 24, true);
+        hoseOut(c, [[14, 30], [20, 32], [27, 31], [34, 28], [36, 24]]);
+        dots(c, '19,31 26,32', HOSE.dd);
+        late(c, () => {
+          spray(c, 10, 30, -1, -0.8, 9, 26, 8, WET, 0.4);
+          dots(c, '3,32 5,33 7,32', WET[1]);
+        });
+      },
+    });
+
+    const MESH = hex('#463e34');
+    const riddle = (c, ox, oy, stones) => {
+      c.oval(ox + 2, oy + 5, ox + 27, oy + 15, BEECH.m); // the bentwood hoop
+      for (let y = oy + 9; y <= oy + 15; y++)
+        for (let x = ox + 2; x <= ox + 27; x++) if (c.get(x, y)) c.set(x, y, x < ox + 9 ? BEECH.l : x > ox + 21 ? BEECH.dd : y > oy + 13 ? BEECH.d : BEECH.m);
+      c.oval(ox + 2, oy + 2, ox + 27, oy + 12, BEECH.l);
+      ringOn(c, ox + 14.5, oy + 7, 12.5, 5, BEECH.hi, 0.5, 0.74);
+      ringOn(c, ox + 14.5, oy + 7.5, 12.5, 5, BEECH.d, 0.02, 0.2);
+      c.oval(ox + 4, oy + 3, ox + 25, oy + 11, MESH);
+      for (let y = oy + 3; y <= oy + 11; y++)
+        for (let x = ox + 4; x <= ox + 25; x++) {
+          if (c.get(x, y) !== MESH) continue;
+          const v = (x - ox) % 3 === 0,
+            h = (y - oy) % 2 === 1 && y > oy + 4;
+          if (y <= oy + 4) c.set(x, y, BEECH.dd); // the far side of the hoop, inside
+          else if (v || h) c.set(x, y, v && h ? ST.l : ST.d);
+        }
+      dots(c, `${ox + 7},${oy + 8} ${ox + 8},${oy + 10} ${ox + 20},${oy + 10} ${ox + 22},${oy + 8} ${ox + 14},${oy + 10}`, SOIL.m); // soil caught in it
+      c.col(ox + 20, oy + 11, oy + 14, BEECH.dd); // the split
+      c.set(ox + 21, oy + 11, BEECH.dd);
+      c.col(ox + 9, oy + 12, oy + 14, BEECH.d);
+      dots(c, `${ox + 8},${oy + 13} ${ox + 11},${oy + 13}`, IR.d);
+      dots(c, `${ox + 5},${oy + 12} ${ox + 15},${oy + 14} ${ox + 24},${oy + 12}`, SOIL.d);
+      if (!stones) return;
+      for (const [x, y] of [[9, 6], [14, 8], [19, 6], [12, 5]]) {
+        c.rect(ox + x, oy + y, ox + x + 1, oy + y + 1, C.stone);
+        c.set(ox + x, oy + y, C.stoneLight);
+      }
+    };
+    const riddleSide = (c, ox, oy) => {
+      rrect(c, ox + 2, oy + 3, ox + 27, oy + 9, BEECH.m, 1);
+      c.row(oy + 3, ox + 3, ox + 26, BEECH.hi);
+      c.row(oy + 4, ox + 2, ox + 27, BEECH.l);
+      c.row(oy + 8, ox + 2, ox + 27, BEECH.d);
+      c.row(oy + 9, ox + 3, ox + 26, BEECH.dd);
+      c.row(oy + 2, ox + 5, ox + 24, BEECH.d); // a sliver of the far rim
+      c.col(ox + 20, oy + 4, oy + 8, BEECH.dd);
+      c.col(ox + 9, oy + 5, oy + 9, BEECH.d);
+      dots(c, `${ox + 8},${oy + 6} ${ox + 11},${oy + 6} ${ox + 8},${oy + 8}`, IR.d);
+      dots(c, `${ox + 5},${oy + 7} ${ox + 15},${oy + 8} ${ox + 24},${oy + 6} ${ox + 16},${oy + 5}`, SOIL.d);
+    };
+    const soilFall = (c, x0, x1, y0, y1, seed) => {
+      const r = rnd(seed);
+      for (let x = x0; x <= x1; x += 2) for (let y = y0 + Math.floor(r() * 4); y <= y1; y += 2 + Math.floor(r() * 3)) c.set(x + (r() < 0.3 ? 1 : 0), y, r() < 0.5 ? SOIL.l : SOIL.m);
+    };
+    const heap = (c, x0, x1, y1, h) => {
+      for (let x = x0; x <= x1; x++) {
+        const top = y1 - Math.round(h * (1 - Math.abs((x - (x0 + x1) / 2) / ((x1 - x0) / 2 + 1)) ** 1.5));
+        for (let y = top; y <= y1; y++) c.set(x, y, y === top ? SOIL.l : x > (x0 + x1) / 2 + 3 ? SOIL.d : SOIL.m);
+      }
+      c.speckle(x0, y1 - h, x1, y1, SOIL.d, 6, 4);
+      c.speckle(x0, y1 - h, x1, y1, SOIL.hi, 14, 9);
+    };
+    thing('garden-riddle-sieve', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      sh: 12,
+      u: [42, 36],
+      su: [36, 30],
+      f(c, used) {
+        if (!used) return riddle(c, 0, 0, false);
+        riddle(c, 6, 1, true);
+        heap(c, 10, 32, 33, 4);
+        late(c, () => {
+          soilFall(c, 11, 31, 18, 28, 3);
+          dots(c, '4,5 3,8 4,11 37,5 38,8 37,11', C.ghost); // shaken
+        });
+      },
+      s(c, used) {
+        if (!used) return riddleSide(c, 0, 0);
+        riddleSide(c, 3, 2);
+        heap(c, 8, 28, 27, 4);
+        late(c, () => {
+          soilFall(c, 8, 28, 13, 22, 5);
+          dots(c, '2,4 2,8 33,4 33,8', C.ghost);
+        });
+      },
+    });
+
+    const wcan = (c) => {
+      c.col(33, 12, 18, COPPER.m); // the back handle
+      dots(c, '31,10 32,11 31,20 32,19', COPPER.l);
+      c.col(32, 12, 18, COPPER.dd);
+      ringOn(c, 24, 9, 5, 6, COPPER.l, 0.5, 1); // the carrying handle
+      ringOn(c, 24, 9, 4, 5, COPPER.dd, 0.5, 1);
+      lathe(c, 24, [[9, 5.5], [10, 6], [23, 6], [24, 5.5]], COPPER);
+      c.row(8, 19, 29, COPPER.l);
+      c.row(8, 19, 23, COPPER.hi);
+      c.row(12, 18, 30, COPPER.d);
+      c.row(22, 18, 30, COPPER.d);
+      c.col(20, 13, 20, COPPER.hi);
+      dots(c, '19,12 22,12 23,12 27,22 21,22 25,13 28,21', VERD); // verdigris in the seams
+      dots(c, '26,16 27,17 23,19', COPPER.dd);
+      bar(c, 5, 6, 18, 18, 2, COPPER); // the long spout
+      bar(c, 14, 15, 18, 19, 3, COPPER);
+      c.line(11, 11, 18, 10, COPPER.d); // its stay
+      dots(c, '17,17 12,12', VERD);
+      c.poly([[2, 4], [4, 2], [7, 6], [5, 8]], BR.m); // the rose
+      c.line(2, 4, 4, 2, BR.hi);
+      c.line(3, 5, 5, 3, BR.l);
+      dots(c, '5,7 6,6', BR.dd);
+    };
+    const wcanSide = (c, ox, oy, tip) => {
+      ringOn(c, ox + 9, oy + 9, 4, 6, COPPER.l, 0.5, 1);
+      lathe(c, ox + 9, [[oy + 9, 5.5], [oy + 10, 6], [oy + 23, 6], [oy + 24, 5.5]], COPPER);
+      c.row(oy + 8, ox + 4, ox + 14, COPPER.l);
+      c.row(oy + 12, ox + 3, ox + 15, COPPER.d);
+      c.row(oy + 22, ox + 3, ox + 15, COPPER.d);
+      c.col(ox + 5, oy + 13, oy + 20, COPPER.hi);
+      dots(c, `${ox + 4},${oy + 12} ${ox + 12},${oy + 22} ${ox + 13},${oy + 12} ${ox + 6},${oy + 22}`, VERD);
+      c.rect(ox + 8, oy + 12 + tip, ox + 10, oy + 20, COPPER.l); // the spout, toward us
+      c.col(ox + 10, oy + 12 + tip, oy + 20, COPPER.d);
+      c.col(ox + 8, oy + 12 + tip, oy + 20, COPPER.hi);
+      ball(c, ox + 9, oy + 10 + tip, 3.6, BR, true); // the rose, face-on
+      dots(c, `${ox + 8},${oy + 9 + tip} ${ox + 10},${oy + 9 + tip} ${ox + 9},${oy + 11 + tip} ${ox + 7},${oy + 11 + tip} ${ox + 11},${oy + 11 + tip} ${ox + 9},${oy + 8 + tip}`, BR.dd);
+      c.set(ox + 7, oy + 8 + tip, BR.hi);
+    };
+    thing('watering-can-copper-long', {
+      res: 3,
+      w: 36,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [42, 42],
+      su: [24, 36],
+      f(c, used) {
+        if (!used) return wcan(c);
+        tilted(c, 36, 27, wcan, -30, 21.5, 14.5);
+        late(c, () => {
+          for (let k = 0; k < 6; k++)
+            for (let y = 18; y <= 38; y++) if ((y + k * 3) % 4 < 2) c.set(4 + k * 1.3 + (y - 18) * 0.13 * (k - 2.5), y, WET[(y + k) % 3 ? 1 : 0]);
+          dots(c, '2,39 5,39 9,38 12,39 7,39', WET[1]);
+        });
+      },
+      s(c, used) {
+        if (!used) return wcanSide(c, 0, 0, 0);
+        wcanSide(c, 3, 6, 3);
+        late(c, () => {
+          for (let k = 0; k < 5; k++) for (let y = 24; y <= 33; y++) if ((y + k * 3) % 4 < 2) c.set(8 + k * 2 + (y - 24) * 0.15 * (k - 2), y, WET[(y + k) % 3 ? 1 : 0]);
+        });
+      },
+    });
+
+    /** One of the box's trays (or its bin), w wide and h high, its rim on y0. */
+    const bin = (c, x0, y0, w, h) => {
+      c.rect(x0, y0, x0 + w - 1, y0 + h - 1, RED.m);
+      c.row(y0, x0, x0 + w - 1, RED.l);
+      c.col(x0, y0, y0 + h - 1, RED.l);
+      c.row(y0 + h - 1, x0, x0 + w - 1, RED.dd);
+      c.row(y0 + Math.floor(h / 2), x0 + 2, x0 + w - 3, RED.d);
+      dots(c, `${x0 + 2},${y0 + 1} ${x0 + w - 3},${y0 + h - 2}`, ST.d); // chipped paint
+      c.set(x0 + w - 4, y0 + 1, C.rust);
+    };
+    /** A flat steel arm from one rivet to another. */
+    const arm = (c, x0, y0, x1, y1) => {
+      c.line(x0, y0, x1, y1, ST.l);
+      c.line(x0 + 1, y0, x1 + 1, y1, ST.d);
+      c.set(x0, y0, ST.hi);
+      c.set(x1, y1, ST.hi);
+    };
+    const tools = (c, x, y, k) => {
+      if (k % 3 === 0) {
+        c.rect(x, y - 3, x + 1, y, BEECH.m); // a handle or two
+        c.col(x, y - 3, y, BEECH.l);
+        c.rect(x + 4, y - 2, x + 4, y, ST.l);
+        c.rect(x + 3, y - 4, x + 5, y - 3, ST.m);
+        c.set(x + 4, y - 3, IR.dd);
+      } else if (k % 3 === 1) {
+        c.rect(x, y - 2, x + 3, y, IR.m); // a hammer head
+        c.row(y - 2, x, x + 3, IR.hi);
+        c.rect(x + 5, y - 4, x + 6, y, OAK.m);
+        c.col(x + 5, y - 4, y, OAK.hi);
+      } else {
+        c.rect(x, y - 1, x + 2, y, BR.m); // a tin, a file
+        c.row(y - 1, x, x + 2, BR.hi);
+        c.rect(x + 4, y - 4, x + 4, y, ST.d);
+        c.rect(x + 4, y - 1, x + 5, y, PINE.m);
+      }
+    };
+    thing('cantilever-toolbox-steel', {
+      res: 3,
+      w: 36,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [66, 33],
+      su: [42, 33],
+      f(c, used) {
+        if (!used) {
+          bin(c, 2, 8, 32, 14);
+          c.rect(3, 6, 32, 7, RED.l); // the two lids
+          c.row(6, 3, 32, RED.hi);
+          c.row(14, 2, 33, RED.dd); // trays above, bin below
+          c.row(15, 2, 33, RED.l);
+          c.row(18, 5, 30, RED.d);
+          c.row(11, 4, 15, RED.d);
+          c.row(11, 20, 31, RED.d);
+          c.col(17, 6, 13, RED.dd);
+          c.col(18, 6, 13, RED.l);
+          c.rect(16, 12, 19, 15, ST.m); // the catch
+          c.row(12, 16, 19, ST.hi);
+          c.row(15, 16, 19, ST.d);
+          c.rect(17, 13, 18, 14, IR.dd);
+          c.rect(12, 2, 23, 3, ST.m); // the handle
+          c.row(2, 12, 23, ST.hi);
+          c.row(3, 12, 23, ST.d);
+          c.rect(12, 4, 13, 5, ST.d);
+          c.rect(22, 4, 23, 5, ST.d);
+          dots(c, '6,9 28,19 10,20 30,10 24,16 8,17', ST.d);
+          dots(c, '7,10 29,20 25,9', C.rust);
+          return;
+        }
+        for (const m of [0, 1]) {
+          const X = (x) => (m ? 65 - x : x);
+          tools(c, m ? 52 : 4, 6, m);
+          tools(c, m ? 48 : 9, 14, m + 1);
+          bin(c, m ? 50 : 2, 6, 14, 6); // the upper trays, outermost
+          bin(c, m ? 45 : 7, 14, 14, 6); // the lower ones
+          arm(c, X(m ? 12 : 11), 9, X(m ? 18 : 17), 17);
+          arm(c, X(m ? 17 : 16), 17, X(m ? 23 : 22), 25);
+          c.rect(X(15) - (m ? 1 : 0), 3, X(15) + (m ? 0 : 1), 5, ST.d); // half the handle on each
+          c.rect(m ? 50 : 12, 2, m ? 53 : 15, 3, ST.l);
+        }
+        tools(c, 26, 22, 1);
+        tools(c, 35, 22, 0);
+        bin(c, 18, 22, 30, 9);
+      },
+      s(c, used) {
+        if (!used) {
+          bin(c, 3, 8, 18, 14);
+          c.rect(4, 6, 19, 7, RED.l);
+          c.row(6, 4, 19, RED.hi);
+          c.row(14, 3, 20, RED.dd);
+          c.row(15, 3, 20, RED.l);
+          c.col(11, 6, 13, RED.dd);
+          c.col(12, 6, 13, RED.l);
+          arm(c, 9, 10, 6, 19); // the arms that carry the trays
+          arm(c, 14, 10, 17, 19);
+          c.rect(10, 2, 13, 5, ST.m); // the handle, end-on
+          c.col(10, 2, 5, ST.hi);
+          c.rect(11, 4, 12, 5, IR.dd);
+          dots(c, '5,10 18,18 16,9', ST.d);
+          c.set(17, 12, C.rust);
+          return;
+        }
+        for (const m of [0, 1]) {
+          tools(c, m ? 33 : 2, 6, m + 2);
+          tools(c, m ? 27 : 8, 14, m);
+          bin(c, m ? 32 : 2, 6, 8, 6);
+          bin(c, m ? 26 : 8, 14, 8, 6);
+          arm(c, m ? 34 : 6, 9, m ? 29 : 11, 17);
+          arm(c, m ? 29 : 11, 17, m ? 24 : 16, 25);
+        }
+        tools(c, 17, 22, 1);
+        bin(c, 14, 22, 14, 9);
       },
     });
   }
