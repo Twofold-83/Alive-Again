@@ -1405,5 +1405,447 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- leather music case ---------- */
+  {
+    const L = ramp(hex('#7a5436'), 0.25),
+      D = ramp(hex('#4a3022'), 0.25),
+      PAPER = [hex('#8e856c'), hex('#b0a688'), C.paper, hex('#ddd5bc')],
+      INKY = hex('#6a6558');
+    // a sheet of music: staves ruled across it, a few notes
+    const sheet = (c, x0, y0, x1, y1, tone) => {
+      const P = tone ? LINEN.slice(1) : PAPER;
+      c.rect(x0, y0, x1, y1, P[2]);
+      c.row(y0, x0, x1, P[3]);
+      c.col(x1, y0, y1, P[1]);
+      for (let y = y0 + 2; y < y1; y += 3) c.row(y, x0 + 1, x1 - 1, INKY);
+      for (let x = x0 + 2; x < x1 - 1; x += 3) c.set(x, y0 + 1 + ((x * 5) % 3) * 3, HOLLOW);
+    };
+    add('music-case-leather', {
+      res: 3,
+      w: 36,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [45, 27],
+      su: [15, 24],
+      f(c, used) {
+        // the handle on the bar
+        ell(c, 17.5, 8, 6, 6, D[2], 1.8);
+        c.clearRect(0, 8, c.w - 1, c.h - 1);
+        relight(c, D, { hi: 0.6, lite: 0.2 });
+        if (used) {
+          // the music sliding out of the end
+          sheet(c, 30, 9, 40, 17, 0);
+          turned(c, 14, 12, 10, 0, 0, 31, 8, (t) => sheet(t, 0, 0, 11, 9, 1));
+          sheet(c, 31, 12, 42, 18, 0);
+        }
+        // the case folded over its steel bar, the bar's capped ends
+        c.rect(3, 8, 32, 18, L[2]);
+        for (const [x, y] of [[3, 18], [32, 18]]) c.clear(x, y);
+        relight(c, L, { lx: 0.25, ly: 0.9, hi: 0.8, lite: 0.4, dark: -0.4, deep: -0.85 });
+        c.rect(2, 8, 33, 9, STEEL[2]);
+        c.row(8, 2, 33, STEEL[4]);
+        c.rect(4, 8, 31, 9, L[3]);
+        c.row(8, 4, 31, L[4]);
+        c.row(10, 3, 32, L[1]);
+        // stitching, scuffs, a pupil's wear at the corners
+        for (let x = 5; x <= 30; x += 2) c.set(x, 16, L[0]);
+        dots(c, L[1], [9, 13], [10, 14], [24, 12], [25, 13], [26, 13], [13, 15]);
+        dots(c, L[4], [3, 17], [4, 18], [31, 18], [32, 17]);
+        if (used) c.col(32, 10, 17, HOLLOW);
+        // the strap and its buckle
+        if (!used) {
+          c.rect(16, 8, 18, 18, D[2]);
+          c.col(16, 8, 18, D[3]);
+          c.col(18, 9, 18, D[1]);
+          c.rect(15, 12, 19, 15, BR[2]);
+          c.row(12, 15, 19, BR[4]);
+          c.row(15, 15, 19, BR[0]);
+          c.rect(16, 13, 18, 14, D[1]);
+          c.set(17, 13, BR[3]);
+        } else {
+          c.rect(16, 8, 18, 11, D[2]);
+          c.col(16, 8, 11, D[3]);
+          // the strap undone, hanging with its buckle
+          c.rect(16, 17, 18, 24, D[2]);
+          c.col(16, 17, 24, D[3]);
+          c.col(18, 18, 24, D[1]);
+          dots(c, D[0], [17, 19], [17, 21]);
+          c.rect(15, 21, 19, 24, BR[2]);
+          c.row(21, 15, 19, BR[4]);
+          c.row(24, 15, 19, BR[0]);
+          c.rect(16, 22, 18, 23, D[1]);
+          c.set(17, 22, BR[3]);
+          dots(c, L[0], [17, 13], [17, 15]);
+        }
+      },
+      s(c, used) {
+        // the handle edge-on, the bar's round end
+        c.rect(6, 2, 8, 7, D[2]);
+        c.col(6, 2, 7, D[3]);
+        c.col(8, 3, 7, D[1]);
+        if (!used) {
+          // the two leaves of the case hanging together from the bar
+          c.rect(3, 8, 11, 18, L[2]);
+          for (const [x, y] of [[3, 8], [11, 8], [3, 18], [11, 18]]) c.clear(x, y);
+          relight(c, L, { hi: 0.85, lite: 0.4 });
+          c.col(7, 11, 18, HOLLOW);
+          c.col(6, 12, 18, L[1]);
+          for (let y = 11; y <= 17; y += 2) c.set(4, y, L[4]);
+        } else {
+          // the leaves fallen apart, the pages between, the strap hanging
+          c.poly([[5, 8], [7, 8], [5, 18], [2, 18]], L[2]);
+          c.poly([[7, 8], [9, 8], [12, 18], [9, 18]], L[2]);
+          relight(c, L, { hi: 0.85, lite: 0.3 });
+          c.poly([[7, 10], [8, 18], [6, 18]], PAPER[2]);
+          c.col(7, 11, 18, PAPER[3]);
+          c.set(6, 18, PAPER[0]);
+          c.set(8, 18, LINEN[3]);
+          c.rect(11, 14, 12, 21, D[2]);
+          c.col(11, 14, 21, D[3]);
+          c.rect(11, 19, 12, 21, BR[2]);
+          c.set(11, 19, BR[4]);
+        }
+        ell(c, 7, 8.5, 1.6, 1.6, STEEL[2]);
+        c.set(6, 8, STEEL[4]);
+        c.set(8, 9, STEEL[0]);
+      },
+    });
+  }
+
+  /* ---------- clamshell spectacle case ---------- */
+  {
+    const J = [hex('#141219'), hex('#211f28'), hex('#34323c'), hex('#4e4c58'), hex('#6e6c76')],
+      VEL = [hex('#3c1e28'), hex('#562c38'), hex('#6a3a44'), hex('#84505a')],
+      LENS = [hex('#6a8a94'), C.glassLight, hex('#dce8e4')];
+    const shell = (c, x0, y0, x1, y1) => {
+      c.rect(x0 + 2, y0, x1 - 2, y1, J[2]);
+      c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, J[2]);
+      c.rect(x0, y0 + 2, x1, y1 - 2, J[2]);
+      relight(c, J, { lx: 0.3, ly: 0.85, hi: 0.75, lite: 0.35, dark: -0.3, deep: -0.8 });
+      // the grain of the leatherette, the edges worn grey
+      weave(c, x0, y0, x1, y1, J, (x, y) => (x * 3 + y * 5) % 7 === 0, 1);
+      dots(c, J[4], [x0, y0 + 2], [x0 + 1, y0 + 1], [x0 + 2, y0], [x0 + 3, y0], [x1 - 2, y0], [x1 - 1, y0 + 1], [x0, y1 - 2], [x0 + 1, y1 - 1]);
+      dots(c, hex('#8a8892'), [x0 + 1, y0 + 2], [x1 - 3, y0]);
+    };
+    add('spectacle-case-clam', {
+      res: 3,
+      w: 24,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [24, 21],
+      su: [18, 21],
+      f(c, used) {
+        if (!used) {
+          shell(c, 2, 4, 21, 12);
+          // the seam where the halves meet, a nick for the thumb
+          c.row(8, 2, 21, J[0]);
+          c.row(9, 3, 20, J[3]);
+          c.rect(11, 7, 12, 8, STEEL[1]);
+          c.set(11, 7, STEEL[3]);
+        } else {
+          // the lid thrown up: its plush lining
+          shell(c, 2, 2, 21, 10);
+          c.rect(4, 3, 19, 9, VEL[2]);
+          c.rect(3, 4, 20, 8, VEL[2]);
+          over(c, 3, 3, 20, 9, (x, y, p) => (p === VEL[2] ? (y < 5 ? VEL[0] : y < 6 || x > 18 ? VEL[1] : y > 8 && x < 12 ? VEL[3] : null) : null));
+          // the base, the spring hinge between
+          shell(c, 2, 11, 21, 18);
+          c.row(11, 4, 19, VEL[1]);
+          c.row(12, 3, 20, VEL[0]);
+          c.row(10, 2, 21, J[0]);
+          dots(c, STEEL[2], [5, 10], [6, 10], [17, 10], [18, 10]);
+          // the glasses lying in it
+          for (const x of [8, 15]) {
+            ell(c, x, 12, 3, 2.4, STEEL[3]);
+            ell(c, x, 12, 2, 1.5, LENS[1]);
+            c.set(x - 1, 11, LENS[2]);
+            c.set(x + 1, 13, LENS[0]);
+          }
+          c.rect(11, 11, 12, 11, STEEL[4]);
+          dots(c, STEEL[2], [4, 11], [19, 11], [4, 12], [19, 12]);
+        }
+      },
+      s(c, used) {
+        if (!used) {
+          // edge-on: a small flat oval, the hinge at the back
+          ell(c, 7, 8, 4.6, 4.2, J[2]);
+          relight(c, J, { hi: 0.7, lite: 0.3 });
+          c.row(8, 3, 11, J[0]);
+          dots(c, J[4], [4, 5], [5, 4], [6, 4]);
+          c.rect(11, 7, 12, 9, STEEL[2]);
+          c.set(11, 7, STEEL[4]);
+          c.set(12, 9, STEEL[0]);
+        } else {
+          // open: the lid standing at the back, the lining, a lens and an arm of the glasses
+          c.poly([[10, 11], [12, 3], [14, 2], [15, 4], [14, 12]], J[2]);
+          relight(c, J, { hi: 0.7, lite: 0.3 });
+          c.line(11, 10, 13, 4, VEL[2]);
+          c.line(11, 9, 12, 5, VEL[3]);
+          ell(c, 8, 14.6, 5.6, 3.6, J[2]);
+          c.clearRect(0, 10, 17, 12);
+          relight(c, J, { hi: 0.7, lite: 0.3, y0: 13 });
+          c.row(13, 3, 13, VEL[1]);
+          dots(c, J[4], [3, 15], [4, 16]);
+          c.rect(13, 11, 14, 13, STEEL[2]);
+          c.set(13, 11, STEEL[4]);
+          ell(c, 6, 11.5, 2.2, 2, STEEL[3]);
+          c.rect(5, 11, 6, 12, LENS[1]);
+          c.set(5, 11, LENS[2]);
+          c.row(10, 7, 11, STEEL[3]);
+          c.set(11, 11, STEEL[1]);
+        }
+      },
+    });
+  }
+
+  /* ---------- jet hatpin ---------- */
+  {
+    const J = [hex('#0e0d13'), hex('#1b1a22'), hex('#2e2c38'), hex('#55536a'), hex('#9a98ae')],
+      RED = ramp(hex('#8a3a34'), 0.25);
+    // the faceted jet head round cx, cy
+    const head = (c, cx, cy) => {
+      c.poly([[cx - 1, cy - 4], [cx + 1, cy - 4], [cx + 3, cy - 2], [cx + 3, cy + 1], [cx + 1, cy + 4], [cx - 1, cy + 4], [cx - 3, cy + 1], [cx - 3, cy - 2]], J[1]);
+      // facets: a lit table, bright upper left, deep lower right
+      c.poly([[cx - 1, cy - 2], [cx + 1, cy - 2], [cx + 1, cy + 1], [cx - 1, cy + 1]], J[2]);
+      c.line(cx - 3, cy - 2, cx - 1, cy - 4, J[3]);
+      c.line(cx - 2, cy - 1, cx - 2, cy - 2, J[3]);
+      dots(c, J[4], [cx - 1, cy - 3], [cx - 2, cy - 2]);
+      dots(c, J[3], [cx, cy - 4], [cx - 1, cy - 1], [cx, cy - 2], [cx - 3, cy]);
+      dots(c, J[0], [cx + 2, cy + 1], [cx + 2, cy + 2], [cx + 1, cy + 3], [cx + 3, cy], [cx, cy + 4], [cx + 1, cy + 2]);
+      dots(c, J[3], [cx + 1, cy + 1]);
+      // the little silver collar
+      c.rect(cx - 1, cy + 5, cx + 1, cy + 6, SILVER[2]);
+      c.set(cx - 1, cy + 5, SILVER[4]);
+      c.set(cx + 1, cy + 6, SILVER[0]);
+    };
+    add('hatpin-jet', {
+      res: 3,
+      w: 15,
+      h: 30,
+      need: 'side used sideUsed',
+      u: [24, 27],
+      f(c, used) {
+        if (!used) {
+          // the long steel pin is laid on afterwards, thin
+          head(c, 7, 6);
+        } else {
+          // a red pincushion, stitched into segments
+          ell(c, 11.5, 19, 9.6, 5.4, RED[2]);
+          c.rect(4, 19, 19, 24, RED[2]);
+          c.clear(4, 24);
+          c.clear(19, 24);
+          relight(c, RED, { hi: 0.8, lite: 0.35 });
+          for (const [x0, x1] of [[11, 11], [8, 5], [15, 18]]) {
+            const n = 10;
+            for (let i = 0; i <= n; i++) {
+              const x = Math.round(x0 + ((x1 - x0) * i) / n),
+                k = idx(RED, c.get(x, 14 + i));
+              if (k > 0) c.set(x, 14 + i, RED[k - 1]);
+            }
+          }
+          dots(c, RED[4], [6, 16], [7, 15], [13, 15]);
+          // the dimple where the pin goes in, a plain pin beside it
+          dots(c, RED[0], [11, 15], [12, 15], [11, 16]);
+          c.col(17, 12, 16, STEEL[3]);
+          c.rect(16, 10, 18, 11, LINEN[2]);
+          c.set(16, 10, LINEN[4]);
+          c.set(18, 11, LINEN[0]);
+          head(c, 9, 6);
+          c.line(10, 13, 11, 15, STEEL[3]);
+        }
+      },
+      after(c, view, used) {
+        if (!used) {
+          wire(c, [[7, 15], [7, 27]], (i, n) => (i > n - 3 ? STEEL[4] : i % 5 === 1 ? STEEL[4] : STEEL[3]));
+        }
+      },
+    });
+  }
+
+  /* ---------- sweetheart brooch ---------- */
+  {
+    const EN = [hex('#5e1c1c'), hex('#8a2a26'), hex('#a03a32'), hex('#c2584a')],
+      TAR = [hex('#3c3e44'), hex('#5a5d64'), hex('#7e8188'), hex('#a4a6a8'), hex('#c4c6c2')];
+    add('sweetheart-brooch-regimental', {
+      res: 4,
+      w: 28,
+      h: 20,
+      need: 'side used sideUsed',
+      sw: 16,
+      f(c, used) {
+        const S = used ? TAR : SILVER;
+        // two sprays of laurel spreading like wings from a shield, a crown above it
+        c.poly([[10, 16], [6, 15], [3, 12], [2, 6], [4, 8], [5, 4], [7, 8], [9, 6], [9, 10], [11, 12]], S[2]);
+        c.poly([[17, 16], [21, 15], [24, 12], [25, 6], [23, 8], [22, 4], [20, 8], [18, 6], [18, 10], [16, 12]], S[2]);
+        c.poly([[9, 6], [18, 6], [18, 12], [15, 16], [14, 17], [13, 17], [12, 16], [9, 12]], S[2]);
+        c.rect(11, 3, 16, 5, S[2]);
+        dots(c, S[2], [11, 2], [13, 2], [14, 2], [16, 2]);
+        relight(c, S, { hi: 0.7, lite: 0.3, dark: -0.3, deep: -0.8 });
+        if (!used) {
+          // the leaves, veined
+          for (const [x0, y0, x1, y1] of [[3, 7, 4, 11], [5, 6, 6, 12], [7, 9, 8, 13], [4, 12, 8, 14]]) {
+            c.line(x0, y0, x1, y1, SILVER[0]);
+            c.line(27 - x0, y0, 27 - x1, y1, SILVER[0]);
+          }
+          dots(c, SILVER[4], [2, 6], [5, 4], [3, 8], [22, 4], [19, 7]);
+          // the crown: its arches and jewels
+          c.row(5, 11, 16, SILVER[0]);
+          dots(c, EN[2], [12, 4], [15, 4]);
+          dots(c, SILVER[4], [11, 2], [13, 2], [11, 3]);
+          dots(c, SILVER[0], [12, 2], [15, 2]);
+          // the shield in red enamel, a small silver device on it
+          c.poly([[10, 7], [17, 7], [17, 12], [14, 16], [13, 16], [10, 12]], EN[2]);
+          over(c, 10, 7, 17, 16, (x, y, p) => (p === EN[2] ? (x + y < 20 ? EN[3] : x + y > 27 ? EN[1] : null) : null));
+          dots(c, EN[0], [16, 12], [15, 13], [14, 15]);
+          c.rect(13, 9, 14, 13, SILVER[3]);
+          c.rect(12, 10, 15, 11, SILVER[3]);
+          dots(c, SILVER[4], [13, 9], [12, 10]);
+          dots(c, SILVER[1], [14, 13], [15, 11]);
+          dots(c, hex('#f0e0d8'), [11, 8]);
+        } else {
+          // the back: flat and tarnished, a name and a date scratched in
+          over(c, 0, 0, 27, 19, (x, y, p) => (idx(TAR, p) > 2 ? TAR[2] : null));
+          for (const [x0, x1, y] of [[10, 13, 5], [15, 17, 5], [10, 16, 7], [11, 13, 14], [15, 16, 14]]) for (let x = x0; x <= x1; x++) c.set(x, y + ((x * 7) % 3 === 0 ? -1 : 0), (x * 5) % 4 === 0 ? TAR[4] : TAR[0]);
+          dots(c, TAR[0], [4, 9], [5, 12], [22, 8], [23, 11]);
+          // the brass pin across it: hinge, pin and catch
+          c.row(10, 4, 23, BR[3]);
+          c.row(11, 4, 22, BR[0]);
+          c.rect(3, 9, 5, 11, BR[2]);
+          c.set(3, 9, BR[4]);
+          c.rect(21, 9, 22, 11, BR[2]);
+          c.set(21, 9, BR[4]);
+          c.set(23, 10, STEEL[4]);
+          c.set(24, 10, STEEL[4]);
+        }
+      },
+      s(c, used) {
+        const S = used ? TAR : SILVER,
+          x = used ? 8 : 6,
+          d = used ? -1 : 1;
+        // edge-on: a thin plate, the crown's bump, the pin standing off behind
+        c.rect(x, 3, x + 1, 17, S[2]);
+        c.col(used ? x + 1 : x, 3, 17, S[used ? 1 : 4]);
+        c.col(used ? x : x + 1, 4, 17, S[used ? 3 : 1]);
+        if (!used) {
+          c.rect(5, 8, 5, 12, EN[2]);
+          c.set(5, 8, EN[3]);
+          c.set(5, 2, SILVER[3]);
+        } else c.set(9, 2, TAR[2]);
+        const px = used ? 5 : 9;
+        c.col(px, 5, 15, BR[3]);
+        c.rect(Math.min(px, px - d), 5, Math.max(px, px - d), 6, BR[2]);
+        c.rect(Math.min(px, px - d), 14, Math.max(px, px - d), 15, BR[2]);
+        c.set(px, 5, BR[4]);
+        c.set(px, 16, STEEL[4]);
+      },
+    });
+  }
+
+  /* ---------- paper poppy pin ---------- */
+  {
+    const R = ramp(hex('#a03a32'), 0.2),
+      WET = ramp(hex('#6a2a28'), 0.3),
+      STEM = [hex('#2e4028'), hex('#4a5e36'), hex('#6a8050')],
+      WSTEM = [hex('#262e20'), hex('#3e5234'), hex('#56683e')],
+      BLK = [hex('#15131a'), hex('#2a2830'), hex('#55535f')];
+    add('poppy-pin-paper', {
+      res: 4,
+      w: 20,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [24, 24],
+      f(c, used) {
+        const G = used ? WSTEM : STEM;
+        if (!used) {
+          // the stem and a paper leaf
+          c.line(9, 13, 10, 21, G[1]);
+          c.line(10, 13, 11, 21, G[0]);
+          c.poly([[11, 16], [14, 14], [16, 15], [14, 18], [11, 18]], G[1]);
+          dots(c, G[2], [13, 15], [14, 15]);
+          c.line(11, 17, 15, 15, G[0]);
+          // two paper petals, overlapping; the notch between them
+          ell(c, 6.5, 8, 4.8, 6, R[2]);
+          ell(c, 12.5, 8, 4.8, 6, R[2]);
+          relight(c, R, { hi: 0.75, lite: 0.3 });
+          c.line(9, 2, 10, 5, R[0]);
+          c.line(10, 11, 9, 14, R[0]);
+          c.clear(9, 2);
+          c.clear(10, 2);
+          // crimps pressed into the paper
+          for (const [x0, y0, x1, y1] of [[4, 4, 7, 7], [3, 9, 6, 9], [5, 13, 7, 10], [15, 4, 12, 7], [16, 10, 13, 9], [14, 13, 12, 11]]) {
+            const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+            for (let i = 0; i <= n; i++) {
+              const x = Math.round(x0 + ((x1 - x0) * i) / n),
+                y = Math.round(y0 + ((y1 - y0) * i) / n),
+                k = idx(R, c.get(x, y));
+              if (k > 0) c.set(x, y, R[k - 1]);
+            }
+          }
+          // the black button at the heart
+          ell(c, 9.5, 8.5, 2, 2, BLK[1]);
+          c.set(9, 8, BLK[2]);
+          c.set(10, 9, BLK[0]);
+          c.set(11, 9, BLK[0]);
+        } else {
+          // rained on: dark, limp, crumpled out of round
+          c.line(13, 13, 17, 20, G[1]);
+          c.line(14, 13, 18, 20, G[0]);
+          c.poly([[15, 15], [19, 13], [21, 15], [18, 17]], G[1]);
+          c.line(15, 16, 20, 14, G[0]);
+          c.poly([[3, 6], [6, 3], [10, 5], [13, 3], [17, 5], [18, 9], [16, 12], [17, 15], [12, 16], [9, 14], [5, 16], [2, 12], [4, 9]], WET[2]);
+          relight(c, WET, { hi: 0.8, lite: 0.35 });
+          // hard creases, a torn edge, a stain running
+          c.line(6, 3, 8, 8, WET[0]);
+          c.line(13, 3, 11, 7, WET[0]);
+          c.line(4, 9, 8, 10, WET[0]);
+          c.line(16, 12, 12, 10, WET[0]);
+          c.line(9, 14, 10, 11, WET[0]);
+          c.line(7, 4, 9, 6, WET[4]);
+          c.line(5, 10, 6, 13, WET[3]);
+          c.line(14, 5, 16, 8, WET[3]);
+          c.clear(17, 15);
+          c.clear(2, 12);
+          dots(c, WET[1], [12, 17], [12, 18], [6, 17]);
+          ell(c, 10, 9, 2, 1.8, BLK[1]);
+          c.set(9, 8, BLK[2]);
+          c.set(11, 10, BLK[0]);
+        }
+      },
+      s(c, used) {
+        const G = used ? WSTEM : STEM,
+          P = used ? WET : R;
+        c.line(6, 13, 7, 21, G[1]);
+        c.line(7, 13, 8, 21, G[0]);
+        if (!used) {
+          // edge-on: the petals a thin curled disc, the button standing out
+          c.poly([[5, 2], [7, 3], [8, 8], [7, 13], [5, 14], [4, 8]], P[2]);
+          relight(c, P, { hi: 0.7, lite: 0.2 });
+          c.line(6, 4, 6, 12, P[0]);
+          c.rect(8, 7, 9, 9, BLK[1]);
+          c.set(8, 7, BLK[2]);
+          c.set(9, 9, BLK[0]);
+          c.rect(8, 15, 9, 16, G[1]);
+        } else {
+          c.poly([[4, 4], [7, 2], [9, 5], [7, 8], [10, 11], [8, 15], [5, 14], [6, 10], [3, 8]], P[2]);
+          relight(c, P, { hi: 0.7, lite: 0.2 });
+          c.line(7, 3, 6, 9, P[0]);
+          c.line(6, 10, 8, 14, P[0]);
+          c.rect(8, 7, 9, 9, BLK[1]);
+          c.set(8, 7, BLK[2]);
+          dots(c, P[1], [7, 16], [7, 17]);
+        }
+      },
+      after(c, view, used) {
+        const s = (i, n) => (i < 2 ? SILVER[4] : used ? SILVER[1] : SILVER[3]);
+        if (view === 'front') wire(c, [[4, 17], [15, 21]], s);
+        else if (view === 'used') wire(c, [[10, 19], [21, 21]], s);
+        else wire(c, [[3, 17], [11, 20]], s);
+      },
+    });
+  }
+
   return done();
 };
