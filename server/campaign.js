@@ -38,6 +38,7 @@ function okPicture(a) {
     ...(a.part ? { part: true } : {}),
     ...(a.views && typeof a.views === 'object' ? { views: a.views } : {}),
     ...(a.base === 'side' ? { base: 'side' } : {}),
+    ...([2, 3, 4].includes(a.res) ? { res: a.res } : {}),
   };
 }
 /** The same picture? Ids are random (48 bits): one of the same id that is not the same picture is refused, never shown. */

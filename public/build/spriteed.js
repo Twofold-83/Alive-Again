@@ -2,8 +2,8 @@
  * and each of the two after someone used it.
  *
  *   openSpriteEditor({ from, edit, onSave(assetId) })
- *     from   { name, slug, cat, base, urls: { '': url, side, used, sideUsed } }   a thing to start from (a library
- *            sprite, or the story's own); nothing: a new object
+ *     from   { name, slug, cat, base, res, urls: { '': url, side, used, sideUsed } }   a thing to start from (a
+ *            library sprite, or the story's own; res: how fine it is drawn, 1 to 4); nothing: a new object
  *     edit   one of my own objects (see catalog.js OWN), to change it
  *
  * What is drawn is kept on this device (catalog.js: OWN, localStorage tf.objects) and sent into the story when it
@@ -95,6 +95,7 @@ const E = {
   from: null,
   edit: null,
   max: NEW_MAX,
+  res: 1, // how fine the thing is drawn: pixels to one pixel of a figure (a fine library thing stays as fine)
   thumbs: {}, // the picture on each tab, kept until that picture changes: view -> { sig, url }
 };
 const ov = overlay('#spriteed', draw, { make: true }),
@@ -146,7 +147,7 @@ const tabName = (k) => {
 export async function useOwn(o) {
   const have = o.in && o.in[app.code];
   if (have && app.S.assets.some((a) => a.id === have)) return have;
-  const main = await act('addAsset', { kind: 'sprite', name: o.name, dataUrl: o.pics[''], base: o.base });
+  const main = await act('addAsset', { kind: 'sprite', name: o.name, dataUrl: o.pics[''], base: o.base, res: o.res });
   for (const k of VIEWS.slice(1))
     if (o.pics[k]) await act('addAsset', { kind: 'sprite', name: o.name, dataUrl: o.pics[k], of: main.asset.id, view: k });
   o.in = { ...(o.in || {}), [app.code]: main.asset.id };
@@ -165,12 +166,13 @@ export function forgetOwn(id) {
   keepOwn();
 }
 
-/** A picture as pixels (at most 64 x 64): { w, h, px: ['#rrggbb' or null, ...] }, or null if it cannot be loaded. */
-async function readPixels(src) {
+/** A picture as pixels (at most 64 x 64 of a figure's pixels): { w, h, px: ['#rrggbb' or null, ...] }, or null if it
+ * cannot be loaded. */
+async function readPixels(src, res = 1) {
   const im = await loadImage(src);
   if (!im) return null;
-  const w = Math.min(64, im.naturalWidth),
-    hh = Math.min(64, im.naturalHeight),
+  const w = Math.min(64 * res, im.naturalWidth),
+    hh = Math.min(64 * res, im.naturalHeight),
     cv = Object.assign(document.createElement('canvas'), { width: w, height: hh }),
     g = cv.getContext('2d');
   g.imageSmoothingEnabled = false;
@@ -269,8 +271,11 @@ async function save(kind) {
   for (const k of VIEWS) if (E.pics[k] && E.pics[k].px.some(Boolean)) pics[k] = toDataUrl(E.pics[k]);
   const name = E.name.trim() || (E.from && E.from.name) || 'My object';
   let o;
-  if (kind === 'same') o = { ...E.edit, name, base: E.base, pics, in: {} };
-  else if (kind === 'alter') {
+  const fine = E.res > 1 ? { res: E.res } : {};
+  if (kind === 'same') {
+    o = { ...E.edit, name, base: E.base, pics, in: {} };
+    delete o.tinker; // drawn on by hand: no longer what Tinker together put together
+  } else if (kind === 'alter') {
     /* asked twice: this replaces the thing wherever it is offered on this device */
     if (
       !(await ask(
@@ -287,8 +292,8 @@ async function save(kind) {
     )
       return;
     for (const x of [...OWN.values()]) if (x.slug === E.from.slug) OWN.delete(x.id);
-    o = { id: 'o' + Date.now().toString(36), name, cat: E.from.cat || 'own', slug: E.from.slug, base: E.base, pics, in: {} };
-  } else o = { id: 'o' + Date.now().toString(36), name, cat: kind === 'campaign' ? 'campaign' : E.cat, base: E.base, pics, in: {} };
+    o = { id: 'o' + Date.now().toString(36), name, cat: E.from.cat || 'own', slug: E.from.slug, base: E.base, pics, in: {}, ...fine };
+  } else o = { id: 'o' + Date.now().toString(36), name, cat: kind === 'campaign' ? 'campaign' : E.cat, base: E.base, pics, in: {}, ...fine };
   OWN.set(o.id, o);
   if (!(await keepOwn())) toast('This device could not keep the drawing: it is in this story only');
   try {
@@ -311,7 +316,7 @@ async function save(kind) {
 function draw() {
   const el = root(),
     p = cur(),
-    cell = Math.max(5, Math.floor(Math.min(500, innerWidth - 40) / Math.max(p.w, p.h))),
+    cell = Math.max(E.res > 1 ? 2 : 5, Math.floor(Math.min(500, innerWidth - 40) / Math.max(p.w, p.h))),
     cv = Object.assign(document.createElement('canvas'), { width: p.w * cell, height: p.h * cell, id: 'spriteCanvas' }),
     g = cv.getContext('2d');
   const bg = (x, y) => ((x + y) % 2 ? '#2a2631' : '#221f29');
@@ -321,10 +326,11 @@ function draw() {
         g.fillStyle = p.px[y * p.w + x] || bg(x, y);
         g.fillRect(x * cell, y * cell, cell, cell);
       }
-    /* tile lines: a tile is 16 pixels */
+    /* tile lines: a tile is 16 pixels of a figure */
+    const tile = 16 * E.res;
     g.fillStyle = 'rgba(255,255,255,.12)';
-    for (let x = 16; x < p.w; x += 16) g.fillRect(x * cell, 0, 1, p.h * cell);
-    for (let y = p.h - 16; y > 0; y -= 16) g.fillRect(0, y * cell, p.w * cell, 1);
+    for (let x = tile; x < p.w; x += tile) g.fillRect(x * cell, 0, 1, p.h * cell);
+    for (let y = p.h - tile; y > 0; y -= tile) g.fillRect(0, y * cell, p.w * cell, 1);
   };
   paint();
   const at = (ev) => {
@@ -394,7 +400,7 @@ function draw() {
     oninput: () => (E.name = name.value),
   });
   const sizes = (k) => {
-    const all = [8, 12, 16, 20, 24, 28, 32, 40, 48, 64].filter((n) => n <= E.max);
+    const all = [8, 12, 16, 20, 24, 28, 32, 40, 48, 64].map((n) => n * E.res).filter((n) => n <= E.max);
     const s = h(
       'select',
       {
@@ -405,7 +411,9 @@ function draw() {
           draw();
         },
       },
-      [...new Set([...all, p[k]])].sort((a, b) => a - b).map((n) => h('option', { value: n, selected: n === p[k] }, String(n))),
+      [...new Set([...all, p[k]])]
+        .sort((a, b) => a - b)
+        .map((n) => h('option', { value: n, selected: n === p[k] }, String(Math.round((n / E.res) * 10) / 10))), // in a figure's pixels
     );
     return s;
   };
@@ -427,7 +435,8 @@ function draw() {
         h(
           'span',
           { class: 'dim small' },
-          E.from ? `Editing “${E.from.name}”` : E.edit ? `Editing “${E.edit.name}”` : 'A new object — up to 3 × 2 tiles (a car, a wagon)',
+          (E.from ? `Editing “${E.from.name}”` : E.edit ? `Editing “${E.edit.name}”` : 'A new object — up to 3 × 2 tiles (a car, a wagon)') +
+            (E.res > 1 ? ` — finely drawn: ${E.res} × ${E.res} pixels to one of a figure’s` : ''),
         ),
         h('span', { class: 'grow' }),
         h('button', { id: 'spriteClose', onclick: leave }, 'Close'),
@@ -591,10 +600,11 @@ export async function openSpriteEditor(o = {}) {
   const urls = o.edit ? o.edit.pics : o.from ? o.from.urls : {};
   E.base = (o.edit ? o.edit.base : o.from && o.from.base) || 'front';
   E.name = o.edit ? o.edit.name : o.from ? o.from.name : '';
-  for (const k of VIEWS) E.pics[k] = (urls[k] && (await readPixels(urls[k]))) || blank();
+  E.res = [2, 3, 4].includes((o.edit || o.from || {}).res) ? (o.edit || o.from).res : 1;
+  for (const k of VIEWS) E.pics[k] = (urls[k] && (await readPixels(urls[k], E.res))) || blank(16 * E.res, 16 * E.res);
   /* an empty picture starts at the size of the main one */
   for (const k of VIEWS.slice(1)) if (!E.pics[k].px.some(Boolean)) E.pics[k] = blank(E.pics[''].w, E.pics[''].h);
-  E.max = o.from || o.edit ? 64 : NEW_MAX;
+  E.max = o.from || o.edit ? 64 * E.res : NEW_MAX;
   ov.open();
   document.removeEventListener('keydown', keys, true);
   document.addEventListener('keydown', keys, true);

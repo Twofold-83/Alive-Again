@@ -199,5 +199,5 @@ async function editDrawing(kit) {
     urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url]));
   const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
     cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
-  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
+  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, res: all.res, urls }, onSave: swap });
 }

@@ -32,6 +32,7 @@ function storeAsset(room, kind, name, mime, data, link) {
     base.views = { ...(base.views || {}), [link.view]: asset.id };
   }
   if (link && link.base === 'side') asset.base = 'side'; // the main picture is the side view
+  if (link && [2, 3, 4].includes(link.res)) asset.res = link.res; // drawn finer: so many of its pixels to one pixel of a figure
   room.assets.push(asset);
   return { id: asset.id, kind: asset.kind, name: asset.name };
 }
@@ -74,7 +75,12 @@ export async function actAddAsset(room, body) {
   if (!m) throw fail(400, 'Please pick a PNG, JPEG or WebP image');
   return {
     ok: true,
-    asset: storeAsset(room, body.kind, body.name, m[1], Buffer.from(m[2], 'base64'), { of: body.of, view: body.view, base: body.base }),
+    asset: storeAsset(room, body.kind, body.name, m[1], Buffer.from(m[2], 'base64'), {
+      of: body.of,
+      view: body.view,
+      base: body.base,
+      res: body.res,
+    }),
   };
 }
 export async function actGenerate(room, body) {

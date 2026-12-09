@@ -101,6 +101,7 @@ export function cleanAssets(list) {
       ...(a.part ? { part: true } : {}),
       ...(Object.keys(views).length ? { views } : {}),
       ...(a.base === 'side' ? { base: 'side' } : {}),
+      ...([2, 3, 4].includes(a.res) ? { res: a.res } : {}),
     };
   });
 }

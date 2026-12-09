@@ -33,6 +33,7 @@ async function storyPicture(id) {
     ...(a.part ? { part: true } : {}),
     ...(a.views ? { views: a.views } : {}),
     ...(a.base ? { base: a.base } : {}),
+    ...(a.res ? { res: a.res } : {}),
     at: Date.now(),
   };
 }

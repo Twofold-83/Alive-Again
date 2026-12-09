@@ -29,6 +29,7 @@ export function glyphNode(code, asset, cls = '', view = '', used = false, o = {}
   const im = h('img', { class: cls + (pic.mirror ? ' mirrored' : ''), src: pic.url, alt: '', draggable: 'false' }); // mirrored: its back, where none is drawn
   if (near != null) {
     if (pic.w) im.style.width = `calc(var(--cpx) * ${pic.w * near})`;
+    else if (pic.res) im.addEventListener('load', () => (im.style.width = `calc(var(--cpx) * ${(im.naturalWidth / pic.res) * near})`));
   } else if (cls === 'glyph') {
     const sized = (w) => {
       im.classList.add('sized');
@@ -37,7 +38,9 @@ export function glyphNode(code, asset, cls = '', view = '', used = false, o = {}
     if (pic.w) sized(pic.w);
     else if (asset.startsWith('c:'))
       im.addEventListener('load', () => {
-        if (im.naturalWidth <= 64 && im.naturalHeight <= 64) sized(im.naturalWidth); // a drawing of your own is pixel art too
+        if (pic.res)
+          sized(im.naturalWidth / pic.res); // drawn finer (the sprite editor on a fine thing, Tinker together)
+        else if (im.naturalWidth <= 64 && im.naturalHeight <= 64) sized(im.naturalWidth); // a drawing of your own is pixel art too
       });
   }
   return im;
