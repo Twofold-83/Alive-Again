@@ -642,6 +642,443 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- cage pets ---------- */
+  {
+    const GR = P(hex('#6f9a4e')),
+      YE = P(hex('#cdbb52')),
+      CERE = hex('#5a80a8'),
+      BEAK = hex('#b8a070'),
+      TL = P(hex('#3f6080')),
+      WD = P(C.woodPale),
+      BAR = hex('#34303a'),
+      FOOT = hex('#a88a84');
+    const budgieFront = (c, puff) => {
+      L(c, '9,20:10,25', TL.m);
+      L(c, '9,20-9,25', TL.l);
+      if (puff) {
+        c.poly([[5, 9], [0, 13], [1, 19], [6, 17]], GR.d); // wings a little out
+        c.poly([[14, 9], [19, 13], [18, 19], [13, 17]], GR.dd);
+        L(c, '1,14-4,12 1,16-4,14 2,18-5,16 18,14-15,12 18,16-15,14 17,18-14,16', BAR);
+        ball(c, 3, 7, 16, 21, GR);
+        L(c, '6,13 8,15 11,15 13,13 9,17 6,17 12,18', GR.l);
+      } else {
+        ball(c, 5, 8, 14, 21, GR);
+        L(c, '4,11:5,19 14,11:15,19', GR.d);
+        L(c, '4,12 5,14 4,16 5,18 15,12 14,14 15,16 14,18', BAR);
+      }
+      const hy = puff ? -1 : 0;
+      ball(c, 5, 2 + hy, 14, 11 + hy, YE);
+      L(c, `7,${6 + hy} 12,${6 + hy}`, K);
+      L(c, `9,${6 + hy}:10,${6 + hy}`, CERE);
+      L(c, `9,${7 + hy}:10,${8 + hy}`, BEAK);
+      c.set(10, 8 + hy, dark(BEAK));
+      if (puff) L(c, '9,8:10,8', MOUTH), L(c, '9,9:10,9', dark(BEAK));
+      L(c, `6,${10 + hy} 8,${11 + hy} 11,${11 + hy} 13,${10 + hy}`, BAR);
+      L(c, '2,21:17,23', WD.m); // the dowel
+      L(c, '2,21-17,21', WD.l);
+      L(c, '2,23-17,23', WD.d);
+      L(c, '7,20:8,21 11,20:12,21', FOOT);
+      L(c, '7,22 12,22', dark(FOOT));
+    };
+    const budgieSide = (c) => {
+      c.poly([[13, 17], [17, 16], [20, 29], [18, 29]], TL.m); // the long tail
+      L(c, '14,18-18,28', TL.l);
+      ball(c, 7, 8, 18, 22, GR);
+      ball(c, 10, 10, 18, 21, P(GR.d));
+      L(c, '11,12-16,11 11,14-17,13 12,16-17,15 13,18-17,17', BAR);
+      L(c, '12,13 14,12 13,15 15,14 14,17 16,16', YE.m);
+      ball(c, 5, 2, 14, 11, YE);
+      on(c, '10,3-13,4 11,5-13,6 11,7-14,8', BAR);
+      c.set(8, 5, K);
+      L(c, '5,5:6,5', CERE);
+      L(c, '4,6:5,8', BEAK);
+      c.set(5, 8, dark(BEAK));
+      L(c, '7,9 9,10', BAR);
+      c.set(8, 8, hex('#6a5a90'));
+      ball(c, 8, 22, 14, 28, WD); // the dowel, end on
+      L(c, '10,24:12,26', WD.d);
+      c.set(11, 25, WD.dd);
+      L(c, '9,21:12,22', FOOT);
+      L(c, '9,22 11,22', dark(FOOT));
+    };
+    add('budgerigar-green', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      sw: 24,
+      sh: 32,
+      u: [28, 28],
+      f(c, used) {
+        if (!used) return budgieFront(c);
+        L(c, '2,21:25,23', WD.m);
+        L(c, '2,21-25,21', WD.l);
+        L(c, '2,23-25,23', WD.d);
+        put(c, 20, 28, (t) => budgieFront(t, true), 4, 0);
+      },
+      s: (c, used) => (used ? vflip(c, 24, 32, budgieSide, 0, 0) : budgieSide(c)),
+    });
+
+    const W = P(hex('#d6d0c0')),
+      H = P(hex('#5a5862')),
+      RE = hex('#b84a44'),
+      PK = P(PINK);
+    const ratFront = (c, sniff) => {
+      const b = c.h - 3;
+      L(c, `15,${b}-18,${b} 18,${b - 1}-18,${b - 4}`, PINK);
+      ball(c, 5, b - (sniff ? 13 : 10), 15, b + 1, W);
+      L(c, `5,${b - 1}:8,${b} 12,${b - 1}:15,${b}`, PINK);
+      L(c, `7,${b} 14,${b}`, PK.d);
+      if (sniff) ball(c, 2, 7, 6, 11, PK), ball(c, 14, 7, 18, 11, PK), L(c, '4,9 16,9', PK.d);
+      else ball(c, 3, 2, 7, 6, PK), ball(c, 13, 2, 17, 6, PK), L(c, '5,4 15,4', PK.d);
+      L(c, '6,10~14,14', H.d);
+      ball(c, 5, 3, 15, 12, H);
+      L(c, '8,7 12,7', RE);
+      if (sniff) {
+        L(c, '9,2:11,5', H.l); // nose up
+        L(c, '10,2:10,3', PINK);
+        L(c, '9,15:11,16', PINK);
+      } else {
+        L(c, '9,8:11,10', H.l);
+        c.set(10, 10, PINK);
+        c.set(10, 11, H.dd);
+        L(c, '9,13:11,14', PINK); // hands together
+        c.set(10, 14, PK.d);
+      }
+    };
+    add('rat-hooded-pet', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 21,
+      sh: 21,
+      u: [24, 21],
+      su: [21, 24],
+      f(c, used) {
+        if (used) {
+          L(c, '18,18-21,18 21,17-21,13', PINK); // sitting up, washing its face
+          ball(c, 9, 7, 19, 20, W);
+          on(c, '9,7:14,11 16,8:18,9 17,10:19,14', H.m);
+          L(c, '8,17:13,18', PINK);
+          c.set(9, 18, PK.d);
+          ball(c, 6, 3, 14, 10, H);
+          ball(c, 11, 2, 14, 5, PK);
+          L(c, '8,6-9,6', H.dd);
+          stroke(c, '10,11 7,9', 2, W.l);
+          L(c, '4,6:6,9', PINK);
+          c.set(5, 8, PK.d);
+          return;
+        }
+        L(c, '19,10-23,10 24,9-24,6 20,11-22,11', PINK);
+        ball(c, 8, 4, 21, 14, W);
+        on(c, '8,4:12,8 13,4:18,4 13,5:16,5', H.m);
+        ball(c, 4, 5, 11, 12, H);
+        c.poly([[2, 10], [5, 7], [7, 12], [2, 12]], H.m);
+        L(c, '2,10:2,11', PINK);
+        c.set(6, 8, RE);
+        ball(c, 8, 2, 11, 6, PK);
+        c.set(9, 4, PK.d);
+        L(c, '8,12:10,12 17,12:19,12', PINK);
+      },
+      s: (c, used) => ratFront(c, used),
+      after(c, view) {
+        if (view === 'sideUsed') L(c, '8,4-4,2 8,5-3,5 12,4-16,2 12,5-17,5', C.bone);
+        if (view === 'front') L(c, '1,8-3,9 1,12-3,11', C.bone);
+      },
+    });
+
+    const mouseFront = (c, nibble) => {
+      L(c, '14,17-17,17 17,16-17,13', PINK);
+      ball(c, 5, 8, 14, 19, W);
+      ball(c, 2, 2, 7, 7, PK);
+      ball(c, 12, 2, 17, 7, PK);
+      L(c, '4,4:5,5 14,4:15,5', lite(PINK));
+      ball(c, 5, 4, 14, 12, W);
+      L(c, '7,8 12,8', RE);
+      L(c, '9,10:10,10', PINK);
+      L(c, '5,16:8,17 11,16:14,17', PINK);
+      L(c, '7,17 13,17', PK.d);
+      if (nibble) {
+        L(c, '9,11:10,13', C.straw);
+        c.set(9, 11, lite(C.straw));
+        L(c, '8,12:8,13 11,12:11,13', PINK);
+      } else L(c, '7,12:8,13 11,12:12,13', PINK);
+    };
+    add('mouse-white-pet', {
+      res: 4,
+      w: 24,
+      h: 16,
+      need: 'side used sideUsed',
+      sw: 20,
+      sh: 20,
+      u: [32, 16],
+      f(c, used) {
+        if (used) {
+          L(c, '22,7-29,6 22,8-27,8', PINK); // running
+          ball(c, 9, 4, 23, 12, W);
+          ball(c, 3, 5, 12, 11, W);
+          c.poly([[2, 9], [5, 6], [6, 11], [2, 10]], W.m);
+          ball(c, 9, 2, 14, 6, PK);
+          L(c, '11,3:12,4', lite(PINK));
+          c.set(6, 7, RE);
+          c.set(2, 9, PINK);
+          L(c, '5,12-8,11 4,13 20,12-24,13 25,13', PINK);
+          L(c, '11,13 14,13 17,13', W.d);
+          return;
+        }
+        L(c, '18,11-21,10 21,9-21,5 20,4', PINK);
+        ball(c, 8, 5, 19, 15, W);
+        ball(c, 3, 6, 11, 13, W);
+        c.poly([[2, 11], [5, 8], [6, 13], [2, 12]], W.m);
+        c.set(2, 11, PINK);
+        c.set(6, 9, RE);
+        ball(c, 7, 2, 12, 7, PK);
+        L(c, '9,4:10,5', lite(PINK));
+        L(c, '7,13:9,13 15,13:18,13', PINK);
+      },
+      s: (c, used) => mouseFront(c, used),
+    });
+
+    const SH = P(hex('#6e5234')),
+      GO = hex('#a8904e'),
+      SKN = P(hex('#7c7a70'));
+    add('tortoise-garden-domed', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 21,
+      sh: 15,
+      f(c, used) {
+        L(c, '12,10:14,12 17,10:18,12', SKN.dd);
+        L(c, '23,9:24,10', SKN.m);
+        L(c, '4,6:8,8', SKN.m); // the neck stretched out
+        L(c, '7,6 7,8', SKN.d);
+        ball(c, 2, 4, 6, 8, SKN);
+        c.set(3, 6, K);
+        L(c, '2,8-4,8', SKN.dd);
+        put(c, 27, 11, (t) => ball(t, 7, 2, 23, 18, SH), 0, 0);
+        on(c, '10,5:12,7 14,3:17,6 19,5:21,7', GO);
+        on(c, '10,5 14,3 15,3 19,5', lite(GO));
+        on(c, '13,3-13,9 18,3-18,9 8,8-22,8', SH.dd);
+        L(c, '15,4 16,4 16,5 15,6 16,6', C.white); // the number painted on
+        L(c, '7,10:23,10', SH.d);
+        L(c, '9,10 12,10 15,10 18,10 21,10', GO);
+        L(c, '8,10:10,11 7,11:8,11', SKN.m); // a foreleg raised
+        L(c, '19,11:21,12', SKN.m);
+        L(c, '19,12 21,12', SKN.dd);
+        if (used) {
+          L(c, '3,9:5,9', SKN.d); // chewing a dandelion leaf
+          L(c, '2,8:4,8', MOUTH);
+          L(c, '2,9:3,12 4,11', C.leafLight);
+          L(c, '2,10 3,12', C.leaf);
+        }
+      },
+      s(c, used) {
+        put(c, 21, 11, (t) => ball(t, 3, 2, 17, 20, SH), 0, 0);
+        on(c, '8,3:12,6 4,6:6,8 14,6:16,8', GO);
+        on(c, '8,3:10,3 4,6 14,6', lite(GO));
+        on(c, '7,2-7,9 13,2-13,9 3,5-7,5 13,5-17,5 7,7-13,7', SH.dd);
+        L(c, '3,10:17,10', SH.d);
+        L(c, '5,10 8,10 12,10 15,10', GO);
+        L(c, '3,9:6,12 14,9:17,12', SKN.m);
+        L(c, '3,9-3,12 14,9-14,12', SKN.l);
+        L(c, '3,12 5,12 15,12 17,12', SKN.dd);
+        if (used) {
+          L(c, '8,7:12,11', C.night); // pulled in
+          L(c, '9,9 11,9', C.bone);
+        } else {
+          L(c, '9,10:11,12', SKN.d);
+          ball(c, 8, 6, 12, 11, SKN);
+          L(c, '9,8 11,8', K);
+          L(c, '9,10-11,10', SKN.dd);
+        }
+      },
+    });
+
+    const RG = P(hex('#807c7e')),
+      WN = hex('#d6d0c0'),
+      CAR = P(hex('#b8703a'));
+    const lopHead = (c) => {
+      ball(c, 3, 5, 15, 17, RG);
+      L(c, '2,10:4,13', WN);
+      c.set(2, 11, PINK);
+      L(c, '3,14-5,14', RG.dd);
+      L(c, '6,9:7,10', K);
+      c.set(6, 9, C.white);
+      L(c, '10,6:13,19 11,20:12,21', RG.d); // the ear hanging past the chin
+      L(c, '10,6-10,18', RG.m);
+      L(c, '13,7-13,19', RG.dd);
+      L(c, '9,5:13,5', RG.l);
+    };
+    const lopBody = (c) => {
+      ball(c, 26, 16, 30, 21, P(RG.l));
+      ball(c, 9, 6, 29, 26, RG);
+      L(c, '18,21:27,24', RG.m);
+      L(c, '18,21-26,21', RG.l);
+      L(c, '18,24-27,24', RG.d);
+      L(c, '9,21:13,24', RG.l);
+      L(c, '11,22-11,24 9,24-13,24', RG.d);
+      L(c, '20,10-24,7', C.straw);
+    };
+    const lopFront = (c, thump) => {
+      ball(c, 4, 10, 22, 27, RG);
+      L(c, '9,21:12,24 14,21:17,24', RG.l);
+      L(c, '9,24:12,24 14,24:17,24 13,21:13,24', RG.d);
+      if (!thump) {
+        L(c, '2,6:5,18 3,19:4,20', RG.d);
+        L(c, '2,6-2,18', RG.m);
+        L(c, '21,6:24,18 22,19:23,20', RG.dd);
+        L(c, '21,6-21,18', RG.d);
+      }
+      ball(c, 6, 3, 20, 15, RG);
+      L(c, '9,8:10,9 16,8:17,9', K);
+      L(c, '9,8 16,8', C.white);
+      L(c, '11,9~15,13', WN);
+      c.set(13, 10, PINK);
+      L(c, '13,11-13,12 12,13 14,13', RG.dd);
+      L(c, '17,18-20,16', C.straw);
+    };
+    add('rabbit-lop-eared-grey', {
+      res: 3,
+      w: 33,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 27,
+      sh: 27,
+      u: [42, 27],
+      su: [33, 33],
+      f(c, used) {
+        if (!used) return lopBody(c), lopHead(c);
+        put(c, 33, 27, lopBody, 9, 0);
+        L(c, '2,18:4,21 3,17 5,19', C.leafLight); // a carrot held down
+        L(c, '3,20 4,18', C.leaf);
+        L(c, '5,20:9,24 10,21:14,24 15,22:18,24', CAR.m);
+        L(c, '5,20-9,20 10,21-14,21', CAR.l);
+        L(c, '5,24-18,24 8,22 12,23', CAR.d);
+        put(c, 20, 24, lopHead, 8, 3);
+        L(c, '17,22:22,24', RG.l);
+        L(c, '19,23-19,24 17,24-22,24', RG.d);
+      },
+      s(c, used) {
+        if (!used) return lopFront(c);
+        c.poly([[10, 12], [4, 3], [2, 5], [7, 14]], RG.d); // ears lifted
+        c.poly([[22, 12], [28, 3], [30, 5], [25, 14]], RG.dd);
+        L(c, '4,5-8,12 28,5-24,12', PINK);
+        L(c, '23,25:30,27', RG.l); // a hind foot thumping
+        L(c, '23,27-30,27', RG.d);
+        put(c, 27, 25, (t) => lopFront(t, true), 3, 6);
+      },
+      after(c, view) {
+        if (view === 'sideUsed') L(c, '27,30-30,30 31,28 31,24', C.bone);
+      },
+    });
+
+    const AX = P(hex('#d0a09c')),
+      GIL = hex('#a8504a'),
+      GILL = hex('#c8726a');
+    const axBody = (c) => {
+      c.poly([[17, 6], [22, 4], [24, 3], [24, 6], [21, 10], [17, 10]], AX.m); // tail and its fin
+      L(c, '18,6-24,3', AX.l);
+      L(c, '19,10-23,7', AX.d);
+      ball(c, 6, 5, 19, 11, AX);
+      ball(c, 2, 4, 10, 11, AX);
+      c.set(4, 7, K);
+      L(c, '2,9-5,9 6,8', AX.dd);
+      L(c, '8,2-9,5 11,2-11,5 13,3-12,5', GIL);
+      L(c, '8,2 11,2 13,3', GILL);
+      L(c, '8,11:9,11 15,11:16,11', AX.d);
+    };
+    add('axolotl-pink-pet', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 33,
+      sh: 18,
+      u: [27, 21],
+      f(c, used) {
+        if (used) return tilted(c, 27, 15, axBody, 35, 13, 10);
+        axBody(c);
+        L(c, '2,12:24,12', C.stone);
+        L(c, '4,12 9,12 15,12 21,12', C.stoneLight);
+        L(c, '6,12 12,12 18,12 23,12', C.stoneDark);
+      },
+      s(c, used) {
+        L(c, '10,7-4,3 10,8-4,4 10,9-2,9 10,10-2,10 10,11-4,14 10,12-5,15', GIL);
+        L(c, '4,3 2,9 4,14 6,3 3,6 3,12 7,14 6,7', GILL);
+        ball(c, 9, 5, 16, 15, AX);
+        L(c, '8,14:10,15', AX.d);
+        c.mirror();
+        ball(c, 9, 5, 23, 15, AX);
+        L(c, '8,14:10,15 22,14:24,15', AX.d);
+        L(c, '12,9 20,9', K);
+        if (used) {
+          L(c, '12,10~20,14', MOUTH);
+          L(c, '14,12~18,14', dark(MOUTH));
+        } else L(c, '12,12-20,12 11,11 21,11', AX.dd);
+      },
+    });
+
+    const TB = BLACKFUR,
+      OR = hex('#b0582e'),
+      EYE = hex('#8a8690');
+    const leg = (c, s, dy = 0) => {
+      const pts = s.split(' ').map((p) => p.split(',').map(Number));
+      stroke(c, pts.map(([x, y]) => `${x},${y + dy}`).join(' '), 2, TB.l);
+      c.rect(pts[1][0], pts[1][1] + dy, pts[1][0] + 1, pts[1][1] + dy + 1, OR);
+      const mx = Math.round((pts[1][0] + pts[2][0]) / 2),
+        my = Math.round((pts[1][1] + pts[2][1]) / 2) + dy;
+      c.rect(mx, my, mx + 1, my, OR);
+    };
+    add('tarantula-pet-redknee', {
+      res: 3,
+      w: 30,
+      h: 15,
+      need: 'side used sideUsed',
+      u: [30, 21],
+      su: [30, 18],
+      f(c, used) {
+        const o = c.h - 15;
+        if (used) {
+          leg(c, '11,11 6,6 3,2'); // front legs raised
+          leg(c, '12,9 10,4 8,2');
+          ball(c, 10, 12, 14, 19, TB);
+        } else {
+          leg(c, '11,7 4,2 2,10');
+          ball(c, 10, 2, 14, 9, TB);
+        }
+        leg(c, '11,8 6,5 5,10', o);
+        leg(c, '11,9 8,8 8,10', o);
+        c.mirror();
+        used ? ball(c, 10, 12, 19, 19, TB) : ball(c, 10, 2, 19, 9, TB);
+        const y = used ? 6 : 5;
+        ball(c, 10, y, 19, y + 7, TB, -0.25);
+        L(c, `13,${y + 2} 16,${y + 2} 14,${y + 1} 15,${y + 1} 12,${y + 3} 17,${y + 3}`, EYE);
+        L(c, `13,${y + 5}:13,${y + 7} 16,${y + 5}:16,${y + 7}`, used ? MOUTH : TB.l);
+        L(c, `13,${y + 8} 16,${y + 8}`, used ? C.bone : K);
+      },
+      s(c, used) {
+        const o = c.h - 15;
+        ball(c, 15, 3 + o, 27, 12 + o, TB);
+        L(c, `18,${4 + o}-23,${4 + o} 17,${6 + o}-19,${5 + o}`, TB.hi);
+        ball(c, 7, 5 + o, 16, 11 + o, TB, -0.2);
+        leg(c, '9,7 5,2 2,10', o);
+        leg(c, '11,7 9,3 6,10', o);
+        leg(c, '13,7 15,2 17,10', o);
+        if (used) leg(c, '14,9 20,2 25,5'); // a hind leg flicking hairs off
+        else leg(c, '14,7 19,2 22,10', o);
+        L(c, `8,${6 + o} 9,${6 + o}`, EYE);
+        L(c, `6,${9 + o}:7,${10 + o}`, TB.l);
+        c.set(6, 11 + o, K);
+      },
+      after(c, view) {
+        if (view === 'sideUsed') L(c, '26,2 28,3 27,5 28,7 25,1', OR);
+      },
+    });
+  }
+
   /*NEXT*/
   return K0.done();
 };

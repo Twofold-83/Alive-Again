@@ -1449,5 +1449,453 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- power tools ---------- */
+  {
+    const GREY = T('#c0c4c8', '#9a9ea6', '#7c8088', '#5a5e66', '#3e4048'),
+      DISC = T('#9a9086', '#7c7268', '#625a52', '#4a443e', '#34302c'),
+      ORG = T('#f0a868', '#d8823e', '#b8642c', '#8c4a22', '#60341a'),
+      DUST = [PINE.hi, PINE.l, PINE.m];
+    /** The upper half of a disc. */
+    const dome = (c, cx, cy, r, p) => {
+      for (let y = Math.ceil(cy - r); y <= cy; y++)
+        for (let x = Math.ceil(cx - r); x <= Math.floor(cx + r); x++) {
+          if ((x - cx) ** 2 + (y - cy) ** 2 > r * r * 1.02) continue;
+          const t = ((x - cx) * 0.6 + (y - cy) * 0.8) / r;
+          c.set(x, y, t < -0.62 ? p.l : t < -0.05 ? p.m : p.d);
+        }
+    };
+    const grinder = (c, ox, oy) => {
+      const cx = ox + 8,
+        cy = oy + 11;
+      ball(c, cx, cy, 6.6, DISC, true); // the cutting disc
+      ringOn(c, cx, cy, 4, 4, DISC.d, 0.3, 0.8);
+      for (let y = oy + 4; y <= oy + 18; y++)
+        for (let x = cx + 1; x <= cx + 8; x++) {
+          const d = (x - cx) ** 2 + (y - cy) ** 2;
+          if (d <= 53) c.set(x, y, d > 38 ? (y < cy ? RUBBER.hi : RUBBER.d) : RUBBER.m); // the guard
+        }
+      turn(c, cy, [[ox + 12, 3], [ox + 13, 3.5], [ox + 26, 3.5], [ox + 27, 3]], GREY); // the motor
+      c.row(oy + 9, ox + 14, ox + 25, GREY.hi);
+      for (let x = ox + 20; x <= ox + 24; x += 2) c.col(x, oy + 10, oy + 12, GREY.dd);
+      c.rect(ox + 15, oy + 8, ox + 17, oy + 8, RUBBER.m); // the switch
+      c.rect(ox + 15, oy + 12, ox + 18, oy + 13, GREY.d);
+      dots(c, `${ox + 14},${oy + 14} ${ox + 22},${oy + 14} ${ox + 18},${oy + 10}`, GREY.dd); // scuffs
+      ball(c, cx + 1, cy, 3.6, GREY); // the gear head
+      c.set(cx, cy, ST.hi);
+      c.set(cx + 1, cy + 1, IR.dd);
+      c.set(cx + 1, cy, IR.d);
+      turn(c, cy, [[ox + 28, 2.5], [ox + 31, 2]], RUBBER); // the tail and the cable
+      c.row(oy + 9, ox + 28, ox + 30, RUBBER.hi);
+      dots(c, `${ox + 32},${oy + 11} ${ox + 33},${oy + 12} ${ox + 33},${oy + 13} ${ox + 33},${oy + 14} ${ox + 33},${oy + 15} ${ox + 33},${oy + 16}`, RUBBER.l);
+      c.rect(ox + 8, oy + 2, ox + 10, oy + 6, RUBBER.m); // the side handle
+      c.col(ox + 8, oy + 2, oy + 6, RUBBER.hi);
+      c.col(ox + 10, oy + 2, oy + 6, RUBBER.dd);
+      dots(c, `${ox + 9},${oy + 3} ${ox + 9},${oy + 5}`, RUBBER.d);
+    };
+    const grinderEnd = (c, ox, oy) => {
+      c.row(oy + 17, ox + 2, ox + 15, DISC.l); // the disc, edge-on
+      c.row(oy + 18, ox + 2, ox + 15, DISC.d);
+      rrect(c, ox + 3, oy + 13, ox + 14, oy + 16, RUBBER.m, 1); // the guard
+      c.row(oy + 13, ox + 4, ox + 13, RUBBER.hi);
+      c.row(oy + 16, ox + 3, ox + 14, RUBBER.dd);
+      rrect(c, ox + 5, oy + 6, ox + 11, oy + 12, GREY.m, 1); // the gear head
+      c.row(oy + 6, ox + 6, ox + 10, GREY.l);
+      c.col(ox + 5, oy + 7, oy + 11, GREY.l);
+      c.col(ox + 6, oy + 7, oy + 9, GREY.hi);
+      c.col(ox + 11, oy + 7, oy + 11, GREY.dd);
+      c.row(oy + 12, ox + 5, ox + 11, GREY.dd);
+      ball(c, ox + 8, oy + 9, 1.5, GREY);
+      c.set(ox + 8, oy + 9, IR.d);
+      turn(c, oy + 9, [[ox + 12, 1.5], [ox + 15, 1.5]], RUBBER); // the side handle
+      c.row(oy + 8, ox + 12, ox + 15, RUBBER.hi);
+      c.rect(ox + 7, oy + 2, ox + 9, oy + 5, RUBBER.m); // the tail, behind
+      c.col(ox + 7, oy + 2, oy + 5, RUBBER.l);
+    };
+    thing('angle-grinder', {
+      res: 3,
+      w: 36,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [54, 27],
+      su: [24, 30],
+      f(c, used) {
+        if (!used) return grinder(c, 0, 0);
+        c.rect(12, 22, 30, 24, ST.m); // the steel it cuts
+        c.row(22, 12, 30, ST.hi);
+        c.row(24, 12, 30, ST.dd);
+        grinder(c, 18, 6);
+        dots(c, '19,21 20,22 20,21', HOT[0]);
+        late(c, () => {
+          spray(c, 20, 21, -1, -0.3, 17, 46, 7, HOT, 0.45);
+          spray(c, 20, 22, -1, 0.05, 12, 16, 9, HOT, 0.2);
+        });
+      },
+      s(c, used) {
+        if (!used) return grinderEnd(c, 0, 0);
+        grinderEnd(c, 3, 9);
+        dots(c, '11,26 12,26 13,26', HOT[0]);
+        late(c, () => {
+          spray(c, 9, 25, -0.6, -0.8, 13, 22, 3, HOT, 0.5);
+          spray(c, 15, 25, 0.5, -0.85, 14, 22, 5, HOT, 0.5);
+        });
+      },
+    });
+
+    const saw = (c, ox, oy, run) => {
+      rrect(c, ox + 15, oy + 8, ox + 24, oy + 15, RUBBER.m, 1); // the motor
+      c.row(oy + 8, ox + 16, ox + 23, RUBBER.hi);
+      c.row(oy + 10, ox + 20, ox + 23, RUBBER.dd);
+      c.row(oy + 12, ox + 20, ox + 23, RUBBER.dd);
+      dots(c, `${ox + 21},${oy + 10} ${ox + 23},${oy + 12} ${ox + 20},${oy + 12}`, PINE.m); // sawdust in the vents
+      c.rect(ox + 15, oy + 2, ox + 26, oy + 4, RUBBER.m); // the handle
+      c.row(oy + 2, ox + 16, ox + 25, RUBBER.hi);
+      c.row(oy + 4, ox + 15, ox + 26, RUBBER.dd);
+      c.rect(ox + 24, oy + 5, ox + 26, oy + 9, RUBBER.m);
+      c.col(ox + 24, oy + 5, oy + 8, RUBBER.l);
+      c.set(ox + 19, oy + 5, ORG.d); // the trigger
+      c.col(ox + 27, oy + 5, oy + 10, RUBBER.l);
+      dome(c, ox + 11, oy + 14, 9.5, ORG); // the guard
+      ringOn(c, ox + 11, oy + 14, 6, 6, ORG.d, 0.5, 1);
+      ringOn(c, ox + 11, oy + 14, 8.6, 8.6, ORG.hi, 0.56, 0.72);
+      dots(c, `${ox + 6},${oy + 9} ${ox + 15},${oy + 11} ${ox + 9},${oy + 7}`, ORG.dd); // chips in the paint
+      ball(c, ox + 11, oy + 13, 1.8, ST);
+      c.set(ox + 11, oy + 13, IR.dd);
+      c.rect(ox + 4, oy + 15, ox + 18, oy + 16, TINC.m); // the lower guard
+      c.row(oy + 15, ox + 4, ox + 18, TINC.l);
+      for (let x = ox + 3; x <= ox + 7; x++) {
+        c.set(x, oy + 15, x % 2 ? ST.hi : ST.dd); // the teeth
+        c.set(x, oy + 16, x % 2 ? ST.dd : ST.hi);
+      }
+      if (run) dots(c, `${ox + 3},${oy + 15} ${ox + 5},${oy + 16} ${ox + 7},${oy + 15} ${ox + 4},${oy + 14}`, C.ghost);
+      c.set(ox + 21, oy + 16, BR.l);
+      c.row(oy + 17, ox + 2, ox + 27, ST.l); // the base plate
+      c.row(oy + 17, ox + 4, ox + 14, ST.hi);
+      c.row(oy + 18, ox + 2, ox + 27, ST.d);
+      c.set(ox + 2, oy + 16, ST.l);
+    };
+    const sawEnd = (c, ox, oy) => {
+      c.row(oy + 17, ox + 2, ox + 18, ST.l);
+      c.row(oy + 17, ox + 3, ox + 8, ST.hi);
+      c.row(oy + 18, ox + 2, ox + 18, ST.d);
+      turn(c, oy + 11, [[ox + 10, 4], [ox + 16, 4], [ox + 17, 3]], RUBBER); // the motor, sticking out
+      c.row(oy + 8, ox + 10, ox + 16, RUBBER.hi);
+      for (let x = ox + 12; x <= ox + 16; x += 2) c.col(x, oy + 10, oy + 12, RUBBER.dd);
+      dots(c, `${ox + 13},${oy + 11} ${ox + 15},${oy + 12}`, PINE.m);
+      c.rect(ox + 8, oy + 2, ox + 11, oy + 7, RUBBER.m); // the handle
+      c.col(ox + 8, oy + 2, oy + 7, RUBBER.hi);
+      c.col(ox + 11, oy + 2, oy + 7, RUBBER.dd);
+      rrect(c, ox + 4, oy + 5, ox + 9, oy + 16, ORG.m, 2); // the guard, a curve
+      c.col(ox + 4, oy + 7, oy + 16, ORG.l);
+      c.col(ox + 5, oy + 6, oy + 12, ORG.hi);
+      c.col(ox + 9, oy + 7, oy + 16, ORG.dd);
+      c.col(ox + 8, oy + 6, oy + 16, ORG.d);
+      c.rect(ox + 6, oy + 13, ox + 7, oy + 16, IR.dd); // the slot, and the blade in it
+      c.col(ox + 6, oy + 12, oy + 16, ST.hi);
+      dots(c, `${ox + 7},${oy + 8} ${ox + 6},${oy + 10}`, ORG.dd);
+    };
+    thing('circular-saw-handheld', {
+      res: 3,
+      w: 30,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [48, 33],
+      su: [27, 30],
+      f(c, used) {
+        if (!used) return saw(c, 0, 0, false);
+        plank(c, 2, 28, 45, 30, PINE, 3);
+        c.row(28, 22, 45, PINE.dd); // the cut behind it
+        saw(c, 6, 9, true);
+        late(c, () => {
+          spray(c, 31, 22, 1, -0.55, 15, 40, 4, DUST, 0.5);
+          spray(c, 9, 26, -1, -0.4, 6, 8, 6, DUST, 0.5);
+        });
+      },
+      s(c, used) {
+        if (!used) return sawEnd(c, 0, 0);
+        c.rect(2, 25, 24, 27, PINE.m);
+        c.row(25, 2, 24, PINE.l);
+        c.row(27, 2, 24, PINE.dd);
+        dots(c, '5,26 12,26 13,26 18,26 21,26', PINE.d);
+        c.col(9, 25, 27, IR.dd); // the kerf
+        sawEnd(c, 3, 6);
+        late(c, () => {
+          spray(c, 9, 24, -0.75, -0.65, 12, 20, 3, DUST, 0.6);
+          spray(c, 10, 24, 0.4, -0.9, 9, 12, 8, DUST, 0.7);
+        });
+      },
+    });
+
+    const SAND = T('#c89868', '#a67850', '#885c3c', '#66422c', '#483020'),
+      BLU = T('#9ab0c0', '#7a92a4', '#5f788a', '#465c6c', '#30404c'),
+      BAG = T('#cec6ae', '#b0a890', '#928a74', '#706a5a', '#504c40');
+    const sander = (c, ox, oy, run) => {
+      rrect(c, ox + 3, oy + 9, ox + 19, oy + 15, SAND.m, 2); // the belt round its rollers
+      c.row(oy + 15, ox + 5, ox + 17, SAND.dd);
+      c.row(oy + 14, ox + 4, ox + 18, SAND.d);
+      c.col(ox + 3, oy + 11, oy + 13, SAND.l);
+      for (let x = ox + 5; x <= ox + 17; x += run ? 2 : 3) c.set(x, oy + 14, run ? SAND.hi : SAND.l);
+      c.rect(ox + 6, oy + 11, ox + 16, oy + 13, BLU.dd);
+      ball(c, ox + 6, oy + 12, 1.5, IR);
+      ball(c, ox + 16, oy + 12, 1.5, IR);
+      c.rect(ox + 5, oy + 5, ox + 18, oy + 9, BLU.m); // the body
+      c.rect(ox + 4, oy + 7, ox + 4, oy + 9, BLU.l);
+      c.row(oy + 5, ox + 5, ox + 18, BLU.l);
+      c.row(oy + 6, ox + 6, ox + 10, BLU.hi);
+      c.row(oy + 9, ox + 4, ox + 18, BLU.dd);
+      c.col(ox + 18, oy + 6, oy + 9, BLU.d);
+      for (let x = ox + 12; x <= ox + 16; x += 2) c.col(x, oy + 7, oy + 8, BLU.dd);
+      dots(c, `${ox + 7},${oy + 8} ${ox + 8},${oy + 8} ${ox + 13},${oy + 6} ${ox + 15},${oy + 6}`, PINE.l); // dust on it
+      c.rect(ox + 5, oy + 2, ox + 7, oy + 4, RUBBER.m); // the front knob
+      c.row(oy + 2, ox + 5, ox + 7, RUBBER.hi);
+      c.rect(ox + 10, oy + 2, ox + 18, oy + 3, RUBBER.m); // the handle
+      c.row(oy + 2, ox + 11, ox + 17, RUBBER.hi);
+      c.rect(ox + 10, oy + 4, ox + 11, oy + 4, RUBBER.m);
+      c.rect(ox + 17, oy + 4, ox + 18, oy + 4, RUBBER.d);
+      c.rect(ox + 19, oy + 7, ox + 20, oy + 10, RUBBER.m); // the spout, and the dust bag on it
+      c.oval(ox + 20, oy + 4, ox + 27, oy + 13, BAG.m);
+      c.line(ox + 22, oy + 5, ox + 25, oy + 5, BAG.hi);
+      c.line(ox + 21, oy + 7, ox + 21, oy + 10, BAG.l);
+      c.line(ox + 22, oy + 12, ox + 26, oy + 11, BAG.dd);
+      dots(c, `${ox + 23},${oy + 8} ${ox + 24},${oy + 9} ${ox + 25},${oy + 7} ${ox + 26},${oy + 9} ${ox + 23},${oy + 11}`, BAG.d); // creases
+      dots(c, `${ox + 24},${oy + 6} ${ox + 22},${oy + 9}`, BAG.l);
+    };
+    const sanderEnd = (c, ox, oy) => {
+      c.rect(ox + 3, oy + 9, ox + 12, oy + 15, SAND.m); // the belt, coming round the front roller
+      c.row(oy + 9, ox + 3, ox + 12, SAND.d);
+      c.row(oy + 10, ox + 3, ox + 12, SAND.l);
+      c.row(oy + 11, ox + 3, ox + 12, SAND.hi);
+      c.row(oy + 14, ox + 3, ox + 12, SAND.d);
+      c.row(oy + 15, ox + 3, ox + 12, SAND.dd);
+      dots(c, `${ox + 4},${oy + 12} ${ox + 7},${oy + 13} ${ox + 10},${oy + 12} ${ox + 6},${oy + 10} ${ox + 11},${oy + 14} ${ox + 8},${oy + 11}`, SAND.d); // the grit
+      c.rect(ox + 3, oy + 5, ox + 13, oy + 8, BLU.m);
+      c.row(oy + 5, ox + 3, ox + 13, BLU.l);
+      c.col(ox + 3, oy + 5, oy + 8, BLU.l);
+      c.row(oy + 8, ox + 3, ox + 13, BLU.dd);
+      c.rect(ox + 13, oy + 6, ox + 15, oy + 12, BLU.d); // the motor at the side
+      c.col(ox + 15, oy + 7, oy + 11, BLU.dd);
+      c.row(oy + 6, ox + 13, ox + 15, BLU.m);
+      c.rect(ox + 6, oy + 2, ox + 9, oy + 4, RUBBER.m);
+      c.row(oy + 2, ox + 6, ox + 9, RUBBER.hi);
+      c.col(ox + 9, oy + 3, oy + 4, RUBBER.dd);
+    };
+    const dustCloud = (c, x0, x1, y, seed) => {
+      const r = rnd(seed);
+      for (let i = 0; i < (x1 - x0) * 1.3; i++) {
+        const x = x0 + r() * (x1 - x0),
+          h = r() * r() * 7;
+        c.set(x, y - h, h > 4 ? PINE.m : h > 1.5 ? PINE.l : PINE.hi);
+      }
+    };
+    thing('belt-sander', {
+      res: 3,
+      w: 30,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [42, 27],
+      su: [24, 27],
+      f(c, used) {
+        if (!used) return sander(c, 0, 0, false);
+        plank(c, 2, 22, 39, 24, PINE, 5);
+        sander(c, 6, 6, true);
+        late(c, () => {
+          dustCloud(c, 2, 10, 21, 3);
+          dustCloud(c, 24, 39, 21, 5);
+          dustCloud(c, 3, 8, 14, 7);
+        });
+      },
+      s(c, used) {
+        if (!used) return sanderEnd(c, 0, 0);
+        c.rect(2, 22, 21, 24, PINE.m);
+        c.row(22, 2, 21, PINE.l);
+        c.row(24, 2, 21, PINE.dd);
+        dots(c, '5,23 9,23 10,23 15,23 18,23', PINE.d);
+        sanderEnd(c, 3, 6);
+        late(c, () => {
+          dustCloud(c, 2, 7, 21, 3);
+          dustCloud(c, 15, 21, 21, 5);
+          dustCloud(c, 2, 21, 12, 9);
+        });
+      },
+    });
+
+    const NG = T('#e4c668', '#caa646', '#aa8832', '#826626', '#5c481c');
+    const nailer = (c, ox, oy) => {
+      bar(c, ox + 7, oy + 14, ox + 23, oy + 10, 3, IR); // the magazine and its strip of nails
+      for (let x = ox + 9; x <= ox + 21; x += 2) c.set(x, oy + 15 - Math.round((x - ox - 7) / 4), ST.hi);
+      c.rect(ox + 10, oy + 5, ox + 24, oy + 9, RUBBER.m); // the grip
+      c.row(oy + 5, ox + 11, ox + 23, RUBBER.hi);
+      c.row(oy + 9, ox + 10, ox + 24, RUBBER.dd);
+      for (let x = ox + 14; x <= ox + 22; x += 2) c.col(x, oy + 6, oy + 8, RUBBER.d);
+      c.rect(ox + 22, oy + 9, ox + 24, oy + 10, NG.d);
+      c.rect(ox + 25, oy + 6, ox + 26, oy + 8, BR.m); // the air fitting and the hose
+      c.row(oy + 6, ox + 25, ox + 26, BR.hi);
+      c.col(ox + 27, oy + 7, oy + 16, RUBBER.l);
+      lathe(c, ox + 7, [[oy + 2, 2.5], [oy + 3, 3.5], [oy + 11, 3.5], [oy + 12, 3]], NG); // the head
+      c.rect(ox + 5, oy + 2, ox + 9, oy + 2, RUBBER.m);
+      c.rect(ox + 4, oy + 3, ox + 10, oy + 3, RUBBER.m);
+      c.row(oy + 2, ox + 5, ox + 7, RUBBER.hi);
+      c.row(oy + 6, ox + 4, ox + 10, NG.dd);
+      c.col(ox + 5, oy + 7, oy + 10, NG.hi);
+      dots(c, `${ox + 8},${oy + 8} ${ox + 9},${oy + 10} ${ox + 6},${oy + 5}`, NG.dd); // knocks
+      c.rect(ox + 11, oy + 10, ox + 12, oy + 11, RUBBER.l); // the trigger
+      c.rect(ox + 6, oy + 13, ox + 8, oy + 16, ST.m); // the nose and its safety tip
+      c.col(ox + 6, oy + 13, oy + 16, ST.l);
+      c.col(ox + 8, oy + 13, oy + 16, ST.d);
+      c.rect(ox + 5, oy + 17, ox + 9, oy + 18, ST.l);
+      c.row(oy + 18, ox + 5, ox + 9, ST.d);
+      dots(c, `${ox + 6},${oy + 17} ${ox + 8},${oy + 18}`, ST.dd);
+      c.set(ox + 5, oy + 17, ST.hi);
+    };
+    const nailerEnd = (c, ox, oy) => {
+      c.rect(ox + 10, oy + 12, ox + 11, oy + 16, IR.m); // the magazine, behind
+      c.col(ox + 11, oy + 12, oy + 16, IR.dd);
+      lathe(c, ox + 8, [[oy + 2, 2.5], [oy + 3, 3.5], [oy + 11, 3.5], [oy + 12, 3]], NG);
+      c.rect(ox + 6, oy + 2, ox + 10, oy + 2, RUBBER.m);
+      c.rect(ox + 5, oy + 3, ox + 11, oy + 3, RUBBER.m);
+      c.row(oy + 2, ox + 6, ox + 8, RUBBER.hi);
+      c.row(oy + 6, ox + 5, ox + 11, NG.dd);
+      c.col(ox + 6, oy + 7, oy + 10, NG.hi);
+      dots(c, `${ox + 9},${oy + 9} ${ox + 8},${oy + 5}`, NG.dd);
+      c.rect(ox + 7, oy + 13, ox + 9, oy + 16, ST.m);
+      c.col(ox + 7, oy + 13, oy + 16, ST.l);
+      c.col(ox + 9, oy + 13, oy + 16, ST.d);
+      c.rect(ox + 6, oy + 17, ox + 10, oy + 18, ST.l);
+      c.row(oy + 18, ox + 6, ox + 10, ST.d);
+      c.set(ox + 8, oy + 17, IR.dd);
+      c.set(ox + 6, oy + 17, ST.hi);
+      c.col(ox + 13, oy + 8, oy + 16, RUBBER.l); // the hose
+      dots(c, `${ox + 12},${oy + 8}`, BR.l);
+    };
+    thing('nail-gun-framing', {
+      res: 3,
+      w: 30,
+      h: 21,
+      need: 'side used sideUsed',
+      sw: 18,
+      u: [39, 30],
+      su: [24, 30],
+      f(c, used) {
+        if (!used) return nailer(c, 0, 0);
+        plank(c, 2, 24, 36, 27, PINE, 2);
+        nailer(c, 5, 5);
+        c.rect(11, 24, 13, 24, ST.hi); // the nail, flush
+        c.set(13, 24, ST.d);
+        late(c, () => {
+          dots(c, '5,5 4,4 3,3 14,3 15,2 9,2 9,1', C.ghost); // the jolt
+          dots(c, '7,22 6,21 17,22 18,21', PINE.hi);
+        });
+      },
+      s(c, used) {
+        if (!used) return nailerEnd(c, 0, 0);
+        c.rect(2, 24, 21, 27, PINE.m);
+        c.row(24, 2, 21, PINE.l);
+        c.row(27, 2, 21, PINE.dd);
+        dots(c, '5,26 8,25 14,26 15,26 18,25', PINE.d);
+        nailerEnd(c, 3, 5);
+        late(c, () => {
+          dots(c, '6,5 5,4 4,3 16,5 17,4 18,3 11,3 11,2', C.ghost);
+          dots(c, '7,22 6,21 15,22 16,21', PINE.hi);
+        });
+      },
+    });
+
+    const CAST = T('#a8b4b0', '#86928e', '#6a7672', '#4e5a56', '#36403e'),
+      STONE = T('#bcb8b0', '#9e9a92', '#827e78', '#62605c', '#464442');
+    const wheelEdge = (c, x0, run) => {
+      rrect(c, x0, 6, x0 + 3, 17, STONE.m, 1); // the wheel, edge-on
+      c.col(x0, 7, 16, STONE.l);
+      c.col(x0 + 3, 7, 16, STONE.d);
+      dots(c, `${x0 + 1},12 ${x0 + 2},16 ${x0 + 1},15`, run ? STONE.hi : STONE.d);
+      c.rect(x0 - 1, 4, x0 + 4, 10, CAST.m); // its hood
+      c.row(4, x0 - 1, x0 + 4, CAST.l);
+      c.col(x0 - 1, 4, 10, CAST.l);
+      c.row(10, x0 - 1, x0 + 4, CAST.dd);
+      c.col(x0 + 4, 5, 10, CAST.d);
+      c.set(x0 + 1, 7, CAST.dd);
+      c.row(13, x0 - 1, x0 + 4, ST.hi); // the rest
+      c.row(14, x0 - 1, x0 + 4, ST.d);
+      c.rect(x0 - 1, 2, x0 + 3, 3, C.glassLight); // the eye shield
+      c.set(x0 - 1, 2, hex('#cfe0e2'));
+      c.row(3, x0, x0 + 3, C.glass);
+    };
+    const benchGrinder = (c, ox, run) => {
+      turn(c, 11, [[ox + 10, 4], [ox + 11, 5], [ox + 24, 5], [ox + 25, 4]], CAST); // the motor
+      c.row(7, ox + 12, ox + 23, CAST.hi);
+      c.row(9, ox + 13, ox + 22, CAST.d);
+      c.row(14, ox + 13, ox + 22, CAST.dd);
+      c.rect(ox + 16, 11, ox + 19, 12, BR.m); // the maker's plate, worn blank
+      c.row(11, ox + 16, ox + 19, BR.l);
+      c.rect(ox + 12, 16, ox + 23, 18, CAST.d); // the foot
+      c.row(16, ox + 12, ox + 23, CAST.m);
+      c.set(ox + 17, 17, RUBBER.m);
+      c.set(ox + 18, 17, C.red);
+      dots(c, `${ox + 13},18 ${ox + 22},18`, ST.l);
+      c.rect(ox + 4, 19, ox + 31, 21, OAK.m); // the block
+      c.row(19, ox + 4, ox + 31, OAK.l);
+      c.row(21, ox + 4, ox + 31, OAK.dd);
+      dots(c, `${ox + 8},20 ${ox + 9},20 ${ox + 15},20 ${ox + 24},20 ${ox + 25},20 ${ox + 28},20`, OAK.d);
+      wheelEdge(c, ox + 5, run);
+      wheelEdge(c, ox + 27, run);
+    };
+    const grinderSide = (c, ox, run) => {
+      c.rect(ox + 3, 19, ox + 20, 21, OAK.m);
+      c.row(19, ox + 3, ox + 20, OAK.l);
+      c.row(21, ox + 3, ox + 20, OAK.dd);
+      c.rect(ox + 7, 16, ox + 16, 18, CAST.d);
+      c.row(16, ox + 7, ox + 16, CAST.m);
+      ball(c, ox + 11.5, 10, 8, CAST); // the hood, open at the front
+      c.clearRect(ox + 2, 12, ox + 7, 15);
+      ball(c, ox + 11.5, 10.5, 6, STONE, true);
+      ringOn(c, ox + 11.5, 10.5, 4, 4, run ? STONE.hi : STONE.d, 0.3, run ? 1.2 : 0.7);
+      ball(c, ox + 11.5, 10.5, 2.2, CAST);
+      c.set(ox + 11, 10, ST.hi);
+      c.set(ox + 12, 11, IR.dd);
+      c.rect(ox + 2, 13, ox + 5, 13, ST.hi); // the rest
+      c.rect(ox + 2, 14, ox + 5, 14, ST.d);
+      c.col(ox + 5, 15, 16, CAST.d);
+      c.line(ox + 2, 5, ox + 5, 2, C.glassLight); // the eye shield
+      c.line(ox + 3, 5, ox + 6, 2, C.glass);
+    };
+    const chisel = (c, x, y) => {
+      c.rect(x, y, x + 5, y + 1, BEECH.m);
+      c.row(y, x, x + 5, BEECH.l);
+      c.row(y + 1, x, x + 5, BEECH.d);
+      c.col(x + 6, y, y + 1, BR.l);
+      c.row(y, x + 7, x + 12, ST.hi);
+      c.row(y + 1, x + 7, x + 11, ST.d);
+    };
+    thing('bench-grinder-electric', {
+      res: 3,
+      w: 36,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [48, 24],
+      su: [30, 24],
+      f(c, used) {
+        if (!used) return benchGrinder(c, 0, false);
+        benchGrinder(c, 10, true);
+        chisel(c, 2, 11);
+        late(c, () => {
+          spray(c, 15, 13, -0.25, 1, 8, 26, 3, HOT, 0.5);
+          dots(c, '15,12 14,13', HOT[0]);
+        });
+      },
+      s(c, used) {
+        if (!used) return grinderSide(c, 0, false);
+        grinderSide(c, 6, true);
+        c.clearRect(2, 11, 12, 12);
+        chisel(c, 2, 11);
+        late(c, () => {
+          spray(c, 13, 13, -0.2, 1, 8, 24, 5, HOT, 0.5);
+          dots(c, '13,12 12,13', HOT[0]);
+        });
+      },
+    });
+  }
+
   return done();
 };
