@@ -590,7 +590,7 @@ module.exports = (kit) => {
   {
     const SARD = T('#a8704a', '#84573a', '#6a442e', '#4e3020', '#382014'),
       SHELL = hex('#e6dcc6'),
-      HAIR = hex('#c4b094'),
+      HAIR = hex('#d2c4a8'),
       face = [
         '.....hhhhh....',
         '...hhhhhhhh...',
@@ -1244,6 +1244,488 @@ module.exports = (kit) => {
       after(c, view) {
         if (view === 'used') star(c, 31, 23);
         if (view === 'sideUsed') star(c, 14, 21);
+      },
+    });
+  }
+
+  /* ---------- scent and the dressing table ---------- */
+  /** A round shiny thing: an oval in bands of tone running from the upper left to the lower right. */
+  const glob = (c, x0, y0, x1, y1, p) => {
+    c.oval(x0, y0, x1, y1, p.m);
+    const w = x1 - x0 || 1,
+      h = y1 - y0 || 1;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        if (c.get(x, y) !== p.m) continue;
+        const t = (x - x0) / w + (y - y0) / h;
+        if (t < 0.72) c.set(x, y, p.l);
+        else if (t > 1.5) c.set(x, y, p.dd);
+        else if (t > 1.2) c.set(x, y, p.d);
+      }
+    c.set(x0 + Math.round(w * 0.28), y0 + Math.round(h * 0.24), p.hi);
+  };
+  /** The tones a lathe wants, for glass: the edge pale, the middle clear. */
+  const GL = { l: CRY.hi, m: CRY.l, d: CRY.m, dd: CRY.d },
+    SOFT = hex('#b4b4ae'),
+    DIM = hex('#84848a'),
+    ROSE = T('#ecd0cc', '#d0a8a6', '#b88a8c', '#946468', '#6e4a50'),
+    SILK = T('#e2d6c4', '#c9b8a6', '#a89886', '#857868', '#655a4e'),
+    VIO = T('#c4b8dc', '#9a8cb4', '#7a6a98', '#5a4c78', '#3e3458'),
+    FROST = T('#eef0ee', '#d4dcdc', '#b4c2c4', '#8a9ea4', '#667a82'),
+    DUST = hex('#a8a59a');
+
+  {
+    /** A tall faceted stopper, its top at y; hw 2 from the front, 0.5 edge-on. */
+    const stopper = (c, cx, y, hw) => {
+      const ws = hw > 1 ? [0, 1, 2, 2, 2, 1] : [0, 0.5, 0.5, 0.5, 0.5, 0.5];
+      ws.forEach((w, i) => {
+        for (let x = Math.ceil(cx - w); x <= Math.floor(cx + w); x++) c.set(x, y + i, x < cx ? CRY.l : x > cx ? CRY.m : CRY.hi);
+      });
+      if (hw > 1) {
+        c.set(cx + 2, y + 4, CRY.d);
+        c.row(y + 5, cx - 1, cx + 1, CRY.d);
+        c.set(cx - 2, y + 2, CRY.hi);
+      } else c.set(Math.floor(cx + 0.5), y + 5, CRY.d);
+    };
+    /** The bottle: a gilt collar at t, cut crystal with amber behind, hw its half width. */
+    const bottle = (c, cx, t, b, hw) => {
+      const L = Math.ceil(cx - hw),
+        R = Math.floor(cx + hw),
+        n = hw > 4 ? 1 : 0.5;
+      c.rect(Math.ceil(cx - n), t, Math.floor(cx + n), t + 1, CRY.m);
+      c.row(t + 1, Math.ceil(cx - n), Math.floor(cx + n), GOLD.m);
+      c.set(Math.ceil(cx - n), t + 1, GOLD.hi);
+      c.set(Math.ceil(cx - n), t, CRY.hi);
+      c.row(t + 2, L + 2, R - 2, CRY.l);
+      c.row(t + 3, L + 1, R - 1, CRY.m);
+      c.rect(L, t + 4, R, b - 1, CRY.m);
+      c.row(b, L + 1, R - 1, CRY.d);
+      c.rect(L + 1, t + 5, R - 1, b - 2, AMB.m); // the scent
+      for (let y = t + 5; y <= b - 2; y++)
+        for (let x = L + 1; x <= R - 1; x++) {
+          if ((x + 2 * y) % 6 === 0) c.set(x, y, AMB.hi); // the cuts
+          else if ((x - 2 * y + 600) % 6 === 0) c.set(x, y, AMB.d);
+          else if (x <= L + 2) c.set(x, y, AMB.l);
+          else if (x >= R - 2) c.set(x, y, AMB.d);
+        }
+      c.row(t + 5, L + 1, R - 1, AMB.hi);
+      c.row(b - 2, L + 1, R - 1, AMB.dd);
+      c.col(L, t + 5, b - 3, CRY.hi);
+      c.col(R, t + 4, b - 1, CRY.d);
+      c.row(b - 1, L + 1, R - 1, CRY.l);
+      dots(c, `${L + 2},${t + 2} ${L + 3},${t + 2} ${R - 2},${t + 3} ${L + 1},${t + 3}`, DUST); // dust on the shoulder
+    };
+    add('perfume-bottle-faceted', {
+      res: 3,
+      w: 15,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [15, 33],
+      su: [12, 33],
+      f(c, used) {
+        stopper(c, 7, 2, 2);
+        if (used) c.col(7, 8, 10, CRY.m); // its long dipper
+        bottle(c, 7, used ? 17 : 8, c.h - 3, 5);
+      },
+      s(c, used) {
+        stopper(c, 5.5, 2, 0.5);
+        if (used) c.col(5, 8, 10, CRY.m);
+        bottle(c, 5.5, used ? 17 : 8, c.h - 3, 3);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        const x = view === 'used' ? 7 : 5;
+        dots(c, `${x},15 ${x + 1},13 ${x - 1},12 ${x + 2},11`, SOFT); // a shimmer of scent
+        dots(c, `${x - 1},14 ${x + 1},12 ${x - 2},10`, DIM);
+      },
+    });
+
+    /** The atomiser from the front: bottle, gilt head with its nozzle to the left, the bulb on its cord. */
+    const atomF = (c, ox, b, squeezed) => {
+      glob(c, ox + 3, b - 11, ox + 13, b, ROSE);
+      c.row(b, ox + 6, ox + 10, ROSE.dd);
+      dots(c, `${ox + 5},${b - 7} ${ox + 5},${b - 6} ${ox + 6},${b - 9}`, ROSE.hi);
+      over(c, ox + 4, b - 4, ox + 12, b - 4, ROSE.d); // what is left of the scent
+      c.rect(ox + 7, b - 13, ox + 9, b - 12, GOLD.m);
+      c.set(ox + 7, b - 13, GOLD.hi);
+      c.row(b - 12, ox + 6, ox + 10, GOLD.d);
+      c.rect(ox + 6, b - 17, ox + 10, b - 14, GOLD.m);
+      c.row(b - 17, ox + 6, ox + 10, GOLD.l);
+      c.set(ox + 6, b - 16, GOLD.hi);
+      c.col(ox + 10, b - 16, b - 14, GOLD.d);
+      c.row(b - 14, ox + 6, ox + 10, GOLD.d);
+      c.set(ox + 8, b - 18, GOLD.l);
+      c.rect(ox + 3, b - 16, ox + 5, b - 16, GOLD.m); // the nozzle
+      c.set(ox + 2, b - 16, GOLD.d);
+      c.set(ox + 3, b - 15, GOLD.d);
+      dots(c, `${ox + 11},${b - 16} ${ox + 12},${b - 16} ${ox + 13},${b - 16} ${ox + 14},${b - 15} ${ox + 15},${b - 14} ${ox + 16},${b - 13} ${ox + 16},${b - 12} ${ox + 16},${b - 11} ${ox + 16},${b - 10}`, SILK.d);
+      dots(c, `${ox + 12},${b - 16} ${ox + 15},${b - 14} ${ox + 16},${b - 11}`, SILK.m);
+      if (squeezed) {
+        glob(c, ox + 15, b - 9, ox + 17, b - 4, SILK);
+        dots(c, `${ox + 15},${b - 7} ${ox + 17},${b - 6}`, SILK.dd); // pinched
+      } else {
+        glob(c, ox + 14, b - 9, ox + 18, b - 4, SILK);
+        dots(c, `${ox + 15},${b - 6} ${ox + 17},${b - 8} ${ox + 16},${b - 5}`, SILK.d); // the silk net
+      }
+      c.set(ox + 16, b - 3, GOLD.d);
+      c.row(b - 2, ox + 15, ox + 17, SILK.m); // the tassel
+      c.col(ox + 15, b - 1, b, SILK.l);
+      c.col(ox + 16, b - 1, b, SILK.d);
+      c.set(ox + 17, b - 1, SILK.m);
+    };
+    const atomS = (c, ox, b) => {
+      glob(c, ox + 9, b - 9, ox + 12, b - 4, SILK); // the bulb, behind
+      over(c, ox + 9, b - 9, ox + 12, b - 4, SILK.d);
+      dots(c, `${ox + 11},${b - 8} ${ox + 12},${b - 6}`, SILK.m);
+      c.col(ox + 11, b - 3, b, SILK.d);
+      c.set(ox + 12, b - 2, SILK.m);
+      dots(c, `${ox + 10},${b - 15} ${ox + 11},${b - 14} ${ox + 11},${b - 13} ${ox + 12},${b - 12} ${ox + 12},${b - 11} ${ox + 11},${b - 10}`, SILK.d);
+      glob(c, ox + 2, b - 11, ox + 12, b, ROSE);
+      c.row(b, ox + 5, ox + 9, ROSE.dd);
+      dots(c, `${ox + 4},${b - 7} ${ox + 4},${b - 6} ${ox + 5},${b - 9}`, ROSE.hi);
+      over(c, ox + 3, b - 4, ox + 11, b - 4, ROSE.d);
+      c.rect(ox + 6, b - 13, ox + 8, b - 12, GOLD.m);
+      c.row(b - 12, ox + 5, ox + 9, GOLD.d);
+      c.oval(ox + 5, b - 18, ox + 9, b - 14, GOLD.m); // the nozzle, pointing at you
+      dots(c, `${ox + 6},${b - 17} ${ox + 5},${b - 16} ${ox + 7},${b - 18}`, GOLD.hi);
+      dots(c, `${ox + 9},${b - 16} ${ox + 8},${b - 14} ${ox + 9},${b - 15}`, GOLD.d);
+      c.set(ox + 7, b - 16, GOLD.dd);
+    };
+    add('perfume-atomiser-bulb', {
+      res: 3,
+      w: 21,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [33, 24],
+      su: [21, 27],
+      f(c, used) {
+        atomF(c, used ? 12 : 0, c.h - 3, used);
+      },
+      s(c, used) {
+        atomS(c, used ? 3 : 0, c.h - 3);
+      },
+      after(c, view, used) {
+        if (view === 'used') {
+          dots(c, '12,5 11,4 10,5 10,6 9,4 8,5 8,3 7,6 6,4 6,7 5,5 4,3 4,6 3,8 3,4 2,5 2,2', SOFT); // a fine mist
+          dots(c, '11,6 9,6 7,3 5,7 4,8 3,2 2,7 5,2 1,4 1,6', DIM);
+        }
+        if (view === 'sideUsed') {
+          dots(c, '10,3 8,4 12,4 6,6 14,6 5,9 15,9 7,2 13,2 4,4 16,4 3,7 17,7 9,1 11,10 9,11', SOFT);
+          dots(c, '10,1 5,2 15,2 2,5 18,5 2,9 18,9 4,11 16,11 12,12', DIM);
+        }
+      },
+    });
+
+    const VAP = hex('#8a6aa0'),
+      VAPD = hex('#5e4a74');
+    /** The frosted fan stopper: its top row at y. */
+    const fan = (c, cx, y) => {
+      [3, 4, 4, 3, 2, 1].forEach((w, i) => c.row(y + i, cx - w, cx + w, i < 2 ? FROST.l : FROST.m));
+      c.row(y, cx - 3, cx + 3, FROST.hi);
+      for (const dx of [-4, -2, 2, 4]) c.line(cx, y + 5, cx + dx, y + (Math.abs(dx) > 2 ? 1 : 0), dx > 0 ? FROST.dd : FROST.d); // its ribs
+      c.set(cx, y + 5, FROST.d);
+      dots(c, `${cx - 3},${y + 1} ${cx - 1},${y + 1}`, FROST.hi);
+    };
+    /** The stepped black flacon from the front: its neck at t. */
+    const flacon = (c, cx, t, b) => {
+      const st = [
+        [t, t, 1],
+        [t + 1, t + 2, 2],
+        [t + 3, t + 4, 3],
+        [t + 5, t + 6, 4],
+        [t + 7, b - 2, 5],
+        [b - 1, b, 4],
+      ];
+      for (const [y0, y1, w] of st) {
+        c.rect(cx - w, y0, cx + w, y1, BLK.m);
+        c.row(y0, cx - w, cx + w, BLK.l); // each step catches the light
+        c.set(cx - w, y0, BLK.hi);
+        c.col(cx + w, y0, y1, BLK.dd);
+        c.col(cx - w, y0 + 1, y1, BLK.l);
+      }
+      c.row(b - 1, cx - 4, cx + 4, BLK.d);
+      c.row(b, cx - 4, cx + 4, BLK.dd);
+      c.col(cx - 2, t + 3, b - 4, BLK.l); // a long shine
+      dots(c, `${cx - 2},${t + 5} ${cx - 2},${t + 8} ${cx - 2},${t + 9}`, BLK.hi);
+      c.row(t + 7, cx - 5, cx + 5, GOLD.d); // a line of gilt
+      c.row(t + 7, cx - 5, cx - 2, GOLD.m);
+      c.row(b - 3, cx - 3, cx + 3, hex('#6a4a84')); // the dregs, violet
+      c.row(b - 2, cx - 4, cx + 4, hex('#4a3460'));
+      c.set(cx - 3, b - 3, VAP);
+      over(c, cx + 2, t + 8, cx + 4, b - 4, BLK.d);
+    };
+    const slab = (c, t, b) => {
+      c.rect(5, t, 6, t + 2, BLK.m);
+      c.rect(4, t + 3, 7, b, BLK.m);
+      c.col(4, t + 3, b, BLK.l);
+      c.set(5, t, BLK.l);
+      c.col(5, t + 4, b - 4, BLK.hi);
+      c.col(7, t + 3, b, BLK.dd);
+      for (const y of [t + 3, t + 5]) c.row(y, 4, 7, BLK.l);
+      c.row(t + 7, 4, 7, GOLD.d);
+      c.set(4, t + 7, GOLD.m);
+      c.row(b - 3, 5, 6, hex('#6a4a84'));
+      c.row(b, 4, 7, BLK.dd);
+    };
+    add('perfume-flacon-black-deco', {
+      res: 3,
+      w: 15,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [24, 33],
+      su: [15, 30],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          fan(c, 7, 2);
+          return flacon(c, 7, 8, b);
+        }
+        flacon(c, 7, 17, b);
+        c.row(17, 6, 8, BLK.dd); // the open neck
+        tilted(c, 11, 8, (t) => fan(t, 5, 1), 115, 18, 27); // the stopper laid by
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          c.rect(5, 2, 6, 7, FROST.m); // the fan, edge-on
+          c.col(5, 2, 6, FROST.hi);
+          c.col(6, 3, 7, FROST.d);
+          return slab(c, 8, b);
+        }
+        slab(c, 14, b);
+        c.row(14, 5, 6, BLK.dd);
+        c.rect(9, b - 1, 12, b, FROST.m);
+        c.row(b - 1, 9, 12, FROST.hi);
+        c.set(12, b, FROST.d);
+        c.set(8, b, FROST.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        if (view === 'used') {
+          dots(c, '7,15 8,13 7,11 6,9 7,7 9,6 10,8 9,10 9,4 7,3 8,2 11,5', VAP); // a curl of violet vapour
+          dots(c, '7,14 8,12 6,10 8,6 10,7 10,9 8,3 12,4 6,2', VAPD);
+        } else {
+          dots(c, '5,12 6,10 7,8 9,7 10,5 9,3 11,2 6,6', VAP);
+          dots(c, '6,11 8,9 10,6 10,4 12,3 5,7 12,1', VAPD);
+        }
+      },
+    });
+
+    const MIR = T('#e4ecea', '#c4d2d0', '#a4b8ba', '#7c9298', '#5a7078'),
+      TEAL = T('#9ec0b8', '#6a9a94', '#467a76', '#2e5658', '#1e3c40'),
+      BLUE = T('#9ab0cc', '#6a86a8', '#4a6688', '#344a68', '#22324a'),
+      PH = [
+        [['..g..', '.ggg.', '..c..', '.lmd.', 'hlmmd', 'hlmmd', 'hlmmd', 'hlmmd', 'hlmmd', '.mdd.'], TEAL],
+        [['..cc..', '..cC..', '..gg..', '.hlmd.', 'hllmmd', 'hlmmdd', '.mmdd.'], ROSE],
+        [['.c..', '.cC.', '.cC.', '.gg.', 'hlmd', 'hlmd', 'hlmd', 'hlmd', 'mmdd'], AMB],
+        [['.kkk.', '..k..', '.hlm.', 'hlmmd', 'hlmdd', '.mdd.'], BLUE],
+      ];
+    /** One little bottle, its foot on row yb; and what the mirror shows of it. */
+    const phial = (c, k, x, yb, mirrorY) => {
+      const [rows, p] = PH[k];
+      if (yb !== null) art(c, x, yb - rows.length + 1, rows, { h: p.hi, l: p.l, m: p.m, d: p.d, c: CRY.l, C: CRY.m, g: GOLD.m, k: BLK.m });
+      if (mirrorY) for (let i = 1; i < rows[0].length - 1; i++) c.set(x + i, mirrorY, blend(p.m, MIR.d, 0.45));
+    };
+    const tray = (c, x0, x1, b) => {
+      c.row(b - 5, x0 + 3, x1 - 3, GOLD.d); // the far rail
+      c.row(b - 4, x0 + 2, x1 - 2, MIR.l);
+      c.row(b - 3, x0 + 1, x1 - 1, MIR.m);
+      c.row(b - 2, x0, x1, GOLD.l); // the near rail
+      for (let x = x0; x <= x1; x++) c.set(x, b - 1, (x - x0) % 2 ? MIR.d : GOLD.m);
+      c.row(b, x0 + 1, x1 - 1, GOLD.d);
+      c.set(x0, b - 3, GOLD.m);
+      c.set(x1, b - 3, GOLD.d);
+      c.set(x0 + 1, b - 4, GOLD.m);
+      c.set(x1 - 1, b - 4, GOLD.d);
+      dots(c, `${x0 + 2},${b - 2} ${x0 + 3},${b - 2} ${x0 + 9},${b - 2}`, GOLD.hi);
+      dots(c, `${x0 + 6},${b - 3} ${x1 - 8},${b - 4} ${x1 - 4},${b - 3} ${x0 + 11},${b - 4}`, MIR.dd); // the silvering, spotted
+      c.set(x0 + 4, b - 4, MIR.hi);
+    };
+    add('perfume-tray-mirrored', {
+      res: 3,
+      w: 36,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 21,
+      u: [36, 27],
+      su: [21, 27],
+      f(c, used) {
+        const b = c.h - 3;
+        tray(c, 2, 33, b);
+        phial(c, 0, 5, b - 4, b - 3);
+        phial(c, 1, 12, b - 4, b - 3);
+        phial(c, 2, 20, used ? b - 14 : b - 4, b - 3); // one lifted off: its reflection stays
+        if (used) phial(c, 2, 20, null, b - 4);
+        phial(c, 3, 26, b - 4, b - 3);
+      },
+      s(c, used) {
+        const b = c.h - 3;
+        tray(c, 2, 18, b);
+        phial(c, 0, 4, b - 4, b - 3);
+        phial(c, 1, 10, b - 4, b - 3);
+        phial(c, 2, 8, used ? b - 14 : b - 4, b - 3);
+        if (used) phial(c, 2, 8, null, b - 4);
+        phial(c, 3, 12, b - 3);
+      },
+    });
+
+    const DOWN = T('#f4f0e2', '#e4dfd0', '#c9c4b6', '#a8a296', '#8a857a'),
+      RG = { l: ROSE.hi, m: ROSE.l, d: ROSE.m, dd: ROSE.d };
+    /** The swansdown puff, its underside on row yb. */
+    const puff = (c, cx, yb) => {
+      c.oval(cx - 8, yb - 7, cx + 8, yb + 2, DOWN.l);
+      c.oval(cx - 10, yb - 4, cx - 5, yb + 1, DOWN.l);
+      c.oval(cx + 5, yb - 5, cx + 10, yb, DOWN.m);
+      c.oval(cx - 5, yb - 9, cx + 1, yb - 4, DOWN.hi);
+      c.oval(cx + 1, yb - 8, cx + 6, yb - 4, DOWN.l);
+      c.clearRect(cx - 11, yb + 1, cx + 11, yb + 3);
+      over(c, cx - 6, yb - 1, cx + 9, yb, DOWN.d); // a bit grey underneath
+      over(c, cx + 5, yb - 3, cx + 9, yb - 2, DOWN.m);
+      dots(c, `${cx - 6},${yb - 5} ${cx - 3},${yb - 7} ${cx - 7},${yb - 3} ${cx - 1},${yb - 5} ${cx - 4},${yb - 3}`, DOWN.hi);
+      dots(c, `${cx + 2},${yb - 3} ${cx - 2},${yb - 2} ${cx + 4},${yb - 6} ${cx - 8},${yb - 1} ${cx + 7},${yb - 4} ${cx},${yb - 7}`, DOWN.m); // tufts
+      dots(c, `${cx + 3},${yb - 1} ${cx - 3},${yb} ${cx + 6},${yb - 2}`, DOWN.dd);
+      c.rect(cx - 1, yb - 10, cx, yb - 10, ROSE.m); // a satin loop to lift it by
+      c.set(cx - 1, yb - 10, ROSE.l);
+    };
+    const powderJar = (c, cx, b) => {
+      lathe(
+        c,
+        cx,
+        [
+          [b - 9, 9],
+          [b - 2, 9],
+          [b, 7.5],
+        ],
+        RG,
+      );
+      for (let x = Math.ceil(cx - 7); x <= cx + 8; x += 3) for (let y = b - 8; y <= b - 1; y++) if (c.get(x, y)) c.set(x, y, mix(c.get(x, y), 0.86)); // ribbed glass
+      over(c, cx - 8, b, cx + 8, b, ROSE.d);
+      dots(c, `${cx - 6},${b - 7} ${cx - 6},${b - 6} ${cx - 6},${b - 5}`, GLINT);
+    };
+    add('powder-jar-swansdown', {
+      res: 4,
+      w: 24,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [32, 36],
+      f(c, used) {
+        const b = c.h - 3;
+        if (!used) {
+          puff(c, 11.5, b - 12);
+          powderJar(c, 11.5, b);
+          c.rect(2, b - 11, 21, b - 10, ROSE.l); // the lid
+          c.row(b - 11, 2, 21, ROSE.hi);
+          c.row(b - 10, 2, 21, ROSE.m);
+          c.set(21, b - 11, ROSE.m);
+          c.set(21, b - 10, ROSE.d);
+          dots(c, `3,${b - 10} 20,${b - 10} 4,${b - 11} 19,${b - 11}`, DOWN.l); // the down spilling over
+          return;
+        }
+        puff(c, 11.5, 13);
+        powderJar(c, 11.5, b);
+        c.row(b - 10, 4, 19, ROSE.l); // the open mouth
+        c.row(b - 9, 3, 20, ROSE.hi);
+        c.row(b - 9, 5, 18, hex('#e6d4cc')); // powder
+        c.row(b - 10, 6, 17, hex('#d2bcb6'));
+        c.rect(23, b - 1, 29, b, ROSE.l); // the lid, laid down
+        c.row(b - 1, 23, 29, ROSE.hi);
+        c.row(b, 23, 29, ROSE.m);
+        c.rect(25, b - 2, 27, b - 2, ROSE.m);
+        c.set(29, b, ROSE.d);
+      },
+      after(c, view, used) {
+        if (!used) return;
+        dots(c, '6,17 10,16 14,18 17,16 8,20 12,21 16,20 4,19 19,19 11,18 2,15 22,14 23,10 1,11', hex('#d8c8c2')); // a soft cloud of powder
+        dots(c, '7,18 13,17 15,21 5,21 18,18 10,20 22,17 24,12 1,13 20,21', hex('#b09c98'));
+      },
+    });
+
+    /** The apothecary jar on a canvas of 20 x 28, with or without its ball stopper. */
+    const saltJar = (c, stoppered, full = true) => {
+      const cx = 9.5;
+      if (stoppered) {
+        glob(c, 7, 2, 12, 7, { hi: GLINT, l: CRY.hi, m: CRY.l, d: CRY.m, dd: CRY.d });
+        dots(c, '9,5 11,4 8,6', CRY.m); // its facets
+      }
+      lathe(
+        c,
+        cx,
+        [
+          [8, 1.5],
+          [9, 1.5],
+        ],
+        GL,
+      );
+      lathe(
+        c,
+        cx,
+        [
+          [10, 3.5],
+          [10, 3.5],
+        ],
+        GL,
+      );
+      lathe(
+        c,
+        cx,
+        [
+          [11, 2.5],
+          [13, 6.5],
+          [23, 6.5],
+          [24, 6],
+          [25, 5.5],
+        ],
+        GL,
+      );
+      c.row(25, 4, 15, CRY.d);
+      if (full) {
+        lathe(
+          c,
+          cx,
+          [
+            [15, 5.5],
+            [23, 5.5],
+          ],
+          { l: VIO.l, m: VIO.m, d: VIO.d, dd: VIO.dd },
+        ); // the salts
+        dots(c, '4,15 5,15 6,15 9,15 10,15 13,15 7,14 8,14 11,14 12,14', VIO.hi);
+        c.speckle(4, 16, 15, 23, VIO.hi, 8, 3);
+        c.speckle(4, 16, 15, 23, VIO.dd, 10, 6);
+      }
+      for (let y = 13; y <= 23; y++)
+        for (let x = 3; x <= 16; x++) if (((x + y) % 5 === 0 || (x - y + 50) % 5 === 0) && c.get(x, y)) c.set(x, y, x < 11 ? CRY.hi : CRY.l); // the cuts
+    };
+    add('bath-salts-crystal-jar', {
+      res: 4,
+      w: 20,
+      h: 28,
+      need: 'side used sideUsed',
+      u: [44, 20],
+      f(c, used) {
+        if (!used) return saltJar(c, true);
+        const b = c.h - 3;
+        tilted(c, 20, 28, (t) => saltJar(t, false, false), 90, 9.5, 10); // tipped over
+        over(c, 6, 13, 16, 15, VIO.m); // what has not run out
+        over(c, 8, 12, 14, 12, VIO.l);
+        c.poly(
+          [
+            [18, b],
+            [21, b - 3],
+            [26, b - 4],
+            [31, b - 2],
+            [34, b],
+          ],
+          VIO.m,
+        ); // the scatter
+        dots(c, `22,${b - 3} 24,${b - 4} 25,${b - 3} 27,${b - 3} 21,${b - 1} 29,${b - 2} 23,${b - 1}`, VIO.hi);
+        dots(c, `20,${b} 24,${b} 28,${b} 30,${b - 1} 26,${b - 1} 32,${b}`, VIO.d);
+        dots(c, `36,${b} 37,${b - 1} 35,${b - 1} 19,${b - 2}`, VIO.l);
+        glob(c, 37, b - 5, 42, b, { hi: GLINT, l: CRY.hi, m: CRY.l, d: CRY.m, dd: CRY.d }); // the stopper, rolled off
+        dots(c, `39,${b - 2} 41,${b - 3}`, CRY.m);
+        c.set(36, b, VIO.l);
       },
     });
   }
