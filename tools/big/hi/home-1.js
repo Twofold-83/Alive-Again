@@ -128,16 +128,11 @@ module.exports = (kit) => {
         c.col(cx + sw, 6, 8, G.dd);
         c.row(8, cx + sw - 5, cx + sw, G.dd);
         c.col(cx - sw, 6, 8, G.l);
-        if (!used) for (let y = 11; y <= 15; y++) c.set(cx + 7, y, y % 2 ? BR.l : BR.d); // the pull chain
-        if (!used) c.rect(cx + 7, 16, cx + 7, 17, BR.hi);
       }
       c.row(9, cx - sw, cx + sw, used ? GL3 : BR.m); // the brass lip under the glass
       if (!used) {
         c.row(9, cx - sw, cx - 2, BR.l);
         c.row(9, cx + sw - 3, cx + sw, BR.d);
-      } else if (!side) {
-        for (let y = 11; y <= 15; y++) c.set(cx + 7, y, y % 2 ? BR.m : BR.dd);
-        c.rect(cx + 7, 16, cx + 7, 17, BR.l);
       }
     };
     add('table-lamp', {
@@ -150,6 +145,12 @@ module.exports = (kit) => {
       su: [24, 27],
       f: (c, used) => lamp(c, used ? 16 : 13, used, false),
       s: (c, used) => lamp(c, used ? 11 : 8, used, true),
+      after(c, view, used) {
+        if (view !== 'front' && view !== 'used') return;
+        const x = used ? 23 : 20;
+        for (let y = 10; y <= 15; y++) c.set(x, y, y % 2 ? BR.l : BR.d); // the pull chain
+        c.rect(x, 16, x, 17, BR.hi);
+      },
     });
 
     const MAT = hex('#cfc6ac'),
@@ -435,6 +436,333 @@ module.exports = (kit) => {
       sw: 21,
       f: (c, used) => pillow(c, 2, 30, used),
       s: (c, used) => pillow(c, 2, 18, used),
+    });
+  }
+
+  /* ---------- the kitchen: things that plug in, things on the stove ---------- */
+  {
+    const SW = pal('#dcc680', '#c2a95e', '#a8904e', '#806a36', '#564622'),
+      NV = pal('#5a6690', '#3e4870', '#28304e', '#1c2238', '#121626'),
+      WN = pal('#b25468', '#8f3447', '#6b2332', '#4c1824', '#34101a'),
+      TS = pal('#e0b878', '#c8964e', '#a87436', '#7c5226', '#553618');
+    /** A wicker basket between x0 and x1, heaped with washing; used: emptied. */
+    const basket = (c, x0, x1, used) => {
+      const b = c.h - 3,
+        w = x1 - x0,
+        cx = (x0 + x1) >> 1;
+      c.row(7, x0 + 3, x1 - 3, SW.d); // the far rim, the dark inside
+      c.rect(x0 + 1, 8, x1 - 1, 9, hex('#3e3218'));
+      for (let x = x0 + 3; x < x1 - 2; x += 4) c.set(x, 8, hex('#5a4a26'));
+      for (let y = 13; y <= b; y++) {
+        const inset = y === b ? 3 : y > 20 ? 2 : 1,
+          band = (y - 13) >> 1;
+        for (let x = x0 + inset; x <= x1 - inset; x++) {
+          const k = (x - x0 + (band % 2) * 2) % 4,
+            top = (y - 13) % 2 === 0,
+            far = x > x1 - w * 0.28;
+          let t = k === 0 ? SW.d : k === 3 ? SW.m : top ? SW.l : SW.m;
+          if (far) t = t === SW.l ? SW.m : t === SW.m ? SW.d : SW.dd;
+          else if (x < x0 + w * 0.2 && t === SW.l && top) t = SW.hi;
+          c.set(x, y, t);
+        }
+      }
+      c.rect(x0 + 2, b - 1, x1 - 2, b - 1, SW.d); // the foot
+      c.row(b, x0 + 3, x1 - 3, SW.dd);
+      c.rect(x0, 10, x1, 12, SW.m); // the rim: a twisted rope of cane
+      for (let x = x0; x <= x1; x++) {
+        c.set(x, 10, (x - x0) % 3 === 0 ? SW.l : SW.hi);
+        c.set(x, 11, (x - x0) % 3 === 1 ? SW.d : SW.l);
+        c.set(x, 12, (x - x0) % 3 === 2 ? SW.dd : SW.d);
+      }
+      c.rect(x1 - 3, 10, x1, 12, SW.d);
+      c.row(12, x1 - 3, x1, SW.dd);
+      c.rect(cx - 3, 15, cx + 3, 16, hex('#3e3218')); // the hand hole
+      c.row(17, cx - 3, cx + 3, SW.hi);
+      c.row(14, cx - 3, cx + 3, SW.d);
+      if (used) return;
+      const a = x0 + 1,
+        m1 = Math.round(x0 + w * 0.36),
+        m2 = Math.round(x0 + w * 0.66);
+      c.oval(m1 - 3, 2, m2 + 2, 12, NV.m); // a navy jersey on top
+      c.oval(m1 - 1, 2, m2 - 3, 6, NV.l);
+      c.row(3, m1 + 2, m2 - 5, NV.hi);
+      c.oval(a, 4, m1 + 1, 13, WH.l); // a white shirt
+      c.oval(a + 1, 4, m1 - 3, 7, WH.hi);
+      c.line(a + 3, 9, m1 - 2, 7, WH.d);
+      c.line(a + 2, 10, a + 5, 11, WH.m);
+      c.set(m1 - 1, 8, WH.d);
+      c.oval(m2 - 2, 4, x1 - 1, 13, WN.m); // something wine red
+      c.oval(m2, 4, x1 - 5, 7, WN.l);
+      c.line(m2 + 1, 9, x1 - 3, 8, WN.d);
+      c.col(x1 - 1, 8, 10, WN.d);
+      c.rect(x0, 10, x1, 12, SW.m); // the rim again, in front of the heap
+      for (let x = x0; x <= x1; x++) {
+        c.set(x, 10, (x - x0) % 3 === 0 ? SW.l : SW.hi);
+        c.set(x, 11, (x - x0) % 3 === 1 ? SW.d : SW.l);
+        c.set(x, 12, (x - x0) % 3 === 2 ? SW.dd : SW.d);
+      }
+      c.rect(x1 - 3, 10, x1, 12, SW.d);
+      c.row(12, x1 - 3, x1, SW.dd);
+      c.rect(m1 + 1, 8, m1 + 4, 17, NV.m); // a sleeve hanging out over the rim
+      c.col(m1 + 1, 8, 17, NV.l);
+      c.col(m1 + 4, 9, 17, NV.d);
+      c.rect(m1 + 1, 18, m1 + 4, 19, NV.l);
+      c.row(19, m1 + 1, m1 + 4, NV.d);
+      c.rect(a + 2, 9, a + 5, 11, WH.l); // a cuff over the edge
+      c.row(11, a + 2, a + 5, WH.d);
+    };
+    add('laundry-basket', {
+      res: 3,
+      w: 36,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 27,
+      f: (c, used) => basket(c, 2, 33, used),
+      s: (c, used) => basket(c, 2, 24, used),
+    });
+
+    const slice = (c, x0, x1) => {
+      c.rect(x0, 3, x1, 7, TS.l); // a slice of toast, its crust
+      c.row(2, x0 + 1, x1 - 1, TS.d);
+      c.col(x0, 3, 7, TS.m);
+      c.col(x1, 3, 7, TS.dd);
+      c.row(3, x0 + 1, x1 - 1, TS.m);
+      dots(c, `${x0 + 2},4 ${x0 + 3},5`, TS.hi);
+      dots(c, `${x1 - 2},5 ${x0 + 4},6 ${x1 - 3},4`, TS.m);
+    };
+    const toaster = (c, used, side) => {
+      const x0 = 2,
+        x1 = side ? 17 : 30;
+      if (!used) {
+        if (side) {
+          c.rect(8, 3, 11, 7, TS.d); // a slice edge on
+          c.row(2, 9, 10, TS.d);
+          c.col(8, 3, 7, TS.m);
+          c.col(11, 3, 7, TS.dd);
+        } else {
+          slice(c, 6, 13);
+          slice(c, 17, 24);
+        }
+      }
+      c.rect(x0, 9, x1, 18, ST.m); // the shell
+      c.row(8, x0 + 1, x1 - 1, ST.l);
+      c.row(7, x0 + 2, x1 - 2, ST.l);
+      c.row(7, x0 + 3, x0 + (side ? 6 : 12), ST.hi);
+      c.row(9, x0, x1, ST.l);
+      c.col(x0, 9, 15, ST.l);
+      c.col(x0 + 2, 10, 14, ST.hi); // a streak of light down the steel
+      c.col(x0 + 3, 10, 12, ST.hi);
+      c.rect(x1 - 2, 9, x1, 15, ST.d);
+      c.col(x1, 10, 15, ST.dd);
+      c.row(13, x0 + 5, x1 - (side ? 4 : 8), ST.d); // a pressed line
+      c.row(14, x0 + 5, x1 - (side ? 4 : 8), ST.l);
+      if (side) c.row(7, 7, 12, IR.dd);
+      else {
+        c.row(7, 5, 14, IR.dd); // the slots
+        c.row(7, 16, 25, IR.dd);
+        c.col(27, 10, 14, IR.dd); // the lever in its slot, sprung up
+        c.rect(26, 9, 28, 10, IR.m);
+        c.row(9, 26, 27, IR.hi);
+        c.rect(6, 11, 7, 12, IR.d); // the browning dial
+        c.set(6, 11, C.red);
+      }
+      c.rect(x0, 16, x1, 18, IR.m); // the black skirt
+      c.row(16, x0, x1 - 3, IR.l);
+      c.row(18, x0, x1, IR.dd);
+      c.col(x1, 16, 18, IR.dd);
+      c.rect(x0 + 1, 19, x0 + 4, 21, IR.d); // feet
+      c.rect(x1 - 4, 19, x1 - 1, 21, IR.d);
+      c.col(x0 + 1, 19, 21, IR.m);
+      c.col(x1 - 4, 19, 21, IR.m);
+      if (side) {
+        c.rect(18, 10, 20, 11, IR.m); // the lever, sticking out
+        c.row(10, 18, 20, IR.hi);
+      }
+      if (used) {
+        if (side) dots(c, '8,21 9,21 11,20 11,21', TS.m);
+        else dots(c, '9,21 10,21 11,21 13,20 13,21 16,21 19,21 20,21 20,20', TS.m); // crumbs
+        dots(c, side ? '9,21' : '10,21 19,21', TS.l);
+      }
+    };
+    add('toaster', {
+      res: 3,
+      w: 33,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 24,
+      f: (c, used) => toaster(c, used, false),
+      s: (c, used) => toaster(c, used, true),
+    });
+
+    /** A steel kettle on a black base. front: seen spout on. oy: pushed down, to leave room for the steam. */
+    const kettle = (c, oy, front) => {
+      const cx = front ? 12 : 15,
+        Y = (y) => y + oy;
+      if (!front) {
+        c.rect(2, Y(9), 3, Y(18), IR.m); // the handle
+        c.col(2, Y(9), Y(18), IR.l);
+        c.rect(3, Y(7), 8, Y(8), IR.m);
+        c.row(Y(7), 3, 8, IR.l);
+        c.rect(3, Y(19), 6, Y(20), IR.m);
+        c.row(Y(20), 3, 6, IR.dd);
+        c.poly([[23, Y(13)], [23, Y(9)], [25, Y(5)], [27, Y(5)], [27, Y(7)], [25, Y(13)]], ST.m); // the spout
+        c.line(23, Y(9), 25, Y(5), ST.l);
+        c.line(25, Y(13), 27, Y(7), ST.d);
+        c.row(Y(5), 25, 27, ST.hi);
+      }
+      lathe(c, cx, [[Y(5), 4.5], [Y(7), 7.4], [Y(10), 9], [Y(14), 9.6], [Y(21), 9.6]], ST); // the body
+      lathe(c, cx, [[Y(3), 2.6], [Y(4), 4.6]], { ...ST, m: ST.l, l: ST.hi }); // the lid
+      c.row(Y(5), cx - 4, cx + 4, ST.d);
+      c.rect(cx - 1, Y(2), cx + 1, Y(2), IR.m); // its knob
+      c.set(cx - 1, Y(2), IR.hi);
+      c.col(cx - 6, Y(9), Y(17), ST.hi); // the shine
+      c.col(cx - 5, Y(10), Y(13), ST.hi);
+      c.set(cx - 4, Y(8), ST.hi);
+      c.row(Y(19), cx - 9, cx + 9, ST.d);
+      c.row(Y(20), cx - 9, cx + 4, ST.l);
+      lathe(c, cx, [[Y(22), 9.6], [Y(24), 9.6]], IR); // the base
+      c.row(Y(22), cx - 9, cx + 2, IR.hi);
+      c.row(Y(24), cx - 9, cx + 9, IR.dd);
+      if (front) {
+        c.poly([[cx - 2, Y(8)], [cx + 1, Y(8)], [cx + 2, Y(13)], [cx - 3, Y(13)]], ST.l); // the spout, mouth on
+        c.col(cx + 2, Y(10), Y(13), ST.d);
+        c.row(Y(14), cx - 3, cx + 2, ST.d);
+        c.rect(cx - 1, Y(8), cx, Y(9), IR.dd);
+        c.set(cx - 3, Y(13), ST.hi);
+        c.set(cx + 5, Y(23), C.red); // the little lamp
+      } else {
+        dots(c, `8,${Y(8)} 6,${Y(19)}`, ST.dd); // where the handle is riveted on
+        c.set(cx + 6, Y(23), C.red);
+      }
+    };
+    add('kettle', {
+      res: 3,
+      w: 30,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 24,
+      u: [30, 36],
+      su: [24, 36],
+      f: (c, used) => kettle(c, used ? 9 : 0, false),
+      s: (c, used) => kettle(c, used ? 9 : 0, true),
+      after(c, view) {
+        if (view === 'used') steam(c, 26, 11, 1);
+        if (view === 'sideUsed') steam(c, 11, 15, 1);
+      },
+    });
+
+    const SM = pal('#eab4b0', '#d48c8c', '#b86a70', '#8e4c56', '#64343e'),
+      GLS = pal('#dcecec', '#b4cdd0', '#8fb0b8', '#6a8e9a', '#4c6c7a');
+    add('blender', {
+      res: 3,
+      w: 24,
+      h: 33,
+      need: 'side used sideUsed',
+      f(c, used) {
+        const b = c.h - 3,
+          cx = 11.5,
+          R = (y) => 7 - ((y - 5) * 2) / 14;
+        c.rect(20, 8, 21, 15, IR.m); // the jug's handle
+        c.col(20, 9, 14, IR.l);
+        c.rect(18, 8, 19, 9, IR.m);
+        c.rect(17, 14, 19, 15, IR.m);
+        c.row(8, 18, 21, IR.l);
+        for (let y = 5; y <= 19; y++) {
+          const r = R(y),
+            xa = Math.ceil(cx - r),
+            xb = Math.floor(cx + r);
+          c.row(y, xa, xb, C.glass); // the jug: thick glass
+          if (!used && y >= 8) for (let x = xa + 1; x <= xb - 1; x++) c.set(x, y, tone(SM, (x - cx) / r)); // the smoothie
+          if (used && y >= 16) for (let x = xa + 1; x <= xb - 1; x++) c.set(x, y, y === 16 ? SM.l : tone(SM, (x - cx) / r)); // the dregs
+          c.set(xa, y, GLS.l);
+          c.set(xb, y, GLS.d);
+        }
+        c.row(5, 5, 18, GLS.hi); // the rim and its lip
+        c.set(4, 5, GLS.l);
+        if (!used) {
+          c.row(8, 6, 16, SM.hi); // froth on top
+          c.row(6, 6, 17, GLS.m);
+          c.row(7, 6, 17, GLS.m);
+          dots(c, '8,9 12,9 15,10 10,8', SM.l);
+        } else {
+          c.rect(6, 6, 17, 7, GLS.d);
+          dots(c, '7,9 7,10 7,12 8,14 15,11 14,13 15,14', SM.l); // what clung to the glass
+          dots(c, '9,15 13,15', SM.m);
+        }
+        c.col(7, 7, 14, GLS.hi); // light on the glass
+        c.col(8, 10, 12, GLS.l);
+        dots(c, '15,9 16,9 15,12 16,12 15,15', GLS.l); // the measure
+        dots(c, '10,18 11,17 12,17 13,18', ST.l); // the blades
+        c.set(11, 18, ST.d);
+        c.rect(6, 20, 17, 21, IR.m); // the collar
+        c.row(20, 6, 14, IR.l);
+        lathe(c, cx, [[22, 6.5], [27, 8.5], [b, 8.5]], IR); // the motor
+        c.row(22, 5, 14, IR.hi);
+        c.row(b, 3, 20, IR.dd);
+        c.col(5, 25, 28, IR.hi);
+        c.rect(8, 25, 9, 26, C.red); // the button
+        c.set(8, 25, hex('#de7c6c'));
+        c.set(9, 26, C.blood);
+        c.rect(13, 25, 15, 27, ST.m); // the speed knob
+        c.row(25, 13, 14, ST.hi);
+        c.set(14, 26, IR.dd);
+        c.row(27, 13, 15, ST.d);
+        if (!used) {
+          c.rect(6, 3, 17, 4, IR.m); // the lid
+          c.row(3, 6, 14, IR.l);
+          c.row(4, 6, 17, IR.d);
+          c.rect(10, 2, 13, 2, IR.m);
+          c.set(10, 2, IR.hi);
+        }
+      },
+    });
+
+    add('cooking-pot', {
+      res: 3,
+      w: 36,
+      h: 21,
+      need: 'side used sideUsed',
+      u: [36, 27],
+      f(c, used) {
+        const oy = used ? 6 : 0,
+          Y = (y) => y + oy;
+        c.row(Y(2), 7, 28, ST.d); // the far rim, the dark inside
+        c.rect(6, Y(3), 29, Y(4), IR.dd);
+        c.row(Y(3), 9, 26, IR.d);
+        for (let y = 7; y <= 18; y++) span(c, 17.5, Y(y), y === 18 ? 10.5 : y === 17 ? 11.5 : 12, ST);
+        c.rect(5, Y(5), 30, Y(6), ST.m); // the rolled rim
+        c.row(Y(5), 5, 30, ST.l);
+        c.row(Y(5), 6, 17, ST.hi);
+        c.row(Y(6), 22, 30, ST.d);
+        c.row(Y(7), 6, 29, ST.d);
+        c.rect(9, Y(9), 10, Y(14), ST.hi); // the shine
+        c.col(12, Y(9), Y(12), ST.hi);
+        c.row(Y(15), 6, 29, ST.d); // the thick bottom
+        c.row(Y(16), 6, 20, ST.l);
+        c.row(Y(18), 7, 28, ST.dd);
+        c.rect(2, Y(7), 5, Y(8), IR.m); // two black lugs
+        c.row(Y(7), 2, 5, IR.hi);
+        c.rect(30, Y(7), 33, Y(8), IR.m);
+        c.row(Y(7), 30, 32, IR.l);
+        c.row(Y(8), 30, 33, IR.dd);
+        dots(c, `7,${Y(9)} 28,${Y(9)}`, ST.dd); // rivets
+        if (!used) return;
+        c.oval(6, 5, 17, 13, WH.l); // boiling over: a head of froth
+        c.oval(12, 2, 24, 12, WH.l);
+        c.oval(19, 4, 29, 13, WH.l);
+        c.oval(8, 6, 13, 9, WH.hi);
+        c.oval(14, 3, 20, 6, WH.hi);
+        c.oval(21, 5, 25, 7, WH.hi);
+        dots(c, '11,11 12,12 16,9 17,10 22,10 23,11 26,9 27,10 19,7 15,12', WH.m);
+        dots(c, '13,12 18,11 24,12 28,11 10,12', WH.d);
+        c.rect(22, 12, 25, 19, WH.l); // and down the side
+        c.col(25, 13, 19, WH.m);
+        c.row(20, 23, 24, WH.m);
+        c.set(22, 13, WH.hi);
+        c.rect(10, 12, 11, 16, WH.l);
+        c.set(11, 17, WH.m);
+        c.col(11, 13, 16, WH.m);
+      },
     });
   }
 
