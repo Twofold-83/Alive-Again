@@ -987,6 +987,30 @@ button.foe.on {
   border: 2px solid;
   border-color: var(--bevel-up);
 }
+/* the Director's choices for it (shared/actionui.js bag): its own name on top, a name under every tile */
+.invbar .invtitle {
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.invslot .invname {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: var(--fs-15);
+  line-height: 1;
+  color: var(--text);
+  text-shadow: 1px 1px 0 var(--black);
+}
+.invscreen.named .invslot .invpic {
+  width: 66%;
+  height: 66%;
+  margin-bottom: 12%;
+}
 .invslot.empty {
   background: #1a1820;
   border-color: var(--black) #2e2b36 #2e2b36 var(--black);

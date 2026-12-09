@@ -16,7 +16,9 @@ import { assetLabel, spriteTitle, pixelInfo } from '../core/catalog.js';
 import { app, myTurn, heroTurn, shown, isAdventure, playerMode, stage, isHotseat } from '../core/state.js';
 import { topModal } from '../core/overlay.js';
 import { nameOf } from '../shared/scene-model.js';
-import { cleanActionUi, offeredVerbs, verbName, VERB_LIST } from '../shared/actionui.js';
+import { offeredVerbs, verbName, VERB_LIST } from '../shared/actionui.js';
+import { actionUi, actionUiSource, applyLook } from './look.js';
+export { actionUi };
 import { buildBar, drawsBar } from './actionbar-parts.js';
 import { showCoin, showContext } from './actionbar-coin.js';
 import { parse } from './actionbar-parser.js';
@@ -28,18 +30,12 @@ import { rebuild, changed } from './draft.js';
 import { render, redraw } from './redraw.js';
 import { isPhone } from '../shell/device.js';
 
-/* ---------- the controls the Director chose ---------- */
-let uiSrc = null,
-  uiNow = cleanActionUi();
-/** settings.actionUi as it stands (cleaned once per change: an older story has none, and gets the Minimal style). */
-export function actionUi() {
-  const src = app.S && app.S.settings && app.S.settings.actionUi;
-  if (src !== uiSrc) [uiSrc, uiNow] = [src, cleanActionUi(src)];
-  return uiNow;
-}
 const ICON = Object.fromEntries(VERB_LIST.map(([v, , icon]) => [v, icon]));
 /** The actions of a clickable thing, as the bar shows actions (its own words; the Director's names where the bar has them). */
-const ownVerbs = (ui, e) => e.active.verbs.map((v) => ({ v, name: verbName(ui, v), icon: ICON[v] || 'hand-wall' }));
+const ownVerbs = (ui, e) => {
+  const offered = offeredVerbs(ui);
+  return e.active.verbs.map((v) => ({ v, name: verbName(ui, v), icon: (offered.find((x) => x.v === v) || {}).icon || ICON[v] || 'hand-wall' }));
+};
 const label = (e) => nameOf(e) || assetLabel(e.asset).replace(/^the /, '');
 const itemName = (it) => it.name || assetLabel(it.asset, '').replace(/^the /, '') || 'something';
 
@@ -227,6 +223,7 @@ let dockKey = '';
 /** The bar under, over or beside the stage. Drawn again only when what it shows changed. */
 export function renderDock() {
   init();
+  applyLook(); // the letters, the sizes, the colours of the Player's whole screen
   const dock = $('#actionDock'),
     left = $('#left'),
     ui = placed(actionUi()),
@@ -235,7 +232,7 @@ export function renderDock() {
   const d = canAim() && app.draft,
     key = show
       ? JSON.stringify([
-          uiSrc,
+          actionUiSource(),
           app.code,
           d ? [app.ui.verb, app.ui.abFolder, d.point, d.use, d.target, d.walked, d.action, app.ui.abUse] : [myTurn(), !!app.cut],
           shown().sheet.inv.map((i) => i.id + i.asset + i.name),

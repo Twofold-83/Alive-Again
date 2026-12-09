@@ -1,0 +1,146 @@
+/* The Player's screen as the Director made it (story/look.js puts body.pl and these variables on the page; the
+ * choices are settings.actionUi, shared/actionui.js): the letters, their size, the stage's size and frame, the side
+ * and width of the tools, and the bar's colours over everything. Loaded last. The stage's size and the tools' width
+ * are in game.css (--pl-stage, --pl-panel), where those are laid out. */
+
+/* ---- the letters: each bundled (public/fonts, with its licence), each sized to sit where VT323 sits ---- */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('../fonts/press-start-2p-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 44%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('../fonts/press-start-2p-latin-ext-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 44%;
+  unicode-range: U+0100-02AF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('../fonts/silkscreen-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 62%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('../fonts/silkscreen-latin-ext-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 62%;
+  unicode-range: U+0100-02AF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../fonts/pixelify-sans-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 78%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../fonts/pixelify-sans-latin-ext-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 78%;
+  unicode-range: U+0100-02AF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Special Elite';
+  src: url('../fonts/special-elite-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 76%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'Special Elite';
+  src: url('../fonts/special-elite-latin-ext-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 76%;
+  unicode-range: U+0100-02AF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('../fonts/im-fell-english-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 88%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('../fonts/share-tech-mono-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 76%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'UnifrakturCook';
+  src: url('../fonts/unifrakturcook-latin-700-normal.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400 800;
+  size-adjust: 88%;
+  unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2018-201D, U+2026;
+}
+
+/* ---- how big everything written is: the tools, the bar, the sheet under the stage, the inventory ---- */
+body.pl :is(#right, #actionDock, #sheet, .invscreen) {
+  zoom: var(--pl-zoom, 1);
+}
+
+/* ---- the tools on the left ---- */
+@media (min-width: 821px) {
+  body.pl[data-pl-side='left']:not(.phone) #main {
+    flex-direction: row-reverse;
+  }
+  body.pl[data-pl-side='left']:not(.phone) #right {
+    border-left: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
+/* ---- a frame around the stage (over everything on it, and in nobody's way) ---- */
+body.pl[data-pl-frame] #stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  border: 2px solid var(--line);
+}
+body.pl[data-pl-frame='heavy'] #stage::after {
+  border: 6px solid var(--panel2);
+  box-shadow:
+    inset 0 0 0 2px var(--black),
+    inset 0 0 0 3px var(--hi);
+  outline: 1px solid var(--hi);
+  outline-offset: -1px;
+}
+body.pl[data-pl-frame='gilt'] #stage::after {
+  border: 7px solid;
+  border-color: #c9a24a #6b4a14 #5a3d10 #e9c873;
+  box-shadow:
+    inset 0 0 0 2px #2a1c06,
+    inset 0 0 0 3px #a8832f;
+}
+
+/* ---- the bar's colours over the whole screen (body.abskin, with the theme's own variables: css/actionbar.css) ---- */
+body.abskin {
+  --bg: var(--ab-well);
+  --panel: var(--ab-bg);
+  --panel2: var(--ab-face);
+  --field: var(--ab-well);
+  --line: var(--ab-hi);
+  --text: color-mix(in srgb, var(--ab-lit) 72%, var(--ab-ink));
+  --dim: var(--ab-ink);
+  --accent: var(--ab-acc);
+  --accent-ink: var(--ab-accink);
+  --hi: var(--ab-hi);
+  --lo: var(--ab-lo);
+  --bevel-up: var(--hi) var(--lo) var(--lo) var(--hi);
+  --bevel-down: var(--lo) var(--hi) var(--hi) var(--lo);
+  --ink-hi: var(--ab-lit);
+  --note: var(--ab-face);
+  background: var(--bg);
+  color: var(--text);
+}

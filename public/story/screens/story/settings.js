@@ -62,7 +62,9 @@ export function screenRules(kit) {
         'div',
         { class: 'card', id: 'actionUiCard' },
         h('h3', {}, 'The Player’s controls'),
-        note('How the actions look: from one “Actions” button to the classic verbs under the stage, a verb coin, typed commands…'),
+        note(
+          'How the actions look — from one “Actions” button to the classic verbs under the stage, a verb coin, typed commands — and the rest of the Player’s screen: the letters, the sizes, the colours, the inventory, actions of your own.',
+        ),
         h(
           'button',
           { id: 'actionUiOpen', class: 'grow', disabled: locked('actionUi'), onclick: () => enter('actionui') },

@@ -1,5 +1,6 @@
 /* What the Director's menu can do to the turn: the bridge between the question tree (guided.js, screens/)
  * and the draft. Also going to scenes from the map, opening Build scene, and making custom art. */
+import { bagOf } from './inventory.js';
 import { isDoll } from '../core/dolls.js';
 import { openDollMaker } from '../build/dollmaker.js';
 import { loadImage } from '../build/overlay.js';
@@ -83,7 +84,7 @@ const IDEAS = [
 ];
 /** Something goes into the Player's inventory: { asset, name, weapon }. Returns the new item; nothing (and a word why) when there is no room. */
 function giveItem(x) {
-  if (app.draft.sheet.inv.length >= 24) return void toast('The inventory is full');
+  if (app.draft.sheet.inv.length >= bagOf().max) return void toast('The inventory is full');
   const it = { id: rid(), asset: x.asset, name: x.name || assetName(x.asset), weapon: x.weapon || null, eq: '' };
   app.draft.sheet.inv.push(it);
   return it;

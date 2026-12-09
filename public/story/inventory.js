@@ -15,6 +15,8 @@ import { equipHands } from '../shared/scene-model.js';
 import { ATTRS, mod, signed, weaponStats } from '../shared/stats.js';
 import { heroHealth, itemHeals } from '../shared/battle.js';
 import { audio } from '../core/audio.js';
+import { actionUi } from './look.js';
+import { BAG } from '../shared/actionui.js';
 
 const S = { sel: '' }; // the item picked in the grid
 const root = () => document.querySelector('#invScreen');
@@ -43,6 +45,9 @@ export function refreshInventory() {
 /** What the screen shows: the draft on my turn (so equipping shows at once), else the story as it stands. */
 const scene = () => (myTurn() ? app.draft : app.S.scene);
 const itemName = (it) => it.name || assetLabel(it.asset, '').replace(/^the /, '') || 'Something';
+/** The inventory as the Director set it up (in an adventure, for the Player): its name, how much it holds, its tiles,
+ * what shows on its screen. Anywhere else, as it has always been. */
+export const bagOf = () => (app.S && app.S.rules.type === 'adventure' ? actionUi().bag : BAG);
 
 function equip(hand, it) {
   const sc = scene();
@@ -67,7 +72,9 @@ function draw() {
     hp = heroHealth(sc),
     at = sc.sheet.attrs,
     sel = inv.find((i) => i.id === S.sel) || null,
-    mine = heroTurn();
+    mine = heroTurn(),
+    bag = bagOf();
+  root().classList.toggle('named', bag.names);
   const handSlot = (hand, label) => {
     const it = inv.find((i) => i.eq === hand);
     return h(
@@ -107,36 +114,40 @@ function draw() {
       ),
       app.S.rules.modules.points && h('span', {}, '* ', h('b', {}, String(sc.sheet.points || 0))),
       h('span', { class: 'grow' }),
-      h('span', { class: 'dim' }, `${inv.length} / 24 carried`),
+      bag.title !== BAG.title && h('b', { class: 'invtitle' }, bag.title),
+      h('span', { class: 'dim' }, `${inv.length} / ${Math.max(bag.max, inv.length)} carried`),
     ),
     h(
       'div',
       { class: 'invbody' },
       /* left: the hands, then the stats */
-      h(
-        'div',
-        { class: 'invleft' },
-        h('h4', {}, 'In hand'),
-        h('div', { class: 'invhands' }, handSlot('l', 'Left hand'), handSlot('r', 'Right hand')),
-        h('h4', {}, 'Stats'),
+      (bag.hands || bag.stats) &&
         h(
           'div',
-          { class: 'invstats' },
-          ATTRS.map(([k, label, means]) =>
-            h('div', { class: 'invstat', title: means }, h('span', {}, label), h('b', {}, String(at[k])), h('small', {}, signed(mod(at[k])))),
-          ),
+          { class: 'invleft' },
+          bag.hands && [h('h4', {}, 'In hand'), h('div', { class: 'invhands' }, handSlot('l', 'Left hand'), handSlot('r', 'Right hand'))],
+          bag.stats && [
+            h('h4', {}, 'Stats'),
+            h(
+              'div',
+              { class: 'invstats' },
+              ATTRS.map(([k, label, means]) =>
+                h('div', { class: 'invstat', title: means }, h('span', {}, label), h('b', {}, String(at[k])), h('small', {}, signed(mod(at[k])))),
+              ),
+            ),
+          ],
         ),
-      ),
       /* the hero, large */
-      h(
-        'div',
-        { class: 'invhero' },
-        me
-          ? isDoll(me.asset)
-            ? dollNode(me.asset, 'invdoll', me.pose, me.feel)
-            : glyphNode(app.code, me.asset, 'invdoll')
-          : h('span', { class: 'dim' }, 'No hero'),
-      ),
+      bag.hero &&
+        h(
+          'div',
+          { class: 'invhero' },
+          me
+            ? isDoll(me.asset)
+              ? dollNode(me.asset, 'invdoll', me.pose, me.feel)
+              : glyphNode(app.code, me.asset, 'invdoll')
+            : h('span', { class: 'dim' }, 'No hero'),
+        ),
       /* everything carried, in big tiles */
       h(
         'div',
@@ -144,8 +155,8 @@ function draw() {
         h('h4', {}, 'Carried'),
         h(
           'div',
-          { class: 'invgrid' },
-          Array.from({ length: Math.max(12, Math.ceil(inv.length / 4) * 4) }, (_, i) => {
+          { class: 'invgrid', 'data-cols': bag.cols, style: bag.cols === 4 ? '' : `grid-template-columns:repeat(${bag.cols},1fr)` },
+          Array.from({ length: Math.max(bag.cols * 3, Math.ceil(inv.length / bag.cols) * bag.cols) }, (_, i) => {
             const it = inv[i];
             if (!it) return h('span', { class: 'invslot empty' });
             return h(
@@ -162,6 +173,7 @@ function draw() {
               glyphNode(app.code, it.asset, 'invpic'),
               it.eq && h('small', { class: 'eqmark' }, it.eq === 'l' ? 'L' : 'R'),
               weaponStats(it) && h('small', { class: 'wpnmark' }, '⚔'),
+              bag.names && h('small', { class: 'invname' }, itemName(it)),
             );
           }),
         ),
@@ -186,9 +198,11 @@ function draw() {
       h(
         'div',
         { class: 'invbtns' },
-        h('button', { id: 'invEquipL', disabled: !sel || !mine || sel.eq === 'l', onclick: () => equip('l', sel) }, 'Left hand'),
-        h('button', { id: 'invEquipR', disabled: !sel || !mine || sel.eq === 'r', onclick: () => equip('r', sel) }, 'Right hand'),
-        h('button', { id: 'invUnequip', disabled: !sel || !mine || !sel.eq, onclick: () => equip(sel.eq, null) }, 'Put away'),
+        bag.hands && [
+          h('button', { id: 'invEquipL', disabled: !sel || !mine || sel.eq === 'l', onclick: () => equip('l', sel) }, 'Left hand'),
+          h('button', { id: 'invEquipR', disabled: !sel || !mine || sel.eq === 'r', onclick: () => equip('r', sel) }, 'Right hand'),
+          h('button', { id: 'invUnequip', disabled: !sel || !mine || !sel.eq, onclick: () => equip(sel.eq, null) }, 'Put away'),
+        ],
         h(
           'button',
           {

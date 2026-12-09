@@ -22,6 +22,7 @@ const ALL = [
   'ordinary',
   'stage',
   'actionbar',
+  'look',
   'library',
   'campaign',
   'overview',

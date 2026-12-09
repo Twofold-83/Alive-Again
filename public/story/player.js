@@ -10,7 +10,7 @@ import { h, $, taps } from '../core/dom.js';
 import { openCheck, checkOpen } from './dice.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { battleBox } from './battle-ui.js';
-import { openInventory } from './inventory.js';
+import { openInventory, bagOf } from './inventory.js';
 import { glyphNode } from '../core/picture.js';
 import { nameOf, pointText } from '../shared/scene-model.js';
 import { theName } from '../shared/names.js';
@@ -402,7 +402,9 @@ function directorFoot() {
 /** The Player's own screen: the hero, what they carry and hold, their stats. */
 function invButton() {
   if (!isAdventure() && !app.S.rules.modules.inventory) return null;
-  return h('button', { id: 'invBtn', class: 'grow', onclick: () => openInventory(rebuild) }, `Inventory (${app.draft.sheet.inv.length})`);
+  const bag = bagOf();
+  if (!bag.btn) return null; // the Director keeps the inventory to the bar (and the I key)
+  return h('button', { id: 'invBtn', class: 'grow', onclick: () => openInventory(rebuild) }, `${bag.title} (${app.draft.sheet.inv.length})`);
 }
 /** Two side by side (on a phone: Say beside Free Action, Inventory beside Walk); one alone takes the row. */
 const pair = (a, b) => (a && b ? h('div', { class: 'row pair' }, a, b) : a || b);

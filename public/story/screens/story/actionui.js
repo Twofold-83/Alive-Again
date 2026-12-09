@@ -1,8 +1,10 @@
 /*
- * Story settings > The Player's controls: how the actions look in this adventure (settings.actionUi, see
- * shared/actionui.js) — the style, where the bar sits, its size and colours, whether the sentence line and the things
- * carried show in it, and which actions are offered, in what order and under what names. A live preview on top plays
- * like the real thing: pick an action, click the chest.
+ * Story settings > The Player's controls: the Player's whole screen in this adventure (settings.actionUi, see
+ * shared/actionui.js) — the style of the actions, where the bar sits, its size, shape and colours (a theme, or three
+ * colours of the Director's own, over the bar or over everything), the letters and their size, the stage's size and
+ * frame, the side and width of the tools, the inventory (its name, how much it holds, its tiles, what shows on it),
+ * and which actions are offered, in what order, under what names and pictures — with actions of the Director's own.
+ * A live preview on top plays like the real thing: pick an action, click the chest.
  */
 import { h, taps } from '../../../core/dom.js';
 import { glyphNode } from '../../../core/picture.js';
@@ -12,14 +14,28 @@ import {
   PLACES,
   THEMES,
   SIZES,
+  SHAPES,
+  FONTS,
+  TEXTS,
+  STAGES,
+  FRAMES,
+  SIDES,
+  PANELS,
+  FOLDERS,
+  ICONS,
+  BAG_COLS,
+  OWN_THEME,
   VERB_LIST,
   DEFAULT_VERBS,
   MAX_VERBS,
   cleanActionUi,
   offeredVerbs,
   verbName,
+  fontFamily,
+  ownColors,
 } from '../../../shared/actionui.js';
-import { buildBar, drawsBar } from '../../actionbar-parts.js';
+import { MAX_INV } from '../../../shared/limits.js';
+import { buildBar, drawsBar, pxIcon } from '../../actionbar-parts.js';
 import { fillCoin, fillMenu, coinRadius } from '../../actionbar-coin.js';
 import { parse } from '../../actionbar-parser.js';
 
@@ -34,10 +50,12 @@ const ITEMS = [
   { id: 'lantern', asset: 'p:lantern', name: 'Lantern' },
 ];
 /** What the preview's Player has picked: kept while the screen is open (and across its redraws). */
-const P = { verb: '', use: '', folder: '', done: null, typed: '', menu: null, hover: '' };
+const P = { verb: '', use: '', folder: '', done: null, typed: '', menu: null, hover: '', iconFor: '' };
 
 function preview(code, ui) {
-  const box = h('div', { class: 'abprev', id: 'abPreview' });
+  /* the letters the Player will read, here too */
+  const fam = fontFamily(ui),
+    box = h('div', { class: 'abprev', id: 'abPreview', 'data-font': ui.font, style: fam ? `--font:${fam};font-family:${fam}` : '' });
   const draw = () => box.replaceChildren(...previewParts(code, ui, draw).filter(Boolean));
   draw();
   return box;
@@ -110,7 +128,7 @@ function previewParts(code, ui, redraw) {
   };
   const stage = h(
     'div',
-    { class: 'abpstage' + (P.verb || P.use ? ' aiming' : '') },
+    { class: 'abpstage' + (P.verb || P.use ? ' aiming' : ''), 'data-frame': ui.frame },
     THINGS.map((t) =>
       h(
         'button',
@@ -190,7 +208,10 @@ function previewParts(code, ui, redraw) {
 /* ---------- the screen ---------- */
 export function screenActionUi(kit) {
   const { p, c, S, code, head, doneBtn, note } = kit;
-  head('The Player’s controls', 'How the actions look in this adventure. The preview plays: pick an action, click the chest.');
+  head(
+    'The Player’s controls',
+    'The Player’s screen in this adventure: the actions, the letters, the sizes, the colours, the inventory. The preview plays: pick an action, click the chest.',
+  );
   const ui = cleanActionUi(S.settings.actionUi);
   let later = 0;
   /** A change: kept here at once (the preview follows) and sent to the server — now, or once the typing stops. */
@@ -254,12 +275,9 @@ export function screenActionUi(kit) {
       ),
       h(
         'div',
-        { class: 'abthemes' },
-        THEMES.map(([v, l]) =>
-          btn('data-abtheme', v, [h('span', { class: 'abswatch', 'data-theme': v }, h('i'), h('i'), h('i')), l], ui.theme === v, () =>
-            put({ theme: v }),
-          ),
-        ),
+        { class: 'row' },
+        h('span', { class: 'dim small' }, 'Buttons'),
+        SHAPES.map(([v, l]) => btn('data-abshape', v, l, ui.shape === v, () => put({ shape: v }), { class: 'grow' })),
       ),
       h(
         'label',
@@ -274,6 +292,144 @@ export function screenActionUi(kit) {
         h('span', {}, h('b', {}, 'Things carried'), ' — in the bar, to pick and use on something'),
       ),
     );
+  /* a row of choices: a word, then one button for each */
+  const choice = (word, list, attr, key) =>
+    h(
+      'div',
+      { class: 'row abchoice' },
+      h('span', { class: 'dim small' }, word),
+      list.map(([v, l]) => btn(attr, v, l, ui[key] === v, () => put({ [key]: v }), { class: 'grow' })),
+    );
+  const check = (id, on, fn, strong, rest) =>
+    h(
+      'label',
+      { class: 'row' },
+      h('input', { type: 'checkbox', id, checked: on, onchange: (ev) => fn(ev.target.checked) }),
+      h('span', {}, h('b', {}, strong), rest),
+    );
+  /* the colours: a theme, or three of the Director's own — over the bar, or over the Player's whole screen */
+  const colour = (id, key, word) =>
+    h(
+      'label',
+      { class: 'abcolour' },
+      h('input', {
+        type: 'color',
+        id,
+        value: ui.colors[key],
+        oninput: (ev) => put({ colors: { ...ui.colors, [key]: ev.target.value } }, { soon: false, redraw: false }),
+        onchange: (ev) => put({ colors: { ...ui.colors, [key]: ev.target.value } }),
+      }),
+      word,
+    );
+  const swatch = (v) =>
+    h(
+      'span',
+      {
+        class: 'abswatch',
+        'data-theme': v,
+        style: Object.entries(ownColors({ ...ui, theme: v }))
+          .map(([k, x]) => `${k}:${x}`)
+          .join(';'),
+      },
+      h('i'),
+      h('i'),
+      h('i'),
+    );
+  const colours = h(
+    'div',
+    { class: 'card', id: 'abColourCard' },
+    h('h3', {}, 'Colours'),
+    h(
+      'div',
+      { class: 'abthemes' },
+      [...THEMES, [OWN_THEME, 'Your own']].map(([v, l]) => btn('data-abtheme', v, [swatch(v), l], ui.theme === v, () => put({ theme: v }))),
+    ),
+    ui.theme === OWN_THEME &&
+      h(
+        'div',
+        { class: 'row abown', id: 'abOwn' },
+        colour('abOwnBg', 'bg', 'Background'),
+        colour('abOwnInk', 'ink', 'Letters'),
+        colour('abOwnAcc', 'acc', 'What is picked'),
+      ),
+    check(
+      'abSkinToggle',
+      ui.skin,
+      (on) => put({ skin: on }),
+      'Over the whole screen',
+      ' — the tools, the sheet and the inventory take these colours too, not only the bar',
+    ),
+    ui.style === 'minimal' && !ui.skin && note('The Minimal style has no bar: the colours show once they are over the whole screen.'),
+  );
+  /* the screen: the letters, their size, the stage, the tools */
+  const screen = h(
+    'div',
+    { class: 'card', id: 'abScreenCard' },
+    h('h3', {}, 'The screen'),
+    note(`What ${S.names.player} looks at — yours stays as it is.`),
+    h(
+      'div',
+      { class: 'abfonts' },
+      FONTS.map(([v, l, fam]) =>
+        btn('data-abfont', v, [h('b', {}, l), h('small', {}, 'The door creaks open…')], ui.font === v, () => put({ font: v }), {
+          class: 'abfont',
+          style: `font-family:${fam}, var(--font)`,
+        }),
+      ),
+    ),
+    choice('Letters', TEXTS, 'data-abtext', 'text'),
+    choice('Stage', STAGES, 'data-abstage', 'stage'),
+    choice('Frame', FRAMES, 'data-abframe', 'frame'),
+    choice('Tools', SIDES, 'data-abside', 'side'),
+    choice('Their width', PANELS, 'data-abpanel', 'panel'),
+  );
+  /* the inventory: what it is called, how much it holds, its tiles, what shows on its screen */
+  const bag = ui.bag,
+    putBag = (patch, how) => put({ bag: { ...ui.bag, ...patch } }, how),
+    holds = [...new Set([4, 6, 8, 10, 12, 16, 20, MAX_INV, bag.max])].sort((a, b) => a - b);
+  const bagCard = h(
+    'div',
+    { class: 'card', id: 'abBagCard' },
+    h('h3', {}, 'The inventory'),
+    h(
+      'div',
+      { class: 'row' },
+      h('span', { class: 'dim small' }, 'Called'),
+      h('input', {
+        id: 'abBagTitle',
+        class: 'grow',
+        maxlength: 16,
+        value: bag.title,
+        'aria-label': 'What the inventory is called',
+        oninput: (ev) => putBag({ title: ev.target.value }, { soon: false, redraw: false }),
+      }),
+      h('span', { class: 'dim small' }, 'Holds'),
+      h(
+        'select',
+        { id: 'abBagMax', 'aria-label': 'How many things it holds', onchange: (ev) => putBag({ max: Number(ev.target.value) }) },
+        holds.map((n) => h('option', { value: n, selected: n === bag.max }, `${n} things`)),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'row abchoice' },
+      h('span', { class: 'dim small' }, 'Tiles'),
+      BAG_COLS.map((n) =>
+        btn('data-abcols', n, { 3: 'Big', 4: 'Medium', 5: 'Small', 6: 'Tiny' }[n], bag.cols === n, () => putBag({ cols: n }), { class: 'grow' }),
+      ),
+    ),
+    check('abBagNames', bag.names, (on) => putBag({ names: on }), 'Names', ' — under every thing carried'),
+    check(
+      'abBagHands',
+      bag.hands,
+      (on) => putBag({ hands: on }),
+      'Hands',
+      ' — what is held in the left and the right, and the buttons to take a thing in hand',
+    ),
+    check('abBagStats', bag.stats, (on) => putBag({ stats: on }), 'Stats', ' — strength, speed and the rest'),
+    check('abBagHero', bag.hero, (on) => putBag({ hero: on }), 'The hero', ' — large, in the middle'),
+    check('abBagBtn', bag.btn, (on) => putBag({ btn: on }), 'A button with the tools', ' — without it, the bag in the bar (and the I key) opens it'),
+  );
   /* the actions: which, in what order, under what names */
   const list = ui.verbs,
     move = (i, d) => {
@@ -283,10 +439,25 @@ export function screenActionUi(kit) {
       [next[i], next[j]] = [next[j], next[i]];
       put({ verbs: next });
     };
-  const rows = list.map((x, i) =>
+  const offered = offeredVerbs(ui);
+  const rows = list.flatMap((x, i) => [
     h(
       'div',
-      { class: 'row abverbrow', 'data-abverb': x.v },
+      { class: 'row abverbrow' + (x.own ? ' own' : ''), 'data-abverb': x.v },
+      h(
+        'button',
+        {
+          class: 'icon abiconbtn' + (P.iconFor === x.v ? ' on' : ''),
+          'data-abicon': x.v,
+          title: 'Its picture, in the styles that show pictures',
+          'aria-label': `Picture for ${x.v}`,
+          onclick: () => {
+            P.iconFor = P.iconFor === x.v ? '' : x.v;
+            c.redraw();
+          },
+        },
+        pxIcon(offered[i].icon),
+      ),
       h('span', { class: 'abword dim small', title: 'What the Director sees, and what clickable things answer to' }, x.v),
       h('input', {
         id: 'abName' + i,
@@ -295,8 +466,8 @@ export function screenActionUi(kit) {
         value: x.name,
         'aria-label': `Name for ${x.v}`,
         oninput: (ev) => {
-          list[i] = { v: x.v, name: ev.target.value };
-          put({ verbs: list.map((y) => ({ v: y.v, name: y.name.trim() || y.v })) }, { soon: false, redraw: false });
+          list[i] = { ...x, name: ev.target.value };
+          put({ verbs: list.map((y) => ({ ...y, name: y.name.trim() || y.v })) }, { soon: false, redraw: false });
         },
       }),
       h('button', { class: 'icon', title: 'Earlier', 'aria-label': 'Earlier', disabled: i === 0, onclick: () => move(i, -1) }, '▲'),
@@ -313,14 +484,65 @@ export function screenActionUi(kit) {
         '✕',
       ),
     ),
-  );
+    P.iconFor === x.v &&
+      h(
+        'div',
+        { class: 'abicongrid', id: 'abIconGrid' },
+        x.own &&
+          h(
+            'label',
+            { class: 'abfolderpick' },
+            'In the Folders style it goes under ',
+            h(
+              'select',
+              {
+                'data-abfolder': x.v,
+                'aria-label': `Folder for ${x.v}`,
+                onchange: (ev) => put({ verbs: list.map((y) => (y.v === x.v ? { ...y, folder: ev.target.value } : y)) }),
+              },
+              FOLDERS.map(([f, name]) => h('option', { value: f, selected: f === x.folder }, name)),
+            ),
+          ),
+        ICONS.map((slug) =>
+          h(
+            'button',
+            {
+              class: 'icon' + (offered[i].icon === slug ? ' on' : ''),
+              'data-abpick': slug,
+              title: slug.replace(/-/g, ' '),
+              onclick: () => {
+                P.iconFor = '';
+                put({ verbs: list.map((y) => (y.v === x.v ? { ...y, icon: slug } : y)) });
+              },
+            },
+            pxIcon(slug),
+          ),
+        ),
+      ),
+  ]);
+  /* an action of the Director's own: any word; a clickable thing can answer to it like to any other */
+  const ownWord = h('input', {
+      id: 'abOwnWord',
+      class: 'grow',
+      maxlength: 16,
+      placeholder: 'An action of your own — “Sing to”, “Climb”…',
+      'aria-label': 'An action of your own',
+      onkeydown: (ev) => ev.key === 'Enter' && addOwn(),
+    }),
+    addOwn = () => {
+      const v = ownWord.value.trim().slice(0, 16);
+      if (!v) return ownWord.focus();
+      if (list.some((y) => y.v.toLowerCase() === v.toLowerCase())) return c.toast('That action is there already');
+      if (list.length >= MAX_VERBS) return c.toast(`No more than ${MAX_VERBS} actions`);
+      put({ verbs: [...list, VERB_LIST.some((y) => y[0] === v) ? { v, name: v } : { v, name: v, own: true }] });
+    };
   const unused = VERB_LIST.map((x) => x[0]).filter((v) => !list.some((y) => y.v === v));
   const verbsCard = h(
     'div',
     { class: 'card', id: 'abVerbsCard' },
     h('h3', {}, 'The actions'),
     note(
-      'Which actions are offered, in what order, and what they are called. A new name is only what the Player reads: you, and your clickable things, keep the action’s own word.',
+      'Which actions are offered, in what order, what they are called and what picture they have. A new name is only what the Player reads: you, and your clickable things, keep the action’s own word. An action of your own is one more word the Player can aim at anything — make a thing clickable to give it an answer.',
     ),
     rows,
     unused.length > 0 &&
@@ -331,13 +553,21 @@ export function screenActionUi(kit) {
         h('span', { class: 'dim small' }, 'Add:'),
         unused.map((v) => h('button', { 'data-abadd': v, onclick: () => put({ verbs: [...list, { v, name: v }] }) }, '+ ' + v)),
       ),
+    h('div', { class: 'row', id: 'abOwnRow' }, ownWord, h('button', { id: 'abOwnAdd', onclick: addOwn }, '+ Add it')),
     h(
       'div',
       { class: 'row' },
       style.verbs &&
         h(
           'button',
-          { class: 'grow', id: 'abStyleVerbs', onclick: () => put({ verbs: style.verbs.map((v) => ({ v, name: verbName(ui, v) })) }) },
+          {
+            class: 'grow',
+            id: 'abStyleVerbs',
+            onclick: () =>
+              put({
+                verbs: [...style.verbs.map((v) => ({ ...list.find((y) => y.v === v), v, name: verbName(ui, v) })), ...list.filter((y) => y.own)],
+              }),
+          },
           `The ${style.name} set`,
         ),
       h(
@@ -351,6 +581,9 @@ export function screenActionUi(kit) {
     h('div', { class: 'card', id: 'abPreviewCard' }, h('h3', {}, `Preview — ${style.name}`), preview(code, ui)),
     h('div', { class: 'card', id: 'abStyleCard' }, h('h3', {}, 'Style'), styles),
     look || '',
+    colours,
+    screen,
+    bagCard,
     verbsCard,
     doneBtn('', { back: true }),
   );

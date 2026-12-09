@@ -3,8 +3,17 @@
 import { isDoll } from '../../../core/dolls.js';
 import { h, clamp, add } from '../../../core/dom.js';
 import { G } from '../../guided.js';
+import { cleanActionUi } from '../../../shared/actionui.js';
 import { HOLDS, holdOf } from '../../../shared/scene-model.js';
 import { inHand, tiedAt, nudgeTie, holdAs, resetTie } from '../../hold.js';
+
+/** The actions the Director added to the Player's bar themselves (Story settings > The Player's controls). */
+const ownActions = (S) =>
+  S.rules.type === 'adventure'
+    ? cleanActionUi(S.settings.actionUi)
+        .verbs.filter((x) => x.own)
+        .map((x) => x.v)
+    : [];
 
 /* ================= clickable: the Player's actions on it, and what they are shown at once ================= */
 const VERBS = ['Look at', 'Use', 'Open', 'Talk to', 'Pick up', 'Push', 'Read', 'Attack']; // the action bar's own words
@@ -47,7 +56,7 @@ export function screenActive(kit) {
       }),
       label('Actions offered — up to six'),
       chipRow(
-        [...new Set([...VERBS, ...a.verbs])].map((v) => [v, v]),
+        [...new Set([...VERBS, ...ownActions(S), ...a.verbs])].map((v) => [v, v]),
         a.verbs,
         edit((v) => {
           if (!a.verbs.includes(v) && a.verbs.length >= MAX_VERBS) return void c.toast(FULL);

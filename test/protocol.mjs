@@ -376,7 +376,15 @@ try {
       turnSeconds: 90,
       keepSets: true,
       actLine: false,
-      actionUi: { style: 'grid', place: 'nowhere', verbs: [{ v: 'Pick up', name: 'Take' }, { v: 'Use' }, { v: 'Dance' }], theme: 'amber' }, // the Player's controls
+      actionUi: {
+        style: 'grid',
+        place: 'nowhere',
+        verbs: [{ v: 'Pick up', name: 'Take' }, { v: 'Use' }, { v: 'Dance' }, { v: 'Sing to', own: true, icon: 'harp', folder: 'talk' }],
+        theme: 'amber',
+        font: 'typewriter',
+        text: 'enormous',
+        bag: { title: 'Pockets', max: 99, cols: 5 },
+      }, // the Player's controls
       rules: { modules: { inventory: true, dice: true }, player: 'limited' },
       info: { title: 'The Long Night', text: 'Line one.\nLine two.\n\nLine four.', image: 'c:' + svg.asset.id, onTop: true },
     });
@@ -439,11 +447,22 @@ try {
         verbs: [
           { v: 'Pick up', name: 'Take' },
           { v: 'Use', name: 'Use' },
+          { v: 'Sing to', name: 'Sing to', own: true, icon: 'harp', folder: 'talk' }, // one of the Director's own
         ], // an action there is none of: dropped
         size: 'm',
         inv: true,
         line: true,
         theme: 'amber',
+        colors: { bg: '#14121a', ink: '#a39cb3', acc: '#d9a441' },
+        shape: 'bevel',
+        skin: false,
+        font: 'typewriter',
+        text: 'm', // a size there is none of: the usual
+        stage: 'full',
+        frame: 'none',
+        side: 'right',
+        panel: 'm',
+        bag: { title: 'Pockets', max: 24, cols: 5, names: false, hands: true, stats: true, hero: true, btn: true }, // never more than can be carried
       },
     });
     assert.equal(s.rules.player, 'limited');

@@ -46,7 +46,8 @@
 
 /* ---- colours: each theme names its own; the bar (and its swatch on the Director's screen) takes them ---- */
 .abar,
-.abswatch {
+.abswatch,
+.abskin {
   --ab-bg: #100e14;
   --ab-face: #1d1a22;
   --ab-well: #070609;
@@ -63,7 +64,8 @@
   --ab-slot: 42px;
 }
 .abar[data-theme='amber'],
-.abswatch[data-theme='amber'] {
+.abswatch[data-theme='amber'],
+.abskin[data-theme='amber'] {
   --ab-bg: #0d0903;
   --ab-face: #1b1307;
   --ab-well: #060402;
@@ -76,7 +78,8 @@
   --ab-done: #ffe7b0;
 }
 .abar[data-theme='moss'],
-.abswatch[data-theme='moss'] {
+.abswatch[data-theme='moss'],
+.abskin[data-theme='moss'] {
   --ab-bg: #0b0f0b;
   --ab-face: #151d15;
   --ab-well: #050805;
@@ -89,7 +92,8 @@
   --ab-done: #e6f3d6;
 }
 .abar[data-theme='dusk'],
-.abswatch[data-theme='dusk'] {
+.abswatch[data-theme='dusk'],
+.abskin[data-theme='dusk'] {
   --ab-bg: #0d0b18;
   --ab-face: #1a1630;
   --ab-well: #06050d;
@@ -102,7 +106,8 @@
   --ab-done: #f1ecf9;
 }
 .abar[data-theme='bone'],
-.abswatch[data-theme='bone'] {
+.abswatch[data-theme='bone'],
+.abskin[data-theme='bone'] {
   --ab-bg: #221d14;
   --ab-face: #352d1f;
   --ab-well: #15110b;
@@ -116,7 +121,8 @@
   --ab-done: #fffaf0;
 }
 .abar[data-theme='ember'],
-.abswatch[data-theme='ember'] {
+.abswatch[data-theme='ember'],
+.abskin[data-theme='ember'] {
   --ab-bg: #120707;
   --ab-face: #221010;
   --ab-well: #080303;
@@ -127,6 +133,22 @@
   --ab-accink: #1a0503;
   --ab-line: #ef8f74;
   --ab-done: #ffe1d2;
+}
+/* a theme of the Director's own: three colours (--own-bg, --own-ink, --own-acc: set on the bar), the rest mixed from them */
+.abar[data-theme='own'],
+.abswatch[data-theme='own'],
+.abskin[data-theme='own'] {
+  --ab-bg: var(--own-bg, #14121a);
+  --ab-face: color-mix(in srgb, var(--own-bg, #14121a) 86%, var(--own-ink, #a39cb3));
+  --ab-well: color-mix(in srgb, var(--own-bg, #14121a) 55%, #000);
+  --ab-hi: color-mix(in srgb, var(--own-bg, #14121a) 50%, var(--own-ink, #a39cb3));
+  --ab-lo: color-mix(in srgb, var(--own-bg, #14121a) 25%, #000);
+  --ab-ink: var(--own-ink, #a39cb3);
+  --ab-lit: color-mix(in srgb, var(--own-ink, #a39cb3) 45%, #fff);
+  --ab-acc: var(--own-acc, #d9a441);
+  --ab-accink: color-mix(in srgb, var(--own-acc, #d9a441) 14%, #000);
+  --ab-line: var(--own-acc, #d9a441);
+  --ab-done: color-mix(in srgb, var(--own-ink, #a39cb3) 30%, #fff);
 }
 .abar[data-size='s'] {
   --ab-fs: 17px;
@@ -186,6 +208,33 @@
 }
 .abar button:focus-visible {
   outline-color: var(--ab-acc);
+}
+/* the shape of the buttons: keys (as they are), rounded, flat */
+.abar[data-shape='round'] button {
+  border-radius: 999px;
+  border-width: 1px;
+  border-color: var(--ab-hi);
+}
+.abar[data-shape='round'] :is(.abslot, .abbag, .abheld) {
+  border-radius: 8px;
+}
+.abar[data-shape='flat'] button {
+  border-color: transparent;
+  background: transparent;
+}
+.abar[data-shape='flat'] button:hover:not(:disabled) {
+  background: var(--ab-face);
+}
+.abar[data-shape='flat'] button.on {
+  background: var(--ab-acc);
+}
+.abar[data-shape='flat'] :is(.abslot, .abbag) {
+  background: var(--ab-well);
+}
+.abar[data-shape='round'] .abfolders button,
+.abar[data-shape='flat'] .abfolders button {
+  clip-path: none;
+  border-bottom-width: 1px;
 }
 .abar u {
   text-decoration: none;
@@ -892,4 +941,115 @@
 }
 .abverbrow input {
   min-width: 0;
+}
+
+/* ---- the Director's screen: the colours of their own, the letters, the choices in rows, an action's picture ---- */
+.abthemes {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+.abown {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.abcolour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.abcolour input[type='color'] {
+  width: 38px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid;
+  border-color: var(--bevel-down);
+  background: var(--field);
+}
+.abchoice {
+  align-items: center;
+}
+.abchoice > span:first-child {
+  width: 5.2em;
+  flex: none;
+}
+.abchoice button {
+  padding-inline: 4px;
+}
+.abfonts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.abfonts .abfont {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  text-align: left;
+  min-width: 0;
+}
+.abfonts .abfont b {
+  font-weight: normal;
+}
+.abfonts .abfont small {
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.abfonts .abfont.on small {
+  color: inherit;
+}
+.abverbrow .abiconbtn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+}
+.abverbrow .abiconbtn img,
+.abicongrid img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.abverbrow.own .abword {
+  color: var(--accent);
+}
+.abicongrid .abfolderpick {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.abicongrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 36px);
+  gap: 4px;
+  padding: 6px;
+  margin: 0 0 6px;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.abicongrid button {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+}
+/* the frame of the Player's stage, on the little one */
+.abpstage[data-frame='line'] {
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+}
+.abpstage[data-frame='heavy'] {
+  outline: 5px solid var(--panel2);
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 6px var(--hi);
+}
+.abpstage[data-frame='gilt'] {
+  outline: 5px solid #c9a24a;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px #6b4a14;
 }

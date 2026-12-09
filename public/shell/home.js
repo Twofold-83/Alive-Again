@@ -10,6 +10,7 @@ import { safeCode, safeStart, safeLink, safeStop, safeStatus, onSafeChange, safe
 import { keepCampaignFile } from '../story/library.js';
 import { cleanCampaign } from '../shared/campaign.js';
 import { clearCuts } from '../story/cuts.js';
+import { applyLook } from '../story/look.js';
 import { flushDraft } from '../story/draft.js';
 import { leaveAutosave, sameContent } from '../story/autosave.js';
 import { closeStory } from '../story/viewer.js';
@@ -63,6 +64,7 @@ export function leave(msg) {
   $('#homeSound').textContent = audio.icon;
   history.replaceState(null, '', location.pathname);
   $('#game').hidden = true;
+  applyLook(); // the look a Director gave their Player's screen stays with that story
   $('#home').hidden = false;
   $('#invite').hidden = true;
   $('#newBtns').hidden = $('#typePick').hidden = false;

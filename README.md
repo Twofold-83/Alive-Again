@@ -358,6 +358,18 @@ The Director chooses one of three modes under Story settings, and can change it 
   The classic styles take the underlined letter of a verb as a key, and I for the bag. Every style does the same
   actions the same way (one walk and one action a turn), on a phone too. It is part of the story's settings, so a
   saved game keeps it.
+- **The Player's whole screen is the Director's to shape.** On the same page: **the letters** (eight typefaces,
+  all bundled — the terminal one the game is written in, an arcade one, blocks, soft pixels, a typewriter, an old
+  book, a machine, blackletter) and **their size** (five, from tiny to huge); **the stage** (full, or a smaller
+  share of its room) and a **frame** around it (a thin line, a heavy one, gilt); the **tools on the left or the
+  right**, narrow, normal or wide; the **shape of the bar's buttons** (keys, rounded, flat); **colours of the
+  Director's own** — three of them, the rest is mixed from those — and a switch that puts the bar's colours **over
+  the whole screen**: the tools, the sheet, the inventory. **The inventory** can be called something else
+  ("Pockets"), hold fewer things, show bigger or smaller tiles, names under them, and leave out the hands, the
+  stats, the large hero or its button with the tools. And **the actions**: every one can be given another picture,
+  and the Director can add **actions of their own** — any word ("Sing to", "Climb") with a picture and a folder —
+  which the Player aims like any other and which a clickable thing can answer to. All of it is the Player's alone:
+  the Director's own screen stays as it is, and a story that never touches these looks as it always did.
 - **Clickable things** show the actions the Director offers on them. The hero has to stand close (about a tile
   and a half; the Director can let a thing answer from anywhere) — otherwise "It's too far away." If the
   Director prepared a reaction, the Player sees it at once, as often as they like: it is not the turn's action.
@@ -715,6 +727,7 @@ public/                   the browser
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
     actionbar*.js         the Player's action bar in the style the Director chose: the bar, its parts, the verb coin
                           and context menu, typed commands
+    look.js               the Player's screen as the Director made it: letters, sizes, frame, colours (css/look.css)
     input.js, walk.js, tracks.js   mouse, touch and keys; walking and acting; recorded moves
     hold.js               how a tied thing sits on what carries it: dragged, clicked, ways of holding, nudges
     dice.js, battle-ui.js, inventory.js, closeup-ui.js   skill check, battle panels, inventory, close-ups
@@ -782,7 +795,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn) on shared
+prepsync, backup, turn, look) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
