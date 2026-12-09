@@ -927,10 +927,11 @@ module.exports = (kit) => {
       L(c, '9,21:12,24 14,21:17,24', RG.l);
       L(c, '9,24:12,24 14,24:17,24 13,21:13,24', RG.d);
       if (!thump) {
-        L(c, '2,6:5,18 3,19:4,20', RG.d);
-        L(c, '2,6-2,18', RG.m);
-        L(c, '21,6:24,18 22,19:23,20', RG.dd);
+        L(c, '3,5:5,5 2,6:5,18 3,19:4,20', RG.d);
+        L(c, '2,7-2,17 3,5-3,6', RG.m);
+        L(c, '21,5:23,5 21,6:24,18 22,19:23,20', RG.dd);
         L(c, '21,6-21,18', RG.d);
+        L(c, '4,8-4,17 22,8-22,17', dark(PINK));
       }
       ball(c, 6, 3, 20, 15, RG);
       L(c, '9,8:10,9 16,8:17,9', K);
@@ -1526,8 +1527,8 @@ module.exports = (kit) => {
       L(c, '14,10-23,13 13,12-20,14', CG.dd);
       if (call) ball(c, 4, 8, 11, 15, CBY, -0.2), on(c, '5,11-9,11 6,13-9,13', CBAR);
       ball(c, 4, 3, 12, 10, CG);
-      L(c, '6,5:8,7', YEL);
-      c.set(7, 6, K);
+      L(c, '6,5:7,6', YEL);
+      c.set(6, 6, K);
       if (call) {
         L(c, '2,5:4,5 2,8:4,8', SPOT);
         L(c, '3,6:4,7', MOUTH);
@@ -1543,14 +1544,14 @@ module.exports = (kit) => {
       L(c, '2,21:18,22', WD.m);
       L(c, '2,21-18,21', WD.l);
       ball(c, 4, 8, 16, 21, CBY);
-      for (const y of [11, 13, 15, 17, 19]) on(c, `5,${y}-8,${y} 10,${y}-12,${y} 14,${y}-15,${y}`, CBAR);
+      for (const y of [11, 14, 17]) on(c, `5,${y}-7,${y} 8,${y + 1}-10,${y + 1} 11,${y}-13,${y} 14,${y + 1}-15,${y + 1}`, blend(CBAR, CBY.m, 0.3));
       L(c, '3,10:5,19', CG.m);
       L(c, '15,10:17,19', CG.d);
       ball(c, 5, 2, 15, 10, CG);
-      L(c, '6,5:8,7 12,5:14,7', YEL);
-      L(c, '7,6 13,6', K);
-      L(c, '10,6:10,8', SPOT);
-      c.set(10, 6, YEL);
+      L(c, '7,5:8,6 12,5:13,6', YEL);
+      L(c, '8,6 12,6', K);
+      L(c, '9,7:11,7 10,8:10,9', SPOT);
+      L(c, '9,7 11,7', YEL);
       L(c, '6,20:8,21 12,20:14,21', YEL);
     };
     add('cuckoo-grey-barred', {
@@ -1740,6 +1741,305 @@ module.exports = (kit) => {
         c.set(19, 20, PINK);
         L(c, '17,26:18,27 21,26:22,27', PINK);
       },
+    });
+  }
+
+  /* ---------- more small wild things, and a lamb ---------- */
+  {
+    const WH = P(hex('#d6d2c4')),
+      WD = P(C.wood);
+    const DG = P(hex('#c08a3c')),
+      DCR = hex('#dccfa8');
+    add('dormouse-sleeping', {
+      res: 4,
+      w: 28,
+      h: 24,
+      need: 'side used sideUsed',
+      u: [32, 32],
+      su: [48, 32],
+      f(c, used) {
+        if (used) {
+          stroke(c, '22,26 26,23 26,17', 3, DG.d); // awake, sitting up
+          L(c, '23,27 27,24 27,19 26,17', DG.m);
+          ball(c, 8, 13, 23, 31, DG);
+          L(c, '12,17~19,27', DCR);
+          L(c, '9,28:13,29 18,28:22,29', PINK);
+          ball(c, 6, 3, 10, 7, DG);
+          ball(c, 21, 3, 25, 7, P(DG.d));
+          L(c, '8,5 23,5', PINK);
+          ball(c, 8, 4, 23, 17, DG);
+          L(c, '10,8:13,11 18,8:21,11', K);
+          L(c, '10,8 18,8', C.white);
+          L(c, '13,13~18,16', DCR);
+          L(c, '15,13:16,13', PINK);
+          L(c, '15,14-15,15', DG.dd);
+          L(c, '12,19:13,20 18,19:19,20', PINK);
+          return;
+        }
+        ball(c, 8, 3, 11, 6, DG); // curled asleep
+        ball(c, 16, 3, 19, 6, P(DG.d));
+        L(c, '9,4:10,5 17,4:18,5', PINK);
+        ball(c, 4, 5, 23, 23, DG);
+        L(c, '8,11-10,11 16,11-18,11 9,12 17,12', DG.dd);
+        L(c, '13,13:14,13', PINK);
+        L(c, '11,19:12,20 15,19:16,20', PINK);
+        stroke(c, '21,16 14,14 7,15', 3, DG.l); // the tail over its face
+        L(c, '9,17 12,16 15,16 18,17 21,18 23,17', DG.d);
+        L(c, '8,15 11,14 16,14 20,15', DG.hi);
+      },
+      s(c, used) {
+        if (used) {
+          stroke(c, '44,27 24,20 4,14', 2, WD.m); // climbing a twig
+          L(c, '44,27-24,20 24,20-4,14', WD.l);
+          L(c, '36,21:39,23 37,20', C.leafLight);
+          c.set(37, 22, C.leaf);
+          stroke(c, '29,11 37,9 43,9', 4, DG.d); // tail out for balance
+          L(c, '31,11-37,9 38,9-45,9', DG.m);
+          L(c, '33,14 37,13 41,13 45,12', DG.dd);
+          ball(c, 15, 8, 32, 21, DG);
+          on(c, '18,18:28,20', DCR);
+          ball(c, 7, 6, 19, 17, DG);
+          c.poly([[5, 12], [9, 9], [9, 15]], DG.m);
+          L(c, '5,12:6,12', PINK);
+          L(c, '10,9:12,11', K);
+          c.set(10, 9, C.white);
+          ball(c, 14, 4, 18, 8, P(DG.d));
+          c.set(16, 6, PINK);
+          L(c, '13,17:15,18 27,21:29,22', PINK);
+          return;
+        }
+        ball(c, 4, 5, 23, 23, DG); // a ball of fur
+        ball(c, 8, 5, 11, 8, P(DG.d));
+        c.set(9, 6, PINK);
+        L(c, '7,12-9,12 8,13', DG.dd);
+        L(c, '4,14:5,14', PINK);
+        stroke(c, '20,18 12,19 6,16 5,11', 3, DG.l);
+        L(c, '8,20 12,21 16,21 20,20 7,17', DG.d);
+        L(c, '6,12 7,16 12,19 17,19', DG.hi);
+      },
+    });
+
+    const CV = P(hex('#8a5a3a')),
+      PAW = hex('#b89088');
+    const voleFront = (c) => {
+      ball(c, 3, 4, 17, 18, CV);
+      L(c, '5,3:6,4 14,3:15,4', CV.d);
+      ball(c, 5, 3, 15, 13, CV);
+      L(c, '8,7 12,7', K);
+      L(c, '9,9:11,11', CV.l);
+      c.set(10, 9, hex('#5a3a34'));
+      c.set(10, 10, CV.dd);
+      L(c, '7,13:8,14 12,13:13,14', PAW);
+    };
+    const voleSide = (c) => {
+      L(c, '22,12:24,13', CV.d);
+      ball(c, 7, 3, 23, 16, CV);
+      ball(c, 3, 5, 12, 14, CV);
+      L(c, '10,5:11,6', CV.dd);
+      c.set(6, 8, K);
+      c.set(6, 7, CV.hi);
+      L(c, '3,9:3,10', hex('#5a3a34'));
+      L(c, '6,13:8,14 16,14:19,14', PAW);
+    };
+    add('water-vole', {
+      res: 3,
+      w: 27,
+      h: 18,
+      need: 'side used sideUsed',
+      sw: 21,
+      sh: 18,
+      u: [36, 21],
+      su: [27, 24],
+      f(c, used) {
+        if (used) {
+          L(c, '31,16:33,17', CV.d); // chewing a reed
+          ball(c, 15, 5, 32, 19, CV);
+          L(c, '18,17:23,18', PAW);
+          ball(c, 10, 4, 20, 13, CV);
+          L(c, '17,4:18,5', CV.dd);
+          c.set(13, 7, K);
+          c.set(13, 6, CV.hi);
+          L(c, '10,8:10,9', hex('#5a3a34'));
+          stroke(c, '3,2 9,9 15,15', 2, C.leafLight);
+          L(c, '3,2-9,9 10,10-15,15', C.rot);
+          L(c, '2,2:3,3', C.leaf);
+          L(c, '11,12:13,13 14,14:15,15', PAW);
+          return;
+        }
+        voleSide(c);
+        L(c, '2,15:8,15', C.water);
+        L(c, '3,15 6,15', C.glass);
+      },
+      s(c, used) {
+        if (!used) return voleFront(c);
+        put(c, 21, 15, voleFront, 3, 3); // plop
+        L(c, '2,17:24,21', C.water);
+        L(c, '4,17-9,17 17,17-22,17 7,19-19,19 3,21-8,21 16,21-23,21', C.glass);
+        L(c, '9,16:17,16', C.glassLight);
+        L(c, '4,12:5,13 3,8 21,12:22,13 23,8 6,5 20,5', C.glassLight);
+      },
+    });
+
+    const FX = P(hex('#9a846c')),
+      FD = hex('#54402f'),
+      FP = hex('#cfc6aa'),
+      FE = hex('#7c8a98');
+    const foxFace = (c, yip) => {
+      c.poly([[5, 10], [4, 1], [11, 6]], FD);
+      c.poly([[21, 10], [22, 1], [15, 6]], FD);
+      c.poly([[6, 8], [5, 3], [9, 6]], PINK);
+      c.poly([[20, 8], [21, 3], [17, 6]], dark(PINK));
+      ball(c, 5, 5, 21, 17, FX);
+      L(c, '6,12:8,14 18,12:20,14', FP); // fluffy cheeks
+      L(c, '10,11~16,17', FP);
+      L(c, '8,9:9,10 17,9:18,10', FE);
+      L(c, '9,10 17,10', K);
+      L(c, '12,12:14,13', K);
+      if (yip) {
+        L(c, '12,14:14,17', MOUTH);
+        L(c, '13,16:13,17', TONGUE);
+        L(c, '12,14 14,14', C.white);
+      } else L(c, '13,14 12,15 14,15', FD);
+    };
+    const foxSit = (c) => {
+      L(c, '19,23:23,27', FX.d);
+      L(c, '21,23:23,25', FP);
+      ball(c, 7, 14, 19, 29, FX);
+      L(c, '10,16~16,24', FP);
+      L(c, '9,22:11,27 15,22:17,27', FD);
+      L(c, '9,22-9,26 15,22-15,26', lite(FD));
+      L(c, '12,23:14,27', FX.dd);
+    };
+    const foxHeadSide = (c, x, y) => {
+      c.poly([[x + 4, y + 3], [x + 5, y - 3], [x + 8, y + 2]], FD);
+      c.poly([[x + 7, y + 3], [x + 9, y - 2], [x + 11, y + 4]], FD);
+      L(c, `${x + 8},${y + 2}-${x + 9},${y}`, PINK);
+      ball(c, x, y + 1, x + 10, y + 10, FX);
+      L(c, `${x - 1},${y + 6}:${x + 2},${y + 9}`, FP);
+      L(c, `${x - 1},${y + 6}:${x},${y + 6}`, K);
+      L(c, `${x + 3},${y + 4}:${x + 4},${y + 5}`, FE);
+      c.set(x + 3, y + 5, K);
+      L(c, `${x + 5},${y + 8}:${x + 7},${y + 9}`, FP);
+    };
+    add('fox-cub', {
+      res: 3,
+      w: 30,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 27,
+      sh: 30,
+      u: [36, 27],
+      su: [27, 33],
+      f(c, used) {
+        if (used) {
+          L(c, '3,22:6,24', hex('#2a3a34')); // a beetle
+          L(c, '3,22-6,22', hex('#4f6b5c'));
+          stroke(c, '27,8 30,3', 4, FX.d); // tail up
+          L(c, '30,2:33,4', FP);
+          L(c, '21,15:22,24', FD);
+          ball(c, 11, 6, 29, 18, FX);
+          L(c, '24,14:26,24', FD);
+          L(c, '24,14-24,23', lite(FD));
+          stroke(c, '13,15 9,20', 3, FD);
+          stroke(c, '11,16 7,20', 3, lite(FD));
+          foxHeadSide(c, 6, 8);
+          return;
+        }
+        put(c, 30, 22, (t) => ball(t, 15, 3, 31, 30, P(EARTH.d)), 0, 0); // the mouth of the earth
+        L(c, '18,7~27,24', C.night);
+        L(c, '17,4-20,3 24,3-27,5', C.leafLight);
+        ball(c, 18, 12, 25, 18, P(FX.d));
+        L(c, '23,15:25,17', FP);
+        L(c, '12,17:13,21 15,17:16,21', FD);
+        ball(c, 7, 9, 21, 18, FX);
+        L(c, '9,16:11,21 17,16:19,21', FD);
+        L(c, '9,16-9,20 17,16-17,20', lite(FD));
+        foxHeadSide(c, 3, 3);
+      },
+      s(c, used) {
+        if (used) {
+          put(c, 27, 30, foxSit, 0, 3);
+          put(c, 27, 20, (t) => foxFace(t, true), 0, 0);
+        } else {
+          foxSit(c);
+          const t = canvas(27, 20); // head cocked
+          foxFace(t);
+          for (let j = 0; j < 20; j++) for (let i = 0; i < 27; i++) if (t.get(i, j)) c.set(i + Math.round((10 - j) * 0.3), j, t.get(i, j));
+        }
+      },
+    });
+
+    const WL = P(hex('#d6d0c0')),
+      BLK = hex('#2a2630'),
+      RAD = hex('#5a80a8');
+    const curls = (c, x0, y0, x1, y1) => {
+      for (let y = y0, r = 0; y <= y1; y += 3, r++) for (let x = x0 + (r % 2) * 2; x <= x1; x += 5) on(c, `${x},${y} ${x + 1},${y - 1} ${x + 2},${y}`, WL.d);
+    };
+    const lambSide = (c, leap) => {
+      const ll = leap ? 1 : 0;
+      L(c, leap ? '30,9-33,5 31,9-34,5' : '30,10-32,18 31,10-33,18', WL.m); // the long tail
+      const leg = (x, far, lean) => {
+        const col = far ? WL.dd : WL.m;
+        for (let y = 18; y <= 27; y++) {
+          const xx = x + Math.round(((y - 18) * lean * ll) / 5);
+          c.rect(xx, y, xx + 1, y, y >= 26 ? BLK : y >= 22 && y <= 23 ? BLK : col);
+        }
+      };
+      leg(16, true, -1);
+      leg(23, true, 1);
+      for (const [x, y] of [[11, 8], [15, 6], [20, 6], [25, 7], [28, 10], [28, 15], [12, 16], [17, 17], [23, 17]]) ball(c, x, y, x + 4, y + 4, WL);
+      ball(c, 10, 8, 30, 19, WL);
+      curls(c, 12, 10, 28, 18);
+      on(c, '20,10~24,14', RAD);
+      leg(13, false, -1);
+      leg(26, false, 1);
+      L(c, '10,5:13,6 11,7:12,7', WL.d); // an ear
+      ball(c, 4, 4, 13, 13, WL);
+      L(c, '3,8:7,12', WL.m);
+      L(c, '3,8-7,8', WL.l);
+      L(c, '3,10:4,11', BLK);
+      c.set(7, 8, K);
+      on(c, '9,4 11,5 10,7', WL.d);
+    };
+    const lambFront = (c, bleat) => {
+      const o = c.h - 30,
+        b = c.h - 3;
+      L(c, `7,${b - 6}:8,${b} 18,${b - 6}:19,${b}`, WL.dd);
+      for (const [x, y] of [[5, 11], [5, 16], [18, 11], [18, 16], [8, 19], [14, 19]]) ball(c, x, y + o, x + 4, y + o + 4, WL);
+      ball(c, 6, 10 + o, 20, 22 + o, WL);
+      curls(c, 7, 13 + o, 18, 22 + o);
+      for (const x of [9, 15]) {
+        L(c, `${x},${b - 6}:${x + 2},${b}`, WL.m);
+        L(c, `${x},${b - 6}-${x},${b}`, WL.l);
+        L(c, `${x},${b - 4}:${x + 2},${b - 3} ${x},${b - 1}:${x + 2},${b}`, BLK);
+      }
+      L(c, '4,6:8,7 18,6:22,7', WL.d); // ears out
+      L(c, '4,6-7,6 19,6-22,6', WL.m);
+      ball(c, 8, 3, 18, 13, WL);
+      on(c, '10,3 13,4 15,3', WL.d);
+      L(c, '10,7 16,7', K);
+      L(c, '12,9:14,9 13,10', BLK);
+      if (bleat) {
+        L(c, '12,11:14,13', MOUTH);
+        L(c, '13,12:13,13', TONGUE);
+      } else L(c, '12,11 14,11', WL.dd);
+    };
+    add('lamb-spring-white', {
+      res: 3,
+      w: 36,
+      h: 30,
+      need: 'side used sideUsed',
+      sw: 27,
+      sh: 30,
+      u: [36, 39],
+      su: [27, 33],
+      f(c, used) {
+        if (!used) return lambSide(c);
+        lambSide(c, true);
+        L(c, '8,35-8,36 9,36 15,36 16,35-16,36 24,36 25,34-25,36 30,36', C.leafLight); // the grass far below
+        L(c, '7,36 17,36 26,36', C.leaf);
+      },
+      s: (c, used) => lambFront(c, used),
     });
   }
 
