@@ -128,8 +128,8 @@ module.exports = (kit) => {
   {
     /** Tongs from above, the rivet on ox, oy: jaws to the left, reins to the right. */
     const tongs = (c, ox, oy, open) => {
-      bar(c, ox + 2, oy - 2, ox + 22, oy - 4 - open, 2, IR); // the reins
-      bar(c, ox + 2, oy + 1, ox + 22, oy + 3 + open, 2, IR);
+      bar(c, ox + 2, oy - 2, ox + 22, oy - 5 - open, 2, IR); // the reins
+      bar(c, ox + 2, oy + 1, ox + 22, oy + 4 + open, 2, IR);
       bar(c, ox - 9, oy - 2 - open, ox - 2, oy - 2, 2, IR); // the flat jaws
       bar(c, ox - 9, oy + 1 + open, ox - 2, oy + 1, 2, IR);
       if (!open) c.row(oy, ox - 9, ox - 3, IR.dd);
@@ -144,7 +144,7 @@ module.exports = (kit) => {
       c.col(ox + 18, oy - 4 - open, oy + 4 + open, IR.dd);
       c.set(ox + 17, oy - 4 - open, IR.hi);
       dots(c, `${ox + 6},${oy - 2} ${ox + 11},${oy + 3} ${ox - 7},${oy - 1} ${ox + 14},${oy - 3}`, IR.dd); // scale
-      dots(c, `${ox + 9},${oy + 2} ${ox - 5},${oy + 2} ${ox + 20},${oy - 4 - open}`, C.rust);
+      dots(c, `${ox + 9},${oy + 2} ${ox - 5},${oy + 2} ${ox + 20},${oy - 5 - open}`, C.rust);
     };
     thing('blacksmiths-tongs', {
       res: 3,
@@ -156,15 +156,15 @@ module.exports = (kit) => {
       su: [18, 21],
       f(c, used) {
         if (!used) return tongs(c, 11, 7, 0);
-        c.rect(2, 15, 20, 17, HOT[2]); // the bar, hottest at its far end
-        c.row(15, 2, 13, HOT[0]);
-        c.row(15, 14, 18, HOT[1]);
-        c.row(16, 2, 9, HOT[1]);
-        c.row(17, 2, 12, HOT[3]);
-        c.rect(17, 16, 20, 17, HOT[4]);
-        c.row(15, 19, 20, HOT[3]);
-        tongs(c, 23, 16, 1);
-        dots(c, '15,14 17,14 16,18', hex('#7a3a2a')); // the glow on the jaws
+        c.rect(2, 14, 20, 16, HOT[2]); // the bar, hottest at its far end
+        c.row(14, 2, 13, HOT[0]);
+        c.row(14, 14, 18, HOT[1]);
+        c.row(15, 2, 9, HOT[1]);
+        c.row(16, 2, 12, HOT[3]);
+        c.rect(17, 15, 20, 16, HOT[4]);
+        c.row(14, 19, 20, HOT[3]);
+        tongs(c, 23, 15, 1);
+        dots(c, '15,13 17,13 16,17', hex('#7a3a2a')); // the glow on the jaws
         late(c, () => {
           wisp(c, 4, 5, 11, HEAT);
           wisp(c, 9, 3, 10, HEAT, 2);
@@ -519,6 +519,469 @@ module.exports = (kit) => {
         c.row(28, 3, 12, ST.hi);
         c.row(29, 3, 12, ST.d);
         dots(c, '6,28 9,28', ST.dd);
+      },
+    });
+  }
+
+  /** A board lying flat, seen a little from above: its face, and e rows of its near edge. */
+  const slab = (c, x0, y0, x1, y1, e, p, seed = 2) => {
+    plank(c, x0, y0, x1, y1 - e, p, seed);
+    c.rect(x0, y1 - e + 1, x1, y1, p.d);
+    c.row(y1 - e, x0, x1, p.m);
+    c.row(y1, x0, x1, p.dd);
+  };
+
+  /* ---------- measuring and marking ---------- */
+  {
+    const ROSE = T('#a8604a', '#84463a', '#6a3430', '#4c2424', '#341a1c');
+    thing('try-square-rosewood', {
+      res: 4,
+      w: 28,
+      h: 24,
+      need: 'side used sideUsed',
+      sw: 16,
+      u: [56, 40],
+      su: [28, 24],
+      f(c, used) {
+        if (!used) {
+          c.rect(10, 14, 25, 21, ST.m); // the blade
+          c.row(14, 10, 25, ST.l);
+          c.row(15, 10, 24, ST.hi);
+          c.row(21, 10, 25, ST.dd);
+          c.row(20, 10, 25, ST.d);
+          for (let x = 11; x <= 24; x += 2) c.col(x, 14, x % 3 === 0 ? 16 : 15, ST.dd);
+          c.rect(22, 18, 23, 19, IR.dd); // the hole to hang it by
+          dots(c, '14,18 15,19 18,17', ST.l);
+          c.rect(2, 2, 9, 21, ROSE.m); // the stock
+          c.col(2, 2, 21, ROSE.l);
+          c.row(2, 2, 9, ROSE.l);
+          c.col(3, 3, 12, ROSE.hi);
+          c.row(21, 2, 9, ROSE.dd);
+          c.col(5, 4, 12, ROSE.d);
+          c.col(6, 7, 20, ROSE.d);
+          c.col(4, 14, 20, ROSE.d);
+          c.col(8, 2, 21, BR.l); // the brass face
+          c.col(9, 2, 21, BR.d);
+          c.set(8, 2, BR.hi);
+          dots(c, '4,15 6,18 4,20', BR.hi); // the rivets
+          dots(c, '5,15 7,18 5,20', BR.d);
+          return;
+        }
+        plank(c, 2, 2, 53, 30, PINE, 7);
+        c.row(30, 2, 53, PINE.d);
+        dots(c, '40,10 41,10 40,11 41,11 42,11', PINE.dd);
+        c.rect(24, 6, 31, 30, ST.m); // the blade across the board
+        c.col(24, 6, 30, ST.l);
+        c.col(25, 6, 29, ST.hi);
+        c.col(31, 6, 30, ST.dd);
+        c.col(30, 7, 30, ST.d);
+        c.row(6, 24, 31, ST.l);
+        for (let y = 8; y <= 28; y += 2) c.row(y, y % 3 === 0 ? 28 : 29, 31, ST.dd);
+        c.rect(27, 8, 28, 9, IR.dd);
+        c.rect(14, 31, 41, 37, ROSE.m); // the stock under the edge
+        c.row(31, 14, 41, BR.l);
+        c.row(32, 14, 41, BR.d);
+        c.row(33, 14, 41, ROSE.l);
+        c.row(37, 14, 41, ROSE.dd);
+        c.row(35, 17, 23, ROSE.d);
+        c.row(36, 30, 39, ROSE.d);
+        c.col(14, 33, 36, ROSE.l);
+        dots(c, '25,34 28,35 30,34', BR.hi);
+        c.col(22, 3, 30, hex('#5a5650')); // the pencil line
+        dots(c, '22,4 22,13 22,21', hex('#77736a'));
+        bar(c, 8, 2, 18, 5, 3, T('#e0c060', '#c8a040', '#a8842e', '#806424', '#5a461a')); // the pencil
+        dots(c, '19,6 20,6 19,7 20,7', PINE.hi);
+        dots(c, '21,7 21,8', hex('#3c3a38'));
+        c.col(8, 2, 4, C.red);
+      },
+      s(c, used) {
+        if (!used) {
+          c.rect(4, 2, 11, 21, BR.m); // the brass face of the stock
+          c.col(4, 2, 21, ROSE.l);
+          c.col(11, 2, 21, ROSE.d);
+          c.row(2, 4, 11, BR.l);
+          c.col(5, 3, 20, BR.l);
+          c.row(21, 4, 11, BR.dd);
+          dots(c, '7,4 8,4 7,10 8,10', BR.dd);
+          dots(c, '7,5 8,11 6,7 9,8', BR.hi);
+          c.rect(7, 13, 8, 21, ST.l); // the blade, edge-on
+          c.col(8, 13, 21, ST.d);
+          c.set(7, 13, ST.hi);
+          return;
+        }
+        c.rect(7, 12, 25, 21, PINE.m); // the end of the board
+        c.row(12, 7, 25, PINE.l);
+        c.row(21, 7, 25, PINE.dd);
+        dots(c, '11,19 12,18 14,17 17,17 19,18 20,19 13,20 18,20 15,15 16,15 22,16 23,18', PINE.d);
+        c.rect(5, 10, 22, 11, ST.m); // the blade lying on it
+        c.row(10, 5, 22, ST.hi);
+        c.row(11, 5, 22, ST.d);
+        c.rect(2, 6, 6, 19, ROSE.m); // the stock against its edge
+        c.col(2, 6, 19, ROSE.l);
+        c.row(6, 2, 6, ROSE.l);
+        c.row(19, 2, 6, ROSE.dd);
+        c.col(4, 8, 17, ROSE.d);
+        c.col(6, 6, 19, BR.l);
+        c.set(6, 6, BR.hi);
+        dots(c, '3,10 3,14', BR.hi);
+      },
+    });
+
+    const OLDBR = T('#d8b060', '#b08840', '#8a6a30', '#644a24', '#44301a');
+    /** The bob alone, its top on row y0 (15 rows). */
+    const bob = (c, cx, y0) => {
+      lathe(c, cx, [[y0, 1], [y0 + 1, 2], [y0 + 2, 2], [y0 + 3, 4], [y0 + 7, 4], [y0 + 12, 1], [y0 + 14, 0.5]], OLDBR);
+      c.row(y0 + 2, cx - 2, cx + 2, OLDBR.dd);
+      c.row(y0 + 4, cx - 3, cx + 3, OLDBR.d);
+      c.row(y0 + 8, cx - 3, cx + 2, OLDBR.d);
+      c.col(cx - 2, y0 + 5, y0 + 7, OLDBR.hi);
+      c.set(cx - 1, y0 + 9, OLDBR.hi);
+      c.rect(cx, y0 + 13, cx, y0 + 14, ST.m); // the steel point
+      dots(c, `${cx + 1},${y0 + 6} ${cx - 1},${y0 + 11}`, hex('#5a6a4a')); // a touch of green
+    };
+    thing('plumb-bob-brass', {
+      res: 3,
+      w: 15,
+      h: 27,
+      need: 'side used sideUsed',
+      u: [33, 33],
+      f(c, used) {
+        if (!used) {
+          c.col(7, 2, 9, C.bone);
+          dots(c, '7,4 7,7', C.parchment);
+          return bob(c, 7, 10);
+        }
+        c.line(20, 2, 17, 13, C.bone);
+        tilted(c, 15, 17, (t) => bob(t, 7, 1), 15, 15, 21);
+        late(c, () => {
+          dots(c, '17,29 18,29 19,29 20,29 21,29 22,29 23,29 20,28 20,30', C.bone); // the mark
+          dots(c, '6,20 5,22 6,24 24,23 25,21 8,26', C.ghost); // the swing
+        });
+      },
+    });
+
+    /** Calipers lying flat: the beam along the top, the jaws down on the left, open so many pixels. */
+    const calipers = (c, ox, oy, open, x1) => {
+      c.rect(ox, oy + 1, x1, oy + 4, BR.m); // the beam
+      c.row(oy + 1, ox, x1, BR.l);
+      c.row(oy + 4, ox, x1, BR.d);
+      for (let x = ox + 4; x < x1; x += 2) c.col(x, x % 6 === 0 ? oy + 2 : oy + 3, oy + 4, BR.dd);
+      c.set(x1, oy + 2, BR.hi);
+      c.rect(ox, oy + 1, ox + 2, oy + 7, ST.m); // the fixed jaw
+      c.col(ox, oy + 1, oy + 7, ST.l);
+      c.col(ox + 2, oy + 5, oy + 9, ST.hi);
+      c.rect(ox + 1, oy + 8, ox + 2, oy + 9, ST.m);
+      c.set(ox + 2, oy + 10, ST.m);
+      c.set(ox + 1, oy + 4, BR.hi);
+      const sx = ox + 3 + open;
+      c.rect(sx, oy, sx + 6, oy + 5, BR.l); // the slide
+      c.row(oy, sx, sx + 6, BR.hi);
+      c.row(oy + 5, sx, sx + 6, BR.dd);
+      c.col(sx + 6, oy, oy + 5, BR.d);
+      c.row(oy + 3, sx + 1, sx + 5, C.bone); // its fine scale
+      dots(c, `${sx + 1},${oy + 4} ${sx + 3},${oy + 4} ${sx + 5},${oy + 4}`, BR.dd);
+      c.set(sx + 1, oy + 1, BR.m);
+      c.rect(sx + 3, oy + 6, sx + 4, oy + 7, BR.m); // the clamp screw
+      c.set(sx + 3, oy + 6, BR.hi);
+      c.rect(sx, oy + 6, sx + 2, oy + 7, ST.m); // the sliding jaw
+      c.col(sx, oy + 5, oy + 9, ST.l);
+      c.col(sx + 2, oy + 6, oy + 7, ST.d);
+      c.rect(sx, oy + 8, sx + 1, oy + 9, ST.m);
+      c.col(sx, oy + 8, oy + 10, ST.l);
+    };
+    const COG = T('#b8bcc2', '#989ca6', '#74767e', '#54565e', '#3a3a44');
+    thing('vernier-calipers-brass', {
+      res: 3,
+      w: 27,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 9,
+      u: [33, 21],
+      su: [15, 21],
+      f(c, used) {
+        if (!used) return calipers(c, 2, 2, 5, 24);
+        calipers(c, 2, 5, 9, 30);
+        ball(c, 9, 14, 3.6, COG); // the cog
+        c.rect(8, 9, 10, 10, COG.l);
+        c.rect(8, 18, 10, 18, COG.dd);
+        c.rect(5, 13, 5, 15, COG.l);
+        c.rect(13, 13, 13, 15, COG.dd);
+        dots(c, '6,11 12,11', COG.l);
+        dots(c, '6,17 12,17', COG.dd);
+        ball(c, 9, 14, 2, { l: COG.dd, m: COG.d, d: COG.d, dd: COG.m });
+        c.set(9, 14, IR.dd);
+        dots(c, '7,12 8,11', COG.hi);
+      },
+      s(c, used) {
+        if (used) {
+          c.rect(4, 10, 10, 18, COG.m); // the cog, edge-on
+          for (let y = 10; y <= 18; y += 2) c.row(y, 4, 10, y === 10 ? COG.l : COG.dd);
+          c.col(4, 11, 17, COG.l);
+          c.col(10, 11, 17, COG.dd);
+        }
+        const y = used ? 5 : 2,
+          x = used ? 6 : 3;
+        c.rect(x, y, x + 2, y + 5, BR.m); // the end of the beam and the slide
+        c.col(x, y, y + 5, BR.l);
+        c.row(y, x, x + 2, BR.hi);
+        c.col(x + 2, y + 1, y + 5, BR.d);
+        c.row(y + 5, x, x + 2, BR.dd);
+        c.set(x + 3, y + 2, BR.l); // the clamp screw
+        c.rect(x, y + 6, x + 2, y + 8, ST.m); // the jaw
+        c.col(x, y + 6, y + 8, ST.l);
+        c.col(x + 2, y + 6, y + 8, ST.d);
+        c.col(x + 1, y + 9, y + 10, ST.l);
+      },
+    });
+
+    thing('marking-gauge-beech', {
+      res: 3,
+      w: 24,
+      h: 15,
+      need: 'side used sideUsed',
+      sw: 15,
+      u: [42, 30],
+      su: [24, 18],
+      f(c, used) {
+        if (!used) {
+          c.rect(2, 6, 21, 8, BEECH.m); // the stem
+          c.row(6, 2, 21, BEECH.l);
+          c.row(8, 2, 21, BEECH.d);
+          dots(c, '5,7 6,7 18,7 19,7 20,7', BEECH.d);
+          c.col(21, 6, 8, BEECH.dd);
+          c.col(3, 9, 11, ST.l); // the pin
+          c.set(3, 12, ST.hi);
+          c.set(3, 8, ST.d);
+          c.rect(9, 2, 15, 12, BEECH.l); // the fence
+          c.col(9, 2, 12, BR.l); // its wear plate
+          c.col(10, 2, 12, BR.d);
+          c.set(9, 2, BR.hi);
+          c.row(2, 11, 15, BEECH.hi);
+          c.row(12, 11, 15, BEECH.dd);
+          c.col(15, 3, 12, BEECH.d);
+          c.rect(11, 6, 15, 8, BEECH.dd); // the mortise
+          c.rect(11, 7, 15, 8, BEECH.m);
+          c.row(8, 11, 15, BEECH.d);
+          c.rect(12, 5, 17, 5, BOX.l); // the wedge
+          c.set(18, 5, BOX.d);
+          c.row(6, 16, 18, BOX.d);
+          dots(c, '12,3 13,10 14,4', BEECH.m);
+          return;
+        }
+        plank(c, 2, 2, 39, 18, PINE, 4);
+        c.row(18, 2, 39, PINE.d);
+        c.row(9, 4, 26, PINE.hi); // the scribed line
+        c.row(10, 4, 26, PINE.d);
+        c.rect(26, 7, 28, 27, BEECH.m); // the stem
+        c.col(26, 7, 27, BEECH.l);
+        c.col(28, 7, 27, BEECH.d);
+        c.row(27, 26, 28, BEECH.dd);
+        dots(c, '27,12 27,13 27,16', BEECH.d);
+        c.set(27, 9, ST.hi);
+        c.set(25, 9, PINE.hi); // a curl of shaving
+        c.set(24, 8, PINE.hi);
+        c.rect(21, 19, 33, 24, BEECH.l); // the fence under the edge
+        c.row(19, 21, 33, BR.l);
+        c.row(20, 21, 33, BR.d);
+        c.row(21, 21, 33, BEECH.hi);
+        c.row(24, 21, 33, BEECH.dd);
+        c.col(33, 21, 24, BEECH.d);
+        c.rect(26, 21, 28, 24, BEECH.m);
+        c.col(25, 21, 24, BEECH.dd);
+        c.col(29, 21, 24, BOX.l);
+        c.rect(29, 25, 29, 26, BOX.l);
+        dots(c, '23,22 31,23', BEECH.m);
+      },
+      s(c, used) {
+        if (!used) {
+          rrect(c, 2, 2, 12, 12, BEECH.l, 1); // the fence, face-on
+          c.row(2, 3, 11, BEECH.hi);
+          c.col(12, 3, 11, BEECH.d);
+          c.row(12, 3, 11, BEECH.dd);
+          c.rect(3, 4, 11, 4, BR.l); // the wear strips
+          c.rect(3, 10, 11, 10, BR.l);
+          dots(c, '3,4 11,4 3,10 11,10', BR.dd);
+          dots(c, '5,4 8,10', BR.hi);
+          c.rect(5, 5, 9, 9, BEECH.dd); // the stem, end-on, and the wedge over it
+          c.rect(6, 6, 8, 8, BEECH.m);
+          dots(c, '7,7 8,8', BEECH.d);
+          c.set(6, 6, BEECH.l);
+          c.row(5, 6, 8, BOX.l);
+          dots(c, '4,7 10,6 9,11', BEECH.m);
+          return;
+        }
+        c.rect(2, 6, 14, 15, PINE.m); // the end of the board
+        c.row(6, 2, 14, PINE.l);
+        c.row(15, 2, 14, PINE.dd);
+        dots(c, '5,13 6,12 8,11 10,12 11,13 7,14 9,14 4,9 12,9', PINE.d);
+        c.rect(4, 3, 21, 5, BEECH.m); // the stem lying on it
+        c.row(3, 4, 21, BEECH.l);
+        c.row(5, 4, 21, BEECH.d);
+        c.set(5, 6, ST.hi);
+        c.set(5, 7, ST.d);
+        c.rect(15, 2, 19, 13, BEECH.l); // the fence against its edge
+        c.col(15, 2, 13, BR.l);
+        c.set(15, 2, BR.hi);
+        c.row(2, 16, 19, BEECH.hi);
+        c.col(19, 3, 13, BEECH.d);
+        c.row(13, 15, 19, BEECH.dd);
+        c.row(6, 16, 19, BEECH.dd);
+        c.rect(16, 3, 19, 5, BEECH.m);
+        c.row(2, 17, 21, BOX.l);
+      },
+    });
+
+    const CH = T('#c8dcec', '#8fb0d4', '#5a86b8', '#3e628c', '#2a4464'),
+      TIN = T('#c4c8cc', '#9ea2aa', '#80848e', '#5e626c', '#42444e');
+    /** The teardrop case face-on, its tip to the left on ox + 5. */
+    const reel = (c, ox, oy) => {
+      c.poly([[ox + 5, oy + 9], [ox + 12, oy + 3], [ox + 12, oy + 16], [ox + 5, oy + 10]], TIN.m);
+      ball(c, ox + 14, oy + 9.5, 7.5, TIN);
+      c.line(ox + 6, oy + 8, ox + 11, oy + 4, TIN.l);
+      c.line(ox + 6, oy + 11, ox + 11, oy + 15, TIN.dd);
+      dots(c, `${ox + 11},${oy + 5} ${ox + 12},${oy + 4} ${ox + 13},${oy + 4} ${ox + 10},${oy + 6}`, TIN.hi);
+      c.rect(ox + 16, oy + 12, ox + 18, oy + 13, TIN.dd); // a dent
+      c.row(oy + 14, ox + 16, ox + 18, TIN.l);
+      c.rect(ox + 13, oy + 3, ox + 16, oy + 4, TIN.d); // the filler door
+      c.row(oy + 3, ox + 13, ox + 16, TIN.dd);
+      dots(c, `${ox + 6},${oy + 9} ${ox + 7},${oy + 10} ${ox + 8},${oy + 9} ${ox + 7},${oy + 8} ${ox + 9},${oy + 11} ${ox + 12},${oy + 5}`, CH.m); // chalk round the mouth
+      dots(c, `${ox + 6},${oy + 10} ${ox + 9},${oy + 9}`, CH.l);
+      ball(c, ox + 14, oy + 10, 2, IR); // the hub and the crank
+      c.line(ox + 14, oy + 10, ox + 18, oy + 6, ST.l);
+      c.line(ox + 15, oy + 10, ox + 19, oy + 6, ST.d);
+      c.rect(ox + 18, oy + 5, ox + 19, oy + 6, RUBBER.m);
+      c.set(ox + 18, oy + 5, RUBBER.hi);
+    };
+    const reelSide = (c, ox, oy) => {
+      rrect(c, ox + 6, oy + 2, ox + 12, oy + 17, TIN.m, 2);
+      c.col(ox + 6, oy + 4, oy + 15, TIN.l);
+      c.col(ox + 7, oy + 4, oy + 9, TIN.hi);
+      c.col(ox + 12, oy + 4, oy + 15, TIN.dd);
+      c.col(ox + 11, oy + 5, oy + 16, TIN.d);
+      c.col(ox + 9, oy + 2, oy + 17, TIN.d); // the seam
+      c.rect(ox + 8, oy + 9, ox + 10, oy + 11, IR.dd); // the mouth
+      dots(c, `${ox + 7},${oy + 10} ${ox + 8},${oy + 12} ${ox + 10},${oy + 12} ${ox + 11},${oy + 9} ${ox + 9},${oy + 8}`, CH.m);
+      c.rect(ox + 13, oy + 9, ox + 14, oy + 10, IR.m); // the crank sticking out
+      c.col(ox + 15, oy + 5, oy + 10, ST.l);
+      c.rect(ox + 16, oy + 4, ox + 17, oy + 6, RUBBER.m);
+      c.row(oy + 4, ox + 16, ox + 17, RUBBER.hi);
+    };
+    const hook = (c, x, y) => {
+      c.col(x, y, y + 4, ST.l);
+      c.set(x + 1, y + 4, ST.d);
+      c.set(x + 1, y, ST.hi);
+    };
+    thing('chalk-line-reel', {
+      res: 4,
+      w: 24,
+      h: 20,
+      need: 'side used sideUsed',
+      sw: 20,
+      u: [76, 28],
+      su: [28, 28],
+      f(c, used) {
+        if (!used) {
+          reel(c, 0, 0);
+          c.row(9, 3, 5, C.bone);
+          c.set(4, 9, CH.l);
+          return hook(c, 2, 8);
+        }
+        reel(c, 52, 8);
+        hook(c, 2, 15);
+        c.row(25, 6, 54, CH.m); // the line it left
+        late(c, () => {
+          c.row(17, 4, 56, C.bone); // the string, still humming
+          c.row(18, 4, 56, CH.dd);
+          for (let x = 6; x < 56; x += 5) c.set(x, 17, CH.l);
+          spray(c, 30, 20, 0, -1, 9, 26, 3, [CH.l, CH.m, CH.m], 2.4); // a puff of chalk
+          spray(c, 30, 22, 0, 1, 2, 10, 5, [CH.l, CH.m], 9);
+        });
+      },
+      s(c, used) {
+        if (!used) {
+          reelSide(c, 0, 0);
+          c.col(9, 11, 13, C.bone);
+          c.rect(8, 14, 10, 15, ST.l);
+          c.set(10, 15, ST.d);
+          c.set(8, 16, ST.m);
+          return;
+        }
+        reelSide(c, 4, 8);
+        c.col(13, 19, 25, C.bone);
+        dots(c, '13,21 13,24', CH.l);
+        late(c, () => {
+          spray(c, 13, 24, -1, -0.3, 9, 12, 2, [CH.l, CH.m, CH.m], 0.9);
+          spray(c, 13, 24, 1, -0.3, 9, 12, 4, [CH.l, CH.m, CH.m], 0.9);
+          c.row(25, 9, 17, CH.m);
+        });
+      },
+    });
+
+    /** Dividers: the hinge on hx, hy, the points on (lx, py) and (rx, py). */
+    const dividers = (c, hx, hy, lx, rx, py) => {
+      const n = py - hy - 5;
+      bar(c, Math.floor(hx) - 2, hy + 2, lx, py - 3, 2, IR); // the legs
+      bar(c, Math.ceil(hx) + 1, hy + 2, rx - 1, py - 3, 2, IR);
+      c.col(lx, py - 2, py, IR.l);
+      c.col(rx, py - 2, py, IR.l);
+      c.set(lx, py, ST.hi);
+      c.set(rx, py, ST.hi);
+      const wy = hy + Math.round(n * 0.5),
+        a = hx + ((lx - hx) * (wy - hy)) / (py - hy),
+        b = hx + ((rx - hx) * (wy - hy)) / (py - hy);
+      for (let x = Math.round(a); x <= Math.round(b) + 3; x++) {
+        const y = wy + 1 - Math.round((((x - hx) / (b - hx + 3)) ** 2) * 2); // the wing
+        c.set(x, y, IR.l);
+        c.set(x, y + 1, IR.dd);
+      }
+      c.rect(Math.round(b), wy - 2, Math.round(b) + 1, wy - 1, IR.l); // the thumbscrew
+      c.set(Math.round(b), wy - 2, IR.hi);
+      ball(c, hx, hy, 2.5, IR);
+      c.set(Math.floor(hx), hy, IR.hi);
+      c.set(Math.floor(hx) - 1, hy - 1, IR.hi);
+      dots(c, `${lx + 1},${py - 8} ${rx - 1},${py - 12}`, C.rust);
+    };
+    const ringOn = (c, cx, cy, rx, ry, col, from = 0, to = 1) => {
+      for (let i = Math.round(from * 80); i <= to * 80; i++) c.set(cx + Math.cos((i / 80) * 6.283) * rx, cy + Math.sin((i / 80) * 6.283) * ry, col);
+    };
+    thing('wing-dividers-iron', {
+      res: 3,
+      w: 18,
+      h: 27,
+      need: 'side used sideUsed',
+      sw: 12,
+      u: [48, 39],
+      su: [24, 36],
+      f(c, used) {
+        if (!used) return dividers(c, 8.5, 4, 3, 14, 24);
+        slab(c, 2, 20, 45, 36, 3, PINE, 6);
+        ringOn(c, 20, 26, 14, 4, PINE.dd, 0, 0.8); // the scratched circle
+        ringOn(c, 20, 27, 14, 4, PINE.hi, 0.05, 0.45);
+        dividers(c, 27.5, 4, 20, 34, 26);
+        dots(c, '35,25 36,24 33,28', PINE.hi);
+      },
+      s(c, used) {
+        if (!used) {
+          c.rect(5, 6, 6, 21, IR.m); // the two legs as one
+          c.col(5, 6, 21, IR.l);
+          c.col(6, 6, 21, IR.d);
+          c.col(5, 22, 24, IR.l);
+          c.set(5, 24, ST.hi);
+          rrect(c, 4, 2, 7, 6, IR.m);
+          c.col(4, 3, 5, IR.l);
+          c.col(7, 3, 5, IR.dd);
+          dots(c, '3,4 8,4', IR.l); // the rivet's two heads
+          c.set(5, 3, IR.hi);
+          c.rect(7, 13, 8, 14, IR.l); // the thumbscrew
+          c.set(7, 13, IR.hi);
+          c.row(15, 4, 7, IR.dd);
+          dots(c, '6,10 5,18', C.rust);
+          return;
+        }
+        slab(c, 2, 19, 21, 33, 3, PINE, 8);
+        ringOn(c, 11, 24, 8, 3, PINE.dd, 0, 0.8);
+        dividers(c, 11.5, 4, 9, 15, 24);
+        dots(c, '16,23 17,22', PINE.hi);
       },
     });
   }
