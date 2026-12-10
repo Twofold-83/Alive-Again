@@ -258,3 +258,17 @@ from every other: a thing's name is its first words, and the game reads at most 
       Scale2x rule; drawn afresh at the finer grain they would match the furniture under them.
 - [ ] Legs, rails and spindles are still a whole doll pixel thick (2 picture pixels); turned legs and cabriole legs
       would gain from a profile drawn at the finer grain (`legs()` in `_kit.js`).
+
+## 10. Side and used pictures still missing (1,615 things, 3,533 pictures)
+
+The owner asked (December) that every thing and being have a front, a side, a back and a used or roused picture, and
+that the session drawing the pictures draws the ones still missing. Backs are covered by list 8 (a thing without one
+shows its front mirrored). The rest is in `docs/MISSING-PICTURES.md`: every thing of the library, by category, with
+the pictures it lacks — mostly beings (the people of the first libraries have no side or roused picture, the
+creatures of the settings no side), and some 280 props without a side. `node tools/missing-pictures.js` counts what
+is left after a batch (`--list` one line a thing, `--md` writes the list again). The picture library browser shows a
+thing's missing pictures dimmed, standing in with the nearest it has, so they are easy to spot there too.
+
+- [ ] The people and creatures without a side picture (by category in the list)
+- [ ] The people of Heroes, Townsfolk, Modern people and the Adventure cast without a roused picture
+- [ ] The props without a side picture

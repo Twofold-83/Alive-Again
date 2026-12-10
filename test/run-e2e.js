@@ -21,6 +21,7 @@ const ALL = [
   'closeup',
   'ordinary',
   'haunts',
+  'browse',
   'stage',
   'actionbar',
   'look',

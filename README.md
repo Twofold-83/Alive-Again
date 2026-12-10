@@ -95,7 +95,7 @@ choice → narrower choices.
 
 | Choice | What it does |
 | --- | --- |
-| Add something | The library by **Environment** (hospital, school, attic, street …, ten haunted settings of 200 things each, and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
+| Add something | **Browse everything**: the whole picture library on one screen (below). Or the library by **Environment** (hospital, school, attic, street …, ten haunted settings of 200 things each, and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
 | Someone speaks | A line for any character. |
 | Move or animate | Pose a character (head, arms, legs, a feeling), glide, record a path (up to 10 seconds per step), walk to the hero, enter from outside the screen, jump, tremble. Different things move together; one thing's moves follow each other. |
 | Narrate | One narration per step. |
@@ -830,7 +830,7 @@ How the pieces fit:
 ## Tests
 
 ```bash
-npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, campaigns, battle maths
+npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, types and titles, campaigns, battle maths
 npm run test:e2e         # all browser suites (needs playwright); --jobs 2 runs two at a time
 node test/run-e2e.js steps sets      # some of them
 npm run shots            # screenshots of key screens; --against <dir> compares them pixel by pixel
@@ -838,7 +838,7 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, haunts, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
+prep, sets, closeup, ordinary, haunts, browse, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
 prepsync, backup, turn, look, cutscene, tinker, sharp, beings) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
@@ -872,6 +872,31 @@ picture shows, where it fits — checked by `node tools/check-ordinary.js`) and 
 small and living things as pixel art written in text, boxy things from shapes; `FABLE.md` is the brief).
 `node tools/sheet-ordinary.js <files> <out.png>` makes a contact sheet of work in progress, `node tools/make-big.js`
 builds the PNGs, and `node tools/big/ordinary/fits.js` writes where each thing belongs.
+
+## The picture library browser
+
+"Add something" → **Browse everything** opens the whole library — about 9,000 things, beings, floors and effects —
+on one screen (`public/story/browser.js`):
+
+- **By type**: every thing is on one shelf of what it is — People, Creatures, Animals; Seating, Beds, Tables and
+  desks, Cupboards and shelves; Kitchen, Bathroom, Lights and heaters, Decorations, Machines; Tools, Boxes and
+  clutter, Books and papers, Food, Clothes, Toys, Science, Occult; Doors, Walls, Garden and street, Graves, Plants,
+  Floors; Effects and Signs — in six groups, each with how many it holds (`public/shared/types.js` works it out from
+  the thing's title, words and category, so a new drawing finds its shelf by itself).
+- **By place**: the 43 settings, each with its things and creatures counted by type; "In: a setting" narrows a type
+  to one setting (the seating of the Fog harbour).
+- **Search** over every word of every thing; the shelves then count where the matches are.
+- **Pictures**: switch all of them between front, side, back, used or roused, used from the side, and fallen; a
+  picture a thing does not have is shown dimmed, standing in with the nearest it has. Four sizes, each picture
+  filling its square or all of them at their true size to one another; sort by name or size; filter by size.
+- **The chosen thing**: big, with all its pictures, what it is, its size, and the settings it is found in (each a
+  link). Put it on the stage, or put it out and keep looking; ★ keeps it with the favourites. Favourites and the
+  things put out lately are kept on this device.
+- **Keyboard**: arrows move, Enter puts the thing on the stage (Shift+Enter: and stay), F favourite, / search,
+  1–6 the pictures, + and − the size, Escape closes (or first clears the search).
+
+Every thing has a title of its own (`tools/titles/part-*.json`: short, plain, at most four words, no two alike —
+`test/types.mjs` checks it). `node tools/missing-pictures.js` lists the pictures still to be drawn.
 
 ## The haunted settings
 

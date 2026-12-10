@@ -41,7 +41,7 @@ for (const c of index.categories) {
       say('letters, digits, spaces, hyphens and apostrophes only, starting with a capital');
     else if (t.length > 26) say('longer than 26 letters');
     else if (t.split(' ').length > 4) say('more than four words');
-    else if (/[A-Z]/.test(t.replace(/\b(TV|CD|DVD|PC|UFO|AI|ATM|LED|VHS|X-ray|I|3D|DJ)\b/g, '').slice(1))) say('only the first letter is a capital');
+    else if (/[A-Z]/.test(t.replace(/\b(TV|CD|DVD|PC|UFO|AI|ATM|LED|VHS|VCR|CB|AC|X-ray|I|3D|DJ|Adirondack|Windsor|Regency|Persian)\b/g, '').slice(1))) say('only the first letter is a capital');
     if (seen.has(t)) say(`same title as ${seen.get(t)} in ${c.id}`);
     seen.set(t, it.slug);
   }

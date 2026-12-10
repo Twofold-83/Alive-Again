@@ -45,6 +45,10 @@ A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<
 - `public/story/screens/` — the Director's menu, built from `screens/ui.js`; `screens/index.js` is the registry.
 - `public/shared/battle.js`, `stats.js` — battle rules, stats, weapon kinds, criticals.
 - `tools/big/` — the pixel art, drawn in code; `node tools/make-big.js` builds `public/px/` and its `index.json`.
+- `public/story/browser.js` — the picture library browser ("Browse everything" under Add something): by type and by
+  place, search, the pictures of a thing, favourites. `public/shared/types.js` says what each thing is (its shelf);
+  `tools/titles/` gives every thing its title (unique, checked by `test/types.mjs`); `tools/missing-pictures.js`
+  lists the pictures still to draw (`docs/MISSING-PICTURES.md`).
 - `tools/big/haunts/` — the ten haunted settings (2,000 things): engines draw each thing from one line of its
   setting's plan, twice as fine as a doll pixel (`res: 2`); `node tools/sheet-haunts.js` shows them.
 - `tools/big/beings/` — creatures that came in as finished pictures (500 for the haunted settings, `res: 3`):

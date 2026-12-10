@@ -14,7 +14,7 @@ suite('E2E-HAUNTS', 3181, async (t) => {
   await x.opt('Add something');
   await x.opt('Search by name');
   await p.fill('input[type=search]', 'orange vinyl lounge sofa');
-  assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /^orange vinyl lounge sofa/, 'a camp sofa by its name');
+  assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /^orange vinyl lounge sofa/i, 'a camp sofa by its name');
   for (let i = 0; i < 3 && (await p.locator('.gback').count()); i++) await p.click('.gback');
   /* every setting: the same ten kinds, twenty things each */
   await x.opt('Add something');

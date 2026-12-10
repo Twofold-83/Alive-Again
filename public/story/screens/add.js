@@ -7,6 +7,7 @@ import { G } from '../guided.js';
 import { glyphNode } from '../../core/picture.js';
 import { openSpriteEditor, forgetOwn } from '../../build/spriteed.js';
 import { openTinker } from '../../build/tinker.js';
+import { openLibrary, libraryCount } from '../browser.js';
 
 /** Categories of the pixel-art library for one "Add something" branch. */
 function groupCats(g) {
@@ -38,6 +39,7 @@ function tabBox(row) {
 export function screenAdd(kit) {
   const { p, enter, head, opt } = kit;
   head('Add what?');
+  const browse = () => openLibrary({ code: kit.code, onPlace: kit.place });
   /* a branch of the library opens on its first tab */
   const branch = (g) => () => {
     G.step.cat = '';
@@ -48,6 +50,7 @@ export function screenAdd(kit) {
     h(
       'div',
       { class: 'gopts' },
+      opt('bookshelf', 'Browse everything', `All ${libraryCount().toLocaleString('en')} things with big pictures: by type, by place, search, favourites`, browse),
       opt('door-oak', 'Environment', 'Everything by setting: hospital, school, street, horror…', () => enter('add:env')),
       opt('key-brass-ornate', 'Objects', 'Clues, small finds, your own and campaign sprites', branch('thing')),
       opt('hero', 'Beings', 'People, creatures, apparitions', branch('char')),
