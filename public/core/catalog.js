@@ -148,8 +148,8 @@ const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', back: 
  * back: the thing or the being looking north, away from us (backUsed: the same, used or roused). Not everything has
  * a picture of its back: pictureOf() shows the front mirrored where there is none.
  * base says which way the main picture looks ('front' or 'side'); w is the width in doll pixels where the catalog
- * knows it (library sprites); res how fine the pictures are drawn (pixels of the file to one doll pixel: 1 to 4) —
- * a picture of the story's own or of mine that is drawn finer says so itself ({ url, res }). Null for something
+ * knows it (library sprites); res how fine the pictures are drawn (pixels of the file to one doll pixel: 1 to 4, or 8) —
+ * every picture that is drawn finer says so itself ({ url, res }). Null for something
  * that is not a picture (an emoji of the first library).
  */
 export function picturesOf(code, asset) {
@@ -164,6 +164,7 @@ export function picturesOf(code, asset) {
     for (const [k, size] of Object.entries(lib.v || {})) pics[k] = { url: file(k), w: size[0] };
     if (lib.b && !pics.back) pics.back = { url: file('back'), w: lib.w }; // a back is as large as its front
     if (lib.bu && !pics.backUsed) pics.backUsed = { url: file('backUsed'), w: (pics.used || pics['']).w };
+    if (res > 1) for (const k in pics) pics[k].res = res;
   } else if (asset.startsWith('c:')) {
     const mine = CUSTOM.get(asset.slice(2)) || { v: {} };
     res = mine.res || 1;

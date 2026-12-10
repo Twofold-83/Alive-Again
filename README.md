@@ -521,6 +521,12 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
 - **Finer than the stage.** Small things are drawn on two to four times as many pixels as they take up on the
   stage (`res` in `tools/make-big.js`; the batches are `tools/big/hi/*.js`), so a mug the size of a hand has a rim,
   a handle and a chip — on the stage at a glance, and enlarged in the inventory and in close-ups.
+- **Sharp pictures.** The 708 smallest things (a mug, a ring, a pocket watch, a kettle, a teddy) are painted at eight
+  pixels to one of a figure's, with every picture they had: turned, used, both, and a back made from the sharp front.
+  They stand exactly as large as before; the screen scales them smoothly rather than pixel by pixel, since they are
+  mostly shown smaller than painted. The sprite editor draws on them at that fineness (with an 8 x 8 brush besides the
+  usual ones), Tinker together lays them on a "sharp" table, and stories and saves keep them as sharp
+  (`tools/big/sharp/`, see its README; `res: 8` in `index.json`; `FINE` in `public/shared/limits.js`).
 - **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
@@ -533,7 +539,8 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   it (light and shade stay), make it lighter or darker, make it see-through, cut it away from any side, copy it, lay
   its mirrored twin on the other side (the second wing), put it over or under the others, take it off. Every change
   can be taken back (Undo, Ctrl+Z); the arrow keys nudge the chosen piece. The table is six tiles each way; "Drawn
-  coarse / fine / finer / finest" sets how many pixels the new object has to one pixel of a figure (1 to 4), so a
+  coarse / fine / finer / finest / sharp" sets how many pixels the new object has to one pixel of a figure (1 to 4,
+  or 8), so a
   shrunken or turned piece keeps its shape. Saved, the lot is one object under My objects — as large on the stage as
   it lay on the table, however fine — and the object remembers how it was put together: opened again, every piece
   lies where it was left. The sprite editor can draw on it afterwards (`public/build/tinker.js`; a picture of one's
@@ -771,7 +778,7 @@ public/                   the browser
                           phone.css holds every phone rule
   px/, doll/, packs/      the pixel-art library, the doll parts, art that replaces built-in pictures
 test/                     see Tests
-tools/                    make-big.js + big/ (the library, drawn in code), make-dolls.js, make-sprites.js
+tools/                    make-big.js + big/ (the library, drawn in code; big/sharp: 708 sharp pictures), make-dolls.js, make-sprites.js
 ```
 
 How the pieces fit:
@@ -817,7 +824,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene, tinker) on shared
+prepsync, backup, turn, look, cutscene, tinker, sharp) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

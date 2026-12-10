@@ -9,7 +9,7 @@
  *
  * The new object is one of my own (catalog.js OWN, kept on this device) and is sent into the story like a drawing of
  * the sprite editor — which can draw on it afterwards.
- *   object.res      how fine it is: so many of its pixels to one pixel of a figure (1 to 4)
+ *   object.res      how fine it is: so many of its pixels to one pixel of a figure (1 to 4, or 8: sharp)
  *   object.tinker   { res, pics: [src], parts: [{ pic, name, res, x, y, size, wide, tall, rot, fx, fy, tint, amt,
  *                   lean, light, alpha, l, r, t, b }] } — the table as it was, so it can be opened again
  */
@@ -20,6 +20,7 @@ import { app } from '../core/state.js';
 import { OWN, keepOwn, allItems, picturesOf, plainName, assetUrl } from '../core/catalog.js';
 import { overlay, actBtn, dragOn, loadImage } from './overlay.js';
 import { useOwn } from './spriteed.js';
+import { FINE } from '../shared/limits.js';
 
 /** The table: so many of a figure's pixels each way (six tiles). */
 export const BOARD = 96;
@@ -152,14 +153,14 @@ async function addPart(src, name, res = 1, as = null) {
       id: ++T.n,
       src: lasting(img, src),
       name: name || 'piece',
-      res: [2, 3, 4].includes(res) ? res : 1,
+      res: FINE.includes(res) ? res : 1,
       img,
       cache: null,
       sig: '',
     };
   T.parts.push(part);
   T.sel = part.id;
-  if (!T.resSet) T.res = clamp(Math.max(T.res, part.res), 1, 4);
+  if (!T.resSet) T.res = Math.max(T.res, part.res);
   return part;
 }
 function remove(p) {
@@ -438,7 +439,7 @@ function draw() {
   /* the table: the picture itself, and over it the marks that are not part of it */
   const cv = Object.assign(canvasOf(BOARD * T.res, BOARD * T.res), { id: 'tinkerCanvas' }),
     marks = Object.assign(canvasOf(BOARD * SHOW, BOARD * SHOW), { id: 'tinkerMarks' }),
-    table = h('div', { class: 'tinkertable', id: 'tinkerTable' }, cv, marks);
+    table = h('div', { class: 'tinkertable' + (T.res >= 8 ? ' sharp' : ''), id: 'tinkerTable' }, cv, marks); // sharp: shown smaller than drawn, so smoothly
   const at = (ev) => {
     const r = table.getBoundingClientRect();
     return [((ev.clientX - r.left) / r.width) * BOARD, ((ev.clientY - r.top) / r.height) * BOARD];
@@ -585,9 +586,9 @@ function draw() {
             { class: 'row' },
             btn('↶ Undo', undo, { id: 'tkUndo', disabled: !T.undo.length, title: 'Take back the last change (Ctrl+Z)' }),
             h('span', { class: 'dim small' }, 'Drawn'),
-            [1, 2, 3, 4].map((n) =>
+            [1, 2, 3, 4, 8].map((n) =>
               btn(
-                ['coarse', 'fine', 'finer', 'finest'][n - 1],
+                { 1: 'coarse', 2: 'fine', 3: 'finer', 4: 'finest', 8: 'sharp' }[n],
                 () => {
                   T.res = n;
                   T.resSet = true;
@@ -597,7 +598,11 @@ function draw() {
               ),
             ),
           ),
-          h('small', { class: 'dim' }, 'Coarse is the plain pixel of the old pictures. Finer keeps more of a piece when it is shrunk or turned.'),
+          h(
+            'small',
+            { class: 'dim' },
+            'Coarse is the plain pixel of the old pictures. Finer keeps more of a piece when it is shrunk or turned; sharp is as fine as the sharpest things of the library.',
+          ),
           T.parts.length > 0 && h('b', { class: 'actlab' }, 'On the table (the top one first)'),
           h(
             'div',
@@ -747,7 +752,7 @@ export async function openTinker(o = {}) {
   const made = o.edit && o.edit.tinker;
   if (made) {
     T.name = o.edit.name || '';
-    T.res = clamp(made.res || 2, 1, 4);
+    T.res = [1, ...FINE].includes(made.res) ? made.res : 2;
     T.resSet = true;
     for (const part of made.parts || []) {
       const { pic, name, res, ...as } = part;

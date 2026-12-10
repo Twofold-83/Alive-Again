@@ -26,7 +26,7 @@ export function glyphNode(code, asset, cls = '', view = '', used = false, o = {}
   }
   const pic = pictureOf(code, asset, view, used);
   if (!pic) return h('span', { class: cls }, spriteView(code, asset).glyph);
-  const im = h('img', { class: cls + (pic.mirror ? ' mirrored' : ''), src: pic.url, alt: '', draggable: 'false' }); // mirrored: its back, where none is drawn
+  const im = h('img', { class: cls + (pic.mirror ? ' mirrored' : '') + (pic.res >= 8 ? ' sharp' : ''), src: pic.url, alt: '', draggable: 'false' }); // mirrored: its back, where none is drawn
   if (near != null) {
     if (pic.w) im.style.width = `calc(var(--cpx) * ${pic.w * near})`;
     else if (pic.res) im.addEventListener('load', () => (im.style.width = `calc(var(--cpx) * ${(im.naturalWidth / pic.res) * near})`));

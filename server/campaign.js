@@ -5,7 +5,7 @@ import { fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
-import { MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './config.js';
+import { MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME, FINE } from './config.js';
 import { str, uid } from '../public/shared/clean.js';
 import {
   cleanCampaign,
@@ -38,7 +38,7 @@ function okPicture(a) {
     ...(a.part ? { part: true } : {}),
     ...(a.views && typeof a.views === 'object' ? { views: a.views } : {}),
     ...(a.base === 'side' ? { base: 'side' } : {}),
-    ...([2, 3, 4].includes(a.res) ? { res: a.res } : {}),
+    ...(FINE.includes(a.res) ? { res: a.res } : {}),
   };
 }
 /** The same picture? Ids are random (48 bits): one of the same id that is not the same picture is refused, never shown. */

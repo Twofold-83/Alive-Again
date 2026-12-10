@@ -1,7 +1,7 @@
 /* Things only the Director may ask for: "Tell Claude", the scenes on the map, a random place, custom art
  * (see actions.js for who may ask, and how both sides are told). */
 import * as directorAI from './director-ai.js';
-import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS } from './config.js';
+import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS, FINE } from './config.js';
 import { uid, str, fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { cleanMapScenes } from '../public/shared/save.js';
@@ -36,7 +36,7 @@ function storeAsset(room, kind, name, mime, data, link) {
     base.views = { ...(base.views || {}), [link.view]: asset.id };
   }
   if (link && link.base === 'side') asset.base = 'side'; // the main picture is the side view
-  if (link && [2, 3, 4].includes(link.res)) asset.res = link.res; // drawn finer: so many of its pixels to one pixel of a figure
+  if (link && FINE.includes(link.res)) asset.res = link.res; // drawn finer: so many of its pixels to one pixel of a figure
   room.assets.push(asset);
   return { id: asset.id, kind: asset.kind, name: asset.name };
 }

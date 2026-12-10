@@ -15,6 +15,7 @@
  * A small thing can be drawn finer than the stage's pixels: { w, h, res: 3, draw(c) } is drawn on a canvas of w x h
  * (its views too) and shown at a third of that — w / res doll pixels wide — so a mug the size of a hand still has a
  * handle, a rim and a chip. index.json keeps res with it (w, h and the views' sizes are always doll pixels).
+ * The sharp pictures of tools/big/sharp/ are finer still: 8 pixels of the file to one doll pixel (res 8).
  *
  *   node tools/make-big.js --only=furniture --out=/some/dir
  *                                     draws just tools/big/furniture.js into that folder (the PNGs and a
@@ -81,6 +82,44 @@ for (const f of fs.readdirSync(path.join(__dirname, 'big')).sort()) {
       const views = def.views ? { ...(old && old.views && old.views.base ? { base: old.views.base } : {}), ...def.views } : undefined;
       drawn.set(slug, { ...(old || {}), ...def, views, file: name, viewsFile: undefined });
     }
+  }
+}
+/* small things in sharp pictures: tools/big/sharp/<slug>.png (and .side, .used, .side.used), painted elsewhere at 8
+ * pixels of the file to one doll pixel and brought in as they are (see tools/big/sharp/README.md). Each takes the
+ * place of whatever drawing the thing had, finer or not (that drawing stays in its file, unused); like a finer
+ * drawing it must bring every picture the thing had. Its back is made from its front, as for any thing. */
+const SHARP_RES = 8;
+{
+  const SHARP = path.join(__dirname, 'big', 'sharp'),
+    EXT = { side: '.side', used: '.used', sideUsed: '.side.used' };
+  /* a picture as a drawing: copied pixel for pixel, never shaded or outlined again (it is finished) */
+  const picture = (file) => {
+    const im = kit.readPng(fs.readFileSync(file));
+    return {
+      w: im.w,
+      h: im.h,
+      draw(c) {
+        im.px.forEach((p, i) => (c.px[i] = p ? p.slice() : null));
+        return false;
+      },
+    };
+  };
+  for (const f of fs.existsSync(SHARP) ? fs.readdirSync(SHARP).sort() : []) {
+    const m = /^([a-z0-9-]+)\.png$/.exec(f);
+    if (!m) continue;
+    const slug = m[1],
+      old = drawn.get(slug),
+      def = { ...picture(path.join(SHARP, f)), res: SHARP_RES, views: {} };
+    if (def.w % SHARP_RES || def.h % SHARP_RES) throw new Error(`sharp/${f} is ${def.w} x ${def.h}: not a whole number of doll pixels`);
+    for (const [k, ext] of Object.entries(EXT)) {
+      const file = path.join(SHARP, slug + ext + '.png');
+      if (fs.existsSync(file)) def.views[k] = picture(file);
+    }
+    const lacks = Object.keys((old && old.views) || {}).filter((k) => k !== 'base' && !def.views[k]);
+    if (lacks.length) throw new Error(`sharp/${f}: ${slug} had the pictures ${lacks.join(', ')}; the sharp one lacks them`);
+    if (old && old.views && old.views.base) def.views.base = old.views.base;
+    if (!Object.keys(def.views).length) delete def.views;
+    drawn.set(slug, { ...(old || {}), ...def, file: 'sharp/' + f, viewsFile: undefined });
   }
 }
 /* brand-new sprites: a definition that names its category ({ cat, name, catLabel, group, kind }) is added to the
@@ -296,7 +335,7 @@ for (const cat of index.categories)
       fs.writeFileSync(file, kit.png(base.w, base.h, base.px));
       const res = d.res || 1,
         dp = (n) => Math.round((n / res) * 100) / 100; // file pixels -> doll pixels
-      if (![1, 2, 3, 4].includes(res)) throw new Error(`${it.slug} (${d.file}): res is 1, 2, 3 or 4`);
+      if (![1, 2, 3, 4, SHARP_RES].includes(res)) throw new Error(`${it.slug} (${d.file}): res is 1, 2, 3, 4 or ${SHARP_RES}`);
       it.w = dp(d.w);
       it.h = dp(d.h);
       if (res > 1) it.res = res;
@@ -355,4 +394,6 @@ for (const cat of index.categories)
 for (const [slug, d] of drawn)
   if (!seen.has(slug)) throw new Error(`${slug} (${d.file}) is not a sprite of the library: only existing slugs can be redrawn`);
 fs.writeFileSync(path.join(PX, 'index.json'), JSON.stringify(index));
-console.log(`large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, back), ${nDoubled} doubled, ${nSmall} shown small`);
+console.log(
+  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, back), ${nDoubled} doubled, ${nSmall} shown small`,
+);

@@ -230,10 +230,10 @@ suite('E2E-TINKER', 3155, async (t) => {
 
   /* ---- a finely drawn library thing stays as fine, and as large, when the sprite editor draws on it ---- */
   await x.done();
-  await x.add('skeleton key long teeth');
+  await x.add('whistle on lanyard');
   const keyId = await p.evaluate(() => window.__lastAdded);
   const lib = await onStage(keyId);
-  assert(lib.sized && lib.file === lib.w * 3, 'the library key is drawn three times as fine: ' + JSON.stringify(lib));
+  assert(lib.sized && lib.file === lib.w * 3, 'the library whistle is drawn three times as fine: ' + JSON.stringify(lib));
   await p.click('.thingbtns button:has-text("Edit drawing")');
   await p.waitForSelector('#spriteCanvas');
   assert.match(await p.textContent('#spriteed header'), /finely drawn: 3 × 3/);
@@ -271,6 +271,6 @@ suite('E2E-TINKER', 3155, async (t) => {
       .filter((a) => !a.part)
       .map((a) => a.res)
       .sort(),
-    [2, 3, 3, 3], // the winged chair (saved twice), the green chest, the key
+    [2, 3, 3, 3], // the winged chair (saved twice), the green chest, the whistle
   );
 });

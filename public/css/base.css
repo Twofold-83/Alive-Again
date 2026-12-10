@@ -168,6 +168,11 @@ body {
 img {
   image-rendering: pixelated;
 }
+/* a sharp picture (8 pixels of its file to one of a figure) is mostly shown smaller than it is drawn: smoothly, so
+ * no line of it drops out (see picture.js) */
+img.sharp {
+  image-rendering: auto !important;
+}
 h1,
 h2,
 h3 {

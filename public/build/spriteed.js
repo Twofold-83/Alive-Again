@@ -18,6 +18,7 @@ import { topModal } from '../core/overlay.js';
 import { act } from '../core/net.js';
 import { app } from '../core/state.js';
 import { OWN, keepOwn, PIXEL, knowCustom } from '../core/catalog.js';
+import { FINE } from '../shared/limits.js';
 import { overlay, actBtn, dragOn, loadImage } from './overlay.js';
 
 const PALETTE = [
@@ -463,7 +464,9 @@ function draw() {
             'div',
             { class: 'row', id: 'brushSizes' },
             h('span', { class: 'dim small' }, 'Brush'),
-            [1, 2, 3, 4].map((n) => actBtn(`${n}×${n}`, () => (E.size = n), { 'data-brush': n, class: (E.size || 1) === n ? 'on' : '' }, syncTools)),
+            [1, 2, 3, 4, ...(E.res >= 8 ? [8] : [])].map((n) =>
+              actBtn(`${n}×${n}`, () => (E.size = n), { 'data-brush': n, class: (E.size || 1) === n ? 'on' : '' }, syncTools),
+            ),
             h('span', { class: 'grow' }),
             h(
               'label',
@@ -601,7 +604,7 @@ export async function openSpriteEditor(o = {}) {
   const urls = o.edit ? o.edit.pics : o.from ? o.from.urls : {};
   E.base = (o.edit ? o.edit.base : o.from && o.from.base) || 'front';
   E.name = o.edit ? o.edit.name : o.from ? o.from.name : '';
-  E.res = [2, 3, 4].includes((o.edit || o.from || {}).res) ? (o.edit || o.from).res : 1;
+  E.res = FINE.includes((o.edit || o.from || {}).res) ? (o.edit || o.from).res : 1;
   for (const k of VIEWS) E.pics[k] = (urls[k] && (await readPixels(urls[k], E.res))) || blank(16 * E.res, 16 * E.res);
   /* an empty picture starts at the size of the main one */
   for (const k of VIEWS.slice(1)) if (!E.pics[k].px.some(Boolean)) E.pics[k] = blank(E.pics[''].w, E.pics[''].h);

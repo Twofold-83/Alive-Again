@@ -123,7 +123,7 @@ library but the dungeon and old stories still show them. Redraw each under its o
 
 After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.
 
-## 7. Small things, drawn again in fine detail (1369 things in 65 batches)
+## 7. Small things, drawn again in fine detail (1369 things in 65 batches; 708 now sharp pictures)
 
 The owner asked for every thing that is "significantly smaller in resolution and detail" to be drawn again at two
 to four times the resolution. Those are the things drawn at true doll scale (a mug is 5 pixels wide) and the old
@@ -152,6 +152,13 @@ Two workers at a time is what the usage limit bears (a batch takes one worker 20
 Where it stands (10 December): 17 batches done, 486 of the 1369 things. `ord-appliances-2` and `home-1` are half
 drawn: their files are on the branch `art-creatures` (`tools/big/hi/`), saved as they stood when the Fable usage
 limit ran out — go on from those files rather than starting them afresh.
+
+**Sharp pictures came in (10 December).** The owner brought a pack of 708 small things painted at 8 pixels of the
+file to one doll pixel; they are in `tools/big/sharp/` (see its `README.md`) and take the place of any drawing those
+things had, finer or not. The 234 of them that were still waiting on the lists below are struck from them (each list
+says how many), so the lists hold only what is left to draw: 649 things. A thing with a sharp picture is never
+drawn again in `tools/big/hi/` — `make-big` would leave the drawing unused. `graveyard-1` and `env-school-1` had
+nothing else on them.
 
 - [x] `ord-objects-1` (1)
 - [x] `ord-objects-2` (1)
@@ -210,8 +217,8 @@ limit ran out — go on from those files rather than starting them afresh.
 - [ ] `tech-2` (1)
 - [ ] `city-1` (1)
 - [ ] `outdoors-1` (1)
-- [ ] `graveyard-1` (1)
-- [ ] `env-school-1` (1)
+- [x] `graveyard-1` (1) — all of it has a sharp picture
+- [x] `env-school-1` (1) — all of it has a sharp picture
 - [ ] `env-victorian-1` (1)
 - [ ] `env-toilet-1` (1)
 - [ ] `env-basement-1` (1)

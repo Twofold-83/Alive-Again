@@ -1,6 +1,8 @@
-# props-1 — 5 things of "Furniture & Props" (props)
+# props-1 — 3 things of "Furniture & Props" (props)
 
 Your file: tools/big/hi/props-1.js
+
+(2 more were on this list: they have a sharp picture now, tools/big/sharp — not to be drawn.)
 
 ## bucket
 - what: empty bucket
@@ -18,17 +20,5 @@ Your file: tools/big/hi/props-1.js
 - what: stool
 - now: 10 x 11 doll pixels → draw with res 3, about 30 x 33
 - pictures needed: front, used (now 11 x 10)
-- drawn today in: tools/big/world.js
-
-## button
-- what: red button switch
-- now: 10 x 8 doll pixels → draw with res 3, about 30 x 24
-- pictures needed: front, used (now 10 x 8)
-- drawn today in: tools/big/world.js
-
-## button-pressed
-- what: red button pressed
-- now: 10 x 8 doll pixels → draw with res 3, about 30 x 24
-- pictures needed: front, used (now 10 x 8)
 - drawn today in: tools/big/world.js
 

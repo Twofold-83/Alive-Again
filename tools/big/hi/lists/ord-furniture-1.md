@@ -1,6 +1,8 @@
-# ord-furniture-1 — 4 things of "Ordinary: Furniture" (ord-furniture)
+# ord-furniture-1 — 2 things of "Ordinary: Furniture" (ord-furniture)
 
 Your file: tools/big/hi/ord-furniture-1.js
+
+(2 more were on this list: they have a sharp picture now, tools/big/sharp — not to be drawn.)
 
 ## joint-stool-oak
 - what: Oak joint stool
@@ -13,17 +15,6 @@ Your file: tools/big/hi/ord-furniture-1.js
 - sideUsed: turned a quarter with the tankard and candle on it
 - drawn today in: tools/big/ordinary/draw-furniture-a.js
 
-## gout-stool-adjustable
-- what: Gout stool
-- now: 11 x 7 doll pixels → draw with res 3, about 33 x 21
-- pictures needed: front, side (now 12 x 7), used (now 11 x 11), sideUsed (now 12 x 11)
-- look: Regency gout stool, a mahogany frame with an adjustable sloped padded rest in worn green leather on a ratchet
-- front: facing the viewer, low, the rest tilted
-- side: turned a quarter, the slope in profile
-- used: the rest cranked up high with a bandaged cushion on it
-- sideUsed: turned a quarter, rest raised
-- drawn today in: tools/big/ordinary/draw-furniture-b.js
-
 ## bed-steps-mahogany
 - what: Bed steps
 - now: 12 x 12 doll pixels → draw with res 3, about 36 x 36
@@ -34,15 +25,4 @@ Your file: tools/big/hi/ord-furniture-1.js
 - used: the middle tread lifted on its hinge, the china pot inside
 - sideUsed: turned a quarter, the tread open
 - drawn today in: tools/big/ordinary/draw-furniture-f.js
-
-## pouffe-leather-tooled
-- what: Leather pouffe
-- now: 11 x 7 doll pixels → draw with res 3, about 33 x 21
-- pictures needed: front, side (now 11 x 7), used (now 13 x 6), sideUsed (now 13 x 6)
-- look: round tan leather pouffe, tooled with stars and diamonds in dark brown, stitched seams, slightly collapsed
-- front: facing the viewer, a fat round cushion
-- side: round: the front is used again
-- used: squashed down with a dent of a foot on it
-- sideUsed: squashed, turned slightly
-- drawn today in: tools/big/ordinary/draw-furniture-j.js
 

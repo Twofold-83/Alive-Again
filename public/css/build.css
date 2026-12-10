@@ -555,7 +555,8 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
-.tinkertable #tinkerMarks {
+.tinkertable #tinkerMarks,
+.tinkertable.sharp #tinkerCanvas {
   image-rendering: auto;
 }
 .tinkertools {

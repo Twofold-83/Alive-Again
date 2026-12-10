@@ -7,7 +7,7 @@
  *   { twofoldSave: 1, name, at, turn, names, rules, settings, info, scene, scenes, closeups, camp, later, assets }
  */
 import { str, text, num, int, r3, arr, uid, okPic } from './clean.js';
-import { MAX_SCENES, MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './limits.js';
+import { MAX_SCENES, MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME, FINE } from './limits.js';
 import { cleanScene, newScene, migrateStart } from './scene-schema.js';
 import { cleanRules } from './rules.js';
 import { cleanCloseups } from './closeups.js';
@@ -101,7 +101,7 @@ export function cleanAssets(list) {
       ...(a.part ? { part: true } : {}),
       ...(Object.keys(views).length ? { views } : {}),
       ...(a.base === 'side' ? { base: 'side' } : {}),
-      ...([2, 3, 4].includes(a.res) ? { res: a.res } : {}),
+      ...(FINE.includes(a.res) ? { res: a.res } : {}),
     };
   });
 }
