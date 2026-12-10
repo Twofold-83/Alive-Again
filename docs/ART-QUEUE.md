@@ -123,7 +123,7 @@ library but the dungeon and old stories still show them. Redraw each under its o
 
 After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.
 
-## 7. Small things, drawn again in fine detail (65 things in 65 batches)
+## 7. Small things, drawn again in fine detail (1369 things in 65 batches)
 
 The owner asked for every thing that is "significantly smaller in resolution and detail" to be drawn again at two
 to four times the resolution. Those are the things drawn at true doll scale (a mug is 5 pixels wide) and the old
@@ -148,6 +148,10 @@ How to draw a batch:
 - Never run prettier on these files. Then `node tools/make-big.js`, `npm test`, commit the file and `public/px/`.
 
 Two workers at a time is what the usage limit bears (a batch takes one worker 20–25 minutes).
+
+Where it stands (10 December): 17 batches done, 486 of the 1369 things. `ord-appliances-2` and `home-1` are half
+drawn: their files are on the branch `art-creatures` (`tools/big/hi/`), saved as they stood when the Fable usage
+limit ran out — go on from those files rather than starting them afresh.
 
 - [x] `ord-objects-1` (1)
 - [x] `ord-objects-2` (1)
