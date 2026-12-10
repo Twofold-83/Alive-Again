@@ -93,7 +93,10 @@ function libraryIndex() {
         type = typeOf({ slug, title, name: it.name, group: it.group || c.group, kind: it.kind, cat }),
         w = it.w || 16,
         hh = it.h || 16,
-        words = `${title} ${it.name || ''} ${slug.replace(/-/g, ' ')} ${c.label || ''}`.toLowerCase().split(/[^a-z0-9']+/).filter(Boolean);
+        words = `${title} ${it.name || ''} ${slug.replace(/-/g, ' ')} ${c.label || ''}`
+          .toLowerCase()
+          .split(/[^a-z0-9']+/)
+          .filter(Boolean);
       items.push({
         n: n++,
         asset: it.asset,
@@ -297,7 +300,12 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
       for (const p of it.places) countPlace.set(p, (countPlace.get(p) || 0) + 1);
     }
     const shelf = (label, n, on, click, extra = {}) =>
-      h('button', { class: 'libshelf' + (on ? ' on' : '') + (n ? '' : ' empty'), onclick: click, ...extra }, h('span', {}, label), h('small', {}, String(n)));
+      h(
+        'button',
+        { class: 'libshelf' + (on ? ' on' : '') + (n ? '' : ' empty'), onclick: click, ...extra },
+        h('span', {}, label),
+        h('small', {}, String(n)),
+      );
     const modes = h(
       'div',
       { class: 'libmodes', role: 'tablist' },
@@ -330,7 +338,9 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
       'div',
       { class: 'libtops' },
       shelf('★ Favourites', favs.length, st.mode === 'fav', () => ((st.mode = 'fav'), (st.type = 'all'), refresh(true)), { 'data-shelf': 'fav' }),
-      shelf('Put out lately', recent.length, st.mode === 'recent', () => ((st.mode = 'recent'), (st.type = 'all'), refresh(true)), { 'data-shelf': 'recent' }),
+      shelf('Put out lately', recent.length, st.mode === 'recent', () => ((st.mode = 'recent'), (st.type = 'all'), refresh(true)), {
+        'data-shelf': 'recent',
+      }),
     );
     let tree;
     if (st.mode === 'place') {
@@ -339,16 +349,22 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         { class: 'libtree' },
         h('h4', {}, 'Settings'),
         ENVIRONMENTS.map((e) =>
-          shelf(e.name, countPlace.get(e.id) || 0, st.place === e.id, () => ((st.place = e.id), (st.type = 'all'), refresh(true)), { 'data-place': e.id }),
+          shelf(e.name, countPlace.get(e.id) || 0, st.place === e.id, () => ((st.place = e.id), (st.type = 'all'), refresh(true)), {
+            'data-place': e.id,
+          }),
         ),
       );
     } else {
       tree = h(
         'div',
         { class: 'libtree' },
-        shelf('Everything', [...counts.values()].reduce((a, b) => a + b, 0), st.mode === 'type' && st.type === 'all', () => ((st.mode = 'type'), (st.type = 'all'), refresh(true)), {
-          'data-type': 'all',
-        }),
+        shelf(
+          'Everything',
+          [...counts.values()].reduce((a, b) => a + b, 0),
+          st.mode === 'type' && st.type === 'all',
+          () => ((st.mode = 'type'), (st.type = 'all'), refresh(true)),
+          { 'data-type': 'all' },
+        ),
         TYPE_GROUPS.flatMap((g) => [
           h(
             'button',
@@ -361,9 +377,13 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
             h('small', {}, String(countGroup.get(g.id) || 0)),
           ),
           ...g.types.map((t) =>
-            shelf(t.name, counts.get(t.id) || 0, st.mode === 'type' && st.type === t.id, () => ((st.mode = 'type'), (st.type = t.id), refresh(true)), {
-              'data-type': t.id,
-            }),
+            shelf(
+              t.name,
+              counts.get(t.id) || 0,
+              st.mode === 'type' && st.type === t.id,
+              () => ((st.mode = 'type'), (st.type = t.id), refresh(true)),
+              { 'data-type': t.id },
+            ),
           ),
         ]),
       );
@@ -386,7 +406,13 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
           ? 'Put out lately'
           : [
               st.mode === 'place' ? placeName.get(st.place) : st.place !== 'all' ? placeName.get(st.place) : '',
-              st.type === 'all' ? (st.mode === 'place' ? 'everything' : 'Everything') : st.type.startsWith('group:') ? (TYPE_GROUPS.find((g) => g.id === st.type.slice(6)) || {}).name : typeName.get(st.type),
+              st.type === 'all'
+                ? st.mode === 'place'
+                  ? 'everything'
+                  : 'Everything'
+                : st.type.startsWith('group:')
+                  ? (TYPE_GROUPS.find((g) => g.id === st.type.slice(6)) || {}).name
+                  : typeName.get(st.type),
             ]
               .filter(Boolean)
               .join(' › ');
@@ -412,13 +438,19 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
       'div',
       { class: 'libzoom', role: 'radiogroup', 'aria-label': 'How big' },
       ZOOM_NAMES.map((n, i) =>
-        h('button', { class: st.zoom === i ? 'on' : '', 'data-zoom': i, title: `${n} pictures (+ and −)`, onclick: () => ((st.zoom = i), refresh()) }, n[0]),
+        h(
+          'button',
+          { class: st.zoom === i ? 'on' : '', 'data-zoom': i, title: `${n} pictures (+ and −)`, onclick: () => ((st.zoom = i), refresh()) },
+          n[0],
+        ),
       ),
       h(
         'button',
         {
           class: 'libfit' + (st.fit ? '' : ' on'),
-          title: st.fit ? 'Each picture fills its square. Press to see them at their true size to one another' : 'At their true size to one another. Press to let each fill its square',
+          title: st.fit
+            ? 'Each picture fills its square. Press to see them at their true size to one another'
+            : 'At their true size to one another. Press to let each fill its square',
           onclick: () => ((st.fit = !st.fit), refresh()),
         },
         st.fit ? 'Fill squares' : 'True size',
@@ -444,7 +476,11 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         ? h(
             'div',
             { class: 'libchips' },
-            h('button', { class: st.type === 'all' ? 'on' : '', 'data-type': 'all', onclick: () => ((st.type = 'all'), refresh()) }, `All ${inPlace.length}`),
+            h(
+              'button',
+              { class: st.type === 'all' ? 'on' : '', 'data-type': 'all', onclick: () => ((st.type = 'all'), refresh()) },
+              `All ${inPlace.length}`,
+            ),
             TYPES.filter((t) => inPlace.some((it) => it.type === t.id)).map((t) =>
               h(
                 'button',
@@ -456,7 +492,12 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         : null;
     bar.replaceChildren(
       ...[
-        h('div', { class: 'librow' }, h('b', { class: 'libwhere' }, where || ''), h('span', { class: 'libn' }, `${list.length.toLocaleString('en')} ${list.length === 1 ? 'thing' : 'things'}`)),
+        h(
+          'div',
+          { class: 'librow' },
+          h('b', { class: 'libwhere' }, where || ''),
+          h('span', { class: 'libn' }, `${list.length.toLocaleString('en')} ${list.length === 1 ? 'thing' : 'things'}`),
+        ),
         h('div', { class: 'librow' }, views, sizes),
         row2,
         chips,
@@ -486,7 +527,12 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
     const next = list.slice(shown, shown + CHUNK);
     grid.append(...next.map(card));
     shown += next.length;
-    more.textContent = shown < list.length ? `Showing ${shown.toLocaleString('en')} of ${list.length.toLocaleString('en')} — scroll for more` : list.length ? '' : emptyText();
+    more.textContent =
+      shown < list.length
+        ? `Showing ${shown.toLocaleString('en')} of ${list.length.toLocaleString('en')} — scroll for more`
+        : list.length
+          ? ''
+          : emptyText();
   };
   const emptyText = () =>
     st.mode === 'fav'
@@ -496,13 +542,16 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         : q
           ? 'Nothing found. Fewer or other words?'
           : 'Nothing here with these filters.';
-  const watcher = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && shown < list.length && drawMore(), { root: main, rootMargin: '600px' });
+  const watcher = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && shown < list.length && drawMore(), {
+    root: main,
+    rootMargin: '600px',
+  });
   watcher.observe(more);
 
   /* ---------- the chosen thing ---------- */
   const choose = (it, scroll = false) => {
     sel = it;
-    for (const b of grid.querySelectorAll('.libcard.libsel')) b.classList.remove('libsel'), b.setAttribute('aria-selected', 'false');
+    for (const b of grid.querySelectorAll('.libcard.libsel')) (b.classList.remove('libsel'), b.setAttribute('aria-selected', 'false'));
     const b = it && grid.querySelector(`.libcard[data-asset="${CSS.escape(it.asset)}"]`);
     if (b) {
       b.classList.add('libsel');
@@ -514,7 +563,13 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
   const drawInfo = () => {
     const it = sel;
     if (!it) {
-      info.replaceChildren(h('p', { class: 'dim libhint' }, 'Choose a thing to see all its pictures and where it belongs. Double-click or press Enter to put it on the stage.'));
+      info.replaceChildren(
+        h(
+          'p',
+          { class: 'dim libhint' },
+          'Choose a thing to see all its pictures and where it belongs. Double-click or press Enter to put it on the stage.',
+        ),
+      );
       return;
     }
     const big = picFor(it, st.view) || picFor(it, 'front'),
@@ -528,7 +583,11 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         'div',
         { class: 'libviewsmall' },
         pics.map(([k, label]) =>
-          h('button', { class: st.view === k ? 'on' : '', title: label, 'data-view': k, onclick: () => ((st.view = k), refresh()) }, picNode(it, k, Math.max(1, Math.min(3, Math.floor(40 / Math.max(it.w, it.h)) || 1)))),
+          h(
+            'button',
+            { class: st.view === k ? 'on' : '', title: label, 'data-view': k, onclick: () => ((st.view = k), refresh()) },
+            picNode(it, k, Math.max(1, Math.min(3, Math.floor(40 / Math.max(it.w, it.h)) || 1))),
+          ),
         ),
       ),
       h(
@@ -538,7 +597,11 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         h(
           'dd',
           {},
-          h('button', { class: 'linklike', onclick: () => ((st.mode = 'type'), (st.type = it.type), (st.place = 'all'), refresh(true)) }, typeName.get(it.type)),
+          h(
+            'button',
+            { class: 'linklike', onclick: () => ((st.mode = 'type'), (st.type = it.type), (st.place = 'all'), refresh(true)) },
+            typeName.get(it.type),
+          ),
           ` (${GROUP_OF[it.group] || 'Thing'})`,
         ),
         h('dt', {}, 'Size'),
@@ -550,16 +613,38 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
           'dd',
           { class: 'libplaces' },
           it.places.length
-            ? it.places.map((p) => h('button', { class: 'linklike', onclick: () => ((st.mode = 'place'), (st.place = p), (st.type = 'all'), refresh(true)) }, placeName.get(p)))
+            ? it.places.map((p) =>
+                h(
+                  'button',
+                  { class: 'linklike', onclick: () => ((st.mode = 'place'), (st.place = p), (st.type = 'all'), refresh(true)) },
+                  placeName.get(p),
+                ),
+              )
             : h('span', { class: 'dim' }, it.catLabel),
         ),
       ),
       h(
         'div',
         { class: 'libacts' },
-        h('button', { class: 'primary libput', title: 'Put it on the stage and go back to it (Enter)', onclick: () => place(it, false) }, 'Put on stage'),
-        h('button', { class: 'libputmore', title: 'Put it on the stage and stay in the library (Shift+Enter)', onclick: () => place(it, true) }, 'Put out, keep looking'),
-        h('button', { class: 'libfav' + (fav ? ' on' : ''), title: fav ? 'No longer a favourite (F)' : 'Keep it with the favourites (F)', onclick: () => toggleFav(it) }, fav ? '★ Favourite' : '☆ Favourite'),
+        h(
+          'button',
+          { class: 'primary libput', title: 'Put it on the stage and go back to it (Enter)', onclick: () => place(it, false) },
+          'Put on stage',
+        ),
+        h(
+          'button',
+          { class: 'libputmore', title: 'Put it on the stage and stay in the library (Shift+Enter)', onclick: () => place(it, true) },
+          'Put out, keep looking',
+        ),
+        h(
+          'button',
+          {
+            class: 'libfav' + (fav ? ' on' : ''),
+            title: fav ? 'No longer a favourite (F)' : 'Keep it with the favourites (F)',
+            onclick: () => toggleFav(it),
+          },
+          fav ? '★ Favourite' : '☆ Favourite',
+        ),
       ),
     );
   };

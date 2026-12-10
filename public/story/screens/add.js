@@ -50,7 +50,12 @@ export function screenAdd(kit) {
     h(
       'div',
       { class: 'gopts' },
-      opt('bookshelf', 'Browse everything', `All ${libraryCount().toLocaleString('en')} things with big pictures: by type, by place, search, favourites`, browse),
+      opt(
+        'bookshelf',
+        'Browse everything',
+        `All ${libraryCount().toLocaleString('en')} things with big pictures: by type, by place, search, favourites`,
+        browse,
+      ),
       opt('door-oak', 'Environment', 'Everything by setting: hospital, school, street, horror…', () => enter('add:env')),
       opt('key-brass-ornate', 'Objects', 'Clues, small finds, your own and campaign sprites', branch('thing')),
       opt('hero', 'Beings', 'People, creatures, apparitions', branch('char')),
