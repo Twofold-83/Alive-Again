@@ -230,3 +230,16 @@ panel, and everything else is shown mirrored. That reads right at a glance and n
 `views: { back: { w, h, draw }, backUsed: … }` beside `side` and `used` — worth doing for the beings a story
 turns round most (the big creatures of each setting) and for furniture whose back is nothing like its front (a
 piano, a throne, a car). Nothing is listed yet: add slugs here as they are noticed.
+
+## 9. The haunted settings (2,000 things, drawn twice as fine)
+
+All ten settings are drawn and in the game (`tools/big/haunts/`, see README "The haunted settings"). They are drawn
+by engines from one line per thing, so a change is a change of parameters, not of pixels: look with
+`node tools/sheet-haunts.js <setting> <kind> /tmp/x.png 2 420`, change the line in `plan-<setting>.js` (or the
+engine, for a whole kind), then `node tools/make-big.js` and `npm test`. Keep every name and every picture different
+from every other: a thing's name is its first words, and the game reads at most four of them.
+
+- [ ] The small things that stand on tops (`PROPS` in `_kit.js`) are drawn at the stage's grain and doubled with the
+      Scale2x rule; drawn afresh at the finer grain they would match the furniture under them.
+- [ ] Legs, rails and spindles are still a whole doll pixel thick (2 picture pixels); turned legs and cabriole legs
+      would gain from a profile drawn at the finer grain (`legs()` in `_kit.js`).
