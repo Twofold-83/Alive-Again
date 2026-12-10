@@ -141,10 +141,11 @@ export function spriteView(code, asset) {
   return { glyph: asset.slice(2) };
 }
 /* ---------- the pictures of a thing: as drawn, from the other side, used, and both ---------- */
-const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', back: '.back', backUsed: '.back.used' };
+const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down', back: '.back', backUsed: '.back.used' };
 /**
  * Every picture of a thing, whatever kind of asset it is:
- *   { base, res, pics: { '': { url, w }, side, used, sideUsed, back, backUsed } }
+ *   { base, res, pics: { '': { url, w }, side, used, sideUsed, down, back, backUsed } }
+ * down: a being lying on the floor, beaten (shown when it falls in a fight; few have it).
  * back: the thing or the being looking north, away from us (backUsed: the same, used or roused). Not everything has
  * a picture of its back: pictureOf() shows the front mirrored where there is none.
  * base says which way the main picture looks ('front' or 'side'); w is the width in doll pixels where the catalog
@@ -181,10 +182,12 @@ export function picturesOf(code, asset) {
   return { base, res, pics };
 }
 /** The one picture to show: seen from the other side and/or used if such a picture exists, else the nearest that does.
- * From behind (view 'back') a thing without a picture of its back is its front mirrored: { ..., mirror: true }. */
+ * From behind (view 'back') a thing without a picture of its back is its front mirrored: { ..., mirror: true }.
+ * Fallen (view 'down'): a being lying on the floor, where it has that picture; else as drawn. */
 export function pictureOf(code, asset, view, used) {
   const all = picturesOf(code, asset);
   if (!all) return null;
+  if (view === 'down') return all.pics.down || all.pics['']; // lying on the floor, beaten (where it has such a picture)
   if (view === 'back') {
     const p = all.pics;
     if (used && p.backUsed) return p.backUsed;

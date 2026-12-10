@@ -76,7 +76,7 @@ export function snapshotOf(room, name) {
   };
 }
 
-const VIEWS = ['side', 'used', 'sideUsed', 'back', 'backUsed']; // a thing's other pictures (see the sprite editor)
+const VIEWS = ['side', 'used', 'sideUsed', 'down', 'back', 'backUsed']; // a thing's other pictures (see the sprite editor)
 /** A picture of the story's own, with its data (base64): kept only if it is one a story could have stored itself. */
 const okAsset = (a) =>
   a &&

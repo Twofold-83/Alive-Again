@@ -208,7 +208,7 @@ export const ENTITY = [
   { key: 'layer', def: 0, clean: (v) => Math.sign(int(v, -1, 1, 0)) },
   { key: 'pose', def: null, clean: cleanPose }, // a paper-doll character's joints: [head, left arm, right arm, left leg, right leg] in degrees
   { key: 'feel', def: '', clean: cleanFeel }, // what a paper-doll character feels (see FEELS): it shows on the face
-  { key: 'view', def: '', clean: (v) => (v === 'side' || v === 'back' ? v : '') }, // which way a thing is seen: '' as drawn, 'side' from the other side, 'back' from behind (it looks north)
+  { key: 'view', def: '', clean: (v) => (v === 'side' || v === 'back' || v === 'down' ? v : '') }, // which way a thing is seen: '' as drawn, 'side' from the other side, 'back' from behind (it looks north), 'down' lying on the floor (a being that has that picture)
   { key: 'used', def: false, clean: bool }, // shown as it looks after someone used it (an open door, a lit lamp)
   { key: 'near', def: false, clean: bool }, // a trap: if the hero walks close, "something happened" and the turn goes to the Director
   { key: 'name', def: '', clean: line(40) }, // what it is called, once the Director has named it; unnamed, it is just "this"

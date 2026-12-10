@@ -102,7 +102,8 @@ export function screenAddEnv(kit) {
   );
   if (env.plain) {
     /* a setting too large for one list (Ordinary): its kinds of things, one at a time */
-    const kinds = [...Object.keys(env.beings || {}), ...env.cats],
+    const own = cats.some((c) => c.id.replace(/^px-/, '') === 'be-' + env.id) ? ['be-' + env.id] : [], // its creatures, if any were drawn
+      kinds = [...own, ...Object.keys(env.beings || {}), ...env.cats],
       kind = kinds.includes(G.keep.envKind) ? G.keep.envKind : env.cats[0],
       cat = cats.find((c) => c.id.replace(/^px-/, '') === kind),
       labelOf = (id) => ((cats.find((c) => c.id.replace(/^px-/, '') === id) || {}).label || id).replace(/^[^:]*:\s*/, '');

@@ -24,7 +24,7 @@ import {
 import { cleanMapScenes } from '../public/shared/save.js';
 import { newScene } from '../public/shared/scene-model.js';
 
-const VIEWS = ['side', 'used', 'sideUsed', 'back', 'backUsed'];
+const VIEWS = ['side', 'used', 'sideUsed', 'down', 'back', 'backUsed'];
 /** A picture with its data, as a story keeps it — or null if it is none a story could have stored itself. */
 function okPicture(a) {
   if (!a || typeof a !== 'object' || !/^[a-f0-9]{12}$/.test(a.id) || !ASSET_MIME.test(a.mime) || typeof a.data !== 'string') return null;

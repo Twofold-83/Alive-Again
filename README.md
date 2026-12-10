@@ -429,7 +429,8 @@ The Director chooses one of three modes under Story settings, and can change it 
   to basically impossible); the difficulty decides every number, and an estimate says what to expect. From then
   on the Player is locked into the fight — Attack, Defend, Item, Escape — and each round is *played* on both
   screens, blow by blow: the attacker winds up and darts in, the blow lands with a burst, the number flies up and
-  the health bar drains at that moment, the beaten fall, and only after the last blow comes "Victory!". Nothing
+  the health bar drains at that moment, the beaten fall (a creature drawn lying down drops onto the floor and lies
+  there a moment before it fades), and only after the last blow comes "Victory!". Nothing
   is shown before it has happened on the stage. A thing in the fight is called the same on its health bar, in
   every list and in the lines — its own name as written, else what it looks like ("the ghoul") — and enemies that
   look alike are numbered from left to right as they stand ("Ghoul 1", "Ghoul 2"; the Battle screen shows each
@@ -529,6 +530,15 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   mostly shown smaller than painted. The sprite editor draws on them at that fineness (with an 8 x 8 brush besides the
   usual ones), Tinker together lays them on a "sharp" table, and stories and saves keep them as sharp
   (`tools/big/sharp/`, see its README; `res: 8` in `index.json`; `FINE` in `public/shared/limits.js`).
+- **Creatures of the haunted settings.** Fifty creatures for each of the ten haunted settings (500: a drowned
+  counselor, an ash walker, a pumpkin boy, a cryo sleeper woken …), drawn three pixels to one of a figure's. Each
+  has five pictures: as it stands, turned, roused, roused and turned, and **fallen** (lying on the floor). Roused,
+  a creature moves — its picture is a little animation (an animated PNG, so it plays wherever it is shown). They
+  are found under their setting, first among its kinds ("Lakeside camp creatures"), under Beings, and by search.
+  The Director lays one down with the "Fallen" view; beaten in a fight, it falls down instead of breaking up. The
+  sprite editor has a "Fallen" tab for a thing that has that picture. They have no backs of their own yet: turned
+  away they show their front mirrored (`docs/ART-QUEUE.md` §8). `tools/big/beings/`, see its README; `down` in
+  `index.json`'s `v`.
 - **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
@@ -782,7 +792,8 @@ public/                   the browser
                           phone.css holds every phone rule
   px/, doll/, packs/      the pixel-art library, the doll parts, art that replaces built-in pictures
 test/                     see Tests
-tools/                    make-big.js + big/ (the library, drawn in code; big/sharp: 708 sharp pictures), make-dolls.js, make-sprites.js
+tools/                    make-big.js + big/ (the library, drawn in code; big/sharp: 708 sharp pictures;
+                          big/beings: 500 creatures, finished pictures), make-dolls.js, make-sprites.js
 ```
 
 How the pieces fit:
@@ -828,7 +839,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, haunts, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene, tinker, sharp) on shared
+prepsync, backup, turn, look, cutscene, tinker, sharp, beings) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
@@ -867,7 +878,8 @@ builds the PNGs, and `node tools/big/ordinary/fits.js` writes where each thing b
 Ten settings in the mood of the horror films of the 1970s and 1980s — Lakeside camp, Ash town, Cul-de-sac dream,
 Fog rowhouse, Backroad farmhouse, October 31st, Arctic outpost, Backwoods cabin, Mining tug and Fog harbour — each
 with the same ten kinds (seating, bedroom, dining, storage, office, appliances, bathroom, entryway, lighting and
-climate, patio) of twenty things: 2,000 things, each with the four pictures. They are found under their setting,
+climate, patio) of twenty things: 2,000 things, each with the four pictures, and fifty creatures each (see
+"Creatures of the haunted settings"). They are found under their setting,
 one kind at a time (`plain` in `public/shared/environments.js`; their rooms are borrowed from the settings they
 resemble), and by search. Every name is different from every other in the library, and no two pictures are alike.
 

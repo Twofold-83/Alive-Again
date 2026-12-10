@@ -27,6 +27,7 @@ const ALL = [
   'cutscene',
   'tinker',
   'sharp',
+  'beings',
   'library',
   'campaign',
   'overview',

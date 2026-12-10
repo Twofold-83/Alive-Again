@@ -47,6 +47,9 @@ A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<
 - `tools/big/` — the pixel art, drawn in code; `node tools/make-big.js` builds `public/px/` and its `index.json`.
 - `tools/big/haunts/` — the ten haunted settings (2,000 things): engines draw each thing from one line of its
   setting's plan, twice as fine as a doll pixel (`res: 2`); `node tools/sheet-haunts.js` shows them.
+- `tools/big/beings/` — creatures that came in as finished pictures (500 for the haunted settings, `res: 3`):
+  roused they move (animated PNG), and each has a fallen picture (`down`). `tools/big/sharp/` — 708 small things at
+  `res: 8`. Neither is drawn in code; `make-big` copies them.
 
 ## Art: who draws
 

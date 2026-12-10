@@ -22,8 +22,10 @@ suite('E2E-HAUNTS', 3181, async (t) => {
   let total = 0;
   for (const env of SETTINGS) {
     await p.click(`[data-env=${env}]`);
-    assert.deepEqual(await p.locator('.envkinds button').allTextContents(), KINDS, `the kinds of ${env}`);
-    for (const kind of await p.locator('.envkinds button').evaluateAll((l) => l.map((b) => b.dataset.kind))) {
+    const kinds = await p.locator('.envkinds button').allTextContents();
+    assert.deepEqual(kinds.slice(1), KINDS, `the kinds of ${env}`); // after its creatures (test/e2e-beings.js)
+    assert.match(kinds[0], / creatures$/);
+    for (const kind of await p.locator('.envkinds button').evaluateAll((l) => l.map((b) => b.dataset.kind).filter((k) => !k.startsWith('be-')))) {
       await p.click(`[data-kind=${kind}]`);
       const n = await p.locator('#panel > .grid button').count();
       assert.equal(n, 20, `${kind} holds ${n}`);

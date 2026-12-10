@@ -178,6 +178,29 @@
 .once-vanish {
   animation: ovanish 0.9s linear forwards;
 }
+/* a beaten creature drawn lying down: it drops onto the floor, lies still, then fades (the longer one in a dramatic fight) */
+.once-fall {
+  animation: ofall 0.82s ease-out forwards;
+}
+.once-fallslow {
+  animation: ofall 1.52s ease-out forwards;
+}
+@keyframes ofall {
+  0% {
+    transform: translateY(-14%);
+    filter: brightness(2.2) saturate(0);
+  }
+  14% {
+    transform: none;
+    filter: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 .once-cast {
   animation: ocast 0.7s ease-out;
 }

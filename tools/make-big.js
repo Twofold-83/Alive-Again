@@ -89,21 +89,35 @@ for (const f of fs.readdirSync(path.join(__dirname, 'big')).sort()) {
  * place of whatever drawing the thing had, finer or not (that drawing stays in its file, unused); like a finer
  * drawing it must bring every picture the thing had. Its back is made from its front, as for any thing. */
 const SHARP_RES = 8;
+/** Is this PNG an animated one (its acTL chunk comes before the first image data)? */
+function animated(buf) {
+  for (let o = 8; o + 8 <= buf.length; o += 12 + buf.readUInt32BE(o)) {
+    const t = buf.toString('latin1', o + 4, o + 8);
+    if (t === 'acTL') return true;
+    if (t === 'IDAT') return false;
+  }
+  return false;
+}
+/** A picture painted elsewhere, as a drawing: copied pixel for pixel, never shaded or outlined again (it is finished).
+ * raw: its file is copied as it is into public/px rather than written anew (so an animated PNG keeps moving), and
+ * anim says whether it moves. */
+function finished(file, raw = false) {
+  const buf = fs.readFileSync(file),
+    im = kit.readPng(buf); // (the first frame of an animated one)
+  return {
+    w: im.w,
+    h: im.h,
+    ...(raw ? { raw: file, anim: animated(buf) } : {}),
+    draw(c) {
+      im.px.forEach((p, i) => (c.px[i] = p ? p.slice() : null));
+      return false;
+    },
+  };
+}
 {
   const SHARP = path.join(__dirname, 'big', 'sharp'),
-    EXT = { side: '.side', used: '.used', sideUsed: '.side.used' };
-  /* a picture as a drawing: copied pixel for pixel, never shaded or outlined again (it is finished) */
-  const picture = (file) => {
-    const im = kit.readPng(fs.readFileSync(file));
-    return {
-      w: im.w,
-      h: im.h,
-      draw(c) {
-        im.px.forEach((p, i) => (c.px[i] = p ? p.slice() : null));
-        return false;
-      },
-    };
-  };
+    EXT = { side: '.side', used: '.used', sideUsed: '.side.used' },
+    picture = (file) => finished(file);
   for (const f of fs.existsSync(SHARP) ? fs.readdirSync(SHARP).sort() : []) {
     const m = /^([a-z0-9-]+)\.png$/.exec(f);
     if (!m) continue;
@@ -120,6 +134,31 @@ const SHARP_RES = 8;
     if (old && old.views && old.views.base) def.views.base = old.views.base;
     if (!Object.keys(def.views).length) delete def.views;
     drawn.set(slug, { ...(old || {}), ...def, file: 'sharp/' + f, viewsFile: undefined });
+  }
+}
+/* beings painted elsewhere, brought in as they are: tools/big/beings/<pack>/list.json ({ categories: [{ id, label,
+ * group, items: [{ slug, name, w, h, solid, v }] }], sizes in doll pixels) and <pack>/px/<slug>.png with .side, .used,
+ * .side.used and .down (lying on the floor, beaten). Their files are copied byte for byte: a roused picture is an
+ * animated PNG that plays by itself in the game. They have no back of their own yet (a back made from the front, as for
+ * other beings, keeps half a face on these): the game shows them mirrored until backs are drawn (docs/ART-QUEUE.md).
+ * See tools/big/beings/README.md. */
+{
+  const BEINGS = path.join(__dirname, 'big', 'beings'),
+    EXT = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down' };
+  for (const pack of fs.existsSync(BEINGS) ? fs.readdirSync(BEINGS).sort() : []) {
+    const list = path.join(BEINGS, pack, 'list.json');
+    if (!fs.existsSync(list)) continue;
+    for (const c of JSON.parse(fs.readFileSync(list, 'utf8')).categories)
+      for (const it of c.items) {
+        const px = (ext) => path.join(BEINGS, pack, 'px', it.slug + ext + '.png'),
+          def = { ...finished(px(''), true), cat: c.id, catLabel: c.label, group: c.group || 'char', name: it.name, file: `beings/${pack}`, views: {}, back: false };
+        if (drawn.has(it.slug)) throw new Error(`beings/${pack}: ${it.slug} is drawn already, in ${drawn.get(it.slug).file}`);
+        def.res = def.w / it.w;
+        if (![1, 2, 3, 4].includes(def.res) || def.h !== it.h * def.res) throw new Error(`beings/${pack}: ${it.slug} is ${def.w} x ${def.h}, not ${it.w} x ${it.h} doll pixels`);
+        for (const [k, ext] of Object.entries(EXT)) if (it.v && it.v[k]) def.views[k] = finished(px(ext), true);
+        if (it.solid != null) def.solid = it.solid;
+        drawn.set(it.slug, def);
+      }
   }
 }
 /* brand-new sprites: a definition that names its category ({ cat, name, catLabel, group, kind }) is added to the
@@ -171,6 +210,7 @@ function paint(slug, d, turn) {
     kit.facing = 'front';
   }
   if (turn) turn(c, own);
+  else if (d.raw) c.raw = d.raw; // a finished picture as it is: its file is copied (see save())
   if (r !== false) {
     if (d.shade !== false) c.shade();
     if (d.outline !== false) c.outline();
@@ -179,14 +219,15 @@ function paint(slug, d, turn) {
   return c;
 }
 /**
- * The other pictures of a thing, drawn by hand next to it: d.views = { base, side, used, sideUsed }.
+ * The other pictures of a thing, drawn by hand next to it: d.views = { base, side, used, sideUsed, down }.
  *   base       'front' (default) or 'side': which way the main picture looks; `side` is then the other way
  *   a view is  { w, h, draw(c) }                       a fresh canvas, shaded and outlined like any sprite, or
  *              { from: 'base' | 'side' | 'used', w, h, dx, dy, draw(c), outline }
  *                                                       a copy of that picture (on a canvas of w x h if given, the
  *                                                       copy put at dx, dy — by default left, standing on the bottom
  *                                                       row) to draw the change on; outline: true outlines it again
- * Returns { side, used, sideUsed } as canvases, whichever exist.
+ * down: a being lying on the floor, beaten (shown when it falls in a fight, or when the Director lays it down).
+ * Returns { side, used, sideUsed, down } as canvases, whichever exist.
  *
  * And its back — the thing or being looking north, away from us: back, and backUsed where it has a used picture.
  * A drawing may bring them as views of their own (views.back, views.backUsed; `from` may name 'back' too); where it
@@ -199,12 +240,13 @@ function paintViews(slug, d, base, group, words) {
     src = { base },
     turn = (c, own) => (more = backOf(c, group, words, own));
   let more; // is the back just made more than the front mirrored?
-  for (const key of ['side', 'used', 'sideUsed', 'back', 'backUsed']) {
+  for (const key of ['side', 'used', 'sideUsed', 'down', 'back', 'backUsed']) {
     if ((key === 'back' || key === 'backUsed') && !(d.views && d.views[key])) {
       if (group !== 'thing' && group !== 'char') continue;
+      if (d.back === false) continue; // its back is to be drawn by hand: until then the game shows its front mirrored
       /* made from the front: the same drawing, turned before its edge is shaded */
       const front = key === 'back' ? null : d.views && d.views.used;
-      if (key === 'backUsed' && !front) continue;
+      if (key === 'backUsed' && (!front || front.anim)) continue; // (a roused picture that moves is mirrored as it is)
       let c;
       if (key === 'back') c = paint(`${slug} (back)`, d, turn);
       else if (front.from) {
@@ -230,12 +272,17 @@ function paintViews(slug, d, base, group, words) {
       c = paint(`${slug} (${key})`, { ...v, file: d.viewsFile || d.file });
     }
     const lim = 64 * (d.res || 1);
-    if (c.w > lim || c.h > lim) throw new Error(`${slug}: view ${key} is larger than ${lim} x ${lim}`);
+    if (!c.raw && (c.w > lim || c.h > lim)) throw new Error(`${slug}: view ${key} is larger than ${lim} x ${lim}`);
     out[key] = src[key] = c;
   }
   return out;
 }
-const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', back: '.back', backUsed: '.back.used' };
+const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down', back: '.back', backUsed: '.back.used' };
+/** Write a picture: a finished one brought in as it is is copied byte for byte, anything else written as a PNG. */
+function save(file, c) {
+  if (c.raw) fs.copyFileSync(c.raw, file);
+  else fs.writeFileSync(file, kit.png(c.w, c.h, c.px));
+}
 const dumpArg = (process.argv.find((a) => a.startsWith('--dump=')) || '').slice(7);
 if (dumpArg) {
   /* look at a sprite as text: node tools/make-big.js --dump=bed-single-old   (or bed-single-old.side, .used, .sideUsed) */
@@ -278,11 +325,11 @@ if (only) {
     if (d.file !== only + '.js' && d.viewsFile !== only + '.js') continue;
     if (!known.has(slug)) throw new Error(`${slug} is not a sprite of the library`);
     const base = paint(slug, d);
-    fs.writeFileSync(path.join(outDir, slug + '.png'), kit.png(base.w, base.h, base.px));
+    save(path.join(outDir, slug + '.png'), base);
     sizes[slug] = { w: d.w, h: d.h, res: d.res || 1 };
     const [group, words] = about.get(slug);
     for (const [key, c] of Object.entries(paintViews(slug, d, base, group, words))) {
-      fs.writeFileSync(path.join(outDir, slug + VIEW_FILE[key] + '.png'), kit.png(c.w, c.h, c.px));
+      save(path.join(outDir, slug + VIEW_FILE[key] + '.png'), c);
       sizes[slug + VIEW_FILE[key]] = { w: c.w, h: c.h };
     }
   }
@@ -319,7 +366,7 @@ for (const cat of index.categories) {
   if (LEGACY.has(cat.id)) cat.legacy = true;
   else delete cat.legacy;
 }
-for (const f of fs.readdirSync(PX)) if (/\.(side|used|back)\.png$/.test(f)) fs.unlinkSync(path.join(PX, f)); // the views are drawn again below
+for (const f of fs.readdirSync(PX)) if (/\.(side|used|back|down)\.png$/.test(f)) fs.unlinkSync(path.join(PX, f)); // the views are drawn again below
 let nViews = 0,
   nDrawn = 0,
   nDoubled = 0,
@@ -332,7 +379,7 @@ for (const cat of index.categories)
     const d = drawn.get(it.slug);
     if (d) {
       const base = paint(it.slug, d);
-      fs.writeFileSync(file, kit.png(base.w, base.h, base.px));
+      save(file, base);
       const res = d.res || 1,
         dp = (n) => Math.round((n / res) * 100) / 100; // file pixels -> doll pixels
       if (![1, 2, 3, 4, SHARP_RES].includes(res)) throw new Error(`${it.slug} (${d.file}): res is 1, 2, 3, 4 or ${SHARP_RES}`);
@@ -350,7 +397,7 @@ for (const cat of index.categories)
       delete it.b;
       delete it.bu;
       for (const [key, c] of Object.entries(paintViews(it.slug, d, base, cat.group, `${it.t || ''} ${it.name}`))) {
-        fs.writeFileSync(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), kit.png(c.w, c.h, c.px));
+        save(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), c);
         nViews++;
         /* a back is as large as its front unless it was drawn by hand: only then is its size written down */
         if (key === 'back' || key === 'backUsed') {
@@ -395,5 +442,5 @@ for (const [slug, d] of drawn)
   if (!seen.has(slug)) throw new Error(`${slug} (${d.file}) is not a sprite of the library: only existing slugs can be redrawn`);
 fs.writeFileSync(path.join(PX, 'index.json'), JSON.stringify(index));
 console.log(
-  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, back), ${nDoubled} doubled, ${nSmall} shown small`,
+  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, fallen, back), ${nDoubled} doubled, ${nSmall} shown small`,
 );

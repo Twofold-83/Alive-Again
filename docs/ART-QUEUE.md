@@ -236,7 +236,15 @@ eyes and teeth painted over, things with a face of their own (a television, a wa
 panel, and everything else is shown mirrored. That reads right at a glance and no more. A drawing may bring its own:
 `views: { back: { w, h, draw }, backUsed: … }` beside `side` and `used` — worth doing for the beings a story
 turns round most (the big creatures of each setting) and for furniture whose back is nothing like its front (a
-piano, a throne, a car). Nothing is listed yet: add slugs here as they are noticed.
+piano, a throne, a car). Add slugs here as they are noticed.
+
+- [ ] **The 500 creatures of the haunted settings** (`tools/big/beings/beings-1/`, 50 a setting). They came in as
+      finished pictures with no back, and the back made from the front (eyes and teeth painted over) looked wrong
+      on them — half a face, a pumpkin smeared — so for now they are shown mirrored (`back: false` in
+      `tools/make-big.js`). To give one a back: save `<slug>.back.png` (and `<slug>.back.used.png`, roused) beside
+      its other pictures, at three pixels to a doll pixel, standing on the bottom row, as wide as its front; then
+      teach the beings block of `make-big.js` to take `.back` and `.backUsed` files like the others
+      (`EXT`), run it and `npm test`. A roused back may be an animation like the roused front.
 
 ## 9. The haunted settings (2,000 things, drawn twice as fine)
 

@@ -164,14 +164,14 @@ function viewRow(kit) {
   const names = all && all.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'],
     creature = pixelInfo(sel.asset).group === 'char'; // a being's other picture shows it roused: jaws open, eyes lit
   /* every picture and every paper doll can be turned to look north, away from us: its back */
-  const ways = [['drawn', names[0]], ...(has.side ? [['side', names[1]]] : []), ['back', 'Back']];
+  const ways = [['drawn', names[0]], ...(has.side ? [['side', names[1]]] : []), ['back', 'Back'], ...(has.down ? [['down', 'Fallen']] : [])]; // fallen: lying on the floor
   return h(
     'div',
     { class: 'row', id: 'viewRow' },
     h('span', { class: 'dim small' }, 'View'),
     segButtons(
       ways,
-      sel.view === 'back' || (sel.view === 'side' && has.side) ? sel.view : 'drawn',
+      sel.view === 'back' || (sel.view === 'side' && has.side) || (sel.view === 'down' && has.down) ? sel.view : 'drawn',
       edit((v) => (sel.view = v === 'drawn' ? '' : v)),
       { attr: 'data-view' },
     ),

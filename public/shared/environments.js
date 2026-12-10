@@ -7,7 +7,7 @@
  *   beings   the same for characters: { category: true | /words/ } — the category be-<id>, the creatures drawn for
  *            this setting, always belongs to it and need not be named
  *   rooms    room themes (public/shared/rooms.js) in this setting
- *   plain    true for a setting without people or creatures of its own (Ordinary)
+ *   plain    true for a setting too large for one list: shown one kind at a time (Ordinary, the haunted settings)
  *
  * A thing may show up in more than one environment. What fits none is found under Objects; people, animals and
  * creatures are all under Beings.
@@ -277,8 +277,8 @@ export const ENVIRONMENTS = [
     rooms: ['surreal', 'dreamscape', 'weird', 'theatre', 'carnival'],
   },
   /* the ten haunted settings: furniture and fixtures in the mood of the horror films of the 1970s and 1980s, ten
-     kinds of things each, twenty of a kind (tools/big/haunts/). plain: shown one kind at a time; they have no people
-     of their own, and their rooms are borrowed from the settings they resemble. */
+     kinds of things each, twenty of a kind (tools/big/haunts/), and fifty creatures each (be-<id>,
+     tools/big/beings/). plain: shown one kind at a time; their rooms are borrowed from the settings they resemble. */
   ...[
     ['lakecamp', 'Lakeside camp', ['cabin', 'deadwood', 'marsh', 'seashore', 'bathroom', 'kitchen']],
     ['ashtown', 'Ash town', ['nightstreet', 'street', 'hotel', 'hospital', 'alley', 'apartment', 'shop']],

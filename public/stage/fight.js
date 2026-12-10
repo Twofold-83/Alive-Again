@@ -349,11 +349,22 @@ export function playFight(root, before, events, o, done) {
       }
     } else if (ev.t === 'down') {
       const D = drama ? 700 : 0;
+      const b = A();
+      /* a creature drawn lying beaten falls down on the floor, lies there a moment and fades away */
+      const falls = !!b && !isDoll(b.asset) && !!((picturesOf(o.code, b.asset) || { pics: {} }).pics || {}).down;
       at(T, () => {
         const e = A();
         if (!e) return;
         say(ev.text);
         view.floats = [];
+        if (falls) {
+          Object.assign(e, { view: 'down', used: false, once: drama ? 'fallslow' : 'fall' });
+          delete e.hp; // no empty health bar over the fallen
+          delete e.turn; // lying as drawn, whichever way it faced
+          if (drama) shoot(1.7, e);
+          sfx('fall');
+          return;
+        }
         e.hp = 0;
         if (!drama) {
           e.once = 'die';
@@ -366,7 +377,7 @@ export function playFight(root, before, events, o, done) {
       if (drama)
         at(T + 450, () => {
           const e = A();
-          if (e) e.once = 'shatter';
+          if (e && !falls) e.once = 'shatter';
           sfx('defeat');
         });
       if (drama) at(T + 1250, () => shoot());

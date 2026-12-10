@@ -329,7 +329,7 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
 {
   const fs = await import('node:fs');
   const ix = JSON.parse(fs.readFileSync(new URL('../public/px/index.json', import.meta.url), 'utf8'));
-  const file = { side: '.side', used: '.used', sideUsed: '.side.used' };
+  const file = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down' };
   let n = 0;
   for (const c of ix.categories)
     for (const i of c.items)
