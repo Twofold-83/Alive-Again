@@ -1,6 +1,7 @@
 /* The room itself: walls and floor in one press, painted by hand, and rooms kept on this device for every story. */
 import { h, add } from '../../../core/dom.js';
-import { PIXEL, pixelInfo } from '../../../core/catalog.js';
+import { catsWithOwn, pixelInfo } from '../../../core/catalog.js';
+import { kept, enterRoom } from '../../../core/kept.js';
 import { tileUrl } from '../../../core/picture.js';
 import { setCell } from '../../../stage/level.js';
 import { LEVEL_W, LEVEL_H, walkable } from '../../../shared/scene-model.js';
@@ -43,6 +44,28 @@ export function screenRoom(kit) {
       ),
       h('div', { class: 'row' }, h('button', { class: 'grow', id: 'roomPaint', onclick: () => kit.enter('paint') }, 'Paint walls and floor by hand')),
     ),
+    kept.rooms.all().length > 0 &&
+      h(
+        'div',
+        { class: 'card roomcard' },
+        h('h3', {}, `Preset rooms (${kept.rooms.all().length})`),
+        h(
+          'div',
+          { class: 'row' },
+          h(
+            'select',
+            {
+              class: 'grow',
+              onchange: (e) => {
+                const r = kept.rooms.all().find((x) => x.id === e.target.value);
+                if (r) edit(() => enterRoom(d, r))();
+              },
+            },
+            h('option', { value: '' }, 'Load a preset room…'),
+            ...kept.rooms.all().map((r) => h('option', { value: r.id }, r.name || 'Room')),
+          ),
+        ),
+      ),
   );
 }
 
@@ -60,7 +83,7 @@ export function paintAt(scene, x, y) {
     /* pick a tile: the one under the pointer becomes the brush */
     const t = scene.level && scene.level.pal[parseInt(scene.level.cells[cy * LEVEL_W + cx], 36) - 1];
     if (!t) return false;
-    Object.assign(P, { asset: t.a, tool: 'brush', cat: (PIXEL.find((c) => c.items.some((i) => i.asset === t.a)) || {}).id || P.cat });
+    Object.assign(P, { asset: t.a, tool: 'brush', cat: (catsWithOwn('tile').find((c) => c.items.some((i) => i.asset === t.a)) || {}).id || P.cat });
     return 'picked';
   }
   const k = P.tool === 'erase' ? '' : pixelInfo(P.asset).kind === 'wall' ? 'w' : 'f';
@@ -78,7 +101,8 @@ export function paintAt(scene, x, y) {
 
 export function screenPaint(kit) {
   const { p, d, head, doneBtn, edit, view, seg, chipRow, label } = kit;
-  const cats = PIXEL.filter((x) => x.group === 'tile');
+  const cats = catsWithOwn('tile');
+  const loadPreset = edit((r) => enterRoom(d, r));
   const P = brush(),
     cat = cats.find((x) => x.id === P.cat) || cats[cats.length - 1];
   head('Paint walls and floor', 'Pick a tile, then drag on the stage. The hero walks on floor tiles; wall tiles block the way.');
@@ -153,6 +177,25 @@ export function screenPaint(kit) {
       ),
       h('span', { class: 'dim small grow', id: 'paintCount' }, `${count('f')} floor · ${count('w')} wall tiles`),
     ),
+    kept.rooms.all().length > 0 && [
+      label(`Preset rooms (${kept.rooms.all().length})`),
+      h(
+        'div',
+        { class: 'row' },
+        h(
+          'select',
+          {
+            class: 'grow',
+            onchange: (e) => {
+              const r = kept.rooms.all().find((x) => x.id === e.target.value);
+              if (r) loadPreset(r);
+            },
+          },
+          h('option', { value: '' }, 'Load a preset room…'),
+          ...kept.rooms.all().map((r) => h('option', { value: r.id }, r.name || 'Room')),
+        ),
+      ),
+    ],
     doneBtn(() => 'The room is repainted'),
   );
 }
