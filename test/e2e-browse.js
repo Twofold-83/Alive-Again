@@ -34,10 +34,45 @@ suite('E2E-BROWSE', 3187, async (t) => {
   /* by place: a setting with its things and its creatures, counted by type */
   await p.click('[data-mode=place]');
   await p.click('[data-place=fogharbour]');
-  assert.equal(await num('.libn'), 250, 'the Fog harbour: 200 things and 50 creatures');
+  const harbour = await p.evaluate(async () => {
+    const idx = await (await fetch('/px/index.json')).json();
+    return idx.categories
+      .filter((c) => /^(be-)?fogharbour-?/.test(c.id))
+      .flatMap((c) => c.items)
+      .filter((i) => !i.gone).length;
+  });
+  assert(harbour > 150 && harbour < 250, `the Fog harbour keeps its things but not their colour copies: ${harbour}`);
+  assert.equal(await num('.libn'), harbour, 'the Fog harbour: its things and its 50 creatures, the colour copies left out');
   assert.match((await p.locator('.libchips').textContent()) || '', /Creatures 50/);
   await p.click('.libchips [data-type=seating]');
   assert((await num('.libn')) >= 20, 'its seating');
+
+  /* a colour copy taken out of the library (tools/big/retired.json) is found nowhere, but an old story that has it
+   * still shows it: the catalog still knows its picture */
+  const copy = await p.evaluate(async () => {
+    const R = await (await fetch('/px/index.json')).json();
+    const it = R.categories.flatMap((c) => c.items).find((i) => i.gone && i.slug === 'fogharbour-white-harbour-adirondack-chair');
+    const cat = await import('/core/catalog.js');
+    return (
+      it && {
+        t: it.t,
+        w: cat.pixelInfo('p:' + it.slug).w,
+        url: cat.picturesOf('x', 'p:' + it.slug).pics[''].url,
+        listed: cat.allItems().some((i) => i.asset === 'p:' + it.slug),
+      }
+    );
+  });
+  assert(
+    copy && copy.w > 0 && /fogharbour-white-harbour-adirondack-chair\.png$/.test(copy.url),
+    'a retired copy is still drawn: ' + JSON.stringify(copy),
+  );
+  assert(!copy.listed, 'but it is not offered');
+  await p.click('[data-mode=type]');
+  await p.click('[data-type=all]');
+  await p.fill('.libq', copy.t.toLowerCase());
+  await p.waitForTimeout(300);
+  assert(!(await p.locator('.libcard .libname').allTextContents()).includes(copy.t), `${copy.t} is not found`);
+  await p.fill('.libq', '');
 
   /* the pictures a thing has: side, back */
   await p.click('[data-mode=type]');

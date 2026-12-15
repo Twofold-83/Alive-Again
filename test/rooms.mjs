@@ -356,6 +356,29 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
     if (part.b) assert(fs.existsSync(new URL(`../public/doll/b-${part.id}.png`, import.meta.url)), `the back of ${part.id}`);
   assert(dolls.heads.filter((h) => h.b).length > 500, 'the heads have backs');
 }
+/* things taken out of the library (tools/big/retired.json): a colour copy is marked gone, still has its picture for
+ * the old stories that show it, and the thing that stays in its place is offered; a wrong side picture is not made */
+{
+  const fs = await import('node:fs');
+  const ix = JSON.parse(fs.readFileSync(new URL('../public/px/index.json', import.meta.url), 'utf8'));
+  const R = JSON.parse(fs.readFileSync(new URL('../tools/big/retired.json', import.meta.url), 'utf8'));
+  const item = new Map(ix.categories.flatMap((c) => c.items.map((i) => [i.slug, { ...i, group: c.group, legacy: c.legacy }])));
+  let gone = 0;
+  for (const [slug, i] of item) {
+    if (!i.gone) continue;
+    gone++;
+    const keep = item.get(R.copies[slug]);
+    assert(keep && !keep.gone && !keep.legacy && keep.group === i.group, `${slug} gives way to a thing that is offered`);
+    assert(fs.existsSync(new URL(`../public/px/${slug}.png`, import.meta.url)), `${slug} is still drawn`);
+  }
+  assert.strictEqual(gone, Object.keys(R.copies).length, 'every copy in the list is marked');
+  assert(gone > 800, 'the colour copies of the haunted settings are out');
+  for (const slug of Object.keys(R.noSide)) {
+    assert(!(item.get(slug).v || {}).side, `${slug}: no side picture in the index`);
+    assert(!fs.existsSync(new URL(`../public/px/${slug}.side.png`, import.meta.url)), `${slug}: no side picture made`);
+  }
+  assert(item.get('lakecamp-striped-beach-umbrella').v.sideUsed, 'a folded umbrella is still seen folded from the side');
+}
 /* a library picture that was renamed: a story that still holds the old name is shown the new one, which exists */
 {
   const fs = await import('node:fs');

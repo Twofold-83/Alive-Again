@@ -51,6 +51,9 @@ A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<
   lists the pictures still to draw (`docs/MISSING-PICTURES.md`).
 - `tools/big/haunts/` — the ten haunted settings (2,000 things): engines draw each thing from one line of its
   setting's plan, twice as fine as a doll pixel (`res: 2`); `node tools/sheet-haunts.js` shows them.
+- `tools/big/retired.json` — things taken out of the library: colour copies of another thing (marked `gone`, still
+  drawn for old stories, offered nowhere) and wrong side pictures (`noSide`). The owner asked for every colour copy
+  to go: a new thing that is only another thing in other colours does not go in.
 - `tools/big/beings/` — creatures that came in as finished pictures (500 for the haunted settings, `res: 3`):
   roused they move (animated PNG), and each has a fallen picture (`down`). `tools/big/sharp/` — 708 small things at
   `res: 8`. Neither is drawn in code; `make-big` copies them.

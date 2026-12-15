@@ -272,3 +272,19 @@ thing's missing pictures dimmed, standing in with the nearest it has, so they ar
 - [ ] The people and creatures without a side picture (by category in the list)
 - [ ] The people of Heroes, Townsfolk, Modern people and the Adventure cast without a roused picture
 - [ ] The props without a side picture
+
+## 11. Side pictures that only repeat the front (273 things)
+
+A scan of every side picture (December) found 273 things whose side picture is the same as the front, the front
+mirrored, or nearly so: `docs/SIDES-COPIED.md`, by the file that draws each one today (a finer drawing in
+`tools/big/hi/` takes the place of the old one; grep the slug under `tools/big/` to be sure). For a thing that
+looks the same from every side (a vase, a round table, a lamp, a bucket) the copy is right: tick it as it is. For
+anything else, draw the side afresh in its `views.side` (and `sideUsed` where it has one), turned the way the house
+style turns things — a bed from its head end, a tub from above, a sofa in profile, a cupboard as a narrow upright
+— at the same `res` as its front. Tick each line when it is done, then `node tools/make-big.js`, `npm test`, and
+commit the drawing file, `public/px/` and the list together.
+
+Things taken out as colour copies (`tools/big/retired.json`) are not on the list and need no drawing. A side picture
+that was wrong and could not simply be the front (`noSide` in the same file) is shown as the front until it is
+drawn; take its line out of `noSide` when it has a right one.
+

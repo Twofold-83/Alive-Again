@@ -901,6 +901,18 @@ on one screen (`public/story/browser.js`):
 Every thing has a title of its own (`tools/titles/part-*.json`: short, plain, at most four words, no two alike —
 `test/types.mjs` checks it). `node tools/missing-pictures.js` lists the pictures still to be drawn.
 
+**Colour copies are taken out.** A thing that is the same picture as another in other colours — the haunted
+settings had 29 patio umbrellas, 25 window air conditioners and 18 coat stands that differed only so — is no
+longer offered anywhere: not in the browser, the lists, the search, the sprite editor or what the Director's helper
+picks from. One of each stays. `tools/big/retired.json` lists the 915 taken out (each with the thing that stays in
+its place) and `make-big` marks them `gone` in `index.json`; their pictures are still made, so an old story that
+has one still shows it, and deleting a line brings a thing back. Kept on purpose: things whose colour or small
+change means something (faces, people, effects, a dead bird in the cage, an eyeless portrait, the glowing mushroom,
+the golden idol), and floors and walls, which a room needs in many colours (only exact copies of a tile went).
+The same file lists side pictures that were wrong (`noSide`: an open patio umbrella folded shut when turned); they
+are not made, and the thing shows its front when turned. `docs/SIDES-COPIED.md` lists the side pictures that only
+repeat the front, to be drawn afresh where the thing looks different from the side (`docs/ART-QUEUE.md` §11).
+
 ## The haunted settings
 
 Ten settings in the mood of the horror films of the 1970s and 1980s — Lakeside camp, Ash town, Cul-de-sac dream,
@@ -909,7 +921,9 @@ with the same ten kinds (seating, bedroom, dining, storage, office, appliances, 
 climate, patio) of twenty things: 2,000 things, each with the four pictures, and fifty creatures each (see
 "Creatures of the haunted settings"). They are found under their setting,
 one kind at a time (`plain` in `public/shared/environments.js`; their rooms are borrowed from the settings they
-resemble), and by search. Every name is different from every other in the library, and no two pictures are alike.
+resemble), and by search. Every name is different from every other in the library. Many things were the same
+picture in another setting's colours; of each such group one is offered (1,135 of the 2,000; see "Colour copies are
+taken out" above).
 
 They are drawn twice as fine as the rest of the library: 2 x 2 picture pixels to a doll pixel (`res: 2` in
 `index.json`; `w`, `h` and `v` stay in doll pixels, so a thing takes the same room on the stage), the same `res` as
