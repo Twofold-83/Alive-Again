@@ -213,26 +213,42 @@ module.exports = ({ P, I, CLOTH }) => {
       } else if (has(/gladiator|barbarian|caveman|strongman|boxer|swimmer|lifeguard|genie|mermaid|baby/)) {
         o.top = 'bare';
         legs = has(/baby/) ? 'shorts white' : has(/boxer|swimmer|lifeguard/) ? 'shorts red' : has(/genie/) ? 'trousers sky' : 'shorts earth';
-        if (has(/genie/)) o.skin = 'drowned';
+        if (has(/genie/)) {
+          /* a spirit of smoke rising out of its lamp, in a turban and a sash */
+          o.skin = [122, 110, 148];
+          o.hat = 'turban cream';
+          legs = 'none';
+          o.mid = (s, m) => I.smokeTail(s, m);
+          hold((s, m) => {
+            I.belt(s, m, CLOTH.wine, CLOTH.gold);
+            for (const x of [1, 2, 3, m.W - 4, m.W - 3, m.W - 2]) s.set(x, m.HY - 1, CLOTH.gold);
+          });
+        }
         if (has(/mermaid/)) {
           o.top = 'bodice teal';
-          o.skirt = 'green long';
+          legs = 'none';
+          o.mid = (s, m) => I.fishTail(s, m);
         }
       } else if (has(/werewolf/)) {
+        /* a wolf's head on a body gone to fur, in torn clothes, with claws */
         o.top = 'rags earth';
         o.arms = 'fur earth';
         legs = 'fur earth';
-        o.skin = 'brown';
+        o.skin = [92, 76, 60];
+        o.head = 'none';
+        hold((s, m) => (I.wolfHead(s, m, o.skin), I.claws(s, m)));
       } else if (has(/frankenstein/)) {
         o.top = 'jacket charcoal';
         o.skin = 'rotten';
         o.hair = 'cropped black';
         legs = 'trousers charcoal';
       } else if (has(/easter bunny/)) {
+        /* a person in a white rabbit suit, the ears standing up out of the hood, with a basket of eggs */
         o.top = 'jumper white';
-        o.arms = 'fur white';
-        legs = 'fur white';
+        o.arms = 'sleeve white';
+        legs = 'trousers white';
         o.hat = 'hood white';
+        hold((s, m) => (I.bunnyEars(s, m, CLOTH.white), I.basket(s, m)));
       } else if (has(/ghost/)) robe('white');
       else if (has(/pumpkin/)) {
         o.top = 'jumper orange';
@@ -364,6 +380,18 @@ module.exports = ({ P, I, CLOTH }) => {
       if (has(/bouquet/)) hold((s, m) => I.bouquet(s, m, m.cx, m.HY, CLOTH.pink));
       else if (has(/flower/)) hold((s, m) => I.flower(s, m.RX, m.HY - 3, CLOTH.pink));
       if (has(/football|soccer|basketball/)) hold((s, m) => I.ball(s, m.RX + 2, m.FY - 3, has(/basketball/) ? CLOTH.orange : CLOTH.white, 3));
+      if (has(/guitarist/)) hold((s, m) => I.guitar(s, m));
+      if (has(/juggler/)) hold((s, m) => I.juggle(s, m));
+      if (has(/acrobat/)) {
+        o.top = 'tank wine';
+        o.legs = 'stockings wine';
+        o.raise = 'both';
+      }
+      if (has(/\belf\b/) && !has(/christmas/)) {
+        /* an elf of the woods: a grey cloak, and a bow with its quiver */
+        o.cape = o.cape || 'ash';
+        hold((s, m) => (I.bow(s, m, m.LX), I.quiver(s, m)));
+      }
       if (has(/camera|photographer/)) hold((s, m) => I.camera(s, m.cx - 2, m.armY + 3));
       if (has(/briefcase/)) hold((s, m) => I.briefcase(s, m, m.RX));
       if (has(/scarf|winter/)) hold((s, m) => I.scarf(s, m, CLOTH.wine));
