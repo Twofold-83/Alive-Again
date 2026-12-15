@@ -124,7 +124,40 @@ module.exports = (H, O) => {
         man(11, 5); // and met himself
       }
     },
-    s: 'same',
+    sw: 24,
+    s(c, u) {
+      /* the short end of the block: the two flights pass each other here, one climbing away, one coming down */
+      const b = 32,
+        S = hex('#b3ada0'),
+        Sd = hex('#8f897c');
+      c.rect(2, 8, 21, b, S);
+      c.col(2, 8, b, L(S));
+      c.rect(2, b - 1, 21, b, Sd);
+      // the flight that comes round the corner and goes down to the right, seen from its end
+      for (let i = 0; i < 4; i++) {
+        c.rect(2 + i * 5, 4 + i * 2, 6 + i * 5, 7 + i * 2, S);
+        c.row(4 + i * 2, 2 + i * 5, 6 + i * 5, L(S));
+        c.row(7 + i * 2, 2 + i * 5, 6 + i * 5, Sd);
+      }
+      c.rect(2, 8, 6, 13, S);
+      c.col(2, 4, 13, L(S));
+      c.rect(7, 12, 21, 14, Sd); // the shadow under the treads
+      c.rect(17, 12, 21, 13, S);
+      // a narrow window where the front has its archway
+      c.rect(10, 20, 12, 26, NI);
+      c.set(11, 19, NI);
+      c.row(27, 9, 13, Sd);
+      const man = (x, y) => {
+        c.rect(x, y - 3, x, y - 1, FELT);
+        c.set(x, y - 4, PINK);
+        c.row(y - 5, x - 1, x + 1, FELT);
+      };
+      if (!u) man(14, 7);
+      else {
+        man(4, 3);
+        man(19, 9); // and met himself
+      }
+    },
   });
 
   function chessTable(c, u, side) {
@@ -614,7 +647,38 @@ module.exports = (H, O) => {
         if (u) dots(c, R, [12, 44, 15, 47, 13, 50, 18, 45]); // it sheds a little
       };
     },
-    s: 'same',
+    sw: 32,
+    s(c, u) {
+      /* the rock from its other flank, the castle end on: one tower before the other, the gate out of sight */
+      const b = 54,
+        R = hex('#857f76');
+      c.oval(4, 12, 27, 40, R);
+      c.poly([[4, 24], [9, 13], [19, 12], [27, 20], [26, 34], [17, 42], [8, 37]], R);
+      const r = rnd(9);
+      for (let i = 0; i < 26; i++) {
+        const x = 4 + ((r() * 24) | 0),
+          y = 13 + ((r() * 27) | 0);
+        if (c.get(x, y)) c.line(x, y, x + 2, y + 1, r() < 0.5 ? L(R) : D(R));
+      }
+      for (let y = 12; y <= 42; y++) for (let x = 3; x <= 28; x++) if (c.get(x, y) && (x - 3) / 25 + (y - 12) / 30 > 1.25) c.set(x, y, D(R));
+      const CS = hex('#bdb7aa');
+      c.rect(11, 8, 20, 13, CS); // the end wall
+      c.rect(14, 3, 19, 13, D(CS)); // the far tower, behind
+      for (const x of [14, 16, 18]) c.set(x, 2, D(CS));
+      c.rect(11, 5, 16, 13, CS); // the near tower
+      c.col(11, 5, 13, L(CS));
+      for (const x of [11, 13, 15]) c.set(x, 4, CS);
+      c.set(19, 7, CS);
+      c.row(14, 9, 22, D(R));
+      c.col(17, 0, 1, WD);
+      c.rect(18, 0, 19, 1, C.blood); // the pennant, blowing our way
+      dots(c, u ? WARM : NI, [13, 7, 13, 10, 18, 5, 18, 10]);
+      water(c, 1, b - 3, 30, b, SEA, 3);
+      return () => {
+        dots(c, C.white, [8, b - 4, 15, b - 4, 24, b - 4]);
+        if (u) dots(c, R, [14, 44, 17, 47, 12, 50, 19, 45]);
+      };
+    },
   });
 
   O('surreal-burning-tuba', 'tuba on fire brass horn lying on the ground burning quietly flames from its bell surreal', {

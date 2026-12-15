@@ -208,6 +208,38 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 0, 9],
+    sw: 11,
+    s(c, u) {
+      /* turned: the big outlet now stands out to the left, one of the small ones faces us with its cap */
+      const b = c.h - 2;
+      c.rect(5, 2, 6, 2, C.iron);
+      c.rect(4, 3, 7, 4, HYD);
+      c.row(3, 5, 6, L(HYD));
+      c.rect(3, 5, 8, 5, D(HYD));
+      c.rect(4, 6, 7, b - 2, HYD);
+      c.col(4, 6, b - 2, L(HYD));
+      c.col(7, 6, b - 2, D(HYD));
+      c.rect(1, 7, 3, 10, HYD); // the big outlet, in profile
+      c.col(1, 7, 10, D(HYD));
+      c.row(7, 2, 3, L(HYD));
+      c.rect(5, 7, 6, 8, L(HYD)); // the small one, cap towards us
+      c.set(6, 8, HYD);
+      c.rect(3, b - 1, 8, b, D(HYD));
+      c.row(b - 1, 3, 8, HYD);
+      if (!u) {
+        c.set(5, 7, C.iron);
+        dots(c, C.iron, [5, 9, 6, 10, 6, 11]); // the chain of the cap
+      } else {
+        c.rect(5, 7, 6, 8, DARKIN); // the cap off: the water comes straight at us
+        c.rect(5, 9, 6, b - 2, WATER);
+        c.col(5, 9, b - 2, C.white);
+        c.rect(1, b, 10, b, WATER);
+        c.rect(3, b - 1, 8, b - 1, hex('#9ebcc2'));
+        dots(c, C.white, [4, b - 2, 7, b - 3, 2, b - 1, 9, b - 1]);
+        dots(c, C.iron, [7, 10, 7, 12]);
+      }
+    },
+    su: [0, 0, 0],
   });
   add('twenties-street-lamp-electric', 'street lamp electric lamp post cast iron glass lantern pavement night light', {
     w: 12, h: 62, solid: true,
@@ -488,6 +520,44 @@ module.exports = (kit, H) => {
         dots(c, C.ghost, [14, 26, 15, 28, 14, 29, 15, 24]);
       }
     },
+    sw: 16,
+    s(c, u) {
+      /* the telephone in profile: the mouthpiece looks left, the receiver hangs on our side of the stem */
+      const b = c.h - 2;
+      board(c, 2, 16, 13, 17, WAL);
+      c.rect(7, 18, 8, b - 4, WAL);
+      c.col(7, 18, b - 4, L(WAL));
+      c.rect(6, 21, 9, 22, WAL);
+      c.line(7, b - 4, 3, b, WAL);
+      c.line(8, b - 4, 12, b, WAL);
+      c.rect(7, b - 3, 8, b, WAL);
+      c.rect(6, 14, 9, 15, EB);
+      c.row(14, 6, 9, hex('#4a444c'));
+      c.col(7, 8, 13, hex('#4a444c'));
+      c.col(8, 8, 13, EB);
+      c.rect(6, 4, 8, 6, EB); // the mouthpiece, a little horn
+      c.rect(4, 3, 5, 7, EB);
+      c.col(4, 4, 6, hex('#6a6a72'));
+      c.set(7, 7, EB);
+      c.set(8, 7, EB);
+      c.rect(11, 14, 12, 15, C.paper); // the pad
+      c.set(12, 14, INK);
+      if (!u) {
+        c.rect(8, 8, 9, 13, EB); // receiver hung up, on the near side
+        c.col(8, 9, 12, hex('#4a444c'));
+        c.set(8, 8, NICK);
+        c.set(10, 14, hex('#6a5a4a'));
+        c.set(10, 15, hex('#6a5a4a'));
+      } else {
+        c.set(8, 8, NICK); // the hook up
+        c.set(9, 8, NICK);
+        c.line(9, 15, 11, 18, hex('#6a5a4a'));
+        c.line(11, 18, 10, 21, hex('#6a5a4a'));
+        c.rect(10, 22, 11, 27, EB); // the receiver dangles in front of the table's leg
+        c.col(10, 23, 26, hex('#4a444c'));
+        dots(c, C.ghost, [13, 26, 14, 28, 13, 29, 14, 24]);
+      }
+    },
   });
   add('twenties-gas-pump-visible-glass', 'gas pump petrol pump visible glass cylinder gasoline filling station globe red hand pump', {
     w: 16, h: 50, solid: true,
@@ -532,6 +602,47 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 0, 6],
+    sw: 16,
+    s(c, u) {
+      /* turned: the pump handle faces us down the middle, the hose hangs round the back and shows at the edge */
+      const b = c.h - 2;
+      c.oval(4, 1, 11, 8, u ? C.glow : ENAMEL); // the globe, no badge on this side
+      c.col(7, 2, 7, u ? C.white : hex('#b8b29c'));
+      c.set(5, 2, C.white);
+      c.rect(6, 9, 9, 9, NICK);
+      c.rect(4, 10, 11, 10, NICK);
+      c.rect(4, 11, 11, 21, hex('#9ebcc2'));
+      c.rect(4, u ? 19 : 13, 11, 21, hex('#b08a3a'));
+      c.row(u ? 19 : 13, 4, 11, hex('#d0aa5a'));
+      c.col(4, 11, 21, C.white);
+      for (let y = 12; y <= 20; y += 2) c.set(5, y, INK);
+      c.col(8, 11, 21, NICK);
+      c.rect(4, 22, 11, 22, NICK);
+      c.rect(5, 23, 10, b - 3, HYD);
+      c.col(5, 23, b - 3, L(HYD));
+      c.col(10, 23, b - 3, D(HYD));
+      c.rect(6, 36, 9, 42, D(HYD));
+      c.rect(3, b - 2, 12, b, mix(HYD, 0.6));
+      c.row(b - 2, 3, 12, D(HYD));
+      c.rect(7, 26, 8, 34, NICK); // the pump handle, towards us
+      c.col(7, 26, 34, C.white);
+      c.rect(7, 24, 8, 25, EB);
+      c.rect(6, 34, 9, 35, EB); // its pivot
+      c.col(11, 24, 30, EB); // the hose, behind
+      if (!u) {
+        c.col(12, 27, 35, EB);
+        c.set(11, 36, EB);
+        c.rect(11, 31, 12, 32, NICK);
+      } else {
+        c.col(12, 27, b - 3, EB);
+        c.line(12, b - 3, 14, b, EB);
+        c.rect(15, b, 16, b, NICK);
+        c.rect(16, b, 19, b, hex('#b08a3a'));
+        dots(c, hex('#d0aa5a'), [17, b, 18, b - 1]);
+        dots(c, C.glow, [2, 4, 13, 4, 3, 1, 12, 1]);
+      }
+    },
+    su: [0, 0, 5],
   });
   add('twenties-poster-column', 'poster column advertising pillar playbills notices round kiosk street missing person bill', {
     w: 18, h: 48, solid: true,

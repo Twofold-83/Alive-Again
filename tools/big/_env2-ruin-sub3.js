@@ -374,7 +374,7 @@ module.exports = (X) => {
   }
 
   T('suburban-garden-table-parasol', 'garden table with parasol striped umbrella patio chairs jug folded shut glass knocked over', {
-    w: 34, h: 44, solid: true, same: true,
+    w: 34, h: 44, solid: true,
     f(c, u) {
       const b = c.h - 2,
         GS = hex('#4f7a5a');
@@ -419,6 +419,54 @@ module.exports = (X) => {
       c.rect(10, 23, 13, 27, hex('#9ebcc2'));
       c.rect(10, 25, 13, 27, hex('#b08a4a'));
       c.set(14, 24, hex('#9ebcc2'));
+    },
+    sw: 34,
+    s(c, u) {
+      /* turned: one chair stands in front of the table with its back to us, the other is hidden behind */
+      const b = c.h - 2,
+        GS = hex('#4f7a5a');
+      c.rect(16, 4, 17, b, C.steel);
+      c.col(16, 4, b, L(C.steel));
+      if (u) {
+        c.poly([[14, 5], [19, 5], [18, 24], [15, 24]], GS);
+        for (const x of [15, 18]) c.col(x, 6, 23, C.white);
+        c.row(22, 14, 19, hex('#8a8a80'));
+        c.rect(16, 2, 17, 4, C.bone);
+      } else {
+        c.poly([[1, 10], [8, 4], [25, 4], [32, 10]], GS);
+        for (const [x0, x1, x2, x3] of [[8, 10, 13, 13], [20, 20, 23, 25], [28, 24, 25, 31]]) c.poly([[x0, 10], [x1, 4], [x2, 4], [x3, 10]], C.white);
+        c.row(4, 8, 25, L(GS));
+        for (let x = 3; x <= 31; x += 3) c.set(x, 11, C.white);
+        c.rect(16, 2, 17, 3, C.bone);
+      }
+      c.rect(6, 28, 27, 29, VINYL); // the table
+      c.row(28, 6, 27, L(VINYL));
+      for (const x of [8, 25]) c.col(x, 30, b, D(VINYL));
+      c.rect(22, 23, 25, 27, hex('#9ebcc2')); // the jug
+      c.rect(22, 25, 25, 27, hex('#b08a4a'));
+      c.set(21, 24, hex('#9ebcc2'));
+      if (!u) {
+        c.rect(8, 25, 9, 27, hex('#9ebcc2'));
+        c.set(8, 26, hex('#b08a4a'));
+        /* the near chair, from behind */
+        for (const x of [12, 20]) c.rect(x, 22, x + 1, b, VINYL);
+        c.rect(12, 22, 21, 23, VINYL);
+        c.row(22, 12, 21, L(VINYL));
+        for (const x of [15, 18]) c.col(x, 24, 31, D(VINYL));
+        c.rect(12, 32, 21, 33, VINYL);
+        c.row(33, 12, 21, D(VINYL));
+      } else {
+        c.rect(7, 27, 9, 27, hex('#9ebcc2')); // the glass over
+        c.row(27, 10, 12, hex('#b08a4a'));
+        drip(c, 11, 30, 4, hex('#b08a4a'));
+        /* the near chair on its back, its legs towards us */
+        c.rect(12, b - 1, 21, b, VINYL);
+        c.rect(12, b - 8, 21, b - 2, VINYL);
+        c.row(b - 8, 12, 21, L(VINYL));
+        c.rect(14, b - 6, 19, b - 3, D(VINYL));
+        for (const x of [12, 20]) c.rect(x, b - 7, x + 1, b - 6, L(VINYL));
+      }
+      c.rect(13, b, 20, b, C.iron);
     },
   });
 
@@ -706,7 +754,7 @@ module.exports = (X) => {
   });
 
   T('suburban-bird-feeder-pole', 'bird feeder on a pole seed table nuts sparrows garden emptied feathers', {
-    w: 18, h: 40, solid: true, same: true,
+    w: 18, h: 40, solid: true,
     f(c, u) {
       const b = c.h - 2;
       c.rect(8, 12, 9, b, C.woodLight);
@@ -731,6 +779,36 @@ module.exports = (X) => {
         c.set(9, 7, hex('#6a5a48'));
         c.set(5, 7, hex('#b8963a'));
         c.set(6, 6, hex('#6a5a48'));
+      }
+      grass(c, 5, 12, b, 3, LAWN, 2);
+    },
+    sw: 18,
+    s(c, u) {
+      /* turned: the nut feeder's arm points at us, so it hangs in front of the pole */
+      const b = c.h - 2;
+      c.rect(8, 12, 9, b, C.woodLight);
+      c.col(9, 12, b, C.wood);
+      c.rect(3, 10, 14, 11, C.woodLight);
+      c.row(11, 3, 14, C.wood);
+      c.poly([[2, 5], [8, 1], [9, 1], [15, 5]], hex('#5a4a3a'));
+      c.line(2, 5, 8, 1, hex('#73604c'));
+      c.row(5, 2, 15, hex('#73604c')); // the gable end of the little roof
+      for (const x of [4, 13]) c.col(x, 6, 9, C.wood);
+      c.col(8, 12, 13, C.steel);
+      if (u) {
+        mesh(c, 7, 14, 10, 20, C.steel);
+        dots(c, hex('#8a7a66'), [5, 9, 12, 14, 4, 17, 13, 23, 6, 27]);
+        dots(c, hex('#b8a47a'), [5, b, 7, b, 10, b, 12, b - 1, 13, b]);
+        c.rect(13, b - 1, 15, b, hex('#6a5a48'));
+        c.set(12, b, hex('#b8963a'));
+      } else {
+        c.rect(7, 15, 10, 20, hex('#8a6a40'));
+        mesh(c, 7, 14, 10, 20, C.steel);
+        c.row(9, 5, 12, hex('#b8a47a'));
+        c.rect(9, 7, 11, 8, hex('#6a5a48')); // the sparrow, turned too
+        c.set(8, 7, hex('#6a5a48'));
+        c.set(12, 7, hex('#b8963a'));
+        c.set(11, 6, hex('#6a5a48'));
       }
       grass(c, 5, 12, b, 3, LAWN, 2);
     },

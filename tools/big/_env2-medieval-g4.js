@@ -497,6 +497,26 @@ module.exports = (kit, H) => {
         dots(c, D(C.glow), [10, 8, 4, 9, 7, 13, 10, 11]);
       }
     },
+    sw: 11,
+    s(c, u) {
+      /* the hook comes towards us: the lantern hangs in front of its pole */
+      const b = c.h - 2;
+      c.rect(5, 2, 5, b, BARK);
+      c.set(5, 2, L(BARK));
+      c.rect(4, b, 7, b, C.earth);
+      c.set(6, b - 1, C.earth);
+      c.rect(4, 2, 6, 2, IRON); // the crook, end on
+      c.col(5, 3, 4, IRON);
+      c.rect(3, 6, 7, 12, IRON); // the lantern
+      c.rect(4, 5, 6, 5, IRON);
+      c.rect(4, 7, 6, 11, u ? C.glow : hex('#6a5c3c'));
+      c.col(5, 7, 11, u ? C.flameLight : hex('#5a4c30'));
+      c.set(3, 6, L(IRON));
+      if (u) {
+        c.set(5, 10, C.flame);
+        dots(c, D(C.glow), [8, 8, 2, 9, 5, 13, 8, 11]);
+      }
+    },
   });
   add('gothic-chalice-and-paten', 'chalice and paten gold cup communion wine wafer host altar vessel', {
     w: 16, h: 14,

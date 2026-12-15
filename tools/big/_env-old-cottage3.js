@@ -582,5 +582,29 @@ module.exports = (kit, H) => {
         dots(c, C.blood, [11, b - 1, 5, b - 1]);
       }
     },
+    sw: 11,
+    s(c, u) {
+      /* the pair from the toes: two blunt wooden noses, the dark mouth of each behind */
+      const b = c.h - 2,
+        w = hex('#8a6a44'),
+        clog = (x) => {
+          c.rect(x, b - 4, x + 2, b - 3, hex('#3a2c24')); // the heel and the mouth behind
+          c.row(b - 4, x, x + 2, hex('#5a4634'));
+          c.rect(x, b - 2, x + 2, b, w); // the nose
+          c.row(b - 2, x, x + 2, L(w));
+          c.set(x + 2, b, D(w));
+          c.set(x + 1, b - 1, L(w));
+        };
+      clog(1);
+      if (!u) clog(6);
+      else {
+        c.rect(5, b - 1, 8, b, w); // one kicked over: its sole to us
+        c.row(b - 1, 5, 8, L(w));
+        c.set(8, b, D(w));
+        c.set(5, b, hex('#3a2c24'));
+        dots(c, C.earth, [2, b, 7, b]);
+        dots(c, C.blood, [6, b - 1, 3, b - 1]);
+      }
+    },
   });
 };

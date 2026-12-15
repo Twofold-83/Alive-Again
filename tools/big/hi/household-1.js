@@ -218,6 +218,7 @@ module.exports = (kit) => {
         dots(c, '5,7 30,7', WH.l);
       },
       su: [36, 33],
+    });
   }
 
   return done();

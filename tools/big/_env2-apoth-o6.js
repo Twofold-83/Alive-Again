@@ -99,6 +99,34 @@ module.exports = (kit, H) => {
       }
     },
     us: [27, 9],
+    sw: 11,
+    s(c, u) {
+      /* from the lip: the open mouth full of coal, the body narrowing to its foot, the bail over the top */
+      const b = c.h - 2;
+      if (!u) {
+        c.poly([[1, b - 7], [9, b - 7], [7, b - 1], [3, b - 1]], BR);
+        c.line(1, b - 7, 3, b - 1, L(BR));
+        c.line(9, b - 7, 7, b - 1, D(BR));
+        c.row(b, 3, 7, D(BR));
+        c.oval(2, b - 8, 8, b - 5, hex('#1e1b24')); // the coal in the mouth
+        dots(c, hex('#4a4650'), [4, b - 7, 6, b - 6]);
+        c.row(b - 4, 2, 8, L(BR)); // the lip, turned down towards us
+        c.set(5, b - 2, D(BR));
+        c.col(6, b - 11, b - 8, IRONB); // the shovel stuck in, handle up
+        c.set(6, b - 11, PINE);
+        dots(c, IRONB, [1, b - 8, 1, b - 9, 2, b - 10, 3, b - 10, 8, b - 10, 9, b - 9, 9, b - 8]); // the bail
+      } else {
+        c.oval(1, b - 8, 9, b, BR); // kicked over towards us: we look into it
+        c.oval(2, b - 7, 8, b - 1, hex('#3a2a1a'));
+        c.row(b - 8, 3, 6, L(BR));
+        heap(c, 2, 9, b, 3, hex('#1e1b24'), 4);
+        dots(c, hex('#1e1b24'), [10, b, 1, b]);
+        dots(c, hex('#4a4650'), [5, b - 2, 7, b - 1]);
+        c.col(10, b - 1, b, IRONB); // the shovel, flung clear
+        c.set(10, b - 2, PINE);
+      }
+    },
+    sus: [12, 13],
   });
 
   add('oldtime-bed-warmer-copper', 'old time bed warmer warming pan copper long handle hot coals bedroom', {
@@ -248,6 +276,29 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 1, 0],
+    sw: 11,
+    s(c, u) {
+      /* from the heel: the iron a blunt block under its bow handle, the other one showing us its sole */
+      const b = c.h - 2;
+      c.row(b - 1, 1, 5, IRONB); // the trivet
+      c.set(1, b, IRONB);
+      c.set(5, b, IRONB);
+      c.rect(1, b - 4, 5, b - 2, u ? hex('#6a3a30') : IRONB);
+      c.row(b - 4, 1, 5, u ? C.flame : C.iron);
+      c.col(3, b - 6, b - 5, IRONB);
+      c.rect(2, b - 7, 4, b - 7, PINE);
+      if (!u) {
+        c.poly([[7, b], [9, b], [9, b - 2], [8, b - 4], [7, b - 2]], C.iron); // stood on its heel, the sole to us
+        c.set(8, b - 4, IRONB);
+        c.col(9, b - 2, b, IRONB);
+      } else {
+        wisp(c, 3, b - 8, 2, C.ghost);
+        c.set(1, b - 2, C.flame);
+        c.rect(7, b, 9, b, hex('#3a2a22')); // the scorch
+        c.poly([[7, b - 1], [9, b - 1], [8, b - 3]], hex('#5a4030'));
+      }
+    },
+    su: [0, 1, 0],
   });
 
   add('oldtime-chamberstick-candle', 'old time chamberstick candle holder brass snuffer bedtime light small', {
@@ -429,6 +480,31 @@ module.exports = (kit, H) => {
       }
       c.line(u ? 2 : 12, u ? b - 8 : b - 9, u ? 15 : 15, u ? b - 9 : b - 2, hex('#3a2a22')); // the cane
       c.set(u ? 1 : 12, u ? b - 8 : b - 10, GILT);
+    },
+    sw: 13,
+    s(c, u) {
+      /* turned: the gloves lie in front of the brim, the cane leans towards us */
+      const b = c.h - 2;
+      if (!u) {
+        c.rect(3, b - 8, 8, b - 1, EB);
+        c.row(b, 1, 10, EB);
+        c.col(3, b - 8, b - 1, hex('#4a4a55'));
+        c.row(b - 8, 3, 8, hex('#3a3440'));
+        c.row(b - 2, 3, 8, hex('#5a5a62'));
+        c.rect(4, b, 7, b, CHINA); // gloves, across the brim
+        c.set(5, b - 1, CHINA);
+        c.line(10, b - 9, 11, b, hex('#3a2a22')); // the cane, nearly upright
+        c.set(10, b - 10, GILT);
+      } else {
+        c.oval(1, b - 8, 10, b, EB); // over, its crown towards us: brim and flat top
+        c.oval(3, b - 6, 8, b - 2, hex('#3a3440'));
+        c.row(b - 6, 4, 7, hex('#5a5a62'));
+        c.row(b - 8, 4, 7, hex('#4a4a55'));
+        c.rect(9, b, 11, b, CHINA);
+        c.set(10, b, C.blood);
+        c.line(11, b - 4, 11, b - 1, hex('#3a2a22')); // the cane on the floor, end on
+        c.set(11, b - 5, GILT);
+      }
     },
   });
 };

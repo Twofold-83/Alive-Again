@@ -152,6 +152,34 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 0, 3],
+    sw: 8,
+    s(c, u) {
+      /* the row from its end: the little green one in front, the blue behind it, the tall amber one last */
+      const b = c.h - 2;
+      c.rect(3, b - 6, 5, b, AMBER);
+      c.col(3, b - 6, b, L(AMBER));
+      c.rect(4, b - 8, 4, b - 7, AMBER);
+      if (!u) c.set(4, b - 9, C.parchment);
+      else c.rect(3, b - 6, 5, b - 5, mix(AMBER, 0.55));
+      c.rect(1, b - 5, 3, b, COBALT);
+      c.col(1, b - 5, b, L(COBALT));
+      c.col(3, b - 5, b, D(COBALT));
+      c.rect(2, b - 7, 2, b - 6, COBALT);
+      c.set(2, b - 8, C.parchment);
+      c.set(2, b - 3, BONE);
+      if (!u) {
+        c.rect(4, b - 3, 5, b, GREEN);
+        c.set(4, b - 4, GREEN);
+        c.set(4, b - 5, C.parchment);
+        c.set(4, b - 3, L(GREEN));
+        c.set(5, b - 1, C.paper);
+      } else {
+        c.rect(4, b - 1, 5, b, mix(GREEN, 1.2)); // dropped, its foot towards us
+        c.set(4, b - 1, L(mix(GREEN, 1.2)));
+        c.set(6, b, C.parchment);
+      }
+    },
+    su: [0, 0, 0],
   });
 
   add('apoth-pill-boxes-stack', 'apothecary pill boxes stack round chip boxes labelled pills powders small', {
@@ -202,6 +230,34 @@ module.exports = (kit, H) => {
         c.set(14, b - 7, RED);
         c.rect(12, b - 1, 14, b, RED);
         wisp(c, 13, b - 6, 2, C.ghost);
+      }
+    },
+    sw: 12,
+    s(c, u) {
+      /* the beak comes towards us and down into the receiver, which stands in front of the lamp */
+      const b = c.h - 2;
+      c.row(b - 6, 2, 9, C.iron);
+      c.line(2, b - 5, 1, b, C.iron);
+      c.line(9, b - 5, 10, b, C.ironDark);
+      c.col(6, b - 5, b, C.ironDark); // the third leg, behind
+      c.oval(2, b - 13, 9, b - 7, C.glass);
+      c.set(4, b - 11, C.glassLight);
+      c.rect(3, b - 9, 8, b - 8, u ? RED : hex('#7a3a30'));
+      c.rect(2, b - 2, 5, b, BR); // the lamp
+      c.set(3, b - 3, EB);
+      if (u) {
+        flame(c, 3, b - 4, 3);
+        c.rect(3, b - 10, 8, b - 8, RED);
+        dots(c, hex('#c05a4a'), [4, b - 11, 7, b - 10]);
+      }
+      c.rect(6, b - 12, 7, b - 5, C.glass); // the beak, foreshortened
+      c.col(6, b - 12, b - 5, C.glassLight);
+      c.rect(6, b - 4, 8, b, C.glass); // the receiver
+      c.set(6, b - 4, C.glassLight);
+      if (u) {
+        c.set(7, b - 6, RED);
+        c.rect(6, b - 1, 8, b, RED);
+        wisp(c, 8, b - 6, 2, C.ghost);
       }
     },
   });
@@ -384,5 +440,26 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 0, 0],
+    sw: 9,
+    s(c, u) {
+      /* the scroll end on, a tight curl of parchment, the well and its quill behind it */
+      const b = c.h - 2;
+      c.rect(4, b - 2, 6, b, EB);
+      c.row(b - 3, 5, 5, EB);
+      c.line(5, b - 4, 6, b - 8, C.white);
+      if (!u) {
+        c.rect(1, b - 2, 3, b, C.parchment);
+        c.row(b - 2, 1, 3, L(C.parchment));
+        c.set(2, b - 1, mix(C.parchment, 0.5)); // the hollow of the roll
+        c.set(3, b, D(C.parchment));
+        c.set(1, b - 3, RED); // the ribbon's knot
+      } else {
+        c.line(1, b, 3, b - 7, C.parchment); // unrolled, leaning on the well: its edge to us
+        c.line(2, b, 4, b - 7, D(C.parchment));
+        c.set(1, b, RED);
+        dots(c, K, [7, b, 3, b]);
+      }
+    },
+    su: [0, 0, 0],
   });
 };

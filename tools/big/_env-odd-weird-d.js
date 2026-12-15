@@ -239,8 +239,38 @@ module.exports = (H) => {
         c.row(8, 5, 8, D(F));
       }
     },
-    null,
-    { round: true },
+    (c, u) => {
+      // turned a quarter: the hand seen from its edge, the thumb towards us
+      const POT = hex('#a0603a'),
+        F = C.flesh;
+      c.poly([[3, 17], [10, 17], [9, 22], [4, 22]], POT);
+      c.rect(2, 15, 11, 16, POT);
+      c.row(15, 2, 11, L(POT));
+      c.row(14, 3, 10, C.earth);
+      c.rect(6, 9, 7, 14, hex('#4f6b3c')); // the stalk
+      c.line(6, 13, 4, 12, C.leaf); // its two leaves, one before and one behind
+      c.line(7, 11, 9, 10, C.leaf);
+      if (u) {
+        c.rect(5, 3, 8, 8, F); // the fist from its edge: the knuckles in a row down it
+        c.col(5, 3, 8, L(F));
+        c.row(3, 5, 8, L(F));
+        for (const y of [5, 7]) c.row(y, 6, 8, D(F));
+        c.rect(6, 6, 7, 7, F); // the thumb across them
+        c.row(8, 5, 8, D(F));
+        c.rect(7, 8, 9, 10, C.navy); // the scrap of sleeve hangs down this side
+        c.set(8, 11, C.navy);
+      } else {
+        c.rect(6, 5, 7, 8, F); // the thin edge of the palm
+        c.col(6, 5, 8, L(F));
+        c.line(6, 4, 5, -2, F); // the fingers one behind the other, a little spread
+        c.line(7, 4, 7, -3, F);
+        c.line(7, 4, 9, -1, D(F));
+        c.line(5, 4, 4, 0, D(F));
+        c.line(7, 7, 9, 5, F); // the thumb sticks out at us
+        dots(c, C.bone, [5, -2, 7, -3, 9, -1, 4, 0, 9, 5]); // nails
+        c.row(8, 6, 7, D(F));
+      }
+    },
   );
 
   /* ---------- candles burning black ---------- */
@@ -269,8 +299,35 @@ module.exports = (H) => {
         } else c.set(x, t - 1, K);
       }
     },
-    null,
-    { round: true },
+    (c, u) => {
+      // turned a quarter: the three branches in a row behind one another, the near candle before the tall middle one
+      const P = C.steel;
+      if (u) c.oval(-1, -8, 14, 10, SHADOW), c.oval(2, -5, 11, 7, hex('#1b1630'));
+      c.rect(4, 18, 9, 19, P);
+      c.row(18, 4, 9, L(P));
+      c.rect(6, 10, 7, 17, P);
+      c.col(6, 10, 17, L(P));
+      c.rect(5, 13, 8, 13, P);
+      c.rect(4, 9, 9, 10, P); // the near branch end-on: its cup and drip pan
+      c.row(9, 4, 9, L(P));
+      c.row(8, 5, 8, P);
+      c.rect(6, 1, 7, 2, D(C.bone)); // the middle candle stands up behind
+      c.rect(5, 3, 8, 7, C.bone); // the near one, stout before it
+      c.col(5, 3, 7, L(C.bone));
+      c.col(8, 3, 7, D(C.bone));
+      c.set(4, 6, C.bone); // a run of wax
+      c.set(4, 7, C.bone);
+      if (u) {
+        c.rect(6, -2, 7, 0, VOID);
+        c.set(6, -3, VOID);
+        c.set(8, -1, C.plum);
+        c.rect(6, 1, 7, 2, VOID); // and the near flame, before the middle candle
+        c.set(5, 2, C.plum);
+      } else {
+        c.set(6, 0, K);
+        c.set(7, 2, K);
+      }
+    },
   );
 
   /* ---------- a rug with a lump under it ---------- */

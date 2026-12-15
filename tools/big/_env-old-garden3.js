@@ -487,6 +487,34 @@ module.exports = (kit, H) => {
         dots(c, hex('#3f2e26'), [8, b, 3, b - 3]);
       }
     },
+    sw: 13,
+    s(c, u) {
+      /* turned: the low stack stands before the tall one, the fallen pot shows its mouth */
+      const b = c.h - 2;
+      if (!u) {
+        pot(c, 5, 10, b - 4, b);
+        for (const y of [b - 6, b - 8, b - 10]) {
+          c.rect(5, y, 10, y + 1, TERRA);
+          c.row(y, 5, 10, L(TERRA));
+        }
+        pot(c, 1, 5, b - 3, b);
+        c.rect(1, b - 5, 5, b - 4, TERRA);
+        c.row(b - 5, 1, 5, L(TERRA));
+        c.rect(8, b - 2, 10, b, TERRA); // the one on its side, mouth to us
+        c.row(b - 2, 8, 10, L(TERRA));
+        c.set(9, b - 1, SOOT);
+        moss(c, [6, b, 2, b - 1]);
+      } else {
+        pot(c, 1, 5, b - 3, b);
+        c.rect(6, b - 3, 10, b, TERRA); // over towards us, and smashed
+        c.row(b - 3, 6, 10, L(TERRA));
+        c.rect(7, b - 2, 9, b - 1, SOOT);
+        c.clear(10, b - 3);
+        shards(c, 2, 11, b, TERRA, 4);
+        dots(c, K, [3, b - 5, 8, b - 5, 11, b - 2]);
+        dots(c, hex('#3f2e26'), [6, b, 4, b - 4]);
+      }
+    },
   });
   add('trug-basket-roses', 'trug basket garden basket secateurs gloves cut roses flowers', {
     w: 18, h: 12,

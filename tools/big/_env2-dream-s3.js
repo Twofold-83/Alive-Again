@@ -626,6 +626,31 @@ module.exports = (H, O) => {
       }
       return () => u && dots(c, MOON, [1, 4, 14, 5, 0, 8]);
     },
-    s: 'same',
+    sw: 16,
+    s(c, u) {
+      /* the same turned post, its one eye now looking off to the right */
+      const b = 44;
+      const prof = [3, 3, 4, 5, 5, 5, 4, 3, 2, 2, 3, 4, 5, 6, 6, 6, 5, 4, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 4, 5, 5, 4, 3, 2, 2, 3, 4, 5, 6, 6, 6, 6];
+      prof.forEach((r, i) => {
+        const y = 2 + i;
+        c.row(y, 8 - r, 7 + r, WP);
+        c.set(8 - r, y, L(WP));
+        c.set(7 + r, y, D(WP));
+        if (r > 3) c.set(6 + r, y, W);
+      });
+      for (const y of [10, 21, 27, 35]) c.row(y, 6, 9, W);
+      c.rect(1, b - 1, 14, b, W);
+      if (!u) {
+        c.row(6, 10, 12, NI); // the lid, shut, at the edge of the head
+        c.set(11, 7, NI);
+      } else {
+        c.rect(10, 5, 12, 7, C.white);
+        c.col(12, 5, 7, hex('#5a7a8c'));
+        c.set(12, 6, NI);
+        c.row(4, 10, 12, NI);
+        c.set(13, 6, hex('#5a7a8c')); // it bulges a little
+      }
+      return () => u && dots(c, MOON, [14, 3, 15, 8, 2, 5]);
+    },
   });
 };

@@ -563,6 +563,22 @@ module.exports = (kit, H) => {
       if (u) dots(c, C.bone, [2, 3, 10, 5, 11, 2, 1, 7]); // moths
       grass(c, [2, 10], b);
     },
+    sw: 13,
+    s(c, u) {
+      /* turned: the lamplighter's bar points at us, only its end and its iron strap to see */
+      const b = c.h - 2;
+      post(c, 5, 9, b, OAK, 3);
+      c.rect(4, b - 3, 8, b, OAK);
+      c.col(4, b - 3, b, L(OAK));
+      c.rect(5, 12, 7, 14, C.iron); // the strap round the post
+      c.set(6, 13, C.ironDark); // the bar, end on
+      c.row(12, 5, 7, L(C.iron));
+      c.rect(4, 8, 8, 8, C.iron);
+      lantern(c, 4, 1, u);
+      c.set(6, 0 + 1, C.iron);
+      if (u) dots(c, C.bone, [3, 2, 10, 6, 11, 3, 2, 8]);
+      grass(c, [3, 9], b);
+    },
   });
 
   /* ---------- the green ---------- */

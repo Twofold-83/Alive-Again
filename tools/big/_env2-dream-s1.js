@@ -548,7 +548,26 @@ module.exports = (H, O) => {
         dots(c, hex('#5a4638'), [35, 28, 36, 31]);
       }
     },
-    s: 'same',
+    sw: 46,
+    s(c, u) {
+      /* turned a quarter: the leaf comes towards us, and the bite is in the cheek that faces the room */
+      const b = 44;
+      apple(c, 2, 6, 43, b, APPLE);
+      c.rect(21, 1, 23, 8, WD);
+      c.poly([[19, 4], [24, 3], [26, 7], [22, 11], [18, 8]], P.GRASS); // the leaf, end on
+      c.line(22, 4, 22, 10, P.GRASSd);
+      c.oval(15, 7, 30, 10, D(APPLE));
+      c.poly([[19, 6], [24, 5], [25, 8], [22, 11], [19, 9]], P.GRASS);
+      c.line(22, 5, 22, 10, P.GRASSd);
+      dots(c, D(APPLE), [8, 26, 33, 16, 36, 32, 12, 14, 28, 40, 9, 36]);
+      if (u) {
+        c.oval(15, 19, 30, 34, hex('#d6cf9e'));
+        ring(c, 15, 19, 30, 34, D(APPLE));
+        c.oval(19, 24, 26, 30, hex('#c4bc88')); // the hollow of it
+        dots(c, hex('#b3a877'), [18, 23, 27, 25, 20, 31, 26, 31]);
+        dots(c, hex('#5a4638'), [22, 26, 23, 28]);
+      }
+    },
   });
 
   O('surreal-pipe-on-easel', 'painting of a pipe on an easel this is not a pipe canvas with a line of writing under it surreal', {
