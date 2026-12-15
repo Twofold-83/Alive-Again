@@ -221,7 +221,7 @@ module.exports = (kit) => {
     icon('peach', (c) => {
       const t = ov(14.5, 16.5, 11.5, 11),
         blush = ov(20, 21, 10, 9.5);
-      leaf(c, 15, 6, -0.5, 10, 5);
+      leaf(c, 15, 7, -0.4, 9, 5);
       form(c, t, (x, y) => (blush(x, y) ? PCR : PC));
       // the cleft
       for (let y = 6; y <= 22; y++) {
@@ -239,8 +239,8 @@ module.exports = (kit) => {
       // the crown
       const CR = T('#8fae5c', '#6c8c46', '#4f6b3c', '#38502f', '#263a26');
       const blade = (x0, x1, tx, ty, col, rib) => {
-        c.poly([[x0, 12], [x1, 12], [tx, ty]], col);
-        c.line((x0 + x1) / 2, 11, tx, ty + 1, rib);
+        c.poly([[x0, 14], [x1, 14], [tx, ty + 2]], col);
+        c.line((x0 + x1) / 2, 13, tx, ty + 3, rib);
       };
       blade(8, 12, 4, 5, CR.d, CR.dd);
       blade(17, 21, 25, 5, CR.dd, CR.d);
@@ -249,7 +249,7 @@ module.exports = (kit) => {
       blade(12, 17, 14, 0, CR.l, CR.m);
       blade(11, 14, 10, 6, CR.l, CR.hi);
       blade(15, 18, 19, 7, CR.m, CR.l);
-      const t = ov(14.5, 19.5, 8.4, 9);
+      const t = ov(14.5, 20, 8.4, 7.6);
       form(c, t, PI);
       each(c, (x, y) => {
         if (!t(x, y)) return;
@@ -406,7 +406,7 @@ module.exports = (kit) => {
     const GA = T('#e0eca0', '#aec45c', '#8aa844', '#628236', '#425c2c');
     icon('green-apple', (c) => {
       const t = (x, y) => any(ov(10.3, 16.5, 8.4, 10.6), ov(18.7, 16.5, 8.4, 10.6))(x, y) && !ov(14.5, 28.6, 3, 2)(x, y);
-      leaf(c, 16, 6, -0.45, 10, 5);
+      leaf(c, 16, 7, -0.35, 9, 5);
       form(c, t, GA);
       pores(c, t, GA, 5, 3, 19);
       dots(c, '13,8 14,8 15,8 16,8 14,9 15,9 13,7 16,7', GA.d); // the hollow
@@ -430,6 +430,333 @@ module.exports = (kit) => {
       c.rect(14, 5, 15, 9, LF.m);
       c.col(14, 5, 8, LF.l);
       c.row(5, 14, 16, LF.d);
+    });
+  }
+
+  /* ---------- vegetables ---------- */
+  {
+    const PO = T('#d8bc88', '#bc9c68', '#a08050', '#7a5e3c', '#54402c');
+    icon('potato', (c) => {
+      const t = any(rot(ov(12, 19, 10, 7.4), 12, 19, 0.2), ov(20, 17.5, 7.4, 7.2), ov(16, 19.5, 9, 8));
+      form(c, t, PO);
+      pores(c, t, PO, 5, 3, 23);
+      for (const [x, y] of [[8, 16], [14, 21], [20, 15], [22, 21], [10, 23], [16, 14]]) {
+        c.row(y, x, x + 1, PO.dd); // an eye
+        c.row(y - 1, x, x + 1, step(PO, c.get(x, y - 1), -1));
+        c.set(x + 2, y + 1, PO.d);
+      }
+      dots(c, '6,20 7,21 18,24 19,25 12,13 24,18', C.earth);
+      glint(c, 8, 13, PO.hi);
+    });
+
+    const ON = T('#f0c880', '#d8a04c', '#bc7e36', '#8e5a2a', '#623c22');
+    icon('onion', (c) => {
+      const t = (x, y) => ov(14.5, 17.5, 11, 8.6)(x, y) || (y >= 3 && y <= 12 && Math.abs(x - 14.5 - (y < 6 ? (6 - y) * 0.5 : 0)) <= 0.8 + Math.max(0, y - 5) * 0.75);
+      form(c, t, ON);
+      // the lines of the skin, pole to pole
+      for (const k of [-0.8, -0.42, 0, 0.42, 0.8])
+        for (let y = 6; y <= 25; y++) {
+          const v = (y - 17.5) / 8.9,
+            x = Math.round(14.5 + k * 11 * Math.sqrt(Math.max(0, 1 - v * v)) + (y < 10 ? k * (y - 10) * 0.2 : 0));
+          if (t(x, y) && (k !== 0 || y % 5)) c.set(x, y, step(ON, c.get(x, y), 1));
+        }
+      c.rect(7, 13, 8, 17, ON.hi);
+      c.rect(9, 12, 10, 12, ON.hi);
+      dots(c, '15,3 16,2 16,3', C.straw); // the dry tail
+      dots(c, '14,4 14,5', lite(C.straw));
+      // the roots
+      c.row(26, 12, 17, ON.dd);
+      dots(c, '11,27 13,27 15,27 16,27 18,27', C.parchment);
+    });
+
+    const BR = T('#86a850', '#5f8440', '#466a36', '#30502c', '#203822'),
+      BS = T('#d0dc94', '#aec068', '#8ea452', '#6c8440', '#4a6030');
+    icon('broccoli', (c) => {
+      // the stalk and its arms
+      c.poly([[11, 16], [18, 16], [18, 27], [11, 27]], BS.m);
+      c.poly([[5, 13], [8, 12], [13, 18], [11, 20]], BS.m);
+      c.poly([[24, 13], [21, 12], [16, 18], [18, 20]], BS.d);
+      c.rect(11, 17, 12, 27, BS.l);
+      c.rect(17, 18, 18, 27, BS.d);
+      c.col(14, 20, 26, BS.d);
+      c.row(27, 11, 18, BS.dd);
+      c.row(27, 12, 16, PITH);
+      const head = (cx, cy, r, b = 0) => {
+        const t = ov(cx, cy, r, r);
+        form(c, t, BR, b);
+        each(c, (x, y) => {
+          if (!t(x, y)) return;
+          const k = (x * 3 + y * 5) % 7;
+          if (k === 0) c.set(x, y, step(BR, c.get(x, y), -1));
+          else if (k === 4) c.set(x, y, step(BR, c.get(x, y), 1));
+        });
+      };
+      head(20.5, 12.5, 6, 0.25);
+      head(8, 12.5, 6);
+      head(14.5, 14.5, 5, 0.2);
+      head(17.5, 8, 5.6, 0.1);
+      head(11, 7.5, 5.6);
+      dots(c, '8,5 9,4 5,10 6,9 15,5', BR.hi);
+    });
+
+    const LT = T('#d4e69a', '#a8c868', '#82a84c', '#5c843c', '#3c602e');
+    icon('lettuce', (c) => {
+      const frill = [];
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        frill.push(ov(14.5 + Math.cos(a) * 10.2, 16 + Math.sin(a) * 9.2, 2.6, 2.6));
+      }
+      form(c, any(ov(14.5, 16, 10.6, 9.6), ...frill), LT, 0.3);
+      // leaf over leaf, each with a dark lip
+      const shell = (cx, cy, rx, ry, b) => {
+        form(c, ov(cx + 1, cy + 1, rx, ry), { l: LT.dd, m: LT.dd, d: LT.dd, dd: LT.dd });
+        form(c, ov(cx, cy, rx, ry), LT, b);
+      };
+      shell(12.5, 17, 9, 8.6, 0.15);
+      shell(16, 14.5, 7, 7, 0);
+      shell(13, 15, 4.4, 5.4, -0.15);
+      // the ribs
+      c.line(13, 12, 12, 19, LT.hi);
+      c.line(18, 10, 20, 17, LT.hi);
+      c.line(6, 15, 8, 23, LT.hi);
+      c.line(12, 19, 11, 21, PITH);
+      dots(c, '19,13 21,14 7,19 6,20 14,14 11,16', LT.hi);
+      c.rect(12, 26, 16, 27, PITH); // the cut stump
+      c.row(27, 12, 16, LT.d);
+    });
+
+    const CU = T('#8fb060', '#5f8844', '#446c38', '#2f502e', '#1f3824');
+    icon('cucumber', (c) => {
+      const pts = bez([5.5, 22.5, 3.6], [13, 17, 5.4], [23.5, 6.5, 3.8], 16);
+      tube(c, pts, CU);
+      each(c, (x, y) => {
+        const b = tubeAt(pts, x, y);
+        if (b.q > 1) return;
+        if (b.s > -0.62 && b.s < -0.42 && Math.floor(b.i) % 4 !== 3) c.set(x, y, CU.hi); // the pale stripe
+        else if ((x * 3 + y * 7) % 11 === 0 && b.q < 0.85) c.set(x, y, step(CU, c.get(x, y), 1)); // warts
+        if (b.i < 0.9) c.set(x, y, b.s < 0 ? BS.l : BS.m); // the pale flower end
+      });
+      dots(c, '25,3 26,3 25,4 24,4', LF.d); // the stalk
+      c.set(26, 2, LF.m);
+    });
+
+    const pepper = (slug, p, flip) =>
+      icon(slug, (c) => {
+        const m = (x) => (flip ? 29 - x : x);
+        const t = (x0, y) => {
+          const x = m(x0);
+          return any(ov(8.6, 17, 6.6, 10), ov(20.4, 16.6, 6.6, 9.6), ov(14.5, 18, 6.4, 10))(x, y) && !ov(11.3, 28.5, 1.5, 2)(x, y) && !ov(17.8, 28.5, 1.5, 2.4)(x, y);
+        };
+        form(c, t, p);
+        // the folds between the lobes
+        for (let y = 9; y <= 26; y++) {
+          const b = Math.sin(((y - 9) / 17) * Math.PI);
+          for (const x of [Math.round(11.2 - b * 1.2), Math.round(17.8 + b * 1.2)]) c.set(m(x), y, step(p, c.get(m(x), y), 1));
+        }
+        for (let y = 11; y <= 20; y++) c.set(m(Math.round(11.2 - Math.sin(((y - 9) / 17) * Math.PI) * 1.2) + 1), y, step(p, p.m, -1));
+        for (const [x, y, x1, y1] of [[4, 12, 5, 18], [6, 10, 7, 11], [13, 12, 13, 17], [20, 11, 20, 13]]) c.rect(Math.min(m(x), m(x1)), y, Math.max(m(x), m(x1)), y1, p.hi);
+        // the hollow and the stalk
+        c.rect(Math.min(m(11), m(18)), 8, Math.max(m(11), m(18)), 9, p.d);
+        c.rect(Math.min(m(12), m(17)), 9, Math.max(m(12), m(17)), 10, LF.d);
+        for (let y = 2; y <= 9; y++) {
+          const x = Math.round(14 + (9 - y) * 0.4);
+          c.set(m(x), y, flip ? LF.m : LF.l);
+          c.set(m(x + 1), y, flip ? LF.l : LF.m);
+          c.set(m(x + 2), y, flip ? LF.m : LF.d);
+        }
+        c.row(2, Math.min(m(16), m(19)), Math.max(m(16), m(19)), LF.hi);
+      });
+    pepper('bell-pepper', T('#f08a70', '#d04a3a', '#b3342c', '#882428', '#5c1a20'), false);
+    pepper('bell-pepper-yellow', T('#f8e890', '#e8c64c', '#d0a434', '#a07a2c', '#705426'), true);
+
+    const CH = T('#f0806a', '#d2443a', '#b02c2c', '#842026', '#58181e');
+    icon('chili', (c) => {
+      const pts = bez([21.5, 8, 4], [21, 20, 3.4], [4, 25.5, 0.7], 20);
+      tube(c, pts, CH);
+      each(c, (x, y) => {
+        const b = tubeAt(pts, x, y);
+        if (b.q <= 1 && b.s > -0.66 && b.s < -0.44 && b.i > 2 && b.i < 13) c.set(x, y, CH.hi);
+      });
+      tube(c, [[20.5, 6, 3.6], [22.5, 6.6, 3.6]], LF); // the cap
+      dots(c, '18,9 20,9 22,10 24,9 25,8', LF.d);
+      tube(c, bez([21.5, 5, 1.3], [21, 2.5, 1.2], [24.5, 2.6, 1.2], 8), { l: LF.l, m: LF.m, d: LF.d, dd: LF.d });
+    });
+
+    const EG = T('#b494cc', '#7a5494', '#56386e', '#3e2850', '#2a1c38');
+    icon('eggplant', (c) => {
+      const pts = bez([20.5, 8.5, 3.8], [15, 13, 6], [10, 20, 7.2], 14);
+      tube(c, pts, EG);
+      each(c, (x, y) => {
+        const b = tubeAt(pts, x, y);
+        if (b.q <= 1 && b.s > -0.7 && b.s < -0.5 && b.i > 3 && b.i < 12) c.set(x, y, EG.hi);
+      });
+      dots(c, '6,17 6,18 7,16', EG.hi);
+      // the green cap, its points and the stalk
+      tube(c, [[20.5, 7.5, 4], [21.5, 6.5, 4]], LF);
+      leaf(c, 20, 9, 2.2, 7, 3.4);
+      leaf(c, 21, 9, 1.5, 6, 3.2);
+      leaf(c, 18, 7, 2.9, 5, 3);
+      tube(c, bez([22.5, 5, 1.5], [24, 3.4, 1.4], [26, 3.2, 1.3], 8), { l: LF.l, m: LF.m, d: LF.d, dd: LF.d });
+    });
+
+    const PD = T('#c2dc80', '#94bc58', '#6e9c44', '#4e7a38', '#34582c'),
+      PA = T('#dcf0a0', '#b4d868', '#8cbc50', '#689840', '#487434');
+    icon('peas', (c) => {
+      const ax = bez([4, 15], [14.5, 27], [25, 15], 24);
+      const pod = ax.map(([x, y], i) => [x, y, 0.8 + Math.sin((i / 24) * Math.PI) ** 0.7 * 5]);
+      tube(c, pod, PD);
+      // the pod stands open: the dark inside, and the peas in a row
+      const slit = ax.map(([x, y], i) => [x, y - 1.8, Math.max(0.3, Math.sin((i / 24) * Math.PI) ** 0.6 * 3.5)]);
+      tube(c, slit, { l: PD.dd, m: PD.dd, d: PD.dd, dd: PD.dd });
+      for (const i of [4.5, 9.5, 14.5, 19.5]) {
+        const a = ax[Math.floor(i)],
+          b = ax[Math.ceil(i)],
+          x = (a[0] + b[0]) / 2,
+          y = (a[1] + b[1]) / 2 - 2,
+          r = i < 6 || i > 18 ? 2 : 2.5;
+        form(c, ov(x, y, r, r), { l: PA.hi, m: PA.l, d: PA.m, dd: PA.dd });
+        c.set(Math.round(x - 1), Math.round(y - 1), hex('#f0fac4'));
+      }
+      dots(c, '3,14 2,13 2,12 3,11', LF.m); // the stalk
+      dots(c, '26,14 27,13 27,11 26,10 25,11 27,12', LF.l); // a tendril
+    });
+
+    const GW = T('#f6f2e2', '#e4dcc8', '#c8beaa', '#9c9088', '#6e6468'),
+      GP = hex('#b090a8');
+    icon('garlic', (c) => {
+      const t = (x, y) => any(ov(8.6, 18.5, 6.4, 7.6), ov(20.4, 18.5, 6.4, 7.6), ov(14.5, 18, 7, 8.2))(x, y) || (y >= 3 && y <= 12 && Math.abs(x - 14.5) <= 1 + Math.max(0, y - 6) * 0.8);
+      form(c, t, GW);
+      // the cloves under the skin
+      for (const k of [-0.62, -0.22, 0.22, 0.62])
+        for (let y = 8; y <= 26; y++) {
+          const v = (y - 18) / 8.4,
+            x = Math.round(14.5 + k * 12 * Math.sqrt(Math.max(0, 1 - v * v)) ** 1.3 * (y < 12 ? 0.6 : 1));
+          if (t(x, y)) c.set(x, y, k < 0 && y % 4 === 0 ? GP : step(GW, c.get(x, y), 1));
+        }
+      dots(c, '6,17 6,18 6,19 13,15 13,16 13,17 21,16 21,17', GP);
+      c.rect(8, 15, 9, 17, GW.hi);
+      c.rect(13, 3, 16, 3, C.parchment); // the cut stalk
+      c.row(4, 13, 16, GW.d);
+      c.row(26, 11, 18, GW.dd);
+      dots(c, '10,27 12,27 13,27 15,27 17,27 19,27', C.straw); // roots
+    });
+
+    const RD = T('#f08aa0', '#d4506e', '#b23454', '#862642', '#5c1c32');
+    icon('radish', (c) => {
+      // leaves on their stalks
+      const LS = T('#d4e69a', '#a8c868', '#82a84c', '#5c843c', '#3c602e');
+      leaf(c, 13, 11, -2.15, 9, 6);
+      leaf(c, 16, 11, -0.95, 9, 6);
+      leaf(c, 14.5, 10, -Math.PI / 2 + 0.05, 8, 5.6);
+      c.line(14, 12, 10, 6, LS.l);
+      c.line(15, 12, 15, 4, LS.l);
+      c.line(16, 12, 20, 6, LS.m);
+      const t = ov(14.5, 17, 8, 6.4);
+      form(c, t, RD);
+      c.rect(9, 14, 10, 16, RD.hi);
+      c.rect(11, 13, 12, 13, RD.hi);
+      dots(c, '10,20 11,21 18,21 19,20', RD.d); // rings near the root
+      // the pale root
+      c.row(22, 12, 17, RD.l);
+      c.row(23, 13, 16, hex('#e8b4c0'));
+      c.row(24, 14, 16, PITH);
+      c.row(25, 14, 15, PITH);
+      c.set(16, 24, GW.m);
+      c.set(15, 26, PITH);
+      c.set(16, 27, GW.l);
+    });
+  }
+
+  /* ---------- on the table ---------- */
+  {
+    const WD = T('#b89468', '#9a7448', '#7c5a38', '#5a3f2a', '#3c2a1e'),
+      LT = T('#d4e69a', '#a8c868', '#82a84c', '#5c843c', '#3c602e'),
+      TO = T('#f29078', '#d2503c', '#b3342c', '#8a2426', '#5e1a20');
+    icon('salad-bowl', (c) => {
+      // the heap
+      const lump = (cx, cy, rx, ry, b) => {
+        form(c, ov(cx + 1, cy + 1, rx, ry), { l: LT.dd, m: LT.dd, d: LT.dd, dd: LT.dd });
+        form(c, ov(cx, cy, rx, ry), LT, b);
+      };
+      lump(8, 12, 5, 4.4, 0.2);
+      lump(21.5, 12, 5, 4.6, 0.4);
+      lump(14.5, 9.5, 6, 5, 0);
+      lump(11, 13, 3.6, 3, -0.2);
+      c.line(13, 6, 15, 11, LT.hi);
+      c.line(6, 10, 8, 13, LT.hi);
+      c.line(20, 9, 22, 13, LT.hi);
+      // a wedge of tomato, slices of cucumber, a ring of onion
+      c.poly([[16, 11], [21, 10], [22, 14], [16, 14]], TO.m);
+      c.row(10, 17, 21, TO.l);
+      c.rect(18, 12, 20, 13, TO.hi);
+      c.set(19, 13, PITH);
+      c.col(22, 11, 14, TO.d);
+      form(c, ov(6.5, 13.5, 3, 2.4), { l: PITH, m: hex('#cfe08a'), d: hex('#b4cc6c'), dd: LT.d });
+      dots(c, '4,13 5,12 6,11 7,11 8,12 9,13', LT.dd);
+      dots(c, '6,13 7,14', LT.m);
+      form(c, ov(13, 13.5, 2.6, 2), { l: PITH, m: hex('#cfe08a'), d: hex('#b4cc6c'), dd: LT.d });
+      dots(c, '11,12 12,11 13,11 14,11 15,12', LT.dd);
+      dots(c, '23,8 24,7 25,7 26,8 26,9 25,10', hex('#a888b8'));
+      c.set(9, 7, TO.m);
+      c.set(10, 7, TO.l);
+      c.set(10, 8, TO.d);
+      // the wooden bowl
+      const bowl = (x, y) => y >= 14 && ov(14.5, 14, 12.6, 12.4)(x, y) && y <= 25;
+      form(c, bowl, WD, -0.1);
+      c.row(14, 2, 27, WD.hi);
+      c.row(15, 2, 27, WD.l);
+      c.row(16, 3, 26, WD.d);
+      for (let y = 18; y <= 24; y += 3) each(c, (x, yy) => yy === y && bowl(x, yy) && (x * 3 + y) % 7 < 4 && c.set(x, yy, step(WD, c.get(x, yy), 1))); // the grain
+      c.rect(9, 26, 20, 27, WD.d);
+      c.row(26, 9, 14, WD.m);
+      c.row(27, 9, 20, WD.dd);
+      c.rect(5, 17, 6, 19, WD.hi);
+    });
+
+    const BU = T('#f0c88a', '#d8a05c', '#bc7e40', '#8e5a2e', '#623c22'),
+      PT = T('#8a5a40', '#6a4030', '#4e2e24', '#38201c', '#261616'),
+      CZ = T('#f8e08a', '#ecc050', '#d4a038', '#a87a2c', '#785624');
+    icon('burger', (c) => {
+      // the bun's lid
+      const top = (x, y) => y <= 12 && ov(14.5, 12.5, 12.4, 9.4)(x, y);
+      form(c, top, BU);
+      c.row(12, 3, 26, BU.d);
+      for (const [x, y] of [[8, 7], [12, 5], [17, 6], [21, 8], [14, 9], [6, 10], [19, 10], [10, 10]]) {
+        c.row(y, x, x + 1, hex('#f6ecc8')); // sesame
+        c.set(x + 1, y + 1, BU.d);
+      }
+      dots(c, '6,7 7,6 8,5', BU.hi);
+      // lettuce: a frilled edge
+      c.rect(2, 13, 27, 14, LT.m);
+      c.row(13, 2, 27, LT.l);
+      for (let x = 2; x <= 27; x++) if (x % 4 < 2) c.set(x, 15, x % 8 < 4 ? LT.m : LT.d);
+      dots(c, '4,13 9,13 15,13 22,13', LT.hi);
+      dots(c, '6,14 12,14 18,14 25,14', LT.d);
+      // tomato
+      c.rect(4, 15, 25, 16, TO.m);
+      c.row(15, 4, 12, TO.l);
+      for (let x = 2; x <= 27; x++) if (x % 4 < 2) c.set(x, 15, x % 8 < 4 ? LT.m : LT.d);
+      c.row(16, 18, 25, TO.d);
+      // cheese, melting over the meat
+      c.rect(2, 17, 27, 18, CZ.l);
+      c.row(17, 2, 27, CZ.hi);
+      c.row(18, 16, 27, CZ.m);
+      // the patty
+      c.rect(3, 19, 26, 22, PT.m);
+      c.row(19, 3, 26, PT.l);
+      c.row(22, 4, 25, PT.d);
+      c.clear(3, 22);
+      c.clear(26, 22);
+      for (let x = 4; x <= 25; x++) if ((x * 5) % 7 < 2) c.set(x, 20 + (x % 2), (x * 3) % 5 < 2 ? PT.hi : PT.dd);
+      c.poly([[6, 19], [11, 19], [8, 22]], CZ.l); // drips
+      c.col(8, 19, 22, CZ.hi);
+      c.poly([[19, 19], [24, 19], [22, 21]], CZ.m);
+      c.set(22, 19, CZ.l);
+      // the bun's base
+      const base = (x, y) => y >= 23 && y <= 27 && x >= 3 && x <= 26 && !(y === 27 && (x < 5 || x > 24)) && !(y === 26 && (x < 4 || x > 25));
+      each(c, (x, y) => base(x, y) && c.set(x, y, y === 23 ? BU.hi : y < 26 ? (x < 9 ? BU.l : x > 21 ? BU.d : BU.m) : x > 16 ? BU.dd : BU.d));
+      c.row(23, 14, 26, PITH);
+      c.row(23, 14, 26, BU.l);
     });
   }
 
