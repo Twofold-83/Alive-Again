@@ -388,9 +388,15 @@ const RETIRED = JSON.parse(fs.readFileSync(path.join(__dirname, 'big', 'retired.
     if (group.get(slug) !== group.get(keep)) throw new Error(`big/retired.json: ${slug} and ${keep} are not of the same group`);
   }
   for (const slug of Object.keys(RETIRED.noSide)) if (!group.has(slug)) throw new Error(`big/retired.json: ${slug} is not a sprite of the library`);
+  for (const slug of Object.keys(RETIRED.poor)) {
+    if (!group.has(slug)) throw new Error(`big/retired.json: ${slug} is not a sprite of the library`);
+    if (RETIRED.copies[slug]) throw new Error(`big/retired.json: ${slug} is both a copy and too poor`);
+  }
+  for (const keep of Object.values(RETIRED.copies))
+    if (RETIRED.poor[keep]) throw new Error(`big/retired.json: ${keep} stays for its copies, so it cannot be too poor`);
   for (const cat of index.categories)
     for (const it of cat.items) {
-      if (RETIRED.copies[it.slug]) it.gone = 1;
+      if (RETIRED.copies[it.slug] || RETIRED.poor[it.slug]) it.gone = 1;
       else delete it.gone;
     }
 }

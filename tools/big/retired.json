@@ -4,7 +4,8 @@
   "copies: a thing that is the same picture as another in other colours (or exactly the same picture) -> the thing that stays.",
   "Such a thing is no longer offered anywhere (no picker, search, shelf or list shows it: gone: 1 in public/px/index.json),",
   "but its pictures are still made, so an old story that uses it still shows it. To bring one back, delete its line.",
-  "noSide: a side picture that was wrong. It is not made, and the game shows the thing from the front when it is turned."
+  "noSide: a side picture that was wrong. It is not made, and the game shows the thing from the front when it is turned.",
+  "poor: a picture too poor to keep (looked at by eye) -> why. It goes the same way as a copy, with nothing in its place."
  ],
  "copies": {
   "ashtown-almond-dryer": "minetug-crew-dryer",
@@ -963,5 +964,6 @@
   "rowhouse-green-canvas-umbrella": "an open umbrella looks the same from every side; its side picture showed it folded shut",
   "rowhouse-red-velvet-umbrella": "an open umbrella looks the same from every side; its side picture showed it folded shut",
   "rowhouse-striped-regency-umbrella": "an open umbrella looks the same from every side; its side picture showed it folded shut"
- }
+ },
+ "poor": {}
 }
