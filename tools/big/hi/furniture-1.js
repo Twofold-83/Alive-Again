@@ -127,14 +127,44 @@ module.exports = (kit) => {
         lathe(c, x + 1.5, [[18, 2], [19, 2.5], [20, 1.5], [22, 1.5], [24, 2.5]], WD);
       }
     };
+    /* its short end: the top bulges, one button, the two legs of this end close together */
+    const end = (c) => {
+      c.rect(4, 4, 19, 14, PL.m);
+      c.rect(2, 7, 21, 13, PL.m);
+      c.rect(3, 5, 20, 13, PL.m);
+      c.row(4, 5, 18, PL.hi);
+      c.rect(4, 5, 15, 6, PL.l);
+      c.col(2, 7, 12, PL.l);
+      c.col(3, 5, 8, PL.l);
+      c.rect(19, 7, 21, 13, PL.d);
+      c.col(20, 5, 6, PL.d);
+      c.row(14, 3, 20, PL.dd);
+      c.row(13, 3, 20, PL.d);
+      c.rect(11, 8, 12, 9, PL.dd); // the one button of this end
+      c.set(11, 8, BR.l);
+      c.set(10, 9, PL.d);
+      c.set(13, 9, PL.d);
+      c.line(6, 7, 9, 9, PL.d); // the cloth drawn in to it
+      c.line(17, 7, 14, 9, PL.d);
+      c.rect(3, 15, 20, 17, WD.m);
+      c.row(16, 3, 20, WD.l);
+      for (let x = 4; x <= 19; x += 3) c.set(x, 15, BR.l);
+      c.row(17, 3, 20, WD.dd);
+      for (const x of [4, 16]) lathe(c, x + 1.5, [[18, 2], [19, 2.5], [20, 1.5], [22, 1.5], [24, 2.5]], WD);
+    };
     add('footstool', {
       res: 3,
       w: 36,
       h: 27,
       need: 'side used sideUsed',
       u: [27, 36],
+      sw: 24,
+      su: [27, 24],
       f(c, used) {
         used ? topple(c, 36, 27, 0, 0, stool) : stool(c);
+      },
+      s(c, used) {
+        used ? topple(c, 24, 27, 0, 0, end) : end(c);
       },
     });
   }
