@@ -145,7 +145,7 @@ module.exports = (kit) => {
     const pile = (c, w, oy, side) => {
       const b = c.h - 3;
       let y = b;
-      const rows = side ? [[2, w - 3, 5], [4, w - 4, 5], [3, w - 6, 6], [5, w - 4, 4], [6, w - 6, 5]] : [[2, w - 3, 5], [4, w - 5, 5], [3, w - 4, 6], [6, w - 5, 4], [7, w - 8, 5]];
+      const rows = side ? [[2, w - 3, 6], [4, w - 4, 6], [3, w - 6, 7], [5, w - 4, 6], [6, w - 6, 6]] : [[2, w - 3, 6], [4, w - 5, 6], [3, w - 4, 7], [6, w - 5, 6], [7, w - 8, 6]];
       rows.forEach(([x0, x1, h], i) => {
         const p = P(COVERS[i]),
           y0 = y - h + 1;
