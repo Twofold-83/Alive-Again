@@ -340,7 +340,8 @@ Weak fronts elsewhere (draw anew, in `tools/big/hi/scrub-1.js` and on):
 - [ ] manhole-cover-ladder (reads as a torpedo: the hole, the rim, the ladder going down)
 - [ ] pigeons-on-ledge (birds that stand apart from the ledge)
 - [ ] topiary-peacock (the tail fan, head and neck clipped in hedge)
-- [ ] fogharbor-seal-with-hands (reads as a dog: a seal's body, and the hands)
+- [ ] fogharbor-seal-with-hands (reads as a dog: a seal's body, and the hands; it is a finished picture of
+      `tools/big/beings/beings-1`, so it needs a new picture file there, not a drawing in code)
 - [ ] dream-eye-fish (four loose blobs: one fish shape with its eyes)
 - [ ] alley-wall-neon (a soft blurred haze unlike every other tile: crisp neon tubes, no readable words)
 - [ ] ouija-planchette (shows a lettered board: the heart-shaped pointer its title says)

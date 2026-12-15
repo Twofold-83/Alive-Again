@@ -534,7 +534,8 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   usual ones), Tinker together lays them on a "sharp" table, and stories and saves keep them as sharp
   (`tools/big/sharp/`, see its README; `res: 8` in `index.json`; `FINE` in `public/shared/limits.js`).
 - **Creatures of the haunted settings.** Fifty creatures for each of the ten haunted settings (500: a drowned
-  counselor, an ash walker, a pumpkin boy, a cryo sleeper woken …), drawn three pixels to one of a figure's. Each
+  counselor, an ash walker, a pumpkin boy, a cryo sleeper woken …; 13 that were another setting's creature in other
+  colours are taken out, so 487 are offered), drawn three pixels to one of a figure's. Each
   has five pictures: as it stands, turned, roused, roused and turned, and **fallen** (lying on the floor). Roused,
   a creature moves — its picture is a little animation (an animated PNG, so it plays wherever it is shown). They
   are found under their setting, first among its kinds ("Lakeside camp creatures"), under Beings, and by search.

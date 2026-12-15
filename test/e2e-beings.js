@@ -48,7 +48,12 @@ suite('E2E-BEINGS', 3185, async (t) => {
   assert(being && being.res === 3 && being.v.down && being.v.used, 'the drowned counselor is in the library: ' + JSON.stringify(being));
   assert(!being.b, 'it has no back of its own yet: it is shown mirrored');
 
-  /* ---- each setting has its fifty creatures, first among its kinds ---- */
+  /* ---- each setting has its fifty creatures, first among its kinds (less the colour copies taken out:
+   * tools/big/retired.json) ---- */
+  const live = await p.evaluate(async () => {
+    const idx = await (await fetch('/px/index.json')).json();
+    return Object.fromEntries(idx.categories.map((c) => [c.id, c.items.filter((i) => !i.gone).length]));
+  });
   await x.opt('Add something');
   await x.opt('Environment');
   let total = 0;
@@ -58,10 +63,10 @@ suite('E2E-BEINGS', 3185, async (t) => {
     assert.equal(await first.textContent(), `${name} creatures`, `the creatures of ${env} come first`);
     await p.click(`[data-kind=be-${env}]`);
     const n = await p.locator('#panel > .grid button').count();
-    assert.equal(n, 50, `${env} has ${n} creatures`);
+    assert(n === live[`be-${env}`] && n > 40 && n <= 50, `${env} has ${n} creatures`);
     total += n;
   }
-  assert.equal(total, 500, 'five hundred creatures');
+  assert(total > 450 && total <= 500, `five hundred creatures, less their colour copies: ${total}`);
   await p.click('[data-env=lakecamp]');
   await p.click('[data-kind=be-lakecamp]');
   await x.shot('beings-1-setting');

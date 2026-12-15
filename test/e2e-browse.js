@@ -18,7 +18,7 @@ suite('E2E-BROWSE', 3187, async (t) => {
 
   /* every thing is on one shelf of its type: the shelves add up to everything */
   const total = await num('.libcount');
-  assert(total > 8000, `the whole library: ${total}`);
+  assert(total > 7500, `the whole library: ${total}`);
   assert.equal(await num('[data-type=all] small'), total, 'Everything holds everything');
   let shelves = 0;
   for (const s of await p.locator('.libtree .libshelf[data-type]:not([data-type=all]) small').allTextContents()) shelves += Number(s);
@@ -42,8 +42,12 @@ suite('E2E-BROWSE', 3187, async (t) => {
       .filter((i) => !i.gone).length;
   });
   assert(harbour > 120 && harbour < 250, `the Fog harbour keeps its things but not their colour copies: ${harbour}`);
-  assert.equal(await num('.libn'), harbour, 'the Fog harbour: its things and its 50 creatures, the colour copies left out');
-  assert.match((await p.locator('.libchips').textContent()) || '', /Creatures 50/);
+  assert.equal(await num('.libn'), harbour, 'the Fog harbour: its things and its creatures, the colour copies left out');
+  const beings = await p.evaluate(async () => {
+    const idx = await (await fetch('/px/index.json')).json();
+    return idx.categories.find((c) => c.id === 'be-fogharbour').items.filter((i) => !i.gone).length;
+  });
+  assert.match((await p.locator('.libchips').textContent()) || '', new RegExp(`Creatures ${beings}(?!\\d)`));
   await p.click('.libchips [data-type=seating]');
   assert((await num('.libn')) >= 20, 'its seating');
 
