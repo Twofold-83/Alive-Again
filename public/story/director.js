@@ -130,6 +130,11 @@ export const guidedCtx = {
   },
   pen,
   map: () => showMap(),
+  /** A room kept on this device comes on the stage, its own drawings brought into this story first (as Save / Load does). */
+  putRoom: async (r) => {
+    await bringPictures(r.pics || []).catch((e) => toast(e.message));
+    return putOnStage(r.scene);
+  },
   /** Save / Load, on a tab: 'stage', 'rooms', 'cast', 'places', 'campaigns', 'games', 'files'. */
   saveLoad: (tab) => showSaveLoad(tab),
   /** The Campaign Overview, on a tab: 'map', 'title', 'hero', 'settings', 'ways', 'closeups'. */

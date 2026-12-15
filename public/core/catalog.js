@@ -236,7 +236,9 @@ export function assetLabel(asset, name) {
 export function pixelInfo(asset) {
   if (asset.startsWith('own:')) {
     const o = OWN.get(asset.slice(4));
-    return o ? { kind: o.kind || 'floor', solid: o.kind === 'wall', res: o.res || 1 } : {};
+    if (!o) return {};
+    const kind = o.kind || (o.slug && (PX.get(o.slug) || {}).kind) || 'floor'; // an altered library tile is what it was
+    return { kind, solid: kind === 'wall', res: o.res || 1 };
   }
   return (asset.startsWith('p:') && PX.get(asset.slice(2))) || {};
 }

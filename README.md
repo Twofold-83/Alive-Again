@@ -153,7 +153,10 @@ and press *Clear steps*.
 Everything is built on the stage itself; there is no separate building mode.
 
 - **Build this room** lays walls and floor for a theme and shape, and **Paint walls and floor** changes
-  single tiles of the 16 × 12 grid. A tile is either floor (the hero can walk on it) or wall.
+  single tiles of the 16 × 12 grid. A tile is either floor (the hero can walk on it) or wall. A library tile
+  altered in the sprite editor is offered in its place; picking it sends the drawing into the story first, so the
+  other player sees the room as it was painted. Rooms kept on this device come back from **Preset rooms** on both
+  screens, with their own drawings (as Save / Load's "Put on the stage" does).
 - Every story has a **campaign**: its scenes (the **map**) and the ways between them, its title screen, **the hero** a
   story starts with (how they look, their stats and items), its rules and settings (with the ones it locks in), its
   endings, variables, close-ups and cast set-ups. The campaign of the story that is open is kept by the server, with
@@ -839,7 +842,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, haunts, browse, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene, tinker, sharp, beings) on shared
+prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

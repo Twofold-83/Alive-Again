@@ -29,6 +29,7 @@ const ALL = [
   'tinker',
   'sharp',
   'beings',
+  'roomtiles',
   'library',
   'campaign',
   'overview',
