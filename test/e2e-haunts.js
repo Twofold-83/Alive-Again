@@ -1,4 +1,5 @@
-// The ten haunted settings, in a real browser: each with its ten kinds of twenty things, a thing found by its name,
+// The ten haunted settings, in a real browser: each with its ten kinds (of twenty things, less the colour copies taken
+// out of the library), a thing found by its name,
 // and a thing on the stage with its four pictures, drawn twice as fine as a doll pixel but as big as ever.
 const assert = require('assert');
 const { suite } = require('./lib');
@@ -16,7 +17,11 @@ suite('E2E-HAUNTS', 3181, async (t) => {
   await p.fill('input[type=search]', 'orange vinyl lounge sofa');
   assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), /^orange vinyl lounge sofa/i, 'a camp sofa by its name');
   for (let i = 0; i < 3 && (await p.locator('.gback').count()); i++) await p.click('.gback');
-  /* every setting: the same ten kinds, twenty things each */
+  /* every setting: the same ten kinds of twenty things, less the colour copies taken out (tools/big/retired.json) */
+  const live = await p.evaluate(async () => {
+    const idx = await (await fetch('/px/index.json')).json();
+    return Object.fromEntries(idx.categories.map((c) => [c.id, c.items.filter((i) => !i.gone).length]));
+  });
   await x.opt('Add something');
   await x.opt('Environment');
   let total = 0;
@@ -28,11 +33,11 @@ suite('E2E-HAUNTS', 3181, async (t) => {
     for (const kind of await p.locator('.envkinds button').evaluateAll((l) => l.map((b) => b.dataset.kind).filter((k) => !k.startsWith('be-')))) {
       await p.click(`[data-kind=${kind}]`);
       const n = await p.locator('#panel > .grid button').count();
-      assert.equal(n, 20, `${kind} holds ${n}`);
+      assert(n > 0 && n <= 20 && n === live[kind], `${kind} holds ${n} of ${live[kind]}`);
       total += n;
     }
   }
-  assert.equal(total, 2000, 'two thousand haunted things');
+  assert(total > 1000 && total < 2000, `the haunted things without their colour copies: ${total}`);
   /* a sofa on the stage: its four pictures, each twice as fine as the stage and shown at its size on the stage */
   await p.click('[data-env=lakecamp]');
   await p.click('[data-kind=lakecamp-seating]');
