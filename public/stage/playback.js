@@ -5,8 +5,20 @@ import { clone, h, taps } from '../core/dom.js';
 import { renderStage, burst, actionParts } from './render.js';
 import { sample } from './level.js';
 import { createTimeline } from './timeline.js';
-import { SPEAKER_LIFT, aboveFeet } from '../core/geom.js';
-import { LEAD_MS, CARD_MS, CARD_GAP_MS, TRAVEL_MS, LEVELUP_LINE_MS, levelupMs, AWARD_MS, DICE_MS } from '../shared/cut-timing.js'; // the server's clock allows for these
+import { SPEAKER_LIFT, aboveFeet, walkTurn } from '../core/geom.js';
+import {
+  LEAD_MS,
+  CARD_MS,
+  CARD_GAP_MS,
+  LETTER_IN_MS,
+  LETTER_CHAR_MS,
+  letterMs,
+  TRAVEL_MS,
+  LEVELUP_LINE_MS,
+  levelupMs,
+  AWARD_MS,
+  DICE_MS,
+} from '../shared/cut-timing.js'; // the server's clock allows for these
 const ENCOUNTER_MS = 1000; // a dramatic battle's opening swirl, before its card shows
 
 /** Where a thing stands, how big it is, how it is turned and mirrored. Nothing slides across the stage unless the Director
@@ -155,6 +167,32 @@ function cut(root, before, after, o, end) {
     });
     t += CARD_GAP_MS;
   }
+  if (after.letter) {
+    /* a letter: the page comes up, is written out letter by letter, stays to be read, and goes */
+    const L = after.letter,
+      n = L.text.length,
+      t0 = t,
+      keys = L.paper === 'typed' || L.paper === 'telegram';
+    at(t0, () => {
+      view.letter = { text: L.text, paper: L.paper, n: 0 };
+      if (o.sfx && !tl.skipping) o.sfx('swish');
+    });
+    tl.span(t0 + LETTER_IN_MS, t0 + LETTER_IN_MS + n * LETTER_CHAR_MS, (ms) => {
+      const k = Math.min(n, Math.floor((ms - t0 - LETTER_IN_MS) / LETTER_CHAR_MS));
+      if (!view.letter || k === view.letter.n) return false;
+      if (keys && o.sfx && k % 3 === 0 && /\S/.test(L.text[k - 1] || '')) o.sfx('type');
+      view.letter.n = k;
+      return true;
+    });
+    at(t0 + LETTER_IN_MS + n * LETTER_CHAR_MS, () => {
+      if (view.letter) view.letter.n = n;
+    });
+    t = t0 + letterMs(n);
+    at(t, () => {
+      view.letter = null;
+    });
+    t += CARD_GAP_MS;
+  }
   /* The rest is a few acts. A Director's step always plays: movement, lines, dice. A Player's turn plays speaking, walking
    * and acting in the order the Player did them (after.order). */
   let tM = t,
@@ -230,6 +268,7 @@ function cut(root, before, after, o, end) {
       for (const e of frame.entities) {
         e.walk = false;
         e.face = 0;
+        e.turn = '';
         if (e.tracked) {
           const f = fin.get(e.id);
           e.tracked = false;
@@ -336,7 +375,10 @@ function cut(root, before, after, o, end) {
         const e = byId.get(tr.id),
           p = e && e.tracked && sample(tr.pts, el - tM);
         if (p) {
-          if (Math.abs(p[0] - e.x) > 0.0008) e.face = Math.sign(p[0] - e.x);
+          const dx = p[0] - e.x,
+            dy = p[1] - e.y;
+          if (Math.abs(dx) > 0.0008) e.face = Math.sign(dx);
+          e.turn = walkTurn(dx, dy, e.turn); // walking away up the stage a being shows its back (see seen() in render.js)
           e.x = p[0];
           e.y = p[1];
         }

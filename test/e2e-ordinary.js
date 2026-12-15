@@ -17,9 +17,9 @@ suite('E2E-ORDINARY', 3146, async (t) => {
   /* the thing called so comes first: candles before walls with candle sconces, a key before the key rack and the
      telegraph key, a sword before the swordswoman */
   for (const [q, first] of [
-    ['candle', /^(?!.*wall).*candle/],
-    ['key', /^skeleton key/],
-    ['sword', /^(?!swordswoman).*sword/],
+    ['candle', /^(?!.*wall).*candle/i],
+    ['key', /^(?!.*(rack|telegraph)).*\bkey$/i],
+    ['sword', /^(?!swordswoman).*sword/i],
   ]) {
     await p.fill('input[type=search]', q);
     assert.match(await p.getAttribute('#panel .grid button >> nth=0', 'title'), first, `the first thing found for “${q}”`);

@@ -18,6 +18,7 @@ import { clone, h } from '../core/dom.js';
 import { renderStage, burst } from './render.js';
 import { isDoll, POSES } from '../core/dolls.js';
 import { spriteUrl } from '../core/picture.js';
+import { picturesOf } from '../core/catalog.js';
 import { eventTime, heroHealth, facing } from '../shared/battle.js';
 import { createTimeline } from './timeline.js';
 import { IMPACT_LIFT, THROW_FROM, THROW_TO, aboveFeet, headY, pct, posStyle } from '../core/geom.js';
@@ -315,7 +316,13 @@ export function playFight(root, before, events, o, done) {
             if (tl.skipping) return;
             const a = A(),
               b = B(),
-              el = h('img', { class: 'thrown', src: spriteUrl(o.code, ev.thrown), alt: '', style: posStyle(a.x, a.y - THROW_FROM) });
+              sharp = ((picturesOf(o.code, ev.thrown) || {}).res || 1) >= 8,
+              el = h('img', {
+                class: 'thrown' + (sharp ? ' sharp' : ''),
+                src: spriteUrl(o.code, ev.thrown),
+                alt: '',
+                style: posStyle(a.x, a.y - THROW_FROM),
+              });
             root.firstChild.append(el);
             requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(el.style, { left: pct(b.x), top: pct(b.y - THROW_TO) })));
             tl.later(330, () => el.remove());
@@ -342,11 +349,22 @@ export function playFight(root, before, events, o, done) {
       }
     } else if (ev.t === 'down') {
       const D = drama ? 700 : 0;
+      const b = A();
+      /* a creature drawn lying beaten falls down on the floor, lies there a moment and fades away */
+      const falls = !!b && !isDoll(b.asset) && !!((picturesOf(o.code, b.asset) || { pics: {} }).pics || {}).down;
       at(T, () => {
         const e = A();
         if (!e) return;
         say(ev.text);
         view.floats = [];
+        if (falls) {
+          Object.assign(e, { view: 'down', used: false, once: drama ? 'fallslow' : 'fall' });
+          delete e.hp; // no empty health bar over the fallen
+          delete e.turn; // lying as drawn, whichever way it faced
+          if (drama) shoot(1.7, e);
+          sfx('fall');
+          return;
+        }
         e.hp = 0;
         if (!drama) {
           e.once = 'die';
@@ -359,7 +377,7 @@ export function playFight(root, before, events, o, done) {
       if (drama)
         at(T + 450, () => {
           const e = A();
-          if (e) e.once = 'shatter';
+          if (e && !falls) e.once = 'shatter';
           sfx('defeat');
         });
       if (drama) at(T + 1250, () => shoot());

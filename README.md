@@ -95,12 +95,12 @@ choice → narrower choices.
 
 | Choice | What it does |
 | --- | --- |
-| Add something | The library by **Environment** (hospital, school, attic, street … and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
+| Add something | **Browse everything**: the whole picture library on one screen (below). Or the library by **Environment** (hospital, school, attic, street …, ten haunted settings of 200 things each, and **Ordinary**, a thousand everyday things in eleven kinds), **Objects** and **Beings**, level pieces, effects, a search by name, your own drawings and uploads. The list stays open while you place things. |
 | Someone speaks | A line for any character. |
 | Move or animate | Pose a character (head, arms, legs, a feeling), glide, record a path (up to 10 seconds per step), walk to the hero, enter from outside the screen, jump, tremble. Different things move together; one thing's moves follow each other. |
 | Narrate | One narration per step. |
 | Moment and sound | Shake, flash, confetti; sound effects in five groups — click one to hear it. |
-| Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
+| Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, **a letter** (a page written out over the stage letter by letter: a letter, a note, parchment, a telegram, a typewritten sheet, a diary page), an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
 | Draw on the stage | Freehand lines that draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
 | Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, or pick a tile from the floor to paint with. |
 | Save / Load | Every save and every load: this stage and its variations, rooms, cast set-ups, places, campaigns, games, files — see below. |
@@ -113,7 +113,7 @@ choice → narrower choices.
 | Camera | Zoom 1.5×, 2× or 3× onto a thing or a corner; the camera moves there when the step plays, and eases back to the whole stage when the turn has played. |
 | Battle | Pick the enemies and one of six difficulties; the fight then belongs to the Player (see below). |
 | Tell Claude | Describe the step in words; Claude stages it (needs `ANTHROPIC_API_KEY` and `npm install`; see `server/director-ai.js`). |
-| Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them. |
+| Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them; tinker pictures together into new objects. |
 | Story settings | Layers, how the Player plays, the line on top, the Player's controls (adventures), turn time, invite link, end the story (on one of the campaign's endings, if it has any). Locked settings show greyed. |
 
 **A thing on the stage.** Clicking anything opens its tools; dragging moves it. Every thing has:
@@ -138,6 +138,15 @@ choice → narrower choices.
 
 The **shelf** under the stage is the Director's alone: the cast from the character maker and anything put
 aside with "Keep for later" wait there, and come back exactly as they were prepared.
+
+**Cut scenes.** A turn is a chain of steps, and a chain can be kept. *+ Cut scene* on the shelf keeps the steps of
+the turn as they stand — a series of letters being written, a storm rolling in, two people arguing — under a name,
+with every picture of its own it uses. It waits on the shelf as a reel: press it in any later turn, of this story or
+another, and choose *Play, then back here* (its steps play, then the stage is as it was) or *Play and stay there*
+(the stage stays as its last step left it). What was being made in the turn becomes a step before it. A cut scene
+brings how the place looks, who is there and what happens; it never touches the hero's sheet, the map or what the
+Player was asked, and its hero is the story's hero. To prepare one without playing it, make its steps, keep them,
+and press *Clear steps*.
 
 ### Rooms, the map and campaigns
 
@@ -321,6 +330,13 @@ be sure). What older versions kept on the device was brought into the library on
   site data" deletes the library; restoring the file brings it all back. A restore only adds what is missing — nothing
   on the device is deleted or replaced — and the seat in the stories comes back only on a browser that is in no story
   yet (one that was cleared). The box says how many things the device keeps and when the last backup was made.
+  **A copy on the server** is the safer way still: "Keep a copy on the server" gives a recovery code
+  (XXXX-XXXX-XXXX-XXXX), and from then on every change the device keeps is copied to the game's server a moment
+  later (the lists as one piece, each picture once — `server/safe.js`, kept in `DATA_DIR/safe` under a hash of the
+  code). On any browser, "Bring back with a code" restores everything, the seat in the open stories included, and
+  goes on copying. An emptied browser never empties the copy; once a day the lists that are replaced are put aside
+  (five days stay) and an earlier copy can be brought back; "Stop keeping a copy" deletes it from the server. The
+  code is the only key — there are no accounts — so whoever has it has the library.
 
 ### How the Player plays
 
@@ -351,6 +367,18 @@ The Director chooses one of three modes under Story settings, and can change it 
   The classic styles take the underlined letter of a verb as a key, and I for the bag. Every style does the same
   actions the same way (one walk and one action a turn), on a phone too. It is part of the story's settings, so a
   saved game keeps it.
+- **The Player's whole screen is the Director's to shape.** On the same page: **the letters** (eight typefaces,
+  all bundled — the terminal one the game is written in, an arcade one, blocks, soft pixels, a typewriter, an old
+  book, a machine, blackletter) and **their size** (five, from tiny to huge); **the stage** (full, or a smaller
+  share of its room) and a **frame** around it (a thin line, a heavy one, gilt); the **tools on the left or the
+  right**, narrow, normal or wide; the **shape of the bar's buttons** (keys, rounded, flat); **colours of the
+  Director's own** — three of them, the rest is mixed from those — and a switch that puts the bar's colours **over
+  the whole screen**: the tools, the sheet, the inventory. **The inventory** can be called something else
+  ("Pockets"), hold fewer things, show bigger or smaller tiles, names under them, and leave out the hands, the
+  stats, the large hero or its button with the tools. And **the actions**: every one can be given another picture,
+  and the Director can add **actions of their own** — any word ("Sing to", "Climb") with a picture and a folder —
+  which the Player aims like any other and which a clickable thing can answer to. All of it is the Player's alone:
+  the Director's own screen stays as it is, and a story that never touches these looks as it always did.
 - **Clickable things** show the actions the Director offers on them. The hero has to stand close (about a tile
   and a half; the Director can let a thing answer from anywhere) — otherwise "It's too far away." If the
   Director prepared a reaction, the Player sees it at once, as often as they like: it is not the turn's action.
@@ -401,7 +429,8 @@ The Director chooses one of three modes under Story settings, and can change it 
   to basically impossible); the difficulty decides every number, and an estimate says what to expect. From then
   on the Player is locked into the fight — Attack, Defend, Item, Escape — and each round is *played* on both
   screens, blow by blow: the attacker winds up and darts in, the blow lands with a burst, the number flies up and
-  the health bar drains at that moment, the beaten fall, and only after the last blow comes "Victory!". Nothing
+  the health bar drains at that moment, the beaten fall (a creature drawn lying down drops onto the floor and lies
+  there a moment before it fades), and only after the last blow comes "Victory!". Nothing
   is shown before it has happened on the stage. A thing in the fight is called the same on its health bar, in
   every list and in the lines — its own name as written, else what it looks like ("the ghoul") — and enemies that
   look alike are numbered from left to right as they stand ("Ghoul 1", "Ghoul 2"; the Battle screen shows each
@@ -469,7 +498,9 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   and its horrors (furniture, doors, kitchen, bathroom, attic, yard, graveyard, the occult, mad science,
   old machines, small finds, apparitions, and 233 ready-made people in the look of the paper dolls).
   Older 16 x 16 icons that do not belong in a house are no longer offered; their files remain for old
-  stories, the menus' own icons and the Dungeon mode.
+  stories, the menus' own icons and the Dungeon mode. The ten haunted settings are drawn twice as fine — 2 x 2
+  picture pixels to a doll pixel — and shown at the same size (a picture is sized by its `w` in `index.json`, not
+  by its pixels; see "The haunted settings" below).
 - **Everything is built on the stage.** There is no separate Build scene: "Build this room" lays walls and floor
   in one press, paints tiles by hand on the stage, and saves rooms for every story. Any thing can be made solid
   and has a base point (`baseOf` in `public/shared/scene-model.js`): a strip of floor that decides what it is
@@ -477,15 +508,62 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
 - **Four pictures per thing.** Front and side, and each of them after someone used the thing (an open fridge,
   an unmade bed, a lit lamp) — all drawn by hand next to the sprite itself (`views` in `tools/big/*.js`, see
   `tools/make-big.js`; `--dump=<slug>` prints a sprite as text). A View row on each thing switches between them.
+- **Plain names.** Every one of the 7,389 library things has a short, plain title — "Tall chair", "Red dining
+  chair", "Treasure chest", "Round green fridge" — shown wherever a thing is named and found first by the search;
+  the longer descriptions stay as search words only. The titles are `tools/titles/part-*.json` (`{ slug: title }`,
+  at most four words and 26 letters; `node tools/titles/check.js` checks them, `veto.js` holds the everyday words
+  that must not be paraphrased), built into `index.json` as `t` by `make-big`. Slugs never change, so saves keep
+  working.
+- **North and south.** Everything can also be turned to look north, away from us: **Back** in the same View row,
+  for every thing, being and paper doll, used or roused too. People show the back of their head (hair down to the
+  nape or the shoulders, a hood, a helmet, a cape over the back), other beings lose their eyes and teeth, a
+  television or a wardrobe shows a bare back panel, and a thing that looks the same from behind is its front
+  mirrored (`tools/big/_back.js`; a drawing may bring a hand-drawn `views.back`). A being that walks away up the
+  stage shows its back on the way and faces us again when it arrives; walking down it shows its front even if it
+  was left looking north (`walkTurn` in `public/core/geom.js`, `seen` in `public/stage/render.js`).
+- **Finer than the stage.** Small things are drawn on two to four times as many pixels as they take up on the
+  stage (`res` in `tools/make-big.js`; the batches are `tools/big/hi/*.js`), so a mug the size of a hand has a rim,
+  a handle and a chip — on the stage at a glance, and enlarged in the inventory and in close-ups.
+- **Sharp pictures.** The 708 smallest things (a mug, a ring, a pocket watch, a kettle, a teddy) are painted at eight
+  pixels to one of a figure's, with every picture they had: turned, used, both, and a back made from the sharp front.
+  They stand exactly as large as before; the screen scales them smoothly rather than pixel by pixel, since they are
+  mostly shown smaller than painted. The sprite editor draws on them at that fineness (with an 8 x 8 brush besides the
+  usual ones), Tinker together lays them on a "sharp" table, and stories and saves keep them as sharp
+  (`tools/big/sharp/`, see its README; `res: 8` in `index.json`; `FINE` in `public/shared/limits.js`).
+- **Creatures of the haunted settings.** Fifty creatures for each of the ten haunted settings (500: a drowned
+  counselor, an ash walker, a pumpkin boy, a cryo sleeper woken …), drawn three pixels to one of a figure's. Each
+  has five pictures: as it stands, turned, roused, roused and turned, and **fallen** (lying on the floor). Roused,
+  a creature moves — its picture is a little animation (an animated PNG, so it plays wherever it is shown). They
+  are found under their setting, first among its kinds ("Lakeside camp creatures"), under Beings, and by search.
+  The Director lays one down with the "Fallen" view; beaten in a fight, it falls down instead of breaking up. The
+  sprite editor has a "Fallen" tab for a thing that has that picture. They have no backs of their own yet: turned
+  away they show their front mirrored (`docs/ART-QUEUE.md` §8). `tools/big/beings/`, see its README; `down` in
+  `index.json`'s `v`.
 - **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
-  other player sees them. The character maker has mutations: more heads, arms and legs.
+  other player sees them. The character maker has mutations: more heads, arms and legs. A finely drawn thing stays
+  as fine in the editor: its copy has every pixel of it and stands as large on the stage as the original.
+- **Tinker together.** A table to put pictures together into a new object ("Tinker together" under Sprite editor;
+  "Tinker with it" on anything on the stage; "Tinker" beside each of My objects). Any thing of the library (found by a
+  word), any object of your own and any picture of the story is a piece: drag it where it should lie, make it larger
+  or smaller, stretch it wider or taller, turn it (freely, or by quarter turns), lean it, flip it either way, colour
+  it (light and shade stay), make it lighter or darker, make it see-through, cut it away from any side, copy it, lay
+  its mirrored twin on the other side (the second wing), put it over or under the others, take it off. Every change
+  can be taken back (Undo, Ctrl+Z); the arrow keys nudge the chosen piece. The table is six tiles each way; "Drawn
+  coarse / fine / finer / finest / sharp" sets how many pixels the new object has to one pixel of a figure (1 to 4,
+  or 8), so a
+  shrunken or turned piece keeps its shape. Saved, the lot is one object under My objects — as large on the stage as
+  it lay on the table, however fine — and the object remembers how it was put together: opened again, every piece
+  lies where it was left. The sprite editor can draw on it afterwards (`public/build/tinker.js`; a picture of one's
+  own says how fine it is with `res`, which the server, saves and campaigns carry).
 - **Environments.** Things, beings and rooms are grouped by setting (`public/shared/environments.js`): Victorian,
   Modern home, Apartment complex, Child's room, Attic, Basement, Toilet, Cottage, Garden, School, Hospital,
   Electronics, Street, Urban, Horror, Graveyard, Dream world, Weird, Castle and dungeon, Wild places, Apocalypse,
-  Suburban, Village, Rural, Medieval, Gothic, Apothecary, Old time, 1920's, Hell, Nightmare, Surreal. "Add
-  something" offers Environment, Objects and Beings; every setting has rooms of its own (81 room themes).
+  Suburban, Village, Rural, Medieval, Gothic, Apothecary, Old time, 1920's, Hell, Nightmare, Surreal, and the ten
+  haunted settings (Lakeside camp, Ash town, Cul-de-sac dream, Fog rowhouse, Backroad farmhouse, October 31st,
+  Arctic outpost, Backwoods cabin, Mining tug, Fog harbour). "Add something" offers Environment, Objects and
+  Beings; every setting has rooms of its own (81 room themes).
 - **Large things.** Each of the newer settings has things three tiles wide and two high — cars, trucks, wagons, a
   streetcar, a tank, a stagecoach, a pipe organ — with their four pictures like everything else. The sprite editor
   makes objects of that size too.
@@ -534,7 +612,8 @@ and for the Player as "Make my character"). A person is put together from a
 head, a torso, arms and legs — 1,504 parts in a muted old-home-computer palette (570 heads
 from tired faces to plague doctors and drowned girls, 417 torsos, 255 arms, 262 legs), made by
 `tools/make-dolls.js`. The first 500 are combinations of a few shapes; the other 1,004 are drawn one by one in
-`tools/dolls/*.js` for the settings of the game.
+`tools/dolls/*.js` for the settings of the game. Every head and torso also has its back (`doll/b-<id>.png`, made
+from the front by `make-dolls`): a figure turned to look north shows them (`turnDoll` in `public/core/dolls.js`).
 
 - **By setting.** Every one of the 32 settings has heads, torsos, arms and legs that belong together — a nurse,
   a knight, a flapper, a demon, a survivor in a gas mask. A drop-down in the character maker shows the parts of
@@ -691,6 +770,7 @@ public/                   the browser
     view.js, sheet.js, player.js   the tool column; the sheet; the Player's controls
     actionbar*.js         the Player's action bar in the style the Director chose: the bar, its parts, the verb coin
                           and context menu, typed commands
+    look.js               the Player's screen as the Director made it: letters, sizes, frame, colours (css/look.css)
     input.js, walk.js, tracks.js   mouse, touch and keys; walking and acting; recorded moves
     hold.js               how a tied thing sits on what carries it: dragged, clicked, ways of holding, nudges
     dice.js, battle-ui.js, inventory.js, closeup-ui.js   skill check, battle panels, inventory, close-ups
@@ -704,7 +784,7 @@ public/                   the browser
                           load — this stage, rooms, cast, places, campaigns, games, files), overview.js (the Campaign Overview: title,
                           hero, settings and locks, ways between scenes, endings, variables, close-ups) with map.js as its Map tab (scenes,
                           campaigns, ready-made places in scenarios.js), dollmaker.js (characters), spriteed.js (all
-                          four pictures of a thing)
+                          four pictures of a thing), tinker.js (Tinker together: pictures put together into a new object)
   dungeon/                Dungeon mode: screen.js and its parts (see Dungeon mode)
   shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters),
                           invite.js, modes.js (story or Dungeon mode)
@@ -712,7 +792,8 @@ public/                   the browser
                           phone.css holds every phone rule
   px/, doll/, packs/      the pixel-art library, the doll parts, art that replaces built-in pictures
 test/                     see Tests
-tools/                    make-big.js + big/ (the library, drawn in code), make-dolls.js, make-sprites.js
+tools/                    make-big.js + big/ (the library, drawn in code; big/sharp: 708 sharp pictures;
+                          big/beings: 500 creatures, finished pictures), make-dolls.js, make-sprites.js
 ```
 
 How the pieces fit:
@@ -749,7 +830,7 @@ How the pieces fit:
 ## Tests
 
 ```bash
-npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, campaigns, battle maths
+npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, types and titles, campaigns, battle maths
 npm run test:e2e         # all browser suites (needs playwright); --jobs 2 runs two at a time
 node test/run-e2e.js steps sets      # some of them
 npm run shots            # screenshots of key screens; --against <dir> compares them pixel by pixel
@@ -757,7 +838,8 @@ npm run sim              # many turns played back, checking playback timing
 ```
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
-prep, sets, closeup, ordinary, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue) on shared
+prep, sets, closeup, ordinary, haunts, browse, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
+prepsync, backup, turn, look, cutscene, tinker, sharp, beings) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 
@@ -790,6 +872,58 @@ picture shows, where it fits — checked by `node tools/check-ordinary.js`) and 
 small and living things as pixel art written in text, boxy things from shapes; `FABLE.md` is the brief).
 `node tools/sheet-ordinary.js <files> <out.png>` makes a contact sheet of work in progress, `node tools/make-big.js`
 builds the PNGs, and `node tools/big/ordinary/fits.js` writes where each thing belongs.
+
+## The picture library browser
+
+"Add something" → **Browse everything** opens the whole library — about 9,000 things, beings, floors and effects —
+on one screen (`public/story/browser.js`):
+
+- **By type**: every thing is on one shelf of what it is — People, Creatures, Animals; Seating, Beds, Tables and
+  desks, Cupboards and shelves; Kitchen, Bathroom, Lights and heaters, Decorations, Machines; Tools, Boxes and
+  clutter, Books and papers, Food, Clothes, Toys, Science, Occult; Doors, Walls, Garden and street, Graves, Plants,
+  Floors; Effects and Signs — in six groups, each with how many it holds (`public/shared/types.js` works it out from
+  the thing's title, words and category, so a new drawing finds its shelf by itself).
+- **By place**: the 43 settings, each with its things and creatures counted by type; "In: a setting" narrows a type
+  to one setting (the seating of the Fog harbour).
+- **Search** over every word of every thing; the shelves then count where the matches are.
+- **Pictures**: switch all of them between front, side, back, used or roused, used from the side, and fallen; a
+  picture a thing does not have is shown dimmed, standing in with the nearest it has. Four sizes, each picture
+  filling its square or all of them at their true size to one another; sort by name or size; filter by size.
+- **The chosen thing**: big, with all its pictures, what it is, its size, and the settings it is found in (each a
+  link). Put it on the stage, or put it out and keep looking; ★ keeps it with the favourites. Favourites and the
+  things put out lately are kept on this device.
+- **Keyboard**: arrows move, Enter puts the thing on the stage (Shift+Enter: and stay), F favourite, / search,
+  1–6 the pictures, + and − the size, Escape closes (or first clears the search).
+
+Every thing has a title of its own (`tools/titles/part-*.json`: short, plain, at most four words, no two alike —
+`test/types.mjs` checks it). `node tools/missing-pictures.js` lists the pictures still to be drawn.
+
+## The haunted settings
+
+Ten settings in the mood of the horror films of the 1970s and 1980s — Lakeside camp, Ash town, Cul-de-sac dream,
+Fog rowhouse, Backroad farmhouse, October 31st, Arctic outpost, Backwoods cabin, Mining tug and Fog harbour — each
+with the same ten kinds (seating, bedroom, dining, storage, office, appliances, bathroom, entryway, lighting and
+climate, patio) of twenty things: 2,000 things, each with the four pictures, and fifty creatures each (see
+"Creatures of the haunted settings"). They are found under their setting,
+one kind at a time (`plain` in `public/shared/environments.js`; their rooms are borrowed from the settings they
+resemble), and by search. Every name is different from every other in the library, and no two pictures are alike.
+
+They are drawn twice as fine as the rest of the library: 2 x 2 picture pixels to a doll pixel (`res: 2` in
+`index.json`; `w`, `h` and `v` stay in doll pixels, so a thing takes the same room on the stage), the same `res` as
+the small things drawn again in fine detail use; like them, a haunted thing stays as fine in the sprite editor.
+
+Nothing is drawn by hand: in `tools/big/haunts/` **engines** (`eng-*.js`: sofas, chairs, tables, cases and
+cabinets, beds, baths, lamps and the rest) draw a thing from its parameters, and each setting's **plan**
+(`plan-<setting>.js`) is one line per thing: kind, slug, engine, parameters, and its words (the first words are its
+name, "orange vinyl lounge sofa", the rest are found by search). `_kit.js` has the materials and their patterns,
+the wear that tells the settings apart (ash, frost, rust, salt, glowing fog …), story details (boards, chains,
+icicles, a bloody hand) and the small things that stand on a top; `_hi.js` is the finer canvas — shapes land on
+whole doll pixels, while patterns, seams, highlights, wear and small things are drawn in picture pixels, and the
+stair-steps of the outline are rounded. To change a thing, change its line; to change a whole kind, its engine.
+
+    node tools/sheet-haunts.js <settings regex> <kinds regex> /tmp/x.png [scale] [width]   # a contact sheet
+    HAUNTS_RES=1 node tools/sheet-haunts.js …     # the same, at the stage's own grain, to compare
+    node tools/make-big.js                         # build public/px/ and index.json
 
 `docs/ART-QUEUE.md` lists the art still waiting to be drawn or redrawn; `CLAUDE.md` is the short guide for whoever
 works on the code next.

@@ -28,6 +28,7 @@ import {
   screenSceneWeather,
   screenSceneMusic,
   screenSceneCard,
+  screenSceneLetter,
   screenSceneEnding,
   screenMoment,
 } from './scene/mood.js';
@@ -75,6 +76,7 @@ export const SCREENS = {
   'scene:weather': screenSceneWeather,
   'scene:music': screenSceneMusic,
   'scene:card': screenSceneCard,
+  'scene:letter': screenSceneLetter,
   'scene:ending': screenSceneEnding,
   vars: screenVars, // the campaign's variables, their values now
   moment: screenMoment,

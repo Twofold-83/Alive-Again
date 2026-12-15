@@ -10,7 +10,7 @@ suite('E2E-CLICKABLES', 3135, async (t) => {
   await x.start({ type: 'adventure', as: 'both' });
   /* the Director: a chest that answers a look by itself and then looks used, and a crate that is a trap */
   await x.add('treasure chest');
-  assert.equal(await p.textContent('.ghead b'), 'Wooden treasure chest', 'a thing is called by a plain name, not its search words');
+  assert.equal(await p.textContent('.ghead b'), 'Treasure chest', 'a thing is called by a plain name, not its search words');
   await p.click('.thingbtns button:has-text("clickable"), .thingbtns button:has-text("Clickable")');
   if (await p.locator('#activeToggle:not(.on)').count()) await p.click('#activeToggle');
   await p.fill('#activeName', 'Old chest');

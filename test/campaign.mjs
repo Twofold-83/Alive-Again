@@ -689,4 +689,26 @@ const scene = (props = {}) => cleanScene({ ...newScene(), ...props }, newScene()
   );
 }
 
+/* ---- "Tell Claude": the hero is handed no more than the Director lets them carry ---- */
+{
+  const { applyOps } = await import('../server/director-ai.js');
+  const thing = (id) => ({ id, asset: 'p:key-skeleton', x: 0.5, y: 0.5 });
+  const scene = () => ({
+    heroId: 'h',
+    entities: [{ id: 'h', asset: 'p:hero', x: 0.2, y: 0.8 }, thing('a'), thing('b'), thing('c')],
+    tracks: [],
+    sheet: { inv: [] },
+  });
+  const give = ['a', 'b', 'c'].map((id) => ({ op: 'give', id })),
+    rules = { modules: { inventory: true } };
+  assert.equal(applyOps(scene(), give, rules).sheet.inv.length, 3, 'as many as there is room for');
+  const two = applyOps(scene(), give, rules, { maxInv: 2 });
+  assert.equal(two.sheet.inv.length, 2, 'the Director’s limit holds');
+  assert.deepEqual(
+    two.entities.map((e) => e.id),
+    ['h', 'c'],
+    'what does not fit stays on the stage',
+  );
+}
+
 console.log('CAMPAIGN OK');

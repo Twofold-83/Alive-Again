@@ -1,0 +1,13074 @@
+{
+ "categories": [
+  {
+   "id": "be-lakecamp",
+   "label": "Lakeside camp creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "lakecamp-drowned-counselor",
+     "name": "Drowned counselor",
+     "w": 24,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       58,
+       33
+      ],
+      "used": [
+       80,
+       63
+      ],
+      "sideUsed": [
+       68,
+       63
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-canoe-girl",
+     "name": "Canoe girl",
+     "w": 14,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       31
+      ],
+      "down": [
+       40,
+       10
+      ],
+      "used": [
+       52,
+       35
+      ],
+      "sideUsed": [
+       44,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-archery-captain",
+     "name": "Archery captain",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       54,
+       28
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       36,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-burlap-groundskeeper",
+     "name": "Burlap groundskeeper",
+     "w": 24,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       40
+      ],
+      "down": [
+       46,
+       31
+      ],
+      "used": [
+       66,
+       53
+      ],
+      "sideUsed": [
+       54,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-camp-cook",
+     "name": "Camp cook",
+     "w": 28,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       44,
+       16
+      ],
+      "used": [
+       60,
+       49
+      ],
+      "sideUsed": [
+       42,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-bunk-bed-whisperer",
+     "name": "Bunk bed whisperer",
+     "w": 14,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       32
+      ],
+      "down": [
+       26,
+       25
+      ],
+      "used": [
+       36,
+       39
+      ],
+      "sideUsed": [
+       26,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-deer-head-mascot",
+     "name": "Deer head mascot",
+     "w": 22,
+     "h": 52,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       52
+      ],
+      "down": [
+       42,
+       42
+      ],
+      "used": [
+       60,
+       60
+      ],
+      "sideUsed": [
+       42,
+       60
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-lake-lantern-man",
+     "name": "Lake lantern man",
+     "w": 22,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       38,
+       41
+      ],
+      "used": [
+       42,
+       49
+      ],
+      "sideUsed": [
+       32,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-dock-fisherman",
+     "name": "Dock fisherman",
+     "w": 22,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       43
+      ],
+      "down": [
+       66,
+       29
+      ],
+      "used": [
+       72,
+       57
+      ],
+      "sideUsed": [
+       62,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-arts-and-crafts-lady",
+     "name": "Arts and crafts lady",
+     "w": 26,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       50
+      ],
+      "down": [
+       78,
+       34
+      ],
+      "used": [
+       58,
+       57
+      ],
+      "sideUsed": [
+       42,
+       57
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-faceless-counselor",
+     "name": "Faceless counselor",
+     "w": 18,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       37
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       32,
+       37
+      ],
+      "sideUsed": [
+       22,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-mosquito-nurse",
+     "name": "Mosquito nurse",
+     "w": 18,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       43
+      ],
+      "down": [
+       50,
+       28
+      ],
+      "used": [
+       48,
+       44
+      ],
+      "sideUsed": [
+       48,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-rope-swing-boy",
+     "name": "Rope swing boy",
+     "w": 16,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       31
+      ],
+      "down": [
+       34,
+       13
+      ],
+      "used": [
+       48,
+       31
+      ],
+      "sideUsed": [
+       38,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-camp-director-1958",
+     "name": "Camp director 1958",
+     "w": 26,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       70,
+       33
+      ],
+      "used": [
+       66,
+       43
+      ],
+      "sideUsed": [
+       54,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-mud-wrestler",
+     "name": "Mud wrestler",
+     "w": 26,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       39
+      ],
+      "down": [
+       42,
+       15
+      ],
+      "used": [
+       50,
+       42
+      ],
+      "sideUsed": [
+       30,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-canoe-paddle-twins",
+     "name": "Canoe paddle twins",
+     "w": 22,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       37
+      ],
+      "down": [
+       42,
+       19
+      ],
+      "used": [
+       46,
+       42
+      ],
+      "sideUsed": [
+       34,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-moss-woman",
+     "name": "Moss woman",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       38,
+       40
+      ],
+      "used": [
+       46,
+       46
+      ],
+      "sideUsed": [
+       46,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-bee-keeper",
+     "name": "Bee keeper",
+     "w": 22,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       47
+      ],
+      "down": [
+       42,
+       43
+      ],
+      "used": [
+       48,
+       47
+      ],
+      "sideUsed": [
+       34,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-night-watch-scout",
+     "name": "Night watch scout",
+     "w": 22,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       47
+      ],
+      "down": [
+       40,
+       36
+      ],
+      "used": [
+       54,
+       57
+      ],
+      "sideUsed": [
+       42,
+       57
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-marshmallow-burner",
+     "name": "Marshmallow burner",
+     "w": 20,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       54,
+       11
+      ],
+      "used": [
+       74,
+       46
+      ],
+      "sideUsed": [
+       58,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-lifejacket-drifter",
+     "name": "Lifejacket drifter",
+     "w": 16,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       42
+      ],
+      "down": [
+       52,
+       11
+      ],
+      "used": [
+       42,
+       48
+      ],
+      "sideUsed": [
+       32,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-bear-statue-carver",
+     "name": "Bear statue carver",
+     "w": 26,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       48
+      ],
+      "down": [
+       54,
+       34
+      ],
+      "used": [
+       66,
+       55
+      ],
+      "sideUsed": [
+       50,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-fish-head-angler",
+     "name": "Fish head angler",
+     "w": 24,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       37
+      ],
+      "down": [
+       68,
+       18
+      ],
+      "used": [
+       46,
+       38
+      ],
+      "sideUsed": [
+       36,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-friendship-bracelet-girl",
+     "name": "Friendship bracelet girl",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       41
+      ],
+      "down": [
+       44,
+       29
+      ],
+      "used": [
+       44,
+       40
+      ],
+      "sideUsed": [
+       32,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-generator-man",
+     "name": "Generator man",
+     "w": 24,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       38,
+       33
+      ],
+      "used": [
+       62,
+       52
+      ],
+      "sideUsed": [
+       50,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-barefoot-hiker",
+     "name": "Barefoot hiker",
+     "w": 20,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       50
+      ],
+      "down": [
+       56,
+       19
+      ],
+      "used": [
+       68,
+       50
+      ],
+      "sideUsed": [
+       56,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-bell-tower-ringer",
+     "name": "Bell tower ringer",
+     "w": 24,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       50
+      ],
+      "down": [
+       44,
+       43
+      ],
+      "used": [
+       52,
+       50
+      ],
+      "sideUsed": [
+       40,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-giant-of-the-lake",
+     "name": "Giant of the lake",
+     "w": 46,
+     "h": 64,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       63
+      ],
+      "down": [
+       54,
+       31
+      ],
+      "used": [
+       72,
+       60
+      ],
+      "sideUsed": [
+       48,
+       60
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-raccoon-trash-scout",
+     "name": "Raccoon trash scout",
+     "w": 18,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       29
+      ],
+      "down": [
+       32,
+       13
+      ],
+      "used": [
+       26,
+       29
+      ],
+      "sideUsed": [
+       20,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-two-headed-camp-dog",
+     "name": "Two headed camp dog",
+     "w": 26,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       34
+      ],
+      "down": [
+       48,
+       30
+      ],
+      "used": [
+       26,
+       30
+      ],
+      "sideUsed": [
+       52,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-lake-stag",
+     "name": "Lake stag",
+     "w": 24,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       62,
+       50
+      ],
+      "down": [
+       56,
+       43
+      ],
+      "used": [
+       38,
+       48
+      ],
+      "sideUsed": [
+       62,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-bear-with-a-boot",
+     "name": "Bear with a boot",
+     "w": 26,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       34
+      ],
+      "down": [
+       46,
+       32
+      ],
+      "used": [
+       26,
+       32
+      ],
+      "sideUsed": [
+       52,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-skinny-fox-thing",
+     "name": "Skinny fox thing",
+     "w": 12,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       38,
+       24
+      ],
+      "down": [
+       36,
+       21
+      ],
+      "used": [
+       12,
+       23
+      ],
+      "sideUsed": [
+       38,
+       26
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-horse-from-the-stable",
+     "name": "Horse from the stable",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       43
+      ],
+      "down": [
+       54,
+       37
+      ],
+      "used": [
+       20,
+       40
+      ],
+      "sideUsed": [
+       60,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-cabin-floor-crawler",
+     "name": "Cabin floor crawler",
+     "w": 32,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       46,
+       25
+      ],
+      "down": [
+       46,
+       18
+      ],
+      "used": [
+       34,
+       27
+      ],
+      "sideUsed": [
+       54,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-sleeping-bag-crawler",
+     "name": "Sleeping bag crawler",
+     "w": 22,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       23
+      ],
+      "down": [
+       42,
+       16
+      ],
+      "used": [
+       24,
+       23
+      ],
+      "sideUsed": [
+       44,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-lakebed-swimmer",
+     "name": "Lakebed swimmer",
+     "w": 28,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       23
+      ],
+      "down": [
+       38,
+       16
+      ],
+      "used": [
+       30,
+       25
+      ],
+      "sideUsed": [
+       44,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-canoe-spider",
+     "name": "Canoe spider",
+     "w": 48,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       27
+      ],
+      "down": [
+       32,
+       21
+      ],
+      "used": [
+       50,
+       34
+      ],
+      "sideUsed": [
+       50,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-tick-giant",
+     "name": "Tick giant",
+     "w": 48,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       24
+      ],
+      "down": [
+       32,
+       18
+      ],
+      "used": [
+       50,
+       30
+      ],
+      "sideUsed": [
+       50,
+       30
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-campfire-spider",
+     "name": "Campfire spider",
+     "w": 44,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       25
+      ],
+      "down": [
+       28,
+       20
+      ],
+      "used": [
+       46,
+       31
+      ],
+      "sideUsed": [
+       46,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-leech-long",
+     "name": "Leech long",
+     "w": 34,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       14
+      ],
+      "down": [
+       60,
+       12
+      ],
+      "used": [
+       34,
+       40
+      ],
+      "sideUsed": [
+       54,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-sleeping-bag-worm",
+     "name": "Sleeping bag worm",
+     "w": 32,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       20
+      ],
+      "down": [
+       56,
+       14
+      ],
+      "used": [
+       32,
+       43
+      ],
+      "sideUsed": [
+       50,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-algae-mound",
+     "name": "Algae mound",
+     "w": 34,
+     "h": 20,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       19
+      ],
+      "down": [
+       42,
+       10
+      ],
+      "used": [
+       54,
+       25
+      ],
+      "sideUsed": [
+       52,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-compost-maw",
+     "name": "Compost maw",
+     "w": 40,
+     "h": 28,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       38,
+       27
+      ],
+      "down": [
+       50,
+       13
+      ],
+      "used": [
+       64,
+       34
+      ],
+      "sideUsed": [
+       62,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-loon-with-teeth",
+     "name": "Loon with teeth",
+     "w": 14,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       24
+      ],
+      "down": [
+       28,
+       14
+      ],
+      "used": [
+       44,
+       37
+      ],
+      "sideUsed": [
+       44,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-owl-woman",
+     "name": "Owl woman",
+     "w": 16,
+     "h": 26,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       26
+      ],
+      "down": [
+       28,
+       15
+      ],
+      "used": [
+       44,
+       37
+      ],
+      "sideUsed": [
+       44,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-mosquito-man",
+     "name": "Mosquito man",
+     "w": 32,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       15
+      ],
+      "down": [
+       46,
+       9
+      ],
+      "used": [
+       38,
+       37
+      ],
+      "sideUsed": [
+       30,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-leaf-counselor",
+     "name": "Leaf counselor",
+     "w": 32,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       15
+      ],
+      "down": [
+       46,
+       9
+      ],
+      "used": [
+       40,
+       43
+      ],
+      "sideUsed": [
+       30,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-hungry-canoe",
+     "name": "Hungry canoe",
+     "w": 46,
+     "h": 10,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       14
+      ],
+      "down": [
+       46,
+       12
+      ],
+      "used": [
+       52,
+       21
+      ],
+      "sideUsed": [
+       46,
+       22
+      ]
+     }
+    },
+    {
+     "slug": "lakecamp-biting-tent",
+     "name": "Biting tent",
+     "w": 34,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       22
+      ],
+      "down": [
+       36,
+       11
+      ],
+      "used": [
+       40,
+       30
+      ],
+      "sideUsed": [
+       30,
+       30
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-ashtown",
+   "label": "Ash town creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "ashtown-ash-walker",
+     "name": "Ash walker",
+     "w": 22,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       45
+      ],
+      "down": [
+       46,
+       17
+      ],
+      "used": [
+       38,
+       45
+      ],
+      "sideUsed": [
+       28,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-siren-warden",
+     "name": "Siren warden",
+     "w": 20,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       39
+      ],
+      "down": [
+       36,
+       33
+      ],
+      "used": [
+       50,
+       41
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-radio-static-child",
+     "name": "Radio static child",
+     "w": 22,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       38
+      ],
+      "down": [
+       48,
+       16
+      ],
+      "used": [
+       36,
+       39
+      ],
+      "sideUsed": [
+       28,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-diner-cook-of-ash",
+     "name": "Diner cook of ash",
+     "w": 24,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       36
+      ],
+      "down": [
+       40,
+       14
+      ],
+      "used": [
+       42,
+       36
+      ],
+      "sideUsed": [
+       32,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-wheel-chained-clerk",
+     "name": "Wheel chained clerk",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       40
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       56,
+       52
+      ],
+      "sideUsed": [
+       64,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-meat-curtain-man",
+     "name": "Meat curtain man",
+     "w": 30,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       45
+      ],
+      "down": [
+       46,
+       17
+      ],
+      "used": [
+       52,
+       44
+      ],
+      "sideUsed": [
+       38,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-headless-dancer",
+     "name": "Headless dancer",
+     "w": 20,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       35
+      ],
+      "down": [
+       50,
+       33
+      ],
+      "used": [
+       54,
+       48
+      ],
+      "sideUsed": [
+       40,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-coal-miner-unlit",
+     "name": "Coal miner unlit",
+     "w": 26,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       39
+      ],
+      "down": [
+       34,
+       30
+      ],
+      "used": [
+       52,
+       44
+      ],
+      "sideUsed": [
+       40,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-fog-bride",
+     "name": "Fog bride",
+     "w": 32,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       48
+      ],
+      "down": [
+       54,
+       33
+      ],
+      "used": [
+       48,
+       65
+      ],
+      "sideUsed": [
+       38,
+       65
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-broken-mannequin-cop",
+     "name": "Broken mannequin cop",
+     "w": 18,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       48,
+       28
+      ],
+      "used": [
+       44,
+       42
+      ],
+      "sideUsed": [
+       48,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-valve-head-janitor",
+     "name": "Valve head janitor",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       40
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       58,
+       48
+      ],
+      "sideUsed": [
+       46,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-school-girl-of-cinders",
+     "name": "School girl of cinders",
+     "w": 16,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       30
+      ],
+      "down": [
+       34,
+       12
+      ],
+      "used": [
+       26,
+       30
+      ],
+      "sideUsed": [
+       18,
+       30
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-straitjacket-lurcher",
+     "name": "Straitjacket lurcher",
+     "w": 24,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       48
+      ],
+      "down": [
+       44,
+       41
+      ],
+      "used": [
+       54,
+       48
+      ],
+      "sideUsed": [
+       54,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-doctor-of-the-fog",
+     "name": "Doctor of the fog",
+     "w": 18,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       36
+      ],
+      "down": [
+       34,
+       30
+      ],
+      "used": [
+       56,
+       46
+      ],
+      "sideUsed": [
+       44,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-tourist-forever-lost",
+     "name": "Tourist forever lost",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       68,
+       41
+      ],
+      "sideUsed": [
+       60,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-map-eater",
+     "name": "Map eater",
+     "w": 20,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       46,
+       18
+      ],
+      "used": [
+       34,
+       48
+      ],
+      "sideUsed": [
+       28,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-hanging-lamp-keeper",
+     "name": "Hanging lamp keeper",
+     "w": 20,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       43
+      ],
+      "down": [
+       50,
+       17
+      ],
+      "used": [
+       62,
+       46
+      ],
+      "sideUsed": [
+       48,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-coal-saint",
+     "name": "Coal saint",
+     "w": 20,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       43
+      ],
+      "down": [
+       40,
+       42
+      ],
+      "used": [
+       44,
+       54
+      ],
+      "sideUsed": [
+       36,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-rust-butcher",
+     "name": "Rust butcher",
+     "w": 34,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       42
+      ],
+      "down": [
+       44,
+       17
+      ],
+      "used": [
+       66,
+       51
+      ],
+      "sideUsed": [
+       48,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-stair-father",
+     "name": "Stair father",
+     "w": 22,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       43
+      ],
+      "down": [
+       52,
+       20
+      ],
+      "used": [
+       74,
+       44
+      ],
+      "sideUsed": [
+       62,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-elevator-operator",
+     "name": "Elevator operator",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       48,
+       28
+      ],
+      "used": [
+       40,
+       50
+      ],
+      "sideUsed": [
+       30,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-wet-wallpaper-woman",
+     "name": "Wet wallpaper woman",
+     "w": 22,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       48
+      ],
+      "down": [
+       44,
+       48
+      ],
+      "used": [
+       48,
+       49
+      ],
+      "sideUsed": [
+       38,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-bowling-alley-man",
+     "name": "Bowling alley man",
+     "w": 24,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       40
+      ],
+      "down": [
+       42,
+       19
+      ],
+      "used": [
+       66,
+       54
+      ],
+      "sideUsed": [
+       50,
+       54
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-lake-hotel-clerk",
+     "name": "Lake hotel clerk",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       38,
+       31
+      ],
+      "used": [
+       50,
+       39
+      ],
+      "sideUsed": [
+       52,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-choking-firefighter",
+     "name": "Choking firefighter",
+     "w": 28,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       42
+      ],
+      "down": [
+       64,
+       32
+      ],
+      "used": [
+       66,
+       50
+      ],
+      "sideUsed": [
+       50,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-pinned-moth-nun",
+     "name": "Pinned moth nun",
+     "w": 18,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       42
+      ],
+      "down": [
+       52,
+       27
+      ],
+      "used": [
+       44,
+       44
+      ],
+      "sideUsed": [
+       46,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-gas-station-owner",
+     "name": "Gas station owner",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       64,
+       31
+      ],
+      "used": [
+       78,
+       59
+      ],
+      "sideUsed": [
+       64,
+       60
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-furnace-giant",
+     "name": "Furnace giant",
+     "w": 46,
+     "h": 61,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       62
+      ],
+      "down": [
+       52,
+       24
+      ],
+      "used": [
+       74,
+       75
+      ],
+      "sideUsed": [
+       50,
+       74
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-choir-of-one",
+     "name": "Choir of one",
+     "w": 22,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       37
+      ],
+      "down": [
+       42,
+       29
+      ],
+      "used": [
+       46,
+       46
+      ],
+      "sideUsed": [
+       34,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-skinned-hound",
+     "name": "Skinned hound",
+     "w": 20,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       62,
+       38
+      ],
+      "down": [
+       56,
+       34
+      ],
+      "used": [
+       20,
+       36
+      ],
+      "sideUsed": [
+       62,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-ash-dog",
+     "name": "Ash dog",
+     "w": 20,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       62,
+       38
+      ],
+      "down": [
+       58,
+       33
+      ],
+      "used": [
+       20,
+       35
+      ],
+      "sideUsed": [
+       62,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-hospital-hound",
+     "name": "Hospital hound",
+     "w": 18,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       58,
+       36
+      ],
+      "down": [
+       60,
+       32
+      ],
+      "used": [
+       18,
+       34
+      ],
+      "sideUsed": [
+       58,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-pale-horse-in-fog",
+     "name": "Pale horse in fog",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       44
+      ],
+      "down": [
+       54,
+       38
+      ],
+      "used": [
+       20,
+       42
+      ],
+      "sideUsed": [
+       60,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-hospital-floor-thing",
+     "name": "Hospital floor thing",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       22
+      ],
+      "down": [
+       42,
+       16
+      ],
+      "used": [
+       32,
+       25
+      ],
+      "sideUsed": [
+       50,
+       24
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-pipe-crawler",
+     "name": "Pipe crawler",
+     "w": 34,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       26
+      ],
+      "down": [
+       50,
+       19
+      ],
+      "used": [
+       48,
+       33
+      ],
+      "sideUsed": [
+       54,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-two-backed-crawler",
+     "name": "Two backed crawler",
+     "w": 28,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       23
+      ],
+      "down": [
+       42,
+       18
+      ],
+      "used": [
+       30,
+       24
+      ],
+      "sideUsed": [
+       46,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-street-lamp-spider",
+     "name": "Street lamp spider",
+     "w": 60,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       43
+      ],
+      "down": [
+       38,
+       33
+      ],
+      "used": [
+       64,
+       58
+      ],
+      "sideUsed": [
+       64,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-roach-queen",
+     "name": "Roach queen",
+     "w": 40,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       21
+      ],
+      "down": [
+       28,
+       16
+      ],
+      "used": [
+       42,
+       27
+      ],
+      "sideUsed": [
+       42,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-finger-colony",
+     "name": "Finger colony",
+     "w": 54,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       29
+      ],
+      "down": [
+       34,
+       24
+      ],
+      "used": [
+       56,
+       35
+      ],
+      "sideUsed": [
+       56,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-throat-worm",
+     "name": "Throat worm",
+     "w": 26,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       13
+      ],
+      "down": [
+       44,
+       11
+      ],
+      "used": [
+       28,
+       36
+      ],
+      "sideUsed": [
+       40,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-cable-worm",
+     "name": "Cable worm",
+     "w": 28,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       20
+      ],
+      "down": [
+       48,
+       14
+      ],
+      "used": [
+       28,
+       41
+      ],
+      "sideUsed": [
+       44,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-cinder-pile",
+     "name": "Cinder pile",
+     "w": 40,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       38,
+       23
+      ],
+      "down": [
+       50,
+       11
+      ],
+      "used": [
+       64,
+       30
+      ],
+      "sideUsed": [
+       62,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-wall-of-sighs",
+     "name": "Wall of sighs",
+     "w": 36,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       28
+      ],
+      "down": [
+       46,
+       14
+      ],
+      "used": [
+       60,
+       35
+      ],
+      "sideUsed": [
+       56,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-ash-vulture",
+     "name": "Ash vulture",
+     "w": 14,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       24
+      ],
+      "down": [
+       28,
+       14
+      ],
+      "used": [
+       44,
+       37
+      ],
+      "sideUsed": [
+       44,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-ceiling-bat-child",
+     "name": "Ceiling bat child",
+     "w": 14,
+     "h": 26,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       26
+      ],
+      "down": [
+       32,
+       15
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-falling-ash-man",
+     "name": "Falling ash man",
+     "w": 26,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       15
+      ],
+      "down": [
+       38,
+       9
+      ],
+      "used": [
+       36,
+       40
+      ],
+      "sideUsed": [
+       28,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-moth-mayor",
+     "name": "Moth mayor",
+     "w": 32,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       17
+      ],
+      "down": [
+       48,
+       10
+      ],
+      "used": [
+       40,
+       45
+      ],
+      "sideUsed": [
+       32,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-bleeding-fridge",
+     "name": "Bleeding fridge",
+     "w": 18,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       36
+      ],
+      "down": [
+       38,
+       26
+      ],
+      "used": [
+       36,
+       43
+      ],
+      "sideUsed": [
+       34,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-rust-gurney",
+     "name": "Rust gurney",
+     "w": 32,
+     "h": 18,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       18
+      ],
+      "down": [
+       32,
+       19
+      ],
+      "used": [
+       54,
+       26
+      ],
+      "sideUsed": [
+       40,
+       26
+      ]
+     }
+    },
+    {
+     "slug": "ashtown-town-sign-thing",
+     "name": "Town sign thing",
+     "w": 26,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       8,
+       32
+      ],
+      "down": [
+       34,
+       31
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       34,
+       40
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-culdesac",
+   "label": "Cul-de-sac dream creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "boilerdream-sleepwalking-boy",
+     "name": "Sleepwalking boy",
+     "w": 16,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       31
+      ],
+      "down": [
+       40,
+       9
+      ],
+      "used": [
+       42,
+       31
+      ],
+      "sideUsed": [
+       32,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-boiler-tender",
+     "name": "Boiler tender",
+     "w": 24,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       42
+      ],
+      "down": [
+       52,
+       32
+      ],
+      "used": [
+       72,
+       58
+      ],
+      "sideUsed": [
+       60,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-nightgown-girl",
+     "name": "Nightgown girl",
+     "w": 28,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       42
+      ],
+      "down": [
+       38,
+       42
+      ],
+      "used": [
+       42,
+       57
+      ],
+      "sideUsed": [
+       32,
+       57
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-steam-father",
+     "name": "Steam father",
+     "w": 22,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       41
+      ],
+      "down": [
+       46,
+       28
+      ],
+      "used": [
+       30,
+       43
+      ],
+      "sideUsed": [
+       26,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-pillow-face",
+     "name": "Pillow face",
+     "w": 18,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       48,
+       15
+      ],
+      "used": [
+       46,
+       47
+      ],
+      "sideUsed": [
+       34,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-alarm-clock-man",
+     "name": "Alarm clock man",
+     "w": 24,
+     "h": 49,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       30,
+       49
+      ],
+      "down": [
+       48,
+       20
+      ],
+      "used": [
+       56,
+       51
+      ],
+      "sideUsed": [
+       40,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-melting-babysitter",
+     "name": "Melting babysitter",
+     "w": 22,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       50
+      ],
+      "down": [
+       48,
+       20
+      ],
+      "used": [
+       56,
+       51
+      ],
+      "sideUsed": [
+       42,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-pipe-limb-worker",
+     "name": "Pipe limb worker",
+     "w": 24,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       40
+      ],
+      "down": [
+       44,
+       15
+      ],
+      "used": [
+       74,
+       58
+      ],
+      "sideUsed": [
+       60,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-dream-school-teacher",
+     "name": "Dream school teacher",
+     "w": 24,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       39
+      ],
+      "down": [
+       48,
+       34
+      ],
+      "used": [
+       60,
+       41
+      ],
+      "sideUsed": [
+       52,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-tongue-phone-man",
+     "name": "Tongue phone man",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       50,
+       41
+      ],
+      "sideUsed": [
+       50,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-waterbed-drowner",
+     "name": "Waterbed drowner",
+     "w": 22,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       50,
+       32
+      ],
+      "used": [
+       54,
+       47
+      ],
+      "sideUsed": [
+       56,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-jump-rope-sister",
+     "name": "Jump rope sister",
+     "w": 16,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       30
+      ],
+      "down": [
+       28,
+       24
+      ],
+      "used": [
+       32,
+       30
+      ],
+      "sideUsed": [
+       24,
+       30
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-second-jump-sister",
+     "name": "Second jump sister",
+     "w": 16,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       29
+      ],
+      "down": [
+       32,
+       12
+      ],
+      "used": [
+       30,
+       33
+      ],
+      "sideUsed": [
+       24,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-furnace-priest",
+     "name": "Furnace priest",
+     "w": 24,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       44,
+       31
+      ],
+      "used": [
+       46,
+       50
+      ],
+      "sideUsed": [
+       38,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-roach-athlete",
+     "name": "Roach athlete",
+     "w": 34,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       48
+      ],
+      "down": [
+       46,
+       36
+      ],
+      "used": [
+       56,
+       48
+      ],
+      "sideUsed": [
+       54,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-comic-book-boy",
+     "name": "Comic book boy",
+     "w": 18,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       34
+      ],
+      "down": [
+       46,
+       13
+      ],
+      "used": [
+       38,
+       34
+      ],
+      "sideUsed": [
+       28,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-neighbor-who-never-blinks",
+     "name": "Neighbor who never blinks",
+     "w": 28,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       46
+      ],
+      "down": [
+       54,
+       35
+      ],
+      "used": [
+       78,
+       61
+      ],
+      "sideUsed": [
+       62,
+       61
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-mom-with-two-shadows",
+     "name": "Mom with two shadows",
+     "w": 22,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       74,
+       33
+      ],
+      "used": [
+       58,
+       55
+      ],
+      "sideUsed": [
+       42,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-teddy-grown-large",
+     "name": "Teddy grown large",
+     "w": 22,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       45
+      ],
+      "down": [
+       50,
+       35
+      ],
+      "used": [
+       54,
+       46
+      ],
+      "sideUsed": [
+       38,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-closet-coat-stack",
+     "name": "Closet coat stack",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       54,
+       14
+      ],
+      "used": [
+       84,
+       47
+      ],
+      "sideUsed": [
+       72,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-tv-static-uncle",
+     "name": "TV static uncle",
+     "w": 22,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       50
+      ],
+      "down": [
+       62,
+       30
+      ],
+      "used": [
+       50,
+       50
+      ],
+      "sideUsed": [
+       36,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-dentist-dream",
+     "name": "Dentist dream",
+     "w": 24,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       40,
+       38
+      ],
+      "used": [
+       62,
+       52
+      ],
+      "sideUsed": [
+       48,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-paper-lantern-child",
+     "name": "Paper lantern child",
+     "w": 16,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       32
+      ],
+      "down": [
+       36,
+       12
+      ],
+      "used": [
+       26,
+       35
+      ],
+      "sideUsed": [
+       20,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-rust-ballerina",
+     "name": "Rust ballerina",
+     "w": 20,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       40
+      ],
+      "down": [
+       48,
+       28
+      ],
+      "used": [
+       46,
+       43
+      ],
+      "sideUsed": [
+       38,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-coal-chute-boy",
+     "name": "Coal chute boy",
+     "w": 12,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       31
+      ],
+      "down": [
+       28,
+       24
+      ],
+      "used": [
+       32,
+       31
+      ],
+      "sideUsed": [
+       22,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-pajama-crowd-head",
+     "name": "Pajama crowd head",
+     "w": 18,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       58,
+       27
+      ],
+      "used": [
+       42,
+       47
+      ],
+      "sideUsed": [
+       34,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-night-light-woman",
+     "name": "Night light woman",
+     "w": 18,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       43
+      ],
+      "down": [
+       54,
+       14
+      ],
+      "used": [
+       42,
+       56
+      ],
+      "sideUsed": [
+       32,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-hallway-stretcher",
+     "name": "Hallway stretcher",
+     "w": 44,
+     "h": 59,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       30,
+       59
+      ],
+      "down": [
+       82,
+       46
+      ],
+      "used": [
+       70,
+       61
+      ],
+      "sideUsed": [
+       84,
+       59
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-boiler-king",
+     "name": "Boiler king",
+     "w": 44,
+     "h": 63,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       64
+      ],
+      "down": [
+       100,
+       54
+      ],
+      "used": [
+       98,
+       78
+      ],
+      "sideUsed": [
+       94,
+       79
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-homework-ghost",
+     "name": "Homework ghost",
+     "w": 20,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       32
+      ],
+      "down": [
+       28,
+       26
+      ],
+      "used": [
+       34,
+       32
+      ],
+      "sideUsed": [
+       24,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-pipe-hound",
+     "name": "Pipe hound",
+     "w": 18,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       58,
+       36
+      ],
+      "down": [
+       52,
+       31
+      ],
+      "used": [
+       30,
+       39
+      ],
+      "sideUsed": [
+       58,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-stick-horse-nightmare",
+     "name": "Stick horse nightmare",
+     "w": 16,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       31
+      ],
+      "down": [
+       44,
+       27
+      ],
+      "used": [
+       16,
+       29
+      ],
+      "sideUsed": [
+       48,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-burnt-lamb",
+     "name": "Burnt lamb",
+     "w": 16,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       36,
+       26
+      ],
+      "down": [
+       34,
+       22
+      ],
+      "used": [
+       16,
+       25
+      ],
+      "sideUsed": [
+       36,
+       26
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-nap-cat-too-long",
+     "name": "Nap cat too long",
+     "w": 18,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       64,
+       35
+      ],
+      "down": [
+       66,
+       32
+      ],
+      "used": [
+       18,
+       33
+      ],
+      "sideUsed": [
+       64,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-under-bed-neighbor",
+     "name": "Under bed neighbor",
+     "w": 28,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       23
+      ],
+      "down": [
+       38,
+       16
+      ],
+      "used": [
+       30,
+       23
+      ],
+      "sideUsed": [
+       46,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-laundry-chute-mother",
+     "name": "Laundry chute mother",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       24
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       42,
+       28
+      ],
+      "sideUsed": [
+       48,
+       28
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-boiler-baby-big",
+     "name": "Boiler baby big",
+     "w": 32,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       46,
+       25
+      ],
+      "down": [
+       48,
+       18
+      ],
+      "used": [
+       34,
+       27
+      ],
+      "sideUsed": [
+       50,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-crib-spider",
+     "name": "Crib spider",
+     "w": 56,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       32
+      ],
+      "down": [
+       36,
+       25
+      ],
+      "used": [
+       60,
+       39
+      ],
+      "sideUsed": [
+       60,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-valve-wheel-walker",
+     "name": "Valve wheel walker",
+     "w": 60,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       35
+      ],
+      "down": [
+       38,
+       27
+      ],
+      "used": [
+       64,
+       43
+      ],
+      "sideUsed": [
+       64,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-bedspring-spider",
+     "name": "Bedspring spider",
+     "w": 54,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       29
+      ],
+      "down": [
+       34,
+       22
+      ],
+      "used": [
+       56,
+       36
+      ],
+      "sideUsed": [
+       56,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-phone-cord-snake",
+     "name": "Phone cord snake",
+     "w": 34,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       24
+      ],
+      "down": [
+       60,
+       17
+      ],
+      "used": [
+       34,
+       52
+      ],
+      "sideUsed": [
+       54,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-duct-worm",
+     "name": "Duct worm",
+     "w": 36,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       18
+      ],
+      "down": [
+       60,
+       14
+      ],
+      "used": [
+       36,
+       47
+      ],
+      "sideUsed": [
+       54,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-duvet-mound",
+     "name": "Duvet mound",
+     "w": 36,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       21
+      ],
+      "down": [
+       46,
+       10
+      ],
+      "used": [
+       60,
+       26
+      ],
+      "sideUsed": [
+       56,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-molten-soap-opera",
+     "name": "Molten soap opera",
+     "w": 44,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       26
+      ],
+      "down": [
+       58,
+       12
+      ],
+      "used": [
+       74,
+       34
+      ],
+      "sideUsed": [
+       70,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-bat-made-of-homework",
+     "name": "Bat made of homework",
+     "w": 16,
+     "h": 28,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       30,
+       28
+      ],
+      "down": [
+       30,
+       16
+      ],
+      "used": [
+       52,
+       43
+      ],
+      "sideUsed": [
+       52,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-sleep-owl",
+     "name": "Sleep owl",
+     "w": 14,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       27
+      ],
+      "down": [
+       30,
+       15
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-counting-sheep-teeth",
+     "name": "Counting sheep teeth",
+     "w": 32,
+     "h": 12,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       12
+      ],
+      "down": [
+       46,
+       6
+      ],
+      "used": [
+       38,
+       43
+      ],
+      "sideUsed": [
+       30,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-alarm-bell-bats",
+     "name": "Alarm bell bats",
+     "w": 36,
+     "h": 14,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       30,
+       14
+      ],
+      "down": [
+       54,
+       9
+      ],
+      "used": [
+       44,
+       47
+      ],
+      "sideUsed": [
+       36,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-bed-that-swallows",
+     "name": "Bed that swallows",
+     "w": 26,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       27
+      ],
+      "down": [
+       32,
+       31
+      ],
+      "used": [
+       42,
+       34
+      ],
+      "sideUsed": [
+       34,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "boilerdream-boiler-on-legs",
+     "name": "Boiler on legs",
+     "w": 24,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       38
+      ],
+      "down": [
+       52,
+       26
+      ],
+      "used": [
+       48,
+       46
+      ],
+      "sideUsed": [
+       44,
+       46
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-rowhouse",
+   "label": "Fog rowhouse creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "puzzleattic-keeper-of-the-brass-orb",
+     "name": "Keeper of the brass orb",
+     "w": 26,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       39
+      ],
+      "down": [
+       44,
+       27
+      ],
+      "used": [
+       46,
+       50
+      ],
+      "sideUsed": [
+       34,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-clockwork-widow",
+     "name": "Clockwork widow",
+     "w": 18,
+     "h": 49,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       56,
+       32
+      ],
+      "used": [
+       52,
+       51
+      ],
+      "sideUsed": [
+       52,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-wallpaper-uncle",
+     "name": "Wallpaper uncle",
+     "w": 16,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       16
+      ],
+      "used": [
+       62,
+       51
+      ],
+      "sideUsed": [
+       48,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-water-stain-man",
+     "name": "Water stain man",
+     "w": 18,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       45
+      ],
+      "down": [
+       46,
+       17
+      ],
+      "used": [
+       48,
+       45
+      ],
+      "sideUsed": [
+       34,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-gear-ribbed-butler",
+     "name": "Gear ribbed butler",
+     "w": 30,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       46
+      ],
+      "down": [
+       42,
+       34
+      ],
+      "used": [
+       54,
+       46
+      ],
+      "sideUsed": [
+       38,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-opened-collector",
+     "name": "Opened collector",
+     "w": 24,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       50,
+       32
+      ],
+      "used": [
+       54,
+       52
+      ],
+      "sideUsed": [
+       66,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-eyeless-piano-tuner",
+     "name": "Eyeless piano tuner",
+     "w": 28,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       47
+      ],
+      "down": [
+       74,
+       21
+      ],
+      "used": [
+       92,
+       71
+      ],
+      "sideUsed": [
+       78,
+       72
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-attic-bride-of-string",
+     "name": "Attic bride of string",
+     "w": 22,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       52,
+       18
+      ],
+      "used": [
+       52,
+       60
+      ],
+      "sideUsed": [
+       36,
+       59
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-skin-tailor",
+     "name": "Skin tailor",
+     "w": 20,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       62,
+       15
+      ],
+      "used": [
+       60,
+       49
+      ],
+      "sideUsed": [
+       48,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-ticking-child",
+     "name": "Ticking child",
+     "w": 12,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       31
+      ],
+      "down": [
+       28,
+       23
+      ],
+      "used": [
+       36,
+       31
+      ],
+      "sideUsed": [
+       28,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-sealed-letter-man",
+     "name": "Sealed letter man",
+     "w": 26,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       50
+      ],
+      "down": [
+       58,
+       20
+      ],
+      "used": [
+       50,
+       50
+      ],
+      "sideUsed": [
+       40,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-brass-jaw-monk",
+     "name": "Brass jaw monk",
+     "w": 18,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       42,
+       28
+      ],
+      "used": [
+       48,
+       44
+      ],
+      "sideUsed": [
+       64,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-lodger-in-room-four",
+     "name": "Lodger in room four",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       46,
+       28
+      ],
+      "used": [
+       40,
+       41
+      ],
+      "sideUsed": [
+       30,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-mirror-polisher",
+     "name": "Mirror polisher",
+     "w": 22,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       45
+      ],
+      "down": [
+       50,
+       18
+      ],
+      "used": [
+       48,
+       45
+      ],
+      "sideUsed": [
+       34,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-hooked-sailor-uncle",
+     "name": "Hooked sailor uncle",
+     "w": 20,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       42,
+       15
+      ],
+      "used": [
+       52,
+       46
+      ],
+      "sideUsed": [
+       56,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-needle-aunt",
+     "name": "Needle aunt",
+     "w": 26,
+     "h": 52,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       49
+      ],
+      "down": [
+       54,
+       20
+      ],
+      "used": [
+       70,
+       49
+      ],
+      "sideUsed": [
+       58,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-lamp-carrier-of-dust",
+     "name": "Lamp carrier of dust",
+     "w": 22,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       43
+      ],
+      "down": [
+       38,
+       42
+      ],
+      "used": [
+       40,
+       48
+      ],
+      "sideUsed": [
+       30,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-turned-inside-gentleman",
+     "name": "Turned inside gentleman",
+     "w": 16,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       39
+      ],
+      "down": [
+       42,
+       28
+      ],
+      "used": [
+       52,
+       44
+      ],
+      "sideUsed": [
+       38,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-cellist-with-no-strings",
+     "name": "Cellist with no strings",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       42
+      ],
+      "down": [
+       46,
+       29
+      ],
+      "used": [
+       64,
+       53
+      ],
+      "sideUsed": [
+       52,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-pocket-watch-doctor",
+     "name": "Pocket watch doctor",
+     "w": 28,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       48
+      ],
+      "down": [
+       54,
+       34
+      ],
+      "used": [
+       50,
+       47
+      ],
+      "sideUsed": [
+       52,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-plaster-cherub-grown",
+     "name": "Plaster cherub grown",
+     "w": 16,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       35
+      ],
+      "down": [
+       28,
+       34
+      ],
+      "used": [
+       34,
+       37
+      ],
+      "sideUsed": [
+       40,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-rat-catcher-of-attic",
+     "name": "Rat catcher of attic",
+     "w": 30,
+     "h": 49,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       49
+      ],
+      "down": [
+       58,
+       36
+      ],
+      "used": [
+       56,
+       50
+      ],
+      "sideUsed": [
+       44,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-keyhole-maid",
+     "name": "Keyhole maid",
+     "w": 22,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       54,
+       31
+      ],
+      "used": [
+       48,
+       47
+      ],
+      "sideUsed": [
+       36,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-locked-box-priest",
+     "name": "Locked box priest",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       36,
+       43
+      ],
+      "used": [
+       38,
+       40
+      ],
+      "sideUsed": [
+       26,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-scaffold-of-bones",
+     "name": "Scaffold of bones",
+     "w": 22,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       39
+      ],
+      "down": [
+       46,
+       18
+      ],
+      "used": [
+       76,
+       39
+      ],
+      "sideUsed": [
+       62,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-candle-eaten-duchess",
+     "name": "Candle eaten duchess",
+     "w": 18,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       40,
+       17
+      ],
+      "used": [
+       44,
+       49
+      ],
+      "sideUsed": [
+       32,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-puzzle-solver-girl",
+     "name": "Puzzle solver girl",
+     "w": 16,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       30
+      ],
+      "down": [
+       28,
+       25
+      ],
+      "used": [
+       36,
+       37
+      ],
+      "sideUsed": [
+       42,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-splinter-man",
+     "name": "Splinter man",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       40
+      ],
+      "down": [
+       36,
+       15
+      ],
+      "used": [
+       48,
+       45
+      ],
+      "sideUsed": [
+       44,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-brass-colossus",
+     "name": "Brass colossus",
+     "w": 30,
+     "h": 63,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       63
+      ],
+      "down": [
+       70,
+       47
+      ],
+      "used": [
+       80,
+       72
+      ],
+      "sideUsed": [
+       82,
+       73
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-bell-jar-aristocrat",
+     "name": "Bell jar aristocrat",
+     "w": 18,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       47
+      ],
+      "down": [
+       52,
+       17
+      ],
+      "used": [
+       46,
+       53
+      ],
+      "sideUsed": [
+       36,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-gear-hound",
+     "name": "Gear hound",
+     "w": 16,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       33
+      ],
+      "down": [
+       48,
+       29
+      ],
+      "used": [
+       16,
+       31
+      ],
+      "sideUsed": [
+       54,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-rocking-horse-real",
+     "name": "Rocking horse real",
+     "w": 16,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       33
+      ],
+      "down": [
+       48,
+       29
+      ],
+      "used": [
+       16,
+       31
+      ],
+      "sideUsed": [
+       52,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-moth-eaten-fox",
+     "name": "Moth eaten fox",
+     "w": 20,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       26
+      ],
+      "down": [
+       36,
+       22
+      ],
+      "used": [
+       22,
+       27
+      ],
+      "sideUsed": [
+       40,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-footstool-beast",
+     "name": "Footstool beast",
+     "w": 14,
+     "h": 18,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       36,
+       19
+      ],
+      "down": [
+       34,
+       17
+      ],
+      "used": [
+       14,
+       18
+      ],
+      "sideUsed": [
+       36,
+       19
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-floorboard-lodger",
+     "name": "Floorboard lodger",
+     "w": 28,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       20
+      ],
+      "down": [
+       38,
+       14
+      ],
+      "used": [
+       30,
+       23
+      ],
+      "sideUsed": [
+       46,
+       22
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-chimney-child",
+     "name": "Chimney child",
+     "w": 22,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       19
+      ],
+      "down": [
+       32,
+       13
+      ],
+      "used": [
+       32,
+       22
+      ],
+      "sideUsed": [
+       36,
+       22
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-opened-contortionist",
+     "name": "Opened contortionist",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       23
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       32,
+       25
+      ],
+      "sideUsed": [
+       48,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-brass-puzzle-spider",
+     "name": "Brass puzzle spider",
+     "w": 56,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       32
+      ],
+      "down": [
+       34,
+       25
+      ],
+      "used": [
+       60,
+       40
+      ],
+      "sideUsed": [
+       60,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-music-box-spider",
+     "name": "Music box spider",
+     "w": 48,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       27
+      ],
+      "down": [
+       30,
+       23
+      ],
+      "used": [
+       50,
+       35
+      ],
+      "sideUsed": [
+       50,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-jointed-hand-crab",
+     "name": "Jointed hand crab",
+     "w": 40,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       22
+      ],
+      "down": [
+       26,
+       18
+      ],
+      "used": [
+       42,
+       27
+      ],
+      "sideUsed": [
+       42,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-wallpaper-worm",
+     "name": "Wallpaper worm",
+     "w": 28,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       13
+      ],
+      "down": [
+       48,
+       11
+      ],
+      "used": [
+       30,
+       39
+      ],
+      "sideUsed": [
+       44,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-spine-eel",
+     "name": "Spine eel",
+     "w": 32,
+     "h": 20,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       16
+      ],
+      "down": [
+       56,
+       12
+      ],
+      "used": [
+       32,
+       41
+      ],
+      "sideUsed": [
+       50,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-attic-dust-mother",
+     "name": "Attic dust mother",
+     "w": 44,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       32
+      ],
+      "down": [
+       58,
+       15
+      ],
+      "used": [
+       74,
+       39
+      ],
+      "sideUsed": [
+       70,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-chandelier-mass",
+     "name": "Chandelier mass",
+     "w": 36,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       21
+      ],
+      "down": [
+       46,
+       10
+      ],
+      "used": [
+       60,
+       28
+      ],
+      "sideUsed": [
+       56,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-stuffed-raven",
+     "name": "Stuffed raven",
+     "w": 14,
+     "h": 26,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       26
+      ],
+      "down": [
+       32,
+       15
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-winged-mantel-clock",
+     "name": "Winged mantel clock",
+     "w": 18,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       32
+      ],
+      "down": [
+       36,
+       17
+      ],
+      "used": [
+       54,
+       46
+      ],
+      "sideUsed": [
+       54,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-key-swarm",
+     "name": "Key swarm",
+     "w": 36,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       17
+      ],
+      "down": [
+       52,
+       8
+      ],
+      "used": [
+       40,
+       47
+      ],
+      "sideUsed": [
+       32,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-photograph-family",
+     "name": "Photograph family",
+     "w": 36,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       15
+      ],
+      "down": [
+       54,
+       7
+      ],
+      "used": [
+       44,
+       47
+      ],
+      "sideUsed": [
+       34,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-grandfather-clock-thing",
+     "name": "Grandfather clock thing",
+     "w": 16,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       42
+      ],
+      "down": [
+       44,
+       22
+      ],
+      "used": [
+       38,
+       50
+      ],
+      "sideUsed": [
+       34,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "puzzleattic-steamer-trunk-mouth",
+     "name": "Steamer trunk mouth",
+     "w": 24,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       17
+      ],
+      "down": [
+       26,
+       18
+      ],
+      "used": [
+       42,
+       24
+      ],
+      "sideUsed": [
+       38,
+       24
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-farmhouse",
+   "label": "Backroad farmhouse creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "bonefarm-porch-butcher",
+     "name": "Porch butcher",
+     "w": 28,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       39
+      ],
+      "down": [
+       54,
+       17
+      ],
+      "used": [
+       50,
+       43
+      ],
+      "sideUsed": [
+       34,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-grandfather-in-the-attic",
+     "name": "Grandfather in the attic",
+     "w": 24,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       44
+      ],
+      "down": [
+       50,
+       31
+      ],
+      "used": [
+       78,
+       61
+      ],
+      "sideUsed": [
+       58,
+       61
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-freezer-brother",
+     "name": "Freezer brother",
+     "w": 30,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       38,
+       29
+      ],
+      "used": [
+       62,
+       48
+      ],
+      "sideUsed": [
+       44,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-feed-sack-sister",
+     "name": "Feed sack sister",
+     "w": 36,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       38,
+       33
+      ],
+      "used": [
+       48,
+       44
+      ],
+      "sideUsed": [
+       36,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-bone-chime-maker",
+     "name": "Bone chime maker",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       42
+      ],
+      "down": [
+       46,
+       29
+      ],
+      "used": [
+       50,
+       40
+      ],
+      "sideUsed": [
+       36,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-sunburned-hitchhiker",
+     "name": "Sunburned hitchhiker",
+     "w": 20,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       48
+      ],
+      "down": [
+       44,
+       37
+      ],
+      "used": [
+       68,
+       49
+      ],
+      "sideUsed": [
+       56,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-cow-skull-preacher",
+     "name": "Cow skull preacher",
+     "w": 22,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       38
+      ],
+      "down": [
+       64,
+       27
+      ],
+      "used": [
+       36,
+       42
+      ],
+      "sideUsed": [
+       28,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-rooster-man",
+     "name": "Rooster man",
+     "w": 18,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       44
+      ],
+      "down": [
+       42,
+       33
+      ],
+      "used": [
+       50,
+       50
+      ],
+      "sideUsed": [
+       54,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-well-digger",
+     "name": "Well digger",
+     "w": 26,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       42
+      ],
+      "down": [
+       72,
+       18
+      ],
+      "used": [
+       70,
+       56
+      ],
+      "sideUsed": [
+       58,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-meat-freezer-wife",
+     "name": "Meat freezer wife",
+     "w": 28,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       43
+      ],
+      "down": [
+       68,
+       33
+      ],
+      "used": [
+       48,
+       44
+      ],
+      "sideUsed": [
+       34,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-scarecrow-on-break",
+     "name": "Scarecrow on break",
+     "w": 34,
+     "h": 51,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       51
+      ],
+      "down": [
+       70,
+       22
+      ],
+      "used": [
+       82,
+       51
+      ],
+      "sideUsed": [
+       68,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-gas-station-attendant",
+     "name": "Gas station attendant",
+     "w": 26,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       42
+      ],
+      "down": [
+       38,
+       32
+      ],
+      "used": [
+       62,
+       52
+      ],
+      "sideUsed": [
+       48,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-hog-wrestler",
+     "name": "Hog wrestler",
+     "w": 30,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       45
+      ],
+      "down": [
+       48,
+       19
+      ],
+      "used": [
+       56,
+       47
+      ],
+      "sideUsed": [
+       34,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-tanner-of-hides",
+     "name": "Tanner of hides",
+     "w": 22,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       50,
+       32
+      ],
+      "used": [
+       58,
+       53
+      ],
+      "sideUsed": [
+       46,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-corn-husk-girl",
+     "name": "Corn husk girl",
+     "w": 20,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       42,
+       44
+      ],
+      "used": [
+       50,
+       49
+      ],
+      "sideUsed": [
+       54,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-slaughter-line-foreman",
+     "name": "Slaughter line foreman",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       42
+      ],
+      "down": [
+       46,
+       34
+      ],
+      "used": [
+       52,
+       46
+      ],
+      "sideUsed": [
+       36,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-goat-mother",
+     "name": "Goat mother",
+     "w": 22,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       47
+      ],
+      "down": [
+       58,
+       29
+      ],
+      "used": [
+       50,
+       53
+      ],
+      "sideUsed": [
+       36,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-dust-bowl-twins",
+     "name": "Dust bowl twins",
+     "w": 22,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       32
+      ],
+      "down": [
+       30,
+       28
+      ],
+      "used": [
+       38,
+       42
+      ],
+      "sideUsed": [
+       28,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-crow-perch-man",
+     "name": "Crow perch man",
+     "w": 30,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       47
+      ],
+      "down": [
+       42,
+       41
+      ],
+      "used": [
+       50,
+       49
+      ],
+      "sideUsed": [
+       54,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-bucket-head-boy",
+     "name": "Bucket head boy",
+     "w": 16,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       32
+      ],
+      "down": [
+       42,
+       13
+      ],
+      "used": [
+       32,
+       32
+      ],
+      "sideUsed": [
+       24,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-tractor-driver-fused",
+     "name": "Tractor driver fused",
+     "w": 22,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       74,
+       33
+      ],
+      "used": [
+       52,
+       45
+      ],
+      "sideUsed": [
+       56,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-wind-pump-widow",
+     "name": "Wind pump widow",
+     "w": 20,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       44
+      ],
+      "down": [
+       68,
+       29
+      ],
+      "used": [
+       64,
+       53
+      ],
+      "sideUsed": [
+       50,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-milk-maid-rotten",
+     "name": "Milk maid rotten",
+     "w": 28,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       48
+      ],
+      "down": [
+       54,
+       36
+      ],
+      "used": [
+       66,
+       55
+      ],
+      "sideUsed": [
+       66,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-root-cellar-cousin",
+     "name": "Root cellar cousin",
+     "w": 18,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       36
+      ],
+      "down": [
+       34,
+       29
+      ],
+      "used": [
+       46,
+       34
+      ],
+      "sideUsed": [
+       34,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-roadkill-collector",
+     "name": "Roadkill collector",
+     "w": 26,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       48
+      ],
+      "down": [
+       74,
+       36
+      ],
+      "used": [
+       78,
+       64
+      ],
+      "sideUsed": [
+       66,
+       64
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-feather-coat-woman",
+     "name": "Feather coat woman",
+     "w": 18,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       37
+      ],
+      "down": [
+       34,
+       33
+      ],
+      "used": [
+       40,
+       40
+      ],
+      "sideUsed": [
+       44,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-antler-rack-uncle",
+     "name": "Antler rack uncle",
+     "w": 24,
+     "h": 54,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       54
+      ],
+      "down": [
+       42,
+       44
+      ],
+      "used": [
+       68,
+       57
+      ],
+      "sideUsed": [
+       56,
+       57
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-barn-rafter-hanger",
+     "name": "Barn rafter hanger",
+     "w": 18,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       52,
+       30
+      ],
+      "used": [
+       78,
+       51
+      ],
+      "sideUsed": [
+       64,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-hay-giant",
+     "name": "Hay giant",
+     "w": 76,
+     "h": 63,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       63
+      ],
+      "down": [
+       78,
+       69
+      ],
+      "used": [
+       122,
+       85
+      ],
+      "sideUsed": [
+       90,
+       88
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-generator-hum-man",
+     "name": "Generator hum man",
+     "w": 20,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       54,
+       28
+      ],
+      "used": [
+       50,
+       54
+      ],
+      "sideUsed": [
+       36,
+       54
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-skull-faced-sow",
+     "name": "Skull faced sow",
+     "w": 22,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       27
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       22,
+       25
+      ],
+      "sideUsed": [
+       44,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-two-headed-calf",
+     "name": "Two headed calf",
+     "w": 36,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       42
+      ],
+      "down": [
+       56,
+       36
+      ],
+      "used": [
+       36,
+       36
+      ],
+      "sideUsed": [
+       60,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-barbed-wire-dog",
+     "name": "Barbed wire dog",
+     "w": 18,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       33
+      ],
+      "down": [
+       50,
+       29
+      ],
+      "used": [
+       18,
+       32
+      ],
+      "sideUsed": [
+       54,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-goat-with-fingers",
+     "name": "Goat with fingers",
+     "w": 22,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       38
+      ],
+      "down": [
+       48,
+       33
+      ],
+      "used": [
+       22,
+       36
+      ],
+      "sideUsed": [
+       54,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-starved-plow-horse",
+     "name": "Starved plow horse",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       43
+      ],
+      "down": [
+       54,
+       37
+      ],
+      "used": [
+       20,
+       40
+      ],
+      "sideUsed": [
+       60,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-trough-eater",
+     "name": "Trough eater",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       22
+      ],
+      "down": [
+       42,
+       15
+      ],
+      "used": [
+       32,
+       25
+      ],
+      "sideUsed": [
+       48,
+       24
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-barn-cat-boy",
+     "name": "Barn cat boy",
+     "w": 22,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       19
+      ],
+      "down": [
+       32,
+       13
+      ],
+      "used": [
+       24,
+       19
+      ],
+      "sideUsed": [
+       38,
+       20
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-skinned-cousin",
+     "name": "Skinned cousin",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       22
+      ],
+      "down": [
+       42,
+       16
+      ],
+      "used": [
+       32,
+       25
+      ],
+      "sideUsed": [
+       48,
+       24
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-rib-cage-spider",
+     "name": "Rib cage spider",
+     "w": 48,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       27
+      ],
+      "down": [
+       32,
+       21
+      ],
+      "used": [
+       50,
+       34
+      ],
+      "sideUsed": [
+       50,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-meat-hook-crab",
+     "name": "Meat hook crab",
+     "w": 60,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       34
+      ],
+      "down": [
+       38,
+       26
+      ],
+      "used": [
+       64,
+       43
+      ],
+      "sideUsed": [
+       64,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-harvest-tick",
+     "name": "Harvest tick",
+     "w": 54,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       25
+      ],
+      "down": [
+       34,
+       20
+      ],
+      "used": [
+       56,
+       32
+      ],
+      "sideUsed": [
+       56,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-gut-snake",
+     "name": "Gut snake",
+     "w": 28,
+     "h": 14,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       12
+      ],
+      "down": [
+       48,
+       10
+      ],
+      "used": [
+       30,
+       39
+      ],
+      "sideUsed": [
+       44,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-corn-cob-grub",
+     "name": "Corn cob grub",
+     "w": 30,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       16
+      ],
+      "down": [
+       52,
+       12
+      ],
+      "used": [
+       30,
+       37
+      ],
+      "sideUsed": [
+       48,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-offal-mound",
+     "name": "Offal mound",
+     "w": 34,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       23
+      ],
+      "down": [
+       42,
+       12
+      ],
+      "used": [
+       54,
+       29
+      ],
+      "sideUsed": [
+       52,
+       28
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-hay-bale-face",
+     "name": "Hay bale face",
+     "w": 44,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       26
+      ],
+      "down": [
+       58,
+       12
+      ],
+      "used": [
+       74,
+       33
+      ],
+      "sideUsed": [
+       70,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-buzzard-with-a-hand",
+     "name": "Buzzard with a hand",
+     "w": 14,
+     "h": 26,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       26
+      ],
+      "down": [
+       32,
+       15
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-headless-hen-big",
+     "name": "Headless hen big",
+     "w": 14,
+     "h": 18,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       17
+      ],
+      "down": [
+       28,
+       14
+      ],
+      "used": [
+       44,
+       37
+      ],
+      "sideUsed": [
+       44,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-blowfly-farmer",
+     "name": "Blowfly farmer",
+     "w": 32,
+     "h": 14,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       14
+      ],
+      "down": [
+       46,
+       9
+      ],
+      "used": [
+       40,
+       43
+      ],
+      "sideUsed": [
+       32,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-bone-rattle-man",
+     "name": "Bone rattle man",
+     "w": 30,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       15
+      ],
+      "down": [
+       44,
+       7
+      ],
+      "used": [
+       38,
+       43
+      ],
+      "sideUsed": [
+       30,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "bonefarm-chest-freezer-thing",
+     "name": "Chest freezer thing",
+     "w": 28,
+     "h": 19,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       19
+      ],
+      "down": [
+       30,
+       20
+      ],
+      "used": [
+       50,
+       28
+      ],
+      "sideUsed": [
+       44,
+       28
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-october",
+   "label": "October 31st creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "october31-pumpkin-boy",
+     "name": "Pumpkin boy",
+     "w": 18,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       34
+      ],
+      "down": [
+       40,
+       14
+      ],
+      "used": [
+       30,
+       34
+      ],
+      "sideUsed": [
+       24,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "october31-sheet-ghost-kid",
+     "name": "Sheet ghost kid",
+     "w": 18,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       31
+      ],
+      "down": [
+       40,
+       10
+      ],
+      "used": [
+       32,
+       34
+      ],
+      "sideUsed": [
+       26,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "october31-plastic-witch-girl",
+     "name": "Plastic witch girl",
+     "w": 18,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       37
+      ],
+      "down": [
+       54,
+       14
+      ],
+      "used": [
+       52,
+       44
+      ],
+      "sideUsed": [
+       44,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "october31-tin-robot-kid",
+     "name": "Tin robot kid",
+     "w": 18,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       30
+      ],
+      "down": [
+       28,
+       22
+      ],
+      "used": [
+       34,
+       30
+      ],
+      "sideUsed": [
+       36,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "october31-clown-who-came-early",
+     "name": "Clown who came early",
+     "w": 28,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       50
+      ],
+      "down": [
+       44,
+       38
+      ],
+      "used": [
+       48,
+       53
+      ],
+      "sideUsed": [
+       32,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "october31-leaf-raker-man",
+     "name": "Leaf raker man",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       64,
+       31
+      ],
+      "used": [
+       86,
+       64
+      ],
+      "sideUsed": [
+       74,
+       65
+      ]
+     }
+    },
+    {
+     "slug": "october31-babysitter-on-the-phone",
+     "name": "Babysitter on the phone",
+     "w": 20,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       68,
+       32
+      ],
+      "used": [
+       46,
+       52
+      ],
+      "sideUsed": [
+       34,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "october31-scarecrow-lawn-prop",
+     "name": "Scarecrow lawn prop",
+     "w": 20,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       44
+      ],
+      "down": [
+       60,
+       19
+      ],
+      "used": [
+       62,
+       43
+      ],
+      "sideUsed": [
+       48,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "october31-candy-apple-woman",
+     "name": "Candy apple woman",
+     "w": 32,
+     "h": 56,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       56
+      ],
+      "down": [
+       68,
+       37
+      ],
+      "used": [
+       44,
+       56
+      ],
+      "sideUsed": [
+       32,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "october31-cat-burglar-costume",
+     "name": "Cat burglar costume",
+     "w": 20,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       34
+      ],
+      "down": [
+       38,
+       25
+      ],
+      "used": [
+       40,
+       36
+      ],
+      "sideUsed": [
+       28,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "october31-skeleton-pajama-boy",
+     "name": "Skeleton pajama boy",
+     "w": 14,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       29
+      ],
+      "down": [
+       38,
+       12
+      ],
+      "used": [
+       34,
+       29
+      ],
+      "sideUsed": [
+       24,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "october31-hayride-driver",
+     "name": "Hayride driver",
+     "w": 26,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       50
+      ],
+      "down": [
+       44,
+       43
+      ],
+      "used": [
+       52,
+       51
+      ],
+      "sideUsed": [
+       38,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "october31-razor-neighbor",
+     "name": "Razor neighbor",
+     "w": 18,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       37
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       48,
+       42
+      ],
+      "sideUsed": [
+       36,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "october31-paper-bag-prince",
+     "name": "Paper bag prince",
+     "w": 12,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       33
+      ],
+      "down": [
+       28,
+       25
+      ],
+      "used": [
+       34,
+       33
+      ],
+      "sideUsed": [
+       26,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "october31-back-door-stranger",
+     "name": "Back door stranger",
+     "w": 22,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       45
+      ],
+      "down": [
+       48,
+       35
+      ],
+      "used": [
+       78,
+       45
+      ],
+      "sideUsed": [
+       64,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "october31-porch-light-lady",
+     "name": "Porch light lady",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       40
+      ],
+      "down": [
+       36,
+       32
+      ],
+      "used": [
+       38,
+       48
+      ],
+      "sideUsed": [
+       30,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "october31-devil-suit-dad",
+     "name": "Devil suit dad",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       48,
+       32
+      ],
+      "used": [
+       72,
+       56
+      ],
+      "sideUsed": [
+       58,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "october31-doctor-still-on-rounds",
+     "name": "Doctor still on rounds",
+     "w": 22,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       36
+      ],
+      "down": [
+       40,
+       28
+      ],
+      "used": [
+       40,
+       38
+      ],
+      "sideUsed": [
+       32,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "october31-corn-maze-usher",
+     "name": "Corn maze usher",
+     "w": 42,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       52,
+       37
+      ],
+      "used": [
+       68,
+       50
+      ],
+      "sideUsed": [
+       54,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "october31-mummy-toilet-paper-kid",
+     "name": "Mummy toilet paper kid",
+     "w": 14,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       30
+      ],
+      "down": [
+       40,
+       10
+      ],
+      "used": [
+       30,
+       31
+      ],
+      "sideUsed": [
+       32,
+       30
+      ]
+     }
+    },
+    {
+     "slug": "october31-bloody-cheerleader-prop",
+     "name": "Bloody cheerleader prop",
+     "w": 20,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       58,
+       27
+      ],
+      "used": [
+       38,
+       36
+      ],
+      "sideUsed": [
+       26,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "october31-vampire-uncle",
+     "name": "Vampire uncle",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       42,
+       44
+      ],
+      "sideUsed": [
+       44,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "october31-dog-in-a-hotdog-bun",
+     "name": "Dog in a hotdog bun",
+     "w": 14,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       29
+      ],
+      "down": [
+       40,
+       12
+      ],
+      "used": [
+       30,
+       30
+      ],
+      "sideUsed": [
+       24,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "october31-burned-out-lantern-man",
+     "name": "Burned out lantern man",
+     "w": 16,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       42
+      ],
+      "down": [
+       48,
+       28
+      ],
+      "used": [
+       40,
+       47
+      ],
+      "sideUsed": [
+       30,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "october31-trick-twins",
+     "name": "Trick twins",
+     "w": 20,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       31
+      ],
+      "down": [
+       44,
+       18
+      ],
+      "used": [
+       38,
+       35
+      ],
+      "sideUsed": [
+       30,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "october31-mailbox-smasher",
+     "name": "Mailbox smasher",
+     "w": 24,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       76,
+       18
+      ],
+      "used": [
+       72,
+       59
+      ],
+      "sideUsed": [
+       60,
+       59
+      ]
+     }
+    },
+    {
+     "slug": "october31-gravedigger-decoration",
+     "name": "Gravedigger decoration",
+     "w": 24,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       47
+      ],
+      "down": [
+       76,
+       21
+      ],
+      "used": [
+       72,
+       58
+      ],
+      "sideUsed": [
+       60,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "october31-spider-mother-costume",
+     "name": "Spider mother costume",
+     "w": 20,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       42
+      ],
+      "down": [
+       44,
+       19
+      ],
+      "used": [
+       48,
+       47
+      ],
+      "sideUsed": [
+       48,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "october31-jack-giant",
+     "name": "Jack giant",
+     "w": 60,
+     "h": 66,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       66
+      ],
+      "down": [
+       98,
+       64
+      ],
+      "used": [
+       144,
+       97
+      ],
+      "sideUsed": [
+       114,
+       103
+      ]
+     }
+    },
+    {
+     "slug": "october31-moon-faced-boy",
+     "name": "Moon faced boy",
+     "w": 12,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       33
+      ],
+      "down": [
+       28,
+       24
+      ],
+      "used": [
+       32,
+       36
+      ],
+      "sideUsed": [
+       24,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "october31-leaf-pile-dog",
+     "name": "Leaf pile dog",
+     "w": 20,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       58,
+       35
+      ],
+      "down": [
+       54,
+       31
+      ],
+      "used": [
+       20,
+       35
+      ],
+      "sideUsed": [
+       58,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "october31-black-cat-too-tall",
+     "name": "Black cat too tall",
+     "w": 16,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       37
+      ],
+      "down": [
+       44,
+       32
+      ],
+      "used": [
+       16,
+       35
+      ],
+      "sideUsed": [
+       42,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "october31-costume-horse-both-halves",
+     "name": "Costume horse both halves",
+     "w": 16,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       31
+      ],
+      "down": [
+       44,
+       27
+      ],
+      "used": [
+       16,
+       29
+      ],
+      "sideUsed": [
+       48,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "october31-porch-raccoon-king",
+     "name": "Porch raccoon king",
+     "w": 26,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       38,
+       30
+      ],
+      "down": [
+       36,
+       25
+      ],
+      "used": [
+       26,
+       23
+      ],
+      "sideUsed": [
+       38,
+       30
+      ]
+     }
+    },
+    {
+     "slug": "october31-crawlspace-trick-or-treater",
+     "name": "Crawlspace trick or treater",
+     "w": 28,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       23
+      ],
+      "down": [
+       38,
+       16
+      ],
+      "used": [
+       30,
+       23
+      ],
+      "sideUsed": [
+       44,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "october31-leaf-gutter-man",
+     "name": "Leaf gutter man",
+     "w": 34,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       29
+      ],
+      "down": [
+       50,
+       20
+      ],
+      "used": [
+       36,
+       29
+      ],
+      "sideUsed": [
+       60,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "october31-pumpkin-spider",
+     "name": "Pumpkin spider",
+     "w": 56,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       32
+      ],
+      "down": [
+       36,
+       25
+      ],
+      "used": [
+       60,
+       39
+      ],
+      "sideUsed": [
+       60,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "october31-wicker-basket-crab",
+     "name": "Wicker basket crab",
+     "w": 56,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       32
+      ],
+      "down": [
+       34,
+       25
+      ],
+      "used": [
+       60,
+       39
+      ],
+      "sideUsed": [
+       60,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "october31-yard-prop-tarantula",
+     "name": "Yard prop tarantula",
+     "w": 52,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       29
+      ],
+      "down": [
+       34,
+       23
+      ],
+      "used": [
+       54,
+       36
+      ],
+      "sideUsed": [
+       54,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "october31-licorice-snake",
+     "name": "Licorice snake",
+     "w": 28,
+     "h": 12,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       10
+      ],
+      "down": [
+       48,
+       9
+      ],
+      "used": [
+       28,
+       32
+      ],
+      "sideUsed": [
+       44,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "october31-gummy-centipede",
+     "name": "Gummy centipede",
+     "w": 28,
+     "h": 18,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       14
+      ],
+      "down": [
+       48,
+       11
+      ],
+      "used": [
+       30,
+       34
+      ],
+      "sideUsed": [
+       44,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "october31-candy-corn-slime",
+     "name": "Candy corn slime",
+     "w": 36,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       21
+      ],
+      "down": [
+       46,
+       11
+      ],
+      "used": [
+       60,
+       26
+      ],
+      "sideUsed": [
+       56,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "october31-pumpkin-patch-mass",
+     "name": "Pumpkin patch mass",
+     "w": 44,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       26
+      ],
+      "down": [
+       58,
+       12
+      ],
+      "used": [
+       74,
+       34
+      ],
+      "sideUsed": [
+       70,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "october31-paper-bat-big",
+     "name": "Paper bat big",
+     "w": 18,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       30
+      ],
+      "down": [
+       32,
+       17
+      ],
+      "used": [
+       54,
+       46
+      ],
+      "sideUsed": [
+       54,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "october31-weathercock-awake",
+     "name": "Weathercock awake",
+     "w": 16,
+     "h": 28,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       30,
+       28
+      ],
+      "down": [
+       30,
+       16
+      ],
+      "used": [
+       52,
+       43
+      ],
+      "sideUsed": [
+       52,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "october31-dry-leaf-man",
+     "name": "Dry leaf man",
+     "w": 30,
+     "h": 12,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       12
+      ],
+      "down": [
+       44,
+       5
+      ],
+      "used": [
+       38,
+       43
+      ],
+      "sideUsed": [
+       30,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "october31-candy-swarm",
+     "name": "Candy swarm",
+     "w": 34,
+     "h": 16,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       16
+      ],
+      "down": [
+       50,
+       8
+      ],
+      "used": [
+       42,
+       48
+      ],
+      "sideUsed": [
+       34,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "october31-crow-trick",
+     "name": "Crow trick",
+     "w": 34,
+     "h": 14,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       14
+      ],
+      "down": [
+       50,
+       9
+      ],
+      "used": [
+       44,
+       48
+      ],
+      "sideUsed": [
+       34,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "october31-station-wagon-smile",
+     "name": "Station wagon smile",
+     "w": 34,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       22
+      ],
+      "down": [
+       34,
+       23
+      ],
+      "used": [
+       58,
+       29
+      ],
+      "sideUsed": [
+       46,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "october31-porch-bench-biter",
+     "name": "Porch bench biter",
+     "w": 32,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       23
+      ],
+      "down": [
+       32,
+       22
+      ],
+      "used": [
+       54,
+       30
+      ],
+      "sideUsed": [
+       38,
+       30
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-outpost",
+   "label": "Arctic outpost creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "iceoutpost-parka-thing",
+     "name": "Parka thing",
+     "w": 24,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       43
+      ],
+      "down": [
+       44,
+       18
+      ],
+      "used": [
+       50,
+       41
+      ],
+      "sideUsed": [
+       52,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-frozen-geologist",
+     "name": "Frozen geologist",
+     "w": 30,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       38,
+       30
+      ],
+      "used": [
+       60,
+       50
+      ],
+      "sideUsed": [
+       46,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-split-face-mechanic",
+     "name": "Split face mechanic",
+     "w": 22,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       37
+      ],
+      "down": [
+       40,
+       15
+      ],
+      "used": [
+       56,
+       46
+      ],
+      "sideUsed": [
+       44,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-cook-that-was-copied",
+     "name": "Cook that was copied",
+     "w": 28,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       62,
+       18
+      ],
+      "used": [
+       62,
+       52
+      ],
+      "sideUsed": [
+       46,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-second-copy-of-cook",
+     "name": "Second copy of cook",
+     "w": 18,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       42,
+       33
+      ],
+      "used": [
+       50,
+       44
+      ],
+      "sideUsed": [
+       40,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-snowcat-driver",
+     "name": "Snowcat driver",
+     "w": 28,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       45
+      ],
+      "down": [
+       40,
+       34
+      ],
+      "used": [
+       78,
+       51
+      ],
+      "sideUsed": [
+       64,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-radio-man-gone-quiet",
+     "name": "Radio man gone quiet",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       43
+      ],
+      "down": [
+       38,
+       33
+      ],
+      "used": [
+       54,
+       52
+      ],
+      "sideUsed": [
+       46,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-dog-handler",
+     "name": "Dog handler",
+     "w": 24,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       44,
+       37
+      ],
+      "used": [
+       60,
+       55
+      ],
+      "sideUsed": [
+       62,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-ice-core-scientist",
+     "name": "Ice core scientist",
+     "w": 20,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       54,
+       30
+      ],
+      "used": [
+       48,
+       46
+      ],
+      "sideUsed": [
+       36,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-doctor-with-wrong-hands",
+     "name": "Doctor with wrong hands",
+     "w": 24,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       38
+      ],
+      "down": [
+       36,
+       30
+      ],
+      "used": [
+       46,
+       39
+      ],
+      "sideUsed": [
+       38,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-generator-room-shape",
+     "name": "Generator room shape",
+     "w": 18,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       40
+      ],
+      "down": [
+       46,
+       15
+      ],
+      "used": [
+       46,
+       41
+      ],
+      "sideUsed": [
+       46,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-pilot-in-the-drift",
+     "name": "Pilot in the drift",
+     "w": 22,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       39
+      ],
+      "down": [
+       42,
+       28
+      ],
+      "used": [
+       40,
+       39
+      ],
+      "sideUsed": [
+       32,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-half-thawed-explorer-1911",
+     "name": "Half thawed explorer 1911",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       36,
+       34
+      ],
+      "used": [
+       74,
+       56
+      ],
+      "sideUsed": [
+       62,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-laundry-room-copy",
+     "name": "Laundry room copy",
+     "w": 26,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       40
+      ],
+      "down": [
+       44,
+       16
+      ],
+      "used": [
+       40,
+       40
+      ],
+      "sideUsed": [
+       32,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-whiteout-walker",
+     "name": "Whiteout walker",
+     "w": 22,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       43
+      ],
+      "down": [
+       46,
+       30
+      ],
+      "used": [
+       62,
+       44
+      ],
+      "sideUsed": [
+       50,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-kennel-mother",
+     "name": "Kennel mother",
+     "w": 28,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       46,
+       30
+      ],
+      "used": [
+       52,
+       43
+      ],
+      "sideUsed": [
+       54,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-commander-in-bathrobe",
+     "name": "Commander in bathrobe",
+     "w": 18,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       42,
+       16
+      ],
+      "used": [
+       46,
+       38
+      ],
+      "sideUsed": [
+       30,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-weather-balloon-man",
+     "name": "Weather balloon man",
+     "w": 16,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       45
+      ],
+      "down": [
+       52,
+       15
+      ],
+      "used": [
+       40,
+       55
+      ],
+      "sideUsed": [
+       32,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-blood-test-nurse",
+     "name": "Blood test nurse",
+     "w": 22,
+     "h": 52,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       49
+      ],
+      "down": [
+       44,
+       44
+      ],
+      "used": [
+       66,
+       59
+      ],
+      "sideUsed": [
+       66,
+       55
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-flame-crew-survivor",
+     "name": "Flame crew survivor",
+     "w": 24,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       38
+      ],
+      "down": [
+       36,
+       30
+      ],
+      "used": [
+       58,
+       46
+      ],
+      "sideUsed": [
+       44,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-chess-player-alone",
+     "name": "Chess player alone",
+     "w": 18,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       42
+      ],
+      "down": [
+       40,
+       31
+      ],
+      "used": [
+       54,
+       60
+      ],
+      "sideUsed": [
+       38,
+       60
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-diver-under-the-ice",
+     "name": "Diver under the ice",
+     "w": 22,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       44
+      ],
+      "down": [
+       54,
+       30
+      ],
+      "used": [
+       72,
+       57
+      ],
+      "sideUsed": [
+       62,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-frostbitten-twins",
+     "name": "Frostbitten twins",
+     "w": 26,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       45
+      ],
+      "down": [
+       40,
+       36
+      ],
+      "used": [
+       36,
+       45
+      ],
+      "sideUsed": [
+       32,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-meat-locker-man",
+     "name": "Meat locker man",
+     "w": 32,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       40,
+       30
+      ],
+      "used": [
+       48,
+       41
+      ],
+      "sideUsed": [
+       32,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-map-room-widow",
+     "name": "Map room widow",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       39
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       44,
+       44
+      ],
+      "sideUsed": [
+       32,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-walrus-coat-man",
+     "name": "Walrus coat man",
+     "w": 26,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       60,
+       35
+      ],
+      "used": [
+       84,
+       64
+      ],
+      "sideUsed": [
+       70,
+       64
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-night-shift-biologist",
+     "name": "Night shift biologist",
+     "w": 22,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       36,
+       33
+      ],
+      "used": [
+       44,
+       39
+      ],
+      "sideUsed": [
+       46,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-antenna-rigger",
+     "name": "Antenna rigger",
+     "w": 16,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       38
+      ],
+      "down": [
+       44,
+       26
+      ],
+      "used": [
+       56,
+       46
+      ],
+      "sideUsed": [
+       44,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-glacier-giant",
+     "name": "Glacier giant",
+     "w": 32,
+     "h": 66,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       67
+      ],
+      "down": [
+       60,
+       65
+      ],
+      "used": [
+       80,
+       67
+      ],
+      "sideUsed": [
+       56,
+       68
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-thawing-thing",
+     "name": "Thawing thing",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       40
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-sled-dog-opened",
+     "name": "Sled dog opened",
+     "w": 16,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       31
+      ],
+      "down": [
+       44,
+       27
+      ],
+      "used": [
+       32,
+       30
+      ],
+      "sideUsed": [
+       50,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-three-headed-husky",
+     "name": "Three headed husky",
+     "w": 30,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       37
+      ],
+      "down": [
+       52,
+       31
+      ],
+      "used": [
+       30,
+       29
+      ],
+      "sideUsed": [
+       54,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-ice-bear-hollow",
+     "name": "Ice bear hollow",
+     "w": 28,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       37
+      ],
+      "down": [
+       50,
+       35
+      ],
+      "used": [
+       28,
+       35
+      ],
+      "sideUsed": [
+       56,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-reindeer-graft",
+     "name": "Reindeer graft",
+     "w": 22,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       40
+      ],
+      "down": [
+       48,
+       34
+      ],
+      "used": [
+       34,
+       38
+      ],
+      "sideUsed": [
+       54,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-vent-copy-crawler",
+     "name": "Vent copy crawler",
+     "w": 34,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       25
+      ],
+      "down": [
+       50,
+       18
+      ],
+      "used": [
+       48,
+       33
+      ],
+      "sideUsed": [
+       54,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-snow-tunnel-man",
+     "name": "Snow tunnel man",
+     "w": 32,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       46,
+       27
+      ],
+      "down": [
+       46,
+       19
+      ],
+      "used": [
+       34,
+       27
+      ],
+      "sideUsed": [
+       54,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-torso-of-the-pilot",
+     "name": "Torso of the pilot",
+     "w": 22,
+     "h": 19,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       21
+      ],
+      "down": [
+       42,
+       15
+      ],
+      "used": [
+       24,
+       22
+      ],
+      "sideUsed": [
+       44,
+       23
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-frozen-hand-cluster",
+     "name": "Frozen hand cluster",
+     "w": 58,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       58,
+       31
+      ],
+      "down": [
+       36,
+       25
+      ],
+      "used": [
+       60,
+       38
+      ],
+      "sideUsed": [
+       60,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-lab-spider-grafted",
+     "name": "Lab spider grafted",
+     "w": 52,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       31
+      ],
+      "down": [
+       34,
+       24
+      ],
+      "used": [
+       54,
+       36
+      ],
+      "sideUsed": [
+       54,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-ice-crab",
+     "name": "Ice crab",
+     "w": 56,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       32
+      ],
+      "down": [
+       36,
+       25
+      ],
+      "used": [
+       60,
+       39
+      ],
+      "sideUsed": [
+       60,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-intestine-from-the-lab",
+     "name": "Intestine from the lab",
+     "w": 30,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       12
+      ],
+      "down": [
+       52,
+       11
+      ],
+      "used": [
+       32,
+       42
+      ],
+      "sideUsed": [
+       48,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-glacier-worm",
+     "name": "Glacier worm",
+     "w": 30,
+     "h": 20,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       15
+      ],
+      "down": [
+       48,
+       12
+      ],
+      "used": [
+       30,
+       34
+      ],
+      "sideUsed": [
+       44,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-copied-crew-mound",
+     "name": "Copied crew mound",
+     "w": 36,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       21
+      ],
+      "down": [
+       46,
+       11
+      ],
+      "used": [
+       60,
+       35
+      ],
+      "sideUsed": [
+       56,
+       34
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-snowdrift-mouth",
+     "name": "Snowdrift mouth",
+     "w": 42,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       30
+      ],
+      "down": [
+       54,
+       14
+      ],
+      "used": [
+       68,
+       37
+      ],
+      "sideUsed": [
+       66,
+       35
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-skua-with-jaws",
+     "name": "Skua with jaws",
+     "w": 14,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       24
+      ],
+      "down": [
+       28,
+       14
+      ],
+      "used": [
+       44,
+       37
+      ],
+      "sideUsed": [
+       44,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-flying-petri-thing",
+     "name": "Flying petri thing",
+     "w": 14,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       27
+      ],
+      "down": [
+       32,
+       15
+      ],
+      "used": [
+       48,
+       40
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-snow-man-storm",
+     "name": "Snow man storm",
+     "w": 26,
+     "h": 13,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       13
+      ],
+      "down": [
+       38,
+       8
+      ],
+      "used": [
+       36,
+       38
+      ],
+      "sideUsed": [
+       28,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-teeth-of-the-crew",
+     "name": "Teeth of the crew",
+     "w": 32,
+     "h": 16,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       16
+      ],
+      "down": [
+       48,
+       9
+      ],
+      "used": [
+       42,
+       47
+      ],
+      "sideUsed": [
+       32,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-snowcat-possessed",
+     "name": "Snowcat possessed",
+     "w": 36,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       23
+      ],
+      "down": [
+       36,
+       25
+      ],
+      "used": [
+       48,
+       32
+      ],
+      "sideUsed": [
+       32,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "iceoutpost-specimen-crate",
+     "name": "Specimen crate",
+     "w": 22,
+     "h": 19,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       19
+      ],
+      "down": [
+       28,
+       20
+      ],
+      "used": [
+       42,
+       27
+      ],
+      "sideUsed": [
+       38,
+       27
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-backwoods",
+   "label": "Backwoods cabin creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "rootcellar-cellar-sister",
+     "name": "Cellar sister",
+     "w": 22,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       46
+      ],
+      "down": [
+       50,
+       20
+      ],
+      "used": [
+       60,
+       52
+      ],
+      "sideUsed": [
+       42,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-tape-professor",
+     "name": "Tape professor",
+     "w": 26,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       48
+      ],
+      "down": [
+       54,
+       34
+      ],
+      "used": [
+       54,
+       58
+      ],
+      "sideUsed": [
+       42,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-axe-boyfriend",
+     "name": "Axe boyfriend",
+     "w": 34,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       52,
+       39
+      ],
+      "used": [
+       80,
+       61
+      ],
+      "sideUsed": [
+       62,
+       63
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-laughing-girlfriend",
+     "name": "Laughing girlfriend",
+     "w": 26,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       42
+      ],
+      "down": [
+       44,
+       18
+      ],
+      "used": [
+       34,
+       52
+      ],
+      "sideUsed": [
+       24,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-root-bound-hiker",
+     "name": "Root bound hiker",
+     "w": 22,
+     "h": 50,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       50
+      ],
+      "down": [
+       44,
+       39
+      ],
+      "used": [
+       46,
+       54
+      ],
+      "sideUsed": [
+       60,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-well-woman",
+     "name": "Well woman",
+     "w": 18,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       42,
+       15
+      ],
+      "used": [
+       40,
+       40
+      ],
+      "sideUsed": [
+       42,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-porch-swing-grandmother",
+     "name": "Porch swing grandmother",
+     "w": 20,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       46,
+       20
+      ],
+      "used": [
+       48,
+       52
+      ],
+      "sideUsed": [
+       38,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-bark-king",
+     "name": "Bark king",
+     "w": 26,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       42,
+       23
+      ],
+      "used": [
+       64,
+       47
+      ],
+      "sideUsed": [
+       48,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-deer-hunter-hunted",
+     "name": "Deer hunter hunted",
+     "w": 22,
+     "h": 49,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       49
+      ],
+      "down": [
+       62,
+       28
+      ],
+      "used": [
+       62,
+       51
+      ],
+      "sideUsed": [
+       50,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-lantern-jaw-trapper",
+     "name": "Lantern jaw trapper",
+     "w": 22,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       54,
+       32
+      ],
+      "used": [
+       48,
+       45
+      ],
+      "sideUsed": [
+       44,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-severed-hand-owner",
+     "name": "Severed hand owner",
+     "w": 24,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       48
+      ],
+      "down": [
+       52,
+       33
+      ],
+      "used": [
+       62,
+       49
+      ],
+      "sideUsed": [
+       46,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-mushroom-aunt",
+     "name": "Mushroom aunt",
+     "w": 20,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       43
+      ],
+      "down": [
+       48,
+       28
+      ],
+      "used": [
+       50,
+       42
+      ],
+      "sideUsed": [
+       54,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-mirror-man-of-cabin",
+     "name": "Mirror man of cabin",
+     "w": 24,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       48
+      ],
+      "down": [
+       48,
+       19
+      ],
+      "used": [
+       52,
+       49
+      ],
+      "sideUsed": [
+       38,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-book-skin-reader",
+     "name": "Book skin reader",
+     "w": 26,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       42
+      ],
+      "down": [
+       44,
+       19
+      ],
+      "used": [
+       30,
+       49
+      ],
+      "sideUsed": [
+       26,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-crow-nest-uncle",
+     "name": "Crow nest uncle",
+     "w": 22,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       42
+      ],
+      "down": [
+       46,
+       30
+      ],
+      "used": [
+       46,
+       44
+      ],
+      "sideUsed": [
+       58,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-moonshine-ghost",
+     "name": "Moonshine ghost",
+     "w": 18,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       41
+      ],
+      "down": [
+       50,
+       10
+      ],
+      "used": [
+       40,
+       47
+      ],
+      "sideUsed": [
+       32,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-bear-trap-girl",
+     "name": "Bear trap girl",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       44,
+       18
+      ],
+      "used": [
+       46,
+       39
+      ],
+      "sideUsed": [
+       48,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-squatter-in-the-walls",
+     "name": "Squatter in the walls",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       42
+      ],
+      "down": [
+       44,
+       18
+      ],
+      "used": [
+       82,
+       43
+      ],
+      "sideUsed": [
+       64,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-black-bile-priest",
+     "name": "Black bile priest",
+     "w": 22,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       44
+      ],
+      "down": [
+       48,
+       17
+      ],
+      "used": [
+       54,
+       45
+      ],
+      "sideUsed": [
+       52,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-stuffed-moose-host",
+     "name": "Stuffed moose host",
+     "w": 32,
+     "h": 55,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       55
+      ],
+      "down": [
+       70,
+       38
+      ],
+      "used": [
+       50,
+       53
+      ],
+      "sideUsed": [
+       32,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-firewood-man",
+     "name": "Firewood man",
+     "w": 34,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       47
+      ],
+      "down": [
+       44,
+       34
+      ],
+      "used": [
+       80,
+       61
+      ],
+      "sideUsed": [
+       62,
+       63
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-cellar-door-bride",
+     "name": "Cellar door bride",
+     "w": 20,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       37
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       36,
+       46
+      ],
+      "sideUsed": [
+       28,
+       45
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-shed-inventor",
+     "name": "Shed inventor",
+     "w": 28,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       48
+      ],
+      "down": [
+       54,
+       36
+      ],
+      "used": [
+       70,
+       58
+      ],
+      "sideUsed": [
+       56,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-fiddle-player-of-bone",
+     "name": "Fiddle player of bone",
+     "w": 18,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       39
+      ],
+      "down": [
+       40,
+       17
+      ],
+      "used": [
+       58,
+       37
+      ],
+      "sideUsed": [
+       48,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-bog-uncle",
+     "name": "Bog uncle",
+     "w": 20,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       46,
+       21
+      ],
+      "used": [
+       44,
+       44
+      ],
+      "sideUsed": [
+       34,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-fever-dream-twin",
+     "name": "Fever dream twin",
+     "w": 20,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       37
+      ],
+      "down": [
+       42,
+       28
+      ],
+      "used": [
+       42,
+       38
+      ],
+      "sideUsed": [
+       34,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-snared-rabbit-man",
+     "name": "Snared rabbit man",
+     "w": 20,
+     "h": 49,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       49
+      ],
+      "down": [
+       60,
+       16
+      ],
+      "used": [
+       32,
+       51
+      ],
+      "sideUsed": [
+       26,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-rafter-preacher",
+     "name": "Rafter preacher",
+     "w": 22,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       43
+      ],
+      "down": [
+       54,
+       14
+      ],
+      "used": [
+       64,
+       49
+      ],
+      "sideUsed": [
+       54,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-old-one-in-timber",
+     "name": "Old one in timber",
+     "w": 32,
+     "h": 75,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       36,
+       75
+      ],
+      "down": [
+       94,
+       32
+      ],
+      "used": [
+       86,
+       77
+      ],
+      "sideUsed": [
+       72,
+       77
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-candle-eyed-boy",
+     "name": "Candle eyed boy",
+     "w": 14,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       31
+      ],
+      "down": [
+       42,
+       12
+      ],
+      "used": [
+       32,
+       30
+      ],
+      "sideUsed": [
+       24,
+       30
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-wrong-deer",
+     "name": "Wrong deer",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       43
+      ],
+      "down": [
+       46,
+       37
+      ],
+      "used": [
+       20,
+       41
+      ],
+      "sideUsed": [
+       52,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-root-boar",
+     "name": "Root boar",
+     "w": 26,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       33
+      ],
+      "down": [
+       50,
+       31
+      ],
+      "used": [
+       26,
+       32
+      ],
+      "sideUsed": [
+       56,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-possessed-hound",
+     "name": "Possessed hound",
+     "w": 16,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       31
+      ],
+      "down": [
+       44,
+       27
+      ],
+      "used": [
+       16,
+       29
+      ],
+      "sideUsed": [
+       50,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-bear-skin-rug-alive",
+     "name": "Bear skin rug alive",
+     "w": 16,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       24
+      ],
+      "down": [
+       54,
+       22
+      ],
+      "used": [
+       16,
+       22
+      ],
+      "sideUsed": [
+       56,
+       24
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-trapdoor-aunt",
+     "name": "Trapdoor aunt",
+     "w": 28,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       21
+      ],
+      "down": [
+       38,
+       15
+      ],
+      "used": [
+       30,
+       25
+      ],
+      "sideUsed": [
+       46,
+       23
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-root-cellar-twin",
+     "name": "Root cellar twin",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       23
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       42,
+       28
+      ],
+      "sideUsed": [
+       48,
+       28
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-halved-lumberjack",
+     "name": "Halved lumberjack",
+     "w": 24,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       46,
+       25
+      ],
+      "down": [
+       46,
+       18
+      ],
+      "used": [
+       26,
+       25
+      ],
+      "sideUsed": [
+       48,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-running-hand",
+     "name": "Running hand",
+     "w": 30,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       30,
+       17
+      ],
+      "down": [
+       24,
+       14
+      ],
+      "used": [
+       32,
+       22
+      ],
+      "sideUsed": [
+       32,
+       22
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-root-spider",
+     "name": "Root spider",
+     "w": 44,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       25
+      ],
+      "down": [
+       28,
+       20
+      ],
+      "used": [
+       46,
+       31
+      ],
+      "sideUsed": [
+       46,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-reel-tape-spider",
+     "name": "Reel tape spider",
+     "w": 52,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       29
+      ],
+      "down": [
+       34,
+       23
+      ],
+      "used": [
+       54,
+       36
+      ],
+      "sideUsed": [
+       54,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-vine-snake",
+     "name": "Vine snake",
+     "w": 30,
+     "h": 13,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       48,
+       11
+      ],
+      "down": [
+       52,
+       9
+      ],
+      "used": [
+       32,
+       42
+      ],
+      "sideUsed": [
+       48,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-cellar-grub",
+     "name": "Cellar grub",
+     "w": 32,
+     "h": 28,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       22
+      ],
+      "down": [
+       56,
+       14
+      ],
+      "used": [
+       32,
+       45
+      ],
+      "sideUsed": [
+       50,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-compost-of-campers",
+     "name": "Compost of campers",
+     "w": 36,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       21
+      ],
+      "down": [
+       46,
+       11
+      ],
+      "used": [
+       60,
+       28
+      ],
+      "sideUsed": [
+       56,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-jam-jar-ooze",
+     "name": "Jam jar ooze",
+     "w": 44,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       26
+      ],
+      "down": [
+       58,
+       12
+      ],
+      "used": [
+       74,
+       44
+      ],
+      "sideUsed": [
+       70,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-crow-with-man-face",
+     "name": "Crow with man face",
+     "w": 18,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       30
+      ],
+      "down": [
+       36,
+       17
+      ],
+      "used": [
+       54,
+       46
+      ],
+      "sideUsed": [
+       54,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-book-that-flies",
+     "name": "Book that flies",
+     "w": 18,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       34
+      ],
+      "down": [
+       40,
+       19
+      ],
+      "used": [
+       60,
+       51
+      ],
+      "sideUsed": [
+       60,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-cabin-bat-cloud",
+     "name": "Cabin bat cloud",
+     "w": 40,
+     "h": 16,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       16
+      ],
+      "down": [
+       58,
+       9
+      ],
+      "used": [
+       46,
+       49
+      ],
+      "sideUsed": [
+       36,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-black-beetle-man",
+     "name": "Black beetle man",
+     "w": 32,
+     "h": 13,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       13
+      ],
+      "down": [
+       46,
+       8
+      ],
+      "used": [
+       38,
+       42
+      ],
+      "sideUsed": [
+       30,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-cellar-trunk-jaws",
+     "name": "Cellar trunk jaws",
+     "w": 24,
+     "h": 17,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       17
+      ],
+      "down": [
+       26,
+       18
+      ],
+      "used": [
+       42,
+       24
+      ],
+      "sideUsed": [
+       38,
+       24
+      ]
+     }
+    },
+    {
+     "slug": "rootcellar-wood-stove-walker",
+     "name": "Wood stove walker",
+     "w": 24,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       39
+      ],
+      "down": [
+       54,
+       27
+      ],
+      "used": [
+       50,
+       48
+      ],
+      "sideUsed": [
+       46,
+       48
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-minetug",
+   "label": "Mining tug creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "deeptug-cryo-sleeper-woken",
+     "name": "Cryo sleeper woken",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       62,
+       40
+      ],
+      "sideUsed": [
+       48,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-suit-with-nobody",
+     "name": "Suit with nobody",
+     "w": 30,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       46
+      ],
+      "down": [
+       62,
+       18
+      ],
+      "used": [
+       58,
+       48
+      ],
+      "sideUsed": [
+       54,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-grease-monkey-mutated",
+     "name": "Grease monkey mutated",
+     "w": 22,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       37
+      ],
+      "down": [
+       40,
+       27
+      ],
+      "used": [
+       56,
+       46
+      ],
+      "sideUsed": [
+       44,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-vacuum-burst-captain",
+     "name": "Vacuum burst captain",
+     "w": 20,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       37
+      ],
+      "down": [
+       42,
+       26
+      ],
+      "used": [
+       44,
+       43
+      ],
+      "sideUsed": [
+       32,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-coolant-drinker",
+     "name": "Coolant drinker",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       16
+      ],
+      "used": [
+       50,
+       40
+      ],
+      "sideUsed": [
+       52,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-cargo-loader-fused",
+     "name": "Cargo loader fused",
+     "w": 22,
+     "h": 46,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       50,
+       18
+      ],
+      "used": [
+       52,
+       46
+      ],
+      "sideUsed": [
+       52,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-medbay-android",
+     "name": "Medbay android",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       44,
+       16
+      ],
+      "used": [
+       32,
+       43
+      ],
+      "sideUsed": [
+       26,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-milk-blooded-steward",
+     "name": "Milk blooded steward",
+     "w": 32,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       48
+      ],
+      "down": [
+       44,
+       36
+      ],
+      "used": [
+       44,
+       62
+      ],
+      "sideUsed": [
+       34,
+       59
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-ore-dust-prophet",
+     "name": "Ore dust prophet",
+     "w": 22,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       45
+      ],
+      "down": [
+       42,
+       44
+      ],
+      "used": [
+       56,
+       57
+      ],
+      "sideUsed": [
+       40,
+       58
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-navigator-of-static",
+     "name": "Navigator of static",
+     "w": 20,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       48
+      ],
+      "down": [
+       58,
+       16
+      ],
+      "used": [
+       48,
+       47
+      ],
+      "sideUsed": [
+       36,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-reactor-widow",
+     "name": "Reactor widow",
+     "w": 18,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       37
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       40,
+       38
+      ],
+      "sideUsed": [
+       28,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-pipe-nest-engineer",
+     "name": "Pipe nest engineer",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       40
+      ],
+      "down": [
+       46,
+       17
+      ],
+      "used": [
+       46,
+       39
+      ],
+      "sideUsed": [
+       48,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-spore-lung-cook",
+     "name": "Spore lung cook",
+     "w": 20,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       43
+      ],
+      "down": [
+       48,
+       28
+      ],
+      "used": [
+       40,
+       40
+      ],
+      "sideUsed": [
+       28,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-company-man",
+     "name": "Company man",
+     "w": 22,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       38
+      ],
+      "down": [
+       36,
+       30
+      ],
+      "used": [
+       50,
+       44
+      ],
+      "sideUsed": [
+       36,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-barnacle-diver",
+     "name": "Barnacle diver",
+     "w": 18,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       39
+      ],
+      "down": [
+       36,
+       30
+      ],
+      "used": [
+       46,
+       39
+      ],
+      "sideUsed": [
+       46,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-zero-g-gymnast",
+     "name": "Zero g gymnast",
+     "w": 18,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       43
+      ],
+      "down": [
+       54,
+       12
+      ],
+      "used": [
+       62,
+       49
+      ],
+      "sideUsed": [
+       54,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-cat-lady-of-deck-three",
+     "name": "Cat lady of deck three",
+     "w": 24,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       39
+      ],
+      "down": [
+       44,
+       29
+      ],
+      "used": [
+       50,
+       45
+      ],
+      "sideUsed": [
+       38,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-hull-scraper",
+     "name": "Hull scraper",
+     "w": 24,
+     "h": 39,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       40
+      ],
+      "down": [
+       42,
+       16
+      ],
+      "used": [
+       58,
+       48
+      ],
+      "sideUsed": [
+       44,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-stowaway-family-man",
+     "name": "Stowaway family man",
+     "w": 24,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       46
+      ],
+      "down": [
+       52,
+       31
+      ],
+      "used": [
+       48,
+       45
+      ],
+      "sideUsed": [
+       34,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-computer-voice-woman",
+     "name": "Computer voice woman",
+     "w": 20,
+     "h": 43,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       43
+      ],
+      "down": [
+       54,
+       14
+      ],
+      "used": [
+       42,
+       56
+      ],
+      "sideUsed": [
+       32,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-airlock-twin",
+     "name": "Airlock twin",
+     "w": 22,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       42
+      ],
+      "down": [
+       48,
+       31
+      ],
+      "used": [
+       46,
+       42
+      ],
+      "sideUsed": [
+       36,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-egg-shell-chef",
+     "name": "Egg shell chef",
+     "w": 26,
+     "h": 45,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       45
+      ],
+      "down": [
+       60,
+       17
+      ],
+      "used": [
+       60,
+       50
+      ],
+      "sideUsed": [
+       44,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-sleeper-with-roots",
+     "name": "Sleeper with roots",
+     "w": 20,
+     "h": 37,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       37
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       40,
+       41
+      ],
+      "sideUsed": [
+       44,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-drill-arm-miner",
+     "name": "Drill arm miner",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       41
+      ],
+      "down": [
+       46,
+       16
+      ],
+      "used": [
+       52,
+       41
+      ],
+      "sideUsed": [
+       34,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-cable-pulled-crewman",
+     "name": "Cable pulled crewman",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       39
+      ],
+      "down": [
+       44,
+       17
+      ],
+      "used": [
+       54,
+       50
+      ],
+      "sideUsed": [
+       62,
+       54
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-mold-skin-medic",
+     "name": "Mold skin medic",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       39
+      ],
+      "down": [
+       44,
+       28
+      ],
+      "used": [
+       60,
+       49
+      ],
+      "sideUsed": [
+       48,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-fire-suppression-ghost",
+     "name": "Fire suppression ghost",
+     "w": 18,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       42
+      ],
+      "down": [
+       46,
+       29
+      ],
+      "used": [
+       48,
+       42
+      ],
+      "sideUsed": [
+       36,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-deck-plate-crawler-man",
+     "name": "Deck plate crawler man",
+     "w": 18,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       36
+      ],
+      "down": [
+       40,
+       26
+      ],
+      "used": [
+       32,
+       36
+      ],
+      "sideUsed": [
+       22,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-furnace-deck-colossus",
+     "name": "Furnace deck colossus",
+     "w": 34,
+     "h": 65,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       65
+      ],
+      "down": [
+       54,
+       24
+      ],
+      "used": [
+       84,
+       75
+      ],
+      "sideUsed": [
+       86,
+       76
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-last-log-recorder",
+     "name": "Last log recorder",
+     "w": 20,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       41
+      ],
+      "down": [
+       36,
+       31
+      ],
+      "used": [
+       58,
+       42
+      ],
+      "sideUsed": [
+       46,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-ship-cat-gone-long",
+     "name": "Ship cat gone long",
+     "w": 18,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       58,
+       37
+      ],
+      "down": [
+       62,
+       33
+      ],
+      "used": [
+       36,
+       37
+      ],
+      "sideUsed": [
+       58,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-maintenance-hound",
+     "name": "Maintenance hound",
+     "w": 16,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       33
+      ],
+      "down": [
+       46,
+       29
+      ],
+      "used": [
+       28,
+       36
+      ],
+      "sideUsed": [
+       44,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-cargo-beast",
+     "name": "Cargo beast",
+     "w": 26,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       38
+      ],
+      "down": [
+       50,
+       33
+      ],
+      "used": [
+       26,
+       36
+      ],
+      "sideUsed": [
+       54,
+       39
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-rat-king-of-deck-nine",
+     "name": "Rat king of deck nine",
+     "w": 36,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       39
+      ],
+      "down": [
+       56,
+       34
+      ],
+      "used": [
+       36,
+       31
+      ],
+      "sideUsed": [
+       60,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-duct-copy-of-medic",
+     "name": "Duct copy of medic",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       23
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       32,
+       25
+      ],
+      "sideUsed": [
+       50,
+       25
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-coolant-crawler",
+     "name": "Coolant crawler",
+     "w": 28,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       20
+      ],
+      "down": [
+       38,
+       15
+      ],
+      "used": [
+       30,
+       23
+      ],
+      "sideUsed": [
+       44,
+       22
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-severed-android",
+     "name": "Severed android",
+     "w": 22,
+     "h": 19,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       21
+      ],
+      "down": [
+       42,
+       15
+      ],
+      "used": [
+       24,
+       22
+      ],
+      "sideUsed": [
+       44,
+       23
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-helmet-crab",
+     "name": "Helmet crab",
+     "w": 44,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       25
+      ],
+      "down": [
+       28,
+       20
+      ],
+      "used": [
+       46,
+       31
+      ],
+      "sideUsed": [
+       46,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-solder-spider",
+     "name": "Solder spider",
+     "w": 60,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       60,
+       34
+      ],
+      "down": [
+       38,
+       26
+      ],
+      "used": [
+       64,
+       43
+      ],
+      "sideUsed": [
+       64,
+       43
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-six-armed-loader",
+     "name": "Six armed loader",
+     "w": 46,
+     "h": 26,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       46,
+       26
+      ],
+      "down": [
+       28,
+       21
+      ],
+      "used": [
+       48,
+       32
+      ],
+      "sideUsed": [
+       48,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-hose-serpent",
+     "name": "Hose serpent",
+     "w": 32,
+     "h": 21,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       16
+      ],
+      "down": [
+       56,
+       12
+      ],
+      "used": [
+       32,
+       44
+      ],
+      "sideUsed": [
+       50,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-ore-eater",
+     "name": "Ore eater",
+     "w": 30,
+     "h": 20,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       15
+      ],
+      "down": [
+       48,
+       12
+      ],
+      "used": [
+       30,
+       34
+      ],
+      "sideUsed": [
+       44,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-nutrient-vat-thing",
+     "name": "Nutrient vat thing",
+     "w": 44,
+     "h": 27,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       26
+      ],
+      "down": [
+       58,
+       12
+      ],
+      "used": [
+       74,
+       44
+      ],
+      "sideUsed": [
+       70,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-crew-quarters-fungus",
+     "name": "Crew quarters fungus",
+     "w": 40,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       38,
+       23
+      ],
+      "down": [
+       50,
+       11
+      ],
+      "used": [
+       64,
+       28
+      ],
+      "sideUsed": [
+       62,
+       28
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-vacuum-ray",
+     "name": "Vacuum ray",
+     "w": 18,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       34,
+       33
+      ],
+      "down": [
+       38,
+       18
+      ],
+      "used": [
+       60,
+       49
+      ],
+      "sideUsed": [
+       60,
+       49
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-drone-with-a-spine",
+     "name": "Drone with a spine",
+     "w": 18,
+     "h": 32,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       32,
+       32
+      ],
+      "down": [
+       36,
+       17
+      ],
+      "used": [
+       54,
+       50
+      ],
+      "sideUsed": [
+       54,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-nanite-captain",
+     "name": "Nanite captain",
+     "w": 30,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       15
+      ],
+      "down": [
+       44,
+       7
+      ],
+      "used": [
+       40,
+       40
+      ],
+      "sideUsed": [
+       30,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-floating-eye-crew",
+     "name": "Floating eye crew",
+     "w": 32,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       15
+      ],
+      "down": [
+       46,
+       9
+      ],
+      "used": [
+       38,
+       47
+      ],
+      "sideUsed": [
+       30,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-cryo-pod-mouth",
+     "name": "Cryo pod mouth",
+     "w": 16,
+     "h": 35,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       35
+      ],
+      "down": [
+       36,
+       22
+      ],
+      "used": [
+       22,
+       42
+      ],
+      "sideUsed": [
+       18,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "deeptug-fuel-drum-thing",
+     "name": "Fuel drum thing",
+     "w": 14,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       22
+      ],
+      "down": [
+       26,
+       19
+      ],
+      "used": [
+       38,
+       29
+      ],
+      "sideUsed": [
+       36,
+       29
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "be-fogharbour",
+   "label": "Fog harbour creatures",
+   "group": "char",
+   "items": [
+    {
+     "slug": "fogharbor-fog-sailor",
+     "name": "Fog sailor",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       52,
+       17
+      ],
+      "used": [
+       54,
+       47
+      ],
+      "sideUsed": [
+       42,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-lighthouse-keeper",
+     "name": "Lighthouse keeper",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       40
+      ],
+      "down": [
+       46,
+       28
+      ],
+      "used": [
+       42,
+       48
+      ],
+      "sideUsed": [
+       30,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-net-mender",
+     "name": "Net mender",
+     "w": 26,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       41
+      ],
+      "down": [
+       38,
+       34
+      ],
+      "used": [
+       54,
+       41
+      ],
+      "sideUsed": [
+       44,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-coral-captain",
+     "name": "Coral captain",
+     "w": 30,
+     "h": 51,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       51
+      ],
+      "down": [
+       42,
+       47
+      ],
+      "used": [
+       48,
+       51
+      ],
+      "sideUsed": [
+       38,
+       51
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-drowned-bride-of-the-bay",
+     "name": "Drowned bride of the bay",
+     "w": 22,
+     "h": 52,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       52
+      ],
+      "down": [
+       66,
+       13
+      ],
+      "used": [
+       52,
+       71
+      ],
+      "sideUsed": [
+       40,
+       70
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-cannery-foreman",
+     "name": "Cannery foreman",
+     "w": 28,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       47
+      ],
+      "down": [
+       72,
+       36
+      ],
+      "used": [
+       66,
+       55
+      ],
+      "sideUsed": [
+       48,
+       56
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-harpoon-widow",
+     "name": "Harpoon widow",
+     "w": 22,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       41
+      ],
+      "down": [
+       78,
+       17
+      ],
+      "used": [
+       90,
+       67
+      ],
+      "sideUsed": [
+       80,
+       67
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-radio-host-on-the-pier",
+     "name": "Radio host on the pier",
+     "w": 22,
+     "h": 53,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       53
+      ],
+      "down": [
+       42,
+       36
+      ],
+      "used": [
+       50,
+       53
+      ],
+      "sideUsed": [
+       34,
+       53
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-barnacle-priest",
+     "name": "Barnacle priest",
+     "w": 24,
+     "h": 38,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       38
+      ],
+      "down": [
+       58,
+       30
+      ],
+      "used": [
+       48,
+       39
+      ],
+      "sideUsed": [
+       48,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-crab-claw-dockhand",
+     "name": "Crab claw dockhand",
+     "w": 20,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       42
+      ],
+      "down": [
+       46,
+       32
+      ],
+      "used": [
+       58,
+       48
+      ],
+      "sideUsed": [
+       54,
+       48
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-glowing-fog-child",
+     "name": "Glowing fog child",
+     "w": 14,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       10,
+       30
+      ],
+      "down": [
+       32,
+       12
+      ],
+      "used": [
+       26,
+       33
+      ],
+      "sideUsed": [
+       18,
+       33
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-sunken-diver",
+     "name": "Sunken diver",
+     "w": 22,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       42
+      ],
+      "down": [
+       52,
+       30
+      ],
+      "used": [
+       70,
+       55
+      ],
+      "sideUsed": [
+       58,
+       54
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-mayor-of-the-founders",
+     "name": "Mayor of the founders",
+     "w": 22,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       39
+      ],
+      "down": [
+       44,
+       29
+      ],
+      "used": [
+       44,
+       40
+      ],
+      "sideUsed": [
+       34,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-eel-mouth-fisherman",
+     "name": "Eel mouth fisherman",
+     "w": 16,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       41
+      ],
+      "down": [
+       46,
+       17
+      ],
+      "used": [
+       50,
+       43
+      ],
+      "sideUsed": [
+       48,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-anchor-dragger",
+     "name": "Anchor dragger",
+     "w": 24,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       40
+      ],
+      "down": [
+       40,
+       31
+      ],
+      "used": [
+       52,
+       47
+      ],
+      "sideUsed": [
+       52,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-oyster-girl",
+     "name": "Oyster girl",
+     "w": 12,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       31
+      ],
+      "down": [
+       28,
+       25
+      ],
+      "used": [
+       34,
+       31
+      ],
+      "sideUsed": [
+       24,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-gull-feeder",
+     "name": "Gull feeder",
+     "w": 18,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       44
+      ],
+      "down": [
+       68,
+       32
+      ],
+      "used": [
+       50,
+       50
+      ],
+      "sideUsed": [
+       54,
+       52
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-bell-buoy-monk",
+     "name": "Bell buoy monk",
+     "w": 18,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       40
+      ],
+      "down": [
+       46,
+       27
+      ],
+      "used": [
+       32,
+       40
+      ],
+      "sideUsed": [
+       24,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-shipwright-of-bones",
+     "name": "Shipwright of bones",
+     "w": 24,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       47
+      ],
+      "down": [
+       48,
+       18
+      ],
+      "used": [
+       72,
+       60
+      ],
+      "sideUsed": [
+       58,
+       60
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-salt-statue-woman",
+     "name": "Salt statue woman",
+     "w": 18,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       38,
+       42
+      ],
+      "used": [
+       50,
+       50
+      ],
+      "sideUsed": [
+       36,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-whale-oil-boy",
+     "name": "Whale oil boy",
+     "w": 16,
+     "h": 31,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       12,
+       31
+      ],
+      "down": [
+       28,
+       24
+      ],
+      "used": [
+       34,
+       37
+      ],
+      "sideUsed": [
+       24,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-tide-clerk",
+     "name": "Tide clerk",
+     "w": 18,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       14,
+       40
+      ],
+      "down": [
+       62,
+       28
+      ],
+      "used": [
+       40,
+       50
+      ],
+      "sideUsed": [
+       30,
+       50
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-jellyfish-nurse",
+     "name": "Jellyfish nurse",
+     "w": 18,
+     "h": 47,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       47
+      ],
+      "down": [
+       72,
+       32
+      ],
+      "used": [
+       56,
+       47
+      ],
+      "sideUsed": [
+       56,
+       47
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-rope-choked-mate",
+     "name": "Rope choked mate",
+     "w": 20,
+     "h": 44,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       44
+      ],
+      "down": [
+       48,
+       30
+      ],
+      "used": [
+       62,
+       44
+      ],
+      "sideUsed": [
+       50,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-plague-ship-passenger",
+     "name": "Plague ship passenger",
+     "w": 22,
+     "h": 48,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       47
+      ],
+      "down": [
+       42,
+       45
+      ],
+      "used": [
+       60,
+       55
+      ],
+      "sideUsed": [
+       44,
+       54
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-lobster-trap-man",
+     "name": "Lobster trap man",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       40
+      ],
+      "down": [
+       46,
+       27
+      ],
+      "used": [
+       46,
+       41
+      ],
+      "sideUsed": [
+       32,
+       41
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-fish-market-twins",
+     "name": "Fish market twins",
+     "w": 20,
+     "h": 40,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       22,
+       38
+      ],
+      "down": [
+       46,
+       28
+      ],
+      "used": [
+       50,
+       44
+      ],
+      "sideUsed": [
+       38,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-ferryman-on-duty",
+     "name": "Ferryman on duty",
+     "w": 22,
+     "h": 41,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       41
+      ],
+      "down": [
+       50,
+       29
+      ],
+      "used": [
+       84,
+       64
+      ],
+      "sideUsed": [
+       76,
+       64
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-colossus-of-the-breakwater",
+     "name": "Colossus of the breakwater",
+     "w": 36,
+     "h": 66,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       66
+      ],
+      "down": [
+       70,
+       27
+      ],
+      "used": [
+       78,
+       67
+      ],
+      "sideUsed": [
+       78,
+       66
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-postcard-tourist",
+     "name": "Postcard tourist",
+     "w": 26,
+     "h": 42,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       18,
+       42
+      ],
+      "down": [
+       46,
+       17
+      ],
+      "used": [
+       44,
+       46
+      ],
+      "sideUsed": [
+       34,
+       46
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-seal-with-hands",
+     "name": "Seal with hands",
+     "w": 20,
+     "h": 22,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       46,
+       24
+      ],
+      "down": [
+       42,
+       22
+      ],
+      "used": [
+       20,
+       22
+      ],
+      "sideUsed": [
+       46,
+       24
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-drowned-ship-dog",
+     "name": "Drowned ship dog",
+     "w": 16,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       50,
+       31
+      ],
+      "down": [
+       46,
+       27
+      ],
+      "used": [
+       16,
+       29
+      ],
+      "sideUsed": [
+       50,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-sea-horse-real",
+     "name": "Sea horse real",
+     "w": 18,
+     "h": 34,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       36
+      ],
+      "down": [
+       50,
+       32
+      ],
+      "used": [
+       18,
+       34
+      ],
+      "sideUsed": [
+       56,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-dock-goat",
+     "name": "Dock goat",
+     "w": 22,
+     "h": 36,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       38
+      ],
+      "down": [
+       48,
+       33
+      ],
+      "used": [
+       34,
+       36
+      ],
+      "sideUsed": [
+       54,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-under-pier-man",
+     "name": "Under pier man",
+     "w": 30,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       25
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       32,
+       27
+      ],
+      "sideUsed": [
+       50,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-stranded-mermaid-wrong",
+     "name": "Stranded mermaid wrong",
+     "w": 28,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       27
+      ],
+      "down": [
+       54,
+       19
+      ],
+      "used": [
+       30,
+       28
+      ],
+      "sideUsed": [
+       54,
+       29
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-keelhauled-mate",
+     "name": "Keelhauled mate",
+     "w": 30,
+     "h": 23,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       42,
+       23
+      ],
+      "down": [
+       42,
+       17
+      ],
+      "used": [
+       42,
+       28
+      ],
+      "sideUsed": [
+       48,
+       28
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-king-crab",
+     "name": "King crab",
+     "w": 56,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       33
+      ],
+      "down": [
+       36,
+       26
+      ],
+      "used": [
+       60,
+       40
+      ],
+      "sideUsed": [
+       60,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-ship-wheel-spider",
+     "name": "Ship wheel spider",
+     "w": 52,
+     "h": 29,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       52,
+       29
+      ],
+      "down": [
+       34,
+       23
+      ],
+      "used": [
+       54,
+       36
+      ],
+      "sideUsed": [
+       54,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-buoy-light-crab",
+     "name": "Buoy light crab",
+     "w": 56,
+     "h": 33,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       56,
+       33
+      ],
+      "down": [
+       36,
+       26
+      ],
+      "used": [
+       60,
+       42
+      ],
+      "sideUsed": [
+       60,
+       42
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-moray",
+     "name": "Moray",
+     "w": 28,
+     "h": 18,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       44,
+       14
+      ],
+      "down": [
+       48,
+       11
+      ],
+      "used": [
+       28,
+       35
+      ],
+      "sideUsed": [
+       44,
+       32
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-rope-snake",
+     "name": "Rope snake",
+     "w": 34,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       54,
+       12
+      ],
+      "down": [
+       60,
+       9
+      ],
+      "used": [
+       34,
+       39
+      ],
+      "sideUsed": [
+       54,
+       36
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-net-of-the-drowned",
+     "name": "Net of the drowned",
+     "w": 42,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       24
+      ],
+      "down": [
+       54,
+       12
+      ],
+      "used": [
+       68,
+       32
+      ],
+      "sideUsed": [
+       66,
+       31
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-beached-thing",
+     "name": "Beached thing",
+     "w": 42,
+     "h": 25,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       40,
+       24
+      ],
+      "down": [
+       54,
+       12
+      ],
+      "used": [
+       68,
+       41
+      ],
+      "sideUsed": [
+       66,
+       40
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-skeletal-gull",
+     "name": "Skeletal gull",
+     "w": 14,
+     "h": 24,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       26,
+       24
+      ],
+      "down": [
+       28,
+       14
+      ],
+      "used": [
+       44,
+       37
+      ],
+      "sideUsed": [
+       44,
+       37
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-crab-sailor",
+     "name": "Crab sailor",
+     "w": 36,
+     "h": 16,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       28,
+       16
+      ],
+      "down": [
+       54,
+       9
+      ],
+      "used": [
+       42,
+       44
+      ],
+      "sideUsed": [
+       34,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-herring-man",
+     "name": "Herring man",
+     "w": 30,
+     "h": 15,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       24,
+       15
+      ],
+      "down": [
+       46,
+       9
+      ],
+      "used": [
+       44,
+       44
+      ],
+      "sideUsed": [
+       34,
+       44
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-hungry-buoy",
+     "name": "Hungry buoy",
+     "w": 20,
+     "h": 30,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       20,
+       30
+      ],
+      "down": [
+       34,
+       20
+      ],
+      "used": [
+       24,
+       38
+      ],
+      "sideUsed": [
+       20,
+       38
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-bait-barrel-thing",
+     "name": "Bait barrel thing",
+     "w": 16,
+     "h": 20,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       16,
+       20
+      ],
+      "down": [
+       26,
+       19
+      ],
+      "used": [
+       34,
+       27
+      ],
+      "sideUsed": [
+       32,
+       27
+      ]
+     }
+    },
+    {
+     "slug": "fogharbor-pier-octopus",
+     "name": "Pier octopus",
+     "w": 70,
+     "h": 26,
+     "art": "big",
+     "solid": false,
+     "v": {
+      "side": [
+       58,
+       26
+      ],
+      "down": [
+       80,
+       16
+      ],
+      "used": [
+       76,
+       31
+      ],
+      "sideUsed": [
+       64,
+       31
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

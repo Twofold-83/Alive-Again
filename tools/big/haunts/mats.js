@@ -1,0 +1,60 @@
+/* Materials every haunted setting may use ('@pine', '@chrome' in a plan); a setting's own mats come first. */
+module.exports = (H) => {
+  const { M } = H;
+  return {
+    /* wood */
+    pine: M('#9a7a4e', 'knotty'),
+    pineD: M('#7a5a36', 'grain'),
+    oak: M('#7a5a36', 'grain'),
+    oakL: M('#9a7a50', 'grain'),
+    walnut: M('#59402e', 'grain'),
+    mahogany: M('#5e2f24', 'grain'),
+    cherry: M('#6e3a2a', 'grain'),
+    teak: M('#7a4a2a', 'grain'),
+    maple: M('#a8855c', 'grain'),
+    ebony: M('#2b242a', 'grain'),
+    greywood: M('#7d776c', 'vgrain'),
+    driftwood: M('#8f877a', 'vgrain'),
+    barnwood: M('#6a5a48', 'vplank'),
+    log: M('#6b4a30', 'grain'),
+    veneer: M('#6b4a30', 'grain'),
+    bleached: M('#a89a7c', 'vgrain'),
+    plywood: M('#a08a5e', 'grain'),
+    wicker: M('#b09a6a', 'wicker'),
+    wickerW: M('#c8c0a8', 'wicker'),
+    rattan: M('#a8854e', 'cane'),
+    /* paint */
+    white: M('#c8c0aa'),
+    cream: M('#cfc6a8'),
+    black: M('#2b2a30'),
+    /* metal */
+    chrome: M('#a9adb4', 'brushed'),
+    steel: M('#8b8e98', 'brushed'),
+    alu: M('#9a9ea4', 'brushed'),
+    iron: M('#4a4a55'),
+    ironD: M('#2e2e38'),
+    brass: M('#9a7a34'),
+    copper: M('#a8603a'),
+    galv: M('#8a8e8a', 'brushed'),
+    rusty: M('#6a4a3a', 'tweed', '#8a4a2a', '#4a2a1e'),
+    olive: M('#4d5238'),
+    /* enamel and plastic */
+    enamel: M('#d6d2c4'),
+    enamelC: M('#cfc6a8'),
+    almond: M('#c8b894'),
+    harvest: M('#b08a2a'),
+    avocado: M('#6b7a3a'),
+    coppertone: M('#8a4a2a'),
+    mint: M('#9ab8a4'),
+    beige: M('#b9ad92'),
+    blackP: M('#26242c'),
+    greyP: M('#7c7d82'),
+    rubber: M('#2a2830'),
+    /* cloth */
+    linen: M('#c9c0a6', 'canvas'),
+    canvas: M('#857d62', 'canvas'),
+    sheet: M('#cfc8b4'),
+    ticking: M('#c8c0a8', 'ticking', '#4a5a7a'),
+    mattress: M('#c8bea0', 'quilted', null, '#a89e80'),
+  };
+};

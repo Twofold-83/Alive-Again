@@ -20,8 +20,15 @@ const ALL = [
   'sets',
   'closeup',
   'ordinary',
+  'haunts',
+  'browse',
   'stage',
   'actionbar',
+  'look',
+  'cutscene',
+  'tinker',
+  'sharp',
+  'beings',
   'library',
   'campaign',
   'overview',
@@ -31,6 +38,7 @@ const ALL = [
   'dialogue',
   'prepsync',
   'backup',
+  'turn',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

@@ -7,6 +7,7 @@ import { FX, EMOTES, LIGHTS } from '../../../shared/options.js';
 import { G } from '../../guided.js';
 import { shineSelect } from '../scene/mood.js';
 import { openSpriteEditor } from '../../../build/spriteed.js';
+import { openTinker } from '../../../build/tinker.js';
 import { isBeing } from './fight.js';
 import { treeOfThing } from '../../../shared/dialogue.js';
 
@@ -67,6 +68,7 @@ export function screenThing(kit) {
       btn('Move / animate', () => enter('move')),
       !isHero && btn(sel.base ? 'Base point ✓' : 'Base point', () => enter('base'), !!sel.base),
       btn('Edit drawing', () => editDrawing(kit)),
+      btn('Tinker with it', () => tinkerWith(kit)),
       btn('Turn into…', () => {
         G.step.q = '';
         enter('swap');
@@ -158,23 +160,21 @@ function viewRow(kit) {
   const { sel, edit, segButtons } = kit;
   const all = picturesOf(kit.code, sel.asset),
     has = all ? all.pics : {};
-  if (!(has.side || has.used)) return null;
-  const names = all.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'],
+  if (!all && !isDoll(sel.asset)) return null; // not a picture: nothing to turn
+  const names = all && all.base === 'side' ? ['Side', 'Front'] : ['Front', 'Side'],
     creature = pixelInfo(sel.asset).group === 'char'; // a being's other picture shows it roused: jaws open, eyes lit
+  /* every picture and every paper doll can be turned to look north, away from us: its back */
+  const ways = [['drawn', names[0]], ...(has.side ? [['side', names[1]]] : []), ['back', 'Back'], ...(has.down ? [['down', 'Fallen']] : [])]; // fallen: lying on the floor
   return h(
     'div',
     { class: 'row', id: 'viewRow' },
     h('span', { class: 'dim small' }, 'View'),
-    has.side &&
-      segButtons(
-        [
-          ['drawn', names[0]],
-          ['side', names[1]],
-        ],
-        sel.view === 'side' ? 'side' : 'drawn',
-        edit((v) => (sel.view = v === 'side' ? 'side' : '')),
-        { attr: 'data-view' },
-      ),
+    segButtons(
+      ways,
+      sel.view === 'back' || (sel.view === 'side' && has.side) || (sel.view === 'down' && has.down) ? sel.view : 'drawn',
+      edit((v) => (sel.view = v === 'drawn' ? '' : v)),
+      { attr: 'data-view' },
+    ),
     (has.used || has.sideUsed) &&
       h(
         'button',
@@ -201,5 +201,20 @@ async function editDrawing(kit) {
     urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url]));
   const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
     cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
-  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, urls }, onSave: swap });
+  openSpriteEditor({ from: { name: title(sel), slug, cat: cat ? cat.id : 'own', base: all.base, res: all.res, urls }, onSave: swap });
+}
+/** Tinker together, starting from this thing: what is put together takes its place on the stage. A thing that was
+ * tinkered together on this device is opened as it was left, piece by piece. */
+async function tinkerWith(kit) {
+  const { sel, title, edit } = kit;
+  const swap = edit((id) => {
+    sel.asset = 'c:' + id;
+    sel.pose = null;
+  });
+  const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
+  if (mine && mine.tinker) return openTinker({ edit: mine, onSave: swap });
+  if (isDoll(sel.asset)) return openTinker({ from: [{ name: title(sel), src: await dollDataUrl(sel.asset, sel.feel), res: 1 }], onSave: swap });
+  const all = picturesOf(kit.code, sel.asset);
+  if (!all) return kit.c.toast('This one is not a picture: there is nothing to tinker with');
+  openTinker({ from: [{ name: title(sel), src: all.pics[''].url, res: all.res }], onSave: swap });
 }

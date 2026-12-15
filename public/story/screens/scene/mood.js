@@ -3,6 +3,7 @@
 import { SFX, SFX_GROUPS, MOODS } from '../../../core/audio.js';
 import { h, add } from '../../../core/dom.js';
 import { BURSTS, WEATHER, LIGHTS, DARKNESS, SHINE } from '../../../shared/options.js';
+import { PAPERS, MAX_LETTER } from '../../../shared/scene-schema.js';
 import { freeSpot } from '../../../shared/scene-model.js';
 import { short } from '../../guided.js';
 import { newExit } from '../exit.js';
@@ -33,6 +34,9 @@ export function screenScene(kit) {
       ),
       opt('music-note', 'The music', `Playing: ${(MOODS.find((m) => m.id === d.mood) || MOODS[0]).name}`, () => enter('scene:music')),
       opt('book-red', 'A title card', d.card ? `“${short(d.card, 30)}”` : 'None — “Chapter 2”, “Later that night”', () => enter('scene:card')),
+      opt('letter', 'A letter', d.letter ? `“${short(d.letter.text, 30)}”` : 'None — a note, a telegram, a page written before their eyes', () =>
+        enter('scene:letter'),
+      ),
       S.camp &&
         S.mode !== 'prep' &&
         opt(
@@ -228,6 +232,55 @@ export function screenSceneCard(kit) {
     p,
     field({ placeholder: '“Chapter 2 — The Cave”', maxlength: 60, value: d.card, set: (v) => (d.card = v) }),
     doneBtn(() => (d.card ? `Title card “${short(d.card)}”` : '')),
+  );
+}
+
+/* ================= a letter: a page written out over the stage ================= */
+const PAPER_NAMES = { letter: 'Letter', note: 'Note', parchment: 'Parchment', telegram: 'Telegram', typed: 'Typewritten', diary: 'Diary page' };
+export function screenSceneLetter(kit) {
+  const { p, d, c, head, doneBtn, field, label } = kit;
+  head('A letter', 'Written out over the stage, letter by letter, before this step plays. One to a step: a chain of steps is a chain of pages.');
+  const now = { text: d.letter ? d.letter.text : '', paper: d.letter ? d.letter.paper : PAPERS[0] },
+    keep = () => (d.letter = now.text.trim() ? { text: now.text, paper: now.paper } : null),
+    sheet = h('div', { class: 'sheet' }, now.text || 'Dear…'),
+    page = h('div', { class: 'letterov letterprev', id: 'letterPreview', 'data-paper': now.paper }, sheet);
+  add(
+    p,
+    field({
+      area: true,
+      id: 'letterText',
+      rows: 6,
+      maxlength: MAX_LETTER,
+      placeholder: 'Dear Anna,\nI write in haste…',
+      value: now.text,
+      set(v) {
+        now.text = v;
+        sheet.textContent = v || 'Dear…';
+        keep();
+      },
+    }),
+    label('The paper'),
+    h(
+      'div',
+      { class: 'chips wrap', id: 'letterPapers' },
+      PAPERS.map((v) =>
+        h(
+          'button',
+          {
+            class: now.paper === v ? 'on' : '',
+            'data-paper': v,
+            onclick: () => {
+              now.paper = v;
+              keep();
+              c.redraw();
+            },
+          },
+          PAPER_NAMES[v],
+        ),
+      ),
+    ),
+    page,
+    doneBtn(() => (d.letter ? `A letter “${short(d.letter.text)}”` : '')),
   );
 }
 

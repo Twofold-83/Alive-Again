@@ -1,0 +1,1777 @@
+# Pictures still to draw
+
+Written by `node tools/missing-pictures.js --md`: 1615 things of the library lack 3533 pictures between them
+(side, used or roused, used from the side). Floors, walls and effects need none of these. Each line: the slug,
+its title, and what it lacks. A being's "used" picture is the being roused.
+
+## Heroes (`heroes`, 34)
+
+- `hero` Hero: side, used / roused, used from the side
+- `heroine` Heroine: side, used / roused, used from the side
+- `adventurer-torch` Torch explorer: side, used / roused, used from the side
+- `knight` Knight: side, used / roused, used from the side
+- `knight-red` Red knight: side, used / roused, used from the side
+- `paladin` Gold knight: side, used / roused, used from the side
+- `swordswoman` Swordswoman: side, used / roused, used from the side
+- `lancer` Spear soldier: side, used / roused, used from the side
+- `gladiator` Shield fighter: side, used / roused, used from the side
+- `mage` Blue wizard: side, used / roused, used from the side
+- `mage-fire` Red wizard: side, used / roused, used from the side
+- `mage-ice` Ice wizard: side, used / roused, used from the side
+- `sorceress` Purple witch: side, used / roused, used from the side
+- `druid` Green wizard: side, used / roused, used from the side
+- `warlock` Dark wizard: side, used / roused, used from the side
+- `cleric` Priest: side, used / roused, used from the side
+- `priestess` White priestess: side, used / roused, used from the side
+- `monk` Monk: side, used / roused, used from the side
+- `rogue` Hooded thief: side, used / roused, used from the side
+- `thief` Masked thief: side, used / roused, used from the side
+- `assassin` Assassin: side, used / roused, used from the side
+- `ninja` Ninja: side, used / roused, used from the side
+- `archer` Archer: side, used / roused, used from the side
+- `ranger` Hooded archer: side, used / roused, used from the side
+- `elf` Elf: side, used / roused, used from the side
+- `barbarian` Barbarian: side, used / roused, used from the side
+- `viking` Viking: side, used / roused, used from the side
+- `dwarf` Dwarf: side, used / roused, used from the side
+- `samurai` Samurai: side, used / roused, used from the side
+- `pirate-hero` Pirate captain: side, used / roused, used from the side
+- `bard` Lute player: side, used / roused, used from the side
+- `valkyrie` Winged warrior: side, used / roused, used from the side
+- `witch-hero` Broom witch: side, used / roused, used from the side
+- `alchemist` Potion maker: side, used / roused, used from the side
+
+## Townsfolk (`townsfolk`, 34)
+
+- `king` King: side, used / roused, used from the side
+- `queen` Queen: side, used / roused, used from the side
+- `prince` Prince: side, used / roused, used from the side
+- `princess` Princess: side, used / roused, used from the side
+- `guard` Spear guard: side, used / roused, used from the side
+- `guard-captain` Guard captain: side, used / roused, used from the side
+- `merchant` Merchant: side, used / roused, used from the side
+- `shopkeeper` Shopkeeper: side, used / roused, used from the side
+- `farmer` Farmer: side, used / roused, used from the side
+- `farmer-woman` Farmer woman: side, used / roused, used from the side
+- `boy` Little boy: side, used / roused, used from the side
+- `girl` Little girl: side, used / roused, used from the side
+- `elder` Old man: side, used / roused, used from the side
+- `granny` Old woman: side, used / roused, used from the side
+- `blacksmith` Blacksmith: side, used / roused, used from the side
+- `chef` Chef: side, used / roused, used from the side
+- `innkeeper` Innkeeper: side, used / roused, used from the side
+- `fisherman` Fisherman: side, used / roused, used from the side
+- `miner` Miner: side, used / roused, used from the side
+- `lumberjack` Lumberjack: side, used / roused, used from the side
+- `priest` Priest in black: side, used / roused, used from the side
+- `scholar` Scholar: side, used / roused, used from the side
+- `nobleman` Nobleman: side, used / roused, used from the side
+- `noblewoman` Noblewoman: side, used / roused, used from the side
+- `maid` Maid: side, used / roused, used from the side
+- `jester` Jester: side, used / roused, used from the side
+- `beggar` Beggar: side, used / roused, used from the side
+- `sailor` Sailor: side, used / roused, used from the side
+- `pirate` Pirate: side, used / roused, used from the side
+- `shepherd` Shepherd: side, used / roused, used from the side
+- `gravedigger` Gravedigger: side, used / roused, used from the side
+- `fortune-teller` Fortune teller: side, used / roused, used from the side
+- `villager` Villager: side, used / roused, used from the side
+- `florist` Florist: side, used / roused, used from the side
+
+## Furniture & Props (`props`, 15)
+
+- `barrel` Wooden barrel: side, used from the side
+- `crate` Wooden crate: side, used from the side
+- `pot` Clay pot: side, used from the side
+- `pot-broken` Broken pot: side, used from the side
+- `sack` Grain sack: side, used from the side
+- `bucket` Empty bucket: side, used from the side
+- `bucket-water` Water bucket: side, used from the side
+- `stool` Stool: side, used from the side
+- `campfire` Campfire: side, used from the side
+- `cauldron` Cauldron: side, used from the side
+- `button` Red button: side, used from the side
+- `button-pressed` Pressed button: side, used from the side
+- `stairs` Stone stairs: used / roused, used from the side
+- `lamp-post` Street lamp: side, used from the side
+- `fountain` Fountain: side, used from the side
+
+## Nature (`nature`, 31)
+
+- `tree` Oak tree: side, used from the side
+- `tree-autumn` Autumn tree: side, used from the side
+- `tree-cherry` Cherry tree: side, used from the side
+- `tree-apple` Apple tree: side, used from the side
+- `pine` Pine tree: side, used from the side
+- `pine-snow` Snowy pine tree: side, used from the side
+- `palm` Palm tree: side, used from the side
+- `dead-tree` Dead tree: side, used from the side
+- `bush` Bush: side, used from the side
+- `bush-berry` Berry bush: side, used from the side
+- `rock` Boulder: side, used from the side
+- `rock-mossy` Mossy rock: side, used from the side
+- `rock-small` Small stone: side, used / roused, used from the side
+- `flower-red` Red flower: side, used from the side
+- `flower-blue` Blue flower: side, used from the side
+- `flower-white` White flower: side, used from the side
+- `tulip` Pink tulip: side, used from the side
+- `sunflower` Sunflower: side, used from the side
+- `mushroom-brown` Brown mushroom: side, used from the side
+- `mushroom-glow` Glowing mushroom: side, used from the side
+- `grass` Grass: side, used from the side
+- `cactus` Cactus: side, used from the side
+- `stump` Tree stump: side, used from the side
+- `lily-pad` Lily pad: side, used from the side
+- `crystal-purple` Purple crystal: side, used from the side
+- `stalagmite` Cave spike: side, used from the side
+- `wheat` Wheat: side, used from the side
+- `coral` Coral: side, used / roused, used from the side
+- `shell` Sea shell: side, used from the side
+- `starfish` Starfish: side, used / roused, used from the side
+- `cloud` Cloud: side, used from the side
+
+## Fences & barriers (`barriers`, 26)
+
+- `fence-v` Tall wooden fence: used / roused, used from the side
+- `fence-corner-tl` Wood top-left fence: used / roused, used from the side
+- `fence-corner-tr` Wood top-right fence: used / roused, used from the side
+- `fence-corner-bl` Wood bottom-left fence: used / roused, used from the side
+- `fence-corner-br` Wood bottom-right fence: used / roused, used from the side
+- `fence-post` Wooden fence post: side, used from the side
+- `fence-cross` Cross wooden fence: side, used / roused, used from the side
+- `iron-fence-h` Wide iron fence: used from the side
+- `iron-fence-v` Tall iron fence: used / roused, used from the side
+- `iron-fence-corner-tl` Iron top-left fence: used / roused, used from the side
+- `iron-fence-corner-tr` Iron top-right fence: used / roused, used from the side
+- `iron-fence-corner-bl` Iron bottom-left fence: used / roused, used from the side
+- `iron-fence-corner-br` Iron bottom-right fence: used / roused, used from the side
+- `stone-wall-h` Wide low wall: used from the side
+- `stone-wall-v` Tall low wall: used / roused, used from the side
+- `stone-wall-corner-tl` Low top-left wall: used / roused, used from the side
+- `stone-wall-corner-tr` Low top-right wall: used / roused, used from the side
+- `stone-wall-corner-bl` Low bottom-left wall: used / roused, used from the side
+- `stone-wall-corner-br` Low bottom-right wall: used / roused, used from the side
+- `hedge-h` Wide hedge: used from the side
+- `hedge-v` Tall hedge: used / roused, used from the side
+- `hedge-block` Square hedge: side, used from the side
+- `hedge-round` Round hedge: side, used from the side
+- `bridge-rail-h` Wide bridge rail: used from the side
+- `bridge-rail-v` Tall bridge rail: used / roused, used from the side
+- `barricade` Spiked barricade: used / roused, used from the side
+
+## Level props (`levelprops`, 42)
+
+- `pillar-short` Short stone pillar: side, used from the side
+- `pillar-sandstone` Sandstone pillar: side, used from the side
+- `pillar-short-broken` Broken stone pillar: side, used / roused, used from the side
+- `fountain-small` Small fountain: side, used from the side
+- `well-water` Round water well: side, used from the side
+- `well-dry` Dry well: side, used from the side
+- `brazier-lit` Burning fire bowl: side, used from the side
+- `brazier-unlit` Cold fire bowl: side, used from the side
+- `torch-stand` Standing torch: side, used from the side
+- `stalagmite-tall` Tall rock spike: side, used from the side
+- `stalagmites` Small rock spikes: side, used from the side
+- `crystal-blue` Blue crystal: side, used from the side
+- `crystal-green` Green crystal: side, used from the side
+- `crystal-red` Red crystal: side, used from the side
+- `rubble` Rubble: side, used from the side
+- `rubble-wood` Broken planks: side, used from the side
+- `bones-pile` Bone pile: side, used from the side
+- `skull-pile` Skull pile: side, used from the side
+- `cobweb-corner` Left cobweb: side, used from the side
+- `cobweb-corner-right` Right cobweb: side, used from the side
+- `floor-cracks` Floor cracks: side, used from the side
+- `puddle` Puddle: side, used from the side
+- `scorch-mark` Burnt mark: side, used from the side
+- `floor-hole` Floor hole: side, used from the side
+- `grass-tuft` Grass tuft: side, used from the side
+- `flower-patch` Flower patch: side, used from the side
+- `stairs-wood` Wooden steps: used / roused, used from the side
+- `floor-switch` Red floor button: side, used from the side
+- `floor-switch-pressed` Green floor button: side, used from the side
+- `push-block` Stone block: side, used from the side
+- `push-block-ice` Ice block: side, used from the side
+- `push-block-gold` Gold block: side, used from the side
+- `boulder-round` Round boulder: side, used from the side
+- `boulder-mossy` Mossy boulder: side, used from the side
+- `boulder-snowy` Snowy boulder: side, used from the side
+- `boulder-sandstone` Sandstone boulder: side, used from the side
+- `treasure-pile` Gold pile: side, used from the side
+- `treasure-pile-big` Big treasure: side, used from the side
+- `campfire-big` Burning campfire: side, used from the side
+- `campfire-out` Cold campfire: side, used from the side
+- `scifi-crate` Metal crate: side, used from the side
+- `canister` Green barrel: side, used from the side
+
+## Modern people (`people`, 118)
+
+- `man` Blue shirt man: side, used / roused, used from the side
+- `woman` Long hair woman: side, used / roused, used from the side
+- `man-beard` Bearded man: side, used / roused, used from the side
+- `woman-bun` Bun woman: side, used / roused, used from the side
+- `man-afro` Afro man: side, used / roused, used from the side
+- `woman-curly` Curly hair woman: side, used / roused, used from the side
+- `woman-hijab` Headscarf woman: side, used / roused, used from the side
+- `man-turban` Turban man: side, used / roused, used from the side
+- `man-bald-glasses` Bald man: side, used / roused, used from the side
+- `woman-bob-glasses` Short hair woman: side, used / roused, used from the side
+- `mum` Mother: side, used / roused, used from the side
+- `dad` Father: side, used / roused, used from the side
+- `woman-sunhat` Sun hat woman: side, used / roused, used from the side
+- `man-beanie` Beanie man: side, used / roused, used from the side
+- `woman-winter` Winter woman: side, used / roused, used from the side
+- `teen-boy` Teen boy: side, used / roused, used from the side
+- `teen-girl` Teen girl: side, used / roused, used from the side
+- `punk` Punk: side, used / roused, used from the side
+- `skater` Skater: side, used / roused, used from the side
+- `kid-boy-cap` Boy with cap: side, used / roused, used from the side
+- `kid-girl-pigtails` Girl with pigtails: side, used / roused, used from the side
+- `kid-boy-curly` Curly boy: side, used / roused, used from the side
+- `kid-girl-bob` Short hair girl: side, used / roused, used from the side
+- `schoolboy` Schoolboy: side, used / roused, used from the side
+- `schoolgirl` Schoolgirl: side, used / roused, used from the side
+- `kid-balloon` Child with balloon: side, used / roused, used from the side
+- `birthday-kid` Birthday child: side, used / roused, used from the side
+- `kid-football` Child with ball: side, used / roused, used from the side
+- `baby` Baby: side, used / roused, used from the side
+- `baby-dark` Dark baby: side, used / roused, used from the side
+- `grandpa` Grandfather: side, used / roused, used from the side
+- `grandma` Grandmother: side, used / roused, used from the side
+- `old-man-cap` Old man with cap: side, used / roused, used from the side
+- `old-woman-cane` Grey-haired old woman: side, used / roused, used from the side
+- `doctor` Doctor: side, used / roused, used from the side
+- `doctor-woman` Woman doctor: side, used / roused, used from the side
+- `nurse` Nurse: side, used / roused, used from the side
+- `nurse-man` Man nurse: side, used / roused, used from the side
+- `surgeon` Surgeon: side, used / roused, used from the side
+- `paramedic` Paramedic: side, used / roused, used from the side
+- `police-officer` Policeman: side, used / roused, used from the side
+- `police-woman` Policewoman: side, used / roused, used from the side
+- `firefighter` Fireman: side, used / roused, used from the side
+- `firefighter-woman` Firewoman: side, used / roused, used from the side
+- `cook` Cook: side, used / roused, used from the side
+- `baker` Baker: side, used / roused, used from the side
+- `waiter` Waiter: side, used / roused, used from the side
+- `waitress` Waitress: side, used / roused, used from the side
+- `barista` Barista: side, used / roused, used from the side
+- `shop-assistant` Shop worker: side, used / roused, used from the side
+- `hairdresser` Hairdresser: side, used / roused, used from the side
+- `cleaner` Cleaner: side, used / roused, used from the side
+- `teacher` Woman teacher: side, used / roused, used from the side
+- `teacher-man` Man teacher: side, used / roused, used from the side
+- `professor` Professor: side, used / roused, used from the side
+- `student` Student: side, used / roused, used from the side
+- `student-girl` Girl student: side, used / roused, used from the side
+- `graduate` Graduate: side, used / roused, used from the side
+- `office-worker` Office man: side, used / roused, used from the side
+- `businesswoman` Office woman: side, used / roused, used from the side
+- `boss` Boss: side, used / roused, used from the side
+- `programmer` Programmer: side, used / roused, used from the side
+- `librarian` Librarian: side, used / roused, used from the side
+- `reporter` Reporter: side, used / roused, used from the side
+- `builder` Builder: side, used / roused, used from the side
+- `builder-woman` Woman builder: side, used / roused, used from the side
+- `engineer` Engineer: side, used / roused, used from the side
+- `mechanic` Mechanic: side, used / roused, used from the side
+- `plumber` Plumber: side, used / roused, used from the side
+- `house-painter` Painter: side, used / roused, used from the side
+- `farmer-overalls` Straw-hat farmer: side, used / roused, used from the side
+- `gardener` Gardener: side, used / roused, used from the side
+- `pilot` Pilot: side, used / roused, used from the side
+- `flight-attendant` Flight attendant: side, used / roused, used from the side
+- `astronaut` White astronaut: side, used / roused, used from the side
+- `astronaut-orange` Orange astronaut: side, used / roused, used from the side
+- `ship-captain` Ship captain: side, used / roused, used from the side
+- `bus-driver` Bus driver: side, used / roused, used from the side
+- `train-conductor` Conductor: side, used / roused, used from the side
+- `mail-carrier` Postman: side, used / roused, used from the side
+- `delivery-rider` Delivery rider: side, used / roused, used from the side
+- `courier` Courier: side, used / roused, used from the side
+- `crossing-guard` Crossing guard: side, used / roused, used from the side
+- `tourist` Tourist: side, used / roused, used from the side
+- `hiker` Hiker: side, used / roused, used from the side
+- `scientist` Scientist: side, used / roused, used from the side
+- `scientist-woman` Woman scientist: side, used / roused, used from the side
+- `artist` Artist: side, used / roused, used from the side
+- `photographer` Photographer: side, used / roused, used from the side
+- `guitarist` Guitar player: side, used / roused, used from the side
+- `singer` Singer: side, used / roused, used from the side
+- `dj` DJ: side, used / roused, used from the side
+- `ballerina` Ballerina: side, used / roused, used from the side
+- `runner` Runner: side, used / roused, used from the side
+- `footballer` Football player: side, used / roused, used from the side
+- `basketball-player` Basketball player: side, used / roused, used from the side
+- `tennis-player` Tennis player: side, used / roused, used from the side
+- `swimmer` Swimmer: side, used / roused, used from the side
+- `boxer` Boxer: side, used / roused, used from the side
+- `cyclist` Cyclist: side, used / roused, used from the side
+- `referee` Referee: side, used / roused, used from the side
+- `coach` Coach: side, used / roused, used from the side
+- `lifeguard` Lifeguard: side, used / roused, used from the side
+- `detective` Detective: side, used / roused, used from the side
+- `judge` Judge: side, used / roused, used from the side
+- `security-guard` Guard: side, used / roused, used from the side
+- `soldier` Soldier: side, used / roused, used from the side
+- `burglar` Thief: side, used / roused, used from the side
+- `bride` Bride: side, used / roused, used from the side
+- `groom` Groom: side, used / roused, used from the side
+- `clown` Clown: side, used / roused, used from the side
+- `magician` Magician: side, used / roused, used from the side
+- `superhero` Superhero: side, used / roused, used from the side
+- `superheroine` Superheroine: side, used / roused, used from the side
+- `supervillain` Villain: side, used / roused, used from the side
+- `android` Robot helper: side, used / roused, used from the side
+- `robot-helper` Helper robot: side, used / roused, used from the side
+- `robot-butler` Butler robot: side, used / roused, used from the side
+
+## Adventure cast (`cast`, 47)
+
+- `pirate-captain` Hook-handed captain: side, used / roused, used from the side
+- `pirate-girl` Pirate girl: side, used / roused, used from the side
+- `pirate-first-mate` Parrot pirate: side, used / roused, used from the side
+- `cabin-boy` Cabin boy: side, used / roused, used from the side
+- `cowboy` Cowboy: side, used / roused, used from the side
+- `cowgirl` Cowgirl: side, used / roused, used from the side
+- `sheriff` Sheriff: side, used / roused, used from the side
+- `outlaw` Outlaw: side, used / roused, used from the side
+- `prospector` Gold miner: side, used / roused, used from the side
+- `space-captain` Space captain: side, used / roused, used from the side
+- `space-trooper` Space trooper: side, used / roused, used from the side
+- `space-girl` Astronaut: side, used / roused, used from the side
+- `cyborg` Cyborg: side, used / roused, used from the side
+- `spy` Spy: side, used / roused, used from the side
+- `secret-agent` Secret agent: side, used / roused, used from the side
+- `spy-woman` Spy woman: side, used / roused, used from the side
+- `hacker` Hacker: side, used / roused, used from the side
+- `ninja-red` Red ninja: side, used / roused, used from the side
+- `ninja-blue` Blue ninja: side, used / roused, used from the side
+- `sensei` Karate master: side, used / roused, used from the side
+- `karate-kid` Karate boy: side, used / roused, used from the side
+- `ringmaster` Circus ringmaster: side, used / roused, used from the side
+- `acrobat` Circus acrobat: side, used / roused, used from the side
+- `strongman` Circus strongman: side, used / roused, used from the side
+- `juggler` Juggler: side, used / roused, used from the side
+- `lion-tamer` Lion tamer: side, used / roused, used from the side
+- `scout` Scout: side, used / roused, used from the side
+- `park-ranger` Park ranger: side, used / roused, used from the side
+- `safari-explorer` Safari explorer: side, used / roused, used from the side
+- `scuba-diver` Scuba diver: side, used / roused, used from the side
+- `mountaineer` Mountain climber: side, used / roused, used from the side
+- `santa` Santa: side, used / roused, used from the side
+- `mrs-claus` Santa's wife: side, used / roused, used from the side
+- `christmas-elf` Christmas elf: side, used / roused, used from the side
+- `easter-bunny` Easter bunny: side, used / roused, used from the side
+- `ghost-costume-kid` Ghost kid: side, used / roused, used from the side
+- `witch-kid` Witch kid: side, used / roused, used from the side
+- `vampire-kid` Vampire kid: side, used / roused, used from the side
+- `pumpkin-kid` Pumpkin kid: side, used / roused, used from the side
+- `leprechaun` Leprechaun: side, used / roused, used from the side
+- `mermaid` Mermaid: side, used / roused, used from the side
+- `genie` Genie: side, used / roused, used from the side
+- `fairy` Fairy: side, used / roused, used from the side
+- `pharaoh` Pharaoh: side, used / roused, used from the side
+- `caveman` Caveman: side, used / roused, used from the side
+- `werewolf` Werewolf: side, used / roused, used from the side
+- `frankenstein` Green monster: side, used / roused, used from the side
+
+## Doors, windows & stairs (`doors`, 3)
+
+- `archway-stone` Stone arch: used / roused, used from the side
+- `archway-wood` Wooden arch: used / roused, used from the side
+- `spiral-stairs` Spiral stairs: used / roused, used from the side
+
+## Eerie things (`eerie`, 26)
+
+- `pentagram-circle` Chalk star: side, used from the side
+- `bloodstain` Dried blood: side, used from the side
+- `blood-pool` Fresh blood pool: side, used from the side
+- `blood-trail` Blood trail: side, used / roused, used from the side
+- `blood-drips` Dripping blood: side, used from the side
+- `footprints-muddy` Muddy footprints: side, used from the side
+- `footprints-bloody` Bloody footprints: side, used from the side
+- `scratch-marks` Claw marks: side, used from the side
+- `handprint-bloody` Bloody handprint: side, used from the side
+- `message-blood` Blood writing: side, used from the side
+- `chalk-outline` Chalk body outline: side, used from the side
+- `bullet-holes` Bullet holes: side, used from the side
+- `letter-unsealed` Open letter: side, used from the side
+- `photo-pile` Old photo pile: side, used from the side
+- `newspaper-old` Old newspaper: side, used from the side
+- `pill-box` Spilled pills: side, used from the side
+- `bone-saw` Bloody saw: side, used from the side
+- `knife-bloody` Bloody knife: side, used from the side
+- `flies-swarm` Fly swarm: side, used from the side
+- `cobweb-large` Large cobweb: side, used from the side
+- `cobweb-hanging` Hanging cobwebs: side, used from the side
+- `cobweb-doorway` Cobweb doorway: side, used from the side
+- `floor-hole-boards` Broken floor hole: side, used from the side
+- `wall-hole` Wall hole: side, used from the side
+- `peephole` Peephole: side, used from the side
+- `rat-hole` Rat hole: side, used from the side
+
+## Porch, garden & graveyard (`yard`, 15)
+
+- `birdbath` Stone birdbath: side, used from the side
+- `sundial` Sundial: used / roused, used from the side
+- `well-cover` Covered well: side, used from the side
+- `cross-wooden` Crooked wooden cross: used / roused, used from the side
+- `grave-open` Open grave: side, used from the side
+- `earth-mound` Earth mound: side, used from the side
+- `shed-tools` Garden tools: side, used from the side
+- `dead-tree-small` Small dead tree: side, used from the side
+- `crow-post` Crow on fence: side, used from the side
+- `headstone-leaning` Leaning headstone: used / roused, used from the side
+- `statue-weeping` Crying angel: side, used from the side
+- `lantern-porch` Porch lantern: side, used from the side
+- `bird-table` Bird table: side, used from the side
+- `pumpkin-rotten` Rotten pumpkin: side, used from the side
+- `beehive-old` Old beehive: side, used from the side
+
+## Graveyard & ruins (`graveyard`, 4)
+
+- `coffin-smashed` Smashed coffin: used / roused, used from the side
+- `mist-patch` Mist patch: side, used from the side
+- `ruin-arch` Broken arch: used / roused, used from the side
+- `ruin-column-fallen` Fallen column: used / roused, used from the side
+
+## Occult & ritual (`occult`, 39)
+
+- `candle-tall-black` Tall black candle: side, used from the side
+- `candle-melted` Melted candle: side, used from the side
+- `grimoire-floating` Floating book: side, used from the side
+- `rune-floor-eye` Eye floor mark: side, used from the side
+- `rune-floor-triangle` Triangle floor mark: side, used from the side
+- `rune-floor-spiral` Spiral floor mark: side, used from the side
+- `summoning-circle` Candle circle: side, used from the side
+- `salt-circle` Salt circle: side, used from the side
+- `chalice` Silver cup: side, used from the side
+- `chalice-spilled` Spilled cup: side, used from the side
+- `dagger-ritual` Wavy dagger: side, used from the side
+- `dagger-bone` Bone dagger: side, used from the side
+- `effigy-straw` Straw doll: side, used from the side
+- `effigy-wax` Wax doll: side, used from the side
+- `doll-nails` Nailed doll: side, used from the side
+- `bones-crossed` Crossed bones: side, used from the side
+- `bones-circle` Bone circle: side, used from the side
+- `crystal-ball-dark` Dark crystal ball: side, used from the side
+- `tarot-death` Skeleton card: side, used from the side
+- `tarot-hanged` Upside down card: side, used from the side
+- `cauldron-bubbling` Bubbling cauldron: side, used from the side
+- `cauldron-bones` Bone cauldron: side, used from the side
+- `potion-poison` Poison bottle: side, used from the side
+- `potion-black` Black potion: side, used from the side
+- `relic-hand` Dried hand: side, used from the side
+- `incense-burner` Incense burner: side, used from the side
+- `censer-hanging` Hanging incense: side, used from the side
+- `charm-bones` Bone charm: side, used from the side
+- `charm-witch-ball` Glass ball charm: side, used from the side
+- `dreamcatcher` Dreamcatcher: side, used from the side
+- `ash-bowl` Ash bowl: side, used from the side
+- `hex-bag` Cursed bag: side, used from the side
+- `pendulum-crystal` Hanging crystal: side, used from the side
+- `cursed-painting` Crying painting: used from the side
+- `ouija-planchette` Heart pointer: side, used from the side
+- `goat-skull` Goat skull: side, used from the side
+- `black-candle-circle` Black candle ring: side, used from the side
+- `witch-broom` Witch broom: used / roused, used from the side
+- `witch-hat-old` Old witch hat: side, used / roused, used from the side
+
+## Laboratory, asylum & hospital (`madscience`, 21)
+
+- `jar-brain-wired` Brain in jar: side, used from the side
+- `jar-head` Head in jar: side, used from the side
+- `jar-heart` Heart in jar: side, used from the side
+- `jar-snake` Snake in jar: side, used from the side
+- `jar-foetus-twin` Two-headed jar creature: side, used from the side
+- `jar-teeth` Jar of teeth: side, used from the side
+- `jar-eyes-many` Jar of eyes: side, used from the side
+- `scalpel-set` Surgery knives: side, used from the side
+- `forceps` Metal tongs: side, used from the side
+- `trepan-drill` Skull drill: side, used from the side
+- `lobotomy-pick` Ice pick and hammer: side, used from the side
+- `tesla-coil` Lightning coil: side, used from the side
+- `electrode-helmet` Wire helmet: side, used from the side
+- `drip-stand-blood` Blood bag stand: side, used from the side
+- `xray-skull` Skull x-ray: side, used from the side
+- `patient-file` Patient file: side, used from the side
+- `bunsen-flask` Bubbling flask: side, used from the side
+- `retort-still` Glass coil still: side, used from the side
+- `centrifuge` Spinning machine: side, used from the side
+- `bell-nurse` Brass desk bell: side, used from the side
+- `leech-jar` Jar of leeches: side, used from the side
+
+## Machines & old technology (`oldtech`, 18)
+
+- `floppy-disk` Blue floppy disk: side, used from the side
+- `floppy-black` Black floppy disk: side, used from the side
+- `joystick` Joystick: side, used from the side
+- `camera-flash` Flash camera: side, used from the side
+- `clockwork` Brass gears: side, used from the side
+- `gear-big` Big gear: used / roused, used from the side
+- `gears-small` Small gears: side, used / roused, used from the side
+- `lamp-oil` Oil lamp: side, used from the side
+- `lamp-bare-bulb` Bare bulb: side, used from the side
+- `street-lamp-gas` Old street lamp: side, used from the side
+- `street-lamp-broken` Broken street lamp: side, used from the side
+- `lighthouse-lamp` Lighthouse lamp: side, used from the side
+- `signal-lamp` Red signal light: side, used from the side
+- `phonograph-cylinder` Horn phonograph: used / roused, used from the side
+- `telegraph-key` Telegraph key: side, used from the side
+- `adding-machine` Old calculator: side, used from the side
+- `wall-clock-stopped` Stopped wall clock: used from the side
+- `metronome` Metronome: used from the side
+
+## Creatures & apparitions (`apparitions`, 69)
+
+- `ghost-sheet` Sheet ghost: side, used / roused, used from the side
+- `ghost-lady` White lady: side, used / roused, used from the side
+- `ghost-child` Little ghost girl: side, used / roused, used from the side
+- `ghost-headless` Headless ghost: side, used / roused, used from the side
+- `ghost-bride` Ghost bride: side, used / roused, used from the side
+- `ghost-face` Screaming face: side, used / roused, used from the side
+- `ghost-soldier` Ghost soldier: side, used / roused, used from the side
+- `shadow-man` Shadow man: side, used / roused, used from the side
+- `shadow-tall` Tall shadow: side, used / roused, used from the side
+- `shadow-crawler` Crawling shadow: side, used / roused, used from the side
+- `wraith` Ragged ghost: side, used / roused, used from the side
+- `hooded-figure` Hooded figure: side, used / roused, used from the side
+- `cultist-red` Red cultist: side, used / roused, used from the side
+- `cultist-dagger` Black cultist: side, used / roused, used from the side
+- `cultist-mask` Masked cultist: side, used / roused, used from the side
+- `zombie-shambler` Walking zombie: side, used / roused, used from the side
+- `zombie-crawler` Crawling zombie: side, used / roused, used from the side
+- `ghoul` Ghoul: side, used / roused, used from the side
+- `skeleton-standing` Skeleton on a stand: side, used / roused, used from the side
+- `skeleton-sitting` Sitting skeleton: side, used / roused, used from the side
+- `skeleton-reaching` Reaching skeleton: side, used / roused, used from the side
+- `skeleton-armoured` Armored skeleton: side, used / roused, used from the side
+- `mummy-shuffling` Mummy: side, used / roused, used from the side
+- `vampire-count` Vampire: side, used / roused, used from the side
+- `vampire-bat-form` Bat vampire: side, used / roused, used from the side
+- `witch-crone` Old witch: side, used / roused, used from the side
+- `scarecrow-man` Walking scarecrow: side, used / roused, used from the side
+- `plague-doctor` Plague doctor: side, used / roused, used from the side
+- `drowned-one` Drowned man: side, used / roused, used from the side
+- `faceless-man` Faceless man: side, used / roused, used from the side
+- `masked-child` Masked child: side, used / roused, used from the side
+- `twins` Twin girls: side, used / roused, used from the side
+- `caretaker` Old caretaker: side, used / roused, used from the side
+- `nurse-grim` Grim nurse: side, used / roused, used from the side
+- `butler` Butler: side, used / roused, used from the side
+- `sexton` Old gravedigger: side, used / roused, used from the side
+- `monk-hooded` Brown monk: side, used / roused, used from the side
+- `monk-skull` Skull monk: side, used / roused, used from the side
+- `hanged-figure` Hanged man: side, used / roused, used from the side
+- `eyes-in-dark` Glowing eyes: side, used / roused, used from the side
+- `eyes-many` Many eyes: side, used / roused, used from the side
+- `hands-floor` Floor hands: side, used / roused, used from the side
+- `hand-wall` Wall arm: side, used / roused, used from the side
+- `black-dog` Black dog: side, used / roused, used from the side
+- `cat-black-arch` Angry black cat: side, used / roused, used from the side
+- `cat-watching` Watching cat: side, used / roused, used from the side
+- `rat-giant` Giant rat: side, used / roused, used from the side
+- `rats-swarm` Rat swarm: side, used / roused, used from the side
+- `crow-ragged` Ragged crow: side, used / roused, used from the side
+- `crows-wire` Crows on wire: side, used / roused, used from the side
+- `bat-flying` Flying bat: side, used / roused, used from the side
+- `bats-cloud` Bat swarm: side, used / roused, used from the side
+- `spider-huge` Huge spider: side, used / roused, used from the side
+- `spider-egg-sac` Spider egg sac: side, used / roused, used from the side
+- `moth-death` Skull moth: side, used / roused, used from the side
+- `worms` Worms: side, used / roused, used from the side
+- `centipede-thing` Long legged creature: side, used / roused, used from the side
+- `legs-thing` Many legged creature: side, used / roused, used from the side
+- `tentacles` Tentacles: side, used / roused, used from the side
+- `tentacle-door` Door tentacle: side, used / roused, used from the side
+- `sack-thing` Moving sack: side, used / roused, used from the side
+- `doll-walking` Walking doll: side, used / roused, used from the side
+- `mannequin-reaching` Reaching mannequin: side, used / roused, used from the side
+- `clown-grim` Sad clown: side, used / roused, used from the side
+- `organ-grinder` Street organ man: side, used / roused, used from the side
+- `old-woman-window` Old woman knitting: side, used / roused, used from the side
+- `lantern-bearer` Lantern figure: side, used / roused, used from the side
+- `bog-body` Mud corpse: side, used / roused, used from the side
+- `pumpkin-head` Pumpkin head man: side, used / roused, used from the side
+
+## Clues & small things (`clues`, 66)
+
+- `key-skeleton` Long iron key: side, used from the side
+- `key-brass-ornate` Fancy brass key: side, used from the side
+- `key-rusty` Broken key: side, used from the side
+- `key-tiny` Tiny silver key: side, used from the side
+- `key-ring` Key ring: side, used from the side
+- `key-bone` Bone key: side, used from the side
+- `lock-combination` Number lock: side, used from the side
+- `torn-page` Torn page: side, used from the side
+- `burnt-letter` Burnt letter: side, used from the side
+- `note-crumpled` Crumpled note: side, used from the side
+- `envelope-sealed` Sealed envelope: side, used from the side
+- `telegram` Telegram strip: side, used from the side
+- `photo-torn` Torn photo: side, used from the side
+- `photo-scratched` Scratched photo: side, used from the side
+- `photo-negative` Film negative: side, used from the side
+- `map-fragment` Torn map: side, used from the side
+- `blueprint` Blueprint: side, used from the side
+- `ticket-train` Train ticket: side, used from the side
+- `ticket-carnival` Carnival ticket: side, used from the side
+- `coin-old` Old coin: side, used from the side
+- `coins-eyes` Two coins: side, used from the side
+- `ring-signet` Gold seal ring: side, used from the side
+- `ring-finger` Finger with ring: side, used from the side
+- `locket-open` Open locket: side, used from the side
+- `locket-closed` Closed locket: side, used from the side
+- `pocket-watch` Broken pocket watch: side, used from the side
+- `match-lit` Lit match: side, used from the side
+- `lantern-dim` Hand lantern: side, used from the side
+- `torch-electric` Flashlight: side, used from the side
+- `bottle-laudanum` Brown poison bottle: side, used from the side
+- `bottle-message-dark` Black liquid vial: side, used from the side
+- `pills-spilled` Spilled white pills: side, used from the side
+- `syringe-used` Green syringe: side, used from the side
+- `razor-open` Bloody razor: side, used from the side
+- `rope-coil` Rope coil: side, used from the side
+- `shovel-dirty` Dirty shovel: side, used from the side
+- `cassette-tape` Cassette tape: side, used from the side
+- `film-reel` Film reel: side, used from the side
+- `music-box-key` Wind-up key: side, used from the side
+- `toy-soldier-broken` Broken toy soldier: side, used from the side
+- `dolls-head` Doll head: side, used from the side
+- `dolls-eye` Doll eye: side, used from the side
+- `teeth-pulled` Pulled teeth: side, used from the side
+- `tooth-gold` Gold tooth: side, used from the side
+- `cloth-bloody` Bloody rag: side, used from the side
+- `bone-finger` Finger bones: side, used from the side
+- `bone-jaw` Jawbone: side, used from the side
+- `feather-black` Black feather: side, used from the side
+- `feathers-white` White feathers: side, used from the side
+- `jar-fireflies` Jar of dead bugs: side, used from the side
+- `jar-buttons` Jar of buttons: side, used from the side
+- `hair-lock` Hair lock: side, used from the side
+- `candle-stub` Candle stub: side, used from the side
+- `whistle-dog` Brass whistle: side, used / roused, used from the side
+- `chess-piece` Black chess piece: side, used from the side
+- `card-ace-spades` Ace of spades: used from the side
+- `dice-bone` Bone dice: side, used from the side
+- `thimble-needle` Needle and thread: side, used from the side
+- `spectacles-broken` Broken glasses: side, used from the side
+- `glove-single` Black glove: side, used from the side
+- `shoe-child` Small muddy shoe: side, used from the side
+- `ribbon-hair` Red ribbon: side, used from the side
+- `nail-coffin` Coffin nails: side, used from the side
+- `bell-small` Small hand bell: side, used from the side
+- `hourglass-sand` Hourglass: side, used from the side
+- `compass-broken` Cracked compass: side, used from the side
+
+## School (`env-school`, 2)
+
+- `school-bin-wire` Wire bin: side, used from the side
+- `school-handbell` Brass hand bell: side, used from the side
+
+## Modern home (`env-modernhome`, 1)
+
+- `lava-lamp-plum` Lava lamp: side, used from the side
+
+## Hospital creatures (`be-hospital`, 31)
+
+- `hospital-surgeon-many-arms` Six-armed surgeon: side, used from the side
+- `hospital-drip-stand-walker` Walking drip stand: side, used from the side
+- `hospital-doctor-twofold` Two-headed doctor: side, used from the side
+- `hospital-orderly-too-tall` Tall pale orderly: side, used from the side
+- `hospital-curtain-thing` Curtain monster: side, used from the side
+- `hospital-gurney-crawler` Crawling stretcher: side, used from the side
+- `hospital-long-patient` Long crawling patient: side, used from the side
+- `hospital-bed-beast` Toothy hospital bed: side, used from the side
+- `hospital-iron-lung-grub` Breathing machine grub: side, used from the side
+- `hospital-sheet-thing` Ghost under a sheet: side, used from the side
+- `hospital-nurse-mask-face` Masked nurse: side, used from the side
+- `hospital-bandage-mummy` Bandage man: side, used from the side
+- `hospital-wheelchair-fused` Wheelchair man: side, used from the side
+- `hospital-xray-ghost` X-ray ghost: side, used from the side
+- `hospital-incubator-thing` Baby box monster: side, used from the side
+- `hospital-morgue-dweller` Morgue crawler: side, used from the side
+- `hospital-anaesthetist-hose` Gas mask doctor: side, used from the side
+- `hospital-crutch-walker` Crutch spider: side, used from the side
+- `hospital-matron-swollen` Swollen nurse: side, used from the side
+- `hospital-patient-stitched` Stitched patient: side, used from the side
+- `hospital-skeleton-teaching` Walking skeleton: side, used from the side
+- `hospital-monitor-head` Monitor head man: side, used from the side
+- `hospital-plaster-cast-man` Plaster cast man: side, used from the side
+- `hospital-organ-jar-escapee` Crawling brain: side, used from the side
+- `hospital-pill-bugs` Pill bugs: side, used from the side
+- `hospital-syringe-mosquito` Needle mosquito: side, used from the side
+- `hospital-bloodbag-leech` Blood bag leech: side, used from the side
+- `hospital-glove-crawler` Rubber glove crawler: side, used from the side
+- `hospital-bedpan-crab` Bedpan crab: side, used from the side
+- `hospital-stethoscope-snake` Tube snake: side, used from the side
+- `hospital-hand-walker` Half patient: side, used from the side
+
+## Toilet creatures (`be-toilet`, 31)
+
+- `toilet-drain-hair-figure` Drain hair woman: side, used from the side
+- `toilet-cistern-lurker` Tank lurker: side, used from the side
+- `toilet-stall-feet` Stall feet: side, used from the side
+- `toilet-shower-weeper` Crying shower: side, used from the side
+- `toilet-mirror-twin` Mirror twin: side, used from the side
+- `toilet-pipe-serpent` Pipe snake: side, used from the side
+- `toilet-bath-hands` Bath of hands: side, used from the side
+- `toilet-fatberg` Grease blob: side, used from the side
+- `toilet-wet-floor-thing` Puddle face: side, used from the side
+- `toilet-bowl-thing` Toilet monster: side, used from the side
+- `toilet-towel-ghost` Towel ghost: side, used from the side
+- `toilet-mould-bloom` Mould face: side, used from the side
+- `toilet-attendant-forever` Old toilet attendant: side, used from the side
+- `toilet-cistern-crab` Tank crab: side, used from the side
+- `toilet-tile-face` Tile face: side, used from the side
+- `toilet-urinal-maw` Urinal mouth: side, used from the side
+- `toilet-plumber-pipes` Pipe plumber: side, used from the side
+- `toilet-mop-hag` Mop witch: side, used from the side
+- `toilet-graffiti-man` Scribble man: side, used from the side
+- `toilet-bleach-wraith` Green fume ghost: side, used from the side
+- `toilet-cubicle-climber` Stall peeper: side, used from the side
+- `toilet-bathmat-skin` Skin rug: side, used from the side
+- `toilet-soap-scum-blob` Soap blob: side, used from the side
+- `toilet-hairball-spider` Hair spider: side, used from the side
+- `toilet-silverfish-giant` Giant silver bug: side, used from the side
+- `toilet-drain-worms` Drain worms: side, used from the side
+- `toilet-roach-cluster` Cockroach pile: side, used from the side
+- `toilet-plunger-hopper` Hopping plunger: side, used from the side
+- `toilet-sponge-eyes` Eye sponge: side, used from the side
+- `toilet-rat-sewer` Sewer rat: side, used from the side
+- `toilet-teeth-glass` Biting teeth: side, used from the side
+
+## Medieval creatures (`be-medieval`, 31)
+
+- `medieval-armour-hollow-walker` Empty armor giant: side, used from the side
+- `medieval-rat-king-plague` Crowned rat swarm: side, used from the side
+- `medieval-rat-plague-buboes` Sick bald rat: side, used from the side
+- `medieval-jester-bell-skin` Bell jester: side, used from the side
+- `medieval-siege-ogre` Battering ram ogre: side, used from the side
+- `medieval-gallows-fruit` Hanged men monster: side, used from the side
+- `medieval-boar-scythe-tusks` Giant tusked boar: side, used from the side
+- `medieval-leper-knight` Bandaged knight: side, used from the side
+- `medieval-moat-wyrm` Water serpent: side, used from the side
+- `medieval-basilisk` Crowned snake: side, used from the side
+- `medieval-rack-stretched-thing` Stretched prisoner: side, used from the side
+- `medieval-headless-footman` Headless rider: side, used from the side
+- `medieval-witch-finder-nail-teeth` Nail-toothed hunter: side, used from the side
+- `medieval-tapestry-crawler` Crawling tapestry: side, used from the side
+- `medieval-hound-two-headed` Two-headed hound: side, used from the side
+- `medieval-falcon-hooded-hands` Hooded hawk: side, used from the side
+- `medieval-stocks-prisoner-fused` Wooden stocks man: side, used from the side
+- `medieval-miller-millstone-head` Stone-headed miller: side, used from the side
+- `medieval-executioner-hood-maw` Executioner: side, used from the side
+- `medieval-mummer-goat-skull` Goat skull strawman: side, used from the side
+- `medieval-anchoress-walled` Walled-in nun: side, used from the side
+- `medieval-stilt-pilgrim` Stilt pilgrim: side, used from the side
+- `medieval-dancing-plague-chain` Linked dancers: side, used from the side
+- `medieval-destrier-barded-hands` Armored horse: side, used from the side
+- `medieval-well-crawler-wet` Wet crawling girl: side, used from the side
+- `medieval-toad-human-face` Human-faced toad: side, used from the side
+- `medieval-gauntlet-crawler` Crawling iron glove: side, used from the side
+- `medieval-helmet-crab` Helmet crab: side, used from the side
+- `medieval-lamprey-pie` Eel pie: side, used from the side
+- `medieval-plague-flea` Giant flea: side, used from the side
+- `medieval-changeling-cradle` Cradle devil: side, used from the side
+
+## Street creatures (`be-street`, 31)
+
+- `street-lamp-stalker` Lamp post monster: side, used from the side
+- `street-raincoat-empty` Empty raincoat: side, used from the side
+- `street-traffic-light-walker` Traffic light monster: side, used from the side
+- `street-shadow-long` Tall shadow man: side, used from the side
+- `street-bus-throat` Toothy bus: side, used from the side
+- `street-crosswalk-crawler` Striped road worm: side, used from the side
+- `street-taxi-breathing` Living taxi: side, used from the side
+- `street-sweeper-maw` Street sweeper: side, used from the side
+- `street-manhole-dweller` Sewer lurker: side, used from the side
+- `street-newspaper-man` Paper man: side, used from the side
+- `street-last-passenger` Faceless commuter: side, used from the side
+- `street-pigeon-king` Three-headed pigeon: side, used from the side
+- `street-parking-meter-mimic` Meter monster: side, used from the side
+- `street-mailbox-maw` Mailbox mouth: side, used from the side
+- `street-busker-hollow` Accordion man: side, used from the side
+- `street-umbrella-bat` Umbrella bat: side, used from the side
+- `street-stray-split` Split dog: side, used from the side
+- `street-sandwich-board` Sign board man: side, used from the side
+- `street-puddle-face` Puddle ghost: side, used from the side
+- `street-smog-wraith` Smoke ghost: side, used from the side
+- `street-ticket-inspector` Ticket collector: side, used from the side
+- `street-bin-lurker` Bin lurker: side, used from the side
+- `street-cyclist-fused` Bicycle man: side, used from the side
+- `street-pram-thing` Pram monster: side, used from the side
+- `street-cone-creeper` Walking cone: side, used from the side
+- `street-hydrant-thing` Fire hydrant monster: side, used from the side
+- `street-pigeon-toothed` Toothy pigeon: side, used from the side
+- `street-glove-crawler` Glove crawler: side, used from the side
+- `street-lamp-moths` Moth skull: side, used from the side
+- `street-shoes-walking` Walking shoes: side, used from the side
+- `street-bag-jelly` Bag jellyfish: side, used from the side
+
+## Cottage creatures (`be-cottage`, 31)
+
+- `cottage-grandmother-wolf` Granny wolf: side, used from the side
+- `cottage-chimney-crawler` Sooty crawler: side, used from the side
+- `cottage-smoke-figure` Smoke figure: side, used from the side
+- `cottage-well-woman` Wet well ghost: side, used from the side
+- `cottage-cellar-toad` Giant toad: side, used from the side
+- `cottage-thatch-spider` Roof spider: side, used from the side
+- `cottage-quilt-thing` Quilt monster: side, used from the side
+- `cottage-woodpile-crawler` Log centipede: side, used from the side
+- `cottage-dough-thing` Dough blob: side, used from the side
+- `cottage-broom-walker` Walking broom: side, used from the side
+- `cottage-cat-many-tails` Many tailed cat: side, used from the side
+- `cottage-churn-creature` Butter churn monster: side, used from the side
+- `cottage-changeling-cradle` Old faced baby: side, used from the side
+- `cottage-spinner-hag` Spinning hag: side, used from the side
+- `cottage-rocking-crone` Rocking chair woman: side, used from the side
+- `cottage-cauldron-thing` Cauldron monster: side, used from the side
+- `cottage-apron-ghost` Apron ghost: side, used from the side
+- `cottage-goodwife-backwards` Backwards woman: side, used from the side
+- `cottage-washtub-hands` Tub of hands: side, used from the side
+- `cottage-cupboard-child` Folded child: side, used from the side
+- `cottage-candle-weeper` Melting candle man: side, used from the side
+- `cottage-hearth-imp` Fire imp: side, used from the side
+- `cottage-kettle-face` Screaming kettle: side, used from the side
+- `cottage-loaf-teeth` Toothy loaf: side, used from the side
+- `cottage-hen-eyes` Eyed hen: side, used from the side
+- `cottage-mouse-knot` Tied mice: side, used from the side
+- `cottage-spoon-crab` Spoon crab: side, used from the side
+- `cottage-pail-eel` Bucket eel: side, used from the side
+- `cottage-wool-crawler` Wool crawler: side, used from the side
+- `cottage-herb-bat` Herb bat: side, used from the side
+- `cottage-bellows-lung` Breathing bellows: side, used from the side
+
+## Garden creatures (`be-garden`, 31)
+
+- `garden-maneater-plant` Man-eating plant: side, used from the side
+- `garden-scarecrow-climbed` Large walking scarecrow: side, used from the side
+- `garden-sunflower-watcher` Eye sunflower: side, used from the side
+- `garden-rose-gardener` Rose bush man: side, used from the side
+- `garden-slug-bench` Giant slug: side, used from the side
+- `garden-vine-strangler` Strangling vine: side, used from the side
+- `garden-pond-thing` Pond monster: side, used from the side
+- `garden-topiary-beast` Hedge beast: side, used from the side
+- `garden-beehive-man` Beehive man: side, used from the side
+- `garden-crow-parliament` Crow man: side, used from the side
+- `garden-sundial-shade` Shadow figure: side, used from the side
+- `garden-moss-statue` Mossy statue: side, used from the side
+- `garden-hedge-face` Hedge face: side, used from the side
+- `garden-compost-thing` Compost monster: side, used from the side
+- `garden-birdbath-drinker` Pale crouching thing: side, used from the side
+- `garden-toadstool-walker` Walking toadstools: side, used from the side
+- `garden-pumpkin-crawler` Pumpkin spider: side, used from the side
+- `garden-hose-serpent` Hose snake: side, used from the side
+- `garden-cabbage-heads` Screaming cabbages: side, used from the side
+- `garden-root-child` Root child: side, used from the side
+- `garden-cherub-teeth` Toothy stone baby: side, used from the side
+- `garden-worm-knot` Worm ball: side, used from the side
+- `garden-gnome-biter` Biting gnome: side, used from the side
+- `garden-snail-skull` Skull snail: side, used from the side
+- `garden-mole-hands` Hand mole: side, used from the side
+- `garden-wasp-pear` Wasp pear: side, used from the side
+- `garden-moth-faces` Face moth: side, used from the side
+- `garden-buried-digger` Buried man: side, used from the side
+- `garden-finger-caterpillar` Finger caterpillar: side, used from the side
+- `garden-frog-mouths` Two-mouth frog: side, used from the side
+- `garden-shears-bird` Scissor bird: side, used from the side
+
+## Dream world creatures (`be-dream`, 31)
+
+- `dream-moon-mouth` Toothy moon: side, used from the side
+- `dream-cloud-whale` Cloud whale: side, used from the side
+- `dream-star-eater` Star eater: side, used from the side
+- `dream-sheep-counter` Counting sheep: side, used from the side
+- `dream-sheep-chain` Long sheep chain: side, used from the side
+- `dream-pillow-sleeper` Pillow-headed man: side, used from the side
+- `dream-double` Double: side, used from the side
+- `dream-crawling-bed` Crawling bed: side, used from the side
+- `dream-nightgown-jelly` Floating nightgown: side, used from the side
+- `dream-sandman-sack` Sand sack: side, used from the side
+- `dream-stair-walker` Walking stairs: side, used from the side
+- `dream-night-mare` Long-necked horse: side, used from the side
+- `dream-paper-ferryman` Paper boat man: side, used from the side
+- `dream-lullaby-bird` Child-faced bird: side, used from the side
+- `dream-swan-hand` Hand-necked swan: side, used from the side
+- `dream-tooth-fairy` Tooth fairy: side, used from the side
+- `dream-lantern-fish` Lantern fish: side, used from the side
+- `dream-hourglass-spider` Hourglass spider: side, used from the side
+- `dream-shadow-wolf` Shadow wolf: side, used from the side
+- `dream-kite-child` Face kite: side, used from the side
+- `dream-rain-weeper` Crying cloud: side, used from the side
+- `dream-owl-clock` Clock-eyed owl: side, used from the side
+- `dream-watch-hare` Watch hare: side, used from the side
+- `dream-nightcap-imp` Nightcap devil: side, used from the side
+- `dream-tooth-moth` Tooth moth: side, used from the side
+- `dream-yawn` Floating mouth: side, used from the side
+- `dream-candle-walker` Walking candle: side, used from the side
+- `dream-teddy-unstitched` Torn teddy bear: side, used from the side
+- `dream-keyhole-beetle` Keyhole beetle: side, used from the side
+- `dream-feather-worms` Feather worms: side, used from the side
+- `dream-eye-fish` Eye fish: side, used from the side
+
+## Surreal creatures (`be-surreal`, 31)
+
+- `surreal-spider-elephant` Long-legged elephant: side, used from the side
+- `surreal-burning-giraffe` Burning giraffe: side, used from the side
+- `surreal-drafting-mannequin` Ruler mannequin: side, used from the side
+- `surreal-giantess` Giant woman: side, used from the side
+- `surreal-clock-snail` Clock snail: side, used from the side
+- `surreal-soft-face-crutches` Melting face: side, used from the side
+- `surreal-biting-lips` Lips sofa: side, used from the side
+- `surreal-boiler-elephant` Tank elephant: side, used from the side
+- `surreal-tiger-fish` Tiger fish: side, used from the side
+- `surreal-cabinet-man` Drawer man: side, used from the side
+- `surreal-cage-torso` Cage man: side, used from the side
+- `surreal-herring-man` Standing fish with legs: side, used from the side
+- `surreal-bird-superior` Bird-headed man: side, used from the side
+- `surreal-wheel-woman` Wheel woman: side, used from the side
+- `surreal-ball-joint-doll` Four-legged doll: side, used from the side
+- `surreal-tree-man` Tree man: side, used from the side
+- `surreal-knife-ears` Ears with knife: side, used from the side
+- `surreal-sunflower-creeper` Toothy sunflower: side, used from the side
+- `surreal-wrapped-lovers` Wrapped couple: side, used from the side
+- `surreal-funnel-head` Funnel creature: side, used from the side
+- `surreal-roller-beast` Rolling beast: side, used from the side
+- `surreal-receiver-lobster` Phone lobster: side, used from the side
+- `surreal-winged-eye` Flying eye: side, used from the side
+- `surreal-walking-hand` Walking hand: side, used from the side
+- `surreal-bowler-swarm` Flying hats: side, used from the side
+- `surreal-head-on-feet` Head with feet: side, used from the side
+- `surreal-fur-cup-beast` Furry teacup: side, used from the side
+- `surreal-egg-crawler` Crawling egg: side, used from the side
+- `surreal-watch-crab` Watch crab: side, used from the side
+- `surreal-nose-walker` Walking nose: side, used from the side
+- `surreal-moustache-moth` Moustache moth: side, used from the side
+
+## Modern home creatures (`be-modernhome`, 31)
+
+- `modernhome-sofa-lurker` Sofa lurker: side, used from the side
+- `modernhome-washer-maw` Toothy washing machine: side, used from the side
+- `modernhome-portrait-family` Walking family portrait: side, used from the side
+- `modernhome-drain-hair-figure` Hair drain figure: side, used from the side
+- `modernhome-fridge-light-thing` Pale fridge creature: side, used from the side
+- `modernhome-duvet-shape` Blanket ghost: side, used from the side
+- `modernhome-cat-human-face` Human faced cat: side, used from the side
+- `modernhome-upstairs-legs` Legs without body: side, used from the side
+- `modernhome-vacuum-worm` Vacuum worm: side, used from the side
+- `modernhome-coat-wardrobe` Tall empty coat: side, used from the side
+- `modernhome-tv-head` Television head man: side, used from the side
+- `modernhome-mould-walker` Black mould man: side, used from the side
+- `modernhome-sock-eater` Sock worm: side, used from the side
+- `modernhome-dust-bunny` Dust ball: side, used from the side
+- `modernhome-silverfish-swarm` Silver bug swarm: side, used from the side
+- `modernhome-plughole-eye` Drain eye: side, used from the side
+- `modernhome-lamp-stalker` Walking lamp: side, used from the side
+- `modernhome-bathtub-soaker` Bloated bather: side, used from the side
+- `modernhome-curtain-stander` Curtain figure: side, used from the side
+- `modernhome-mirror-twin` Second mirror twin: side, used from the side
+- `modernhome-armchair-sitter` Armchair man: side, used from the side
+- `modernhome-toaster-biter` Biting toaster: side, used from the side
+- `modernhome-phone-cord-strangler` Biting phone: side, used from the side
+- `modernhome-laundry-heap` Laundry monster: side, used from the side
+- `modernhome-teeth-slippers` Biting slippers: side, used from the side
+- `modernhome-wallpaper-peeler` Wallpaper figure: side, used from the side
+- `modernhome-houseplant-grasper` Grabbing plant: side, used from the side
+- `modernhome-rug-flat-man` Flat rug man: side, used from the side
+- `modernhome-boiler-breather` Boiler monster: side, used from the side
+- `modernhome-bulb-spider` Bulb spider: side, used from the side
+- `modernhome-babysitter-long-neck` Long neck woman: side, used from the side
+
+## Apartment complex creatures (`be-apartment`, 31)
+
+- `apartment-stairwell-crawler` Stair crawler: side, used from the side
+- `apartment-lift-shaft-dweller` Tall greasy monster: side, used from the side
+- `apartment-door-neighbour` Door man: side, used from the side
+- `apartment-letterbox-eyes` Letterbox eyes: side, used from the side
+- `apartment-chute-thing` Rubbish chute monster: side, used from the side
+- `apartment-pigeon-swarm-face` Pigeon face: side, used from the side
+- `apartment-caretaker-dog-teeth` Toothy dog: side, used from the side
+- `apartment-damp-stain-man` Wall stain man: side, used from the side
+- `apartment-pram-walker` Walking pram: side, used from the side
+- `apartment-intercom-mouth` Intercom mouth: side, used from the side
+- `apartment-twins-hair` Hair twins: side, used from the side
+- `apartment-bin-bag-brood` Bin bag monster: side, used from the side
+- `apartment-cockroach-big` Big cockroach: side, used from the side
+- `apartment-rat-king` Rat king: side, used from the side
+- `apartment-corridor-long-tenant` Tall bent man: side, used from the side
+- `apartment-radiator-ribs` Ribbed iron radiator: side, used from the side
+- `apartment-washing-line-wraiths` Laundry ghosts: side, used from the side
+- `apartment-peephole-eye` Peephole eye: side, used from the side
+- `apartment-mail-pile-nester` Letter snake: side, used from the side
+- `apartment-cable-tangle` Cable monster: side, used from the side
+- `apartment-landlord-bloated` Fat landlord: side, used from the side
+- `apartment-stacked-tenants` Stacked faces: side, used from the side
+- `apartment-mattress-crawler` Mattress crawler: side, used from the side
+- `apartment-pipe-hydra` Pipe monster: side, used from the side
+- `apartment-fire-escape-climber` Ladder spider: side, used from the side
+- `apartment-cat-lady-fused` Cat woman: side, used from the side
+- `apartment-fly-cloud` Fly cloud: side, used from the side
+- `apartment-sleepwalker-eyeless` Eyeless sleepwalker: side, used from the side
+- `apartment-ball-headed-boy` Ball head boy: side, used from the side
+- `apartment-lift-button-fingers` Many finger hand: side, used from the side
+- `apartment-carpet-roll-corpse` Rolled carpet body: side, used from the side
+
+## Victorian creatures (`be-victorian`, 31)
+
+- `victorian-wallpaper-lady` Wallpaper lady: side, used from the side
+- `victorian-butler-halved` Half butler: side, used from the side
+- `victorian-chandelier-spider` Chandelier spider: side, used from the side
+- `victorian-ectoplasm-medium` Pale smoke ghost: side, used from the side
+- `victorian-portrait-leaner` Leaning portrait: side, used from the side
+- `victorian-stag-upright` Standing stag: side, used from the side
+- `victorian-governess-porcelain` China-faced woman: side, used from the side
+- `victorian-dumbwaiter-thing` Lift shaft creature: side, used from the side
+- `victorian-dinner-party-fused` Fused dinner guests: side, used from the side
+- `victorian-gaslight-wisp` Blue flame ghost: side, used from the side
+- `victorian-cameo-crab` Brooch crab: side, used from the side
+- `victorian-veil-wraith` Veiled widow: side, used from the side
+- `victorian-clock-walker` Walking clock: side, used from the side
+- `victorian-crinoline-crawler` Crawling skirt: side, used from the side
+- `victorian-pram-thing` Pram baby: side, used from the side
+- `victorian-twin-maids-joined` Joined maids: side, used from the side
+- `victorian-footman-long` Tall footman: side, used from the side
+- `victorian-glove-crawler` White glove hand: side, used from the side
+- `victorian-doll-heads-cluster` Doll head spider: side, used from the side
+- `victorian-rocking-horse-teeth` Toothy rocking horse: side, used from the side
+- `victorian-dummy-ribcage` Tailor dummy: side, used from the side
+- `victorian-teapot-mouth` Toothy teapot: side, used from the side
+- `victorian-moth-dress` Moth dress: side, used from the side
+- `victorian-mirror-double` Mirror person: side, used from the side
+- `victorian-piano-teeth` Toothy grand piano: side, used from the side
+- `victorian-soot-child` Soot boy: side, used from the side
+- `victorian-bookworm-great` Giant bookworm: side, used from the side
+- `victorian-ballerina-box` Blade dancer: side, used from the side
+- `victorian-rat-king` Knotted rats: side, used from the side
+- `victorian-curtain-strangler` Strangling curtain: side, used from the side
+- `victorian-dome-head` Wax head: side, used from the side
+
+## Old time creatures (`be-oldtime`, 31)
+
+- `oldtime-hanged-man-walking` Walking hanged man: side, used from the side
+- `oldtime-horse-man-face` Man-faced horse: side, used from the side
+- `oldtime-stagecoach-driverless` Empty stagecoach: side, used from the side
+- `oldtime-buzzard-priest` Bird priest: side, used from the side
+- `oldtime-mine-lamp-eye` Lamp-eyed digger: side, used from the side
+- `oldtime-tumbleweed-teeth` Toothy tumbleweed: side, used from the side
+- `oldtime-undertaker-shadow` Tall undertaker: side, used from the side
+- `oldtime-locust-figure` Locust man: side, used from the side
+- `oldtime-scarecrow-preacher` Scarecrow preacher: side, used from the side
+- `oldtime-coyote-upright` Standing coyote: side, used from the side
+- `oldtime-telegraph-spider` Wire spider: side, used from the side
+- `oldtime-prospector-drowned` Drowned miner: side, used from the side
+- `oldtime-gambler-many-hands` Many-handed gambler: side, used from the side
+- `oldtime-noose-snake` Rope snake: side, used from the side
+- `oldtime-steer-carcass` Bull skeleton: side, used from the side
+- `oldtime-grave-mole` Grave mole: side, used from the side
+- `oldtime-wanted-poster-face` Poster face: side, used from the side
+- `oldtime-snake-oil-salesman` Snake salesman: side, used from the side
+- `oldtime-bell-walker` Walking bell: side, used from the side
+- `oldtime-crow-child-face` Child-faced crow: side, used from the side
+- `oldtime-railway-worm` Train worm: side, used from the side
+- `oldtime-gallows-walker` Walking gallows: side, used from the side
+- `oldtime-well-woman` Well woman: side, used from the side
+- `oldtime-sheriff-hollow` Hollow sheriff: side, used from the side
+- `oldtime-pelt-walker` Empty wolf skin: side, used from the side
+- `oldtime-camera-tripod-thing` Camera man: side, used from the side
+- `oldtime-cactus-man` Cactus man: side, used from the side
+- `oldtime-boot-biter` Biting boot: side, used from the side
+- `oldtime-scorpion-lantern` Lantern scorpion: side, used from the side
+- `oldtime-dust-devil` Dust devil: side, used from the side
+- `oldtime-canary-cage-walker` Walking bird cage: side, used from the side
+
+## Wild places creatures (`be-wilds`, 31)
+
+- `wilds-wendigo` Antlered skull giant: side, used from the side
+- `wilds-tree-person` Large tree man: side, used from the side
+- `wilds-bear-manskin` Bear in skin: side, used from the side
+- `wilds-leshy` Moss forest giant: side, used from the side
+- `wilds-root-wolf` Root wolf: side, used from the side
+- `wilds-kelpie` Water horse: side, used from the side
+- `wilds-leech-carpet` Leech mat: side, used from the side
+- `wilds-log-crawler` Log crawler: side, used from the side
+- `wilds-bog-body` Bog corpse: side, used from the side
+- `wilds-deer-face` Human faced deer: side, used from the side
+- `wilds-stag-hunter` Stag skull hunter: side, used from the side
+- `wilds-moth-owl` Moth owl: side, used from the side
+- `wilds-crow-mother` Crow woman: side, used from the side
+- `wilds-hare` Tall hare: side, used from the side
+- `wilds-fox-split` Two mouthed fox: side, used from the side
+- `wilds-mushroom-walker` Mushroom corpse: side, used from the side
+- `wilds-stump-thing` Stump monster: side, used from the side
+- `wilds-heron` Bird with human legs: side, used from the side
+- `wilds-sheep-six-legs` Six legged sheep: side, used from the side
+- `wilds-thorn-child` Thorn child: side, used from the side
+- `wilds-drowned-maid` Drowned woman: side, used from the side
+- `wilds-stone-walker` Walking stone: side, used from the side
+- `wilds-boar-eyes` Many eyed boar: side, used from the side
+- `wilds-marsh-light` Toothy marsh light: side, used from the side
+- `wilds-toad-eyes` Eyed toad: side, used from the side
+- `wilds-tick-swollen` Swollen tick: side, used from the side
+- `wilds-adder-knot` Snake knot: side, used from the side
+- `wilds-antler-crawler` Deer skull crawler: side, used from the side
+- `wilds-root-hand` Root hand: side, used from the side
+- `wilds-moth-face` Moth face cloud: side, used from the side
+- `wilds-fungus-head` Mushroom head: side, used from the side
+
+## Basement creatures (`be-basement`, 31)
+
+- `basement-furnace-mouth` Furnace mouth: side, used from the side
+- `basement-pale-one` Pale blind man: side, used from the side
+- `basement-chain-hanger` Chain hanger: side, used from the side
+- `basement-jar-shelf-family` Jar family: side, used from the side
+- `basement-stair-dweller` Stair watcher: side, used from the side
+- `basement-boiler-beast` Boiler beast: side, used from the side
+- `basement-root-thing` Wall roots: side, used from the side
+- `basement-sump-thing` Black water monster: side, used from the side
+- `basement-rat-mass` Rat pile: side, used from the side
+- `basement-cable-centipede` Cable centipede: side, used from the side
+- `basement-coal-dust-man` Coal man: side, used from the side
+- `basement-cobweb-bride` Cobweb bride: side, used from the side
+- `basement-bricked-up` Wall man: side, used from the side
+- `basement-tallow-man` Candle man: side, used from the side
+- `basement-mangle-beast` Roller beast: side, used from the side
+- `basement-freezer-thing` Frozen man: side, used from the side
+- `basement-crawlspace-crawler` Flat pale crawler: side, used from the side
+- `basement-chained-hound` Chained blind dog: side, used from the side
+- `basement-drain-arm` Drain arm: side, used from the side
+- `basement-bulb-angler` Light bulb monster: side, used from the side
+- `basement-tank-drowned` Dripping drowned woman: side, used from the side
+- `basement-boiler-suit-empty` Empty overalls: side, used from the side
+- `basement-jar-head-hopper` Hopping head: side, used from the side
+- `basement-hand-spider` Hand spider: side, used from the side
+- `basement-fuse-sprite` Spark imp: side, used from the side
+- `basement-slug-face` Face slug: side, used from the side
+- `basement-cave-cricket` Cave cricket: side, used from the side
+- `basement-coal-crawlers` Coal bugs: side, used from the side
+- `basement-eye-mushrooms` Eye mushrooms: side, used from the side
+- `basement-cellar-toad` Toothy toad: side, used from the side
+- `basement-fly-swarm` Small fly swarm: side, used from the side
+
+## Castle and dungeon creatures (`be-castle`, 31)
+
+- `castle-mimic-chest-biting` Biting chest: side, used from the side
+- `castle-troll-belly-face` Belly-faced troll: side, used from the side
+- `castle-dungeon-worm` Giant pale worm: side, used from the side
+- `castle-rust-thing` Rust bug: side, used from the side
+- `castle-skeleton-heap` Skeleton heap: side, used from the side
+- `castle-minotaur-starved-blind` Thin blind bull man: side, used from the side
+- `castle-goblin-totem` Three goblin stack: side, used from the side
+- `castle-oubliette-dweller` Pit prisoner: side, used from the side
+- `castle-dragon-egg-thing` Cracked dragon egg: side, used from the side
+- `castle-slime-bones` Bony slime: side, used from the side
+- `castle-rat-half-skeleton` Half-bone rat: side, used from the side
+- `castle-skull-spider` Skull spider: side, used from the side
+- `castle-key-crawler` Key crawler: side, used from the side
+- `castle-chain-drake-starved` Chained dragon: side, used from the side
+- `castle-chain-wraith` Chain ghost: side, used from the side
+- `castle-lich-crowned` Crowned skeleton king: side, used from the side
+- `castle-jailer-key-fingers` Jailer: side, used from the side
+- `castle-gorgon-blindfold` Blindfolded snake woman: side, used from the side
+- `castle-hoard-crawler` Living gold pile: side, used from the side
+- `castle-gate-maw` Walking gate: side, used from the side
+- `castle-bat-human-face` Man-faced bat: side, used from the side
+- `castle-apprentices-fused` Joined wizards: side, used from the side
+- `castle-goblin-runt` Small goblin: side, used from the side
+- `castle-glass-jelly` Clear jelly: side, used from the side
+- `castle-lidded-watcher` Sewn eye: side, used from the side
+- `castle-charnel-grub` Giant maggot: side, used from the side
+- `castle-great-owl-moulting` Bald owl: side, used from the side
+- `castle-vulture-hooks` Hook vulture: side, used from the side
+- `castle-needle-bat` Needle bat: side, used from the side
+- `castle-stalagmite-mouth` Toothy rock spike: side, used from the side
+- `castle-arm-maggots` Maggot arm: side, used from the side
+
+## Urban creatures (`be-urban`, 31)
+
+- `urban-scaffold-spider` Scaffold spider: side, used from the side
+- `urban-crane-giant` Crane giant: side, used from the side
+- `urban-tenement-walker` Walking tower block: side, used from the side
+- `urban-wire-puppet` Wire puppet: side, used from the side
+- `urban-dumpster-maw` Dumpster mouth: side, used from the side
+- `urban-tunnel-worm` Tunnel worm: side, used from the side
+- `urban-burnt-car` Burnt car beast: side, used from the side
+- `urban-mattress-crawler` Large mattress crawler: side, used from the side
+- `urban-rat-king` Knotted rat king: side, used from the side
+- `urban-graffiti-peeler` Paint man: side, used from the side
+- `urban-bin-bag-walker` Black bin bag monster: side, used from the side
+- `urban-chain-link-hound` Wire fence dog: side, used from the side
+- `urban-box-hermit` Box crab: side, used from the side
+- `urban-sewer-grate-hands` Drain hands: side, used from the side
+- `urban-hoodie-teeth` Toothy hoodie: side, used from the side
+- `urban-trolley-beast` Trolley beast: side, used from the side
+- `urban-squatter-stretched` Long-limbed man: side, used from the side
+- `urban-tyre-stack` Tyre monster: side, used from the side
+- `urban-oil-drum-burner` Fire barrel demon: side, used from the side
+- `urban-vending-machine-gut` Vending machine monster: side, used from the side
+- `urban-rebar-ghoul` Concrete man: side, used from the side
+- `urban-tarp-ghost` Blue tarp ghost: side, used from the side
+- `urban-cat-flat` Flat cat: side, used from the side
+- `urban-cockroach-face` Cockroach with face: side, used from the side
+- `urban-rat-hands` Hand rat: side, used from the side
+- `urban-syringe-mosquito` Small needle mosquito: side, used from the side
+- `urban-wire-crow` Wire crow: side, used from the side
+- `urban-spray-can-imp` Spray can imp: side, used from the side
+- `urban-pothole-mouth` Road mouth: side, used from the side
+- `urban-mould-bloom` Eye mould: side, used from the side
+- `urban-drain-leech` Black leech: side, used from the side
+
+## Village creatures (`be-village`, 31)
+
+- `village-well-dweller` Well monster: side, used from the side
+- `village-black-goat` Standing goat: side, used from the side
+- `village-bell-ringer` Bell rope man: side, used from the side
+- `village-maypole-thing` Ribbon pole monster: side, used from the side
+- `village-plague-cart-puller` Cart puller: side, used from the side
+- `village-gossips` Three old women: side, used from the side
+- `village-harvest-procession` Straw mask crowd: side, used from the side
+- `village-church-grim` Black graveyard dog: side, used from the side
+- `village-miller-flour` Flour man: side, used from the side
+- `village-oven-child` Bread child: side, used from the side
+- `village-straw-effigy` Burning straw man: side, used from the side
+- `village-smithy-golem` Iron anvil man: side, used from the side
+- `village-drowned-man` Dripping drowned man: side, used from the side
+- `village-sexton-lantern` Lantern head man: side, used from the side
+- `village-stocks-walker` Walking stocks: side, used from the side
+- `village-butcher-pig` Pig head butcher: side, used from the side
+- `village-weaver-threads` Thread woman: side, used from the side
+- `village-priest-hollow` Hollow priest: side, used from the side
+- `village-scold-bridle` Iron mask woman: side, used from the side
+- `village-tithe-collector` Coin eyed man: side, used from the side
+- `village-pump-thing` Pump monster: side, used from the side
+- `village-goose-teeth` Toothy goose: side, used from the side
+- `village-gibbet-walker` Walking cage corpse: side, used from the side
+- `village-plague-rats` Rat carpet: side, used from the side
+- `village-hand-of-glory` Candle hand: side, used from the side
+- `village-turnip-lantern` Turnip lantern: side, used from the side
+- `village-boot-biter` Old biting boot: side, used from the side
+- `village-poppet-pins` Pin doll: side, used from the side
+- `village-dove-knot` Three headed dove: side, used from the side
+- `village-eel-barrel` Eel barrel: side, used from the side
+- `village-cheese-crawler` Cheese monster: side, used from the side
+
+## Weird creatures (`be-weird`, 31)
+
+- `weird-crowd-coat` Many head coat: side, used from the side
+- `weird-ringmaster` Faceless ringmaster: side, used from the side
+- `weird-neck-woman` Long-necked woman: side, used from the side
+- `weird-legs-only` Tall legs: side, used from the side
+- `weird-mannequin-centipede` Dummy centipede: side, used from the side
+- `weird-stair-crawler` Staircase crawler: side, used from the side
+- `weird-long-dog` Long dog: side, used from the side
+- `weird-pantomime-horse` Many leg horse: side, used from the side
+- `weird-accordion-man` Stretched man: side, used from the side
+- `weird-folded-man` Backward folded man: side, used from the side
+- `weird-hair-thing` Hair pile: side, used from the side
+- `weird-conjoined-acrobats` Joined acrobats: side, used from the side
+- `weird-balloon-face` Balloon face: side, used from the side
+- `weird-pose-copier` Grey copycat: side, used from the side
+- `weird-meat-moth` Meat moth: side, used from the side
+- `weird-backwards-walker` Backward head man: side, used from the side
+- `weird-dummy-master` Giant dummy: side, used from the side
+- `weird-umbrella-bat` Black umbrella bat: side, used from the side
+- `weird-knitted-unraveler` Wool figure: side, used from the side
+- `weird-deflated-clown` Flat clown: side, used from the side
+- `weird-contortionist-box` Boxed acrobat: side, used from the side
+- `weird-strongman` Tiny head strongman: side, used from the side
+- `weird-upright-goat` Goat on two legs: side, used from the side
+- `weird-teeth-on-legs` Walking teeth: side, used from the side
+- `weird-eye-snail` Eye snail: side, used from the side
+- `weird-finger-worms` Finger worms: side, used from the side
+- `weird-glove-crab` Glove crab: side, used from the side
+- `weird-shoe-walkers` Small walking shoes: side, used from the side
+- `weird-tongue-slug` Tongue slug: side, used from the side
+- `weird-ear-moths` Ear moths: side, used from the side
+- `weird-one-foot-head` Small hopping head: side, used from the side
+
+## Suburban creatures (`be-suburban`, 31)
+
+- `suburban-lawnmower-hound` Mower dog: side, used from the side
+- `suburban-hedge-faced-neighbour` Hedge-faced man: side, used from the side
+- `suburban-sprinkler-serpent` Sprinkler snake: side, used from the side
+- `suburban-barbecue-ribs` Rib barbecue: side, used from the side
+- `suburban-mailbox-mimic` Toothy mailbox: side, used from the side
+- `suburban-smiling-family` Joined family: side, used from the side
+- `suburban-paperboy-faceless` Faceless paperboy: side, used from the side
+- `suburban-gnome-swarm` Gnome swarm: side, used from the side
+- `suburban-pool-thing` Pool creature: side, used from the side
+- `suburban-station-wagon-dog` Giant dog: side, used from the side
+- `suburban-cul-de-sac-giant` Cardigan giant: side, used from the side
+- `suburban-flamingo-thing` Plastic flamingo: side, used from the side
+- `suburban-welcome-mat-mouth` Toothy doormat: side, used from the side
+- `suburban-wasp-nest-head` Wasp-headed man: side, used from the side
+- `suburban-casserole-lady` Lid-headed woman: side, used from the side
+- `suburban-trampoline-spider` Trampoline spider: side, used from the side
+- `suburban-wheelie-bin-lurker` Living trash can: side, used from the side
+- `suburban-mole-lawn-hands` Big hand mole: side, used from the side
+- `suburban-squirrel-skull` Skull squirrel: side, used from the side
+- `suburban-raccoon-hands` Hand raccoon: side, used from the side
+- `suburban-streetlamp-watcher` Bending street lamp: side, used from the side
+- `suburban-shed-dweller` Walking shed: side, used from the side
+- `suburban-sunbather-leather` Leathery sunbather: side, used from the side
+- `suburban-tricycle-balloon-child` Balloon-headed child: side, used from the side
+- `suburban-newspaper-grubs` Newspaper grubs: side, used from the side
+- `suburban-salesman-teeth-case` Teeth salesman: side, used from the side
+- `suburban-hamster-ball` Eyed hamster ball: side, used from the side
+- `suburban-sand-child` Sand child: side, used from the side
+- `suburban-leaf-pile-crawler` Leaf pile creature: side, used from the side
+- `suburban-neighbourhood-watch` Window-headed woman: side, used from the side
+- `suburban-dog-walker-leashes` Leash-armed woman: side, used from the side
+
+## 1920's creatures (`be-twenties`, 31)
+
+- `twenties-deep-one` Fish man: side, used from the side
+- `twenties-shoggoth` Black slime blob: side, used from the side
+- `twenties-cultist-hollow-hood` Empty hood cultist: side, used from the side
+- `twenties-star-spawn` Octopus-headed giant: side, used from the side
+- `twenties-gramophone-thing` Record player monster: side, used from the side
+- `twenties-mummy-unbound` Unwrapped mummy: side, used from the side
+- `twenties-night-gaunt` Faceless winged demon: side, used from the side
+- `twenties-rat-thing-face` Human-faced rat: side, used from the side
+- `twenties-colour-figure` Glowing figure: side, used from the side
+- `twenties-professor-changing` Changing professor: side, used from the side
+- `twenties-flying-polyp` Floating tube monster: side, used from the side
+- `twenties-jazz-band-fused` Fused jazz band: side, used from the side
+- `twenties-mi-go` Pink winged crab: side, used from the side
+- `twenties-brain-cylinder-walker` Walking brain jar: side, used from the side
+- `twenties-ghoul-gnawer` Dog-faced ghoul: side, used from the side
+- `twenties-elder-thing` Barrel alien: side, used from the side
+- `twenties-flapper-jointed` Twisted dancer: side, used from the side
+- `twenties-motor-car-carnivore` Toothy old car: side, used from the side
+- `twenties-tome-biter` Biting book: side, used from the side
+- `twenties-yellow-king` Masked robed king: side, used from the side
+- `twenties-bootleg-barrel` Walking barrel: side, used from the side
+- `twenties-newsboy-mouths` Many-mouthed newsboy: side, used from the side
+- `twenties-telephone-ear` Ear telephone: side, used from the side
+- `twenties-seance-hands-ring` Hand circle: side, used from the side
+- `twenties-asylum-straitjacket` Straitjacket patient: side, used from the side
+- `twenties-toad-god-sleeper` Sleeping toad idol: side, used from the side
+- `twenties-diver-suit-thing` Diver monster: side, used from the side
+- `twenties-dhole-worm` Huge pale worm: side, used from the side
+- `twenties-eye-stalk-puddle` Puddle eyes: side, used from the side
+- `twenties-star-flyer` Winged star beast: side, used from the side
+- `twenties-corner-hound` Blue corner hound: side, used from the side
+
+## Apocalypse creatures (`be-apocalypse`, 31)
+
+- `apocalypse-fused-family` Melted family: side, used from the side
+- `apocalypse-tumour-giant` Lumpy giant: side, used from the side
+- `apocalypse-bunker-dweller` Blind pale man: side, used from the side
+- `apocalypse-pylon-walker` Walking power tower: side, used from the side
+- `apocalypse-dog-pack` Joined dogs: side, used from the side
+- `apocalypse-rust-crawler` Scrap walker: side, used from the side
+- `apocalypse-mutant-cattle` Two headed cow: side, used from the side
+- `apocalypse-sewer-leviathan` Giant drain worm: side, used from the side
+- `apocalypse-gasmask-scavenger` Gas mask survivor: side, used from the side
+- `apocalypse-ash-figure` Ash figure: side, used from the side
+- `apocalypse-crow-two-headed` Giant two headed crow: side, used from the side
+- `apocalypse-sign-raider` Road sign raider: side, used from the side
+- `apocalypse-plague-swarm` Fly man: side, used from the side
+- `apocalypse-trolley-thing` Trolley creature: side, used from the side
+- `apocalypse-tyre-crawler` Tyre creature: side, used from the side
+- `apocalypse-tv-head` Old television man: side, used from the side
+- `apocalypse-glow-child` Glowing child: side, used from the side
+- `apocalypse-roach-face` Human faced roach: side, used from the side
+- `apocalypse-hairless-hound` Hairless hound: side, used from the side
+- `apocalypse-hazmat-leaker` Leaking suit: side, used from the side
+- `apocalypse-barrel-dweller` Barrel creature: side, used from the side
+- `apocalypse-rebar-crawler` Concrete crawler: side, used from the side
+- `apocalypse-shadow-burned` Wall shadow: side, used from the side
+- `apocalypse-rat-glow` Glowing rat: side, used from the side
+- `apocalypse-roach-swarm` Roach swarm: side, used from the side
+- `apocalypse-mask-crab` Mask crab: side, used from the side
+- `apocalypse-can-hermit` Tin can slug: side, used from the side
+- `apocalypse-glow-slug` Toothy glowing slug: side, used from the side
+- `apocalypse-doll-melted` Melted doll: side, used from the side
+- `apocalypse-tumour-pup` Flesh lump: side, used from the side
+- `apocalypse-wire-rat` Wire rat: side, used from the side
+
+## Horror creatures (`be-horror`, 31)
+
+- `horror-butcher-hooks` Hook butcher: side, used from the side
+- `horror-slasher-mask` Masked killer: side, used from the side
+- `horror-chain-strangler` Chain strangler: side, used from the side
+- `horror-wall-of-faces` Face wall: side, used from the side
+- `horror-crawling-torso` Crawling torso: side, used from the side
+- `horror-limb-worm` Limb worm: side, used from the side
+- `horror-organ-pile` Breathing organ pile: side, used from the side
+- `horror-wheelchair-spider` Wheelchair spider: side, used from the side
+- `horror-flayed-one` Skinless man: side, used from the side
+- `horror-stitched-twins` Sewn twins: side, used from the side
+- `horror-bathtub-thing` Bath monster: side, used from the side
+- `horror-hound-hands` Hand paw dog: side, used from the side
+- `horror-eyeless-nurse` Eyeless nurse: side, used from the side
+- `horror-doll-mother` Doll woman: side, used from the side
+- `horror-jack-in-box` Pale jack-in-the-box: side, used from the side
+- `horror-pig-head-man` Pig head man: side, used from the side
+- `horror-spider-walk-girl` Backbend girl: side, used from the side
+- `horror-tooth-child` Toothy child: side, used from the side
+- `horror-wide-smile-man` Wide smile man: side, used from the side
+- `horror-tv-crawler` Screen girl: side, used from the side
+- `horror-inverted-priest` Upside down priest: side, used from the side
+- `horror-wolf-inside` Wolf man: side, used from the side
+- `horror-long-neck-woman` Stretch neck woman: side, used from the side
+- `horror-hand-eye` Eye hand: side, used from the side
+- `horror-head-walking` Walking head: side, used from the side
+- `horror-teeth-walking` Chattering teeth: side, used from the side
+- `horror-baby-wrong` Twisted baby: side, used from the side
+- `horror-eye-cluster` Eye cluster: side, used from the side
+- `horror-rat-stitched` Two-head rat: side, used from the side
+- `horror-heart-crawler` Crawling heart: side, used from the side
+- `horror-tongue-slug` Toothy tongue: side, used from the side
+
+## Weapons (`arms`, 12)
+
+- `sword-iron` Iron sword: side, used from the side
+- `sword-rusty` Rusty sword: side, used from the side
+- `sabre-cavalry` Curved sword: side, used from the side
+- `staff-wooden` Wooden staff: side, used from the side
+- `wand-hazel` Magic wand: side, used from the side
+- `club-wooden` Wooden club: side, used from the side
+- `spear-hunting` Spear: side, used from the side
+- `pistol-flintlock` Old pistol: side, used from the side
+- `revolver-service` Revolver: side, used from the side
+- `rifle-hunting` Rifle: side, used from the side
+- `crossbow-hand` Hand crossbow: side, used from the side
+- `bow-yew` Bow: side, used from the side
+
+## Attic creatures (`be-attic`, 31)
+
+- `attic-moth-mother` Moth woman: side, used from the side
+- `attic-hat-stand-stalker` Walking hat stand: side, used from the side
+- `attic-pin-dummy` Pin dummy: side, used from the side
+- `attic-roof-slope-lodger` Tall lodger: side, used from the side
+- `attic-trunk-uncle` Trunk man: side, used from the side
+- `attic-bagged-tree` Walking pine tree: side, used from the side
+- `attic-fur-coat-rail` Breathing fur coats: side, used from the side
+- `attic-tinsel-serpent` Tinsel snake: side, used from the side
+- `attic-rafter-crawler` Ceiling crawler: side, used from the side
+- `attic-tin-bath-tortoise` Tin bath creature: side, used from the side
+- `attic-mattress-grub` Mattress grub: side, used from the side
+- `attic-suitcase-walker` Shoe suitcase: side, used from the side
+- `attic-dust-sheet-sitters` Sheet sitters: side, used from the side
+- `attic-treadle-spider` Sewing machine spider: side, used from the side
+- `attic-wrong-taxidermy` Stitched animal: side, used from the side
+- `attic-bat-knot-face` Bat cluster: side, used from the side
+- `attic-rocking-chair-grandmother` Chair grandmother: side, used from the side
+- `attic-gramophone-mouth` Mouth gramophone: side, used from the side
+- `attic-birdcage-outgrown` Caged bird monster: side, used from the side
+- `attic-wedding-dress-empty` Floating wedding dress: side, used from the side
+- `attic-carpet-roll-mouth` Carpet worm: side, used from the side
+- `attic-moth-swarm-figure` Moth person: side, used from the side
+- `attic-bone-pigeons` Bone pigeons: side, used from the side
+- `attic-silverfish-giant` Giant silverfish: side, used from the side
+- `attic-chimney-soot-hands` Soot hands: side, used from the side
+- `attic-magpie-ring-hoarder` Ring magpie: side, used from the side
+- `attic-bell-jar-imp` Devil in glass dome: side, used from the side
+- `attic-umbrella-bat` Hanging umbrella bat: side, used from the side
+- `attic-wasp-nest-face` Grey wasp nest: side, used from the side
+- `attic-hatbox-crab` Hat box crab: side, used from the side
+- `attic-newspaper-bundle-man` Newspaper man: side, used from the side
+
+## Graveyard creatures (`be-graveyard`, 31)
+
+- `graveyard-gravedigger-spade-arm` Spade-armed gravedigger: side, used from the side
+- `graveyard-corpse-candles` Corpse candles: side, used from the side
+- `graveyard-grave-worm-human-face` Human-faced worm: side, used from the side
+- `graveyard-headstone-golem` Gravestone giant: side, used from the side
+- `graveyard-angel-off-its-plinth` Moving stone angel: side, used from the side
+- `graveyard-resurrection-men-fused` Joined grave robbers: side, used from the side
+- `graveyard-bone-hound-shroud` Skeleton hound: side, used from the side
+- `graveyard-wreath-crawler` Crawling wreath: side, used from the side
+- `graveyard-ivy-strangler` Ivy skeleton: side, used from the side
+- `graveyard-skull-hermit-crab` Skull crab: side, used from the side
+- `graveyard-grave-rat-ribcage` Rib cage rat: side, used from the side
+- `graveyard-death-moth` Big skull moth: side, used from the side
+- `graveyard-sexton-beetles` Black beetle swarm: side, used from the side
+- `graveyard-mound-turf-face` Breathing grave mound: side, used from the side
+- `graveyard-lilies-tongued` Mouth lilies: side, used from the side
+- `graveyard-funeral-mute` Chalk-faced mourner: side, used from the side
+- `graveyard-mausoleum-walker` Walking tomb: side, used from the side
+- `graveyard-hearse-horse` Skeleton horse: side, used from the side
+- `graveyard-yew-faces` Face tree: side, used from the side
+- `graveyard-fog-figures` Fog with figures: side, used from the side
+- `graveyard-coffin-crawler` Crawling coffin: side, used from the side
+- `graveyard-crow-parliament-man` Black crow man: side, used from the side
+- `graveyard-lantern-head-sexton` Lantern-headed man: side, used from the side
+- `graveyard-bride-buried-too-soon` Dead bride: side, used from the side
+- `graveyard-urn-ash-figure` Burnt ash figure: side, used from the side
+- `graveyard-effigy-knight-sits-up` Stone knight: side, used from the side
+- `graveyard-cat-two-tails` Two-tailed cat: side, used from the side
+- `graveyard-skull-faced-owl` Skull owl: side, used from the side
+- `graveyard-spine-centipede` Spine centipede: side, used from the side
+- `graveyard-pallbearers-six-legs` Six-legged coffin bearers: side, used from the side
+- `graveyard-mound-of-hands` Grave hands: side, used from the side
+
+## School creatures (`be-school`, 31)
+
+- `school-blackboard-teacher` Blackboard head teacher: side, used from the side
+- `school-headmaster-eyeless` Eyeless headmaster: side, used from the side
+- `school-caretaker-keys` Key finger caretaker: side, used from the side
+- `school-prefect-long-neck` Long neck pupil: side, used from the side
+- `school-rope-serpent` Large rope snake: side, used from the side
+- `school-locker-tongues` Toothy lockers: side, used from the side
+- `school-desk-crawler` Crawling desk: side, used from the side
+- `school-class-photograph` Joined class photo: side, used from the side
+- `school-radiator-centipede` Radiator centipede: side, used from the side
+- `school-vaulting-horse` Gym horse: side, used from the side
+- `school-chalk-outline` Chalk man: side, used from the side
+- `school-anatomy-skeleton` Science skeleton: side, used from the side
+- `school-dinner-lady-eyes` Eyeball soup cook: side, used from the side
+- `school-lost-property-heap` Coat pile monster: side, used from the side
+- `school-detention-writer` Long arm pupil: side, used from the side
+- `school-globe-head` Globe head man: side, used from the side
+- `school-hall-monitor-sash` Eyed sash pupil: side, used from the side
+- `school-mascot-empty` Empty owl costume: side, used from the side
+- `school-supply-teacher-backwards` Backwards head teacher: side, used from the side
+- `school-ink-blot` Ink blot monster: side, used from the side
+- `school-dissection-frog` Standing dead frog: side, used from the side
+- `school-ruler-mantis` Ruler mantis: side, used from the side
+- `school-roundabout-hands` Hand roundabout: side, used from the side
+- `school-gum-teeth` Toothy gum: side, used from the side
+- `school-compass-spider` Compass spider: side, used from the side
+- `school-library-book-overdue` Small biting book: side, used from the side
+- `school-paper-plane-bats` Paper bats: side, used from the side
+- `school-satchel-biter` Biting school bag: side, used from the side
+- `school-pencil-hedgehog` Pencil hedgehog: side, used from the side
+- `school-head-lice` Giant lice: side, used from the side
+- `school-flask-homunculus` Man in flask: side, used from the side
+
+## Rural creatures (`be-rural`, 31)
+
+- `rural-scarecrow-crow-nest` Crow scarecrow: side, used from the side
+- `rural-corn-stalker` Corn monster: side, used from the side
+- `rural-rooster-too-tall` Giant rooster: side, used from the side
+- `rural-wind-pump-stalker` Windmill walker: side, used from the side
+- `rural-sack-farmer-forks` Sack head farmer: side, used from the side
+- `rural-wicker-figure` Woven figure: side, used from the side
+- `rural-hay-bale-maw` Hay bale monster: side, used from the side
+- `rural-sow-human-face` Human face pig: side, used from the side
+- `rural-plough-horse-bones` Large skeleton horse: side, used from the side
+- `rural-threshing-beast` Harvester monster: side, used from the side
+- `rural-grain-weevil` Giant grain beetle: side, used from the side
+- `rural-slurry-thing` Manure monster: side, used from the side
+- `rural-two-headed-calf` Two-headed calf: side, used from the side
+- `rural-sheep-faces` Face sheep: side, used from the side
+- `rural-milkmaid-pails` Milkmaid: side, used from the side
+- `rural-barn-owl-face` Face owl: side, used from the side
+- `rural-boot-of-mice` Mice in boot: side, used from the side
+- `rural-corn-dolly` Small straw doll: side, used from the side
+- `rural-ticks-fist-size` Giant ticks: side, used from the side
+- `rural-potato-eyes` Eye potatoes: side, used from the side
+- `rural-egg-of-hands` Hand egg: side, used from the side
+- `rural-mole-king` Mole king: side, used from the side
+- `rural-weathercock-iron` Iron rooster: side, used from the side
+- `rural-black-lamb-side-mouth` Black lamb: side, used from the side
+- `rural-turnip-lantern-man` Turnip head man: side, used from the side
+- `rural-wire-tangle-walker` Wire ball monster: side, used from the side
+- `rural-chain-hound` Huge chained dog: side, used from the side
+- `rural-ram-horns-inward` Inward horn ram: side, used from the side
+- `rural-beehive-on-legs` Walking beehive: side, used from the side
+- `rural-fox-in-farmers-coat` Fox in coat: side, used from the side
+- `rural-stump-crawler` Crawling stump: side, used from the side
+
+## Child's room creatures (`be-childroom`, 31)
+
+- `childroom-wardrobe-mouth` Mouth wardrobe: side, used from the side
+- `childroom-under-bed-arms` Under-bed arms: side, used from the side
+- `childroom-stuffed-rabbit-arms` Long-armed toy rabbit: side, used from the side
+- `childroom-humming-top-eye` Eye spinning top: side, used from the side
+- `childroom-imaginary-friend` Tall smiling friend: side, used from the side
+- `childroom-block-golem` Toy block giant: side, used from the side
+- `childroom-abacus-centipede` Bead centipede: side, used from the side
+- `childroom-piggy-bank-teeth` Toothy piggy bank: side, used from the side
+- `childroom-glove-puppet-walker` Walking hand puppet: side, used from the side
+- `childroom-marionette-unheld` Loose puppet: side, used from the side
+- `childroom-nanny-faceless` Faceless nanny: side, used from the side
+- `childroom-rocking-horse-many-legs` Skull rocking horse: side, used from the side
+- `childroom-paper-chain-people` Paper chain people: side, used from the side
+- `childroom-marble-eyes` Eye marbles: side, used from the side
+- `childroom-counting-sheep-chain` Sheep chain: side, used from the side
+- `childroom-height-chart-giraffe` Paper giraffe: side, used from the side
+- `childroom-tin-soldier-key` Wind-up soldier: side, used from the side
+- `childroom-nesting-doll-jaws` Toothy nesting doll: side, used from the side
+- `childroom-soother-leeches` Pacifier slugs: side, used from the side
+- `childroom-teddy-seam-mouth` Split teddy bear: side, used from the side
+- `childroom-jack-box-neck` Jack in the box: side, used from the side
+- `childroom-ballerina-spider` Spider ballerina: side, used from the side
+- `childroom-doll-heads-crawling` Crawling doll heads: side, used from the side
+- `childroom-eye-mobile` Eye mobile: side, used from the side
+- `childroom-tooth-taker` Tooth taker: side, used from the side
+- `childroom-toy-chest-tongue` Tongue toy chest: side, used from the side
+- `childroom-dolls-house-walker` Walking dollhouse: side, used from the side
+- `childroom-train-worm` Toy train worm: side, used from the side
+- `childroom-balloon-face` Face balloon: side, used from the side
+- `childroom-dust-bunnies` Toothy dust balls: side, used from the side
+- `childroom-curtain-lullaby` Curtain woman: side, used from the side
+
+## Gothic creatures (`be-gothic`, 31)
+
+- `gothic-gargoyle-come-down` Crouching gargoyle: side, used from the side
+- `gothic-count-bat-faced` Bat-faced count: side, used from the side
+- `gothic-brides-one-hair` Three pale women: side, used from the side
+- `gothic-monk-candle-cowl` Candle monk: side, used from the side
+- `gothic-organ-pipe-howler` Pipe organ monster: side, used from the side
+- `gothic-bell-on-legs` Walking church bell: side, used from the side
+- `gothic-glass-saint-walking` Glass saint: side, used from the side
+- `gothic-reliquary-hand` Golden hand spider: side, used from the side
+- `gothic-confessional-mouth` Confession booth monster: side, used from the side
+- `gothic-choir-one-surplice` Many-headed choir: side, used from the side
+- `gothic-bat-cloak` Bat cloak: side, used from the side
+- `gothic-wolf-in-cassock` Wolf priest: side, used from the side
+- `gothic-abbess-stitched-mouth` Sewn mouth nun: side, used from the side
+- `gothic-chandelier-bone-crawler` Bone chandelier: side, used from the side
+- `gothic-rosary-rat` Bead tail rat: side, used from the side
+- `gothic-candle-moths` Candle moths: side, used from the side
+- `gothic-coachman-lantern-head` Headless coachman: side, used from the side
+- `gothic-skulls-three-rolling` Three skulls: side, used from the side
+- `gothic-statue-weeping-arms` Many-armed statue: side, used from the side
+- `gothic-winged-skull` Flying skull: side, used from the side
+- `gothic-clock-knight-hammer` Hammer knight: side, used from the side
+- `gothic-catacomb-worm-monks` Monk worm: side, used from the side
+- `gothic-lady-nobody-inside` Empty ball gown: side, used from the side
+- `gothic-cloak-of-masks` Masked cloak: side, used from the side
+- `gothic-spectral-hound` Ghost hound: side, used from the side
+- `gothic-spire-climber` Tower climber: side, used from the side
+- `gothic-stoup-tongue` Tongue bowl: side, used from the side
+- `gothic-praying-book` Praying book: side, used from the side
+- `gothic-raven-skull-head` Skull-headed raven: side, used from the side
+- `gothic-censer-wraith` Incense ghost: side, used from the side
+- `gothic-misericord-imp` Wooden imp: side, used from the side
+
+## Hell creatures (`be-hell`, 31)
+
+- `hell-ferryman-pole` Ferryman: side, used from the side
+- `hell-imp-pitchfork` Pitchfork imp: side, used from the side
+- `hell-imps-stolen-light` Light stealing imps: side, used from the side
+- `hell-hound-three-heads` Three-headed dog: side, used from the side
+- `hell-brimstone-crawler` Fire lizard: side, used from the side
+- `hell-gaoler-of-links` Chain jailer: side, used from the side
+- `hell-glutton-belly-mouth` Belly mouth man: side, used from the side
+- `hell-wrath-burning-head` Burning head demon: side, used from the side
+- `hell-envy-all-eyes` Green eyed man: side, used from the side
+- `hell-greed-many-hands` Many armed gold demon: side, used from the side
+- `hell-pride-peacock` Peacock demon: side, used from the side
+- `hell-sloth-grown-mound` Sleeping flesh mound: side, used from the side
+- `hell-limb-wheel` Limb wheel: side, used from the side
+- `hell-pillar-of-damned` Pillar of faces: side, used from the side
+- `hell-fury-scourge` Snake haired woman: side, used from the side
+- `hell-prince-horn-crown` Horned king: side, used from the side
+- `hell-ash-wraith` Ash ghost: side, used from the side
+- `hell-lava-leech` Lava leech: side, used from the side
+- `hell-scribe-quill-fingers` Quill finger clerk: side, used from the side
+- `hell-skull-flies` Skull flies: side, used from the side
+- `hell-stoker-boiler-belly` Furnace belly man: side, used from the side
+- `hell-cage-walker` Walking cage: side, used from the side
+- `hell-tongue-puller` Tongue puller: side, used from the side
+- `hell-mouth-of-hell` Giant fire mouth: side, used from the side
+- `hell-boulder-grown-pusher` Boulder man: side, used from the side
+- `hell-worm-faces-inside` Face worm: side, used from the side
+- `hell-rib-spider` Rib spider: side, used from the side
+- `hell-judge-of-scales` Scale judge: side, used from the side
+- `hell-collector-sack` Sack collector: side, used from the side
+- `hell-toad-human-face` Horned toad: side, used from the side
+- `hell-ember-eyes` Ember eyes: side, used from the side
+
+## Electronics creatures (`be-electronics`, 31)
+
+- `electronics-tube-head-man` Screen head man: side, used from the side
+- `electronics-server-rack-maw` Computer mouth: side, used from the side
+- `electronics-aerial-stalker` Antenna walker: side, used from the side
+- `electronics-coil-wraith` Coil ghost: side, used from the side
+- `electronics-switchboard-operator` Phone operator: side, used from the side
+- `electronics-camera-watcher` Camera monster: side, used from the side
+- `electronics-arcade-cabinet-walker` Walking arcade game: side, used from the side
+- `electronics-cable-serpent` Cable snake: side, used from the side
+- `electronics-robot-arm-scorpion` Robot arm scorpion: side, used from the side
+- `electronics-keyboard-centipede` Keyboard centipede: side, used from the side
+- `electronics-printer-beast` Printer beast: side, used from the side
+- `electronics-console-technician` Technician: side, used from the side
+- `electronics-tape-worm` Tape worm: side, used from the side
+- `electronics-reel-eyes` Reel eyes: side, used from the side
+- `electronics-valve-cluster` Glowing tube faces: side, used from the side
+- `electronics-scope-ghost` Green wave ghost: side, used from the side
+- `electronics-dish-flower` Dish flower: side, used from the side
+- `electronics-fan-lamprey` Fan mouth worm: side, used from the side
+- `electronics-android-unfinished` Steel cyborg: side, used from the side
+- `electronics-magnet-ball` Magnet ball: side, used from the side
+- `electronics-wireless-jaw` Talking radio: side, used from the side
+- `electronics-lab-monkey-wired` Wired monkey: side, used from the side
+- `electronics-clean-suit-empty` Empty white suit: side, used from the side
+- `electronics-screen-arms` Screen with arms: side, used from the side
+- `electronics-solder-spiders` Silver spiders: side, used from the side
+- `electronics-feral-mice` Mouse swarm: side, used from the side
+- `electronics-circuit-beetle` Circuit beetle: side, used from the side
+- `electronics-battery-slug` Battery slug: side, used from the side
+- `electronics-floppy-bat` Disk bat: side, used from the side
+- `electronics-fuse-gremlin` Fuse imp: side, used from the side
+- `electronics-calculator-crab` Calculator crab: side, used from the side
+
+## Apothecary creatures (`be-apothecary`, 31)
+
+- `apothecary-headless-with-head-jar` Headless chemist: side, used from the side
+- `apothecary-tooth-puller` Tooth puller: side, used from the side
+- `apothecary-arsenic-bride` Green bride: side, used from the side
+- `apothecary-tincture-ghost` Purple smoke ghost: side, used from the side
+- `apothecary-poppy-rattler` Poppy plant monster: side, used from the side
+- `apothecary-alembic-bird` Glass flask bird: side, used from the side
+- `apothecary-drawer-chest-of-mouths` Walking drawer chest: side, used from the side
+- `apothecary-leech-gatherer` Leech woman: side, used from the side
+- `apothecary-leech-great` Giant leech: side, used from the side
+- `apothecary-tapeworm-out-of-jar` Tapeworm: side, used from the side
+- `apothecary-wax-anatomy-figure` Wax body figure: side, used from the side
+- `apothecary-toad-with-jewel` Gem toad: side, used from the side
+- `apothecary-mortar-that-grinds` Living stone bowl: side, used from the side
+- `apothecary-specimen-that-climbs-out` Pickled creature: side, used from the side
+- `apothecary-herb-bundle-face` Herb bundle face: side, used from the side
+- `apothecary-belladonna-woman` Purple dress woman: side, used from the side
+- `apothecary-foxglove-with-fingers` Finger flower: side, used from the side
+- `apothecary-scales-crab` Scale crab: side, used from the side
+- `apothecary-cupping-glass-back` Glass-backed man: side, used from the side
+- `apothecary-quicksilver-man` Silver liquid man: side, used from the side
+- `apothecary-cat-with-bottle-eyes` Green-eyed black cat: side, used from the side
+- `apothecary-stove-salamander` Stove lizard: side, used from the side
+- `apothecary-ergot-dancer` Dancing sick man: side, used from the side
+- `apothecary-mushroom-patient` Mushroom man: side, used from the side
+- `apothecary-mandrake-screamer` Screaming root: side, used from the side
+- `apothecary-pill-beetle-of-teeth` Pill beetle: side, used from the side
+- `apothecary-bezoar-walker` Walking hair ball: side, used from the side
+- `apothecary-blade-box-on-legs` Knife box on legs: side, used from the side
+- `apothecary-theriac-viper-knot` Knotted snakes: side, used from the side
+- `apothecary-pill-swarm` Pill swarm: side, used from the side
+- `apothecary-bottle-imp` Bottle devil: side, used from the side
+
+## Nightmare creatures (`be-nightmare`, 31)
+
+- `nightmare-foot-of-the-bed` Grey bed watcher: side, used from the side
+- `nightmare-keyhole-door` Watching door: side, used from the side
+- `nightmare-clock-invigilator` Clock-faced man: side, used from the side
+- `nightmare-drain-hair` Drain hair monster: side, used from the side
+- `nightmare-corner-stander` Corner patient: side, used from the side
+- `nightmare-string-hand` Puppet hand: side, used from the side
+- `nightmare-long-legged-hatter` Tall hat man: side, used from the side
+- `nightmare-tree-line-antlers` Antlered forest shape: side, used from the side
+- `nightmare-three-faceless` Three faceless people: side, used from the side
+- `nightmare-hound-that-chases` Human-mouthed dog: side, used from the side
+- `nightmare-sheet-crawler` Sheet crawler: side, used from the side
+- `nightmare-great-head` Giant crawling head: side, used from the side
+- `nightmare-wheelchair-follower` Empty wheelchair: side, used from the side
+- `nightmare-night-hag` Night witch: side, used from the side
+- `nightmare-keyhole-mother` Keyhole-faced mother: side, used from the side
+- `nightmare-all-teeth-head` Teeth head: side, used from the side
+- `nightmare-falling-man` Falling man: side, used from the side
+- `nightmare-melted-runner` Sinking runner: side, used from the side
+- `nightmare-spider-mouth` Spider sleeper: side, used from the side
+- `nightmare-jacket-patient` Two-faced patient: side, used from the side
+- `nightmare-paper-grandmother` Paper grandmother: side, used from the side
+- `nightmare-smile-gloves` Smile with gloves: side, used from the side
+- `nightmare-ownerless-shadow` Rising shadow: side, used from the side
+- `nightmare-sack-pointer` Sack head man: side, used from the side
+- `nightmare-pillow-mouth` Biting pillow: side, used from the side
+- `nightmare-eye-cluster` Dark eyes: side, used from the side
+- `nightmare-alarm-screamer` Screaming alarm clock: side, used from the side
+- `nightmare-bed-worms` Blind worms: side, used from the side
+- `nightmare-floorboard-heart` Running heart: side, used from the side
+- `nightmare-exam-bat` Paper bat: side, used from the side
+- `nightmare-bed-hand` Grey eyed hand: side, used from the side
+

@@ -8,6 +8,7 @@
  */
 module.exports = (kit) => {
   const { C, K, hex, mix, blend, dark, lite, canvas } = kit;
+  const { plainBack } = require('./_back.js');
   const WHITE = C.white,
     BONE = C.bone,
     BLOOD = C.blood,
@@ -1044,7 +1045,38 @@ module.exports = (kit) => {
     },
   };
 
-  function makeHead(g, o) {
+  /* seen from behind, the head is hair down to the nape (to the shoulders where it is long), or the hood, veil or
+   * helmet that covers it: which rows of the face box the hair fills, by style */
+  const HAIR_LONG = new Set(['long', 'flowing', 'bob', 'curly', 'afro', 'wild', 'curtain', 'longsides']);
+  const COVERS = new Set(['hood', 'helm', 'greathelm', 'ninja', 'hijab', 'bikehelm', 'sheet', 'judgewig', 'clownwig', 'nemes', 'veil']);
+  function headBack(c, f, hair, under, hat) {
+    const { L, R, T, B, M } = f;
+    const fill = (y1, col) => {
+      c.rect(L, T + 1, R, Math.min(y1, B - 2), col);
+      if (y1 > B - 2) c.row(B - 1, L + 1, R - 1, col);
+      if (y1 > B - 1) c.rect(L + 1, B, R - 1, y1, col);
+      c.col(R, T + 2, Math.min(y1, B - 2), dark(col));
+      c.set(L + 1, T + 1, lite(col));
+    };
+    if (hat && COVERS.has(hat[0])) return fill(B, hat[1] ? cl(hat[1]) : hat[0].endsWith('helm') ? STEEL : CLOTH.black);
+    if (under && under[0] !== 'bubble') return fill(B, under[0] === 'veil' ? WHITE : under[0] === 'cowl' ? dark(cl(under[1])) : cl(under[1]));
+    if (!hair || hair[0] === 'bald') return;
+    const h = hc(hair[1] || 'brown');
+    if (hair[0] === 'mohawk') return c.rect(M, T, M + 1, B - 2, h);
+    if (hair[0] === 'balding') {
+      c.rect(L, T + 3, R, B - 3, h);
+      return c.col(R, T + 3, B - 3, dark(h));
+    }
+    fill(hair[0] === 'flowing' ? B + 3 : HAIR_LONG.has(hair[0]) ? B : B - 2, h);
+    if (hair[0] === 'flowing') {
+      c.col(L - 1, B, B + 3, h);
+      c.col(R + 1, B, B + 3, dark(h));
+    }
+    if (hair[0] === 'ponytail') c.rect(M, B - 1, M + 1, B + 2, dark(h));
+    if (hair[0] === 'bun') c.rect(M - 1, T + 1, M + 2, T + 2, dark(h));
+  }
+
+  function makeHead(g, o, behind) {
     const PX = 7,
       PT = 11;
     const c = canvas(g.FW + PX * 2, g.FH + PT + 9);
@@ -1068,7 +1100,8 @@ module.exports = (kit) => {
       if (!HAIRS[hair[0]]) throw new Error('no hair style ' + hair[0]);
       HAIRS[hair[0]](c, f, hc(hair[1] || 'brown'));
     }
-    if (o.beard) {
+    if (behind) headBack(c, f, hair, under, hat);
+    if (o.beard && !behind) {
       const b = sp(o.beard);
       BEARDS[b[0]](c, f, hc(b[1] || (hair && hair[1]) || 'brown'));
     }
@@ -1082,6 +1115,18 @@ module.exports = (kit) => {
     if (o.hat2) {
       const h2 = sp(o.hat2);
       HATS[h2[0]](c, f, h2[1] ? cl(h2[1]) : null, h2[2]);
+    }
+    if (behind) {
+      /* no face: what a covering hat leaves bare of it is covered too; only the ears show from behind */
+      if (hat && COVERS.has(hat[0])) {
+        const col = hat[1] ? cl(hat[1]) : hat[0].endsWith('helm') ? STEEL : CLOTH.black,
+          same = (p, q) => p && p[0] === q[0] && p[1] === q[1] && p[2] === q[2];
+        for (let y = T; y <= B; y++)
+          for (let x = L; x <= R; x++) if ([skin, dark(skin), lite(skin)].some((q) => same(c.get(x, y), q))) c.set(x, y, col);
+      }
+      if (o.wear && sp(o.wear).includes('elfears')) WEAR.elfears(c, f, skin);
+      done(c, true);
+      return { c, PX, PT };
     }
     if (o.mouth === false) f.mouth = false;
     const wear = o.wear ? sp(o.wear) : [];
@@ -1667,7 +1712,7 @@ module.exports = (kit) => {
     OY = 44,
     SW = 96,
     SH = 96;
-  function figure(o) {
+  function figure(o, behind) {
     const g = GEO[o.g || 'adult'],
       W = g.TW + 2 * g.AW + 2,
       torsoY = g.FH + 2,
@@ -1696,7 +1741,7 @@ module.exports = (kit) => {
       b: W - 3 - g.AW,
     };
     if (o.back) o.back(s, m);
-    if (o.cape) {
+    const cape = () => {
       const cp = cl(o.cape),
         y1 = o.capeLen ? m.armY + o.capeLen : H - 4;
       for (let y = m.armY; y <= y1; y++) {
@@ -1706,7 +1751,8 @@ module.exports = (kit) => {
         s.set(m.cx, y, dark(cp));
       }
       s.row(y1, 0, W - 1, dark(cp));
-    }
+    };
+    if (o.cape && !behind) cape();
     /* legs */
     if (o.legs !== 'none') {
       const mk = (spec) => {
@@ -1726,7 +1772,7 @@ module.exports = (kit) => {
         len = len0 === 'long' || !len0 ? full : len0 === 'ankle' ? full - 2 : len0 === 'knee' ? Math.ceil(full / 2) + 1 : len0 === 'short' ? Math.ceil(full / 2) - 1 : +len0;
       const k = makeSkirt(g, W, cl(c0), len, +(fl0 || 0), {
         trim: o.trim && cl(o.trim),
-        apron: o.apron && cl(o.apron),
+        apron: o.apron && !behind && cl(o.apron),
         band: o.band && cl(o.band),
         split: o.split,
         tutu: o.tutu,
@@ -1740,7 +1786,11 @@ module.exports = (kit) => {
     const T = canvas(g.TW + 4, g.TH + 3),
       ts = { x0: 2, x1: g.TW + 1, yb: g.TH + 1, cx: 1 + g.TW / 2, a: 3, b: g.TW };
     TORSOS[tst](T, ts, cl(tc || 'navy'), tc2 ? cl(tc2) : null, skin);
-    if (o.torso) o.torso(T, ts);
+    if (behind) {
+      /* a plain back: each row in the colour of its cloth, without the buttons, the tie and the badge */
+      plainBack(T);
+      for (let y = 2; y <= ts.yb; y++) if (T.get(ts.x0 + 1, y)) T.set(ts.x1, y, dark(T.get(ts.x0 + 1, y)));
+    } else if (o.torso) o.torso(T, ts);
     done(T, false);
     s.stamp(T, g.AW - 1, torsoY);
     /* arms */
@@ -1770,10 +1820,11 @@ module.exports = (kit) => {
     };
     putArm(o.armL || armSpec, true);
     putArm(o.armR || armSpec, false);
+    if (o.cape && behind) cape(); // seen from behind, the cape hangs over the back
     if (o.over) o.over(s, m);
     /* head */
     if (o.head !== 'none') {
-      const h = makeHead(g, o);
+      const h = makeHead(g, o, behind);
       s.stamp(h.c, m.faceL - h.PX, 3 - h.PT);
     }
     if (o.extra) o.extra(s, m);
@@ -1797,6 +1848,7 @@ module.exports = (kit) => {
         }
       }
     for (const [x, y] of add) S.px[y * SW + x] = K;
+    if (behind) return { S }; // the back is cut like the front, by the front (see draw below)
     /* cut to size: the feet on the bottom row, the body in the middle */
     let x0 = SW,
       x1 = 0,
@@ -1813,6 +1865,7 @@ module.exports = (kit) => {
     const pad = Math.max(0, OX - x0, x1 - (OX + W - 1)),
       top = Math.max(0, OY - y0),
       bottom = Math.max(OY + H - 1, o.below ? y1 : 0);
+    let back;
     const w = Math.min(64, W + 2 * pad),
       h = Math.min(64, bottom - (OY - top) + 1),
       sx = OX - pad + ((W + 2 * pad - w) >> 1),
@@ -1821,7 +1874,13 @@ module.exports = (kit) => {
       w,
       h,
       draw(c) {
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (S.get(sx + x, sy + y)) c.set(x, y, S.get(sx + x, sy + y));
+        /* asked for the back (make-big.js sets kit.facing), a person draws their own and says so */
+        let F = S;
+        if (kit.facing === 'back') {
+          F = back ||= figure(o, true).S;
+          kit.facing = 'drawn';
+        }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (F.get(sx + x, sy + y)) c.set(x, y, F.get(sx + x, sy + y));
         return false;
       },
     };

@@ -1,7 +1,7 @@
 /* Drawing a scene on a stage element: backdrop, level, things, bubbles, strips and overlays.
  * renderStage() can be called as often as you like; it only touches what changed. */
-import { isDoll, poseDoll, feelDoll, dollSocket, heldAt, heldPlace, swingPose } from '../core/dolls.js';
-import { assetLabel, backdropCss, plainName } from '../core/catalog.js';
+import { isDoll, poseDoll, feelDoll, turnDoll, dollSocket, heldAt, heldPlace, swingPose } from '../core/dolls.js';
+import { assetLabel, backdropCss, plainName, pixelInfo } from '../core/catalog.js';
 import { glyphNode, spriteUrl } from '../core/picture.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
@@ -99,6 +99,25 @@ function setClass(node, cls) {
   }
 }
 /** Set a text only when it changes. */
+/** The page of a letter over the stage: what is written so far, the pen, and — unseen — the rest, so that no word
+ * jumps to the next line while it is being written. */
+function letterPart() {
+  const ink = h('span', { class: 'ink' }),
+    pen = h('span', { class: 'pen' }),
+    rest = h('span', { class: 'rest' }),
+    el = h('div', { class: 'letterov', hidden: true }, h('div', { class: 'sheet' }, ink, pen, rest));
+  return Object.assign(el, { _ink: ink, _rest: rest });
+}
+/** o.letter: { text, paper, n } — n letters of it written so far (none given: all of it). */
+function drawLetter(el, L) {
+  if (el.hidden !== !L) el.hidden = !L;
+  if (!L) return;
+  if (el.dataset.paper !== L.paper) el.dataset.paper = L.paper;
+  const n = L.n == null ? L.text.length : L.n;
+  setText(el._ink, L.text.slice(0, n));
+  setText(el._rest, L.text.slice(n));
+  el.classList.toggle('writing', n < L.text.length);
+}
 function setText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
@@ -162,6 +181,7 @@ export function renderStage(root, scene, o = {}) {
       act: part('strip act'),
       narr: part('strip narr'),
       card: part('cardov'),
+      letter: letterPart(),
       dice: part('diceov'),
       award: part('awardov'),
       bubbles: part('bubbles'),
@@ -179,6 +199,7 @@ export function renderStage(root, scene, o = {}) {
       st.act,
       st.narr,
       st.card,
+      st.letter,
       st.dice,
       st.award,
       part('bar top'),
@@ -289,6 +310,10 @@ export function renderStage(root, scene, o = {}) {
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
   const heroHolds = (at) => !!at.held && at.held.id === scene.heroId;
   const faces = (e) => e.flip !== (e.face || (o.facing && o.facing.get(e.id)) || 0) < 0; // mirrored: flipped by the Director, walking to the left right now, or facing an opponent
+  /** Which way a thing is seen right now: as the Director turned it — but a being that is walking away up the
+   * stage shows its back, and one walking down towards us its front (e.turn, set while a walk plays). */
+  const being = (e) => isDoll(e.asset) || e.id === scene.heroId || pixelInfo(e.asset).group === 'char';
+  const seen = (e) => (e.turn && being(e) ? (e.turn === 'back' ? 'back' : e.view === 'back' ? '' : e.view) : e.view) || '';
   /** Where a thing is on the stage. A tied thing follows whatever it is tied to: it is drawn inside it (see the end of
    * the loop below), so it moves with it exactly; this says where that is, for its light, its name and its line. */
   const spot = (e) => {
@@ -331,12 +356,14 @@ export function renderStage(root, scene, o = {}) {
     const [fxw, emote, hp, fl] = el.children,
       at = spot(e),
       name = nameOf(e);
-    const pic = e.asset + '|' + (e.view || '') + (e.used ? '|used' : '');
+    const way = seen(e),
+      pic = isDoll(e.asset) ? e.asset : e.asset + '|' + way + (e.used ? '|used' : '');
     if (el._asset !== pic) {
       el._asset = pic;
-      fxw.replaceChildren(glyphNode(code, e.asset, 'glyph', e.view, e.used));
+      fxw.replaceChildren(glyphNode(code, e.asset, 'glyph', way, e.used));
     }
     if (isDoll(e.asset)) {
+      turnDoll(fxw.firstChild, way === 'back');
       poseDoll(fxw.firstChild, e.pose);
       feelDoll(fxw.firstChild, e.feel);
     }
@@ -490,6 +517,7 @@ export function renderStage(root, scene, o = {}) {
   const card = o.travel ? 'Travelling to\n' + o.travel : o.card || '';
   setText(st.card, card);
   st.card.classList.toggle('travel', !!o.travel);
+  drawLetter(st.letter, o.letter);
   const dice = o.dice ? (o.dice.rolling ? '' : String(o.dice.value)) : '';
   setText(st.dice, dice);
   st.dice.classList.toggle('rolling', !!(o.dice && o.dice.rolling));

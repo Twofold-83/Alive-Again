@@ -9,7 +9,7 @@
  *          telling  narration, camera, the earlier steps       ask     what the Director wants of the Player next
  *          did      what the Player did (never sent back)      roll    the die of a turn (either side may roll)
  */
-import { str, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
+import { str, text, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
 import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS, MAX_EXITS } from './limits.js';
 import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
@@ -78,7 +78,10 @@ function cleanLevel(l) {
   if (!l || typeof l !== 'object' || typeof l.cells !== 'string' || !/^[0-9a-z]{192}$/.test(l.cells) || !/[^0]/.test(l.cells)) return null;
   const pal = arr(l.pal)
     .slice(0, 35)
-    .map((t) => ({ a: /^p:[a-z0-9-]{1,60}$/.test(t && t.a) ? t.a : 'p:hero', k: t && t.k === 'w' ? 'w' : 'f' }));
+    .map((t) => ({
+      a: /^(p:[a-z0-9-]{1,60}|own:[a-zA-Z0-9._-]{1,80}|c:[a-zA-Z0-9._-]{1,80})$/.test(t && t.a) ? t.a : 'p:hero',
+      k: t && t.k === 'w' ? 'w' : 'f',
+    }));
   let cells = '';
   for (const ch of l.cells) cells += parseInt(ch, 36) <= pal.length ? ch : '0';
   return { pal, cells };
@@ -208,7 +211,7 @@ export const ENTITY = [
   { key: 'layer', def: 0, clean: (v) => Math.sign(int(v, -1, 1, 0)) },
   { key: 'pose', def: null, clean: cleanPose }, // a paper-doll character's joints: [head, left arm, right arm, left leg, right leg] in degrees
   { key: 'feel', def: '', clean: cleanFeel }, // what a paper-doll character feels (see FEELS): it shows on the face
-  { key: 'view', def: '', clean: (v) => (v === 'side' ? 'side' : '') }, // which way a thing is seen: '' as drawn, 'side' from the other side
+  { key: 'view', def: '', clean: (v) => (v === 'side' || v === 'back' || v === 'down' ? v : '') }, // which way a thing is seen: '' as drawn, 'side' from the other side, 'back' from behind (it looks north), 'down' lying on the floor (a being that has that picture)
   { key: 'used', def: false, clean: bool }, // shown as it looks after someone used it (an open door, a lit lamp)
   { key: 'near', def: false, clean: bool }, // a trap: if the hero walks close, "something happened" and the turn goes to the Director
   { key: 'name', def: '', clean: line(40) }, // what it is called, once the Director has named it; unnamed, it is just "this"
@@ -383,6 +386,9 @@ export function spreadSigns(exits) {
 }
 
 /* ---------- the scene ---------- */
+/** The papers a letter can be written on, and how long it may be. */
+export const PAPERS = ['letter', 'note', 'parchment', 'telegram', 'typed', 'diary'];
+export const MAX_LETTER = 400;
 export const SCENE = [
   { key: 'backdrop', def: 'b:room', life: 'place', clean: (v, s, c) => str(v, 80) || c.prev.backdrop || 'b:room' }, // nothing sent: as it was
   { key: 'mood', def: 'm:none', life: 'place', clean: (v) => str(v, 40) || 'm:none' }, // the music
@@ -423,6 +429,15 @@ export const SCENE = [
   { key: 'burst', def: '', life: 'step', clean: line(12) },
   { key: 'sfx', def: '', life: 'step', clean: line(12) },
   { key: 'card', def: '', life: 'step', clean: line(60) },
+  {
+    key: 'letter', // a page written out over the stage before the step plays: { text, paper } (a letter, a note, a telegram…)
+    def: null,
+    life: 'step',
+    clean(v) {
+      const t = v && typeof v === 'object' ? text(v.text, MAX_LETTER) : '';
+      return t ? { text: t, paper: PAPERS.includes(v.paper) ? v.paper : PAPERS[0] } : null;
+    },
+  },
   {
     key: 'choices', // the options a Player of limited will picks from
     def: () => [],

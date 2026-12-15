@@ -201,7 +201,13 @@ async function heard(what) {
   }
   version++;
 }
-const tell = (what) => chan && chan.postMessage(what);
+const heard2 = new Set();
+/** Told after every change the device has kept (a list, the pictures, the pointers): the safe copies it (core/safe.js). */
+export const onKeptChange = (fn) => heard2.add(fn);
+const tell = (what) => {
+  if (chan) chan.postMessage(what);
+  for (const fn of heard2) fn(what);
+};
 /** The first time anything is kept, the browser is asked to keep the library even when space runs low. */
 function persistOnce() {
   if (askedPersist || typeof navigator === 'undefined' || !navigator.storage || !navigator.storage.persist) return;
@@ -430,10 +436,14 @@ export async function keptSafe() {
 
 /* ---------- a backup of everything: one file that brings it all back after the browser's data was cleared ---------- */
 /* what of this browser's own settings goes with it: who I am to the server (my seat in the stories still open), the
- * stories I am in, my name, sound, screen filter, phone or computer, whether games keep themselves */
-const SETTINGS = ['tf.token', 'tf.rooms', 'tf.name', 'tf.vol', 'tf.muted', 'tf.look', 'tf.device', 'tf.keepGames', 'tf.showArrive'];
-/** Everything this device keeps, as one object: { twofoldBackup: 1, at, lists, pictures, meta, settings }. */
-export async function backupAll() {
+ * stories I am in, my name, sound, screen filter, phone or computer, whether games keep themselves, the code of the
+ * copy on the server (core/safe.js) */
+const SETTINGS = ['tf.token', 'tf.rooms', 'tf.name', 'tf.vol', 'tf.muted', 'tf.look', 'tf.device', 'tf.keepGames', 'tf.showArrive', 'tf.safe'];
+/** The ids of every picture this device keeps. */
+export const keptPictureIds = () => [...picIds];
+/** Everything this device keeps, as one object: { twofoldBackup: 1, at, lists, pictures, meta, settings }
+ * (pictures: false leaves the pictures out — the safe sends them one by one). */
+export async function backupAll({ pictures = true } = {}) {
   await initKept();
   const settings = {};
   for (const k of SETTINGS) {
@@ -444,7 +454,7 @@ export async function backupAll() {
     twofoldBackup: 1,
     at: Date.now(),
     lists: Object.fromEntries(Object.keys(LISTS).map((l) => [l, mem[l].slice()])),
-    pictures: await getPictures([...picIds]),
+    pictures: pictures ? await getPictures([...picIds]) : [],
     meta: { working: meta.working || {}, synced: meta.synced || {} },
     settings,
   };

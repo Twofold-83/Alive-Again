@@ -7,7 +7,7 @@
  *   { twofoldSave: 1, name, at, turn, names, rules, settings, info, scene, scenes, closeups, camp, later, assets }
  */
 import { str, text, num, int, r3, arr, uid, okPic } from './clean.js';
-import { MAX_SCENES, MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './limits.js';
+import { MAX_SCENES, MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME, FINE } from './limits.js';
 import { cleanScene, newScene, migrateStart } from './scene-schema.js';
 import { cleanRules } from './rules.js';
 import { cleanCloseups } from './closeups.js';
@@ -76,7 +76,7 @@ export function snapshotOf(room, name) {
   };
 }
 
-const VIEWS = ['side', 'used', 'sideUsed']; // a thing's other pictures (see the sprite editor)
+const VIEWS = ['side', 'used', 'sideUsed', 'down', 'back', 'backUsed']; // a thing's other pictures (see the sprite editor)
 /** A picture of the story's own, with its data (base64): kept only if it is one a story could have stored itself. */
 const okAsset = (a) =>
   a &&
@@ -101,6 +101,7 @@ export function cleanAssets(list) {
       ...(a.part ? { part: true } : {}),
       ...(Object.keys(views).length ? { views } : {}),
       ...(a.base === 'side' ? { base: 'side' } : {}),
+      ...(FINE.includes(a.res) ? { res: a.res } : {}),
     };
   });
 }

@@ -5,7 +5,7 @@ import { fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { syncClock } from './clock.js';
 import { maybeBot } from './bot-runner.js';
-import { MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME } from './config.js';
+import { MAX_ASSETS, MAX_ASSET_BYTES, ASSET_MIME, FINE } from './config.js';
 import { str, uid } from '../public/shared/clean.js';
 import {
   cleanCampaign,
@@ -24,7 +24,7 @@ import {
 import { cleanMapScenes } from '../public/shared/save.js';
 import { newScene } from '../public/shared/scene-model.js';
 
-const VIEWS = ['side', 'used', 'sideUsed'];
+const VIEWS = ['side', 'used', 'sideUsed', 'down', 'back', 'backUsed'];
 /** A picture with its data, as a story keeps it — or null if it is none a story could have stored itself. */
 function okPicture(a) {
   if (!a || typeof a !== 'object' || !/^[a-f0-9]{12}$/.test(a.id) || !ASSET_MIME.test(a.mime) || typeof a.data !== 'string') return null;
@@ -38,6 +38,7 @@ function okPicture(a) {
     ...(a.part ? { part: true } : {}),
     ...(a.views && typeof a.views === 'object' ? { views: a.views } : {}),
     ...(a.base === 'side' ? { base: 'side' } : {}),
+    ...(FINE.includes(a.res) ? { res: a.res } : {}),
   };
 }
 /** The same picture? Ids are random (48 bits): one of the same id that is not the same picture is refused, never shown. */

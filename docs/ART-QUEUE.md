@@ -122,3 +122,153 @@ library but the dungeon and old stories still show them. Redraw each under its o
 - [x] city things and the few others (`_lo-city.js`)
 
 After those, the 441 small things of the old library that are merely shown smaller (10 x 10) could follow.
+
+## 7. Small things, drawn again in fine detail (1369 things in 65 batches; 708 now sharp pictures)
+
+The owner asked for every thing that is "significantly smaller in resolution and detail" to be drawn again at two
+to four times the resolution. Those are the things drawn at true doll scale (a mug is 5 pixels wide) and the old
+16 x 16 icons: everything 12 doll pixels or smaller. A drawing may now be finer than the stage's pixels: a def
+`{ res: 3, w, h, draw }` is drawn on w x h file pixels and shown w / res doll pixels wide (`tools/make-big.js`,
+`res` in `index.json`), so the thing keeps its size on the stage and gains a rim, a handle, a chip.
+
+One batch is one file `tools/big/hi/<batch>.js` (they override the old drawings; `tools/big/hi/_kit.js` is the
+whole file format: read its top comment), and its list is `tools/big/hi/lists/<batch>.md`: per thing its slug, what
+it is, its size now, the `res` and canvas to aim for, the pictures it must have and what each shows.
+
+How to draw a batch:
+
+- The same thing, colours, pose and stage size — with real shape and detail. Canvas = old size x res, give or take
+  a doll pixel. Every picture the old drawing had (`need: 'side used sideUsed'`), or `make-big` refuses the file.
+- Pixel art: flat tones, 3–5 per material, light from the upper left, no gradients, no text, no emoji. The outline
+  is added (2 pixels thick from res 3).
+- Four or five things at a time, then look:
+  `node tools/make-big.js --only=hi/<batch> --out=<dir>` and
+  `NODE_PATH=$(npm root -g) node tools/big/hi/_sheet.js <dir> <sheet.png> '<regex of slugs>'` — old and new side by
+  side, and the new one at stage size beside a doll.
+- Never run prettier on these files. Then `node tools/make-big.js`, `npm test`, commit the file and `public/px/`.
+
+Two workers at a time is what the usage limit bears (a batch takes one worker 20–25 minutes).
+
+Where it stands (10 December): 17 batches done, 486 of the 1369 things. `ord-appliances-2` and `home-1` are half
+drawn: their files are on the branch `art-creatures` (`tools/big/hi/`), saved as they stood when the Fable usage
+limit ran out — go on from those files rather than starting them afresh.
+
+**Sharp pictures came in (10 December).** The owner brought a pack of 708 small things painted at 8 pixels of the
+file to one doll pixel; they are in `tools/big/sharp/` (see its `README.md`) and take the place of any drawing those
+things had, finer or not. The 234 of them that were still waiting on the lists below are struck from them (each list
+says how many), so the lists hold only what is left to draw: 649 things. A thing with a sharp picture is never
+drawn again in `tools/big/hi/` — `make-big` would leave the drawing unused. `graveyard-1` and `env-school-1` had
+nothing else on them.
+
+- [x] `ord-objects-1` (1)
+- [x] `ord-objects-2` (1)
+- [x] `ord-objects-3` (1)
+- [x] `ord-accessories-1` (1)
+- [x] `ord-accessories-2` (1)
+- [x] `ord-accessories-3` (1)
+- [x] `clues-1` (1)
+- [x] `clues-2` (1)
+- [x] `ord-luxuries-1` (1)
+- [x] `ord-luxuries-2` (1)
+- [x] `ord-modern-1` (1)
+- [x] `ord-modern-2` (1)
+- [x] `ord-tools-1` (1)
+- [x] `ord-tools-2` (1)
+- [x] `ord-animals-1` (1)
+- [x] `ord-animals-2` (1)
+- [x] `ord-appliances-1` (1)
+- [ ] `ord-appliances-2` (1)
+- [ ] `home-1` (1)
+- [ ] `home-2` (1)
+- [ ] `ord-commodities-1` (1)
+- [ ] `ord-commodities-2` (1)
+- [ ] `ord-decorations-1` (1)
+- [ ] `ord-decorations-2` (1)
+- [ ] `ord-machines-1` (1)
+- [ ] `occult-1` (1)
+- [ ] `oldtech-1` (1)
+- [ ] `nature-1` (1)
+- [ ] `household-1` (1)
+- [ ] `furniture-1` (1)
+- [ ] `eerie-1` (1)
+- [ ] `madscience-1` (1)
+- [ ] `attic-1` (1)
+- [ ] `props-1` (1)
+- [ ] `ord-furniture-1` (1)
+- [ ] `yard-1` (1)
+- [ ] `arms-1` (1)
+- [ ] `meals-1` (1)
+- [ ] `meals-2` (1)
+- [ ] `meals-3` (1)
+- [ ] `play-1` (1)
+- [ ] `play-2` (1)
+- [ ] `play-3` (1)
+- [ ] `adventure-1` (1)
+- [ ] `adventure-2` (1)
+- [ ] `clothes-1` (1)
+- [ ] `clothes-2` (1)
+- [ ] `tools-1` (1)
+- [ ] `tools-2` (1)
+- [ ] `items-1` (1)
+- [ ] `items-2` (1)
+- [ ] `weapons-1` (1)
+- [ ] `food-1` (1)
+- [ ] `tech-1` (1)
+- [ ] `tech-2` (1)
+- [ ] `city-1` (1)
+- [ ] `outdoors-1` (1)
+- [x] `graveyard-1` (1) — all of it has a sharp picture
+- [x] `env-school-1` (1) — all of it has a sharp picture
+- [ ] `env-victorian-1` (1)
+- [ ] `env-toilet-1` (1)
+- [ ] `env-basement-1` (1)
+- [ ] `env-apothecary-1` (1)
+- [ ] `env-oldtime-1` (1)
+- [ ] `env-twenties-1` (1)
+
+After these: the 447 things of 13–16 doll pixels (not listed yet: `it.w <= 16 || it.h <= 16` without `res`).
+
+## 8. Backs drawn by hand
+
+Every thing and being can be turned to look north (`view: 'back'`). `make-big` makes the back from the front
+(`tools/big/_back.js`): people get a real back of the head (`tools/big/folk.js` draws it), other beings have their
+eyes and teeth painted over, things with a face of their own (a television, a wardrobe, a painting) get a bare back
+panel, and everything else is shown mirrored. That reads right at a glance and no more. A drawing may bring its own:
+`views: { back: { w, h, draw }, backUsed: … }` beside `side` and `used` — worth doing for the beings a story
+turns round most (the big creatures of each setting) and for furniture whose back is nothing like its front (a
+piano, a throne, a car). Add slugs here as they are noticed.
+
+- [ ] **The 500 creatures of the haunted settings** (`tools/big/beings/beings-1/`, 50 a setting). They came in as
+      finished pictures with no back, and the back made from the front (eyes and teeth painted over) looked wrong
+      on them — half a face, a pumpkin smeared — so for now they are shown mirrored (`back: false` in
+      `tools/make-big.js`). To give one a back: save `<slug>.back.png` (and `<slug>.back.used.png`, roused) beside
+      its other pictures, at three pixels to a doll pixel, standing on the bottom row, as wide as its front; then
+      teach the beings block of `make-big.js` to take `.back` and `.backUsed` files like the others
+      (`EXT`), run it and `npm test`. A roused back may be an animation like the roused front.
+
+## 9. The haunted settings (2,000 things, drawn twice as fine)
+
+All ten settings are drawn and in the game (`tools/big/haunts/`, see README "The haunted settings"). They are drawn
+by engines from one line per thing, so a change is a change of parameters, not of pixels: look with
+`node tools/sheet-haunts.js <setting> <kind> /tmp/x.png 2 420`, change the line in `plan-<setting>.js` (or the
+engine, for a whole kind), then `node tools/make-big.js` and `npm test`. Keep every name and every picture different
+from every other: a thing's name is its first words, and the game reads at most four of them.
+
+- [ ] The small things that stand on tops (`PROPS` in `_kit.js`) are drawn at the stage's grain and doubled with the
+      Scale2x rule; drawn afresh at the finer grain they would match the furniture under them.
+- [ ] Legs, rails and spindles are still a whole doll pixel thick (2 picture pixels); turned legs and cabriole legs
+      would gain from a profile drawn at the finer grain (`legs()` in `_kit.js`).
+
+## 10. Side and used pictures still missing (1,615 things, 3,533 pictures)
+
+The owner asked (December) that every thing and being have a front, a side, a back and a used or roused picture, and
+that the session drawing the pictures draws the ones still missing. Backs are covered by list 8 (a thing without one
+shows its front mirrored). The rest is in `docs/MISSING-PICTURES.md`: every thing of the library, by category, with
+the pictures it lacks — mostly beings (the people of the first libraries have no side or roused picture, the
+creatures of the settings no side), and some 280 props without a side. `node tools/missing-pictures.js` counts what
+is left after a batch (`--list` one line a thing, `--md` writes the list again). The picture library browser shows a
+thing's missing pictures dimmed, standing in with the nearest it has, so they are easy to spot there too.
+
+- [ ] The people and creatures without a side picture (by category in the list)
+- [ ] The people of Heroes, Townsfolk, Modern people and the Adventure cast without a roused picture
+- [ ] The props without a side picture

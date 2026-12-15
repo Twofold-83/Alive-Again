@@ -4,12 +4,19 @@
  * things carried and the sentence line show in it, and its colours. Shared by the browser (the bar and the Director's
  * screen) and the server (cleanActionUi, through shared/save.js cleanSettings).
  *
- *   { style, verbs: [{ v, name }], place, size, inv, line, theme }
+ *   { style, verbs: [{ v, name, icon?, own?, folder? }], place, size, inv, line, theme, colors, shape, skin,
+ *     font, text, stage, frame, side, panel, bag: { title, max, cols, names, hands, stats, hero, btn } }
  *
  * An action keeps its own word (`v`, e.g. "Pick up") wherever it goes — in the turn, in what a clickable thing answers
- * to, for the Director. `name` is only what the Player reads on the button ("Take").
+ * to, for the Director. `name` is only what the Player reads on the button ("Take"). The Director may add actions of
+ * their own (`own`: any word; a clickable thing answers to it as "Your own action"), and give any action another
+ * picture (`icon`, a library sprite).
+ *
+ * The rest is the Player's whole screen: the letters (font, text), how big the stage is and what frames it, which
+ * side the tools are on and how wide, whether the colours of the bar colour everything, and the inventory (bag).
  */
 import { str, arr } from './clean.js';
+import { MAX_INV } from './limits.js';
 
 /** Every action the bar can offer: [word, folder, picture for the icon styles (a library sprite)]. */
 export const VERB_LIST = [
@@ -148,7 +155,71 @@ export const SIZES = [
   ['m', 'Medium'],
   ['l', 'Large'],
 ];
-export const MAX_VERBS = VERB_LIST.length;
+export const MAX_VERBS = 24;
+/** A theme of the Director's own: three colours, the rest is mixed from them (css/actionbar.css). */
+export const OWN_THEME = 'own';
+export const OWN_COLORS = Object.freeze({ bg: '#14121a', ink: '#a39cb3', acc: '#d9a441' });
+/** The shape of the bar's buttons. */
+export const SHAPES = [
+  ['bevel', 'Keys'],
+  ['round', 'Rounded'],
+  ['flat', 'Flat'],
+];
+/** Pictures an action can be given in the icon styles (library sprites), besides the ones the actions come with. */
+export const ICONS = [
+  ...new Set([
+    ...VERB_LIST.map((x) => x[2]),
+    ...'hand-wall bell potion-red coin-gold skull candle boot lantern bread fish star music-note campfire shovel pickaxe axe bucket wand broom crown anchor dice whistle drum trumpet feather heart moon map scroll pen mirror clock hourglass compass spyglass torch fire leaf bone tooth harp violin letter scissors screwdriver crowbar'.split(
+      ' ',
+    ),
+  ]),
+];
+export const OWN_ICON = 'hand-wall';
+
+/** The letters of the Player's screen: [id, name, CSS family]. Each is bundled (public/fonts) and sized to match. */
+export const FONTS = [
+  ['pixel', 'Terminal', "'VT323'"],
+  ['arcade', 'Arcade', "'Press Start 2P'"],
+  ['blocks', 'Blocks', "'Silkscreen'"],
+  ['soft', 'Soft pixels', "'Pixelify Sans'"],
+  ['typewriter', 'Typewriter', "'Special Elite'"],
+  ['book', 'Old book', "'IM Fell English'"],
+  ['machine', 'Machine', "'Share Tech Mono'"],
+  ['gothic', 'Blackletter', "'UnifrakturCook'"],
+];
+/** How big everything written is: [id, name, times]. */
+export const TEXTS = [
+  ['xs', 'Tiny', 0.8],
+  ['s', 'Small', 0.9],
+  ['m', 'Medium', 1],
+  ['l', 'Large', 1.15],
+  ['xl', 'Huge', 1.3],
+];
+/** How much of its room the stage takes: [id, name, times]. */
+export const STAGES = [
+  ['full', 'Full', 1],
+  ['l', 'Large', 0.85],
+  ['m', 'Medium', 0.7],
+  ['s', 'Small', 0.55],
+];
+export const FRAMES = [
+  ['none', 'No frame'],
+  ['line', 'Thin line'],
+  ['heavy', 'Heavy'],
+  ['gilt', 'Gilt'],
+];
+export const SIDES = [
+  ['right', 'Tools on the right'],
+  ['left', 'Tools on the left'],
+];
+export const PANELS = [
+  ['s', 'Narrow', 340],
+  ['m', 'Normal', 420],
+  ['l', 'Wide', 520],
+];
+/** The inventory as it has always been. `max`: how many things the hero can carry (never more than MAX_INV). */
+export const BAG = Object.freeze({ title: 'Inventory', max: MAX_INV, cols: 4, names: false, hands: true, stats: true, hero: true, btn: true });
+export const BAG_COLS = [3, 4, 5, 6];
 
 /** The controls of a new story: today's, unchanged. */
 export const ACTION_UI = Object.freeze({
@@ -159,52 +230,110 @@ export const ACTION_UI = Object.freeze({
   inv: true,
   line: true,
   theme: 'stone',
+  colors: OWN_COLORS,
+  shape: 'bevel',
+  skin: false,
+  font: 'pixel',
+  text: 'm',
+  stage: 'full',
+  frame: 'none',
+  side: 'right',
+  panel: 'm',
+  bag: BAG,
 });
 
 const pick = (v, list, d) => (list.includes(v) ? v : d);
+const ids = (list) => list.map((x) => (Array.isArray(x) ? x[0] : x.id));
+/** One of a list of [id, …]: what was sent, else what it was, else the default. */
+const one = (v, was, list, d) => pick(v, ids(list), pick(was, ids(list), d));
+const bool = (v, was, d) => (typeof v === 'boolean' ? v : typeof was === 'boolean' ? was : d);
+const hex = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d);
+const icon = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,48}$/.test(v) ? v : '');
+/** An action as it is kept: a known one (its name, another picture if it was given one), or one of the Director's own. */
+function cleanVerb(x) {
+  const v = INFO[x.v] ? x.v : str(x.v, 16),
+    name = str(x.name, 16) || v;
+  if (!v || (!INFO[v] && x.own !== true)) return null; // a word that is no action, and not said to be the Director's own
+  if (INFO[v]) return icon(x.icon) && x.icon !== INFO[v].icon ? { v, name, icon: x.icon } : { v, name };
+  return { v, name, own: true, icon: icon(x.icon) || OWN_ICON, folder: pick(x.folder, ids(FOLDERS), 'take') };
+}
+function cleanBag(o, was) {
+  o = o && typeof o === 'object' ? o : {};
+  was = was && typeof was === 'object' ? was : BAG;
+  const n = (v, w, lo, hi, d) => {
+    const x = Number.isFinite(v) ? v : Number.isFinite(w) ? w : d;
+    return Math.min(hi, Math.max(lo, Math.round(x)));
+  };
+  return {
+    title: (o.title === undefined ? str(was.title, 16) : str(o.title, 16)) || BAG.title,
+    max: n(o.max, was.max, 1, MAX_INV, BAG.max),
+    cols: pick(o.cols, BAG_COLS, pick(was.cols, BAG_COLS, BAG.cols)),
+    names: bool(o.names, was.names, BAG.names),
+    hands: bool(o.hands, was.hands, BAG.hands),
+    stats: bool(o.stats, was.stats, BAG.stats),
+    hero: bool(o.hero, was.hero, BAG.hero),
+    btn: bool(o.btn, was.btn, BAG.btn),
+  };
+}
 /** Whatever was sent becomes valid controls; what was not sent stays as it was (prev). */
 export function cleanActionUi(o, prev = ACTION_UI) {
   const base = prev && typeof prev === 'object' ? prev : ACTION_UI;
   if (!o || typeof o !== 'object') o = {};
-  const style = pick(
-    o.style,
-    STYLES.map((s) => s.id),
-    pick(
-      base.style,
-      STYLES.map((s) => s.id),
-      'minimal',
-    ),
-  );
+  const style = one(o.style, base.style, STYLES, 'minimal');
   const seen = new Set(),
     verbs = arr(o.verbs === undefined ? base.verbs : o.verbs)
-      .filter((x) => x && typeof x === 'object' && INFO[x.v] && !seen.has(x.v) && seen.add(x.v))
-      .slice(0, MAX_VERBS)
-      .map((x) => ({ v: x.v, name: str(x.name, 16) || x.v }));
-  const places = STYLE[style].places;
+      .filter((x) => x && typeof x === 'object')
+      .map(cleanVerb)
+      .filter((x) => x && !seen.has(x.v.toLowerCase()) && seen.add(x.v.toLowerCase()))
+      .slice(0, MAX_VERBS);
+  const places = STYLE[style].places,
+    themes = [...THEMES, [OWN_THEME]],
+    c = o.colors && typeof o.colors === 'object' ? o.colors : {},
+    c0 = base.colors && typeof base.colors === 'object' ? base.colors : OWN_COLORS;
   return {
     style,
     verbs: verbs.length ? verbs : ACTION_UI.verbs.map((x) => ({ ...x })),
     place: pick(o.place, places, pick(base.place, places, places[0])),
-    size: pick(o.size, ['s', 'm', 'l'], pick(base.size, ['s', 'm', 'l'], 'm')),
-    inv: typeof o.inv === 'boolean' ? o.inv : base.inv !== false,
-    line: typeof o.line === 'boolean' ? o.line : base.line !== false,
-    theme: pick(
-      o.theme,
-      THEMES.map((t) => t[0]),
-      pick(
-        base.theme,
-        THEMES.map((t) => t[0]),
-        'stone',
-      ),
-    ),
+    size: one(o.size, base.size, SIZES, 'm'),
+    inv: bool(o.inv, base.inv, true),
+    line: bool(o.line, base.line, true),
+    theme: one(o.theme, base.theme, themes, 'stone'),
+    colors: { bg: hex(c.bg, hex(c0.bg, OWN_COLORS.bg)), ink: hex(c.ink, hex(c0.ink, OWN_COLORS.ink)), acc: hex(c.acc, hex(c0.acc, OWN_COLORS.acc)) },
+    shape: one(o.shape, base.shape, SHAPES, 'bevel'),
+    skin: bool(o.skin, base.skin, false),
+    font: one(o.font, base.font, FONTS, 'pixel'),
+    text: one(o.text, base.text, TEXTS, 'm'),
+    stage: one(o.stage, base.stage, STAGES, 'full'),
+    frame: one(o.frame, base.frame, FRAMES, 'none'),
+    side: one(o.side, base.side, SIDES, 'right'),
+    panel: one(o.panel, base.panel, PANELS, 'm'),
+    bag: cleanBag(o.bag, base.bag),
   };
 }
+/** The three colours of a theme of the Director's own, as CSS variables for a bar (or a whole screen). */
+export const ownColors = (ui) => (ui.theme === OWN_THEME ? { '--own-bg': ui.colors.bg, '--own-ink': ui.colors.ink, '--own-acc': ui.colors.acc } : {});
+/** The CSS family of the letters the Director chose (always ending in the game's own). */
+export function fontFamily(ui) {
+  const f = FONTS.find((x) => x[0] === (ui && ui.font));
+  return !f || f[0] === 'pixel' ? '' : `${f[2]}, 'VT323', 'Courier New', ui-monospace, monospace`;
+}
+const times = (list, id) => (list.find((x) => x[0] === id) || [0, 0, 1])[2];
+export const textTimes = (ui) => times(TEXTS, ui.text);
+export const stageTimes = (ui) => times(STAGES, ui.stage);
+export const panelWidth = (ui) => (PANELS.find((x) => x[0] === ui.panel) || PANELS[1])[2];
 
 /** The actions offered, in order: [{ v, name, folder, icon, key }] — `key` a letter that picks it on a keyboard: its
  * first letter where no action before it has that one, else the first free letter of its name. */
 export function offeredVerbs(ui) {
   const taken = new Set(['i']), // I is the bag's (the classic styles' key for the inventory)
-    list = ((ui && ui.verbs) || ACTION_UI.verbs).map(({ v, name }) => ({ v, name: name || v, key: '', ...INFO[v] })),
+    list = ((ui && ui.verbs) || ACTION_UI.verbs).map((x) => ({
+      v: x.v,
+      name: x.name || x.v,
+      key: '',
+      ...(INFO[x.v] || { folder: x.folder || 'take', icon: OWN_ICON }),
+      ...(x.icon ? { icon: x.icon } : {}),
+      ...(x.own ? { own: true } : {}),
+    })),
     letters = (x) => [...x.name.toLowerCase()].filter((ch) => /[a-z]/.test(ch));
   for (const x of list) {
     const first = letters(x)[0];

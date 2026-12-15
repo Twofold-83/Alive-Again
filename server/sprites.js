@@ -27,14 +27,15 @@ export function loadSpriteWidths() {
     }
 }
 
-let described; // slug -> the description of a library sprite
+let described; // slug -> [the words a library sprite is found by, its plain title]
 /** What a library sprite is called, as the browser calls it (shared/names.js): 'p:hospital-cot-child' -> 'Hospital
  * cot'; a sprite the index does not know goes by the words of its id; '' for anything else. */
 export function libName(asset) {
   if (!/^p:/.test(asset || '')) return '';
-  if (!described) described = new Map(spriteIndex().flatMap((c) => c.items.map((i) => [i.slug, i.name])));
-  const slug = asset.slice(2);
-  return readName(described.get(slug), slug) || cap(slug.replace(/-/g, ' '));
+  if (!described) described = new Map(spriteIndex().flatMap((c) => c.items.map((i) => [i.slug, [i.name, i.t]])));
+  const slug = asset.slice(2),
+    [words, title] = described.get(slug) || [];
+  return readName(words, slug, title) || cap(slug.replace(/-/g, ' '));
 }
 /** What a thing nobody named looks like, as the browser reads it (shared/names.js thingKind): ['Ghoul', false],
  * ['Figure', false] (a paper doll), a picture of the story's own by the name it was given (room.assets): ['Gerald', true]. */

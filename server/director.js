@@ -1,16 +1,20 @@
 /* Things only the Director may ask for: "Tell Claude", the scenes on the map, a random place, custom art
  * (see actions.js for who may ask, and how both sides are told). */
 import * as directorAI from './director-ai.js';
-import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS } from './config.js';
+import { MAX_ASSET_BYTES, MAX_ASSETS, ASSET_MIME, MAX_AI_CALLS, FINE } from './config.js';
 import { uid, str, fail } from './util.js';
 import { cleanScene } from './scene.js';
 import { cleanMapScenes } from '../public/shared/save.js';
 import { cleanCloseups } from '../public/shared/closeups.js';
+import { cleanActionUi } from '../public/shared/actionui.js';
 import { randomPlace } from './bots.js';
 import { campChanged } from './campaign.js';
 import { generateAsset } from './providers.js';
 
 const aiBusy = new Set(); // codes of stories whose last "Tell Claude" is still being worked on (never saved: a restart frees them)
+
+/** How many things the hero can carry in this story: the Director sets it for an adventure (the Player's screen). */
+const bagMax = (room) => (room.rules.type === 'adventure' ? cleanActionUi(room.settings.actionUi).bag.max : undefined);
 
 function storeAsset(room, kind, name, mime, data, link) {
   if (!ASSET_MIME.test(mime)) throw fail(400, 'Unsupported image type');
@@ -25,13 +29,14 @@ function storeAsset(room, kind, name, mime, data, link) {
   };
   /* another picture of a thing already here: its side view, its used state, or both (see the sprite editor) */
   const base = link && room.assets.find((a) => a.id === link.of && a.kind === 'sprite' && !a.part);
-  if (base && ['side', 'used', 'sideUsed'].includes(link.view)) {
+  if (base && ['side', 'used', 'sideUsed', 'down', 'back', 'backUsed'].includes(link.view)) {
     asset.part = true;
     const old = base.views && base.views[link.view];
     if (old) room.assets = room.assets.filter((a) => a.id !== old); // drawn again: the earlier picture goes
     base.views = { ...(base.views || {}), [link.view]: asset.id };
   }
   if (link && link.base === 'side') asset.base = 'side'; // the main picture is the side view
+  if (link && FINE.includes(link.res)) asset.res = link.res; // drawn finer: so many of its pixels to one pixel of a figure
   room.assets.push(asset);
   return { id: asset.id, kind: asset.kind, name: asset.name };
 }
@@ -48,7 +53,11 @@ export async function actClaude(room, body) {
   try {
     const out = await directorAI.interpret(directorAI.describe({ text, scene, raw: said, rules: room.rules, names: room.names }));
     room.aiCalls = (room.aiCalls || 0) + 1;
-    return { ok: true, note: str(out && out.note, 300), scene: cleanScene(directorAI.applyOps(scene, out && out.ops, room.rules), room.scene) };
+    return {
+      ok: true,
+      note: str(out && out.note, 300),
+      scene: cleanScene(directorAI.applyOps(scene, out && out.ops, room.rules, { maxInv: bagMax(room) }), room.scene),
+    };
   } finally {
     aiBusy.delete(room.code);
   }
@@ -74,7 +83,12 @@ export async function actAddAsset(room, body) {
   if (!m) throw fail(400, 'Please pick a PNG, JPEG or WebP image');
   return {
     ok: true,
-    asset: storeAsset(room, body.kind, body.name, m[1], Buffer.from(m[2], 'base64'), { of: body.of, view: body.view, base: body.base }),
+    asset: storeAsset(room, body.kind, body.name, m[1], Buffer.from(m[2], 'base64'), {
+      of: body.of,
+      view: body.view,
+      base: body.base,
+      res: body.res,
+    }),
   };
 }
 export async function actGenerate(room, body) {

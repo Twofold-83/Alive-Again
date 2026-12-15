@@ -2,6 +2,7 @@
 import { clamp, h, add, toast, taps } from '../core/dom.js';
 import { findWalk, sample } from '../stage/level.js';
 import { hero, heroStart, heroTurn, app, isAdventure, playerMode } from '../core/state.js';
+import { walkTurn } from '../core/geom.js';
 import { openOverlay, closeOverlay } from '../core/overlay.js';
 import { saveDraft, changed, rebuild } from './draft.js';
 import { paint } from './stage-opts.js';
@@ -20,6 +21,8 @@ const say = (v) => verbName(actionUi(), v);
 export function stopWalkAnim() {
   cancelAnimationFrame(app.walkAnim);
   app.walkAnim = 0;
+  const me = app.draft && hero(app.draft);
+  if (me) delete me.turn;
 }
 /** Send the hero to (x,y). It finds its own way around walls and solid things and walks there at an easy pace. */
 export function walkHero(x, y) {
@@ -61,10 +64,12 @@ export function walkHero(x, y) {
     if (t >= end || !p) {
       me.x = fx;
       me.y = fy;
+      delete me.turn;
       app.walkAnim = 0;
       if (sprung) return spring(me, sprung);
       return changed();
     }
+    me.turn = walkTurn(p[0] - me.x, p[1] - me.y, me.turn); // walking up the stage, away from us, the hero shows their back
     me.x = p[0];
     me.y = p[1];
     paint();

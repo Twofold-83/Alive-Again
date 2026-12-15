@@ -9,10 +9,13 @@
  */
 import { h } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
-import { FOLDERS, BAG_ICON, STYLE } from '../shared/actionui.js';
+import { FOLDERS, BAG_ICON, STYLE, BAG, ownColors } from '../shared/actionui.js';
 
 /** A library picture as an icon. */
 export const pxIcon = (slug) => h('img', { class: 'abpx', src: `px/${slug}.png`, alt: '', draggable: 'false' });
+
+/** What the Director calls the inventory. */
+const bagTitle = (m) => (m.ui.bag && m.ui.bag.title) || BAG.title;
 
 /** A word with the letter that picks it on a keyboard underlined. */
 function keyed(name, key) {
@@ -77,7 +80,7 @@ function slots(m, on, n = 0, bag = true) {
     bag &&
       h(
         'button',
-        { class: 'abbag', title: 'Inventory', 'aria-label': 'Inventory', disabled: m.off && !m.items.length, onclick: on.bag },
+        { class: 'abbag', title: bagTitle(m), 'aria-label': bagTitle(m), disabled: m.off && !m.items.length, onclick: on.bag },
         pxIcon(BAG_ICON),
       ),
   );
@@ -145,7 +148,7 @@ const DRAW = {
           ),
           h(
             'button',
-            { class: 'abbag abicon', title: 'Inventory', disabled: m.off && !m.items.length, onclick: on.bag },
+            { class: 'abbag abicon', title: bagTitle(m), disabled: m.off && !m.items.length, onclick: on.bag },
             pxIcon(BAG_ICON),
             h('span', { class: 'abcap' }, 'Bag'),
           ),
@@ -228,7 +231,16 @@ export function buildBar(m, on) {
   const ui = m.ui;
   return h(
     'div',
-    { class: `abar ab-${ui.style} ab-at-${ui.place}` + (m.off ? ' off' : ''), 'data-style': ui.style, 'data-theme': ui.theme, 'data-size': ui.size },
+    {
+      class: `abar ab-${ui.style} ab-at-${ui.place}` + (m.off ? ' off' : ''),
+      'data-style': ui.style,
+      'data-theme': ui.theme,
+      'data-size': ui.size,
+      'data-shape': ui.shape,
+      style: Object.entries(ownColors(ui))
+        .map(([k, v]) => `${k}:${v}`)
+        .join(';'),
+    },
     (DRAW[ui.style] || (() => []))(m, on),
   );
 }

@@ -38,6 +38,7 @@ import { segButtons, note, toggle } from '../story/screens/ui.js';
 import { keptRow } from './overlay.js';
 import { ask } from '../core/ask.js';
 import { keepsGames, setKeepsGames } from '../story/autosave.js';
+import { safeCode } from '../core/safe.js';
 import { cleanCampaign, cleanCastSets, picsOf, connected } from '../shared/campaign.js';
 import { cleanMapScenes, cleanAssets } from '../shared/save.js';
 import { newScene } from '../shared/scene-model.js';
@@ -144,8 +145,9 @@ function drawHead() {
   /* how safely this device keeps the library, and how much it holds */
   Promise.all([keptSpace(), keptSafe()]).then(([space, sure]) => {
     const mb = space.used ? ` · ${(space.used / 1048576).toFixed(1)} MB used` : '';
-    safe.textContent =
-      keptWhere() === 'local'
+    safe.textContent = safeCode()
+      ? `Kept on this device and copied to the server${mb}`
+      : keptWhere() === 'local'
         ? 'This browser keeps very little: export files'
         : sure
           ? `Kept safely on this device${mb}`
@@ -634,7 +636,7 @@ function castTab() {
     mine = (S.camp && S.camp.cast) || [],
     lib = kept.casts.all(),
     people = kept.cast.all(),
-    shelf = kept.shelf.all(),
+    shelf = kept.shelf.all().filter((x) => !x.cut), // (cut scenes are played from the shelf itself)
     put = (things, what) => {
       if (SL.c.addThings(things)) SL.c.toast(`${what} ${things.length === 1 ? 'is' : 'are'} on the stage`);
     };

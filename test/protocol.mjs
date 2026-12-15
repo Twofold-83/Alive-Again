@@ -61,6 +61,18 @@ const srv = spawn('node', [new URL('../server.js', import.meta.url).pathname], {
   stdio: 'inherit',
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Wait until the server answers (at most 20 s). */
+async function ready() {
+  for (let i = 0; i < 100; i++) {
+    try {
+      await fetch(base + '/');
+      return;
+    } catch {
+      await sleep(200);
+    }
+  }
+  throw new Error('the server did not start');
+}
 const post = async (p, body) => {
   const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return { status: r.status, ...(await r.json()) };
@@ -110,7 +122,7 @@ async function pair(D, P, extra = {}) {
 }
 
 try {
-  await sleep(600);
+  await ready(); // a cold machine can take seconds to start the server
 
   /* ---------- a story kept by an older version: it gets a campaign, its starting points become arrival points ---------- */
   {
@@ -369,14 +381,22 @@ try {
     assert.match(d.state.camp.name, /^New campaign, \d+ \w{3}$/, 'every story has a campaign: the Director’s');
     assert.equal(d.state.camp.hero.asset, 'p:hero');
     assert(!('camp' in p.state), 'the Player is not sent the campaign');
-    const png = await act(D, 'addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG });
+    const png = await act(D, 'addAsset', { kind: 'sprite', name: 'blob', dataUrl: PNG, res: 3 }); // drawn three times as fine
     const svg = await act(D, 'generate', { kind: 'backdrop', prompt: 'purple night swamp' });
     assert.equal(png.ok && svg.ok, true);
     await act(D, 'settings', {
       turnSeconds: 90,
       keepSets: true,
       actLine: false,
-      actionUi: { style: 'grid', place: 'nowhere', verbs: [{ v: 'Pick up', name: 'Take' }, { v: 'Use' }, { v: 'Dance' }], theme: 'amber' }, // the Player's controls
+      actionUi: {
+        style: 'grid',
+        place: 'nowhere',
+        verbs: [{ v: 'Pick up', name: 'Take' }, { v: 'Use' }, { v: 'Dance' }, { v: 'Sing to', own: true, icon: 'harp', folder: 'talk' }],
+        theme: 'amber',
+        font: 'typewriter',
+        text: 'enormous',
+        bag: { title: 'Pockets', max: 99, cols: 5 },
+      }, // the Player's controls
       rules: { modules: { inventory: true, dice: true }, player: 'limited' },
       info: { title: 'The Long Night', text: 'Line one.\nLine two.\n\nLine four.', image: 'c:' + svg.asset.id, onTop: true },
     });
@@ -405,6 +425,8 @@ try {
     assert.equal(save.camp.id, d.state.camp.id, 'a saved game carries its campaign');
     assert.equal(save.name, 'Night one');
     assert.equal(save.assets.length, 2);
+    assert.equal(save.assets.find((a) => a.name === 'blob').res, 3, 'a saved game keeps how fine a picture is drawn');
+    assert.equal(d.state.assets.find((a) => a.name === 'blob').res, 3, 'and both sides are told');
     assert(
       save.assets.every((a) => a.data),
       'every picture comes along',
@@ -439,11 +461,22 @@ try {
         verbs: [
           { v: 'Pick up', name: 'Take' },
           { v: 'Use', name: 'Use' },
+          { v: 'Sing to', name: 'Sing to', own: true, icon: 'harp', folder: 'talk' }, // one of the Director's own
         ], // an action there is none of: dropped
         size: 'm',
         inv: true,
         line: true,
         theme: 'amber',
+        colors: { bg: '#14121a', ink: '#a39cb3', acc: '#d9a441' },
+        shape: 'bevel',
+        skin: false,
+        font: 'typewriter',
+        text: 'm', // a size there is none of: the usual
+        stage: 'full',
+        frame: 'none',
+        side: 'right',
+        panel: 'm',
+        bag: { title: 'Pockets', max: 24, cols: 5, names: false, hands: true, stats: true, hero: true, btn: true }, // never more than can be carried
       },
     });
     assert.equal(s.rules.player, 'limited');
