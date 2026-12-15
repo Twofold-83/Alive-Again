@@ -61,6 +61,18 @@ const srv = spawn('node', [new URL('../server.js', import.meta.url).pathname], {
   stdio: 'inherit',
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Wait until the server answers (at most 20 s). */
+async function ready() {
+  for (let i = 0; i < 100; i++) {
+    try {
+      await fetch(base + '/');
+      return;
+    } catch {
+      await sleep(200);
+    }
+  }
+  throw new Error('the server did not start');
+}
 const post = async (p, body) => {
   const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return { status: r.status, ...(await r.json()) };
@@ -110,7 +122,7 @@ async function pair(D, P, extra = {}) {
 }
 
 try {
-  await sleep(600);
+  await ready(); // a cold machine can take seconds to start the server
 
   /* ---------- a story kept by an older version: it gets a campaign, its starting points become arrival points ---------- */
   {

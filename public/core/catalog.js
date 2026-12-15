@@ -101,13 +101,7 @@ export function catsWithOwn(group) {
   const cats = PIXEL.filter((c) => !group || c.group === group).map((c) => {
     const shortId = c.id.startsWith('px-') ? c.id.slice(3) : c.id;
     const extraOwn = [...(byCat.get(c.id) || []), ...(shortId !== c.id ? byCat.get(shortId) || [] : [])];
-    return {
-      ...c,
-      items: [
-        ...c.items.map((i) => (alt.has(i.asset.slice(2)) ? ownItem(alt.get(i.asset.slice(2))) : i)),
-        ...extraOwn.map(ownItem),
-      ],
-    };
+    return { ...c, items: [...c.items.map((i) => (alt.has(i.asset.slice(2)) ? ownItem(alt.get(i.asset.slice(2))) : i)), ...extraOwn.map(ownItem)] };
   });
   if (!group || group === 'thing') {
     const extra = (id, label) => {

@@ -12,6 +12,18 @@ const srv = spawn('node', [new URL('../server.js', import.meta.url).pathname], {
   stdio: 'inherit',
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Wait until the server answers (at most 20 s). */
+async function ready() {
+  for (let i = 0; i < 100; i++) {
+    try {
+      await fetch(base + '/');
+      return;
+    } catch {
+      await sleep(200);
+    }
+  }
+  throw new Error('the server did not start');
+}
 const post = async (p, body) => {
   const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return { status: r.status, ...(await r.json()) };
@@ -37,7 +49,7 @@ function listen(code, token) {
   return o;
 }
 try {
-  await sleep(600);
+  await ready(); // a cold machine can take seconds to start the server
   const D = 'director-token-1',
     P = 'player-token-22',
     X = 'stranger-token-3';
@@ -166,7 +178,7 @@ try {
     stdio: 'inherit',
   });
   try {
-    await sleep(600);
+    await ready(); // a cold machine can take seconds to start the server
     // human Player, bot Director
     let { code } = await post('/api/rooms', { token: 'solo-human-0001', name: 'Sam', role: 'player', bot: true });
     let me = listen(code, 'solo-human-0001');

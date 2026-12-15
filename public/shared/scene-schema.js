@@ -78,7 +78,10 @@ function cleanLevel(l) {
   if (!l || typeof l !== 'object' || typeof l.cells !== 'string' || !/^[0-9a-z]{192}$/.test(l.cells) || !/[^0]/.test(l.cells)) return null;
   const pal = arr(l.pal)
     .slice(0, 35)
-    .map((t) => ({ a: /^(p:[a-z0-9-]{1,60}|own:[a-zA-Z0-9._-]{1,80}|c:[a-zA-Z0-9._-]{1,80})$/.test(t && t.a) ? t.a : 'p:hero', k: t && t.k === 'w' ? 'w' : 'f' }));
+    .map((t) => ({
+      a: /^(p:[a-z0-9-]{1,60}|own:[a-zA-Z0-9._-]{1,80}|c:[a-zA-Z0-9._-]{1,80})$/.test(t && t.a) ? t.a : 'p:hero',
+      k: t && t.k === 'w' ? 'w' : 'f',
+    }));
   let cells = '';
   for (const ch of l.cells) cells += parseInt(ch, 36) <= pal.length ? ch : '0';
   return { pal, cells };
