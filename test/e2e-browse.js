@@ -41,7 +41,7 @@ suite('E2E-BROWSE', 3187, async (t) => {
       .flatMap((c) => c.items)
       .filter((i) => !i.gone).length;
   });
-  assert(harbour > 150 && harbour < 250, `the Fog harbour keeps its things but not their colour copies: ${harbour}`);
+  assert(harbour > 120 && harbour < 250, `the Fog harbour keeps its things but not their colour copies: ${harbour}`);
   assert.equal(await num('.libn'), harbour, 'the Fog harbour: its things and its 50 creatures, the colour copies left out');
   assert.match((await p.locator('.libchips').textContent()) || '', /Creatures 50/);
   await p.click('.libchips [data-type=seating]');

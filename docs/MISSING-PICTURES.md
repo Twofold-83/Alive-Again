@@ -1,6 +1,6 @@
 # Pictures still to draw
 
-Written by `node tools/missing-pictures.js --md`: 1610 things of the library lack 3522 pictures between them
+Written by `node tools/missing-pictures.js --md`: 1603 things of the library lack 3504 pictures between them
 (side, used or roused, used from the side). Floors, walls and effects need none of these. Each line: the slug,
 its title, and what it lacks. A being's "used" picture is the being roused.
 
@@ -41,13 +41,12 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `witch-hero` Broom witch: side, used / roused, used from the side
 - `alchemist` Potion maker: side, used / roused, used from the side
 
-## Townsfolk (`townsfolk`, 34)
+## Townsfolk (`townsfolk`, 33)
 
 - `king` King: side, used / roused, used from the side
 - `queen` Queen: side, used / roused, used from the side
 - `prince` Prince: side, used / roused, used from the side
 - `princess` Princess: side, used / roused, used from the side
-- `guard` Spear guard: side, used / roused, used from the side
 - `guard-captain` Guard captain: side, used / roused, used from the side
 - `merchant` Merchant: side, used / roused, used from the side
 - `shopkeeper` Shopkeeper: side, used / roused, used from the side
@@ -200,7 +199,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `scifi-crate` Metal crate: side, used from the side
 - `canister` Green barrel: side, used from the side
 
-## Modern people (`people`, 117)
+## Modern people (`people`, 116)
 
 - `man` Blue shirt man: side, used / roused, used from the side
 - `woman` Long hair woman: side, used / roused, used from the side
@@ -246,7 +245,6 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `police-woman` Policewoman: side, used / roused, used from the side
 - `firefighter` Fireman: side, used / roused, used from the side
 - `firefighter-woman` Firewoman: side, used / roused, used from the side
-- `cook` Cook: side, used / roused, used from the side
 - `baker` Baker: side, used / roused, used from the side
 - `waiter` Waiter: side, used / roused, used from the side
 - `waitress` Waitress: side, used / roused, used from the side
@@ -320,7 +318,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `android` Robot helper: side, used / roused, used from the side
 - `robot-butler` Butler robot: side, used / roused, used from the side
 
-## Adventure cast (`cast`, 47)
+## Adventure cast (`cast`, 45)
 
 - `pirate-captain` Hook-handed captain: side, used / roused, used from the side
 - `pirate-girl` Pirate girl: side, used / roused, used from the side
@@ -331,10 +329,8 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `sheriff` Sheriff: side, used / roused, used from the side
 - `outlaw` Outlaw: side, used / roused, used from the side
 - `prospector` Gold miner: side, used / roused, used from the side
-- `space-captain` Space captain: side, used / roused, used from the side
 - `space-trooper` Space trooper: side, used / roused, used from the side
 - `space-girl` Astronaut: side, used / roused, used from the side
-- `cyborg` Cyborg: side, used / roused, used from the side
 - `spy` Spy: side, used / roused, used from the side
 - `secret-agent` Secret agent: side, used / roused, used from the side
 - `spy-woman` Spy woman: side, used / roused, used from the side
@@ -373,7 +369,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 ## Doors, windows & stairs (`doors`, 3)
 
 - `archway-stone` Stone arch: used / roused, used from the side
-- `archway-wood` Wooden arch: used / roused, used from the side
+- `archway-wood` Wooden door frame: used / roused, used from the side
 - `spiral-stairs` Spiral stairs: used / roused, used from the side
 
 ## Eerie things (`eerie`, 26)
@@ -438,7 +434,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `rune-floor-eye` Eye floor mark: side, used from the side
 - `rune-floor-triangle` Triangle floor mark: side, used from the side
 - `rune-floor-spiral` Spiral floor mark: side, used from the side
-- `summoning-circle` Candle circle: side, used from the side
+- `summoning-circle` Pentagram circle: side, used from the side
 - `salt-circle` Salt circle: side, used from the side
 - `chalice` Silver cup: side, used from the side
 - `chalice-spilled` Spilled cup: side, used from the side
@@ -582,7 +578,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `sack-thing` Moving sack: side, used / roused, used from the side
 - `doll-walking` Walking doll: side, used / roused, used from the side
 - `mannequin-reaching` Reaching mannequin: side, used / roused, used from the side
-- `clown-grim` Sad clown: side, used / roused, used from the side
+- `clown-grim` Clown with balloon: side, used / roused, used from the side
 - `organ-grinder` Street organ man: side, used / roused, used from the side
 - `old-woman-window` Old woman knitting: side, used / roused, used from the side
 - `lantern-bearer` Lantern figure: side, used / roused, used from the side
@@ -748,7 +744,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `medieval-moat-wyrm` Water serpent: side, used from the side
 - `medieval-basilisk` Crowned snake: side, used from the side
 - `medieval-rack-stretched-thing` Stretched prisoner: side, used from the side
-- `medieval-headless-footman` Headless rider: side, used from the side
+- `medieval-headless-footman` Headless footman: side, used from the side
 - `medieval-witch-finder-nail-teeth` Nail-toothed hunter: side, used from the side
 - `medieval-tapestry-crawler` Crawling tapestry: side, used from the side
 - `medieval-hound-two-headed` Two-headed hound: side, used from the side
@@ -769,7 +765,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `medieval-plague-flea` Giant flea: side, used from the side
 - `medieval-changeling-cradle` Cradle devil: side, used from the side
 
-## Street creatures (`be-street`, 31)
+## Street creatures (`be-street`, 30)
 
 - `street-lamp-stalker` Lamp post monster: side, used from the side
 - `street-raincoat-empty` Empty raincoat: side, used from the side
@@ -798,7 +794,6 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `street-cone-creeper` Walking cone: side, used from the side
 - `street-hydrant-thing` Fire hydrant monster: side, used from the side
 - `street-pigeon-toothed` Toothy pigeon: side, used from the side
-- `street-glove-crawler` Glove crawler: side, used from the side
 - `street-lamp-moths` Moth skull: side, used from the side
 - `street-shoes-walking` Walking shoes: side, used from the side
 - `street-bag-jelly` Bag jellyfish: side, used from the side
@@ -939,12 +934,11 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `surreal-nose-walker` Walking nose: side, used from the side
 - `surreal-moustache-moth` Moustache moth: side, used from the side
 
-## Modern home creatures (`be-modernhome`, 31)
+## Modern home creatures (`be-modernhome`, 30)
 
 - `modernhome-sofa-lurker` Sofa lurker: side, used from the side
 - `modernhome-washer-maw` Toothy washing machine: side, used from the side
 - `modernhome-portrait-family` Walking family portrait: side, used from the side
-- `modernhome-drain-hair-figure` Hair drain figure: side, used from the side
 - `modernhome-fridge-light-thing` Pale fridge creature: side, used from the side
 - `modernhome-duvet-shape` Blanket ghost: side, used from the side
 - `modernhome-cat-human-face` Human faced cat: side, used from the side
@@ -973,7 +967,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `modernhome-bulb-spider` Bulb spider: side, used from the side
 - `modernhome-babysitter-long-neck` Long neck woman: side, used from the side
 
-## Apartment complex creatures (`be-apartment`, 31)
+## Apartment complex creatures (`be-apartment`, 30)
 
 - `apartment-stairwell-crawler` Stair crawler: side, used from the side
 - `apartment-lift-shaft-dweller` Tall greasy monster: side, used from the side
@@ -983,7 +977,6 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `apartment-pigeon-swarm-face` Pigeon face: side, used from the side
 - `apartment-caretaker-dog-teeth` Toothy dog: side, used from the side
 - `apartment-damp-stain-man` Wall stain man: side, used from the side
-- `apartment-pram-walker` Walking pram: side, used from the side
 - `apartment-intercom-mouth` Intercom mouth: side, used from the side
 - `apartment-twins-hair` Hair twins: side, used from the side
 - `apartment-bin-bag-brood` Bin bag monster: side, used from the side
@@ -1647,7 +1640,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `hell-envy-all-eyes` Green eyed man: side, used from the side
 - `hell-greed-many-hands` Many armed gold demon: side, used from the side
 - `hell-pride-peacock` Peacock demon: side, used from the side
-- `hell-sloth-grown-mound` Sleeping flesh mound: side, used from the side
+- `hell-sloth-grown-mound` Sleeping stone mound: side, used from the side
 - `hell-limb-wheel` Limb wheel: side, used from the side
 - `hell-pillar-of-damned` Pillar of faces: side, used from the side
 - `hell-fury-scourge` Snake haired woman: side, used from the side
