@@ -258,8 +258,15 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd }, T, add) => {
       c.row(b, 1, 9, D(D(col)));
       c.poly([[1, b - 13], [2, b - 16], [8, b - 16], [9, b - 13]], D(col));
       c.rect(side ? 2 : 3, b - 15, side ? 3 : 7, b - 14, u ? IN : mix(col, 1.15)); // the flap
-      c.rect(3, b - 8, 7, b - 6, SHEET);
-      c.row(b - 7, 4, 6, col);
+      if (side) {
+        c.col(6, b - 11, b - 1, D(col)); // from the side: no label, the seam of its tin and two rivets
+        c.set(7, b - 10, mix(col, 1.3));
+        c.set(7, b - 2, mix(col, 1.3));
+        c.row(b - 13, 1, 9, mix(col, 1.15)); // the rim the lid sits on
+      } else {
+        c.rect(3, b - 8, 7, b - 6, SHEET);
+        c.row(b - 7, 4, 6, col);
+      }
       if (u) {
         c.rect(3, b - 17, 7, b - 15, SHEET); // crammed, the flap wedged open
         c.rect(4, b - 18, 6, b - 18, FOLD);

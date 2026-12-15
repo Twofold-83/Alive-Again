@@ -226,6 +226,36 @@ module.exports = (kit, add, H) => {
       motion(c, [[7, 0, 8, 1]]);
     },
     u: [0, 1, 1],
+    s(c, used) {
+      /* turned: the cross bar end on over the rim, the crank coming straight at us */
+      const T = P.TIN,
+        DOUGH = hex('#d2c6a0');
+      if (used) {
+        c.oval(1, 1, 7, 6, DOUGH);
+        dots(c, L(DOUGH), [2, 3, 3, 2, 6, 2]);
+        dots(c, D(DOUGH), [6, 4, 2, 4, 5, 1]);
+      }
+      c.rect(1, 5, 7, 9, T);
+      c.rect(2, 10, 6, 11, T);
+      c.col(1, 5, 9, L(T));
+      c.col(3, 6, 11, L(T));
+      c.col(7, 5, 9, D(T));
+      c.row(5, 1, 7, L(L(T)));
+      c.row(8, 1, 7, D(T));
+      c.row(11, 2, 6, D(T));
+      c.rect(3, 3, 5, 4, IR); // the bar's end and its gear
+      c.set(4, 4, C.ironDark);
+      if (!used) {
+        c.rect(4, 1, 4, 2, C.woodPale); // the crank's grip, towards us
+        c.set(5, 2, C.ironDark);
+        return;
+      }
+      c.set(3, 2, C.ironDark);
+      c.rect(5, 1, 5, 2, C.woodPale);
+      c.set(4, 2, C.ironDark);
+      motion(c, [[6, 0, 7, 1]]);
+    },
+    su: [0, 1, 1],
   });
 
   {

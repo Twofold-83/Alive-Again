@@ -151,7 +151,7 @@ module.exports = (kit) => {
 
   /* ---------- kitchen scales ---------- */
   {
-    const scales = (c, oy, used) => {
+    const scales = (c, oy, used, side) => {
       // the brass pan
       c.rect(2, oy + 2, 33, oy + 3, BR.m);
       c.row(oy + 2, 2, 33, BR.hi);
@@ -168,6 +168,20 @@ module.exports = (kit) => {
       c.rect(5, oy + 22, 30, oy + 24, BK.m);
       c.row(oy + 22, 5, 30, BK.l);
       c.row(oy + 24, 5, 30, BK.dd);
+      if (side) {
+        // from the side: no dial, the brass rim of it standing out at the left, a cast rib and the adjusting screw
+        c.rect(6, oy + 12, 8, oy + 20, BR.m);
+        c.col(6, oy + 13, oy + 19, BR.hi);
+        c.col(5, oy + 14, oy + 18, WH.l);
+        c.col(8, oy + 12, oy + 20, BR.d);
+        c.line(17, oy + 10, 17, oy + 21, BK.l);
+        c.line(18, oy + 10, 18, oy + 21, BK.dd);
+        c.rect(22, oy + 17, 24, oy + 19, BR.m);
+        c.set(22, oy + 17, BR.hi);
+        c.set(24, oy + 19, BR.dd);
+        dots(c, `12,${oy + 13} 12,${oy + 19} 23,${oy + 13}`, BK.hi);
+        return;
+      }
       c.oval(12, oy + 11, 23, oy + 21, BR.m);
       c.oval(13, oy + 12, 22, oy + 20, WH.l);
       c.oval(13, oy + 12, 19, oy + 16, WH.hi);
@@ -193,6 +207,17 @@ module.exports = (kit) => {
         dots(c, '17,5 22,6 13,6', WH.m);
         dots(c, '5,7 30,7', WH.l);
       },
+      s(c, used) {
+        if (!used) return scales(c, 0, false, true);
+        scales(c, 6, true, true);
+        c.poly([[8, 8], [14, 3], [20, 2], [26, 6], [28, 8]], WH.l);
+        c.line(9, 7, 14, 3, WH.hi);
+        c.line(14, 3, 20, 2, WH.hi);
+        c.line(21, 4, 27, 8, WH.d);
+        dots(c, '17,5 22,6 13,6', WH.m);
+        dots(c, '5,7 30,7', WH.l);
+      },
+      su: [36, 33],
     });
   }
 

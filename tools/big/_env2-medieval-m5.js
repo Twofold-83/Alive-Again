@@ -33,6 +33,26 @@ module.exports = (kit, H) => {
         dots(c, WAX, [3, 13, 6, 13, 8, b]);
       } else c.set(6, 3, D(WAX));
     },
+    sw: 8,
+    s(c, u) {
+      /* the bar end on: the three candles stand one behind the other, the tall middle one over the nearest */
+      const b = c.h - 2;
+      c.rect(3, 12, 4, b - 2, IRON);
+      c.col(3, 12, b - 2, L(IRON));
+      c.rect(2, 20, 5, 21, IRON);
+      c.line(3, b - 2, 1, b, IRON);
+      c.line(4, b - 2, 6, b, D(IRON));
+      c.set(4, b, IRON);
+      c.rect(2, 11, 5, 11, IRON);
+      c.set(2, 11, L(IRON));
+      c.set(4, 12, D(IRON));
+      candle(c, 4, 10, u ? 5 : 7, u, D(WAX)); // the middle one, behind
+      candle(c, 3, 10, u ? 3 : 5, u, WAX);
+      if (u) {
+        c.set(3, 12, WAX);
+        dots(c, WAX, [2, 13, 5, b]);
+      }
+    },
   });
   add('medieval-map-table-campaign', 'map table campaign war council chart parchment markers castle solar', {
     w: 30, h: 19, solid: true, base: 'side',
@@ -411,6 +431,36 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 0, 2],
+    sw: 10,
+    s(c, u) {
+      /* from the jug's end: its handle to us, one goblet showing past it */
+      const b = c.h - 2;
+      const cup = (x) => {
+        c.rect(x, 6, x + 2, 8, PEWTER);
+        c.col(x, 6, 8, L(PEWTER));
+        c.row(6, x, x + 2, C.wine);
+        c.col(x + 1, 9, b - 1, PEWTER);
+        c.row(b, x, x + 2, D(PEWTER));
+      };
+      if (!u) cup(6);
+      else {
+        c.rect(6, b - 2, 8, b, PEWTER); // the far one over, its foot towards us
+        c.row(b - 2, 6, 8, L(PEWTER));
+        c.set(7, b - 1, D(PEWTER));
+        c.row(b, 1, 8, C.wine);
+        dots(c, L(C.wine), [3, b, 7, b]);
+      }
+      c.rect(2, 5, 5, b, PEWTER); // the jug
+      c.rect(3, 2, 4, 4, PEWTER);
+      c.col(2, 5, b, L(PEWTER));
+      c.set(3, 2, L(PEWTER));
+      c.row(b, 2, 5, D(PEWTER));
+      c.col(4, 5, 9, D(PEWTER)); // the handle, edge on
+      c.col(3, 5, 9, L(PEWTER));
+      c.set(3, 10, D(PEWTER));
+      c.set(4, 10, D(PEWTER));
+    },
+    su: [0, 0, 0],
   });
   add('medieval-crown-on-cushion', 'crown on cushion gold jewels red velvet tassels royal regalia', {
     w: 16, h: 12,

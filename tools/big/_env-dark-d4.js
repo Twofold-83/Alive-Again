@@ -307,13 +307,26 @@ module.exports = (H, O) => {
     c.col(4, 9, b - 2, L(DRED));
     c.col(12, 9, b - 2, D(DRED));
     c.rect(2, b - 1, 13, b, hex('#2a2830'));
+    if (alt) {
+      // from the side: the hood of the slot stands out at the left, the door is only its edge and hinges
+      c.rect(1, 10, 3, 10, L(DRED));
+      c.rect(1, 11, 3, 12, NI);
+      c.row(13, 2, 3, D(DRED));
+      c.col(3, 15, 29, D(DRED));
+      c.set(4, 17, C.brass);
+      c.set(4, 27, C.brass);
+      c.row(21, 5, 12, D(DRED)); // a cast band round it
+      c.row(22, 5, 11, L(DRED));
+      if (u) c.rect(0, 10, 2, 11, PAPER), c.set(1, 10, DRED);
+    } else {
     c.rect(5, 11, 10, 12, NI); // the slot
     c.rect(6, 15, 9, 19, PAPER);
     c.row(16, 7, 8, NI);
     c.row(18, 7, 8, NI);
-    c.rect(alt ? 5 : 6, 23, alt ? 8 : 9, 29, D(DRED));
-    c.set(alt ? 8 : 6, 26, C.brass);
+    c.rect(6, 23, 9, 29, D(DRED));
+    c.set(6, 26, C.brass);
     if (u) c.rect(6, 10, 9, 11, PAPER), c.set(7, 10, DRED);
+    }
     letter(c, alt ? 9 : 1, b - 2, false);
     return () => {
       if (!u) return;

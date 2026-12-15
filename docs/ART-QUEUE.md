@@ -275,6 +275,10 @@ thing's missing pictures dimmed, standing in with the nearest it has, so they ar
 
 ## 11. Side pictures that only repeat the front (273 things)
 
+**Done (December):** all 273 were looked at by eye. 34 sides were drawn anew, 199 things really are the same from
+every side (kept), and 40 already had a side of their own that only matched the front by pixel count (kept). Each
+line of `docs/SIDES-COPIED.md` says which. What follows is how it was done, for the next such scan.
+
 A scan of every side picture (December) found 273 things whose side picture is the same as the front, the front
 mirrored, or nearly so: `docs/SIDES-COPIED.md`, by the file that draws each one today (a finer drawing in
 `tools/big/hi/` takes the place of the old one; grep the slug under `tools/big/` to be sure). For a thing that

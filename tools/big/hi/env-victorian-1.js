@@ -143,8 +143,44 @@ module.exports = (kit) => {
           c.col(11, 10, 14, hex('#fff6dc'));
         }
       },
+      s(c, used) {
+        // turned a quarter: the ring handle comes towards us, the snuffer sits behind the candle
+        c.poly([[5, 27], [10, 27], [8, 20], [7, 20]], BR.m);
+        c.line(5, 27, 7, 20, BR.hi);
+        c.line(10, 27, 8, 20, BR.d);
+        c.set(7, 19, BR.l);
+        c.set(8, 18, BR.l);
+        lathe(c, 14, [[28, 11], [29, 12], [31, 12], [32, 10], [33, 8]], BR);
+        c.row(28, 3, 25, BR.hi);
+        c.row(29, 3, 18, BR.l);
+        c.row(33, 6, 22, BR.dd);
+        lathe(c, 14, [[22, 3.5], [23, 3], [26, 2.5], [27, 4]], BR);
+        c.row(22, 11, 17, BR.hi);
+        c.rect(12, 9, 16, 21, WAX.m);
+        c.col(12, 9, 21, WAX.hi);
+        c.col(13, 9, 21, WAX.l);
+        c.col(16, 10, 21, WAX.d);
+        c.row(9, 12, 16, WAX.l);
+        dots(c, '13,10 13,11 14,12 15,10 15,11 12,14', WAX.hi);
+        c.set(17, 13, WAX.l);
+        c.set(17, 14, WAX.m);
+        c.col(14, 7, 8, INKY);
+        // the ring seen edge-on, under its thumb plate
+        c.rect(13, 25, 15, 32, BR.m);
+        c.col(13, 25, 32, BR.hi);
+        c.col(15, 25, 32, BR.dd);
+        c.rect(12, 23, 16, 24, BR.l);
+        c.row(23, 12, 16, BR.hi);
+        c.set(16, 24, BR.d);
+        if (used) {
+          art(c, 12, 1, ['..o..', '..o..', '.oyo.', '.oyo.', 'oywyo', 'oywyo', '.obo.'], { o: C.flame, y: C.flameLight, w: hex('#fff6c8'), b: hex('#5d7f8c') });
+          c.row(9, 12, 16, hex('#f6e6b0'));
+          c.col(12, 10, 14, hex('#fff6dc'));
+        }
+      },
+      sw: 30,
       after(c, view, used) {
-        if (used) halo(c, 13, 5, 8, 6, hex('#d9a84a'), 3);
+        if (used) halo(c, /^side/.test(view) ? 14 : 13, 5, 8, 6, hex('#d9a84a'), 3);
       },
     });
   }

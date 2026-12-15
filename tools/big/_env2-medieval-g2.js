@@ -128,6 +128,32 @@ module.exports = (kit, H) => {
       candle(c, 10, 6, u ? 4 : 6, false, D(WAX));
       if (u) dots(c, WAX, [8, 9, 11, b, 7, b - 1]);
     },
+    sw: 10,
+    s(c, u) {
+      /* edge on: the five arms fold into one, their candles climbing one behind the other */
+      const b = c.h - 2;
+      c.rect(4, 12, 5, b - 2, IRON);
+      c.col(4, 12, b - 2, L(IRON));
+      c.rect(3, 22, 6, 23, IRON);
+      c.line(4, b - 2, 1, b, IRON);
+      c.line(5, b - 2, 8, b, D(IRON));
+      c.set(4, b, IRON);
+      c.set(5, b, IRON);
+      c.rect(3, 7, 6, 7, IRON);
+      candle(c, 5, 6, u ? 4 : 6, u, D(WAX)); // the middle candle, highest
+      c.rect(3, 9, 6, 9, IRON);
+      candle(c, 4, 8, u ? 3 : 5, u, WAX);
+      c.rect(3, 11, 6, 11, IRON);
+      c.set(3, 11, L(IRON));
+      c.col(4, 12, 15, IRON);
+      candle(c, 5, 10, u ? 2 : 3, u, WAX); // the outer one, nearest
+      c.set(6, 12, D(IRON));
+      if (u) {
+        c.set(3, 12, WAX);
+        c.set(3, 13, D(WAX));
+        dots(c, WAX, [3, 10, 6, b, 2, b - 1]);
+      }
+    },
   });
   add('gothic-lectern-chained-book', 'lectern chained book reading desk bible church library chain dark oak', {
     w: 18, h: 34, solid: true,

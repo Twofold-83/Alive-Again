@@ -275,6 +275,27 @@ module.exports = (kit, H) => {
       }
     },
     u: [0, 2, 0],
+    sw: 7,
+    s(c, u) {
+      /* turned: the rush points at us out of its nip, a short stub; the jaw's counterweight hangs behind */
+      const b = c.h - 2,
+        rush = u ? hex('#8a8a5a') : hex('#b0a878');
+      c.rect(1, b - 2, 5, b, OAK);
+      c.row(b - 2, 1, 5, L(OAK));
+      c.col(3, 7, b - 3, C.iron);
+      c.rect(2, 6, 4, 7, C.iron); // the nip, end on
+      c.set(4, 7, C.ironDark);
+      c.col(3, 3, 6, rush);
+      c.set(3, 6, L(rush));
+      if (u) {
+        c.set(3, 2, C.flame);
+        c.set(3, 1, C.flameLight);
+        c.set(3, 3, K);
+        wisp(c, 3, 0, 2, C.ash);
+        c.set(2, b - 3, hex('#b0a878'));
+      }
+    },
+    su: [0, 2, 0],
   });
 
   /* ---------- the dairy ---------- */

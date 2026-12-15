@@ -316,6 +316,16 @@ module.exports = (kit) => {
       u: [39, 36],
       su: [39, 42],
       f(c, used) {
+        freezer(c, used, false);
+      },
+      s(c, used) {
+        freezer(c, used, true);
+      },
+      after(c, view, used) {
+        if (used && view === 'used') whirl(c, 30, 4, 5);
+      },
+    });
+    function freezer(c, used, side) {
         const ox = used ? 6 : 0,
           oy = c.h - 36,
           cx = ox + 11.5,
@@ -351,7 +361,25 @@ module.exports = (kit) => {
         c.rect(ox + 9, oy + 3, ox + 14, oy + 5, CI.l); // the gear housing
         c.row(oy + 3, ox + 9, ox + 14, CI.hi);
         // the crank
-        if (!used) crank(c, ox + 21, oy + 5, ox + 21, oy + 2 + 8);
+        if (side) {
+          // turned a quarter: the crank comes at us from the gear housing, its wooden grip end-on
+          const hx = ox + 11,
+            hy = oy + 5,
+            [gx, gy] = used ? [ox + 16, oy + 12] : [ox + 11, oy + 13];
+          if (used && blur)
+            for (let a = 0; a < 20; a++) {
+              const t = (a / 20) * Math.PI * 2;
+              if (a % 5 !== 4) c.set(hx + 0.5 + Math.cos(t) * 8, hy + 1 + Math.sin(t) * 6, a % 2 ? WD.l : CI.l);
+            }
+          thick(c, hx, hy, gx, gy, CI.m, 2);
+          c.line(hx, hy, gx, gy, CI.hi);
+          c.rect(hx - 1, hy - 1, hx + 2, hy + 2, CI.l);
+          c.set(hx, hy, CI.hi);
+          c.rect(gx - 1, gy - 1, gx + 2, gy + 2, WD.m);
+          c.row(gy - 1, gx - 1, gx + 1, WD.hi);
+          c.row(gy + 2, gx - 1, gx + 2, WD.dd);
+          c.set(gx, gy, WD.hi);
+        } else if (!used) crank(c, ox + 21, oy + 5, ox + 21, oy + 2 + 8);
         else if (!blur) crank(c, ox + 21, oy + 5, ox + 24, oy + 2);
         else {
           c.rect(ox + 20, oy + 4, ox + 23, oy + 7, CI.l);
@@ -365,11 +393,7 @@ module.exports = (kit) => {
         for (let x = ox + 3; x <= ox + 20; x += 2) c.set(x, oy + 33 - (x % 3 ? 0 : 1), SALT);
         dots(c, `${ox + 1},${oy + 33} ${ox + 22},${oy + 33} ${ox + 6},${oy + 30} ${ox + 15},${oy + 31}`, SALT);
         if (used) dots(c, `${ox + 5},${oy + 20} ${ox + 6},${oy + 22} ${ox + 14},${oy + 21} ${ox + 9},${oy + 25}`, hex('#d2e4e4')); // sweat on the staves
-      },
-      after(c, view, used) {
-        if (used && view === 'used') whirl(c, 30, 4, 5);
-      },
-    });
+    }
   }
 
   /* ---------- the bread slicer ---------- */

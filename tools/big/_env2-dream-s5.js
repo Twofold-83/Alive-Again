@@ -516,7 +516,31 @@ module.exports = (H, O) => {
         if (u) for (let y = 19; y <= b - 4; y += 1) if (y % 3) c.set(7, y, hex('#c99a3a'));
       };
     },
-    s: 'same',
+    sw: 9,
+    s(c, u) {
+      /* edge on: a thin slip of white, the yolk standing out of it to the left */
+      const b = 38,
+        Y = hex('#c99a3a');
+      c.rect(4, 12, 5, 21, PORC);
+      c.col(4, 13, 19, C.white);
+      c.set(5, 22, PORC);
+      c.set(4, 11, PORC);
+      if (!u) {
+        c.rect(2, 14, 3, 18, Y);
+        c.set(2, 15, hex('#e9c45a'));
+        c.clear(2, 14);
+        c.clear(2, 18);
+      } else {
+        c.col(3, 15, 17, D(PORC));
+        c.oval(1, b - 3, 6, b, Y);
+        c.set(2, b - 2, hex('#e9c45a'));
+      }
+      c.row(b, 2, 6, u ? Y : NI);
+      return () => {
+        thin(c, 4, 0, 10, CLD);
+        if (u) for (let y = 18; y <= b - 4; y += 1) if (y % 3) c.set(3, y, Y);
+      };
+    },
   });
 
   O('surreal-curtain-with-man-shaped-hole', 'heavy curtain with the shape of a man in a bowler hat cut out of it and sky showing through surreal', {

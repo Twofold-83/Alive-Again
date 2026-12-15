@@ -129,6 +129,27 @@ module.exports = (kit) => {
           c.row(6, 11, 15, hex('#f6e6b0'));
         }
       },
+      s(c, used) {
+        // turned a quarter: the scroll handle points at us, seen end-on before the pan
+        lathe(c, 13, [[27, 10.5], [28, 11], [29, 9], [30, 4], [31, 4], [32, 8], [33, 9]], BR);
+        c.row(27, 3, 22, BR.hi);
+        c.row(33, 5, 21, BR.dd);
+        lathe(c, 13, [[17, 4], [18, 4.5], [19, 2], [22, 1.5], [23, 3], [24, 1.5], [26, 2.5]], BR);
+        c.row(17, 9, 17, BR.hi);
+        c.rect(11, 6, 15, 16, WAX.m);
+        c.col(11, 6, 16, WAX.hi);
+        c.col(12, 6, 16, WAX.l);
+        c.col(15, 7, 16, WAX.d);
+        dots(c, '12,7 13,8 16,10 16,11 13,12', WAX.l);
+        c.col(13, 4, 5, INKY);
+        art(c, 11, 21, ['.hhh.', 'hlmmd', 'hm.md', 'hm.md', 'hlmmd', '.lmd.', '.lmd.', '.lmd.', '.mdd.'], { h: BR.hi, l: BR.l, m: BR.m, d: BR.d });
+        c.rect(13, 23, 13, 24, BR.dd); // the eye of the scroll
+        if (used) {
+          art(c, 11, 0, ['..o..', '.oyo.', '.oyo.', 'oywyo', '.obo.'], { o: C.flame, y: C.flameLight, w: hex('#fff6c8'), b: hex('#5d7f8c') });
+          c.row(6, 11, 15, hex('#f6e6b0'));
+        }
+      },
+      sw: 27,
       after(c, view, used) {
         if (used) halo(c, 13, 3, 8, 5, hex('#d9a84a'), 3);
       },
