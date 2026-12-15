@@ -156,10 +156,9 @@ module.exports = (kit) => {
       u: [36, 30],
       f(c, used) {
         if (!used) return bell(c);
-        topple(c, 27, 36, 0, 3, bell, true); // swung: the mouth to the left, the handle in the hand
-        c.rect(1, 15, 2, 17, IR.m); // the clapper, flung out
-        c.set(1, 15, IR.hi);
-        c.clear(0, 16);
+        topple(c, 27, 36, 0, 3, bell); // swung: the mouth to the left, the handle in the hand
+        c.rect(4, 17, 6, 19, IR.m); // the clapper, seen in the mouth
+        c.set(4, 17, IR.hi);
       },
       after(c, view, used) {
         if (!used) return;
