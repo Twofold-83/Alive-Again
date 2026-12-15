@@ -367,11 +367,12 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   for (const [slug, i] of item) {
     if (!i.gone) continue;
     gone++;
+    assert(fs.existsSync(new URL(`../public/px/${slug}.png`, import.meta.url)), `${slug} is still drawn`);
+    if (R.poor[slug]) continue; // too poor a picture to offer: nothing takes its place
     const keep = item.get(R.copies[slug]);
     assert(keep && !keep.gone && !keep.legacy && keep.group === i.group, `${slug} gives way to a thing that is offered`);
-    assert(fs.existsSync(new URL(`../public/px/${slug}.png`, import.meta.url)), `${slug} is still drawn`);
   }
-  assert.strictEqual(gone, Object.keys(R.copies).length, 'every copy in the list is marked');
+  assert.strictEqual(gone, Object.keys(R.copies).length + Object.keys(R.poor).length, 'every thing in the list is marked');
   assert(gone > 800, 'the colour copies of the haunted settings are out');
   for (const slug of Object.keys(R.noSide)) {
     assert(!(item.get(slug).v || {}).side, `${slug}: no side picture in the index`);

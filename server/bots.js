@@ -414,7 +414,7 @@ const PLACES = [
     arrive: 'Stone pillars. Torchlight. A throne.',
     cast: [
       ['npc', 'king', 0.7, 0.74, 'Kneel. Or explain yourself. Quickly.'],
-      ['npc', 'guard', 0.88, 0.84, ''],
+      ['npc', 'lancer', 0.88, 0.84, ''],
       ['obj', 'crown', 0.5, 0.88, '', 0.7],
       ['obj', 'door', 0.1, 0.56],
     ],
@@ -441,7 +441,7 @@ const VISITORS = [
   ['robot', 'SCANNING. You are not on the list.'],
   ['wolf', '…', 0.7],
   ['fairy', 'Shh! They will hear you.', 0.8],
-  ['guard', 'Halt! Nobody passes without the word.'],
+  ['lancer', 'Halt! Nobody passes without the word.'],
   ['elf', 'We have been expecting you, though not so soon.'],
   ['cat', 'Mrow.', 0.45],
 ];
