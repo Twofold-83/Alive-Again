@@ -1,6 +1,6 @@
 # Pictures still to draw
 
-Written by `node tools/missing-pictures.js --md`: 1615 things of the library lack 3533 pictures between them
+Written by `node tools/missing-pictures.js --md`: 1610 things of the library lack 3522 pictures between them
 (side, used or roused, used from the side). Floors, walls and effects need none of these. Each line: the slug,
 its title, and what it lacks. A being's "used" picture is the being roused.
 
@@ -96,7 +96,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `lamp-post` Street lamp: side, used from the side
 - `fountain` Fountain: side, used from the side
 
-## Nature (`nature`, 31)
+## Nature (`nature`, 30)
 
 - `tree` Oak tree: side, used from the side
 - `tree-autumn` Autumn tree: side, used from the side
@@ -112,7 +112,6 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `rock-mossy` Mossy rock: side, used from the side
 - `rock-small` Small stone: side, used / roused, used from the side
 - `flower-red` Red flower: side, used from the side
-- `flower-blue` Blue flower: side, used from the side
 - `flower-white` White flower: side, used from the side
 - `tulip` Pink tulip: side, used from the side
 - `sunflower` Sunflower: side, used from the side
@@ -159,7 +158,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `bridge-rail-v` Tall bridge rail: used / roused, used from the side
 - `barricade` Spiked barricade: used / roused, used from the side
 
-## Level props (`levelprops`, 42)
+## Level props (`levelprops`, 39)
 
 - `pillar-short` Short stone pillar: side, used from the side
 - `pillar-sandstone` Sandstone pillar: side, used from the side
@@ -172,9 +171,6 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `torch-stand` Standing torch: side, used from the side
 - `stalagmite-tall` Tall rock spike: side, used from the side
 - `stalagmites` Small rock spikes: side, used from the side
-- `crystal-blue` Blue crystal: side, used from the side
-- `crystal-green` Green crystal: side, used from the side
-- `crystal-red` Red crystal: side, used from the side
 - `rubble` Rubble: side, used from the side
 - `rubble-wood` Broken planks: side, used from the side
 - `bones-pile` Bone pile: side, used from the side
@@ -204,7 +200,7 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `scifi-crate` Metal crate: side, used from the side
 - `canister` Green barrel: side, used from the side
 
-## Modern people (`people`, 118)
+## Modern people (`people`, 117)
 
 - `man` Blue shirt man: side, used / roused, used from the side
 - `woman` Long hair woman: side, used / roused, used from the side
@@ -322,7 +318,6 @@ its title, and what it lacks. A being's "used" picture is the being roused.
 - `superheroine` Superheroine: side, used / roused, used from the side
 - `supervillain` Villain: side, used / roused, used from the side
 - `android` Robot helper: side, used / roused, used from the side
-- `robot-helper` Helper robot: side, used / roused, used from the side
 - `robot-butler` Butler robot: side, used / roused, used from the side
 
 ## Adventure cast (`cast`, 47)

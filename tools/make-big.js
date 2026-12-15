@@ -151,10 +151,20 @@ function finished(file, raw = false) {
     for (const c of JSON.parse(fs.readFileSync(list, 'utf8')).categories)
       for (const it of c.items) {
         const px = (ext) => path.join(BEINGS, pack, 'px', it.slug + ext + '.png'),
-          def = { ...finished(px(''), true), cat: c.id, catLabel: c.label, group: c.group || 'char', name: it.name, file: `beings/${pack}`, views: {}, back: false };
+          def = {
+            ...finished(px(''), true),
+            cat: c.id,
+            catLabel: c.label,
+            group: c.group || 'char',
+            name: it.name,
+            file: `beings/${pack}`,
+            views: {},
+            back: false,
+          };
         if (drawn.has(it.slug)) throw new Error(`beings/${pack}: ${it.slug} is drawn already, in ${drawn.get(it.slug).file}`);
         def.res = def.w / it.w;
-        if (![1, 2, 3, 4].includes(def.res) || def.h !== it.h * def.res) throw new Error(`beings/${pack}: ${it.slug} is ${def.w} x ${def.h}, not ${it.w} x ${it.h} doll pixels`);
+        if (![1, 2, 3, 4].includes(def.res) || def.h !== it.h * def.res)
+          throw new Error(`beings/${pack}: ${it.slug} is ${def.w} x ${def.h}, not ${it.w} x ${it.h} doll pixels`);
         for (const [k, ext] of Object.entries(EXT)) if (it.v && it.v[k]) def.views[k] = finished(px(ext), true);
         if (it.solid != null) def.solid = it.solid;
         drawn.set(it.slug, def);
@@ -366,6 +376,24 @@ for (const cat of index.categories) {
   if (LEGACY.has(cat.id)) cat.legacy = true;
   else delete cat.legacy;
 }
+/* Things taken out of the library (big/retired.json). A colour copy — the same picture as another thing in other
+ * colours — is marked gone: nothing offers it any more, but its pictures are still made, because an old story may
+ * show it. A wrong side picture (noSide) is not made: turned, the thing shows its front. */
+const RETIRED = JSON.parse(fs.readFileSync(path.join(__dirname, 'big', 'retired.json'), 'utf8'));
+{
+  const group = new Map(index.categories.flatMap((c) => c.items.map((i) => [i.slug, c.group])));
+  for (const [slug, keep] of Object.entries(RETIRED.copies)) {
+    if (!group.has(slug) || !group.has(keep)) throw new Error(`big/retired.json: ${group.has(slug) ? keep : slug} is not a sprite of the library`);
+    if (RETIRED.copies[keep]) throw new Error(`big/retired.json: ${slug} stays as ${keep}, which is retired itself`);
+    if (group.get(slug) !== group.get(keep)) throw new Error(`big/retired.json: ${slug} and ${keep} are not of the same group`);
+  }
+  for (const slug of Object.keys(RETIRED.noSide)) if (!group.has(slug)) throw new Error(`big/retired.json: ${slug} is not a sprite of the library`);
+  for (const cat of index.categories)
+    for (const it of cat.items) {
+      if (RETIRED.copies[it.slug]) it.gone = 1;
+      else delete it.gone;
+    }
+}
 for (const f of fs.readdirSync(PX)) if (/\.(side|used|back|down)\.png$/.test(f)) fs.unlinkSync(path.join(PX, f)); // the views are drawn again below
 let nViews = 0,
   nDrawn = 0,
@@ -397,6 +425,7 @@ for (const cat of index.categories)
       delete it.b;
       delete it.bu;
       for (const [key, c] of Object.entries(paintViews(it.slug, d, base, cat.group, `${it.t || ''} ${it.name}`))) {
+        if (key === 'side' && RETIRED.noSide[it.slug]) continue; // a wrong side picture: turned, it shows its front
         save(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), c);
         nViews++;
         /* a back is as large as its front unless it was drawn by hand: only then is its size written down */

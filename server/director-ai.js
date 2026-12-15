@@ -143,7 +143,9 @@ let library = null;
 function spriteFor(words) {
   library ||= spriteIndex()
     .filter((c) => c.group !== 'tile' && !c.legacy)
-    .flatMap((c) => c.items.map((i) => ({ slug: i.slug, words: new Set(`${i.slug.replace(/-/g, ' ')} ${i.name}`.split(/\s+/)) })));
+    .flatMap((c) =>
+      c.items.filter((i) => !i.gone).map((i) => ({ slug: i.slug, words: new Set(`${i.slug.replace(/-/g, ' ')} ${i.name}`.split(/\s+/)) })),
+    );
   const want = words
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, ' ')

@@ -177,28 +177,28 @@ nothing else on them.
 - [x] `ord-animals-1` (1)
 - [x] `ord-animals-2` (1)
 - [x] `ord-appliances-1` (1)
-- [ ] `ord-appliances-2` (1)
-- [ ] `home-1` (1)
-- [ ] `home-2` (1)
-- [ ] `ord-commodities-1` (1)
-- [ ] `ord-commodities-2` (1)
-- [ ] `ord-decorations-1` (1)
-- [ ] `ord-decorations-2` (1)
-- [ ] `ord-machines-1` (1)
-- [ ] `occult-1` (1)
-- [ ] `oldtech-1` (1)
-- [ ] `nature-1` (1)
-- [ ] `household-1` (1)
-- [ ] `furniture-1` (1)
-- [ ] `eerie-1` (1)
-- [ ] `madscience-1` (1)
-- [ ] `attic-1` (1)
-- [ ] `props-1` (1)
-- [ ] `ord-furniture-1` (1)
-- [ ] `yard-1` (1)
-- [ ] `arms-1` (1)
-- [ ] `meals-1` (1)
-- [ ] `meals-2` (1)
+- [x] `ord-appliances-2` (1)
+- [x] `home-1` (1)
+- [x] `home-2` (1)
+- [x] `ord-commodities-1` (1)
+- [x] `ord-commodities-2` (1)
+- [x] `ord-decorations-1` (1)
+- [x] `ord-decorations-2` (1)
+- [x] `ord-machines-1` (1)
+- [x] `occult-1` (1)
+- [x] `oldtech-1` (1)
+- [x] `nature-1` (1)
+- [x] `household-1` (1)
+- [x] `furniture-1` (1)
+- [x] `eerie-1` (1)
+- [x] `madscience-1` (1)
+- [x] `attic-1` (1)
+- [x] `props-1` (1)
+- [x] `ord-furniture-1` (1)
+- [x] `yard-1` (1)
+- [x] `arms-1` (1)
+- [x] `meals-1` (1)
+- [x] `meals-2` (1)
 - [ ] `meals-3` (1)
 - [ ] `play-1` (1)
 - [ ] `play-2` (1)
@@ -219,12 +219,12 @@ nothing else on them.
 - [ ] `outdoors-1` (1)
 - [x] `graveyard-1` (1) — all of it has a sharp picture
 - [x] `env-school-1` (1) — all of it has a sharp picture
-- [ ] `env-victorian-1` (1)
-- [ ] `env-toilet-1` (1)
-- [ ] `env-basement-1` (1)
-- [ ] `env-apothecary-1` (1)
-- [ ] `env-oldtime-1` (1)
-- [ ] `env-twenties-1` (1)
+- [x] `env-victorian-1` (1)
+- [x] `env-toilet-1` (1)
+- [x] `env-basement-1` (1)
+- [x] `env-apothecary-1` (1)
+- [x] `env-oldtime-1` (1)
+- [x] `env-twenties-1` (1)
 
 After these: the 447 things of 13–16 doll pixels (not listed yet: `it.w <= 16 || it.h <= 16` without `res`).
 
@@ -272,3 +272,19 @@ thing's missing pictures dimmed, standing in with the nearest it has, so they ar
 - [ ] The people and creatures without a side picture (by category in the list)
 - [ ] The people of Heroes, Townsfolk, Modern people and the Adventure cast without a roused picture
 - [ ] The props without a side picture
+
+## 11. Side pictures that only repeat the front (273 things)
+
+A scan of every side picture (December) found 273 things whose side picture is the same as the front, the front
+mirrored, or nearly so: `docs/SIDES-COPIED.md`, by the file that draws each one today (a finer drawing in
+`tools/big/hi/` takes the place of the old one; grep the slug under `tools/big/` to be sure). For a thing that
+looks the same from every side (a vase, a round table, a lamp, a bucket) the copy is right: tick it as it is. For
+anything else, draw the side afresh in its `views.side` (and `sideUsed` where it has one), turned the way the house
+style turns things — a bed from its head end, a tub from above, a sofa in profile, a cupboard as a narrow upright
+— at the same `res` as its front. Tick each line when it is done, then `node tools/make-big.js`, `npm test`, and
+commit the drawing file, `public/px/` and the list together.
+
+Things taken out as colour copies (`tools/big/retired.json`) are not on the list and need no drawing. A side picture
+that was wrong and could not simply be the front (`noSide` in the same file) is shown as the front until it is
+drawn; take its line out of `noSide` when it has a right one.
+

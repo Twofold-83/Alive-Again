@@ -51,7 +51,9 @@ export async function loadPixel() {
         if (it.v && it.v.side) SPRITE_WIDTH.set(it.asset + '|side', it.v.side[0]); // turned, it takes up another width of floor
         return it;
       });
-      if (!c.legacy) PIXEL.push({ id: 'px-' + c.id, label: c.label, group: c.group, items }); // old icons are still drawn, not offered
+      /* old icons, and things taken out as colour copies of others (gone: tools/big/retired.json), are still drawn
+       * where a story has them, but no longer offered */
+      if (!c.legacy) PIXEL.push({ id: 'px-' + c.id, label: c.label, group: c.group, items: items.filter((it, n) => !c.items[n].gone) });
     }
   } catch {
     /* the library could not be loaded: pickers stay empty, the stage still draws what it can */
@@ -236,7 +238,9 @@ export function assetLabel(asset, name) {
 export function pixelInfo(asset) {
   if (asset.startsWith('own:')) {
     const o = OWN.get(asset.slice(4));
-    return o ? { kind: o.kind || 'floor', solid: o.kind === 'wall', res: o.res || 1 } : {};
+    if (!o) return {};
+    const kind = o.kind || (o.slug && (PX.get(o.slug) || {}).kind) || 'floor'; // an altered library tile is what it was
+    return { kind, solid: kind === 'wall', res: o.res || 1 };
   }
   return (asset.startsWith('p:') && PX.get(asset.slice(2))) || {};
 }

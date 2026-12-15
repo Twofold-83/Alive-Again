@@ -1,8 +1,9 @@
 /* The room itself: walls and floor in one press, painted by hand, and rooms kept on this device for every story. */
 import { h, add } from '../../../core/dom.js';
 import { catsWithOwn, pixelInfo } from '../../../core/catalog.js';
-import { kept, enterRoom } from '../../../core/kept.js';
+import { kept } from '../../../core/kept.js';
 import { tileUrl } from '../../../core/picture.js';
+import { inStory } from '../../../build/spriteed.js';
 import { setCell } from '../../../stage/level.js';
 import { LEVEL_W, LEVEL_H, walkable } from '../../../shared/scene-model.js';
 import { ROOM_THEMES, ROOM_SHAPES, buildRoom, themeOf, roomArea } from '../../../shared/rooms.js';
@@ -29,7 +30,7 @@ export function screenRoom(kit) {
       hero.y = a.y0 + (a.y1 - a.y0) * 0.92;
     }
   });
-  const loadPreset = edit((r) => enterRoom(d, r));
+  const loadPreset = (r) => kit.c.putRoom(r);
   const rooms = kept.rooms.all();
   add(
     p,
@@ -58,6 +59,7 @@ export function screenRoom(kit) {
             'select',
             {
               class: 'grow',
+              id: 'roomPresets',
               onchange: (e) => {
                 const r = rooms.find((x) => x.id === e.target.value);
                 e.target.value = '';
@@ -74,7 +76,11 @@ export function screenRoom(kit) {
 
 /* ================= paint walls and floor by hand, on the stage ================= */
 /** The brush, kept for the whole session: { tool: brush | erase | pick, size, cat, asset }. */
+/* asset: the tile painted with; from: the tile chosen in the list, when that is one of my own drawings (asset is then its
+   copy sent into the story, 'c:<id>', so the other player sees it too); kind: 'wall' or 'floor', kept from the list */
 const brush = () => (G.keep.paint ||= { tool: 'brush', size: 1, cat: '', asset: '' });
+/** Wall or floor: as chosen in the list, else as the library says. */
+const brushKind = (P) => P.kind || pixelInfo(P.asset).kind;
 
 /** Paint (or rub out) the tiles under a point of the stage with what is chosen on the Paint screen. */
 export function paintAt(scene, x, y) {
@@ -86,10 +92,16 @@ export function paintAt(scene, x, y) {
     /* pick a tile: the one under the pointer becomes the brush */
     const t = scene.level && scene.level.pal[parseInt(scene.level.cells[cy * LEVEL_W + cx], 36) - 1];
     if (!t) return false;
-    Object.assign(P, { asset: t.a, tool: 'brush', cat: (catsWithOwn('tile').find((c) => c.items.some((i) => i.asset === t.a)) || {}).id || P.cat });
+    Object.assign(P, {
+      asset: t.a,
+      from: '',
+      kind: t.k === 'w' ? 'wall' : 'floor',
+      tool: 'brush',
+      cat: (catsWithOwn('tile').find((c) => c.items.some((i) => i.asset === t.a)) || {}).id || P.cat,
+    });
     return 'picked';
   }
-  const k = P.tool === 'erase' ? '' : pixelInfo(P.asset).kind === 'wall' ? 'w' : 'f';
+  const k = P.tool === 'erase' ? '' : brushKind(P) === 'wall' ? 'w' : 'f';
   let any = false;
   for (let j = 0; j < P.size; j++)
     for (let i = 0; i < P.size; i++) {
@@ -106,11 +118,17 @@ export function screenPaint(kit) {
   const { p, d, head, doneBtn, edit, view, seg, chipRow, label } = kit;
   const cats = catsWithOwn('tile');
   const rooms = kept.rooms.all();
-  const loadPreset = edit((r) => enterRoom(d, r));
+  const loadPreset = (r) => kit.c.putRoom(r);
   const P = brush(),
     cat = cats.find((x) => x.id === P.cat) || cats[cats.length - 1] || { id: '', label: '', items: [] };
   head('Paint walls and floor', 'Pick a tile, then drag on the stage. The hero walks on floor tiles; wall tiles block the way.');
   const count = (k) => (d.level ? [...d.level.cells].filter((ch) => (d.level.pal[parseInt(ch, 36) - 1] || {}).k === k).length : 0);
+  /* choosing a tile: one of my own drawings is sent into the story first (once), as my objects are when put on the stage */
+  const chosen = view((asset, i, kind) => Object.assign(P, { asset, from: asset === i.asset ? '' : i.asset, kind, tool: 'brush' }));
+  const choose = async (i, kind) => {
+    const asset = await inStory(i.asset);
+    if (asset) chosen(asset, i, kind);
+  };
   const tiles = (kind, title) => {
     const items = cat.items.filter((i) => (i.kind === 'wall' ? 'wall' : 'floor') === kind);
     return (
@@ -122,11 +140,7 @@ export function screenPaint(kit) {
           items.map((i) =>
             h(
               'button',
-              {
-                title: i.title || i.name,
-                class: P.asset === i.asset ? 'on' : '',
-                onclick: view(() => Object.assign(P, { asset: i.asset, tool: 'brush' })),
-              },
+              { title: i.title || i.name, class: P.asset === i.asset || (P.from && P.from === i.asset) ? 'on' : '', onclick: () => choose(i, kind) },
               h('img', { src: tileUrl(i.asset), alt: '', loading: 'lazy', decoding: 'async' }),
             ),
           ),
@@ -173,7 +187,7 @@ export function screenPaint(kit) {
           disabled: !P.asset,
           title: 'Cover the whole stage with the chosen tile',
           onclick: edit(() => {
-            const k = pixelInfo(P.asset).kind === 'wall' ? 'w' : 'f';
+            const k = brushKind(P) === 'wall' ? 'w' : 'f';
             for (let i = 0; i < LEVEL_W * LEVEL_H; i++) setCell(d, i, P.asset, k);
             d.backdrop = 'b:black';
           }),
@@ -191,6 +205,7 @@ export function screenPaint(kit) {
           'select',
           {
             class: 'grow',
+            id: 'paintPresets',
             onchange: (e) => {
               const r = rooms.find((x) => x.id === e.target.value);
               e.target.value = '';

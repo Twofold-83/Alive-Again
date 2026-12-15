@@ -21,6 +21,7 @@ let live = 0;
 for (const c of index.categories) {
   if (c.legacy) continue;
   for (const i of c.items) {
+    if (i.gone) continue; // taken out of the library (tools/big/retired.json)
     live++;
     const ty = typeOf({ slug: i.slug, title: i.t, name: i.name, group: c.group, kind: i.kind, cat: c.id });
     assert(ids.has(ty), `${i.slug}: a type that exists (${ty})`);

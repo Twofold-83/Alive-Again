@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const index = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'px', 'index.json'), 'utf8'));
+const { noSide } = JSON.parse(fs.readFileSync(path.join(__dirname, 'big', 'retired.json'), 'utf8')); // its front is its side
 const WANT = ['side', 'used', 'sideUsed'];
 const NAME = { side: 'side', used: 'used / roused', sideUsed: 'used from the side' };
 const arg = process.argv[2] || '';
@@ -19,8 +20,9 @@ for (const c of index.categories) {
   if (c.legacy || c.group === 'tile' || c.group === 'fx') continue;
   const rows = [];
   for (const it of c.items) {
+    if (it.gone) continue; // taken out of the library (tools/big/retired.json)
     const v = it.v || {},
-      lack = WANT.filter((k) => !v[k]);
+      lack = WANT.filter((k) => !v[k] && !(k === 'side' && noSide[it.slug]));
     if (!lack.length) continue;
     rows.push([it.slug, it.t || it.name, lack]);
     pictures += lack.length;
