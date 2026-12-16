@@ -1014,13 +1014,20 @@ module.exports = (kit) => {
       c.set(f.L, f.E + 1, WHITE);
       c.set(f.R, f.E + 1, WHITE);
     },
+    /* long pointed ears that stand out from the hair, up and out */
     elfears(c, f, col) {
-      c.set(f.L - 1, f.E, col);
-      c.set(f.L - 1, f.E - 1, col);
-      c.set(f.L - 2, f.E - 2, col);
-      c.set(f.R + 1, f.E, dark(col));
-      c.set(f.R + 1, f.E - 1, dark(col));
-      c.set(f.R + 2, f.E - 2, dark(col));
+      for (const [dx, dy] of [
+        [1, 1],
+        [1, 0],
+        [2, 0],
+        [2, -1],
+        [3, -2],
+        [3, -3],
+      ]) {
+        c.set(f.L - dx, f.E + dy, col);
+        c.set(f.R + dx, f.E + dy, dark(col));
+      }
+      c.set(f.L - 1, f.E + 1, dark(col));
     },
     rednose(c, f) {
       c.rect(f.M, f.E + 1, f.M + 1, f.E + 2, RED);
@@ -1739,6 +1746,7 @@ module.exports = (kit) => {
       faceL: (W - g.FW) / 2,
       a: g.AW + 2, // the torso columns that show
       b: W - 3 - g.AW,
+      behind: !!behind, // drawing the back
     };
     if (o.back) o.back(s, m);
     const cape = () => {
@@ -2227,6 +2235,206 @@ module.exports = (kit) => {
         s.set(x + 1, y + 1, col2);
         s.set(x + 2, y + 2, col2);
       }
+    },
+    /* an acoustic guitar slung across the body: the round body at the right hip (our left), the neck rising to
+     * the other shoulder. Seen from behind (m.behind), only the strap across the back and the head of the guitar
+     * over the shoulder show. */
+    guitar(s, m) {
+      const W0 = hex('#b07a40'),
+        RIM = hex('#5e3a1e'),
+        NECK = hex('#4a3020'),
+        PEG = hex('#c9c2b0'),
+        x = m.a - 3,
+        y = m.HY - 6;
+      if (m.behind) {
+        /* (the back is drawn the way round of the front and turned over by make-big.js) */
+        s.line(m.a - 1, m.HY - 1, m.b + 2, m.armY, hex('#3a2a20')); // the strap, over the left shoulder
+        s.rect(m.b + 3, m.armY - 2, m.b + 4, m.armY - 1, RIM); // the head, over that shoulder
+        s.set(m.b + 4, m.armY - 2, PEG);
+        return;
+      }
+      s.oval(x, y + 3, x + 6, y + 8, RIM); // the lower bout
+      s.oval(x + 3, y + 1, x + 7, y + 5, RIM); // the upper bout
+      s.oval(x + 1, y + 4, x + 5, y + 7, W0);
+      s.oval(x + 4, y + 2, x + 6, y + 4, W0);
+      s.set(x + 1, y + 5, lite(W0));
+      s.set(x + 2, y + 4, lite(W0));
+      s.set(x + 4, y + 2, lite(W0));
+      s.set(x + 4, y + 4, hex('#21170f')); // the sound hole
+      s.set(x + 3, y + 5, hex('#21170f'));
+      s.row(y + 6, x + 1, x + 2, RIM); // the bridge
+      s.line(x + 6, y + 2, m.b + 2, m.armY, NECK); // the neck, two pixels thick
+      s.line(x + 7, y + 2, m.b + 3, m.armY, dark(NECK));
+      s.rect(m.b + 3, m.armY - 2, m.b + 4, m.armY - 1, RIM); // the head
+      s.set(m.b + 4, m.armY - 2, PEG);
+    },
+    /* a picture from rows of letters, each letter a colour of pal ('.' or a space: nothing), its top left at x, y */
+    pix(s, x, y, rows, pal) {
+      rows.forEach((r, j) => [...r].forEach((ch, i) => pal[ch] && s.set(x + i, y + j, pal[ch])));
+    },
+    /* a wolf's head in place of a person's (with o.head 'none'): tall ears, a long muzzle with a black nose, amber
+     * eyes under a heavy brow, a fang at each corner of the mouth; seen from behind, fur and the backs of the ears */
+    wolfHead(s, m, col) {
+      const pal = {
+        f: col,
+        l: lite(col),
+        d: dark(col),
+        i: dark(dark(col)),
+        m: hex('#9a8a72'),
+        n: hex('#17131a'),
+        y: hex('#c8962e'),
+        w: hex('#d8d2c0'),
+      };
+      const front = [
+        '.f........f.',
+        '.ff......ff.',
+        '.fif.ff.fif.',
+        '.fiffffffif.',
+        'fffddffddfff',
+        'fffyffffyfff',
+        'lfffmmmmfffl',
+        'lffmmnnmmffl',
+        '.ffmmmmmmff.',
+        '.ffmwddwmff.',
+        '..ffmmmmff..',
+        '...ffffff...',
+      ];
+      const back = [
+        '.f........f.',
+        '.ff......ff.',
+        '.fff.ff.fff.',
+        '.ffffffffff.',
+        'ffffffffffff',
+        'fffffdffffff',
+        'lfffffffdffl',
+        'lffdffffffll',
+        '.ffffffdfff.',
+        '.fffdfffffl.',
+        '..ffffffff..',
+        '...ffffff...',
+      ];
+      I.pix(s, m.faceL - 2, 0, m.behind ? back : front, pal);
+    },
+    /* claws at the ends of the hands */
+    claws(s, m, col = hex('#d8d2c0')) {
+      const y = m.HY + 2;
+      for (const x of [1, 3, m.W - 4, m.W - 2]) s.set(x, y, col);
+    },
+    /* two long rabbit ears standing up out of a hood, the right one bent over at the tip */
+    bunnyEars(s, m, col) {
+      const pink = m.behind ? col : hex('#b88a86');
+      I.pix(
+        s,
+        m.faceL,
+        -7,
+        [
+          '.ww.......',
+          '.wpw......',
+          '.wpw......',
+          '.wpw...ww.',
+          '.wpw..wwpd',
+          '.wpd.wpwd.',
+          '.wpd.wpd..',
+          '.wwd.wwd..',
+          '..w...w...',
+        ],
+        { w: col, p: pink, d: dark(col) },
+      );
+    },
+    /* a wicker basket of painted eggs, hanging from the left hand */
+    basket(s, m) {
+      const x = m.LX,
+        y = m.HY + 1;
+      I.pix(
+        s,
+        x,
+        y,
+        ['h...h', 'bcepb', 'WwWwW', 'wWwWw', '.www.'],
+        { h: hex('#6e5430'), b: hex('#8fa6bb'), c: hex('#d9cfb4'), e: hex('#a8697a'), p: hex('#9aa86e'), W: hex('#8a6a3a'), w: hex('#6e5430') },
+      );
+    },
+    /* three balls in the air, in an arc from hand to hand over the head */
+    juggle(s, m) {
+      I.ball(s, -2, 9, CLOTH.wine, 3);
+      I.ball(s, m.cx - 1, -4, CLOTH.mustard, 3);
+      I.ball(s, m.W - 1, 5, CLOTH.teal, 3);
+    },
+    /* a fish's tail in place of legs (with o.legs 'none', drawn under the body): scaled, tapering, a little to one
+     * side, the two lobes of the fin spread on the floor */
+    fishTail(s, m) {
+      const T = hex('#3f6f63'),
+        TL = hex('#5d8e7e'),
+        TD = hex('#2b4d45'),
+        FIN = hex('#6e9e94'),
+        y0 = m.legY - 2,
+        a = m.a - 1,
+        b = m.b + 1;
+      const rows = [
+        [0, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+        [1, 0],
+        [1, -1],
+        [2, -1],
+        [2, -1],
+        [3, -1],
+        [3, -1],
+        [4, -1],
+        [4, -1],
+      ];
+      rows.forEach(([da, db], j) => {
+        const y = y0 + j;
+        for (let x = a + da; x <= b + db; x++) s.set(x, y, x === a + da ? TL : x === b + db ? TD : (x + 2 * y) % 4 === 0 ? TD : T);
+      });
+      const fy = y0 + rows.length;
+      s.row(fy, a + 2, b + 1, FIN);
+      s.row(fy + 1, a - 1, a + 3, FIN);
+      s.row(fy + 1, b - 1, b + 3, FIN);
+      s.set(a + 4, fy, TD);
+      s.set(a + 1, fy + 1, TD);
+      s.set(b + 1, fy + 1, TD);
+    },
+    /* a tail of smoke in place of legs, puffs curling down and to the side into the spout of a brass oil lamp on
+     * the floor */
+    smokeTail(s, m) {
+      const S = hex('#7f8597'),
+        SL = hex('#a7acbb'),
+        SD = hex('#5d6375'),
+        BR = hex('#a8863c'),
+        y0 = m.legY - 2,
+        x0 = m.a - 1;
+      /* puffs from the bottom up, each over the one below: [centre x, centre y, half width, half height] */
+      const puffs = [
+        [x0 + 7.5, y0 + 8.5, 1.2, 1],
+        [x0 + 6.5, y0 + 7, 1.8, 1.3],
+        [x0 + 5, y0 + 5.5, 2.4, 1.5],
+        [x0 + 3.5, y0 + 4, 3, 1.6],
+        [x0 + 2.5, y0 + 2.2, 3.4, 1.8],
+        [x0 + 3.5, y0 + 0.5, 4, 1.8],
+      ];
+      for (const [cx, cy, rx, ry] of puffs)
+        for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+          for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+            const dx = (x - cx) / (rx + 0.5),
+              dy = (y - cy) / (ry + 0.5);
+            if (dx * dx + dy * dy > 1) continue;
+            s.set(x, y, dx + dy < -0.45 ? SL : dx + dy > 0.55 ? SD : S);
+          }
+      for (const [x, y] of [
+        [x0 - 1, y0 + 6],
+        [x0 + 9, y0 + 3],
+        [x0 + 10, y0 + 2],
+      ])
+        s.set(x, y, SL); // stray wisps
+      /* the lamp: the spout rises to the bottom of the smoke; a lid and its knob; a curled handle */
+      I.pix(
+        s,
+        x0 + 1,
+        y0 + 9,
+        ['.......s.', '...k...s.', '..lll.s..', 'hbBbbbbb.', 'h.bbbbbd.'],
+        { k: lite(BR), l: BR, b: BR, B: lite(lite(BR)), d: dark(BR), s: dark(BR), h: dark(BR) },
+      );
     },
     camera(s, x, y) {
       s.rect(x, y, x + 3, y + 2, hex('#33323a'));

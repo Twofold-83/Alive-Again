@@ -155,14 +155,61 @@ module.exports = (kit, H) => {
         } else if (p.shower === 'glass') {
           for (const [x0, x1] of isSide ? [[3, W - 2]] : [[1, W - 2]]) {
             c.frame(x0, 2, x1, fy - 3, frame.c);
-            for (let y = 3; y < fy - 3; y++) for (let x = x0 + 1; x < x1; x++) if ((x + y) % 2 === 0) c.set(x, y, blend(c.get(x, y) || tile.c, GLASSL, 0.35));
-            c.line(x0 + 2, 10, x0 + 5, 7, GLASSL);
-            if (u) for (let y = 4; y < fy - 4; y++) for (let x = x0 + 1; x < x1; x++) if ((x * 5 + y * 3) % 4 === 0) c.set(x, y, hex('#c8d0d0'));
+            frost(c, x0 + 1, 3, x1 - 1, fy - 4, u, S);
           }
         }
       }
       if (p.x) p.x(c, p, isSide ? 's' : 'f', u, { fy });
     };
+    /** Frosted glass: a pale even tint over the tiles behind it and a few slanting streaks of light; steamed up
+     *  (used), whiter, with drops running down it. Tinted pixel by pixel at the finer grain, so no pattern shows. */
+    function frost(c, x0, y0, x1, y1, u, S) {
+      const R = c.hi ? c.R : 1,
+        get = c.hi ? (x, y) => c.pget(x, y) : (x, y) => c.get(x, y),
+        set = c.hi ? (x, y, v) => c.pset(x, y, v) : (x, y, v) => c.set(x, y, v),
+        ice = hex(u ? '#dce6e8' : '#bcd0d4'),
+        X0 = x0 * R,
+        Y0 = y0 * R,
+        X1 = (x1 + 1) * R - 1,
+        Y1 = (y1 + 1) * R - 1;
+      /* what stands behind frosted glass shows only as soft shapes (a box blur) under a pale even tint */
+      const gw = X1 - X0 + 1,
+        gh = Y1 - Y0 + 1,
+        rad = 2 * R,
+        src = [];
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) src.push(get(x, y) || ice);
+      for (let y = 0; y < gh; y++)
+        for (let x = 0; x < gw; x++) {
+          const sum = [0, 0, 0];
+          let n = 0;
+          for (let j = Math.max(0, y - rad); j <= Math.min(gh - 1, y + rad); j++)
+            for (let i = Math.max(0, x - rad); i <= Math.min(gw - 1, x + rad); i++) {
+              const v = src[j * gw + i];
+              sum[0] += v[0];
+              sum[1] += v[1];
+              sum[2] += v[2];
+              n++;
+            }
+          set(X0 + x, Y0 + y, blend(sum.map((v) => v / n), ice, u ? 0.75 : 0.6));
+        }
+      const shine = hex('#f2f8f8');
+      for (const [fx, fy0, len] of [
+        [0.15, 0.3, 0.35],
+        [0.4, 0.22, 0.2],
+        [0.5, 0.7, 0.3],
+      ]) {
+        const sx = X0 + Math.round(fx * (X1 - X0)),
+          sy = Y0 + Math.round(fy0 * (Y1 - Y0)),
+          n = Math.round(len * (X1 - X0));
+        for (let i = 0; i < n; i++) if (sx + i <= X1 && sy - i >= Y0) set(sx + i, sy - i, blend(get(sx + i, sy - i), shine, 0.55));
+      }
+      if (u)
+        for (let k = 0; k < 4; k++) {
+          const px = X0 + 1 + (((k * 7 + S) % 11) * (X1 - X0 - 2)) / 11,
+            py0 = Y0 + Math.round((Y1 - Y0) * (0.25 + (k % 3) * 0.17));
+          for (let py = py0; py < Math.min(Y1, py0 + Math.round((Y1 - Y0) * 0.22)); py++) set(Math.round(px), py, blend(get(Math.round(px), py), hex('#8aa8b0'), 0.5));
+        }
+    }
     function run(c, x0, x1, y0, y1) {
       for (let x = x0; x <= x1; x += 2) for (let y = y0 + (x % 4 === 0 ? 1 : 0); y <= y1; y += 3) c.set(x, y, hex('#9ec0cc'));
     }

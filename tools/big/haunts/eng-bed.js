@@ -6,6 +6,8 @@
  *   frame      'panel' | 'iron' | 'brass' | 'log' | 'tufted' | 'plain' | 'cot' | 'bunk' | 'four' | 'box' | 'water' | 'none'
  *   wood       the frame;  metal: rails and posts;  blanket, sheet, pillow: the bedding;  mattress: its cover
  *   hb, fb     headboard and footboard heights;  double: a wide bed;  legs: a style of H.legs
+ *   curtain    a four-poster's curtains;  canopy: 'sail' slings a sail under its tester instead of a curtain behind,
+ *              ties it with rope and hangs a ship's lantern from it
  *   used       'unmade' | 'slashed' | 'shape' (somebody under the blanket) | 'blood' | 'stripped' | 'burnt' | 'wet'
  */
 module.exports = (kit, H) => {
@@ -108,11 +110,12 @@ module.exports = (kit, H) => {
       if (p.x) p.x(c, p, 'f', used, { lower, upper, fy });
       return;
     }
-    const lh = p.frame === 'none' || p.frame === 'water' ? 0 : p.lh || 3,
+    const four = p.frame === 'four',
+      lh = p.frame === 'none' || p.frame === 'water' ? 0 : p.lh || (four ? 10 : 3),
       rail = fy - lh,
       top = rail - (p.frame === 'none' ? 6 : 4);
-    /* legs and frame rail */
-    if (lh) legs(c, [3, W - 5], rail + 1, fy, p.legs || (p.frame === 'iron' || p.frame === 'brass' ? 'iron' : 'block'), p.frame === 'iron' || p.frame === 'brass' ? p.metal : p.wood, 2);
+    /* legs and frame rail (a four-poster stands on its posts) */
+    if (lh && !four) legs(c, [3, W - 5], rail + 1, fy, p.legs || (p.frame === 'iron' || p.frame === 'brass' ? 'iron' : 'block'), p.frame === 'iron' || p.frame === 'brass' ? p.metal : p.wood, 2);
     if (p.frame === 'box' || p.frame === 'water' || p.frame === 'none') {
       if (p.frame !== 'none') {
         slab(c, 1, top + 2, W - 2, fy, p.wood, S);
@@ -126,6 +129,17 @@ module.exports = (kit, H) => {
       c.row(top - 1, 2, W - 3, L(mt));
       bedding(c, p, 3, W - 4, top - 2, used, false);
     } else {
+      const cur = four ? asMat(p.curtain || H.M('#5a2436', 'velour')) : null,
+        sail = four && p.canopy === 'sail';
+      if (four) {
+        /* the curtain hung behind the bed, in its shadow (a sail bed is open behind), and the skirt down to the floor */
+        if (!sail) {
+          fill(c, 3, 3, W - 4, rail - 1, { ...cur, c: D(cur.c), a: D(cur.a), b: D(cur.b) }, S + 2);
+          for (let x = 5; x < W - 4; x += 3) c.col(x, 7, rail - 1, D(D(cur.c)));
+        }
+        fill(c, 3, rail + 1, W - 4, fy - 1, cur, S + 8);
+        for (let x = 4; x < W - 4; x += 3) c.col(x, rail + 2, fy - 1, D(cur.c));
+      }
       c.rect(2, rail - 1, W - 3, rail, p.frame === 'iron' || p.frame === 'brass' ? m : k);
       c.row(rail - 1, 2, W - 3, L(p.frame === 'iron' || p.frame === 'brass' ? m : k));
       fill(c, 3, top, W - 4, rail - 2, p.mattress, S + 1);
@@ -134,21 +148,50 @@ module.exports = (kit, H) => {
       /* head and foot */
       const hbT = Math.max(1, fy - p.hb),
         fbT = Math.max(1, fy - p.fb);
-      if (p.frame === 'four') {
+      if (four) {
+        endSide(c, { ...p, frame: 'panel' }, 1, 3, top - 9, rail, S + 5); // a panelled headboard
         for (const x of [1, W - 3]) {
-          c.rect(x, 1, x + 1, fy, k);
+          c.rect(x, 1, x + 1, fy, k); // the posts
           c.col(x, 1, fy, L(k));
         }
-        c.rect(1, 1, W - 2, 2, k);
+        c.rect(1, 1, W - 2, 2, k); // the tester
         c.row(1, 1, W - 2, L(k));
-        const cur = asMat(p.curtain || H.M('#5a2436', 'velour'));
-        fill(c, 3, 3, 7, fy - 6, cur, S + 3);
-        for (let x = 4; x < 8; x += 2) c.col(x, 4, fy - 6, D(cur.c));
-        if (!used) {
-          fill(c, W - 8, 3, W - 4, fy - 6, cur, S + 4);
-          for (let x = W - 7; x < W - 3; x += 2) c.col(x, 4, fy - 6, D(cur.c));
+        if (sail) {
+          /* a sail slung under it, sagging between the posts, its reef points in rope, and a ship's lantern hung from
+             the middle on a chain */
+          const sag = (x) => 4 + Math.round(Math.sin(((x - 3) / (W - 7)) * Math.PI) * 5);
+          for (let x = 3; x <= W - 4; x++) {
+            fill(c, x, 3, x, sag(x), cur, S + 7);
+            c.set(x, sag(x), D(cur.c));
+          }
+          c.row(3, 3, W - 4, L(cur.c));
+          for (let x = 6; x < W - 5; x += 5) c.set(x, 3, hex('#a8904e'));
+          const lx = W >> 1,
+            ly = sag(lx) + 1,
+            brass = hex('#9a7a34');
+          c.col(lx, ly, ly + 1, hex('#4a4a50'));
+          c.row(ly + 2, lx - 1, lx + 1, brass);
+          c.rect(lx - 1, ly + 3, lx + 1, ly + 5, hex('#8aa898'));
+          c.col(lx - 1, ly + 3, ly + 5, brass);
+          c.col(lx + 1, ly + 3, ly + 5, D(brass));
+          c.row(ly + 6, lx - 1, lx + 1, brass);
+        } else {
+          fill(c, 3, 3, W - 4, 5, cur, S + 7); // its valance, scalloped
+          c.row(3, 3, W - 4, L(cur.c));
+          for (let x = 3; x <= W - 4; x++) if ((x - 3) % 4 === 1 || (x - 3) % 4 === 2) c.set(x, 6, D(cur.c));
         }
-        endSide(c, { ...p, frame: 'panel' }, 1, 3, fy - p.hb + 20 > 3 ? hbT + 14 : hbT, fy, S + 5);
+        /* the curtains, tied back to the posts (used: one let down loose, or drawn aside) */
+        const tie = Math.max(9, top - 6);
+        for (const [x0, gone] of [
+          [3, false],
+          [W - 6, used],
+        ]) {
+          if (gone) continue;
+          fill(c, x0, 6, x0 + 2, top + 1, cur, S + 3 + x0);
+          c.col(x0 + 1, 7, top + 1, D(cur.c));
+          c.row(tie, x0, x0 + 2, hex(sail ? '#a8904e' : '#b8963a')); // the tie, gold cord or rope
+          c.set(x0 === 3 ? x0 + 2 : x0, tie + 1, null);
+        }
       } else {
         endSide(c, p, 1, 3, hbT, fy, S + 5);
         endSide(c, p, W - 4, W - 2, fbT, fy, S + 6);
@@ -261,8 +304,19 @@ module.exports = (kit, H) => {
         for (const x of [1, W - 3]) c.rect(x, 1, x + 1, fy, k);
         c.rect(1, 1, W - 2, 2, k);
         const cur = asMat(p.curtain || H.M('#5a2436', 'velour'));
-        fill(c, 3, 3, W - 4, hbH, cur, S + 2);
-        for (let x = 4; x < W - 3; x += 2) c.col(x, 4, hbH, D(cur.c));
+        if (p.canopy === 'sail') {
+          /* open behind: the headboard, and the sail slung in front of its top */
+          slab(c, 3, 3, W - 4, hbH, p.wood, S + 5);
+          for (let y = 9; y < hbH; y += 4) c.row(y, 4, W - 5, D(k));
+          for (let x = 3; x <= W - 4; x++) {
+            const yb = 3 + Math.round(Math.sin(((x - 3) / Math.max(1, W - 7)) * Math.PI) * 3);
+            fill(c, x, 3, x, yb, cur, S + 2);
+            c.set(x, yb, D(cur.c));
+          }
+        } else {
+          fill(c, 3, 3, W - 4, hbH, cur, S + 2);
+          for (let x = 4; x < W - 3; x += 2) c.col(x, 4, hbH, D(cur.c));
+        }
         if (!used) {
           fill(c, 3, hbH, 6, fy - 6, cur, S + 3);
           fill(c, W - 7, hbH, W - 4, fy - 6, cur, S + 4);

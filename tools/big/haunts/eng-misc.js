@@ -101,6 +101,12 @@ module.exports = (kit, H) => {
     return { w: p.w, h: p.h, sw: p.rack === 'pole' ? p.sw : 7, sh: p.h, top: room, f: (c, u) => view(c, u, p.w, false), s: (c, u) => view(c, u, p.rack === 'pole' ? p.sw : 7, true), solid: p.rack === 'pole' || p.rack === 'pipe' };
   }
 
+  const FAN = {
+    paddles: ['#c8a46a', '#8a5a3a', '#a8423a'],
+    bats: ['#c8a46a', '#5a3a26', '#2e2e34'],
+    prods: ['#2e2e34', '#b8902a', '#3a4a5a'],
+    handles: ['#d0b07a', '#b8925a', '#c8a46a'],
+  };
   function umbrellastand(p0) {
     const p = { w: 10, h: 20, sw: 10, stand: 'crock', holds: 'umbrellas', used: 'out', ...p0 };
     const B = asMat(p.body || H.M('#6a5a48'));
@@ -111,11 +117,45 @@ module.exports = (kit, H) => {
       /* what stands in it, sticking out of the top */
       const what = p.holds,
         r = rnd(S);
-      const items = u && p.used === 'out' ? 2 : 3;
+      const items = u && p.used === 'out' ? 2 : 3,
+        fan = what === 'paddles' || what === 'bats' || what === 'prods' || what === 'handles';
       for (let i = 0; i < items; i++) {
         const x = 2 + i * Math.max(2, Math.floor((W - 4) / items)) + 1,
           ht = 5 + Math.floor(r() * 5);
-        const col = what === 'umbrellas' ? COATS[(S + i) % COATS.length] : what === 'paddles' ? hex('#a8854e') : what === 'rods' ? hex('#6a5a3a') : what === 'poles' ? hex('#8b8e98') : what === 'bats' ? hex('#a8854e') : hex('#4a3424');
+        if (fan) {
+          /* paddles blade up, bats barrel up, prods and axe handles tip up, leaning apart in a fan so each one
+             shows, in different woods */
+          const xb = Math.round(2 + ((i + 0.5) * (W - 4)) / items),
+            xt = items > 1 ? Math.round(1 + (i * (W - 4)) / (items - 1)) : xb,
+            yt = top - [6, 9, 7][i] - (ht % 2),
+            k = hex(FAN[what][(S + i) % 3]);
+          c.line(xb, top, xt, yt + 3, k);
+          if (what === 'paddles') {
+            c.rect(xt, yt - 1, xt + 1, yt + 3, k); // the blade
+            c.col(xt, yt - 1, yt + 3, L(k));
+            c.set(xt + 1, yt + 3, D(k));
+          } else if (what === 'bats') {
+            c.rect(xt, yt, xt + 1, yt + 3, k); // the barrel, thick at the top
+            c.row(yt, xt, xt + 1, L(k));
+            c.set(xt + 1, yt + 3, D(k));
+          } else if (what === 'prods') {
+            const tip = hex('#a8acb4'); // a long rod ending in two steel prongs
+            c.col(xt, yt + 1, yt + 3, k);
+            c.row(yt, xt - 1, xt + 1, tip);
+            c.set(xt - 1, yt - 1, tip);
+            c.set(xt + 1, yt - 1, tip);
+          } else {
+            c.col(xt, yt, yt + 3, k); // a bare handle, its end swelling out
+            c.set(xt + (xt < W >> 1 ? -1 : 1), yt, D(k));
+            if (i === 1) {
+              const ir = hex('#5a5c64'); // one still wears its head
+              c.rect(xt - 2, yt, xt + 1, yt + 1, ir);
+              c.row(yt, xt - 2, xt + 1, L(ir));
+            }
+          }
+          continue;
+        }
+        const col = what === 'umbrellas' ? COATS[(S + i) % COATS.length] : what === 'rods' ? hex('#6a5a3a') : what === 'poles' ? hex('#8b8e98') : hex('#4a3424');
         c.col(x, top - ht, top, col);
         if (what === 'umbrellas') {
           c.rect(x - 1, top - ht + 2, x + 1, top, col);
@@ -124,9 +164,7 @@ module.exports = (kit, H) => {
         } else if (what === 'canes') {
           c.set(x + 1, top - ht, col);
           c.set(x + 2, top - ht + 1, col);
-        } else if (what === 'paddles') c.rect(x - 1, top - ht, x + 1, top - ht + 3, col);
-        else if (what === 'rods') c.line(x, top - ht, x + 2, top - ht - 4, col);
-        else if (what === 'bats') c.rect(x, top - ht, x + 1, top - ht + 3, col);
+        } else if (what === 'rods') c.line(x, top - ht, x + 2, top - ht - 4, col);
       }
       /* the stand */
       switch (p.stand) {
@@ -153,7 +191,13 @@ module.exports = (kit, H) => {
             c.row(fy - 3, 1, W - 2, H.col(p.band));
           }
       }
-      if (u && p.used === 'out' && !isSide) {
+      if (u && p.used === 'out' && !isSide && fan) {
+        /* one taken out and left lying on the floor beside it */
+        const k = hex({ paddles: '#a8423a', bats: '#c8a46a', prods: '#b8902a', handles: '#d0b07a' }[what]);
+        c.row(fy, W - 2, W + 4, k);
+        c.rect(W + 4, fy - 1, W + 8, fy, k);
+        c.row(fy - 1, W + 4, W + 8, L(k));
+      } else if (u && p.used === 'out' && !isSide) {
         /* one pulled out and left open beside it, dripping */
         const col = COATS[S % COATS.length];
         c.poly([[W - 2, fy - 4], [W + 4, fy - 10], [W + 8, fy - 3]], col);
@@ -606,13 +650,105 @@ module.exports = (kit, H) => {
     return { w: p.w, h: p.h, sw: p.sw, sh: p.h, top: p.used === 'axe' ? 6 : 0, f: (c, u) => view(c, u, p.w), s: (c, u) => view(c, u, p.sw) };
   }
 
-  /** A wringer washer: a tub on legs with the mangle's rollers over it; used, washing going through. */
+  /** A wringer washer: a tub on legs with the mangle's rollers over it; used, washing going through. style: 'mangle'
+   *  draws a standing box mangle instead (iron side frames, two big rollers, a flywheel with its crank). */
   function wringer(p0) {
     const p = { w: 16, h: 26, sw: 14, used: 'on', ...p0 };
     const B = asMat(p.body || H.M('#c8c4b4')),
       R = hex('#d8d0c0'),
       k = hex('#4a4a55');
+    /** A wheel seen face on: rim, spokes, hub and the knob of its crank; drawn in picture pixels, a light iron rim
+     *  and thin spokes over the dark between them (a gap left open would only fill with outline). */
+    const flywheel = (c, cx, cy, r, turn) => {
+      if (c.hi) {
+        const Q = c.R,
+          X = (cx + 0.5) * Q,
+          Y = (cy + 0.5) * Q,
+          rr = (r + 0.5) * Q,
+          rim = mix(L(k), 1.15),
+          deep = mix(k, 0.45);
+        for (let y = Math.floor(Y - rr); y <= Math.ceil(Y + rr); y++)
+          for (let x = Math.floor(X - rr); x <= Math.ceil(X + rr); x++) {
+            const d = Math.hypot(x + 0.5 - X, y + 0.5 - Y);
+            if (d <= rr) c.pset(x, y, d > rr - Q ? (x + y < X + Y - rr * 0.6 ? L(rim) : d > rr - Q / 2 && x + y > X + Y + rr * 0.6 ? D(rim) : rim) : deep);
+          }
+        for (let a = 0; a < 3; a++) {
+          const t = turn + (a * Math.PI) / 3;
+          for (let sx = -rr + Q; sx <= rr - Q; sx += 0.5) c.pset(Math.floor(X + Math.cos(t) * sx), Math.floor(Y + Math.sin(t) * sx), rim);
+        }
+        for (let j = -1; j <= 0; j++) for (let i = -1; i <= 0; i++) c.pset(Math.floor(X) + i, Math.floor(Y) + j, i + j === -2 ? L(rim) : rim);
+        const hx = Math.floor(X + Math.cos(turn + 0.5) * (rr - Q * 0.7)),
+          hy = Math.floor(Y + Math.sin(turn + 0.5) * (rr - Q * 0.7)),
+          wood = hex('#8a5a36');
+        for (let j = -1; j <= 0; j++) for (let i = -1; i <= 0; i++) c.pset(hx + i, hy + j, i + j === -2 ? L(wood) : wood); // the handle you turn it by
+        return;
+      }
+      for (let y = cy - r; y <= cy + r; y++)
+        for (let x = cx - r; x <= cx + r; x++) {
+          const d = Math.hypot(x - cx, y - cy);
+          if (d <= r + 0.3) c.set(x, y, d > r - 1.2 ? k : null);
+        }
+      for (let a = 0; a < 3; a++) {
+        const t = turn + (a * Math.PI) / 3;
+        c.line(Math.round(cx - Math.cos(t) * (r - 1)), Math.round(cy - Math.sin(t) * (r - 1)), Math.round(cx + Math.cos(t) * (r - 1)), Math.round(cy + Math.sin(t) * (r - 1)), k);
+      }
+      c.set(cx, cy, L(k));
+      const hx = Math.round(cx + Math.cos(turn + 0.5) * r),
+        hy = Math.round(cy + Math.sin(turn + 0.5) * r);
+      c.rect(hx, hy - 1, hx + 1, hy, hex('#6a4a30')); // the handle you turn it by
+    };
+    /** A standing mangle: two iron side frames, a pair of big pale rollers, the screw that presses them, a flywheel
+     *  with its crank, and a board below to take the washing. */
+    const mangle = (c, u, W, isSide) => {
+      const fy = p.h - 2,
+        rt = fy - 17,
+        IRN = B.c,
+        wood = hex('#8a6a4a'),
+        wash = asMat(p.washing || H.M('#cfc8b4', 'hstripe', '#8a6a6a'));
+      if (!isSide) {
+        for (const x of [1, W - 7]) {
+          c.rect(x, rt - 3, x + 1, fy - 1, IRN); // a side frame
+          c.col(x, rt - 3, fy - 1, L(IRN));
+          c.row(fy, x - 1, x + 2, IRN); // its foot
+          c.set(x, rt + 8, D(IRN));
+        }
+        c.row(rt - 4, 1, W - 6, IRN); // the bar across the top
+        c.col((W - 5) >> 1, rt - 7, rt - 5, IRN); // the screw that presses the rollers together
+        c.row(rt - 7, ((W - 5) >> 1) - 2, ((W - 5) >> 1) + 2, IRN);
+        for (const y of [rt - 2, rt + 2]) {
+          c.rect(2, y, W - 8, y + 2, R); // two rollers
+          c.row(y, 2, W - 8, L(R));
+          c.row(y + 2, 2, W - 8, D(R));
+        }
+        c.row(rt + 1, 2, W - 8, D(D(R)));
+        c.rect(1, rt + 7, W - 6, rt + 8, wood); // the board under them
+        c.row(rt + 7, 1, W - 6, L(wood));
+        c.row(fy - 3, 2, W - 8, IRN); // a stretcher, low
+        c.line(W - 6, rt + 1, W - 4, rt + 1, IRN); // the axle out to the wheel
+        flywheel(c, W - 4, rt + 1, 3, u ? 1.2 : 0.2);
+        if (u) {
+          /* a sheet going through: over the top roller and out flat onto the board, wet */
+          fill(c, 3, rt - 6, W - 9, rt - 3, wash, p.seed + 1);
+          fill(c, 2, rt + 5, W - 7, rt + 6, wash, p.seed + 2);
+          c.set(4, rt + 9, hex('#8ab0c0'));
+          c.set(W - 10, rt + 10, hex('#8ab0c0'));
+        }
+      } else {
+        /* from the wheel's side: the side frame, the roller ends, the flywheel in front */
+        c.poly([[2, fy], [5, rt - 3], [W - 6, rt - 3], [W - 3, fy]], IRN);
+        c.col(5, rt - 3, rt + 4, L(IRN));
+        for (let y = rt + 6; y <= rt + 10; y++) for (let x = 6; x <= W - 7; x++) if (Math.hypot(x - (W >> 1), y - (rt + 8)) < 2.2) c.clear(x, y); // a round cut in the casting
+        c.row(fy, 1, W - 2, IRN);
+        c.col(W >> 1, rt - 7, rt - 4, IRN);
+        c.row(rt - 7, (W >> 1) - 1, (W >> 1) + 1, IRN);
+        c.rect((W >> 1) - 4, rt + 7, (W >> 1) + 4, rt + 8, wood);
+        flywheel(c, W >> 1, rt + 1, 4, u ? 1.2 : 0.2);
+        if (u) fill(c, (W >> 1) + 4, rt + 5, W - 2, rt + 6, wash, p.seed + 2);
+      }
+      if (p.x) p.x(c, p, isSide ? 's' : 'f', u, { tt: rt, fy });
+    };
     const view = (c, u, W, isSide) => {
+      if (p.style === 'mangle') return mangle(c, u, W, isSide);
       const fy = p.h - 2,
         tt = fy - 14;
       /* the rollers on their frame */

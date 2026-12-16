@@ -100,7 +100,7 @@
   "backwoods-cabin-tin-shelves": "backwoods-root-cellar-jar-shelves",
   "backwoods-cabin-wicker-ceiling-fan": "backwoods-log-ceiling-fan",
   "backwoods-cabin-window-air-conditioner": "rowhouse-sash-window-air-conditioner",
-  "backwoods-cabin-wringer-washer": "rowhouse-mangle",
+  "backwoods-cabin-wringer-washer": "lakecamp-wringer-washer",
   "backwoods-cabin-writing-desk": "rowhouse-fall-front-bureau",
   "backwoods-canvas-cellar-cot": "lakecamp-folding-army-cot",
   "backwoods-cellar-oil-heater": "october-gold-oil-heater",
@@ -170,7 +170,7 @@
   "backwoods-tin-porch-set": "fogharbour-iron-cafe-set",
   "backwoods-tin-washtub": "rowhouse-tin-attic-bath",
   "backwoods-trail-drafting-table": "minetug-lit-chart-table",
-  "backwoods-washtub-dish-stand": "rowhouse-mangle",
+  "backwoods-washtub-dish-stand": "lakecamp-wringer-washer",
   "backwoods-windsor-desk-chair": "fogharbour-white-windsor-chair",
   "backwoods-wooden-filing-cabinet": "october-tan-filing-cabinet",
   "backwoods-woodland-picnic-table": "farmhouse-yard-picnic-table",
@@ -384,7 +384,7 @@
   "farmhouse-porch-hook-lantern": "fogharbour-dock-lantern-post",
   "farmhouse-porch-rocking-chair": "fogharbour-white-porch-rocker",
   "farmhouse-porch-table-set": "rowhouse-teak-garden-set",
-  "farmhouse-porch-wringer-washer": "rowhouse-mangle",
+  "farmhouse-porch-wringer-washer": "lakecamp-wringer-washer",
   "farmhouse-potbelly-stove": "outpost-garage-stove",
   "farmhouse-rattling-window-air-conditioner": "rowhouse-sash-window-air-conditioner",
   "farmhouse-red-spindle-chair": "fogharbour-white-windsor-chair",
@@ -429,7 +429,7 @@
   "fogharbour-dock-boot-bench": "lakecamp-log-boot-bench",
   "fogharbour-dock-boot-cubbies": "farmhouse-mudroom-cubbies",
   "fogharbour-dock-dish-heater": "october-gold-dish-heater",
-  "fogharbour-dock-wringer-washer": "rowhouse-mangle",
+  "fogharbour-dock-wringer-washer": "lakecamp-wringer-washer",
   "fogharbour-driftwood-leaning-mirror": "outpost-frosted-leaning-mirror",
   "fogharbour-driftwood-rush-chair": "lakecamp-rope-rush-seat-chair",
   "fogharbour-driftwood-swing-frame": "lakecamp-log-swing-frame",
@@ -614,7 +614,6 @@
   "lakecamp-white-iron-cot": "rowhouse-black-iron-bedstead",
   "lakecamp-white-round-top-fridge": "outpost-station-blood-bank-fridge",
   "lakecamp-wicker-ceiling-fan": "backwoods-log-ceiling-fan",
-  "lakecamp-wringer-washer": "rowhouse-mangle",
   "lava": "tile-lava",
   "lava-lamp": "lava-lamp-plum",
   "machine-shock": "machine-dials",
@@ -1085,10 +1084,6 @@
   "rowhouse-striped-regency-umbrella": "an open umbrella looks the same from every side; its side picture showed it folded shut"
  },
  "poor": {
-  "tile-question": "a copy of a famous platform game's question-mark block; not our art",
-  "tile-ore-coal": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)",
-  "tile-ore-diamond": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)",
-  "tile-ore-gold": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)",
-  "tile-ore-iron": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)"
+  "tile-question": "a copy of a famous platform game's question-mark block; not our art"
  }
 }

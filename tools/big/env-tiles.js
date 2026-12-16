@@ -437,14 +437,24 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas, rows }) => {
           'neon',
           'neon sign glow bar flicker',
           (c) => {
-            const glow = (x0, y0, x1, y1) => {
-              for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (c.get(x, y)) c.set(x, y, blend(c.get(x, y), p.n, 0.22));
-            };
-            glow(1, 3, 14, 11);
-            glow(0, 5, 15, 9);
-            art(c, 2, 5, ['nn..mmm.nn.', 'n.n.m.m.n.n', 'nn..mmm.nn.', 'n.n.m.m.n.n', 'nn..m.m.n.n'], p);
-            dots(c, p.N, [[2, 5], [10, 5], [2, 7], [10, 7]]);
-            dots(c, p.j, [[1, 4], [13, 4], [7, 3], [7, 4]]);
+            /* a cocktail glass bent in neon tube, crisp and without a word: the lit tube with its darker underside,
+               one stretch of the rim dead (it flickers), the olive in green, the clips and the wire to its box */
+            const lit = [];
+            for (let x = 2; x <= 12; x++) lit.push([x, 2]); // the rim
+            for (let i = 1; i <= 5; i++) lit.push([2 + i, 2 + i], [12 - i, 2 + i]); // the bowl, down to its point
+            for (let y = 8; y <= 10; y++) lit.push([7, y]); // the stem
+            for (let x = 5; x <= 9; x++) lit.push([x, 11]); // the foot
+            const on = new Set(lit.map(([x, y]) => x + ',' + y)),
+              dead = (x, y) => y <= 3 && x >= 9 && x <= 11;
+            for (const [x, y] of lit) {
+              if (!on.has(x + ',' + (y + 1))) c.set(x, y + 1, dead(x, y) ? p.m : p.n);
+              if (y >= 8 && y <= 10) c.set(x + 1, y, p.n);
+            }
+            for (const [x, y] of lit) c.set(x, y, dead(x, y) ? p.m : p.N);
+            art(c, 7, 4, ['ol', 'oo'], { o: hex('#4e8a6c'), l: hex('#8cc0a4') });
+            dots(c, p.j, [[1, 2], [13, 2], [4, 12], [10, 12]]);
+            for (let y = 3; y <= 12; y++) c.set(13, y, p.k);
+            art(c, 12, 13, ['III', 'iii'], p);
           },
         ],
       ],
