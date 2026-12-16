@@ -5,6 +5,7 @@ import { h, clamp, add } from '../../../core/dom.js';
 import { G } from '../../guided.js';
 import { cleanActionUi } from '../../../shared/actionui.js';
 import { HOLDS, holdOf } from '../../../shared/scene-model.js';
+import { sizeStep } from '../../../shared/limits.js';
 import { inHand, tiedAt, nudgeTie, holdAs, resetTie } from '../../hold.js';
 
 /** The actions the Director added to the Player's bar themselves (Story settings > The Player's controls). */
@@ -258,8 +259,8 @@ export function screenTie(kit) {
     h(
       'div',
       { class: 'row' },
-      btn('−', 'Smaller', () => (sel.scale = clamp(sel.scale / 1.15, 0.3, 6)), { 'data-size': '-' }),
-      btn('+', 'Bigger', () => (sel.scale = clamp(sel.scale * 1.15, 0.3, 6)), { 'data-size': '+' }),
+      btn('−', 'Smaller', () => (sel.scale = sizeStep(sel.scale, -1)), { 'data-size': '-' }),
+      btn('+', 'Bigger', () => (sel.scale = sizeStep(sel.scale, 1)), { 'data-size': '+' }),
       btn('↔', 'Mirror', () => (sel.flip = !sel.flip), { 'data-mirror': '' }),
       btn('Reset', 'As it was first tied', () => resetTie(par, sel), { class: 'grow', id: 'tieReset' }),
     ),

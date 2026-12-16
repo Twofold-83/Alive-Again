@@ -33,6 +33,7 @@ import { guidedCtx } from './director.js';
 import { app } from '../core/state.js';
 import { ask } from '../core/ask.js';
 import { isPhone } from '../shell/device.js';
+import { SIZES, sizeStep, sizeAt, sizeText } from '../shared/limits.js';
 
 /**
  * Where the Director is in the menu, and what the open screens remember.
@@ -492,6 +493,9 @@ export function buildGuided(p, c) {
         ),
       ),
     );
+  /** Size, turn and flip of what the screen is about. The size runs along SIZES (shared/limits.js), from a tenth to
+   *  ten times as big, in fine steps near the normal size: − and + go one step, the slider runs through all of them
+   *  (the stage follows while it moves; letting go makes it one step for Undo). */
   const lookRow = () => {
     const b = (label, title, fn) =>
       h(
@@ -507,25 +511,45 @@ export function buildGuided(p, c) {
         },
         label,
       );
-    return h(
-      'div',
-      { class: 'row' },
-      b('-', 'Smaller', () => {
-        sel.scale = clamp(sel.scale / 1.3, 0.3, 6);
-      }),
-      b('+', 'Bigger', () => {
-        sel.scale = clamp(sel.scale * 1.3, 0.3, 6);
-      }),
-      b('↺', 'Rotate left', () => {
-        sel.rot = (sel.rot - 15) % 360;
-      }),
-      b('↻', 'Rotate right', () => {
-        sel.rot = (sel.rot + 15) % 360;
-      }),
-      b('↔', 'Flip', () => {
-        sel.flip = !sel.flip;
-      }),
-    );
+    const shown = h('span', { id: 'sizeVal', class: 'sizeval', title: 'Its size: 100% is as drawn' }, sizeText(sel.scale));
+    const slide = h('input', {
+      type: 'range',
+      id: 'sizeSlide',
+      class: 'grow',
+      min: 0,
+      max: SIZES.length - 1,
+      step: 1,
+      value: sizeAt(sel.scale),
+      title: 'Size',
+      'aria-label': 'Size',
+      oninput: () => {
+        sel.scale = SIZES[+slide.value];
+        shown.textContent = sizeText(sel.scale);
+        c.changedQuiet();
+      },
+      onchange: () => c.changed(),
+    });
+    const resize = (dir) => () => {
+      sel.scale = sizeStep(sel.scale, dir);
+      slide.value = sizeAt(sel.scale);
+      shown.textContent = sizeText(sel.scale);
+    };
+    return [
+      h('div', { class: 'row sizerow', id: 'sizeRow' }, b('-', 'Smaller', resize(-1)), slide, b('+', 'Bigger', resize(1)), shown),
+      h(
+        'div',
+        { class: 'row' },
+        b('↺', 'Rotate left', () => {
+          sel.rot = (sel.rot - 15) % 360;
+        }),
+        b('↻', 'Rotate right', () => {
+          sel.rot = (sel.rot + 15) % 360;
+        }),
+        b('↔', 'Flip', () => {
+          sel.flip = !sel.flip;
+        }),
+      ),
+    ];
   };
   /** A line someone says: two lines high, so all of it can be read back while typing (Enter finishes it). */
   const sayInput = (ph) =>

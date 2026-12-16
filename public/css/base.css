@@ -372,6 +372,17 @@ input[type='checkbox']:disabled {
   opacity: 0.4;
   cursor: default;
 }
+/* a slider: in the game's amber rather than the browser's blue, on no sunken field of its own */
+input[type='range'] {
+  accent-color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+input[type='range']:focus {
+  outline-offset: 2px;
+}
 
 /* ---- layout helpers ---- */
 .screen {

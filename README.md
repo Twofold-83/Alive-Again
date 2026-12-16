@@ -129,7 +129,11 @@ holds for the Director and the Player alike. Every thing has:
   thing is **solid** — where nobody can walk. It is as long as what is drawn of the picture the stage shows — as
   drawn, turned, used, from behind or fallen, each its own width, and what is empty at the picture's sides does not
   count. It can be moved and made deeper;
-- a **light** it carries (the light follows the thing) and how strongly it shines, an effect, an emote, a layer, a size;
+- a **light** it carries (the light follows the thing) and how strongly it shines, an effect, an emote, a layer;
+- a **size**, from a tenth to ten times as big as drawn, in fifty steps that are finest near the normal size (5% at
+  a time around 100%): − and + go one step, the slider between them runs through all of them while the stage
+  follows, and the size is shown in percent. The keys `+` and `-`, the tie screen and the close-up's own size use the
+  same steps (`SIZES` in `public/shared/limits.js`);
 - **background**: only scenery. The Player sees it, but cannot click it, point at it, pick it or type its name —
   a click goes to whatever is behind it (the floor, or a thing further back), and its name never shows. The
   Director still picks it to change it; a background thing that is to be attacked in a fight, or that the Director

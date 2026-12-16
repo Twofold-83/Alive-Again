@@ -84,7 +84,7 @@ try {
   assert.equal(s.scene.narration.length, 240);
   assert.equal(s.scene.entities.length, 2);
   assert.notEqual(s.scene.entities[1].id, 'h');
-  assert.deepEqual([s.scene.entities[0].x, s.scene.entities[0].y, s.scene.entities[0].scale], [1, 0, 6]);
+  assert.deepEqual([s.scene.entities[0].x, s.scene.entities[0].y, s.scene.entities[0].scale], [1, 0, 10]); // at most ten times as big (SIZE_MAX)
   assert(s.remainingMs > 0 && !s.paused, 'clock runs');
   assert.equal((await act(D, 'submit', { turn: 1, scene })).stale, true);
   await act(P, 'submit', { turn: 1, x: 0.25, y: 0.5, say: 'Hello', action: 'waves' });

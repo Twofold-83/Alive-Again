@@ -560,4 +560,25 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
     Math.random = random;
   }
 }
+/* sizes: fifty steps from a tenth to ten times, finest near the normal size; every way of resizing walks them */
+{
+  const { SIZES, SIZE_MIN, SIZE_MAX, sizeStep, sizeAt, sizeText } = await import('../public/shared/limits.js');
+  const { cleanScene } = await import('../public/shared/scene-schema.js');
+  assert(SIZES.length >= 45 && SIZES[0] === SIZE_MIN && SIZES.at(-1) === SIZE_MAX, 'the sizes run from the least to the most');
+  assert(
+    SIZES.every((v, i) => !i || v > SIZES[i - 1]),
+    'the sizes grow',
+  );
+  assert(SIZES.includes(1) && sizeStep(1, 1) === 1.05 && sizeStep(1, -1) === 0.95, 'near the normal size a step is 5%');
+  assert(sizeStep(SIZE_MAX, 1) === SIZE_MAX && sizeStep(SIZE_MIN, -1) === SIZE_MIN, 'no step past the ends');
+  assert(sizeStep(1.07, 1) === 1.1 && sizeStep(1.07, -1) === 1.05, 'a size between two steps goes to the next one');
+  assert(SIZES[sizeAt(1)] === 1 && SIZES[sizeAt(1.07)] === 1.05 && SIZES[sizeAt(99)] === SIZE_MAX, 'the slider finds the nearest step');
+  assert.equal(sizeText(0.1), '10%');
+  assert.equal(sizeText(2.25), '225%');
+  let n = 0;
+  for (let v = 1; v < SIZE_MAX; v = sizeStep(v, 1)) n++;
+  assert(n >= 20, 'there are many steps up from the normal size: ' + n);
+  const sc = (scale) => cleanScene({ ...newScene(), entities: [{ id: 'a', asset: 'p:fork', x: 0.5, y: 0.8, scale }] }).entities[0].scale;
+  assert.deepEqual([sc(0.1), sc(10), sc(0.01), sc(50), sc('x')], [0.1, 10, 0.1, 10, 1], 'a scene keeps sizes from a tenth to ten times');
+}
 console.log(`ROOMS OK (${ROOM_THEMES.length} themes, ${ENVIRONMENTS.length} settings, ${SCENARIOS.length} places, ${MOODS.length - 1} tunes)`);

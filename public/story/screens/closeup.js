@@ -6,6 +6,7 @@ import { ask } from '../../core/ask.js';
 import { assetUrl } from '../../core/catalog.js';
 import { CLOSEUP_VERBS } from '../../shared/closeups.js';
 import { pointText } from '../../shared/scene-model.js';
+import { sizeStep, sizeText } from '../../shared/limits.js';
 import { G } from '../guided.js';
 
 export function screenCloseup(kit) {
@@ -179,7 +180,7 @@ function oneCloseup(kit, list, cu) {
 /** The hot spot or thing picked on the picture: its name, size, whether the Player sees it; give it, remove it. */
 function picked(kit, cu, sel, isSpot, save) {
   const { c, S, setup, toggle, stepper } = kit;
-  const size = (by) => save(() => (sel.scale = Math.min(8, Math.max(0.5, Math.round((sel.scale + by) * 100) / 100))));
+  const size = (dir) => save(() => (sel.scale = sizeStep(sel.scale, dir))); // one size up or down (shared/limits.js SIZES)
   return h(
     'div',
     { class: 'card', id: 'cuSel' },
@@ -198,9 +199,9 @@ function picked(kit, cu, sel, isSpot, save) {
       stepper({
         cls: 'row',
         label: h('span', { class: 'dim small grow' }, 'Size'),
-        value: `${sel.scale}×`,
-        dec: size(-0.25),
-        inc: size(0.25),
+        value: sizeText(sel.scale),
+        dec: size(-1),
+        inc: size(1),
         decProps: { id: 'cuSmaller' },
         incProps: { id: 'cuBigger' },
         extra: toggle({

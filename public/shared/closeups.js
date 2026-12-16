@@ -12,7 +12,7 @@
  * presses Exit.
  */
 import { str, num, r3, okId, okPic } from './clean.js';
-import { MAX_CLOSEUPS } from './limits.js';
+import { MAX_CLOSEUPS, SIZE_MIN, SIZE_MAX } from './limits.js';
 
 export const CLOSEUP_VERBS = ['Look at', 'Push', 'Pull', 'Open', 'Use', 'Pick up', 'Give', 'Talk to', 'Attack'];
 
@@ -34,7 +34,7 @@ function cleanCloseup(c) {
         asset: t.asset,
         x: r3(num(t.x, 0, 1, 0.5)),
         y: r3(num(t.y, 0, 1, 0.7)),
-        scale: r3(num(t.scale, 0.3, 8, 2)),
+        scale: r3(num(t.scale, SIZE_MIN, SIZE_MAX, 2)),
         name: str(t.name, 40),
         hidden: !!t.hidden,
       })),

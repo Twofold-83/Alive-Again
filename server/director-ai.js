@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fail, uid, clamp, fin } from './util.js';
 import { spriteIndex } from './sprites.js';
-import { MAX_ENTITIES, MAX_INV } from '../public/shared/limits.js';
+import { MAX_ENTITIES, MAX_INV, SIZE_MIN, SIZE_MAX } from '../public/shared/limits.js';
 
 const require = createRequire(import.meta.url); // plug-in modules and optional libraries are loaded on demand
 
@@ -213,7 +213,7 @@ function applyOps(scene, ops, rules, o = {}) {
     if (typeof op.look === 'string' && op.look.trim()) e.asset = spriteFor(op.look);
     if (fin(op.x)) e.x = clamp(op.x, 0, 1);
     if (fin(op.y)) e.y = clamp(op.y, 0.08, 1);
-    if (fin(op.scale)) e.scale = clamp(op.scale, 0.3, 6);
+    if (fin(op.scale)) e.scale = clamp(op.scale, SIZE_MIN, SIZE_MAX);
     if (fin(op.rot)) e.rot = Math.round(op.rot) % 360;
     if (typeof op.flip === 'boolean') e.flip = op.flip;
     if (typeof op.say === 'string') e.say = op.say;

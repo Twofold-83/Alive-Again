@@ -17,6 +17,7 @@ import { dropTrack, trackEnd, storeTrack, STEP_MS } from './tracks.js';
 import { removeEntity, copyEntity } from './director.js';
 import { tiedAt, tieAt, inHand } from './hold.js';
 import { stageDown, thingClick } from './actionbar.js';
+import { sizeStep } from '../shared/limits.js';
 
 let drag = null;
 /** "Put it somewhere" (Move or animate): the glide being set, from where the thing stood when it began { id, off, x, y, end }.
@@ -294,8 +295,9 @@ function onKey(ev) {
       sel.y = clamp(sel.y + moves[ev.key][1], 0.08, 1);
       dropTrack(sel.id);
     } else if (ev.key === 'Delete' || ev.key === 'Backspace') removeEntity(sel);
-    else if (ev.key === '+' || ev.key === '=') sel.scale = clamp(sel.scale * 1.15, 0.3, 6);
-    else if (ev.key === '-') sel.scale = clamp(sel.scale / 1.15, 0.3, 6);
+    else if (ev.key === '+' || ev.key === '=')
+      sel.scale = sizeStep(sel.scale, 1); // one size up (shared/limits.js SIZES)
+    else if (ev.key === '-') sel.scale = sizeStep(sel.scale, -1);
     else if (ev.key === 'r') sel.rot = (sel.rot + 15) % 360;
     else if (ev.key === 'f') sel.flip = !sel.flip;
     else return;

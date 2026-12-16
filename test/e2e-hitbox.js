@@ -111,6 +111,26 @@ suite('E2E-HITBOX', 3191, async (t) => {
     await p.waitForSelector('.thingbtns');
   }
 
+  /* its size: − and + a step each (5% near the normal size), the slider through all fifty sizes, shown in percent */
+  const size = () => p.evaluate(async (i) => (await import('/core/state.js')).app.draft.entities.find((e) => e.id === i).scale, id);
+  const sizes = await p.evaluate(async () => (await import('/shared/limits.js')).SIZES);
+  await p.fill('#sizeSlide', String(sizes.indexOf(1)));
+  assert.equal(await size(), 1);
+  assert.equal(await p.textContent('#sizeVal'), '100%');
+  await p.click('#sizeRow button[title="Bigger"]');
+  assert.equal(await size(), 1.05, 'one step up from the normal size is 5%');
+  assert.equal(await p.textContent('#sizeVal'), '105%');
+  await p.click('#sizeRow button[title="Smaller"]');
+  await p.click('#sizeRow button[title="Smaller"]');
+  assert.equal(await size(), 0.95);
+  await p.fill('#sizeSlide', String(sizes.length - 1));
+  assert.equal(await size(), 10, 'the slider goes up to ten times as big');
+  assert.equal(await p.textContent('#sizeVal'), '1000%');
+  await p.fill('#sizeSlide', '0');
+  assert.equal(await size(), 0.1, 'and down to a tenth');
+  await p.fill('#sizeSlide', String(sizes.indexOf(1)));
+  assert.equal(await p.inputValue('#sizeSlide'), String(sizes.indexOf(1)));
+
   /* background: only scenery — the Director still picks it to change it, the Player's pointer passes through it */
   await p.click('#viewRow [data-view="used"]'); // as drawn again
   await p.click('#viewRow [data-view="drawn"]');

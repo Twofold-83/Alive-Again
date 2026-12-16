@@ -10,7 +10,7 @@
  *          did      what the Player did (never sent back)      roll    the die of a turn (either side may roll)
  */
 import { str, text, num, int, r3, arr, uid, okId, okPic, HEX } from './clean.js';
-import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS, MAX_EXITS } from './limits.js';
+import { MAX_ENTITIES, MAX_STEPS, MAX_INV, MAX_STATS, MAX_VARS, MAX_EXITS, SIZE_MIN, SIZE_MAX } from './limits.js';
 import { ATTRS, newAttrs, cleanAttrs, cleanWeapon, cleanFoeStats, cleanLevelups } from './stats.js';
 import { cleanBattle } from './battle.js';
 import { cleanInspect } from './closeups.js';
@@ -162,7 +162,7 @@ export const ENTITY = [
   { key: 'asset', def: '' }, // what it looks like (see core/catalog.js); a thing without one is dropped
   { key: 'x', def: 0.5, clean: (v) => num(v, 0, 1, 0.5) },
   { key: 'y', def: 0.78, clean: (v) => num(v, 0, 1, 0.5) }, // a new thing stands on the ground; one sent without a y, in the middle
-  { key: 'scale', def: 1, clean: (v) => num(v, 0.3, 6, 1) },
+  { key: 'scale', def: 1, clean: (v) => num(v, SIZE_MIN, SIZE_MAX, 1) }, // how large: a tenth to ten times (shared/limits.js)
   { key: 'flip', def: false, clean: bool },
   { key: 'rot', def: 0, clean: (v) => int(v, -360, 360, 0) },
   { key: 'say', def: '', clean: line(160) },

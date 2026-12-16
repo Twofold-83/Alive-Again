@@ -235,6 +235,17 @@ select.shine {
 .gback {
   flex: none;
 }
+/* a thing's size: − and + a step each, the slider through every size between, and the size it has now */
+.sizerow > button {
+  flex: none;
+  width: 40px;
+}
+.sizerow > .sizeval {
+  flex: none;
+  width: 48px;
+  text-align: right;
+  color: var(--dim);
+}
 .gdone {
   min-height: 38px;
   font-size: var(--fs-20);
