@@ -208,7 +208,7 @@ nothing else on them.
 - [x] `clothes-1` (1)
 - [x] `clothes-2` (1)
 - [x] `tools-1` (1)
-- [ ] `tools-2` (1)
+- [x] `tools-2` (1)
 - [ ] `items-1` (1)
 - [ ] `items-2` (1)
 - [ ] `weapons-1` (1)
