@@ -116,14 +116,25 @@ choice → narrower choices.
 | Character maker, Sprite editor | Build people from parts (with mutations); draw or redraw things, all four pictures of them; tinker pictures together into new objects. |
 | Story settings | Layers, how the Player plays, the line on top, the Player's controls (adventures), turn time, invite link, end the story (on one of the campaign's endings, if it has any). Locked settings show greyed. |
 
-**A thing on the stage.** Clicking anything opens its tools; dragging moves it. Every thing has:
+**A thing on the stage.** Clicking anything opens its tools; dragging moves it. A thing is found only where it is
+drawn: between the chairs of a tower of chairs, under an arch or beside a lamp post a click finds what is behind it
+(the floor, or the thing at the back), and a paper doll is found only on its parts (`public/stage/hit.js`: each
+picture is cut to its pixels once; an empty element over it, turned and mirrored with it, takes the pointer). This
+holds for the Director and the Player alike. Every thing has:
 
 - a **name** — until the Director types one it has none, and everybody calls it "this";
 - a **view**: as drawn, from the other side, and *used* (an open door, a lit lamp, a bed slept in) — four
   hand-drawn pictures per library sprite;
 - a **base point**: the strip of floor it stands on. It decides what is drawn in front of what, and — if the
-  thing is **solid** — where nobody can walk. It can be moved and made deeper;
+  thing is **solid** — where nobody can walk. It is as long as what is drawn of the picture the stage shows — as
+  drawn, turned, used, from behind or fallen, each its own width, and what is empty at the picture's sides does not
+  count. It can be moved and made deeper;
 - a **light** it carries (the light follows the thing) and how strongly it shines, an effect, an emote, a layer, a size;
+- **background**: only scenery. The Player sees it, but cannot click it, point at it, pick it or type its name —
+  a click goes to whatever is behind it (the floor, or a thing further back), and its name never shows. The
+  Director still picks it to change it; a background thing that is to be attacked in a fight, or that the Director
+  asks the Player to pick, can be pointed at for that. The server refuses to let the Player reach for it or aim at
+  it all the same (`bg` in `public/shared/scene-schema.js`; `server/player-turn.js`);
 - **clickable**: the actions the Player is offered on it, and for each a **reaction** the Player sees at once
   ("If the Player looks at it, show this text", optionally switching the thing to its used picture) — and a
   **trap**: if the hero walks close, "Something happened!" and the turn goes straight to the Director;
@@ -507,7 +518,10 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
 - **Everything is built on the stage.** There is no separate Build scene: "Build this room" lays walls and floor
   in one press, paints tiles by hand on the stage, and saves rooms for every story. Any thing can be made solid
   and has a base point (`baseOf` in `public/shared/scene-model.js`): a strip of floor that decides what it is
-  drawn in front of and where it blocks. The map — the Campaign Overview's first tab — connects the scenes.
+  drawn in front of and where it blocks. It is as long as what is drawn: `tools/make-big.js` writes into `index.json`
+  what is empty at the sides of every picture of a library thing (`m`, and the third and fourth number of a view's
+  size), and the server measures the story's own pictures (`server/picture-box.js`, kept as `box` with each), so the
+  browser and the server agree where the hero may walk. The map — the Campaign Overview's first tab — connects the scenes.
 - **Four pictures per thing.** Front and side, and each of them after someone used the thing (an open fridge,
   an unmade bed, a lit lamp) — all drawn by hand next to the sprite itself (`views` in `tools/big/*.js`, see
   `tools/make-big.js`; `--dump=<slug>` prints a sprite as text). A View row on each thing switches between them.
@@ -727,6 +741,7 @@ server/                   the server (ES modules; no dependencies except the opt
   director.js, director-ai.js   Director-only requests; "Tell Claude"
   dungeon.js              Dungeon mode: relays between the two sides, remembers the game
   sprites.js, providers.js, config.js, util.js   the sprite index; making images; settings; helpers
+  picture-box.js          how large the story's own pictures are, and what is empty at their sides (for base lines)
 public/                   the browser
   main.js                 start-up: every part is switched on here, in order (importing a file does nothing)
   shared/                 used by browser AND server, so every rule exists once
@@ -757,6 +772,7 @@ public/                   the browser
     audio.js, kept.js, legacy-sprites.js   tunes and sounds; what this device keeps; the first emoji library
   stage/                  drawing and playing
     render.js             draws a scene (patches what changed, keeps speech bubbles)
+    hit.js                what the pointer finds: each picture cut to its pixels, a paper doll's parts each to theirs
     talk.js               what talk the stage shows outside a played turn (only what is being written now)
     timeline.js           one clock for every animation: playback, battles, effects; it follows the speed and skips cleanly
     playback.js, fight.js a turn played back; a battle round played blow by blow
@@ -843,7 +859,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, haunts, browse, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles) on shared
+prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles, hitbox) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

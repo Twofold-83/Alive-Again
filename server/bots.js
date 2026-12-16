@@ -167,7 +167,7 @@ function converse(scene, trees, memory) {
   const steps = [];
   if (!tree) {
     const treeOfIt = (e) => Object.values((e.active && e.active.re) || {}).find((r) => r && treeOf(trees, r.dialogue)),
-      talkers = scene.entities.filter((e) => !e.hidden && e.id !== scene.heroId && treeOfIt(e)),
+      talkers = scene.entities.filter((e) => !e.hidden && !e.bg && e.id !== scene.heroId && treeOfIt(e)),
       heard = (memory.heard ||= []),
       fresh = talkers.filter((e) => !heard.includes(treeOfIt(e).dialogue));
     if (!fresh.length && !(talkers.length && chance(0.6))) return null;
@@ -202,7 +202,7 @@ function converse(scene, trees, memory) {
 function playerMove({ scene, memory, rules, trees = [], assets = [] }) {
   story = { assets };
   const hero = scene.entities.find((e) => e.id === scene.heroId);
-  const others = scene.entities.filter((e) => e.id !== scene.heroId && !e.hidden);
+  const others = scene.entities.filter((e) => e.id !== scene.heroId && !e.hidden && !e.bg); // (background is only scenery)
   const speakers = others.filter((e) => e.say);
   const asked = speakers.find((e) => e.say.includes('?'));
   const mods = (rules && rules.modules) || {};

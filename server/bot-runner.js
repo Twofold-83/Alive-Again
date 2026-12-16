@@ -6,6 +6,7 @@ import { clone } from './util.js';
 import { fightTime, livingFoes, heroHealth, itemHeals } from '../public/shared/battle.js';
 import { botMove } from './bots.js';
 import { playerDialogue } from './dialogue.js';
+import { measurePictures } from './picture-box.js';
 
 let act = null;
 /** How the bot plays: act(room, token, body), the very function every request goes through. */
@@ -42,6 +43,7 @@ export function maybeBot(room) {
         return void (await act(room, room.tokens[room.bot], { ...move, type: 'battle', turn }));
       }
       room.botMemory = room.botMemory || {};
+      measurePictures(room); // it walks round the story's own things as the Player's browser does
       const move = await botMove({
         rules: room.rules,
         role: room.bot,

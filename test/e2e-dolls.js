@@ -108,7 +108,7 @@ suite('E2E-DOLLS', 3133, async (t) => {
   // on the stage it has a Used state, like a library thing
   const mineId = await p.evaluate(() => window.__lastAdded);
   const before = await p.getAttribute(`#stage .ent[data-id="${mineId}"] img`, 'src');
-  await p.locator(`#stage .ent[data-id="${mineId}"]`).click({ force: true });
+  await x.pressEnt(mineId); // where the line is drawn: only what is drawn takes the pointer
   await p.click('#viewRow [data-view=used]');
   assert.notEqual(await p.getAttribute(`#stage .ent[data-id="${mineId}"] img`, 'src'), before, 'the used picture is shown');
   await x.done();

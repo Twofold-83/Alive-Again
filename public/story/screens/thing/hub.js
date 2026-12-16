@@ -99,6 +99,15 @@ export function screenThing(kit) {
         }),
       !isHero &&
         toggle({
+          id: 'bgToggle',
+          on: sel.bg,
+          yes: 'Background ✓',
+          no: 'Background',
+          title: 'Background: only scenery — the Player sees it but cannot click it; a click goes to whatever is behind it',
+          onclick: edit(() => (sel.bg = !sel.bg)),
+        }),
+      !isHero &&
+        toggle({
           id: 'followToggle',
           on: sel.follow,
           yes: 'Goes along ✓',
@@ -146,6 +155,11 @@ export function screenThing(kit) {
     ),
     sel.solid && note('Solid: the Player’s hero cannot walk through it.'),
     sel.hidden && note('Invisible: the Player does not see it and cannot touch it. You see it faintly.'),
+    sel.bg &&
+      note(
+        'Background: the Player sees it but cannot click it, point at it or pick it — a click goes to whatever is behind it.' +
+          (sel.active ? ' Its actions are not offered while it is background.' : ''),
+      ),
     isHero &&
       note(
         'Where the hero arrives depends on the way they come in: each way into a scene has its own arrival point (Campaign overview → Ways between scenes, or an exit’s screen).',

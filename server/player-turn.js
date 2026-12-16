@@ -95,7 +95,7 @@ function applyAim(room, sc, body, { mode, action, chosen, askTarget }) {
   const closeups = room.closeups || [];
   if (mode !== 'tell') {
     sc.use = sc.sheet.inv.some((i) => i.id === body.use) ? body.use : null;
-    const thing = sc.entities.find((e) => e.id === body.target && e.id !== sc.heroId && !e.hidden);
+    const thing = sc.entities.find((e) => e.id === body.target && e.id !== sc.heroId && !e.hidden && !e.bg); // (background cannot be reached for)
     if (thing && (mode === 'free' || sc.use)) sc.target = thing.id; // reach for it, or use an item on it
     const ex = sc.exits.find((x) => x.id === body.exit && !x.locked && !x.hidden);
     if (ex) sc.exit = ex.id;
@@ -108,7 +108,7 @@ function applyAim(room, sc, body, { mode, action, chosen, askTarget }) {
   /* an action aimed at the stage: a verb, and the thing or the spot it is about */
   if (mode !== 'tell' && body.point && typeof body.point === 'object') {
     const verb = str(body.point.verb, 16) || 'Look at',
-      thing = sc.entities.find((e) => e.id === body.point.id && e.id !== sc.heroId && !e.hidden),
+      thing = sc.entities.find((e) => e.id === body.point.id && e.id !== sc.heroId && !e.hidden && !e.bg), // aimed at the background: at its spot
       cu = sc.inspect && body.point.cu === sc.inspect.id && closeups.find((c) => c.id === sc.inspect.id),
       inCu = cu && cu.verbs.includes(verb) && closeupTarget(cu, body.point.id);
     if (inCu)
@@ -129,7 +129,7 @@ function applyAim(room, sc, body, { mode, action, chosen, askTarget }) {
 function reactions(sc, body) {
   const out = [];
   for (const r of arr(body.reacted).slice(0, 8)) {
-    const e = r && sc.entities.find((x) => x.id === r.id),
+    const e = r && sc.entities.find((x) => x.id === r.id && !x.bg),
       re = e && e.active && e.active.re && e.active.re[r.verb];
     if (re) out.push({ e, verb: r.verb, re });
   }

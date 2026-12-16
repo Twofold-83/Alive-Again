@@ -329,7 +329,7 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
 {
   const fs = await import('node:fs');
   const ix = JSON.parse(fs.readFileSync(new URL('../public/px/index.json', import.meta.url), 'utf8'));
-  const file = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down' };
+  const file = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down', back: '.back', backUsed: '.back.used' };
   let n = 0;
   for (const c of ix.categories)
     for (const i of c.items)
@@ -397,9 +397,8 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
 }
 /* the base of a thing: where it blocks, and how wide it is when turned */
 {
-  const { newScene, newEntity, walkable, baseOf, SPRITE_WIDTH } = await import('../public/shared/scene-model.js');
-  SPRITE_WIDTH.set('p:bed-test', 36);
-  SPRITE_WIDTH.set('p:bed-test|side', 18);
+  const { newScene, newEntity, walkable, baseOf, knowSprite, knowPictures, LEVEL_W } = await import('../public/shared/scene-model.js');
+  knowSprite('p:bed-test', { w: 36, v: { side: [18, 20] } });
   const sc = newScene(),
     bed = newEntity('p:bed-test', { id: 'b', x: 0.5, y: 0.5, solid: true });
   sc.entities.push(bed);
@@ -412,6 +411,90 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   assert(!walkable(sc, 0.5, 0.4) && walkable(sc, 0.5, 0.3), 'made two tiles deep it blocks its whole length');
   bed.base = { dy: 0.1, d: 0.5 };
   assert.equal(Math.round(baseOf(bed).y * 100), 60, 'a base line of its own');
+  /* the base is as long as what is drawn of the picture the stage shows, from every side */
+  const px = (b) => Math.round((b.x1 - b.x0) * LEVEL_W * 16 * 100) / 100, // its length in doll pixels
+    mid = (b) => Math.round(((b.x0 + b.x1) / 2 - 0.5) * LEVEL_W * 16 * 100) / 100; // where its middle is, off the thing's
+  knowSprite('p:cart-test', { w: 30, m: [4, 2], v: { side: [20, 30], used: [40, 30, 0, 10], sideUsed: [24, 30, 1, 1] }, b: 1 });
+  const cart = newEntity('p:cart-test', { id: 'c', x: 0.5, y: 0.5 });
+  assert.equal(px(baseOf(cart)), 24, 'what is empty at its sides does not count');
+  assert.equal(mid(baseOf(cart)), 1, 'and it lies under what is drawn');
+  cart.flip = true;
+  assert.equal(mid(baseOf(cart)), -1, 'mirrored, it lies the other way');
+  cart.flip = false;
+  cart.used = true;
+  assert.equal(px(baseOf(cart)), 30, 'used, its used picture decides');
+  cart.view = 'side';
+  assert.equal(px(baseOf(cart)), 22, 'used and turned, that picture');
+  cart.used = false;
+  assert.equal(px(baseOf(cart)), 20, 'turned');
+  cart.view = 'back';
+  assert.equal(px(baseOf(cart)), 30, 'from behind, the back it has (as wide as its front)');
+  cart.used = true;
+  assert.equal(px(baseOf(cart)), 30, 'used, from behind: its used picture mirrored');
+  assert.equal(mid(baseOf(cart)), 5, '...and mirrored (what is empty at its right is at its left)');
+  knowSprite('p:crate-test', { w: 20, m: [6, 0] });
+  const crate = newEntity('p:crate-test', { id: 'k', x: 0.5, y: 0.5, view: 'back' });
+  assert.equal(px(baseOf(crate)), 14, 'a thing without a back of its own shows its front mirrored...');
+  assert.equal(mid(baseOf(crate)), -3, '...and so does its base');
+  crate.view = 'down';
+  assert.equal(mid(baseOf(crate)), 3, 'fallen without a picture of that, as drawn');
+  crate.scale = 2;
+  assert.equal(px(baseOf(crate)), 28, 'twice as large, twice as long');
+  /* a picture of the story's own: measured by the server (server/picture-box.js), drawn finer or not */
+  knowPictures([
+    { id: 'aaaaaaaaaaaa', kind: 'sprite', box: [40, 40, 10, 6], views: { side: 'bbbbbbbbbbbb' } },
+    { id: 'bbbbbbbbbbbb', kind: 'sprite', part: true, box: [20, 40, 0, 0] },
+    { id: 'cccccccccccc', kind: 'sprite', res: 2, box: [64, 64, 8, 8] },
+  ]);
+  const own = newEntity('c:aaaaaaaaaaaa', { id: 'o', x: 0.5, y: 0.5 });
+  assert.equal(px(baseOf(own)), 24, 'a drawing of my own: as long as what is drawn of it');
+  own.view = 'side';
+  assert.equal(px(baseOf(own)), 20, '...from every side');
+  assert.equal(px(baseOf(newEntity('c:cccccccccccc', { id: 'f', x: 0.5, y: 0.5 }))), 24, 'drawn finer: in doll pixels');
+  assert.equal(px(baseOf(newEntity('c:dddddddddddd', { id: 'u', x: 0.5, y: 0.5 }))), 16, 'one not measured: a tile long');
+}
+/* the server measures a picture of the story's own: its size, and what is empty at its sides */
+{
+  const { pictureBox } = await import('../server/picture-box.js');
+  const zlib = await import('node:zlib');
+  const chunk = (t, d) => {
+    const len = Buffer.alloc(4),
+      crc = Buffer.alloc(4);
+    len.writeUInt32BE(d.length);
+    return Buffer.concat([len, Buffer.from(t, 'latin1'), d, crc]);
+  };
+  const png = (w, h, drawn) => {
+    const raw = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (drawn(x, y)) raw[y * (w * 4 + 1) + 1 + x * 4 + 3] = 255;
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0);
+    ihdr.writeUInt32BE(h, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 6;
+    return Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      chunk('IHDR', ihdr),
+      chunk('IDAT', zlib.deflateSync(raw)),
+      chunk('IEND', Buffer.alloc(0)),
+    ]);
+  };
+  assert.deepEqual(
+    pictureBox(
+      'image/png',
+      png(20, 10, (x, y) => x >= 3 && x <= 15 && y > 4),
+    ),
+    [20, 10, 3, 4],
+    'a drawing with room at its sides',
+  );
+  assert.deepEqual(
+    pictureBox(
+      'image/png',
+      png(8, 8, () => false),
+    ),
+    [8, 8, 0, 0],
+    'an empty one',
+  );
+  assert.equal(pictureBox('image/png', Buffer.from('not a picture')), null, 'something that is no picture');
 }
 /* solo play: the computer Director's places are rooms of the room builder (or a sky with ground under it), every
    sprite they name exists, and everything stands on the floor — what it brings in later too; it calls things by their

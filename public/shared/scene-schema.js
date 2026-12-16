@@ -223,6 +223,7 @@ export const ENTITY = [
   },
   { key: 'glow', def: '', clean: (v) => (LIGHTS.some((l) => l[0] === v) ? v : '') }, // a light source (see LIGHTS in options.js)
   { key: 'hidden', def: false, clean: bool }, // invisible to the Player: not drawn for them, not in their way, nothing to click
+  { key: 'bg', def: false, clean: bool }, // background: scenery the Player sees but cannot click, point at or pick (a click finds what is behind it)
   { key: 'shine', def: 1, clean: (v) => Math.round(num(v, 0.2, 3, 1) * 100) / 100 }, // how strongly it shines (see SHINE)
   { key: 'follow', def: false, clean: bool }, // goes along with the hero from scene to scene (see shared/campaign.js arrival)
 ];

@@ -14,7 +14,7 @@
  * public/packs/manifest.json can replace any built-in picture by a file:
  *   { "pixel": { "old-oak-chest": "hd/chest.png" }, "backdrops": { "forest": "hd/forest.jpg" }, "sprites": { ... } }
  */
-import { SPRITE_WIDTH } from '../shared/scene-model.js';
+import { knowSprite, knowPictures } from '../shared/scene-model.js';
 import { kept } from './kept.js';
 import { LEGACY_SPRITES } from './legacy-sprites.js';
 import { BACKDROPS } from '../shared/backdrops.js'; // plain data, shared with the server
@@ -47,8 +47,7 @@ export async function loadPixel() {
           res: i.res || 1, // how fine it is drawn: so many pixels of its file to one pixel of a figure
         };
         PX.set(i.slug, it);
-        SPRITE_WIDTH.set(it.asset, it.w);
-        if (it.v && it.v.side) SPRITE_WIDTH.set(it.asset + '|side', it.v.side[0]); // turned, it takes up another width of floor
+        knowSprite(it.asset, i); // how much floor each of its pictures takes up
         return it;
       });
       /* old icons, and things taken out as colour copies of others (gone: tools/big/retired.json), are still drawn
@@ -137,6 +136,7 @@ const CUSTOM = new Map();
 export function setCustomAssets(assets) {
   CUSTOM.clear();
   for (const a of assets || []) if (a.views || a.base || a.res) CUSTOM.set(a.id, { v: a.views || {}, base: a.base || 'front', res: a.res || 1 });
+  knowPictures(assets); // how much floor each takes up
 }
 /** A picture just sent into the story: what is known of it is known here at once, before the story says so itself
  * (so it stands on the stage at its true size from the first moment). */

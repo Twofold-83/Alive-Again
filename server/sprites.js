@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PUBLIC } from './config.js';
-import { SPRITE_WIDTH } from '../public/shared/scene-model.js';
+import { knowSprite } from '../public/shared/scene-model.js';
 import { readName, cap, thingKind, fightLine } from '../public/shared/names.js';
 
 let index;
@@ -17,14 +17,10 @@ export function spriteIndex() {
   }
   return index;
 }
-/** How wide each sprite is: the server checks the hero's walk with the same footprints as the browser
- * (no library: every thing counts as one tile wide). */
+/** How wide each sprite is, from every side: the server checks the hero's walk with the same footprints as the
+ * browser (no library: every thing counts as one tile wide). */
 export function loadSpriteWidths() {
-  for (const c of spriteIndex())
-    for (const i of c.items) {
-      SPRITE_WIDTH.set('p:' + i.slug, i.w || 16);
-      if (i.v && i.v.side) SPRITE_WIDTH.set('p:' + i.slug + '|side', i.v.side[0]);
-    }
+  for (const c of spriteIndex()) for (const i of c.items) knowSprite('p:' + i.slug, i);
 }
 
 let described; // slug -> [the words a library sprite is found by, its plain title]

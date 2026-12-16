@@ -243,6 +243,29 @@ function helpers(t, p) {
         /^[#.]/.test(id) ? id : `#stage .ent[data-id="${id}"]`,
       ),
     heroPos: () => x.entPos('.ent.hero'),
+    /** Press a thing on the stage where it is drawn — the nearest such point to its middle (only what is drawn takes
+     * the pointer: stage/hit.js). */
+    pressEnt: async (id, sel = '#stage') => {
+      const pt = await p.evaluate(
+        ([id, sel]) => {
+          const el = document.querySelector(`${sel} .ent[data-id="${id}"]`),
+            r = el.getBoundingClientRect(),
+            pts = [];
+          for (let y = r.y + 1; y < r.bottom; y += 2) for (let x = r.x + 1; x < r.right; x += 2) pts.push([x, y]);
+          pts.sort(
+            (a, b) =>
+              Math.hypot(a[0] - r.x - r.width / 2, a[1] - r.y - r.height / 2) - Math.hypot(b[0] - r.x - r.width / 2, b[1] - r.y - r.height / 2),
+          );
+          return pts.find(([x, y]) => {
+            const n = document.elementFromPoint(x, y);
+            return n && n.closest('.ent') === el;
+          });
+        },
+        [id, sel],
+      );
+      if (!pt) throw new Error(`nothing of ${id} can be pressed`);
+      await p.mouse.click(...pt);
+    },
     /** Waits until the hero has stopped walking. */
     still: async () => {
       let prev = '';

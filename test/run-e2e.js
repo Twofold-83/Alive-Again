@@ -40,6 +40,7 @@ const ALL = [
   'prepsync',
   'backup',
   'turn',
+  'hitbox',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

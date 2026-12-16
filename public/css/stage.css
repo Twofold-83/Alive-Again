@@ -392,7 +392,7 @@
   pointer-events: none;
 }
 .stage.drawing .ent {
-  pointer-events: none;
+  --hit: none;
 }
 .stage .world .dest {
   width: calc(var(--u) * 0.9);
@@ -414,11 +414,12 @@
   cursor: crosshair;
 }
 .stage.walking .ent {
-  pointer-events: none;
+  --hit: none;
 }
 .ent {
   position: absolute;
-  pointer-events: auto;
+  pointer-events: none; /* only what is drawn takes the pointer: --hit says whether it does (stage/hit.js) */
+  --hit: auto;
   transform: translate(-50%, -100%);
   line-height: 1.15;
   white-space: nowrap;
@@ -438,13 +439,34 @@
   transition: transform 0.45s ease;
 }
 .doll > .sock > .ent > .fxw > .glyph,
-.ent.palm > .fxw > .glyph {
+.ent.palm > .fxw > .glyph,
+.doll > .sock > .ent > .fxw > .hit,
+.ent.palm > .fxw > .hit {
   transform-origin: 50% 87%;
 }
 .ent .glyph {
   display: block;
   filter: drop-shadow(0 0.04em 0.03em rgba(0, 0, 0, 0.45));
   transform-origin: 50% 55%;
+}
+/* what takes the pointer: an empty element over the picture, turned and mirrored with it and cut to its pixels; the
+   parts of a paper doll, each cut to its own; a picture that is a letter, all of it */
+.ent > .fxw > .hit {
+  position: absolute;
+  inset: 0;
+  pointer-events: var(--hit);
+  transform-origin: 50% 55%;
+}
+.ent > .fxw > .hit.mirrored {
+  transform: scaleX(-1);
+}
+/* background: seen, but the pointer passes through it to what is behind (render.js) */
+.ent.bg {
+  --hit: none;
+}
+.ent > .fxw > span.glyph:not(.doll),
+.ent > .fxw > .doll > .dpart {
+  pointer-events: var(--hit);
 }
 .ent img.glyph {
   height: 1.15em;
@@ -1071,7 +1093,7 @@
   touch-action: none;
 }
 .doll.live > .sock .ent {
-  pointer-events: none; /* a thing held in the hand: the arm is what is dragged */
+  --hit: none; /* a thing held in the hand: the arm is what is dragged */
 }
 .doll.live .dpart.t {
   cursor: default;
@@ -1246,7 +1268,8 @@ img.mirrored {
 .stage.fight .doll > .sock {
   transition: transform 0.13s ease-out;
 }
-.stage.fight .ent .glyph {
+.stage.fight .ent .glyph,
+.stage.fight .ent .hit {
   transition: rotate 0.35s ease-in;
 }
 .stage .fightmsg {

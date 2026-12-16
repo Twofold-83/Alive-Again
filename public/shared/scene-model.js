@@ -168,23 +168,81 @@ export function equipHands(scene, want) {
 export function cellAt(x, y) {
   return Math.min(LEVEL_H - 1, Math.floor(y * LEVEL_H)) * LEVEL_W + Math.min(LEVEL_W - 1, Math.floor(x * LEVEL_W));
 }
-/** How wide each library sprite is, in doll pixels (asset id -> width): filled from public/px/index.json by the
- * browser and by the server, so both agree on how much floor a bed takes up. */
+/**
+ * How wide each picture of a sprite is on the stage, and how much of it is empty at its left and at its right, in doll
+ * pixels: '<asset id>' (as drawn) or '<asset id>|<view>' (side, used, sideUsed, down, back, backUsed) -> [w, left,
+ * right]. Filled from public/px/index.json (knowSprite) and from the story's own pictures (knowPictures) by the
+ * browser and by the server, so both agree on how much floor a bed takes up.
+ */
 export const SPRITE_WIDTH = new Map();
+/** Know the pictures of a library sprite from its entry in public/px/index.json: w, its margins m: [left, right], its
+ * other pictures v: { view: [w, h, left, right] } and which backs it has (b, bu: the size of the front, or of the
+ * used picture, where v does not say otherwise). */
+export function knowSprite(asset, i) {
+  const w = i.w || 16,
+    v = i.v || {},
+    m = i.m || [],
+    put = (k, size, [l = 0, r = 0] = []) => SPRITE_WIDTH.set(asset + (k ? '|' + k : ''), [size, l, r]);
+  put('', w, m);
+  for (const [k, size] of Object.entries(v)) put(k, size[0], size.slice(2));
+  if (i.b && !v.back) put('back', w);
+  if (i.bu && !v.backUsed) put('backUsed', (v.used || [w])[0]);
+}
+/** How wide a picture of the story's own is on the stage, in doll pixels, from its size in pixels (as core/picture.js
+ * glyphNode shows it): drawn finer, a res-th of its width; a small one (up to 64 x 64) a pixel to a doll pixel; a
+ * larger one stands 1.15 em high, and an em is 1 / 0.0422 doll pixels. */
+const ownWidth = ([w, h], res) => (res > 1 ? w / res : w <= 64 && h <= 64 ? w : (1.15 / 0.0422) * (w / Math.max(1, h)));
+/** Know the pictures of the story's own (the story's assets as it sends them; box: [w, h, left, right] in pixels of
+ * the picture, measured by the server — server/picture-box.js): each thing, and each of its other pictures. */
+export function knowPictures(assets) {
+  const list = Array.isArray(assets) ? assets : [],
+    byId = new Map(list.map((a) => [a.id, a]));
+  for (const a of list) {
+    if (a.part || a.kind === 'backdrop' || !a.box) continue;
+    const res = a.res || 1,
+      put = (k, b) => {
+        if (!Array.isArray(b) || !(b[0] > 0)) return;
+        const w = ownWidth(b, res),
+          s = w / b[0];
+        SPRITE_WIDTH.set('c:' + a.id + (k ? '|' + k : ''), [w, (b[2] || 0) * s, (b[3] || 0) * s]);
+      };
+    put('', a.box);
+    for (const [k, id] of Object.entries(a.views || {})) put(k, (byId.get(id) || {}).box);
+  }
+}
+/** Which picture of a thing the stage shows (as core/catalog.js pictureOf picks it, from the pictures it has): its
+ * view ('' as drawn), and whether that picture is shown mirrored (its back, where no back is drawn). */
+function shownAs(e) {
+  const has = (k) => SPRITE_WIDTH.has(e.asset + '|' + k);
+  if (e.view === 'down') return [has('down') ? 'down' : '', false];
+  if (e.view === 'back') {
+    if (e.used && has('backUsed')) return ['backUsed', false];
+    if (e.used && has('used')) return ['used', true];
+    return has('back') ? ['back', false] : ['', true];
+  }
+  const want = e.view === 'side' ? (e.used ? 'sideUsed' : 'side') : e.used ? 'used' : '';
+  if (want && has(want)) return [want, false];
+  return [want === 'sideUsed' && has('side') ? 'side' : '', false];
+}
 /**
  * The base of a thing: the strip of floor it stands on. It decides two things — what is drawn in front of what
  * (a thing whose base line is lower on the stage is nearer, so it is drawn later), and, for a solid thing, where
- * nobody can walk. It is as wide as the picture (the side view of a thing has its own width) and by default half a
+ * nobody can walk. It is as long as what is drawn of the picture the stage shows — as drawn, turned, used, from
+ * behind or fallen: each has its own width, and what is empty at its sides does not count — and by default half a
  * tile deep, right behind the thing's feet. The Director can move the line (a candle on a table stands on the
  * table's base) and make it deeper (a bed seen from the front lies two tiles deep).
  * Returns { x0, x1, y0, y1, y } in stage fractions; y is the base line.
  */
 export function baseOf(e) {
-  const px = SPRITE_WIDTH.get(e.asset + (e.view === 'side' ? '|side' : '')) || SPRITE_WIDTH.get(e.asset) || 16,
-    w = (px / 16 / LEVEL_W) * (e.scale || 1),
+  const [view, back] = shownAs(e),
+    [px, l, r] = SPRITE_WIDTH.get(e.asset + (view ? '|' + view : '')) || [16, 0, 0],
+    u = (e.scale || 1) / 16 / LEVEL_W, // a doll pixel of it, as a fraction of the stage's width
+    turned = !!e.flip !== back, // mirrored: what is empty at its left is at its right
+    mid = e.x + ((turned ? r - l : l - r) / 2) * u,
+    half = ((px - l - r) / 2) * u,
     d = (((e.base && e.base.d) || 0.5) / LEVEL_H) * (e.scale || 1),
     y = e.y + ((e.base && e.base.dy) || 0);
-  return { x0: e.x - w / 2, x1: e.x + w / 2, y0: y - d, y1: y, y };
+  return { x0: mid - half, x1: mid + half, y0: y - d, y1: y, y };
 }
 /**
  * Can the hero reach this thing from where they stand? A clickable thing answers only to someone close by: about

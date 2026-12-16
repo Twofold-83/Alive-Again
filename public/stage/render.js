@@ -3,6 +3,7 @@
 import { isDoll, poseDoll, feelDoll, turnDoll, dollSocket, heldAt, heldPlace, swingPose } from '../core/dolls.js';
 import { assetLabel, backdropCss, plainName, pixelInfo } from '../core/catalog.js';
 import { glyphNode, spriteUrl } from '../core/picture.js';
+import { fitHit, fitDoll } from './hit.js';
 import { h, clamp } from '../core/dom.js';
 import { LIGHTS } from '../shared/options.js';
 import { rollTotal, rollText, attrName } from '../shared/stats.js';
@@ -336,6 +337,10 @@ export function renderStage(root, scene, o = {}) {
     named = new Map(); // where the name of each named thing goes
   for (const f of o.floats || []) if (!floatOf.has(f.id)) floatOf.set(f.id, f);
   const unseen = new Set(scene.entities.filter((e) => e.hidden).map((e) => e.id)); // invisible to the Player
+  /* background: the Player sees it, but cannot point at it — the pointer finds what is behind it (unless it is to be
+     attacked, or picked as the answer to the Director's question) */
+  const pickable = new Set([...(o.hot || []), ...((scene.ask && scene.ask.kind === 'target' && scene.ask.targets) || [])]),
+    scenery = (e) => !!(o.bgOff && e.bg && !pickable.has(e.id));
   for (const e of scene.entities) {
     if (!o.seeHidden && (unseen.has(e.id) || (e.tie && unseen.has(e.tie.to)))) continue; // not there at all for the Player
     live.add(e.id);
@@ -360,13 +365,17 @@ export function renderStage(root, scene, o = {}) {
       pic = isDoll(e.asset) ? e.asset : e.asset + '|' + way + (e.used ? '|used' : '');
     if (el._asset !== pic) {
       el._asset = pic;
-      fxw.replaceChildren(glyphNode(code, e.asset, 'glyph', way, e.used));
+      const g = glyphNode(code, e.asset, 'glyph', way, e.used);
+      /* a picture takes the pointer only where it is drawn: an empty element over it, cut to its pixels (stage/hit.js) */
+      el._hit = g.tagName === 'IMG' ? h('i', { class: 'hit' + (g.classList.contains('mirrored') ? ' mirrored' : '') }) : null;
+      fxw.replaceChildren(g, ...(el._hit ? [el._hit] : []));
     }
     if (isDoll(e.asset)) {
       turnDoll(fxw.firstChild, way === 'back');
       poseDoll(fxw.firstChild, e.pose);
       feelDoll(fxw.firstChild, e.feel);
-    }
+      fitDoll(fxw.firstChild); // each part takes the pointer where it is drawn
+    } else if (el._hit) fitHit(el._hit, fxw.firstChild);
     setClass(
       el,
       'ent' +
@@ -379,7 +388,7 @@ export function renderStage(root, scene, o = {}) {
         (at.held && (at.held.gone || at.held.fresh) ? ' gone' : '') +
         (o.showKinds && e.solid ? ' solid' : '') +
         (e.active ? ' active' : '') +
-        (nameOf(e) && !heroHolds(at) ? ' named' : '') + // what the hero holds is the hero's: no name of its own
+        (scenery(e) ? ' bg' : nameOf(e) && !heroHolds(at) ? ' named' : '') + // what the hero holds is the hero's: no name of its own
         (at.palm ? ' palm' : '') +
         (o.hot && o.hot.has(e.id) ? ' hot' : '') +
         (o.speaker === e.id ? ' speaking' : '') +
@@ -389,9 +398,13 @@ export function renderStage(root, scene, o = {}) {
     );
     if (el.dataset.name !== name) el.dataset.name = name; // shown when the pointer is over it — only once the Director has named it
     setClass(fxw, 'fxw' + (e.fx ? ' fx-' + e.fx : '') + (o.playing && e.once ? ' once-' + e.once : ''));
-    put(fxw.firstChild, 'rotate', `${e.rot || 0}deg`); // in a hand, the arm turns it as well
-    put(fxw.firstChild, 'scale', faces(e) !== !!(at.held && !at.hand && faces(at.held)) ? '-1 1' : ''); // mirrored at once: nobody is seen turning round (a hand mirrors what it holds)
-    if (name && !heroHolds(at)) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
+    const turn = `${e.rot || 0}deg`, // in a hand, the arm turns it as well
+      mirror = faces(e) !== !!(at.held && !at.hand && faces(at.held)) ? '-1 1' : ''; // mirrored at once: nobody is seen turning round (a hand mirrors what it holds)
+    for (const n of el._hit ? [fxw.firstChild, el._hit] : [fxw.firstChild]) {
+      put(n, 'rotate', turn);
+      put(n, 'scale', mirror);
+    }
+    if (name && !heroHolds(at) && !scenery(e)) named.set(e.id, { name, x: at.x, y: headY(e, at) }); // just above its head
     setText(emote, e.emote || '');
     const bar = e.hp != null && (e.id !== scene.heroId || !!scene.battle); // the hero's health shows over the head in a battle only (the inventory has it)
     put(hp, 'display', bar ? 'block' : 'none');
@@ -443,7 +456,7 @@ export function renderStage(root, scene, o = {}) {
 
   /* the base of the thing whose base is being set (and, with showKinds, of every solid thing) */
   const based = scene.entities.filter((e) => !e.gone && (e.id === o.showBase || (o.showBases && e.solid && e.id !== scene.heroId)));
-  const bsig = based.map((e) => JSON.stringify([e.id, e.x, e.y, e.scale, e.view, e.base, e.asset, e.id === o.showBase])).join();
+  const bsig = based.map((e) => JSON.stringify([e.id, e.x, e.y, e.scale, e.view, e.used, e.flip, e.base, e.asset, e.id === o.showBase])).join();
   if (root._bases !== bsig) {
     root._bases = bsig;
     for (const old of world.querySelectorAll('.basebar')) old.remove();

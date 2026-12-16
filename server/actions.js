@@ -16,6 +16,7 @@ import { actDialogue } from './dialogue.js';
 import { roleOf, touch, broadcast } from './rooms.js';
 import { isDirector } from './redact.js';
 import { useAct } from './bot-runner.js';
+import { measurePictures } from './picture-box.js';
 import { stale, actSubmit, actSettings, actEnd, actRoll, actSaveGame, actTest } from './turns.js';
 import { actBattle, actBattlePause, actBattleDirect } from './battle-server.js';
 import { actAside } from './clock.js';
@@ -104,6 +105,7 @@ export async function act(room, token, body) {
   const who = { role: roleOf(room, token), token };
   if (a.who && !MAY[a.who](room, who)) throw fail(403, 'Only the Director can do that');
   if (a.stale && stale(room, body, who, a.stale)) return { ok: true, stale: true };
+  measurePictures(room); // the floor the story's own things take up, as the browser sees it
   const out = await a.fn(room, body, who);
   if (out && out.stale) return out; // nothing changed
   if (a.effect) touch(room);

@@ -372,6 +372,35 @@ try {
     close();
   }
 
+  /* ---------- background: the Player sees it, but cannot reach for it, aim at it or have it answer ---------- */
+  {
+    const D = 'bg-director-001',
+      P = 'bg-player-000022';
+    const { d, p, act, close } = await pair(D, P, { type: 'free' });
+    const scene = {
+      heroId: 'hero',
+      entities: [
+        { id: 'hero', asset: 'p:hero', x: 0.3, y: 0.8 },
+        { id: 'wall', asset: 'p:crate', x: 0.6, y: 0.8, bg: true, active: { verbs: ['Open'], re: { Open: { text: 'It opens.', used: true } } } },
+      ],
+    };
+    await act(D, 'submit', { turn: 0, scene });
+    let s = await until(p, (x) => x.turn === 1, 'the turn comes over');
+    assert.equal(s.scene.entities.find((e) => e.id === 'wall').bg, true, 'the Player is told it is background');
+    await act(P, 'submit', {
+      turn: 1,
+      target: 'wall',
+      point: { verb: 'Look at', id: 'wall', x: 0.6, y: 0.8 },
+      reacted: [{ id: 'wall', verb: 'Open' }],
+    });
+    s = await until(d, (x) => x.turn === 2, 'the Player acted');
+    assert.equal(s.scene.target, null, 'nothing to reach for');
+    assert.deepEqual(s.scene.point, { verb: 'Look at', x: 0.6, y: 0.8 }, 'aimed at its spot, not at it');
+    assert.deepEqual(s.scene.reacted, [], 'it answered nothing');
+    assert.equal(s.scene.entities.find((e) => e.id === 'wall').used, false, 'and was not used');
+    close();
+  }
+
   /* ---------- a saved game, taken up in a new story ---------- */
   {
     const D = 'save-director-001',

@@ -10,7 +10,8 @@
  *   doubled    a creature or a large thing not yet drawn afresh: the 16 x 16 picture, doubled with Scale2x
  *   as it is   tiles and effects, and middling things; small things (a key, a cup) are shown a little smaller
  *
- * Every item in index.json gets w and h: its size on the stage in doll pixels.
+ * Every item in index.json gets w and h: its size on the stage in doll pixels; m: [left, right] where some of the
+ * picture is empty at its sides (in doll pixels; a view's sizes [w, h] are followed by its own: [w, h, left, right]).
  *
  * A small thing can be drawn finer than the stage's pixels: { w, h, res: 3, draw(c) } is drawn on a canvas of w x h
  * (its views too) and shown at a third of that — w / res doll pixels wide — so a mug the size of a hand still has a
@@ -288,6 +289,27 @@ function paintViews(slug, d, base, group, words) {
   return out;
 }
 const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', down: '.down', back: '.back', backUsed: '.back.used' };
+/**
+ * How much of a picture is empty at its left and at its right, in doll pixels (s: doll pixels to one pixel of the
+ * picture): [l, r], or null where it is drawn from edge to edge (less than half a doll pixel either side). The stage
+ * makes the base of a thing as long as what is drawn of it, from every side (shared/scene-model.js baseOf).
+ */
+function margins(c, s) {
+  let l = c.w,
+    r = -1;
+  for (let y = 0; y < c.h; y++)
+    for (let x = 0; x < c.w; x++) {
+      const p = c.px[y * c.w + x];
+      if (p && (p.length < 4 || p[3] > 0)) {
+        if (x < l) l = x;
+        if (x > r) r = x;
+      }
+    }
+  if (r < 0) return null;
+  const dp = (n) => (n * s >= 0.5 ? Math.round(n * s * 100) / 100 : 0),
+    m = [dp(l), dp(c.w - 1 - r)];
+  return m[0] || m[1] ? m : null;
+}
 /** Write a picture: a finished one brought in as it is is copied byte for byte, anything else written as a PNG. */
 function save(file, c) {
   if (c.raw) fs.copyFileSync(c.raw, file);
@@ -422,6 +444,10 @@ for (const cat of index.categories)
       if (res > 1) it.res = res;
       else delete it.res;
       it.art = 'big';
+      /* how much of it is empty at either side (m: [left, right]; a view's are the third and fourth of its sizes) */
+      delete it.m;
+      const m = margins(base, 1 / res);
+      if (m) it.m = m;
       /* its other pictures: turned a quarter, used, and used seen from the side */
       delete it.v;
       delete it.base;
@@ -434,16 +460,19 @@ for (const cat of index.categories)
         if (key === 'side' && RETIRED.noSide[it.slug]) continue; // a wrong side picture: turned, it shows its front
         save(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), c);
         nViews++;
-        /* a back is as large as its front unless it was drawn by hand: only then is its size written down */
+        const vm = margins(c, 1 / res) || [];
+        /* a back is as large as its front unless it was drawn by hand: only then is its size written down (or where
+         * some of it is empty at either side) */
         if (key === 'back' || key === 'backUsed') {
           it[key === 'back' ? 'b' : 'bu'] = 1;
           const front = key === 'back' ? base : null;
-          if (d.views && d.views[key] && !(front && front.w === c.w && front.h === c.h)) (it.v ||= {})[key] = [dp(c.w), dp(c.h)];
+          if ((d.views && d.views[key] && !(front && front.w === c.w && front.h === c.h)) || vm.length)
+            (it.v ||= {})[key] = [dp(c.w), dp(c.h), ...vm];
           continue;
         }
-        (it.v ||= {})[key] = [dp(c.w), dp(c.h)];
+        (it.v ||= {})[key] = [dp(c.w), dp(c.h), ...vm];
       }
-      if (it.v && d.views.base === 'side') it.base = 'side';
+      if (it.v && d.views && d.views.base === 'side') it.base = 'side';
       if (d.solid != null) it.solid = d.solid;
       nDrawn++;
       continue;
@@ -452,6 +481,7 @@ for (const cat of index.categories)
     delete it.res;
     delete it.b;
     delete it.bu;
+    delete it.m;
     const im = kit.readPng(fs.readFileSync(file));
     const double = cat.group === 'char' || (cat.group === 'thing' && (BIG_CATS.has(cat.id) || BIG_NAMES.test(it.name)));
     if (double) {
@@ -472,6 +502,8 @@ for (const cat of index.categories)
       it.w = im.w;
       it.h = im.h;
     }
+    const m = margins(im, it.w / im.w);
+    if (m) it.m = m;
   }
 for (const [slug, d] of drawn)
   if (!seen.has(slug)) throw new Error(`${slug} (${d.file}) is not a sprite of the library: only existing slugs can be redrawn`);

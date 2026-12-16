@@ -17,6 +17,7 @@ import { roomScene } from '../public/shared/rooms.js';
 import { newCamp, cleanCamp, heroFrom, adoptWays } from '../public/shared/campaign.js';
 import { modeOf } from './turns.js';
 import { startFrom, openingScene } from './campaign.js';
+import { measurePictures } from './picture-box.js';
 
 export const rooms = new Map(); // code -> room
 export const streams = new Map(); // code -> Set<{res, token}>
@@ -131,6 +132,7 @@ export function online(room, role) {
 
 /** The live state of a story, as one side gets it (see redact.js for what each side may know). */
 function view(room, role) {
+  measurePictures(room); // how wide its own pictures are, and what is empty at their sides (each is measured once)
   const timed = room.deadline != null || room.remaining != null,
     r = redactFor(room, role);
   return {
@@ -148,7 +150,16 @@ function view(room, role) {
     paused: timed && room.deadline == null,
     aside: !!room.aside, // the Director works on the campaign, aside from the turn: the clock holds (server/clock.js)
     scene: r.scene,
-    assets: room.assets.map((a) => ({ id: a.id, kind: a.kind, name: a.name, part: a.part || undefined, views: a.views, base: a.base, res: a.res })),
+    assets: room.assets.map((a) => ({
+      id: a.id,
+      kind: a.kind,
+      name: a.name,
+      part: a.part || undefined,
+      views: a.views,
+      base: a.base,
+      res: a.res,
+      box: a.box || undefined, // [w, h, left, right]: its size, and what is empty at its sides (server/picture-box.js)
+    })),
     before: r.before,
     fight: r.fight, // both sides play a battle's round as it happens
     rules: room.rules,

@@ -51,6 +51,7 @@ export function stageOpts() {
     noAct: (heroTurn() && playerMode() === 'tell') || !!battle || app.S.settings.actLine === false, // the line of what the Player did can be switched off
     say: app.S.you === 'player' ? (v) => verbName(actionUi(), v) : undefined, // the Player reads an action by the Director's name for it
     seeHidden: app.S.you === 'director', // invisible things: faint for the Director, not there for the Player
+    bgOff: !directing(), // background things: the Director picks them to change them, nobody else can point at them
     showStart: directing(),
     showArrive,
     dragArrive: directing() && G.path[G.path.length - 1] === 'exit' ? G.step.exit || null : null, // its screen is open: its mark can be dragged
