@@ -201,7 +201,7 @@ nothing else on them.
 - [x] `meals-2` (1)
 - [x] `meals-3` (1)
 - [x] `play-1` (1)
-- [ ] `play-2` (1)
+- [x] `play-2` (1)
 - [ ] `play-3` (1)
 - [ ] `adventure-1` (1)
 - [ ] `adventure-2` (1)

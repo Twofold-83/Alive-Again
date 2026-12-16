@@ -17,6 +17,8 @@
  *   line           the thickness of the outline in drawn pixels (default: 2 from res 3 up, else 1)
  *   shade: false   no darkened right edge; outline: false   no outline (smoke, a puddle)
  *   after(c, view, used)   drawn over the finished picture, after the outline (a thread of steam, a spark)
+ *   back: false    seen from behind it is its front mirrored (a flag, whose pattern shows through the cloth); without
+ *                  it the back is made from the front by big/_back.js
  * Leave `line` pixels free all round for the outline: on a w x h canvas with line 2, draw from 2 to w - 3 and 2 to h - 3.
  */
 module.exports = () => {
@@ -53,6 +55,7 @@ module.exports = () => {
       if (need.includes('used')) views.used = view(d, d.f, uw, uh, true, 'used');
       if (need.includes('sideUsed')) views.sideUsed = view(d, side, suw, suh, true, 'sideUsed');
       out[slug] = { ...view(d, d.f, d.w, d.h, false, 'front'), res: d.res, views: need.length ? views : undefined };
+      if (d.back === false) out[slug].back = false;
     },
     done: () => out,
   };
