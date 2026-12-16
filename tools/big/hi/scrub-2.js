@@ -583,5 +583,470 @@ module.exports = (kit) => {
     });
   }
 
+  /* ---------- pigeons on a ledge ---------- */
+  {
+    const PG = P(hex('#7a8090'), { hi: hex('#b4b8c4'), l: hex('#9aa0ae') }),
+      WING = P(hex('#a2a8b6'), { hi: hex('#ccd0da') }),
+      BAR = hex('#2e2e38'),
+      NECK = hex('#4a8a70'),
+      NECK2 = hex('#8a5a8e'),
+      EYEO = hex('#e0802a'),
+      CERE = hex('#e8e6de'),
+      BEAK = hex('#3a3a42'),
+      FOOT = hex('#c8606a'),
+      CON = P(hex('#9a968c'), { hi: hex('#cac6ba'), l: hex('#b4b0a4'), d: hex('#78746a') }),
+      SPIKE = hex('#c8ccd4'),
+      MUCK = hex('#ecebe4'),
+      EGG = hex('#e8e2d4');
+    /** A pigeon standing, facing left, on a 20 x 16 canvas; peck: its head down at the ledge. */
+    const stand = (t, peck) => {
+      t.poly([[13, 8], [19, 9], [19, 11], [13, 12]], PG.d); // the tail
+      L(t, '18,9:19,11', BAR);
+      ball(t, 4, 5, 16, 12, PG);
+      t.poly([[7, 6], [14, 6], [17, 10], [9, 10]], WING.m); // the folded wing
+      L(t, '7,6-13,6', WING.hi);
+      t.line(10, 7, 11, 10, BAR); // two dark bars across it
+      t.line(13, 7, 14, 10, BAR);
+      L(t, '6,12-14,12', PG.d);
+      if (peck) {
+        t.poly([[2, 6], [7, 5], [8, 10], [4, 11]], NECK); // the neck bent down
+        L(t, '5,9:7,10', NECK2);
+        ball(t, 0, 9, 5, 14, PG, -0.3);
+        t.set(2, 11, EYEO);
+        L(t, '0,14-0,15', BEAK);
+      } else {
+        t.poly([[3, 3], [7, 2], [8, 7], [4, 8]], NECK); // the shining neck
+        L(t, '4,6:7,8', NECK2);
+        ball(t, 1, 0, 6, 5, PG, -0.3);
+        t.set(3, 2, EYEO);
+        L(t, '0,3-1,3', BEAK);
+        t.set(1, 2, CERE);
+      }
+      L(t, '8,13:8,14 11,13:11,14', FOOT); // feet
+      L(t, '7,15-9,15 10,15-12,15', FOOT);
+    };
+    /** A pigeon taking off, facing left, wings thrown up, on a 22 x 20 canvas. */
+    const fly = (t) => {
+      t.poly([[5, 12], [5, 4], [8, 0], [11, 1], [9, 12]], PG.d); // the far wing, behind
+      L(t, '6,1:8,3', BAR);
+      t.poly([[15, 13], [21, 11], [21, 15], [15, 16]], PG.d); // the tail, fanned
+      L(t, '20,11:21,15', BAR);
+      ball(t, 3, 11, 17, 17, PG);
+      t.poly([[1, 11], [5, 10], [7, 14], [3, 15]], NECK);
+      ball(t, 0, 8, 5, 13, PG, -0.3);
+      t.set(2, 10, EYEO);
+      t.set(0, 11, BEAK);
+      t.poly([[8, 14], [10, 6], [13, 1], [17, 0], [20, 1], [15, 7], [13, 14]], WING.l); // the near wing, up
+      L(t, '11,5-15,1', WING.hi);
+      L(t, '16,0:20,1 17,2:18,3', BAR); // its dark tips
+      t.line(10, 10, 14, 7, BAR); // and the two bars
+      t.line(11, 12, 15, 9, BAR);
+      L(t, '8,18:9,18 11,18', FOOT); // the feet tucked up
+    };
+    /** A pigeon facing us (14 x 16), or taking off towards us, wings up (18 x 18). */
+    const faceOn = (t, up) => {
+      const o = up ? 2 : 0;
+      if (up) {
+        t.poly([[6, 9], [0, 0], [3, 0], [7, 6]], WING.m); // wings up either side
+        t.poly([[11, 9], [17, 0], [14, 0], [10, 6]], WING.m);
+        L(t, '0,0:1,1 16,0:17,1', BAR);
+        L(t, '2,3-4,6 15,3-13,6', BAR);
+      }
+      ball(t, 2 + o, 5, 12 + o, 14, PG);
+      if (!up) L(t, '2,8:3,12 11,8:12,12', WING.m), L(t, '2,10-3,10 11,10-12,10', BAR);
+      ball(t, 4 + o, 3, 10 + o, 9, NECK, 0);
+      on(t, `${5 + o},8:${9 + o},9`, NECK2);
+      ball(t, 4 + o, 0, 10 + o, 5, PG, -0.3);
+      t.set(5 + o, 2, EYEO);
+      t.set(9 + o, 2, EYEO);
+      L(t, `${7 + o},3:${7 + o},4`, BEAK);
+      t.set(7 + o, 2, CERE);
+      if (!up) L(t, '5,15-6,15 8,15-9,15', FOOT);
+    };
+    const ledge = (c, x0, x1, spikes) => {
+      L(c, `${x0},26:${x1},39`, CON.m);
+      L(c, `${x0},26:${x1},28`, CON.l); // its top, weathered lighter
+      L(c, `${x0},26-${x1},26`, CON.hi);
+      L(c, `${x0},37-${x1},37`, CON.d); // the drip groove
+      c.speckle(x0, 29, x1, 39, CON.d, 7, 3);
+      c.speckle(x0, 26, x1, 28, CON.m, 9, 5);
+      for (let x = x0 + 6; x < x1 - 2; x += 17) L(c, `${x},29-${x},${33 + (x % 4)}`, CON.d); // streaks
+      if (spikes) L(c, `${spikes[0] - 1},24:${spikes[1] + 1},25`, BAR); // the strip the spikes stand in
+    };
+    const muck = (c, xs) => {
+      for (const x of xs) {
+        L(c, `${x},26:${x + 2},27`, MUCK); // droppings on the top
+        L(c, `${x + 1},28-${x + 1},${30 + (x % 5)}`, MUCK); // and down the front
+      }
+    };
+    add('pigeons-on-ledge', {
+      res: 3,
+      w: 90,
+      h: 42,
+      sw: 27,
+      sh: 42,
+      need: 'side used sideUsed',
+      f(c, used) {
+        ledge(c, 2, 87, [62, 84]);
+        muck(c, [9, 30, 47, 70]);
+        if (used) {
+          put(c, 20, 16, stand, 5, 11, false); // one stays, unbothered
+          put(c, 22, 20, fly, 22, 1, false); // two go up at once, off either way
+          put(c, 22, 20, fly, 48, 3, true);
+          L(c, '33,24:35,26', EGG); // an egg, left behind
+          c.set(33, 24, kit.C.white);
+          for (const [x, y] of [[20, 6], [36, 21], [58, 14], [66, 4], [28, 15]]) L(c, `${x},${y}-${x + 2},${y + 1}`, WING.hi); // feathers drifting
+        } else {
+          put(c, 20, 16, stand, 3, 11, false);
+          put(c, 20, 16, stand, 21, 11, true);
+          put(c, 20, 16, (t) => stand(t, true), 41, 11, true); // this one pecking at the muck
+          L(c, '58,25-60,25', WING.hi); // a feather
+        }
+      },
+      s(c, used) {
+        ledge(c, 2, 24, null);
+        muck(c, [4, 18]);
+        if (used) {
+          put(c, 18, 18, (t) => faceOn(t, true), 4, 1, false);
+          L(c, '15,24:17,26', EGG);
+        } else put(c, 14, 16, (t) => faceOn(t, false), 6, 11, false);
+      },
+      after(c, view) {
+        // the spikes, fine steel, where someone bothered: thinner than any outline
+        if (view === 'front' || view === 'used')
+          for (let x = 63; x <= 84; x += 2) {
+            const tx = x + ((x >> 1) % 2 ? 1 : -1),
+              ty = 16 + ((x >> 1) % 3);
+            c.line(x, 23, tx, ty, SPIKE);
+            c.set(tx, ty, WING.hi);
+          }
+      },
+    });
+  }
+
+  /* ---------- a peacock clipped out of a hedge ---------- */
+  {
+    const HG = P(hex('#3e6a32'), { hi: hex('#86b058'), l: hex('#5a8a40'), d: hex('#2c4e26'), dd: hex('#1c3418') }),
+      TUB = P(hex('#d8d2c0'), { hi: hex('#f2eee2'), l: hex('#e6e0d0'), d: hex('#aca494') }),
+      POST = P(hex('#4a5a52'), { hi: hex('#8a9a90') }),
+      SOIL = hex('#3a2a20'),
+      STEEL = P(hex('#9aa0aa'), { hi: hex('#dce0e6') }),
+      HANDLE = hex('#7a4a2a');
+    /** Leaves: break the flat bands of a clipped shape into little clumps of light and shade. */
+    const leafy = (c, x0, y0, x1, y1, seed) => {
+      const r = seq(seed),
+        up = { [HG.dd]: HG.d, [HG.d]: HG.m, [HG.m]: HG.l, [HG.l]: HG.hi },
+        dn = { [HG.hi]: HG.l, [HG.l]: HG.m, [HG.m]: HG.d, [HG.d]: HG.dd };
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          const p = c.get(x, y);
+          if (!p || !(p in up || p in dn)) continue;
+          const v = r();
+          if (v < 0.16 && dn[p]) L(c, `${x},${y}:${x + 1},${y}`, dn[p]);
+          else if (v > 0.9 && up[p]) c.set(x, y, up[p]);
+        }
+    };
+    const tub = (c, x0, x1, end) => {
+      L(c, `${x0},86:${x1},110`, TUB.m); // the box
+      L(c, `${x0 + 4},89:${x1 - 4},107`, TUB.l); // its panel
+      L(c, `${x0 + 4},89-${x1 - 4},89`, TUB.d);
+      L(c, `${x0 + 4},89-${x0 + 4},107`, TUB.d);
+      if (!end) for (let x = x0 + 8; x < x1 - 6; x += 6) L(c, `${x},91-${x},105`, TUB.hi); // boards
+      L(c, `${x0},86-${x1},86`, TUB.hi);
+      for (const x of [x0, x1 - 3]) {
+        L(c, `${x},84:${x + 3},111`, POST.m); // corner posts
+        L(c, `${x},84-${x},111`, POST.hi);
+        L(c, `${x - 1},80:${x + 4},83`, POST.m); // and their knobs
+        L(c, `${x},80-${x + 2},80`, POST.hi);
+      }
+      L(c, `${x0 + 4},84:${x1 - 4},86`, SOIL);
+    };
+    const BAR0 = hex('#3a3a42');
+    /** The tail spread in a fan: an upper part of an oval, grooves clipped from its root, round eyes along its edge. */
+    const fan = (c, cx, cy, rx, ry, a0, a1) => {
+      const inA = (x, y) => {
+        const a = Math.atan2(y - cy, x - cx);
+        return a >= a0 && a <= a1;
+      };
+      for (let y = cy - ry - 3; y <= cy; y++)
+        for (let x = cx - rx - 3; x <= cx + rx + 3; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && inA(x, y)) c.set(x, y, HG.d);
+      for (let a = a0 + 0.1; a < a1; a += 0.26) {
+        c.line(cx, cy, Math.round(cx + Math.cos(a) * rx * 0.86), Math.round(cy + Math.sin(a) * ry * 0.86), HG.dd); // the grooves
+        const ex = Math.round(cx + Math.cos(a + 0.13) * rx * 0.86),
+          ey = Math.round(cy + Math.sin(a + 0.13) * ry * 0.86);
+        if (a + 0.13 < a1) ball(c, ex - 2, ey - 2, ex + 2, ey + 2, HG, -0.4); // an eye of the tail, clipped round
+      }
+      for (let a = a0; a <= a1; a += 0.13) {
+        const ex = Math.round(cx + Math.cos(a) * rx),
+          ey = Math.round(cy + Math.sin(a) * ry);
+        ball(c, ex - 2, ey - 2, ex + 2, ey + 2, HG, 0.1); // its scalloped edge
+      }
+    };
+    const shears = (c) => {
+      c.line(4, 104, 22, 96, STEEL.m); // the blades, open a little
+      c.line(4, 105, 22, 97, STEEL.hi);
+      c.line(5, 108, 22, 99, STEEL.m);
+      c.line(5, 109, 22, 100, STEEL.d);
+      L(c, '21,96:24,101', BAR0);
+      c.line(24, 97, 36, 92, HANDLE); // long wooden handles
+      c.line(24, 98, 36, 93, HANDLE);
+      c.line(24, 100, 37, 101, HANDLE);
+      c.line(24, 101, 37, 102, HANDLE);
+    };
+    const clippings = (c, xs, y) => {
+      for (const x of xs) {
+        L(c, `${x},${y}:${x + 2},${y + 1}`, HG.l);
+        c.set(x + 3, y - 1, HG.m);
+        c.set(x + 1, y + 1, HG.d);
+      }
+    };
+    add('topiary-peacock', {
+      res: 3,
+      w: 66,
+      h: 114,
+      sw: 48,
+      sh: 114,
+      need: 'side used sideUsed',
+      f(c, used) {
+        tub(c, 12, 53, false);
+        fan(c, 42, 68, 20, 50, -Math.PI * 0.62, 0.05); // the tail, spread behind it
+        ball(c, 16, 66, 50, 88, HG, 0.1); // the clipped dome it stands on
+        ball(c, 18, 42, 44, 70, HG, -0.1); // the body
+        c.poly([[22, 46], [24, 24], [28, 18], [32, 20], [32, 30], [30, 48]], HG.m); // the neck
+        on(c, '25,26-25,42 26,22-27,20', HG.l);
+        on(c, '31,24-31,44', HG.d);
+        ball(c, 20, 12, 32, 24, HG, -0.2); // the head
+        c.poly([[20, 18], [13, 20], [20, 21]], HG.m); // the beak
+        L(c, '23,16:24,17', HG.dd); // an eye clipped in
+        for (const [x, y] of [[22, 4], [26, 2], [30, 5]]) {
+          c.line(26, 12, x + 1, y + 3, HG.d); // the crest: three stalks with a tuft each
+          ball(c, x, y, x + 3, y + 3, HG, -0.3);
+        }
+        on(c, '22,52-36,52 24,58-38,58 26,64-38,64', HG.d); // the wing, clipped in rows
+        leafy(c, 2, 2, 63, 88, 7);
+        if (used) {
+          shears(c);
+          clippings(c, [8, 40, 50, 56, 24], 111);
+          clippings(c, [20, 34, 44], 85);
+          L(c, '57,40:58,43', HG.hi); // a fresh cut, pale inside
+        }
+      },
+      s(c, used) {
+        tub(c, 8, 39, true);
+        fan(c, 24, 66, 20, 48, -Math.PI, 0); // the tail fanned out behind, seen from in front
+        ball(c, 10, 66, 37, 88, HG, 0.1);
+        ball(c, 13, 40, 35, 70, HG, -0.1); // the breast
+        c.poly([[19, 44], [20, 22], [28, 22], [29, 44]], HG.m); // the neck
+        on(c, '21,24-21,42', HG.l);
+        on(c, '28,24-28,42', HG.d);
+        ball(c, 18, 12, 30, 24, HG, -0.2); // the head, looking at us
+        L(c, '21,16:22,17 26,16:27,17', HG.dd);
+        c.poly([[23, 19], [25, 19], [24, 23]], HG.l); // the beak
+        for (const [x, y] of [[18, 4], [23, 2], [28, 4]]) {
+          c.line(24, 12, x + 1, y + 3, HG.d);
+          ball(c, x, y, x + 3, y + 3, HG, -0.3);
+        }
+        leafy(c, 2, 2, 45, 88, 11);
+        if (used) {
+          clippings(c, [4, 14, 30, 38], 111);
+          clippings(c, [16, 28], 85);
+        }
+      },
+    });
+  }
+
+  /* ---------- fish that are mostly eye (the dream) ---------- */
+  {
+    const EYE = P(hex('#e6e0c8'), { hi: hex('#fffbea'), d: hex('#b8b09a') }),
+      SKIN = P(hex('#9a84b4'), { hi: hex('#c8b4dc'), l: hex('#b49ccc'), d: hex('#6a5684') }),
+      IRIS = hex('#4a8a9a'),
+      RED = hex('#b02a30'),
+      VEIN = hex('#d06a6a'),
+      PUP = hex('#101018'),
+      SHADOW = hex('#1a1420');
+    /** One fish, swimming left (or right), its eye looking where it goes or, roused, straight at us. */
+    const fish = (c, x, y, right, roused, big) => {
+      const s = big ? 1 : 0,
+        X = (v) => (right ? x + 13 + s - v : x + v);
+      // the forked tail and a fin on top and below
+      c.poly([[X(9 + s), y + 4], [X(14 + s), y], [X(13 + s), y + 4 + s], [X(14 + s), y + 9 + s], [X(9 + s), y + 5 + s]], SKIN.m);
+      L(c, `${X(13 + s)},${y}-${X(14 + s)},${y} ${X(13 + s)},${y + 9 + s}-${X(14 + s)},${y + 9 + s}`, SKIN.d);
+      c.poly([[X(3), y + 1], [X(6), y - 2], [X(8), y + 1]], SKIN.l);
+      c.poly([[X(4), y + 8 + s], [X(6), y + 11 + s], [X(7), y + 8 + s]], SKIN.d);
+      L(c, `${Math.min(X(0), X(10 + s))},${y}~${Math.max(X(0), X(10 + s))},${y + 9 + s}`, SKIN.m); // the thin skin round the eye
+      L(c, `${Math.min(X(1), X(9 + s))},${y + 1}~${Math.max(X(1), X(9 + s))},${y + 8 + s}`, EYE.m); // the eye, nearly all of it
+      on(c, `${Math.min(X(6), X(9 + s))},${y + 5}:${Math.max(X(6), X(9 + s))},${y + 8 + s}`, EYE.d);
+      if (roused) {
+        // turned to stare at us: the iris full in the middle, red, the white gone bloodshot
+        L(c, `${Math.min(X(3), X(7 + s))},${y + 3}:${Math.max(X(3), X(7 + s))},${y + 6 + s}`, RED);
+        L(c, `${Math.min(X(4), X(6 + s))},${y + 3}:${Math.max(X(4), X(6 + s))},${y + 6 + s}`, PUP);
+        on(c, `${X(1)},${y + 4}-${X(2)},${y + 5} ${X(9 + s)},${y + 3}-${X(8 + s)},${y + 4} ${X(5)},${y + 1}-${X(6)},${y + 2}`, VEIN);
+      } else {
+        L(c, `${Math.min(X(1), X(4))},${y + 3}:${Math.max(X(1), X(4))},${y + 6 + s}`, IRIS); // looking where it swims
+        L(c, `${Math.min(X(1), X(2))},${y + 4}:${Math.max(X(1), X(2))},${y + 5 + s}`, PUP);
+        c.set(X(3), y + 3, EYE.hi);
+      }
+      c.set(X(4), y + 2, EYE.hi);
+    };
+    add('dream-eye-fish', {
+      res: 3,
+      w: 54,
+      h: 45,
+      need: 'used',
+      f(c, used) {
+        const school = used
+          ? [[4, 3, 0, 1], [22, 2, 1, 0], [38, 6, 1, 1], [6, 18, 0, 0], [24, 17, 0, 1], [38, 23, 1, 0]]
+          : [[8, 6, 0, 1], [26, 3, 0, 0], [16, 19, 0, 0], [34, 15, 0, 1], [4, 26, 0, 0]];
+        for (const [x, y, right, big] of school) fish(c, x, y, !!right, used, !!big);
+      },
+      after(c, view, used) {
+        // their shadow on the ground, far below
+        for (let x = 10; x <= 44; x++) if ((x + (used ? 1 : 0)) % 2 === 0) c.set(x, 42, SHADOW);
+        for (let x = 14; x <= 40; x++) if (x % 2 === 1) c.set(x, 43, SHADOW);
+      },
+    });
+  }
+
+  /* ---------- the floating thing of the twenties: a polyp, half not there ---------- */
+  {
+    const BODY = P(hex('#8e8ca0'), { hi: hex('#d4d2e0'), l: hex('#b0aec0'), d: hex('#64627a'), dd: hex('#44425a') }),
+      HOLE = hex('#1c1a26'),
+      RIM = hex('#c4b8c8'),
+      EYEG = hex('#c8d860'),
+      RED = hex('#c03a3a'),
+      TOOTH = hex('#e6e0cc'),
+      WIND = hex('#d8dce8'),
+      SHADOW = hex('#1a1820');
+    const polyp = (c, ox, roused) => {
+      // the feelers, hanging or reaching
+      const feel = roused
+        ? [[16, 64, -14, 96], [26, 68, -4, 100], [38, 70, 10, 104], [50, 68, 26, 102], [60, 62, 36, 92]]
+        : [[18, 64, -4, 98], [28, 68, 2, 102], [40, 70, -2, 104], [52, 66, 4, 100], [60, 60, 2, 90]];
+      feel.forEach(([x, y, dx, y1], k) => {
+        const pts = curve([ox + x, y], [ox + x + dx * 0.2 + (k % 2 ? 6 : -6), (y + y1) / 2], [ox + x + dx, y1], 30);
+        pts.forEach(([px, py], i) => {
+          const w = i < 10 ? 4 : i < 20 ? 3 : 2;
+          L(c, `${Math.round(px)},${Math.round(py)}:${Math.round(px) + w - 1},${Math.round(py)}`, BODY.d);
+          c.set(Math.round(px), Math.round(py), BODY.m);
+        });
+      });
+      // the mass, lumps of it
+      for (const [x0, y0, x1, y1] of [[6, 22, 66, 70], [2, 34, 28, 62], [40, 10, 72, 46], [16, 4, 50, 36]]) ball(c, ox + x0, y0, ox + x1, y1, BODY);
+      on(c, `${ox + 18},6-${ox + 34},5 ${ox + 42},12-${ox + 56},11`, BODY.hi);
+      // the openings it whistles through
+      for (const [x, y, s] of [[18, 26, 6], [36, 16, 5], [50, 28, 7], [32, 44, 8], [56, 50, 4], [10, 44, 4], [44, 58, 5]]) {
+        L(c, `${ox + x - 1},${y - 1}~${ox + x + s + 1},${y + s + 1}`, RIM);
+        L(c, `${ox + x},${y}~${ox + x + s},${y + s}`, HOLE);
+        if (roused) for (let a = 0; a < 6; a++) c.set(ox + x + Math.round(s / 2 + Math.cos(a) * (s / 2)), y + Math.round(s / 2 + Math.sin(a) * (s / 2)), TOOTH);
+      }
+      // its eye
+      L(c, `${ox + 24},${32}~${ox + 32},${38}`, roused ? RED : EYEG);
+      L(c, `${ox + 28},32:${ox + 28},38`, HOLE);
+      c.set(ox + 26, 33, BODY.hi);
+    };
+    /** Where it is not there at all: patches that thin away to the air, and the ends of its feelers. */
+    const gone = (c, ox, roused) => {
+      const r = seq(roused ? 5 : 3);
+      for (let k = 0; k < (roused ? 14 : 8); k++) {
+        const px = ox + 6 + Math.floor(r() * 62),
+          py = 8 + Math.floor(r() * 60),
+          rr = 4 + Math.floor(r() * 5);
+        for (let y = py - rr; y <= py + rr; y++)
+          for (let x = px - rr; x <= px + rr; x++) {
+            const d = Math.sqrt((x - px) ** 2 + (y - py) ** 2) / rr;
+            if (d <= 0.45 ? (x + y) % 2 === 0 || (x % 2 === 0 && y % 2 === 0) : d <= 1 && (x + y) % 2 === 0 && (x * 3 + y) % 4 === 0) c.clear(x, y);
+          }
+      }
+      for (let y = 88; y < 106; y++) for (let x = 0; x < c.w; x++) if ((x + y) % 2 === 0 && (y > 96 || (x + y * 3) % 4 === 0)) c.clear(x, y);
+    };
+    add('twenties-flying-polyp', {
+      res: 3,
+      w: 75,
+      h: 108,
+      u: [96, 108],
+      need: 'used',
+      f(c, used) {
+        polyp(c, used ? 12 : 0, used);
+      },
+      after(c, view, used) {
+        const ox = used ? 12 : 0;
+        gone(c, ox, used);
+        for (let x = ox + 14; x <= ox + 58; x++) if (x % 2 === 0) c.set(x, 106, SHADOW);
+        if (used) {
+          // the wind it raises, whistling round it
+          for (const [cx, cy, rx, ry, a0, a1] of [[48, 40, 46, 30, 3.4, 4.6], [48, 44, 44, 36, 0.2, 1.1], [48, 30, 40, 26, 5.0, 5.9], [48, 60, 46, 34, 2.0, 2.8]])
+            for (let a = a0; a <= a1; a += 0.02) c.set(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), WIND);
+        }
+      },
+    });
+  }
+
+  /* ---------- the heart-shaped pointer of a talking board ---------- */
+  {
+    const BOARD = P(hex('#4a3226'), { hi: hex('#7a5a42'), l: hex('#5e4232'), d: hex('#34221a') }),
+      GOLD = hex('#c8a85a'),
+      GOLDD = hex('#8a7040'),
+      WOOD = P(hex('#c09060'), { hi: hex('#ecc898'), l: hex('#d8aa76'), d: hex('#94683e') }),
+      GLASS = hex('#a8b8b0'),
+      GLOW = P(hex('#9ae0b0'), { hi: hex('#e0fff0') }),
+      FELT = hex('#2a1a18');
+    /** Little marks that stand for letters: no word of any brand, just signs in a row along an arch. */
+    const glyphs = (c, x0, x1, y, arch, seed) => {
+      const r = seq(seed);
+      for (let x = x0; x <= x1; x += 4) {
+        const t = (x - x0) / (x1 - x0),
+          yy = Math.round(y + arch * 4 * t * (1 - t) * -1),
+          v = Math.floor(r() * 4);
+        if (v === 0) L(c, `${x},${yy}-${x},${yy + 2} ${x + 1},${yy}`, GOLD);
+        else if (v === 1) L(c, `${x},${yy}-${x + 1},${yy + 2} ${x},${yy + 2}`, GOLD);
+        else if (v === 2) L(c, `${x},${yy}:${x + 1},${yy} ${x},${yy + 2}`, GOLD);
+        else L(c, `${x + 1},${yy}-${x + 1},${yy + 2} ${x},${yy + 1}`, GOLD);
+      }
+    };
+    /** The pointer: a heart, point forward, a round glass window in it, on felt feet; it may be turned. */
+    const heart = (c, cx, cy, glow) => {
+      L(c, `${cx - 11},${cy + 6}:${cx - 9},${cy + 7} ${cx + 9},${cy + 6}:${cx + 11},${cy + 7} ${cx - 1},${cy + 12}:${cx + 1},${cy + 13}`, FELT); // its feet
+      L(c, `${cx - 13},${cy - 8}~${cx - 1},${cy + 2}`, WOOD.m); // two lobes
+      L(c, `${cx + 1},${cy - 8}~${cx + 13},${cy + 2}`, WOOD.m);
+      c.poly([[cx - 13, cy - 2], [cx + 13, cy - 2], [cx, cy + 12]], WOOD.m); // and the point
+      on(c, `${cx - 11},${cy - 6}-${cx - 6},${cy - 8} ${cx + 3},${cy - 7}-${cx + 6},${cy - 8}`, WOOD.hi);
+      on(c, `${cx - 12},${cy - 4}-${cx - 12},${cy} ${cx + 12},${cy - 3}-${cx + 4},${cy + 8}`, WOOD.d);
+      on(c, `${cx - 4},${cy + 6}-${cx},${cy + 10}`, WOOD.l);
+      L(c, `${cx - 5},${cy - 4}~${cx + 5},${cy + 5}`, GOLDD); // the brass ring of its window
+      L(c, `${cx - 4},${cy - 3}~${cx + 4},${cy + 4}`, glow ? GLOW.m : GLASS);
+      if (glow) {
+        L(c, `${cx - 2},${cy - 1}:${cx + 2},${cy + 2}`, GLOW.hi);
+        L(c, `${cx},${cy - 1}-${cx},${cy + 2} ${cx - 1},${cy}`, BOARD.d); // a sign seen through it
+      } else L(c, `${cx - 2},${cy - 2}-${cx - 1},${cy - 3}`, GLOW.hi);
+    };
+    const board = (c) => {
+      L(c, '2,6:69,33', BOARD.m);
+      L(c, '2,6-69,6', BOARD.hi);
+      L(c, '2,33-69,33', BOARD.d);
+      L(c, '4,8-67,8 4,31-67,31 4,8-4,31 67,8-67,31', GOLDD); // a gilt border
+      glyphs(c, 8, 62, 15, 6, 4); // the signs, in an arch
+      glyphs(c, 14, 56, 22, 0, 9); // and a row of numbers under them
+      L(c, '7,10:9,12', GOLD); // a sun and a moon in the top corners
+      L(c, '62,10:64,12', GOLD);
+      c.set(63, 11, BOARD.m);
+      c.set(64, 10, BOARD.m);
+      L(c, '30,27-41,27', GOLDD); // a farewell line at the foot
+    };
+    add('ouija-planchette', {
+      res: 4,
+      w: 72,
+      h: 36,
+      need: 'used',
+      f(c, used) {
+        board(c);
+        if (used) heart(c, 20, 15, true);
+        else heart(c, 36, 18, false);
+      },
+      after(c, view, used) {
+        if (used) for (const [x, y] of [[20, 2], [14, 4], [26, 3], [31, 8], [8, 9]]) c.set(x, y, GLOW.hi); // a glimmer rising from it
+      },
+    });
+  }
+
   return K0.done();
 };
