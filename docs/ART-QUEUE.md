@@ -203,7 +203,7 @@ nothing else on them.
 - [x] `play-1` (1)
 - [x] `play-2` (1)
 - [x] `play-3` (1)
-- [ ] `adventure-1` (1)
+- [x] `adventure-1` (1)
 - [ ] `adventure-2` (1)
 - [ ] `clothes-1` (1)
 - [ ] `clothes-2` (1)
