@@ -205,7 +205,7 @@ nothing else on them.
 - [x] `play-3` (1)
 - [x] `adventure-1` (1)
 - [x] `adventure-2` (1)
-- [ ] `clothes-1` (1)
+- [x] `clothes-1` (1)
 - [ ] `clothes-2` (1)
 - [ ] `tools-1` (1)
 - [ ] `tools-2` (1)
