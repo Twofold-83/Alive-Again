@@ -19,6 +19,7 @@ import { act } from '../core/net.js';
 import { app } from '../core/state.js';
 import { OWN, keepOwn, PIXEL, knowCustom } from '../core/catalog.js';
 import { FINE } from '../shared/limits.js';
+import { SHAPES, isShape, shapeCells, lineCells, fillCells } from '../shared/shapes.js';
 import { overlay, actBtn, dragOn, loadImage } from './overlay.js';
 
 const PALETTE = [
@@ -89,7 +90,8 @@ const E = {
   tab: '',
   base: 'front',
   col: '#e4dfd0', // bone white: it shows on the dark checkerboard (the last colour picked stays for next time)
-  tool: 'pen',
+  tool: 'pen', // pen | erase | fill | pick, or a shape: line | rect | square | circle | oval (shared/shapes.js)
+  filled: false, // a shape is filled in, or only its edge is drawn (as wide as the brush)
   size: 1, // the brush: 1 to 4 pixels square
   undo: [],
   name: '',
@@ -200,6 +202,11 @@ function syncTools() {
   const el = root();
   for (const b of el.querySelectorAll('[data-tool]')) b.classList.toggle('on', b.dataset.tool === E.tool);
   for (const b of el.querySelectorAll('[data-brush]')) b.classList.toggle('on', +b.dataset.brush === (E.size || 1));
+  const filled = el.querySelector('#spriteFilled');
+  if (filled) {
+    filled.classList.toggle('on', E.filled);
+    filled.textContent = E.filled ? 'Filled ✓' : 'Filled';
+  }
   for (const b of el.querySelectorAll('.swatches .sw')) b.classList.toggle('on', b.dataset.col === E.col);
   const any = el.querySelector('#spriteAnyCol');
   if (any && /^#[0-9a-f]{6}$/i.test(E.col)) any.value = E.col;
@@ -248,25 +255,7 @@ function afterStroke() {
   if (tab) tab.replaceChildren(...tabLabel(E.tab));
 }
 /** Every pixel on the straight line from (x0, y0) to (x1, y1): a quick stroke leaves no gaps. */
-function line(x0, y0, x1, y1, put) {
-  const dx = Math.abs(x1 - x0),
-    dy = -Math.abs(y1 - y0),
-    sx = x0 < x1 ? 1 : -1,
-    sy = y0 < y1 ? 1 : -1;
-  for (let err = dx + dy; ;) {
-    put(x0, y0);
-    if (x0 === x1 && y0 === y1) return;
-    const e2 = 2 * err;
-    if (e2 >= dy) {
-      err += dy;
-      x0 += sx;
-    }
-    if (e2 <= dx) {
-      err += dx;
-      y0 += sy;
-    }
-  }
-}
+const line = (x0, y0, x1, y1, put) => lineCells(x0, y0, x1, y1).forEach(([x, y]) => put(x, y));
 
 /** Keep what is drawn: on this device, and in this story. kind: 'campaign' | 'alter' | 'new' | 'same' */
 async function save(kind) {
@@ -341,7 +330,22 @@ function draw() {
     const r = cv.getBoundingClientRect();
     return [Math.floor(((ev.clientX - r.left) / r.width) * p.w), Math.floor(((ev.clientY - r.top) / r.height) * p.h)];
   };
-  const apply = (x, y) => {
+  /** A shape dragged from one pixel to another, laid over the picture as it was when the drag began: drawn again at
+   * every move, so it follows the pointer; a line takes the brush along it, an edge is as wide as the brush. */
+  const shape = (it) => {
+    p.px = [...it.before];
+    const [x0, y0] = it.from,
+      [x1, y1] = it.to;
+    if (E.tool === 'line') line(x0, y0, x1, y1, (x, y) => stamp(x, y, null));
+    else
+      for (const [x, y] of shapeCells(E.tool, x0, y0, x1, y1, E.filled, E.size || 1))
+        if (x >= 0 && y >= 0 && x < p.w && y < p.h) p.px[y * p.w + x] = E.col;
+    paint();
+  };
+  const apply = (x, y) => stamp(x, y, g);
+  /** The brush (or the fill, or the colour picker) at one pixel; `ctx`: where to show it at once (none while a shape
+   *  is dragged: the picture is painted once it is all there). */
+  const stamp = (x, y, ctx) => {
     if (x < 0 || y < 0 || x >= p.w || y >= p.h) return;
     const i = y * p.w + x;
     if (E.tool === 'pick') {
@@ -350,19 +354,10 @@ function draw() {
       return syncTools();
     }
     if (E.tool === 'fill') {
-      const from = p.px[i],
-        todo = [i];
+      /* the colour runs over every pixel joined to this one that is the same as it (the see-through ones too) */
+      const from = p.px[i];
       if (from === E.col) return;
-      while (todo.length) {
-        const k = todo.pop();
-        if (p.px[k] !== from) continue;
-        p.px[k] = E.col;
-        const kx = k % p.w;
-        if (kx > 0) todo.push(k - 1);
-        if (kx < p.w - 1) todo.push(k + 1);
-        if (k >= p.w) todo.push(k - p.w);
-        if (k < p.w * (p.h - 1)) todo.push(k + p.w);
-      }
+      for (const k of fillCells(p.w, p.h, x, y, (n) => p.px[n] === from)) p.px[k] = E.col;
       return paint();
     }
     const n = E.size || 1,
@@ -374,18 +369,29 @@ function draw() {
         if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue;
         const k = Y * p.w + X;
         p.px[k] = E.tool === 'erase' ? null : E.col;
-        g.fillStyle = p.px[k] || bg(X, Y);
-        g.fillRect(X * cell, Y * cell, cell, cell);
+        if (!ctx) continue;
+        ctx.fillStyle = p.px[k] || bg(X, Y);
+        ctx.fillRect(X * cell, Y * cell, cell, cell);
       }
   };
   dragOn(cv, {
     down(ev) {
       if (E.tool !== 'pick') snap(); // picking a colour changes no pixel: nothing to undo
+      if (isShape(E.tool)) {
+        const it = { shape: true, from: at(ev), to: at(ev), before: [...p.px] };
+        shape(it);
+        return it;
+      }
       const it = { paint: E.tool === 'pen' || E.tool === 'erase', last: at(ev) };
       apply(...it.last);
       return it;
     },
     move(ev, it) {
+      if (it.shape) {
+        const to = at(ev);
+        if (to[0] !== it.to[0] || to[1] !== it.to[1]) shape(Object.assign(it, { to }));
+        return;
+      }
       if (!it.paint) return;
       const [x, y] = at(ev);
       line(...it.last, x, y, apply); // the pen joins the points of a drag, however fast it goes
@@ -464,6 +470,21 @@ function draw() {
           h('div', { class: 'row' }, tool('pen', 'Draw'), tool('erase', 'Erase'), tool('fill', 'Fill'), tool('pick', 'Pick colour')),
           h(
             'div',
+            { class: 'row', id: 'spriteShapes' },
+            SHAPES.map(([k, label]) => tool(k, label)),
+            actBtn(
+              E.filled ? 'Filled ✓' : 'Filled',
+              () => (E.filled = !E.filled),
+              {
+                id: 'spriteFilled',
+                class: E.filled ? 'on' : '',
+                title: 'A rectangle, a square, a circle or an oval filled in, or only its edge (as wide as the brush)',
+              },
+              syncTools,
+            ),
+          ),
+          h(
+            'div',
             { class: 'row', id: 'brushSizes' },
             h('span', { class: 'dim small' }, 'Brush'),
             [1, 2, 3, 4, ...(E.res >= 8 ? [8] : [])].map((n) =>
@@ -480,7 +501,7 @@ function draw() {
                 value: /^#[0-9a-f]{6}$/i.test(E.col) ? E.col : '#888888',
                 oninput: (ev) => {
                   E.col = ev.target.value;
-                  if (E.tool !== 'fill') E.tool = 'pen';
+                  if (E.tool === 'erase' || E.tool === 'pick') E.tool = 'pen';
                 },
                 onchange: syncTools,
               }),
@@ -494,7 +515,7 @@ function draw() {
                 '',
                 () => {
                   E.col = c;
-                  if (E.tool !== 'fill') E.tool = 'pen';
+                  if (E.tool === 'erase' || E.tool === 'pick') E.tool = 'pen'; // (a shape or the fill stays chosen)
                 },
                 { class: 'sw' + (c === E.col ? ' on' : ''), style: `background:${c}`, 'data-col': c, title: c },
                 syncTools,

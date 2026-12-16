@@ -1,6 +1,7 @@
 /* Tools that work on the stage as a picture: the camera, narration under it, drawing on it. */
 import { h, clamp, add, taps } from '../../../core/dom.js';
 import { G, short, endOnEnter } from '../../guided.js';
+import { SHAPES } from '../../../shared/shapes.js';
 
 /* ================= camera ================= */
 export function screenCamera(kit) {
@@ -58,7 +59,7 @@ export function screenNarrate(kit) {
 /* ================= draw ================= */
 const PENS = ['#ffffff', '#15131c', '#ff5a5a', '#ffb454', '#ffe14d', '#57d38c', '#4db8ff', '#c77dff'];
 export function screenDraw(kit) {
-  const { p, c, d, head, doneBtn, edit, view, toggle, segButtons } = kit;
+  const { p, c, d, head, doneBtn, edit, view, toggle, segButtons, chipRow } = kit;
   head('Draw on the stage', 'Drag on the stage to draw. New lines draw themselves when the step plays.');
   /* the pen is the Director's own, not part of the turn */
   const usePen = view((col) => {
@@ -112,6 +113,26 @@ export function screenDraw(kit) {
         c.pen.w,
         view((w) => (c.pen.w = w)),
       ),
+    ),
+    /* what a drag draws: a line where the pointer goes, or a shape from one corner to the other */
+    chipRow(
+      [['free', 'Free'], ...SHAPES],
+      c.pen.shape || 'free',
+      view((k) => (c.pen.shape = k)),
+      { attr: 'data-pshape', id: 'penShapes' },
+    ),
+    h(
+      'div',
+      { class: 'row' },
+      toggle({
+        id: 'penFill',
+        on: !!c.pen.fill,
+        yes: 'Filled ✓',
+        no: 'Filled',
+        title: 'A shape (or a line drawn round) filled in with its colour, or only its edge',
+        onclick: view(() => (c.pen.fill = !c.pen.fill)),
+      }),
+      h('span', { class: 'dim small grow' }, 'A shape: drag from one corner to the other'),
     ),
     /* the lines drawn: one back, or all of them (a row of their own, so the five widths keep their room) */
     h(

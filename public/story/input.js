@@ -1,6 +1,6 @@
 /* Pointer and keyboard on the stage during a story: selecting, dragging, recording moves, drawing (Director);
  * walking, pointing, choosing (Player). */
-import { paintAt } from './screens/scene/room.js';
+import { paintAt, shapeStart, shapeTo } from './screens/scene/room.js';
 import { battleCmd } from './battle-ui.js';
 import { clamp, rid, r3, toast, capture } from '../core/dom.js';
 import { stage, pen, myTurn, hero, mods, directing, app, isAdventure, playerMode } from '../core/state.js';
@@ -18,6 +18,7 @@ import { removeEntity, copyEntity } from './director.js';
 import { tiedAt, tieAt, inHand } from './hold.js';
 import { stageDown, thingClick } from './actionbar.js';
 import { sizeStep } from '../shared/limits.js';
+import { shapePoints } from '../shared/shapes.js';
 
 let drag = null;
 /** "Put it somewhere" (Move or animate): the glide being set, from where the thing stood when it began { id, off, x, y, end }.
@@ -122,8 +123,19 @@ function onPointerDown(ev) {
     if (isAdventure()) return intend('Walk', null, p); // point and click: a click on the floor is where the hero goes
     return toast(app.draft.walked ? 'You have already walked this turn' : 'Press “Walk”, then click where you want to go');
   } else if (stageTool() === 'paint') {
-    if (paintAt(app.draft, p.x, p.y) === 'picked') return rebuild(); // a tile was picked: the brush is ready
-    drag = { paint: true };
+    const shape = shapeStart(app.draft, p.x, p.y); // a shape of tiles: it follows the pointer until it is let go
+    if (shape) drag = { paint: true, shape };
+    else {
+      const did = paintAt(app.draft, p.x, p.y);
+      if (did === 'picked') return rebuild(); // a tile was picked: the brush is ready
+      drag = { paint: G.keep.paint?.tool !== 'fill' }; // a fill is one click; the brush goes on along the drag
+      if (!drag.paint) {
+        drag = null;
+        if (!did) return;
+        invalidate('panel'); // (the count of tiles under the tools)
+        return myTurn() || app.bench ? changed() : render(); // (as a stroke ends: endDrag)
+      }
+    }
   } else if (drawingOn() && G.pickPen) {
     /* pick a colour: the line nearest the pointer */
     let best = null;
@@ -138,7 +150,9 @@ function onPointerDown(ev) {
     return rebuild();
   } else if (drawingOn()) {
     if (app.draft.drawing.length >= 60) return toast('That is a lot of drawing — clear some first');
-    drag = { stroke: { id: rid(), c: pen.c, w: pen.w, pts: [r3(p.x), r3(p.y)] } };
+    const shape = pen.shape && pen.shape !== 'free' ? pen.shape : '';
+    drag = { stroke: { id: rid(), c: pen.c, w: pen.w, pts: [r3(p.x), r3(p.y)] }, figure: shape, from: [p.x, p.y] };
+    if (pen.fill && shape !== 'line') drag.stroke.f = 1; // filled (a line has no inside)
     app.draft.drawing.push(drag.stroke);
   } else {
     const mark = ev.target.closest('.exit, .place, .arrivemark'); // exits, marked places and arrival points can be dragged too
@@ -193,9 +207,18 @@ function onPointerDown(ev) {
 function onPointerMove(ev) {
   if (!drag) return;
   const p = stagePos(ev);
+  if (drag.shape) {
+    if (shapeTo(app.draft, drag.shape, p.x, p.y)) paint();
+    return;
+  }
   if (drag.paint) {
     if (paintAt(app.draft, p.x, p.y)) paint();
     return;
+  }
+  if (drag.stroke && drag.figure) {
+    /* a shape: from where the drag began to the pointer, drawn afresh at every move */
+    drag.stroke.pts = shapePoints(drag.figure, ...drag.from, p.x, p.y, stage.clientWidth / stage.clientHeight || 4 / 3).map(r3);
+    return paint();
   }
   if (drag.stroke) {
     const s = drag.stroke.pts,

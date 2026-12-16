@@ -18,6 +18,9 @@ export const D = {
   def: null, // the castle the Overlord is building
   mode: 'live', // live or turn-based, for the next game
   tool: null, // what the Overlord paints (a tile character) or places (a monster, 'spikes')
+  shape: 'brush', // how it is painted: brush | fill, or a shape (line | rect | square | circle | oval, shared/shapes.js)
+  filled: false, // a shape filled in, or only its edge
+  drag: null, // a shape being dragged: { from, to, ch, before: room key -> its tiles as they were }
   editKey: null, // the room being built
   viewKey: null, // the room the Overlord looks into while the hero is elsewhere
   hover: null, // the tile under the pointer

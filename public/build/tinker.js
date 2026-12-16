@@ -21,12 +21,30 @@ import { OWN, keepOwn, allItems, picturesOf, plainName, assetUrl } from '../core
 import { overlay, actBtn, dragOn, loadImage } from './overlay.js';
 import { useOwn } from './spriteed.js';
 import { FINE } from '../shared/limits.js';
+import { shapeCells } from '../shared/shapes.js';
 
 /** The table: so many of a figure's pixels each way (six tiles). */
 export const BOARD = 96;
 const SHOW = 5; // the marks over the table (grid, the frame of the chosen piece) are drawn so many times finer
 const IDEAS = ['wing', 'wheel', 'horn', 'chair', 'lamp', 'skull', 'tree', 'hat', 'tail', 'eye'];
 const TINTS = ['#b3342c', '#d98b2b', '#e9c45a', '#5fae5a', '#34566b', '#48305a', '#a8697a', '#e4dfd0', '#0b0a10'];
+/** Plain shapes to lay down, as wide and as tall as so many of a figure's pixels (drawn as fine as the table). */
+const SHAPE_PIECES = [
+  ['square', 'Square', 16, 16],
+  ['rect', 'Rectangle', 24, 12],
+  ['circle', 'Circle', 16, 16],
+  ['oval', 'Oval', 24, 14],
+];
+/** A plain shape as a picture: grey, to be coloured (or filled with a colour) like any piece. */
+function shapePicture(kind, w, hh, res) {
+  const W = w * res,
+    H = hh * res,
+    cv = Object.assign(document.createElement('canvas'), { width: W, height: H }),
+    g = cv.getContext('2d');
+  g.fillStyle = '#9a979a';
+  for (const [x, y] of shapeCells(kind, 0, 0, W - 1, H - 1, true)) g.fillRect(x, y, 1, 1);
+  return cv.toDataURL('image/png');
+}
 /** A piece as it is first laid down. */
 const PLAIN = {
   size: 100,
@@ -38,6 +56,7 @@ const PLAIN = {
   fy: false,
   tint: TINTS[0],
   amt: 0,
+  flat: false, // filled with its colour: all of it that shows is that one colour
   light: 0,
   alpha: 100,
   l: 0,
@@ -196,14 +215,17 @@ function order(p, up) {
 
 /** A piece's own picture after its colour, its light and what is cut away of it (made again only when those change). */
 function treated(p) {
-  const sig = [p.tint, p.amt, p.light, p.l, p.r, p.t, p.b].join();
+  const sig = [p.tint, p.amt, p.flat, p.light, p.l, p.r, p.t, p.b].join();
   if (p.cache && p.sig === sig) return p.cache;
   const w = p.img.naturalWidth,
     hh = p.img.naturalHeight,
     cv = canvasOf(w, hh),
     g = cv.getContext('2d');
   g.drawImage(p.img, 0, 0);
-  if (p.amt > 0) {
+  if (p.flat) {
+    g.fillStyle = p.tint; // filled with the colour: one colour all over (its shape stays its own, below)
+    g.fillRect(0, 0, w, hh);
+  } else if (p.amt > 0) {
     g.globalCompositeOperation = 'color'; // the colour changes, light and shade stay
     g.globalAlpha = p.amt / 100;
     g.fillStyle = p.tint;
@@ -626,6 +648,28 @@ function draw() {
             { class: 'row tkideas' },
             IDEAS.map((w) => btn(w, () => (T.q = w), { class: 'tkidea' + (T.q === w ? ' on' : ''), 'data-idea': w })),
           ),
+          /* plain shapes, to build with: stretched, turned, coloured and cut like any piece */
+          h(
+            'div',
+            { class: 'row tkideas', id: 'tkShapes' },
+            h('span', { class: 'dim small' }, 'A shape'),
+            SHAPE_PIECES.map(([k, label, w, hh]) =>
+              h(
+                'button',
+                {
+                  class: 'tkidea',
+                  'data-tkshape': k,
+                  title: `Lay a plain ${label.toLowerCase()} on the table`,
+                  onclick: async () => {
+                    snap();
+                    await addPart(shapePicture(k, w, hh, T.res), label.toLowerCase(), T.res);
+                    draw();
+                  },
+                },
+                label,
+              ),
+            ),
+          ),
           picks,
           p
             ? h(
@@ -690,6 +734,15 @@ function draw() {
                   ),
                 ),
                 slider('tkTintAmt', 'How much', 'amt', 0, 100, pc),
+                h(
+                  'div',
+                  { class: 'row' },
+                  btn(
+                    p.flat ? 'Filled with the colour ✓' : 'Fill with the colour',
+                    change(() => (p.flat = !p.flat)),
+                    { id: 'tkFlat', class: p.flat ? 'on' : '', title: 'All of the piece that shows becomes that one colour' },
+                  ),
+                ),
                 slider('tkLight', 'Light', 'light', -100, 100, (v) => (v > 0 ? 'lighter ' + v : v < 0 ? 'darker ' + -v : 'as it is')),
                 slider('tkAlpha', 'Solid', 'alpha', 10, 100, pc),
                 h('b', { class: 'actlab' }, 'Cut away'),

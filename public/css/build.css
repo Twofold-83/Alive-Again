@@ -384,6 +384,9 @@
   cursor: crosshair;
   max-width: 100%;
 }
+#spriteShapes {
+  flex-wrap: wrap; /* the shapes and Filled: on a narrow screen, two rows */
+}
 .spritetools {
   width: min(360px, 100%);
   display: flex;

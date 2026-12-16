@@ -360,6 +360,18 @@
     stroke-dashoffset: 0;
   }
 }
+/* a filled shape that is new: its edge draws itself, then its inside fills in */
+.stage .draw polyline.filled.new {
+  fill-opacity: 0;
+  animation:
+    drawin 1s ease-out forwards,
+    fillin 0.5s ease-in 0.8s forwards;
+}
+@keyframes fillin {
+  to {
+    fill-opacity: 1;
+  }
+}
 .stage .weather {
   pointer-events: none;
 }

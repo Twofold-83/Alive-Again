@@ -65,7 +65,7 @@ export function screenRoot(kit) {
         }),
       step && opt('explosion', 'Moment and sound', 'Shake, flash, boom, bell…', () => enter('moment')),
       opt('rain-cloud', 'Mood', bench ? 'Light and dark, weather, music' : 'Light and dark, weather, music, title', () => enter('scene')),
-      opt('pencil', 'Draw on the stage', 'Freehand, in colour', () => enter('draw')),
+      opt('pencil', 'Draw on the stage', 'Freehand or shapes, in colour', () => enter('draw')),
       section('The place'),
       opt('hammer', 'Build this room', 'Walls and floor in one press, paint tiles', () => enter('room')),
       section(`For ${S.names.player}`),

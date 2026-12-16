@@ -5,6 +5,7 @@ import { act, send } from '../core/net.js';
 import * as R from '../shared/dungeon-rules.js';
 import { D, hot, isLord, redraw, icon, refuse } from './state.js';
 import { board } from './board.js';
+import { SHAPES } from '../shared/shapes.js';
 
 const PALETTE = [
   [
@@ -198,10 +199,48 @@ export function editorPanel(p) {
         ),
       ),
     ]),
+    /* how it is painted: a brush along the drag, a fill, or a shape dragged from one corner to the other */
+    h(
+      'div',
+      { class: 'chips wrap', id: 'rpgShapes' },
+      [['brush', 'Brush'], ['fill', 'Fill'], ...SHAPES].map(([k, label]) =>
+        h(
+          'button',
+          {
+            'data-shape': k,
+            class: D.shape === k ? 'on' : '',
+            onclick: () => {
+              D.shape = k;
+              redraw();
+            },
+          },
+          label,
+        ),
+      ),
+      h(
+        'button',
+        {
+          id: 'rpgFilled',
+          class: D.filled ? 'on' : '',
+          title: 'A rectangle, a square, a circle or an oval filled in, or only its edge',
+          onclick: () => {
+            D.filled = !D.filled;
+            redraw();
+          },
+        },
+        D.filled ? 'Filled ✓' : 'Filled',
+      ),
+    ),
     h(
       'small',
       { class: 'dim' },
-      D.tool ? `Painting: ${toolName()}. Drag on the room; right-click erases.` : 'Pick something above, then paint on the room.',
+      !D.tool
+        ? 'Pick something above, then paint on the room.'
+        : D.shape === 'fill'
+          ? `Filling with: ${toolName()}. Click a spot of the room: it runs over all that is joined to it and the same.`
+          : D.shape !== 'brush'
+            ? `Painting: ${toolName()}. Drag the shape on the room from one corner to the other; with the right button it is floor.`
+            : `Painting: ${toolName()}. Drag on the room; right-click erases.`,
     ),
     room &&
       h(

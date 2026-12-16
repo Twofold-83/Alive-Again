@@ -59,7 +59,7 @@ export function known() {
 export function remember(c) {
   return localStorage.setItem('tf.rooms', JSON.stringify([c, ...known().filter((x) => x !== c)].slice(0, 20)));
 }
-export const pen = { c: '#ffffff', w: 4 };
+export const pen = { c: '#ffffff', w: 4, shape: 'free', fill: false }; // the Director's pen: colour, width, what a drag draws (free, or a shape of shared/shapes.js), filled
 
 /** A new turn: what anyone had picked, opened or half-done on the screen is over. */
 export function resetTurnUi() {

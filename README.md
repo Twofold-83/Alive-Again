@@ -101,8 +101,8 @@ choice → narrower choices.
 | Narrate | One narration per step. |
 | Moment and sound | Shake, flash, confetti; sound effects in five groups — click one to hear it. |
 | Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, **a letter** (a page written out over the stage letter by letter: a letter, a note, parchment, a telegram, a typewritten sheet, a diary page), an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
-| Draw on the stage | Freehand lines that draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
-| Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, or pick a tile from the floor to paint with. |
+| Draw on the stage | Freehand lines, or a line, rectangle, square, circle or oval dragged from corner to corner, edge only or filled; they draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
+| Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, fill an area, draw lines, rectangles, squares, circles and ovals of tiles, or pick a tile from the floor to paint with. |
 | Save / Load | Every save and every load: this stage and its variations, rooms, cast set-ups, places, campaigns, games, files — see below. |
 | Campaign overview | The campaign as a whole: the map, title, hero, settings and locks, ways between scenes, endings, variables, close-ups — see below. |
 | Prepare another stage | While a story is played: change a scene the Player is not in, on a workbench they never see — see below. |
@@ -168,7 +168,10 @@ and press *Clear steps*.
 Everything is built on the stage itself; there is no separate building mode.
 
 - **Build this room** lays walls and floor for a theme and shape, and **Paint walls and floor** changes
-  single tiles of the 16 × 12 grid. A tile is either floor (the hero can walk on it) or wall. A library tile
+  single tiles of the 16 × 12 grid — with a brush, a **fill** (the tile runs over everything joined to the spot
+  clicked that holds the same as it), or a **shape** of tiles dragged on the stage from one corner to the other: a
+  line, a rectangle, a square, a circle or an oval, its edge only (as wide as the brush) or filled in. A shape follows
+  the pointer until it is let go, and is one step for Undo. A tile is either floor (the hero can walk on it) or wall. A library tile
   altered in the sprite editor is offered in its place; picking it sends the drawing into the story first, so the
   other player sees the room as it was painted. Rooms kept on this device come back from **Preset rooms** on both
   screens, with their own drawings (as Save / Load's "Put on the stage" does).
@@ -561,7 +564,12 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   sprite editor has a "Fallen" tab for a thing that has that picture. They have no backs of their own yet: turned
   away they show their front mirrored (`docs/ART-QUEUE.md` §8). `tools/big/beings/`, see its README; `down` in
   `index.json`'s `v`.
-- **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker. An edited library thing is saved as a campaign sprite
+- **Sprite editor.** Draws all four pictures of a thing, with brushes of 1–4 pixels, any colour and a colour picker,
+  a fill (the colour runs over every pixel joined to the one clicked that is the same as it) and shapes dragged from
+  one corner to the other — a line (as wide as the brush), a rectangle, a square, a circle, an oval — their edge only
+  (as wide as the brush) or **Filled**; a shape follows the pointer until it is let go, and Ctrl+Z takes it back
+  whole. The same shapes and fill serve every editor that paints (`public/shared/shapes.js`: the sprite editor, walls
+  and floor, the castle of dungeon mode; the Director's drawing has them as lines). An edited library thing is saved as a campaign sprite
   with its views, or permanently alters the asset on this device; a new object (up to 3 x 2 tiles: a car, a wagon) goes into
   "My objects" or any category. Own objects are kept in the browser and sent into the story when used, so the
   other player sees them. The character maker has mutations: more heads, arms and legs. A finely drawn thing stays
@@ -571,7 +579,9 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   word), any object of your own and any picture of the story is a piece: drag it where it should lie, make it larger
   or smaller, stretch it wider or taller, turn it (freely, or by quarter turns), lean it, flip it either way, colour
   it (light and shade stay), make it lighter or darker, make it see-through, cut it away from any side, copy it, lay
-  its mirrored twin on the other side (the second wing), put it over or under the others, take it off. Every change
+  its mirrored twin on the other side (the second wing), put it over or under the others, take it off. Plain
+  **shapes** — a square, a rectangle, a circle, an oval — are pieces too, to build with; and any piece can be **filled
+  with the colour** chosen, all of it that shows that one colour. Every change
   can be taken back (Undo, Ctrl+Z); the arrow keys nudge the chosen piece. The table is six tiles each way; "Drawn
   coarse / fine / finer / finest / sharp" sets how many pixels the new object has to one pixel of a figure (1 to 4,
   or 8), so a
@@ -690,7 +700,8 @@ A third kind of story, chosen on the start screen: an action game for two. The
 
 - **Building.** The Overlord lays out up to 20 rooms on a board, paints walls, water,
   pits, barrels, doors (open, locked, gates), spikes, arrow traps, pressure plates,
-  chests, loot and monsters, and places the hero's start and the crown. Each room can
+  chests, loot and monsters, and places the hero's start and the crown — with a brush, a fill, or a line, rectangle,
+  square, circle or oval dragged across the room (edge only or filled; the rules still decide what may stand where). Each room can
   have a pressure-plate effect (ambush, doors slam shut, lights out, arrows, quake, open
   the gates) and a line the Overlord whispers when the hero walks in. "Random castle"
   builds a complete, winnable castle in one click.
@@ -752,6 +763,7 @@ public/                   the browser
     scene-schema.js       every field of a scene and of a thing, written once: default, how it is checked, how long it lasts
     scene-model.js        built on the schema: new scenes, names, base points, where the hero may stand
     clean.js, limits.js   the helpers every checker is built from; how much a story may hold
+    shapes.js             the shapes and the fill of every editor that paints: line, rectangle, square, circle, oval
     save.js               what a story keeps and a saved game: one format for saving and loading
     campaign.js           the campaign of a story, written down once: its hero, the ways between its scenes (both ends,
                           where travellers arrive), endings, variables; a campaign as one object, older ones brought up to date
@@ -863,7 +875,7 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, haunts, browse, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles, hitbox) on shared
+prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles, hitbox, shapes) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
 `E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
 

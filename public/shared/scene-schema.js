@@ -406,7 +406,10 @@ export const SCENE = [
         if (!d || !Array.isArray(d.pts)) continue;
         const pts = d.pts.slice(0, 400).map((x) => r3(num(x, 0, 1, 0)));
         if (pts.length % 2) pts.pop();
-        if (pts.length >= 4) out.push({ id: str(d.id, 12) || uid(), c: HEX.test(d.c) ? d.c : '#ffffff', w: num(d.w, 1, 14, 4), pts });
+        if (pts.length < 4) continue;
+        const s = { id: str(d.id, 12) || uid(), c: HEX.test(d.c) ? d.c : '#ffffff', w: num(d.w, 1, 14, 4), pts };
+        if (d.f) s.f = 1; // filled: its inside painted in its colour too (a shape, or a line drawn round)
+        out.push(s);
       }
       return out;
     },

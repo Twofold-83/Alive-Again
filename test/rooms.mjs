@@ -581,4 +581,52 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
   const sc = (scale) => cleanScene({ ...newScene(), entities: [{ id: 'a', asset: 'p:fork', x: 0.5, y: 0.8, scale }] }).entities[0].scale;
   assert.deepEqual([sc(0.1), sc(10), sc(0.01), sc(50), sc('x')], [0.1, 10, 0.1, 10, 1], 'a scene keeps sizes from a tenth to ten times');
 }
+/* shapes of every editor that paints: an oval of any size is even and touches all four sides of its box; an edge is
+   unbroken; a square and a circle keep equal sides however they are dragged; a fill stays inside what holds it */
+{
+  const { shapeCells, fillCells, shapePoints, lineCells } = await import('../public/shared/shapes.js');
+  for (let w = 1; w <= 20; w++)
+    for (let hh = 1; hh <= 20; hh++)
+      for (const filled of [true, false]) {
+        const cells = shapeCells('oval', 0, 0, w - 1, hh - 1, filled),
+          set = new Set(cells.map(([x, y]) => x + ',' + y));
+        assert(
+          cells.every(([x, y]) => x >= 0 && y >= 0 && x < w && y < hh && set.has(w - 1 - x + ',' + y) && set.has(x + ',' + (hh - 1 - y))),
+          `oval ${w}×${hh} is even`,
+        );
+        assert.equal(new Set(cells.map((c) => c[1])).size, hh, `oval ${w}×${hh} reaches top and bottom`);
+        assert.equal(new Set(cells.map((c) => c[0])).size, w, `oval ${w}×${hh} reaches both sides`);
+      }
+  const box = (cells) => [
+    Math.min(...cells.map((c) => c[0])),
+    Math.min(...cells.map((c) => c[1])),
+    Math.max(...cells.map((c) => c[0])),
+    Math.max(...cells.map((c) => c[1])),
+  ];
+  assert.deepEqual(box(shapeCells('square', 9, 9, 2, 5)), [2, 2, 9, 9], 'a square takes the longer side, towards the drag');
+  assert.deepEqual(box(shapeCells('circle', 0, 0, 6, 2)), [0, 0, 6, 6], 'so does a circle');
+  assert.equal(shapeCells('rect', 0, 0, 5, 3).length, 16, 'the edge of a rectangle');
+  assert.equal(shapeCells('rect', 0, 0, 5, 3, true).length, 24, 'filled');
+  assert.equal(shapeCells('rect', 0, 0, 5, 5, false, 2).length, 32, 'an edge two wide');
+  assert.equal(lineCells(0, 0, 7, 3).length, 8, 'a line has one cell for each step along it');
+  const walls = ['#####', '#..##', '#.#.#', '#####'].join('');
+  assert.deepEqual(
+    fillCells(5, 4, 1, 1, (i) => walls[i] === '.').sort((a, b) => a - b),
+    [6, 7, 11],
+    'a fill reaches what is joined side by side, not across corners',
+  );
+  const pts = shapePoints('circle', 0.5, 0.5, 0.65, 0.55),
+    xs = pts.filter((v, i) => !(i % 2)),
+    ys = pts.filter((v, i) => i % 2);
+  assert(Math.abs((Math.max(...xs) - Math.min(...xs)) * (4 / 3) - (Math.max(...ys) - Math.min(...ys))) < 1e-9, 'a circle on the stage is round');
+  const { cleanScene } = await import('../public/shared/scene-schema.js');
+  const dr = cleanScene({
+    ...newScene(),
+    drawing: [
+      { id: 'a', c: '#ff0000', w: 4, pts: [0.1, 0.1, 0.2, 0.2, 0.1, 0.2], f: 1 },
+      { id: 'b', c: '#ff0000', w: 4, pts: [0.1, 0.1, 0.2, 0.2] },
+    ],
+  }).drawing;
+  assert.deepEqual([dr[0].f, dr[1].f], [1, undefined], 'a filled shape stays filled');
+}
 console.log(`ROOMS OK (${ROOM_THEMES.length} themes, ${ENVIRONMENTS.length} settings, ${SCENARIOS.length} places, ${MOODS.length - 1} tunes)`);

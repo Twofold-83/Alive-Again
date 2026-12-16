@@ -289,7 +289,10 @@ export function renderStage(root, scene, o = {}) {
     );
   }
 
-  const dkey = scene.drawing.map((d) => d.id + d.pts.length).join() + (o.newStrokes ? 'n' : '');
+  /* (a shape being dragged keeps its number of points while they move: what they add up to tells it changed) */
+  const dkey =
+    scene.drawing.map((d) => d.id + d.pts.length + (d.f ? 'f' : '') + ':' + d.pts.reduce((a, v, i) => a + v * ((i % 7) + 1), 0).toFixed(3)).join() +
+    (o.newStrokes ? 'n' : '');
   if (draw._key !== dkey) {
     draw._key = dkey;
     draw.replaceChildren(
@@ -302,7 +305,8 @@ export function renderStage(root, scene, o = {}) {
         pl.setAttribute('stroke', d.c);
         pl.setAttribute('stroke-width', Number(d.w) || 4);
         pl.setAttribute('pathLength', '1');
-        if (o.newStrokes && o.newStrokes.has(d.id)) pl.setAttribute('class', 'new');
+        if (d.f) pl.style.fill = d.c; // filled
+        pl.setAttribute('class', (d.f ? 'filled ' : '') + (o.newStrokes && o.newStrokes.has(d.id) ? 'new' : ''));
         return pl;
       }),
     );
