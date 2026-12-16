@@ -209,7 +209,7 @@ module.exports = {
     ['entryway', 'walking-stick-stand', 'umbrellastand', { body: '@barkBrown', holds: 'canes', band: '#3a3a40' }, 'walking stick stand'],
     ['entryway', 'crock-of-umbrellas', 'umbrellastand', { body: '@enamelChip', holds: 'umbrellas' }, 'crock of umbrellas'],
     ['entryway', 'bucket-of-fishing-poles', 'umbrellastand', { stand: 'bucket', body: '@tinRoof', holds: 'rods' }, 'bucket of fishing poles rods'],
-    ['entryway', 'log-of-axe-handles', 'umbrellastand', { body: '@splitLog', holds: 'bats', band: '#3a3a40' }, 'log of axe handles stand'],
+    ['entryway', 'log-of-axe-handles', 'umbrellastand', { body: '@splitLog', holds: 'handles', band: '#3a3a40' }, 'log of axe handles stand'],
     ['entryway', 'iron-poker-stand', 'umbrellastand', { stand: 'iron', body: '@castIron', holds: 'poles' }, 'iron poker stand'],
     ['entryway', 'shed-pipe-coat-rail', 'coatrack', { rack: 'pipe', frame: '@rustyIron', w: 24, h: 34, coats: ['#6a2a24', '#7a7050', '#3a4a32'] }, 'shed pipe coat rail'],
 

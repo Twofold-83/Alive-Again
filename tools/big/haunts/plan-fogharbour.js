@@ -69,7 +69,7 @@ module.exports = {
     /* ---------- bedroom ---------- */
     ['bedroom', 'captains-box-bed', 'bed', { frame: 'box', wood: '@mahoganyBoat', blanket: '@navyWool', used: 'wet' }, "captain's box bed captain berth mahogany"],
     ['bedroom', 'white-iron-cottage-bed', 'bed', { frame: 'iron', metal: '@whitePaint', blanket: '@quiltSea', used: 'shape' }, 'white iron cottage bed quilt'],
-    ['bedroom', 'four-poster-sea-bed', 'bed', { frame: 'four', wood: '@whitePaint', curtain: '@curtainSail', blanket: '@chenilleWhite', used: 'shape' }, 'four-poster sea bed sailcloth'],
+    ['bedroom', 'four-poster-sea-bed', 'bed', { frame: 'four', canopy: 'sail', wood: '@whitePaint', curtain: '@curtainSail', blanket: '@stripeNautical', used: 'shape' }, 'four-poster sea bed sailcloth'],
     ['bedroom', 'fishermens-bunk-bed', 'bed', { frame: 'bunk', wood: '@pierTimber', blanket: '@woolBlanket', blanket2: '@plaidMaine', used: 'unmade' }, "fishermen's bunk bed fishermen"],
     ['bedroom', 'salt-crusted-brass-bed', 'bed', { frame: 'brass', double: true, blanket: '@quiltSea', used: 'blood' }, 'salt-crusted brass bed'],
     ['bedroom', 'plaid-driftwood-bed', 'bed', { frame: 'log', wood: '@driftwoodL', blanket: '@plaidMaine', used: 'wet' }, 'plaid driftwood bed'],

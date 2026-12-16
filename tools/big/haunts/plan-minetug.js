@@ -206,7 +206,7 @@ module.exports = {
     ['entryway', 'canister-of-poles', 'umbrellastand', { stand: 'bucket', body: '@steelBrushed', holds: 'poles' }, 'canister of poles stand probes'],
     ['entryway', 'hazard-tool-stand', 'umbrellastand', { body: '@hazard', holds: 'canes' }, 'hazard tool stand'],
     ['entryway', 'steel-rod-stand', 'umbrellastand', { stand: 'iron', body: '@panelDark', holds: 'rods' }, 'steel rod stand'],
-    ['entryway', 'bin-of-cattle-prods', 'umbrellastand', { body: '@plasticCream', holds: 'bats' }, 'bin of cattle prods prod'],
+    ['entryway', 'bin-of-cattle-prods', 'umbrellastand', { body: '@plasticCream', holds: 'prods' }, 'bin of cattle prods prod'],
     ['entryway', 'crew-umbrella-bin', 'umbrellastand', { body: '@panelGrey', holds: 'umbrellas' }, 'crew umbrella bin'],
     ['entryway', 'harness-hooks', 'coatrack', { rack: 'pegs', wood: '@olivePanel', w: 26, h: 24, coats: ['#b08a2a', '#3a3a40'], deco: ['chains'] }, 'harness hooks chains'],
 

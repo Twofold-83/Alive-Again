@@ -44,6 +44,19 @@ module.exports = (kit, H) => {
         else c.set(c.w - 1 - y, c.h - 1 - x - 1, p);
       }
   }
+  /** A stool's legs: two at the back, straight and in shadow; two in front spreading a little to the floor; and the
+   *  ring a foot rests on, joined to the front legs at their height. */
+  function stoolLegs(c, w, sy, fy, k, seatH) {
+    const sp = fy - sy > 8 ? 2 : 1,
+      at = (y) => Math.round(((y - sy - 1) / Math.max(1, fy - sy - 1)) * sp),
+      ring = fy - Math.max(2, (seatH >> 1) - 1);
+    c.col(3, sy + 1, fy, D(k));
+    c.col(w - 4, sy + 1, fy, D(k));
+    c.line(2, sy + 1, 2 - sp, fy, k);
+    c.line(w - 3, sy + 1, w - 3 + sp, fy, k);
+    c.row(ring, 2 - at(ring), w - 3 + at(ring), D(k));
+    c.row(ring - 1, 3 - at(ring), w - 4 + at(ring), L(k));
+  }
   const prep = (p, d) => {
     const q = { ...d, ...p };
     q.wood = asMat(q.wood || q.frame || C.wood);
@@ -203,14 +216,13 @@ module.exports = (kit, H) => {
         break;
       }
       case 'stool': {
+        stoolLegs(c, w, sy, fy, k, p.seatH);
         c.rect(1, sy - 1, w - 2, sy, k);
         c.row(sy - 1, 1, w - 2, L(k));
         if (p.seat === 'pad') {
           fill(c, 1, sy - 2, w - 2, sy - 1, F, S + 3);
           c.row(sy - 2, 2, w - 3, L(F.c));
         }
-        legs(c, [2, w - 3], sy + 1, fy, 'splay', wd, 1);
-        c.row(fy - Math.max(2, (p.seatH >> 1) - 1), 2, w - 3, D(k));
         break;
       }
       case 'director': {
@@ -439,10 +451,9 @@ module.exports = (kit, H) => {
         break;
       }
       case 'stool': {
+        stoolLegs(c, sw, sy, fy, k, p.seatH);
         c.rect(1, sy - 1, sw - 2, sy, k);
         c.row(sy - 1, 1, sw - 2, L(k));
-        legs(c, [2, sw - 3], sy + 1, fy, 'splay', p.wood, 1);
-        c.row(fy - Math.max(2, (p.seatH >> 1) - 1), 2, sw - 3, D(k));
         break;
       }
       default: {

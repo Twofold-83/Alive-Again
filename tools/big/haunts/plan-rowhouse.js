@@ -165,7 +165,7 @@ module.exports = {
     ['appliances', 'tabletop-dishwasher', 'dishwasher', { body: '@enamelC', h: 14, w: 15 }, 'tabletop dishwasher table top small'],
     ['appliances', 'twin-tub-washer', 'kase', { w: 22, h: 20, sw: 13, rows: ['k:2', 'bb'], body: '@enamel', crown: 'console', feet: 'caster', fh: 1, pull: 'none', used: 'lid', toplid: true }, 'twin tub washer washing machine'],
     ['appliances', 'front-loader-washer', 'washer', { body: '@enamel' }, 'front-loader washer washing machine'],
-    ['appliances', 'mangle', 'wringer', { body: '@castIron', washing: '@candlewick' }, 'mangle wringer iron'],
+    ['appliances', 'mangle', 'wringer', { style: 'mangle', body: '@castIron', washing: '@candlewick' }, 'mangle wringer iron'],
     ['appliances', 'tall-spin-dryer', 'kase', { w: 13, h: 22, sw: 13, rows: ['k:2', 'b'], body: '@enamel', crown: 'console', feet: 'plinth', fh: 1, pull: 'none', used: 'lid', toplid: true }, 'tall spin dryer'],
     ['appliances', 'white-tumble-dryer', 'dryer', { body: '@enamel' }, 'white tumble dryer'],
     ['appliances', 'airing-cupboard-dryer', 'kase', { w: 16, h: 36, sw: 12, rows: ['l'], body: '@painted', holds: 'linen', feet: 'none', fh: 0, used: 'open' }, 'airing cupboard dryer slatted'],
