@@ -199,7 +199,7 @@ nothing else on them.
 - [x] `arms-1` (1)
 - [x] `meals-1` (1)
 - [x] `meals-2` (1)
-- [ ] `meals-3` (1)
+- [x] `meals-3` (1)
 - [ ] `play-1` (1)
 - [ ] `play-2` (1)
 - [ ] `play-3` (1)
