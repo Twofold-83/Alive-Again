@@ -1084,10 +1084,6 @@
   "rowhouse-striped-regency-umbrella": "an open umbrella looks the same from every side; its side picture showed it folded shut"
  },
  "poor": {
-  "tile-question": "a copy of a famous platform game's question-mark block; not our art",
-  "tile-ore-coal": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)",
-  "tile-ore-diamond": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)",
-  "tile-ore-gold": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)",
-  "tile-ore-iron": "bright block-game ore; not our art (a house-style ore wall is queued in docs/ART-QUEUE.md)"
+  "tile-question": "a copy of a famous platform game's question-mark block; not our art"
  }
 }
