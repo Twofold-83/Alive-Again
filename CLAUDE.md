@@ -67,6 +67,9 @@ of the usage limit. **If you are not Fable, do not draw**: write plans and metad
 waiting to be drawn or redrawn and exactly how to pick it up. Code changes never need to wait for art: a thing
 that is planned but not drawn simply is not in the game yet.
 
+In December the owner asked a session that was not Fable to draw list 12 of the queue (the weak pictures, the
+haunted engine fixes, the ore walls); it did, and a Fable session may go over those pictures later to refine them.
+
 When drawing with parallel workers: they exhaust a 5-hour usage window in about an hour. Give each worker its own
 files, have it save after every few things (a file must always load), and commit what is finished whenever a
 round ends — nothing is lost when the limit cuts them off.

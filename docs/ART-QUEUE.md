@@ -305,61 +305,69 @@ commit.
 
 The haunted settings: change the engine (or the plan line), not pixels — see list 9.
 
-- [ ] Stools (`case 'stool'` in `haunts/eng-chair.js`, 15 plan lines use `style: 'stool'`): the legs stop short of
+Drawn in December: every line below is ticked but the seal. The weak fronts are in `tools/big/hi/scrub-1.js` to
+`scrub-3.js`, the people in `tools/big/folk.js`, the ore walls and the coolant in `tools/big/tiles-ore.js`, the neon
+wall in `env-tiles.js`. Along the way: the steel galley stool (outpost) now stands on one bolted post (`base: 'post'`),
+so it is no longer the red bar stool in other colours; the wringer washers that were retired as copies of the old
+mangle now point to `lakecamp-wringer-washer`, which stays, because the mangle is a mangle now; the bin of cattle prods
+and the log of axe handles hold prods and handles (`holds: 'prods' | 'handles'`); the sea bed has a sail, a lantern
+and its own bedding (`canopy: 'sail'`).
+
+- [x] Stools (`case 'stool'` in `haunts/eng-chair.js`, 15 plan lines use `style: 'stool'`): the legs stop short of
       the floor and the foot ring floats in the air. Seen worst on lakecamp-tall-drafting-stool,
       ashtown-red-vinyl-bar-stool, ashtown-round-clinic-stool, culdesac-iron-boiler-stool, outpost-steel-galley-stool,
       fogharbour-pier-barrel-stool and outpost-lab-stool.
-- [ ] Paddles and bats in a pot drawn as one beige lump (it looks like a sitting cat): lakecamp-crock-of-paddles,
+- [x] Paddles and bats in a pot drawn as one beige lump (it looks like a sitting cat): lakecamp-crock-of-paddles,
       lakecamp-hollow-log-of-bats, culdesac-garage-bucket-of-bats. Draw the blades and handles standing apart.
-- [ ] Shower glass drawn as a black-and-white one-pixel checkerboard (it looks like an image editor's empty grid):
+- [x] Shower glass drawn as a black-and-white one-pixel checkerboard (it looks like an image editor's empty grid):
       rowhouse-glass-cubicle-shower, outpost-frozen-glass-shower. Frosted glass is a pale even tint with a few
       streaks.
-- [ ] rowhouse-mangle reads as a small stove: give it the pair of rollers and the crank wheel.
-- [ ] fogharbour-four-poster-sea-bed has no mattress or bedding: it reads as a door frame.
+- [x] rowhouse-mangle reads as a small stove: give it the pair of rollers and the crank wheel.
+- [x] fogharbour-four-poster-sea-bed has no mattress or bedding: it reads as a door frame.
 
 Weak fronts elsewhere (draw anew, in `tools/big/hi/scrub-1.js` and on):
 
-- [ ] encyclopaedias-stack (reads as a rolled rug: separate books, page edges)
-- [ ] oldtime-cradle-wooden-rocker (a brown lump with a face: hood and rockers)
-- [ ] village-smithy-bellows (two boards and the leather between)
-- [ ] rural-ox-plough-large (the ox is a box on sticks: a real ox, a real plough)
-- [ ] surreal-pipe-on-easel (the painted pipe reads as a mallet: rounded bowl, curved stem)
-- [ ] surreal-stairs-that-return (reads as a house: the stairs must lead the eye round)
-- [ ] surreal-fur-teacup (cup, saucer and spoon under the fur)
-- [ ] surreal-hand-holding-egg (the hand does not read)
-- [ ] surreal-lips-sofa and surreal-biting-lips (a lip shape: the bow on top, the parting; the second with teeth)
-- [ ] hell-thorn-bush-blood (a dark noisy mass: branches and thorns)
-- [ ] medieval-grain-sacks-pile (sack necks, ties and sag)
-- [ ] nightmare-pile-of-teeth (reads as salt: tooth shapes)
-- [ ] mastiff-brindle-guard (does not read as a dog)
-- [ ] pine-marten (reads as a striped log: head, legs, tail)
-- [ ] brass-elephants-graduated (trunks, ears, legs)
-- [ ] paper-fan-wall-spread (a spread fan with pleats)
-- [ ] sock-knitting-machine-crank (the cylinder, needles and crank)
-- [ ] rope-maker-crank (the frame, hooks and crank)
-- [ ] manhole-cover-ladder (reads as a torpedo: the hole, the rim, the ladder going down)
-- [ ] pigeons-on-ledge (birds that stand apart from the ledge)
-- [ ] topiary-peacock (the tail fan, head and neck clipped in hedge)
+- [x] encyclopaedias-stack (reads as a rolled rug: separate books, page edges)
+- [x] oldtime-cradle-wooden-rocker (a brown lump with a face: hood and rockers)
+- [x] village-smithy-bellows (two boards and the leather between)
+- [x] rural-ox-plough-large (the ox is a box on sticks: a real ox, a real plough)
+- [x] surreal-pipe-on-easel (the painted pipe reads as a mallet: rounded bowl, curved stem)
+- [x] surreal-stairs-that-return (reads as a house: the stairs must lead the eye round)
+- [x] surreal-fur-teacup (cup, saucer and spoon under the fur)
+- [x] surreal-hand-holding-egg (the hand does not read)
+- [x] surreal-lips-sofa and surreal-biting-lips (a lip shape: the bow on top, the parting; the second with teeth)
+- [x] hell-thorn-bush-blood (a dark noisy mass: branches and thorns)
+- [x] medieval-grain-sacks-pile (sack necks, ties and sag)
+- [x] nightmare-pile-of-teeth (reads as salt: tooth shapes)
+- [x] mastiff-brindle-guard (does not read as a dog)
+- [x] pine-marten (reads as a striped log: head, legs, tail)
+- [x] brass-elephants-graduated (trunks, ears, legs)
+- [x] paper-fan-wall-spread (a spread fan with pleats)
+- [x] sock-knitting-machine-crank (the cylinder, needles and crank)
+- [x] rope-maker-crank (the frame, hooks and crank)
+- [x] manhole-cover-ladder (reads as a torpedo: the hole, the rim, the ladder going down)
+- [x] pigeons-on-ledge (birds that stand apart from the ledge)
+- [x] topiary-peacock (the tail fan, head and neck clipped in hedge)
 - [ ] fogharbor-seal-with-hands (reads as a dog: a seal's body, and the hands; it is a finished picture of
       `tools/big/beings/beings-1`, so it needs a new picture file there, not a drawing in code)
-- [ ] dream-eye-fish (four loose blobs: one fish shape with its eyes)
-- [ ] alley-wall-neon (a soft blurred haze unlike every other tile: crisp neon tubes, no readable words)
-- [ ] ouija-planchette (shows a lettered board: the heart-shaped pointer its title says)
-- [ ] elf (the heroine with fair hair: pointed ears, something elvish)
-- [ ] scifi-coolant (bright green like grass: a cold glowing liquid in the house colours)
-- [ ] statue-broken (a mound with a pebble: a statue's pieces)
-- [ ] guitarist, acrobat, juggler (plain people: a guitar; a leotard and a pose; balls or clubs)
-- [ ] easter-bunny (a white hood: ears), mermaid (a skirt: a fish tail), genie (lamp, sash, smoke tail),
+- [x] dream-eye-fish (four loose blobs: one fish shape with its eyes)
+- [x] alley-wall-neon (a soft blurred haze unlike every other tile: crisp neon tubes, no readable words)
+- [x] ouija-planchette (shows a lettered board: the heart-shaped pointer its title says)
+- [x] elf (the heroine with fair hair: pointed ears, something elvish)
+- [x] scifi-coolant (bright green like grass: a cold glowing liquid in the house colours)
+- [x] statue-broken (a mound with a pebble: a statue's pieces)
+- [x] guitarist, acrobat, juggler (plain people: a guitar; a leotard and a pose; balls or clubs)
+- [x] easter-bunny (a white hood: ears), mermaid (a skirt: a fish tail), genie (lamp, sash, smoke tail),
       werewolf (reads as a king: snout, ears, claws)
-- [ ] fire-tools (poker, shovel and tongs on a stand), towel-rail (a towel hanging on a rail), tool-rack (tools that
+- [x] fire-tools (poker, shovel and tongs on a stand), towel-rail (a towel hanging on a rail), tool-rack (tools that
       can be told apart)
-- [ ] birdcage-bird (the bird is two pixels), chairs-stacked (reads as a ladder: chairs on chairs)
-- [ ] rune-floor-triangle (the triangle must show), idol-tentacle (tentacles), bones-circle (bones, not rings),
+- [x] birdcage-bird (the bird is two pixels), chairs-stacked (reads as a ladder: chairs on chairs)
+- [x] rune-floor-triangle (the triangle must show), idol-tentacle (tentacles), bones-circle (bones, not rings),
       jar-foetus-twin (two heads), straitjacket-hook (sleeves and straps), worms (worm shapes)
-- [ ] Not so pressing: cement-mixer-yard (the side reads better than the front), twenties-flying-polyp (no outline,
+- [x] Not so pressing: cement-mixer-yard (the side reads better than the front), twenties-flying-polyp (no outline,
       reads as smoke)
 
-- [ ] Ore walls in the house style: dark rough stone like `cave-wall` with dull veins of coal, iron, gold and a pale
+- [x] Ore walls in the house style: dark rough stone like `cave-wall` with dull veins of coal, iron, gold and a pale
       crystal (`tile-ore-coal`, `tile-ore-iron`, `tile-ore-gold`, `tile-ore-diamond`, wall tiles 16 x 16, drawn in
       `tools/big/`). The old bright ones copied another game's look and are retired as `poor`; when the new ones are
       drawn, take their lines out of `poor` in `tools/big/retired.json`.

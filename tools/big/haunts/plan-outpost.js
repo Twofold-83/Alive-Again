@@ -94,7 +94,7 @@ module.exports = {
     ['dining', 'test-chair-with-straps', 'chair', { style: 'chrome', fab: '@blueVinyl', frame: '@steel', used: 'rope' }, 'test chair with straps tied blood'],
     ['dining', 'plywood-mess-chair', 'chair', { style: 'panel', wood: '@plywoodRaw', used: 'coat', coat: '#9a2e2a' }, 'plywood mess chair parka'],
     ['dining', 'burnt-shell-chair', 'chair', { style: 'shell', fab: '@scorched', frame: '@steelDark', nowear: true, wear: ['scorch2'] }, 'burnt shell chair'],
-    ['dining', 'steel-galley-stool', 'chair', { style: 'stool', seat: 'pad', fab: '@oliveVinyl', wood: '@steel', seatH: 13, h: 19, w: 11, sw: 11 }, 'steel galley stool'],
+    ['dining', 'steel-galley-stool', 'chair', { style: 'stool', base: 'post', seat: 'pad', fab: '@oliveVinyl', wood: '@steel', seatH: 13, h: 19, w: 11, sw: 11 }, 'steel galley stool'],
     ['dining', 'steel-mess-bench', 'bench', { w: 34, wood: '@steelGrey', usedOn: ['mug', 'plates'] }, 'steel mess bench'],
     ['dining', 'olive-padded-bench', 'bench', { w: 30, style: 'back', wood: '@steelDark', pad: true, fab: '@oliveVinyl', used: 'blood' }, 'olive padded bench'],
     ['dining', 'steel-galley-cabinet', 'sideboard', { body: '@steelGrey', pull: 'bar', knob: '#a9adb4', holds: 'cans', feet: 'plinth', fh: 1, on: ['bowl', 'mug'] }, 'steel galley cabinet'],

@@ -45,8 +45,22 @@ module.exports = (kit, H) => {
       }
   }
   /** A stool's legs: two at the back, straight and in shadow; two in front spreading a little to the floor; and the
-   *  ring a foot rests on, joined to the front legs at their height. */
-  function stoolLegs(c, w, sy, fy, k, seatH) {
+   *  ring a foot rests on, joined to the front legs at their height. base 'post': one post on a plate instead. */
+  function stoolLegs(c, w, sy, fy, k, seatH, base) {
+    if (base === 'post') {
+      /* one steel post bolted to the floor on a round plate, a foot ring round it (a ship's galley stool) */
+      const m = w >> 1,
+        ring = fy - Math.max(3, (seatH >> 1) - 1);
+      c.rect(m - 1, sy + 1, m, fy - 1, k);
+      c.col(m - 1, sy + 1, fy - 1, L(k));
+      c.rect(m - 3, fy - 1, m + 2, fy, D(k));
+      c.row(fy - 1, m - 3, m + 2, k);
+      c.set(m - 3, fy, D(D(k)));
+      c.set(m + 2, fy, D(D(k)));
+      c.row(ring, m - 3, m + 2, D(k));
+      c.row(ring - 1, m - 3, m + 2, L(k));
+      return;
+    }
     const sp = fy - sy > 8 ? 2 : 1,
       at = (y) => Math.round(((y - sy - 1) / Math.max(1, fy - sy - 1)) * sp),
       ring = fy - Math.max(2, (seatH >> 1) - 1);
@@ -216,7 +230,7 @@ module.exports = (kit, H) => {
         break;
       }
       case 'stool': {
-        stoolLegs(c, w, sy, fy, k, p.seatH);
+        stoolLegs(c, w, sy, fy, k, p.seatH, p.base);
         c.rect(1, sy - 1, w - 2, sy, k);
         c.row(sy - 1, 1, w - 2, L(k));
         if (p.seat === 'pad') {
@@ -451,7 +465,7 @@ module.exports = (kit, H) => {
         break;
       }
       case 'stool': {
-        stoolLegs(c, sw, sy, fy, k, p.seatH);
+        stoolLegs(c, sw, sy, fy, k, p.seatH, p.base);
         c.rect(1, sy - 1, sw - 2, sy, k);
         c.row(sy - 1, 1, sw - 2, L(k));
         break;
