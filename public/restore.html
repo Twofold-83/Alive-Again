@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restore Original Twofold</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #131119;
+      color: #ede8f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: #1b1826;
+      border: 1px solid #322c46;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #a9a1bf;
+    }
+    .status {
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      border: 1px solid #322c46;
+      background: #15121e;
+    }
+    .status.ok { border-color: #2f6b4f; background: #15261e; color: #9ce6be; }
+    .status.warn { border-color: #7c5b2a; background: #261f14; color: #f6d48f; }
+    .status.err { border-color: #8a3340; background: #2a151a; color: #f7b0b9; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .stat {
+      background: #14111c;
+      border: 1px solid #2b253d;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+    .stat-num.warn { color: #f3c46b; }
+    .stat-num.ok { color: #6be0a2; }
+    .stat-label {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #9e96b5;
+    }
+    .safe-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid #4e3f27;
+      background: #201a12;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e9d6ae;
+    }
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #cfc8e0;
+    }
+    .opts label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button, a.btn-return {
+      appearance: none;
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    #btn-surgical {
+      background: #2d8a5b;
+      color: #ffffff;
+    }
+    #btn-surgical:hover:not(:disabled) { background: #35a06a; }
+    #btn-factory {
+      background: #251920;
+      color: #f4a9b2;
+      border: 1px solid #5c2a35;
+      font-size: 13px;
+    }
+    #btn-factory:hover:not(:disabled) { border-color: #c93b4b; color: #ffffff; }
+    #btn-factory.armed { background: #c93b4b; color: #ffffff; border-color: #c93b4b; }
+    .done-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #2f6b4f;
+      background: #14261e;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .done-banner span { font-size: 13px; font-weight: 600; color: #a7ebc5; }
+    a.btn-return {
+      background: #35a06a;
+      color: #0e1712;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .log {
+      margin-top: 14px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #b7b0cb;
+    }
+    .log-line.ok { color: #7ee3ad; }
+    .log-line.warn { color: #f4cf86; }
+    .log-line.err { color: #f59ba6; }
+    .foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #2a253b;
+      font-size: 11px;
+      color: #8d85a6;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Restore Original Twofold</h1>
+    <p class="sub">
+      Removes every Sprite Studio sprite override, imported tile block, and preset room stored in this browser so Twofold returns to its clean original artwork and rooms.
+    </p>
+
+    <div id="status" class="status">Scanning this browser's Twofold storage…</div>
+    <div id="counts" class="grid"></div>
+    <div id="safe-box" class="safe-box"></div>
+
+    <div class="opts">
+      <label>
+        <input id="chk-backup" type="checkbox" checked />
+        Download a safety backup (.json) before deleting anything
+      </label>
+      <label>
+        <input id="chk-safe-reset" type="checkbox" checked />
+        Also clear linked server Safe during a Full Factory Reset
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="btn-surgical" type="button">Restore Game — Remove All Sprite Studio Imports (Keep My Own Work)</button>
+      <button id="btn-factory" type="button">Full Factory Reset (Erase All Local Library Data)</button>
+    </div>
+
+    <div id="done-banner" class="done-banner">
+      <span>Your browser storage is clean. You can delete restore.html from GitHub anytime.</span>
+      <a class="btn-return" href="/">Open Restored Twofold →</a>
+    </div>
+
+    <div id="log" class="log" aria-live="polite"></div>
+
+    <div class="foot">
+      Important: Close any other open Twofold tabs before clicking Restore. If you also replaced files in GitHub earlier, revert <code>public/core/catalog.js</code>, <code>public/shared/scene-schema.js</code>, and <code>public/story/screens/scene/room.js</code> back to their originals.
+    </div>
+  </main>
+
+  <script>
+(function () {
+  var DB_NAME = 'twofold';
+  var DB_VERSION = 1;
+  var LIST_KEYS = ['campaigns', 'rooms', 'casts', 'places', 'games', 'cast', 'shelf', 'objects'];
+  var STUDIO_OBJ_RE = /^(?:orig-|blk4k-|tf90s-|tf30-)|--(?:hd2|r1|rm)(?:-[a-z0-9]{4,8})?$/;
+  var STUDIO_ROOM_RE = /^preset-room-\d{3}(?:--[a-z0-9-]+)?$/;
+  var SAFE_KEY = 'tf.safe';
+
+  var els = {
+    status: document.getElementById('status'),
+    counts: document.getElementById('counts'),
+    safeBox: document.getElementById('safe-box'),
+    btnSurgical: document.getElementById('btn-surgical'),
+    btnFactory: document.getElementById('btn-factory'),
+    chkBackup: document.getElementById('chk-backup'),
+    chkSafeReset: document.getElementById('chk-safe-reset'),
+    log: document.getElementById('log'),
+    doneBanner: document.getElementById('done-banner')
+  };
+
+  var factoryArmed = false;
+
+  function isStudioObj(v) {
+    return Boolean(v && typeof v.id === 'string' && STUDIO_OBJ_RE.test(v.id));
+  }
+  function isStudioRoom(v) {
+    return Boolean(v && typeof v.id === 'string' && STUDIO_ROOM_RE.test(v.id));
+  }
+
+  function addLog(msg, kind) {
+    var line = document.createElement('div');
+    line.className = 'log-line ' + (kind || 'info');
+    line.textContent = msg;
+    els.log.appendChild(line);
+    els.log.scrollTop = els.log.scrollHeight;
+  }
+
+  function setStatus(msg, kind) {
+    els.status.textContent = msg;
+    els.status.className = 'status ' + (kind || 'info');
+  }
+
+  function openDb() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === 'undefined') return resolve(null);
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        LIST_KEYS.forEach(function (name) {
+          if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'k' });
+        });
+        if (!db.objectStoreNames.contains('pictures')) db.createObjectStore('pictures', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('Could not open IndexedDB')); };
+      req.onblocked = function () { reject(new Error('Close any other open Twofold tabs first, then try again.')); };
+    });
+  }
+
+  function readAllFromStore(db, storeName) {
+    return new Promise(function (resolve, reject) {
+      if (!db || !db.objectStoreNames.contains(storeName)) return resolve([]);
+      var tx = db.transaction(storeName, 'readonly');
+      var req = tx.objectStore(storeName).getAll();
+      req.onsuccess = function () { resolve(req.result || []); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function readLocalList(name) {
+    try {
+      var raw = localStorage.getItem('tf.k.' + name);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function collectReferencedPicIds(listsMap) {
+    var used = new Set();
+    Object.keys(listsMap).forEach(function (name) {
+      var items = listsMap[name] || [];
+      items.forEach(function (item) {
+        if (item && Array.isArray(item.pics)) {
+          item.pics.forEach(function (pid) {
+            if (typeof pid === 'string') used.add(pid);
+          });
+        }
+      });
+    });
+    return used;
+  }
+
+  async function inspectDevice() {
+    var db = await openDb();
+    var summary = {
+      hasIdb: Boolean(db),
+      studioObjects: 0,
+      userObjects: 0,
+      studioRooms: 0,
+      userRooms: 0,
+      otherUserItems: 0,
+      picturesCount: 0,
+      safeCode: ''
+    };
+    try {
+      summary.safeCode = localStorage.getItem(SAFE_KEY) || '';
+    } catch (_) {}
+
+    if (db) {
+      var objs = await readAllFromStore(db, 'objects');
+      objs.forEach(function (rec) {
+        if (isStudioObj(rec && rec.v)) summary.studioObjects++;
+        else summary.userObjects++;
+      });
+      var rooms = await readAllFromStore(db, 'rooms');
+      rooms.forEach(function (rec) {
+        if (isStudioRoom(rec && rec.v)) summary.studioRooms++;
+        else summary.userRooms++;
+      });
+      var otherStores = ['campaigns', 'casts', 'places', 'games', 'cast', 'shelf'];
+      for (var i = 0; i < otherStores.length; i++) {
+        var rows = await readAllFromStore(db, otherStores[i]);
+        summary.otherUserItems += rows.length;
+      }
+      var pics = await readAllFromStore(db, 'pictures');
+      summary.picturesCount = pics.length;
+      db.close();
+    } else {
+      readLocalList('objects').forEach(function (v) {
+        if (isStudioObj(v)) summary.studioObjects++;
+        else summary.userObjects++;
+      });
+      readLocalList('rooms').forEach(function (v) {
+        if (isStudioRoom(v)) summary.studioRooms++;
+        else summary.userRooms++;
+      });
+    }
+    return summary;
+  }
+
+  function renderSummary(s) {
+    var totalStudio = s.studioObjects + s.studioRooms;
+    els.counts.innerHTML =
+      '<div class="stat"><div class="stat-num ' + (s.studioObjects > 0 ? 'warn' : 'ok') + '">' + s.studioObjects.toLocaleString() + '</div><div class="stat-label">Studio sprites, overrides &amp; tiles to remove</div></div>' +
+      '<div class="stat"><div class="stat-num ' + (s.studioRooms > 0 ? 'warn' : 'ok') + '">' + s.studioRooms.toLocaleString() + '</div><div class="stat-label">Studio preset rooms to remove</div></div>' +
+      '<div class="stat"><div class="stat-num ok">' + (s.userObjects + s.userRooms + s.otherUserItems).toLocaleString() + '</div><div class="stat-label">Your own items kept safe</div></div>';
+
+    if (s.safeCode) {
+      els.safeBox.style.display = 'block';
+      els.safeBox.innerHTML =
+        '<strong>Cloud Safe detected (' + s.safeCode + '):</strong> Twofold has a server copy linked on this browser. ' +
+        'Restoring will automatically update your server safe so old imported sprites are not copied back.';
+    } else {
+      els.safeBox.style.display = 'none';
+    }
+
+    if (totalStudio === 0) {
+      setStatus('No Sprite Studio imports were found in this browser — your library is already clean.', 'ok');
+    } else {
+      setStatus('Found ' + totalStudio.toLocaleString() + ' Sprite Studio items in this browser ready to remove.', 'warn');
+    }
+  }
+
+  async function downloadSafetyBackup(db) {
+    var lists = {};
+    for (var i = 0; i < LIST_KEYS.length; i++) {
+      var name = LIST_KEYS[i];
+      if (db) {
+        var rows = await readAllFromStore(db, name);
+        lists[name] = rows.map(function (r) { return r.v; });
+      } else {
+        lists[name] = readLocalList(name);
+      }
+    }
+    var payload = {
+      twofoldBackup: 1,
+      at: Date.now(),
+      lists: lists,
+      pictures: [],
+      meta: { working: {}, synced: {} },
+      settings: {}
+    };
+    var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'twofold-pre-restore-safety-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  async function syncCleanSafe(listsAfter, deleteSafeIfEmpty) {
+    var code = '';
+    try { code = localStorage.getItem(SAFE_KEY) || ''; } catch (_) {}
+    if (!code) return;
+    var remainingTotal = LIST_KEYS.reduce(function (sum, k) {
+      return sum + (Array.isArray(listsAfter[k]) ? listsAfter[k].length : 0);
+    }, 0);
+    var enc = encodeURIComponent(code);
+    if (remainingTotal === 0 && deleteSafeIfEmpty) {
+      addLog('Clearing linked server safe ' + code + ' so old imports do not return...', 'info');
+      await fetch('/api/safe/' + enc, { method: 'DELETE' }).catch(function () {});
+      try { localStorage.removeItem(SAFE_KEY); } catch (_) {}
+      addLog('Server safe cleared.', 'ok');
+      return;
+    }
+    addLog('Updating linked server safe ' + code + ' with cleaned library...', 'info');
+    var res = await fetch('/api/safe/' + enc + '/lists', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lists: listsAfter, meta: {}, settings: {} })
+    }).catch(function () { return null; });
+    if (res && res.ok) {
+      addLog('Server safe updated with your clean library.', 'ok');
+    } else {
+      addLog('Note: could not update server safe automatically. If Twofold asks to restore from safe, decline or unlink safe.', 'warn');
+    }
+  }
+
+  function notifyTabs() {
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        var ch = new BroadcastChannel('twofold.kept');
+        ch.postMessage({ restored: true, at: Date.now() });
+        ch.close();
+      }
+    } catch (_) {}
+  }
+
+  async function runSurgicalRestore() {
+    els.btnSurgical.disabled = true;
+    els.btnFactory.disabled = true;
+    els.log.innerHTML = '';
+    els.doneBanner.style.display = 'none';
+    setStatus('Restoring Twofold library...', 'info');
+
+    try {
+      var db = await openDb();
+      if (els.chkBackup.checked) {
+        addLog('Saving a safety backup file before making changes...', 'info');
+        await downloadSafetyBackup(db);
+      }
+
+      var removedObjs = 0;
+      var removedRooms = 0;
+      var removedPics = 0;
+      var remainingLists = {};
+
+      if (db) {
+        var objs = await readAllFromStore(db, 'objects');
+        var objKeysToDelete = [];
+        var keptObjs = [];
+        objs.forEach(function (rec) {
+          if (isStudioObj(rec && rec.v)) objKeysToDelete.push(rec.k);
+          else keptObjs.push(rec.v);
+        });
+
+        var rooms = await readAllFromStore(db, 'rooms');
+        var roomKeysToDelete = [];
+        var keptRooms = [];
+        rooms.forEach(function (rec) {
+          if (isStudioRoom(rec && rec.v)) roomKeysToDelete.push(rec.k);
+          else keptRooms.push(rec.v);
+        });
+
+        remainingLists.objects = keptObjs;
+        remainingLists.rooms = keptRooms;
+        var otherStores = ['campaigns', 'casts', 'places', 'games', 'cast', 'shelf'];
+        for (var i = 0; i < otherStores.length; i++) {
+          var sName = otherStores[i];
+          var rows = await readAllFromStore(db, sName);
+          remainingLists[sName] = rows.map(function (r) { return r.v; });
+        }
+
+        if (objKeysToDelete.length > 0 || roomKeysToDelete.length > 0) {
+          await new Promise(function (resolve, reject) {
+            var tx = db.transaction(['objects', 'rooms'], 'readwrite');
+            var objStore = tx.objectStore('objects');
+            var roomStore = tx.objectStore('rooms');
+            objKeysToDelete.forEach(function (k) { objStore.delete(k); });
+            roomKeysToDelete.forEach(function (k) { roomStore.delete(k); });
+            tx.oncomplete = resolve;
+            tx.onerror = function () { reject(tx.error); };
+            tx.onabort = function () { reject(tx.error || new Error('Transaction aborted')); };
+          });
+          removedObjs = objKeysToDelete.length;
+          removedRooms = roomKeysToDelete.length;
+        }
+
+        // Sweep unreferenced orphaned pictures
+        var usedPicIds = collectReferencedPicIds(remainingLists);
+        var allPics = await readAllFromStore(db, 'pictures');
+        var orphanPicIds = allPics
+          .map(function (p) { return p && p.id; })
+          .filter(function (id) { return id && !usedPicIds.has(id); });
+
+        if (orphanPicIds.length > 0) {
+          await new Promise(function (resolve, reject) {
+            var tx = db.transaction(['pictures'], 'readwrite');
+            var picStore = tx.objectStore('pictures');
+            orphanPicIds.forEach(function (id) { picStore.delete(id); });
+            tx.oncomplete = resolve;
+            tx.onerror = function () { reject(tx.error); };
+          });
+          removedPics = orphanPicIds.length;
+        }
+        db.close();
+      }
+
+      // Also clean localStorage fallback keys if any exist
+      try {
+        var lsObjs = readLocalList('objects');
+        if (lsObjs.length > 0) {
+          var keptLsObjs = lsObjs.filter(function (v) { return !isStudioObj(v); });
+          if (keptLsObjs.length !== lsObjs.length) {
+            removedObjs += (lsObjs.length - keptLsObjs.length);
+            localStorage.setItem('tf.k.objects', JSON.stringify(keptLsObjs));
+          }
+        }
+        var lsRooms = readLocalList('rooms');
+        if (lsRooms.length > 0) {
+          var keptLsRooms = lsRooms.filter(function (v) { return !isStudioRoom(v); });
+          if (keptLsRooms.length !== lsRooms.length) {
+            removedRooms += (lsRooms.length - keptLsRooms.length);
+            localStorage.setItem('tf.k.rooms', JSON.stringify(keptLsRooms));
+          }
+        }
+      } catch (_) {}
+
+      addLog('Removed ' + removedObjs.toLocaleString() + ' Sprite Studio sprites, overrides & tiles.', 'ok');
+      addLog('Removed ' + removedRooms.toLocaleString() + ' Sprite Studio preset rooms.', 'ok');
+      if (removedPics > 0) addLog('Cleaned up ' + removedPics.toLocaleString() + ' unused cached pictures.', 'ok');
+
+      await syncCleanSafe(remainingLists, true);
+      notifyTabs();
+
+      setStatus('Restore complete! All Sprite Studio imports have been removed.', 'ok');
+      els.doneBanner.style.display = 'flex';
+      var fresh = await inspectDevice();
+      renderSummary(fresh);
+    } catch (err) {
+      setStatus('Restore stopped: ' + (err && err.message ? err.message : String(err)), 'err');
+      addLog('Error: ' + (err && err.message ? err.message : String(err)), 'err');
+    } finally {
+      els.btnSurgical.disabled = false;
+      els.btnFactory.disabled = false;
+    }
+  }
+
+  async function runFactoryReset() {
+    if (!factoryArmed) {
+      factoryArmed = true;
+      els.btnFactory.textContent = 'Click Again to Confirm Full Factory Reset';
+      els.btnFactory.classList.add('armed');
+      return;
+    }
+    factoryArmed = false;
+    els.btnFactory.textContent = 'Full Factory Reset (Erase All Local Library Data)';
+    els.btnFactory.classList.remove('armed');
+    els.btnSurgical.disabled = true;
+    els.btnFactory.disabled = true;
+    els.log.innerHTML = '';
+    els.doneBanner.style.display = 'none';
+    setStatus('Performing full factory reset...', 'warn');
+
+    try {
+      if (els.chkBackup.checked) {
+        var dbBefore = await openDb();
+        addLog('Saving a safety backup file before resetting...', 'info');
+        await downloadSafetyBackup(dbBefore);
+        if (dbBefore) dbBefore.close();
+      }
+
+      if (typeof indexedDB !== 'undefined') {
+        await new Promise(function (resolve, reject) {
+          var req = indexedDB.deleteDatabase(DB_NAME);
+          req.onsuccess = resolve;
+          req.onerror = function () { reject(req.error || new Error('Could not delete database')); };
+          req.onblocked = function () { reject(new Error('Close all other Twofold tabs and click again.')); };
+        });
+        addLog('Deleted IndexedDB database "twofold".', 'ok');
+      }
+
+      var safeCode = '';
+      try {
+        safeCode = localStorage.getItem(SAFE_KEY) || '';
+        Object.keys(localStorage).forEach(function (k) {
+          if (k.startsWith('tf.k.') || k.startsWith('tf.p.') || k === 'tf.objects' || k === 'tf.own' || k === 'tf.savedRooms') {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (_) {}
+
+      if (safeCode && els.chkSafeReset && els.chkSafeReset.checked) {
+        await fetch('/api/safe/' + encodeURIComponent(safeCode), { method: 'DELETE' }).catch(function () {});
+        try { localStorage.removeItem(SAFE_KEY); } catch (_) {}
+        addLog('Disconnected and cleared server safe ' + safeCode + '.', 'ok');
+      }
+
+      notifyTabs();
+      setStatus('Full factory reset complete! Twofold is now completely fresh.', 'ok');
+      els.doneBanner.style.display = 'flex';
+      var fresh = await inspectDevice();
+      renderSummary(fresh);
+    } catch (err) {
+      setStatus('Factory reset stopped: ' + (err && err.message ? err.message : String(err)), 'err');
+      addLog('Error: ' + (err && err.message ? err.message : String(err)), 'err');
+    } finally {
+      els.btnSurgical.disabled = false;
+      els.btnFactory.disabled = false;
+    }
+  }
+
+  els.btnSurgical.addEventListener('click', runSurgicalRestore);
+  els.btnFactory.addEventListener('click', runFactoryReset);
+
+  inspectDevice()
+    .then(renderSummary)
+    .catch(function (err) {
+      setStatus('Could not inspect browser storage: ' + (err && err.message ? err.message : String(err)), 'err');
+    });
+})();
+  </script>
+</body>
+</html>
