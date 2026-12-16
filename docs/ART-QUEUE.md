@@ -210,7 +210,7 @@ nothing else on them.
 - [x] `tools-1` (1)
 - [x] `tools-2` (1)
 - [x] `items-1` (1)
-- [ ] `items-2` (1)
+- [x] `items-2` (1)
 - [ ] `weapons-1` (1)
 - [ ] `food-1` (1)
 - [ ] `tech-1` (1)
