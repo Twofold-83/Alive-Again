@@ -15,7 +15,7 @@ module.exports = (X) => {
     BLUEB = hex('#3a4a66'),
     TEALB = hex('#2f4f52');
   const LAMPS = { r: [hex('#5a2622'), REDL], a: [hex('#5e4a22'), AMBER], g: [hex('#24452e'), GREENL] };
-  const MAN = { stand: ['.x.', 'xxx', '.x.', '.x.', '.x.'], walk: ['.x.', 'xx.', '.xx', '.x.', 'x.x'] };
+  const MAN = { walk: ['.x.', 'xx.', '.xx', '.x.', 'x.x'] };
   /** A sheet of newspaper: paper with dark lines. */
   const paperSheet = (c, x0, y0, x1, y1, seed = 1) => {
     c.rect(x0, y0, x1, y1, C.paper);
@@ -78,7 +78,9 @@ module.exports = (X) => {
       c.col(1, 1, 14, C.iron);
       c.row(1, 1, 8, C.iron);
       c.row(7, 2, 7, C.ironDark);
-      pat(c, 3, 2, MAN.stand, u ? LAMPS.r[0] : REDL);
+      // the wait lamp is plain, round and red: so small, a standing man would make a cross or a letter
+      c.rect(2, 2, 6, 6, u ? LAMPS.r[0] : REDL);
+      for (const [x, y] of [[2, 2], [6, 2], [2, 6], [6, 6]]) c.set(x, y, HOUSING);
       pat(c, 3, 8, MAN.walk, u ? GREENL : LAMPS.g[0]);
       c.rect(2, 23, 7, 28, C.mustard);
       c.row(23, 2, 7, L(C.mustard));

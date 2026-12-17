@@ -114,10 +114,11 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd }, { fig, head, vd, P
     g.rect(5, 1, 12, 20, B);
     g.col(5, 1, 20, lite(B));
     const lamp = (y, on, col) => {
-      g.rect(7, y, 10, y + 3, on ? col : mix(col, 0.32));
-      g.pts([[7, y], [10, y], [7, y + 3], [10, y + 3]], B);
+      // five across with its corners cut: a round lamp (four across, it would be a plus)
+      g.rect(7, y, 11, y + 4, on ? col : mix(col, 0.32));
+      g.pts([[7, y], [11, y], [7, y + 4], [11, y + 4]], B);
       g.row(y - 1, 6, 12, K); // the visor
-      if (R) g.rect(8, y + 1, 9, y + 2, K);
+      if (R) g.rect(9, y + 1, 9, y + 3, K); // a slit of a pupil
     };
     lamp(3, R, RED);
     lamp(9, R, R ? RED : AMB);

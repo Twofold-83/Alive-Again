@@ -24,6 +24,23 @@ async function until(fn, { timeout = 10000, every = 100, what = 'the condition' 
 }
 exports.until = until;
 
+/** In the page: the point of a thing on the stage nearest its middle where it is drawn, or null. Only what is drawn
+ * takes the pointer (stage/hit.js), so the middle of a thing's box may be empty: a lantern hung off a post. */
+function drawnPoint(el) {
+  const r = el.getBoundingClientRect(),
+    pts = [];
+  for (let y = r.y + 1; y < r.bottom; y += 2) for (let x = r.x + 1; x < r.right; x += 2) pts.push([x, y]);
+  pts.sort(
+    (a, b) => Math.hypot(a[0] - r.x - r.width / 2, a[1] - r.y - r.height / 2) - Math.hypot(b[0] - r.x - r.width / 2, b[1] - r.y - r.height / 2),
+  );
+  return (
+    pts.find(([x, y]) => {
+      const n = document.elementFromPoint(x, y);
+      return n && n.closest('.ent') === el;
+    }) || null
+  );
+}
+
 /** Waits until the server at base answers. */
 async function waitServer(base, srv, timeout = 15000) {
   await until(
@@ -246,23 +263,7 @@ function helpers(t, p) {
     /** Press a thing on the stage where it is drawn — the nearest such point to its middle (only what is drawn takes
      * the pointer: stage/hit.js). */
     pressEnt: async (id, sel = '#stage') => {
-      const pt = await p.evaluate(
-        ([id, sel]) => {
-          const el = document.querySelector(`${sel} .ent[data-id="${id}"]`),
-            r = el.getBoundingClientRect(),
-            pts = [];
-          for (let y = r.y + 1; y < r.bottom; y += 2) for (let x = r.x + 1; x < r.right; x += 2) pts.push([x, y]);
-          pts.sort(
-            (a, b) =>
-              Math.hypot(a[0] - r.x - r.width / 2, a[1] - r.y - r.height / 2) - Math.hypot(b[0] - r.x - r.width / 2, b[1] - r.y - r.height / 2),
-          );
-          return pts.find(([x, y]) => {
-            const n = document.elementFromPoint(x, y);
-            return n && n.closest('.ent') === el;
-          });
-        },
-        [id, sel],
-      );
+      const pt = await p.locator(`${sel} .ent[data-id="${id}"]`).first().evaluate(drawnPoint);
       if (!pt) throw new Error(`nothing of ${id} can be pressed`);
       await p.mouse.click(...pt);
     },
@@ -313,7 +314,10 @@ function helpers(t, p) {
       await p.click('.grid button');
       // the list stays open; pressing the new thing on the stage opens its settings
       const id = await p.evaluate(() => window.__lastAdded);
-      await p.locator(`.stage:visible .ent[data-id="${id}"]`).last().click({ force: true });
+      const ent = p.locator(`.stage:visible .ent[data-id="${id}"]`).last(),
+        pt = await ent.evaluate(drawnPoint);
+      if (pt) await p.mouse.click(...pt);
+      else await ent.click({ force: true });
       await p.waitForSelector('.thingbtns');
     },
 

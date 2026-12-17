@@ -340,8 +340,8 @@ module.exports = (X) => {
       c.row(4, 2, 30, L(AMBW));
       c.col(2, 4, 21, L(AMBW));
       c.rect(2, 13, 30, 15, AMBSTRIPE);
-      c.rect(14, 6, 15, 11, hex('#8a3a34'));
-      c.rect(12, 8, 17, 9, hex('#8a3a34'));
+      /* a faded band of green and yellow checks along its box (no cross) */
+      for (let x = 4; x <= 19; x++) for (let y = 7; y <= 10; y++) c.set(x, y, (Math.floor((x - 4) / 3) + (y > 8 ? 1 : 0)) % 2 ? hex('#a8964c') : hex('#557352'));
       hazard(c, 2, 17, 30, 18, HAZ, DARK, 2);
       trefoil(c, 23, 6, hex('#3a3830'));
       c.col(30, 5, 21, D(AMBW));

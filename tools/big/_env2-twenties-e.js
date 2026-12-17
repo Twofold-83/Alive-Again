@@ -564,7 +564,7 @@ module.exports = (kit, H) => {
     f(c, u) {
       const b = c.h - 2;
       c.oval(4, 1, 11, 8, u ? C.glow : ENAMEL); // the globe
-      c.oval(6, 3, 9, 6, HYD);
+      c.rect(4, 4, 11, 5, HYD); // a red band round the globe (no cross)
       c.set(5, 2, C.white);
       c.rect(6, 9, 9, 9, NICK);
       c.rect(4, 10, 11, 10, NICK);
