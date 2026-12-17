@@ -137,8 +137,13 @@ it is, its size now, the `res` and canvas to aim for, the pictures it must have 
 
 How to draw a batch:
 
-- The same thing, colours, pose and stage size — with real shape and detail. Canvas = old size x res, give or take
-  a doll pixel. Every picture the old drawing had (`need: 'side used sideUsed'`), or `make-big` refuses the file.
+- **Natural size (the owner, December).** Not everything is one tile: a thing stands as large as it is beside a
+  person (16 x 33 doll pixels; a floor tile is 16 x 16). Small things stay ten doll pixels square (30 x 30 at res 3);
+  a larger thing is either drawn on that canvas and named in `tools/big/hi/_sizes.js` (`m` 15, `l` 20, `xl` 30 doll
+  pixels: a shield, a sword, a broom), or drawn afresh on a canvas of its own size (a car, a sign on its pole). The
+  "now" size in the lists is the size the thing used to have, not the size to draw: `city-1` and `outdoors-1` were
+  one tile or larger (vehicles 24 x 24), and the first two tech batches had shrunk from one tile until `_sizes.js`.
+- The same thing, colours and pose — with real shape and detail. Every picture the old drawing had (`need: 'side used sideUsed'`), or `make-big` refuses the file.
 - Pixel art: flat tones, 3–5 per material, light from the upper left, no gradients, no text, no emoji. The outline
   is added (2 pixels thick from res 3).
 - Four or five things at a time, then look:

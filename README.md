@@ -521,7 +521,10 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   Older 16 x 16 icons that do not belong in a house are no longer offered; their files remain for old
   stories, the menus' own icons and the Dungeon mode. The ten haunted settings are drawn twice as fine — 2 x 2
   picture pixels to a doll pixel — and shown at the same size (a picture is sized by its `w` in `index.json`, not
-  by its pixels; see "The haunted settings" below).
+  by its pixels; see "The haunted settings" below). Things keep their natural proportions: the small things drawn
+  again finer (`tools/big/hi/`) stand ten doll pixels square — a coin or a pencil true to size would be a speck —
+  and the larger of them are named in `tools/big/hi/_sizes.js` and stand 15, 20 or 30 doll pixels (a shield, a
+  sword a tile and a half long, a broom nearly as tall as a person); a thing drawn afresh is drawn at its own size.
 - **Everything is built on the stage.** There is no separate Build scene: "Build this room" lays walls and floor
   in one press, paints tiles by hand on the stage, and saves rooms for every story. Any thing can be made solid
   and has a base point (`baseOf` in `public/shared/scene-model.js`): a strip of floor that decides what it is

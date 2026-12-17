@@ -172,6 +172,12 @@ function finished(file, raw = false) {
       }
   }
 }
+/* the sizes things drawn finer stand at (big/hi/_sizes.js) name only things drawn finer, whose drawing is used */
+if (!only)
+  for (const slug of Object.keys(require('./big/hi/_sizes.js'))) {
+    const d = drawn.get(slug);
+    if (!d || !d.file.startsWith('hi/')) throw new Error(`big/hi/_sizes.js: ${slug} is not drawn finer in tools/big/hi/ (${d ? d.file : 'not drawn'})`);
+  }
 /* brand-new sprites: a definition that names its category ({ cat, name, catLabel, group, kind }) is added to the
  * library if its slug is not there yet. group: 'thing' (default), 'tile' or 'char'; kind: 'floor' | 'wall' for tiles. */
 {
