@@ -232,6 +232,10 @@ suite('E2E-TINKER', 3155, async (t) => {
   await x.done();
   await x.add('whistle on lanyard');
   const keyId = await p.evaluate(() => window.__lastAdded);
+  const even = await onStage(keyId);
+  assert(even.sized && even.file === even.w, 'the stage shows it at even pixels: ' + JSON.stringify(even));
+  await p.click('#fineToggle'); // shown as drawn
+  await p.waitForFunction((id) => /px\/hq\//.test(document.querySelector(`#stage .ent[data-id="${id}"] img`).getAttribute('src')), keyId);
   const lib = await onStage(keyId);
   assert(lib.sized && lib.file === lib.w * 3, 'the library whistle is drawn three times as fine: ' + JSON.stringify(lib));
   await p.click('.thingbtns button:has-text("Edit drawing")');

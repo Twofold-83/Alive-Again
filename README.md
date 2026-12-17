@@ -559,13 +559,24 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   was left looking north (`walkTurn` in `public/core/geom.js`, `seen` in `public/stage/render.js`).
 - **Finer than the stage.** Small things are drawn on two to four times as many pixels as they take up on the
   stage (`res` in `tools/make-big.js`; the batches are `tools/big/hi/*.js`), so a mug the size of a hand has a rim,
-  a handle and a chip — on the stage at a glance, and enlarged in the inventory and in close-ups.
+  a handle and a chip. The stage shows them at even pixels and keeps the fine drawing a switch away (see "Even
+  pixels, fine pictures kept").
 - **Sharp pictures.** The 708 smallest things (a mug, a ring, a pocket watch, a kettle, a teddy) are painted at eight
   pixels to one of a figure's, with every picture they had: turned, used, both, and a back made from the sharp front.
-  They stand exactly as large as before; the screen scales them smoothly rather than pixel by pixel, since they are
-  mostly shown smaller than painted. The sprite editor draws on them at that fineness (with an 8 x 8 brush besides the
-  usual ones), Tinker together lays them on a "sharp" table, and stories and saves keep them as sharp
+  They stand exactly as large as before and are shown at even pixels; with **Fine picture** the screen shows them as
+  painted, scaled smoothly rather than pixel by pixel, since they are mostly shown smaller than painted. The sprite
+  editor draws on a fine one at that fineness (with an 8 x 8 brush besides the usual ones), Tinker together lays them
+  on a "sharp" table, and stories and saves keep them as sharp
   (`tools/big/sharp/`, see its README; `res: 8` in `index.json`; `FINE` in `public/shared/limits.js`).
+- **Even pixels, fine pictures kept.** Everything on the stage has one grain: one picture pixel to one pixel of a
+  figure, the grain of the tiles and the paper dolls. The 3,958 things drawn finer (the haunted settings at 2, the
+  small things drawn again and the creatures at 3 or 4, the sharp things at 8) are brought down to that grain when
+  the library is built — each square of fine pixels becomes the one colour it mostly shows, the outline stays one
+  pixel wide, small marks that tell a thing apart (eyes, a drawer's line, a zip) are kept, and a roused creature's
+  animation is brought down frame by frame (`tools/big/_even.js`, `tools/big/_apng.js`). The fine pictures are kept,
+  unchanged, in `public/px/hq/` (`hq: <how fine>` in `index.json`): **Fine picture** on a thing on the stage shows it
+  as drawn (the scene's `fine`), and **Fine pictures** in the picture browser shows the library fine and places
+  things that way. Tinker together always lays the fine picture on its table, so a piece keeps its shape.
 - **Creatures of the haunted settings.** Fifty creatures for each of the ten haunted settings (500: a drowned
   counselor, an ash walker, a pumpkin boy, a cryo sleeper woken …; 13 that were another setting's creature in other
   colours are taken out, so 487 are offered), drawn three pixels to one of a figure's. Each
@@ -974,9 +985,10 @@ resemble), and by search. Every name is different from every other in the librar
 picture in another setting's colours; of each such group one is offered (1,077 of the 2,000; see "Colour copies are
 taken out" above).
 
-They are drawn twice as fine as the rest of the library: 2 x 2 picture pixels to a doll pixel (`res: 2` in
-`index.json`; `w`, `h` and `v` stay in doll pixels, so a thing takes the same room on the stage), the same `res` as
-the small things drawn again in fine detail use; like them, a haunted thing stays as fine in the sprite editor.
+They are drawn twice as fine as the rest of the library: 2 x 2 picture pixels to a doll pixel (`res: 2` in the
+plans; `w`, `h` and `v` stay in doll pixels, so a thing takes the same room on the stage), the same as the small
+things drawn again in fine detail. On the stage they are shown at even pixels like everything else, and as drawn with
+**Fine picture** (see "Even pixels, fine pictures kept").
 
 Nothing is drawn by hand: in `tools/big/haunts/` **engines** (`eng-*.js`: sofas, chairs, tables, cases and
 cabinets, beds, baths, lamps and the rest) draw a thing from its parameters, and each setting's **plan**

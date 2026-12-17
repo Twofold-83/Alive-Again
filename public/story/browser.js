@@ -10,7 +10,7 @@
  * device. The keyboard does it all: arrows move, Enter puts the thing on the stage (Shift+Enter and the library stays
  * open), F keeps it as a favourite, / searches, 1–6 switch pictures, + and − change the size, Escape closes.
  *
- *   openLibrary({ code, onPlace(asset) })
+ *   openLibrary({ code, onPlace(asset, { fine }) })
  */
 import { catsWithOwn, picturesOf, pictureOf, PIXEL } from '../core/catalog.js';
 import { h } from '../core/dom.js';
@@ -48,7 +48,19 @@ const SORTS = [
 const GROUP_OF = { thing: 'Thing', char: 'Being', tile: 'Floor or wall piece', fx: 'Effect or sign' };
 
 /* ---------- what is kept on this device ---------- */
-const DEFAULTS = { mode: 'type', type: 'all', place: 'all', view: 'front', zoom: 1, fit: true, sort: 'library', size: 'all', fav: [], recent: [] };
+const DEFAULTS = {
+  mode: 'type',
+  type: 'all',
+  place: 'all',
+  view: 'front',
+  zoom: 1,
+  fit: true,
+  fine: false,
+  sort: 'library',
+  size: 'all',
+  fav: [],
+  recent: [],
+};
 function load() {
   try {
     return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
@@ -58,8 +70,8 @@ function load() {
 }
 function save(st) {
   try {
-    const { mode, type, place, view, zoom, fit, sort, size, fav, recent } = st;
-    localStorage.setItem(KEY, JSON.stringify({ mode, type, place, view, zoom, fit, sort, size, fav, recent }));
+    const { mode, type, place, view, zoom, fit, fine, sort, size, fav, recent } = st;
+    localStorage.setItem(KEY, JSON.stringify({ mode, type, place, view, zoom, fit, fine, sort, size, fav, recent }));
   } catch {
     /* a browser that keeps nothing: the library still works, it only forgets */
   }
@@ -164,10 +176,10 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
   /* the pictures of a thing for one of VIEWS: { url, w, h, mirror, sharp, own } — own: it has that very picture */
   const picFor = (it, key) => {
     const [, , view, used, k] = VIEWS.find((v) => v[0] === key) || VIEWS[0];
-    const allPics = picturesOf(code, it.asset);
+    const allPics = picturesOf(code, it.asset, st.fine);
     if (!allPics) return null;
     const own = k === '' || !!allPics.pics[k],
-      p = pictureOf(code, it.asset, view, used) || allPics.pics[''];
+      p = pictureOf(code, it.asset, view, used, st.fine) || allPics.pics[''];
     const v = (it.lib && it.lib.v) || {};
     let w = p.w || it.w,
       hh = it.h;
@@ -455,6 +467,17 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
         },
         st.fit ? 'Fill squares' : 'True size',
       ),
+      h(
+        'button',
+        {
+          class: 'libfine' + (st.fine ? ' on' : ''),
+          title: st.fine
+            ? 'Things first drawn finer are shown as they were drawn (and put on the stage so). Press for even pixels, as all the art has'
+            : 'Every picture has pixels of one size. Press to see the things first drawn finer as they were drawn',
+          onclick: () => ((st.fine = !st.fine), save(st), refresh()),
+        },
+        st.fine ? 'Fine pictures ✓' : 'Fine pictures',
+      ),
     );
     const row2 = h(
       'div',
@@ -659,7 +682,7 @@ export function openLibrary({ code = '', onPlace = () => {} } = {}) {
   const place = (it, stay) => {
     st.recent = [it.asset, ...st.recent.filter((a) => a !== it.asset)].slice(0, 60);
     save(st);
-    onPlace(it.asset);
+    onPlace(it.asset, { fine: st.fine }); // (with Fine pictures on, a thing drawn finer goes on the stage fine)
     placed++;
     status.textContent = `${it.title} is on the stage${placed > 1 ? ` (${placed} put out)` : ''}`;
     if (!stay) close();

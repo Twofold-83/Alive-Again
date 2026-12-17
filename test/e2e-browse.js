@@ -116,5 +116,35 @@ suite('E2E-BROWSE', 3187, async (t) => {
   assert.equal(await p.locator('.libcard').count(), 1, 'put out lately');
   await p.keyboard.press('Escape');
   await p.waitForSelector('#libraryBrowser', { state: 'detached' });
+
+  /* every picture has pixels of one size; Fine pictures shows the things first drawn finer as they were drawn, and puts
+   * them on the stage so */
+  await open();
+  await p.click('[data-shelf=all], [data-type=all]');
+  await p.fill('.libq', 'copper kettle');
+  const kettle = p.locator('.libcard img[src*="kettle-copper"]').first();
+  await kettle.waitFor();
+  assert.match(
+    await kettle.getAttribute('src'),
+    /(^|\/)px\/kettle-copper\.png$/,
+    'even pixels, as all the art: ' + (await kettle.getAttribute('src')),
+  );
+  await p.click('.libfine');
+  await x.until(async () => /px\/hq\/kettle-copper\.png$/.test(await kettle.getAttribute('src')), { what: 'the kettle as it was drawn' });
+  assert.match(await kettle.getAttribute('class'), /\bsharp\b/, 'eight times as fine, scaled smoothly');
+  await p.focus('.libq');
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#libraryBrowser', { state: 'detached' });
+  await p.waitForSelector('#stage .ent img[src$="px/hq/kettle-copper.png"]');
+  const kid = await p.evaluate(() => window.__lastAdded);
+  await p.locator(`.stage:visible .ent[data-id="${kid}"]`).last().click({ force: true });
+  await p.waitForSelector('#fineToggle');
+  assert.match(await p.textContent('#fineToggle'), /Fine picture ✓/, 'its Fine picture switch is on');
+  await x.done();
+  await open();
+  await p.click('.libfine'); // (back to even pixels for the next time)
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#libraryBrowser', { state: 'detached' });
   assert.deepEqual(t.errors, []);
 });

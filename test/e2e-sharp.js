@@ -1,7 +1,8 @@
-// Sharp pictures: the 708 smallest things of the library are drawn at 8 pixels of their file to one pixel of a figure
-// (tools/big/sharp). On the stage each stands at its true size and is scaled smoothly; its other pictures (side, used,
-// back) are as sharp; the library list shows it sharp; the sprite editor draws on it at that fineness and keeps it
-// as large; Tinker together lays it on a sharp table; and the Player sees it the same.
+// Sharp pictures: the 708 smallest things of the library were drawn at 8 pixels of their file to one pixel of a figure
+// (tools/big/sharp). Like all the art they are shown with even pixels, one to a pixel of a figure (px/), and their
+// fine pictures are kept (px/hq/): a thing's "Fine picture" switch shows it as drawn, at its true size and scaled
+// smoothly; its other pictures (side, used, back) are as sharp; the sprite editor draws on it at that fineness and keeps
+// it as large; Tinker together lays it on a sharp table; and the Player sees it the same.
 const assert = require('assert');
 const { suite } = require('./lib');
 
@@ -33,23 +34,33 @@ suite('E2E-SHARP', 3158, async (t) => {
 
   await x.start({ type: 'adventure', as: 'both' });
   const kettle = await lib('kettle-copper');
-  assert.equal(kettle.res, 8, 'the copper kettle is one of the sharp things');
+  assert.equal(kettle.hq, 8, 'the copper kettle is one of the sharp things');
+  assert.equal(kettle.res, undefined, 'shown with even pixels, as all the art');
 
-  /* ---- the library list shows it sharp ---- */
+  /* ---- the library list shows it with even pixels ---- */
   await x.opt('Add something');
   await x.opt('Search by name');
   await p.fill('#game input[type=search]', 'copper kettle');
   const thumb = p.locator('.grid button img[src$="px/kettle-copper.png"]').first();
   await thumb.waitFor();
-  assert.match(await thumb.getAttribute('class'), /\bsharp\b/, 'the list scales it smoothly');
+  assert.doesNotMatch(await thumb.getAttribute('class'), /\bsharp\b/, 'crisp, like every picture');
   await p.locator('.grid button:has(img[src$="px/kettle-copper.png"])').first().click();
   const id = await p.evaluate(() => window.__lastAdded);
   await p.locator(`.stage:visible .ent[data-id="${id}"]`).last().click({ force: true });
   await p.waitForSelector('.thingbtns');
 
-  /* ---- on the stage: at its true size, scaled smoothly ---- */
+  /* ---- on the stage: even pixels, one to a pixel of a figure ---- */
   let pic = await onStage(id);
   assert(pic.sized && pic.w === kettle.w, 'as large as the catalog says: ' + JSON.stringify(pic));
+  assert.equal(pic.file, kettle.w, 'one pixel of its file to one of a figure');
+  assert(!pic.sharp && pic.rendering === 'pixelated', 'crisp: ' + pic.rendering);
+  await x.shot('sharp-0-even');
+
+  /* ---- Fine picture: as it was drawn, eight times as fine, scaled smoothly ---- */
+  await p.click('#fineToggle');
+  await x.until(async () => /px\/hq\/kettle-copper\.png$/.test((await onStage(id)).src), { what: 'the kettle as drawn' });
+  pic = await onStage(id);
+  assert(pic.sized && pic.w === kettle.w, 'as large as before: ' + JSON.stringify(pic));
   assert.equal(pic.file, kettle.w * 8, 'its file is eight times as fine');
   assert(pic.sharp && pic.rendering === 'auto', 'scaled smoothly: ' + pic.rendering);
   await x.done();
@@ -67,7 +78,10 @@ suite('E2E-SHARP', 3158, async (t) => {
   await p.click('#viewRow [data-view=side]');
   await x.until(async () => /kettle-copper\.png$/.test((await onStage(id)).src) === false, { what: 'the kettle seen from the side' });
   pic = await onStage(id);
-  assert(pic.sharp && pic.file === kettle.v.side[0] * 8 && pic.w === kettle.v.side[0], 'the side as sharp: ' + JSON.stringify(pic));
+  assert(
+    /\/hq\//.test(pic.src) && pic.sharp && pic.file === kettle.v.side[0] * 8 && pic.w === kettle.v.side[0],
+    'the side as sharp: ' + JSON.stringify(pic),
+  );
   await p.click('#viewRow [data-view=used]');
   await x.until(async () => /\.side\.used\.png$/.test((await onStage(id)).src), { what: 'the kettle used, from the side' });
   await p.click('#viewRow [data-view=back]');
@@ -79,7 +93,8 @@ suite('E2E-SHARP', 3158, async (t) => {
   await p.click('#viewRow [data-view=drawn]');
   await x.until(async () => /kettle-copper\.png$/.test((await onStage(id)).src), { what: 'the kettle as drawn' });
   for (const v of ['', '.side', '.used', '.side.used', '.back', '.back.used'])
-    assert.equal((await p.request.get(`${t.base}/px/kettle-copper${v}.png`)).status(), 200, 'picture ' + v);
+    for (const dir of ['px/', 'px/hq/'])
+      assert.equal((await p.request.get(`${t.base}/${dir}kettle-copper${v}.png`)).status(), 200, 'picture ' + dir + v);
 
   /* ---- Tinker together: a sharp piece makes a sharp table ---- */
   await p.click('.thingbtns button:has-text("Tinker with it")');
@@ -120,12 +135,13 @@ suite('E2E-SHARP', 3158, async (t) => {
   const radioId = await p.evaluate(() => window.__lastAdded);
   await x.done();
   await x.toPlayer();
-  for (const [what, n] of [
-    [id, kettle.w],
-    [radioId, (await lib('transistor-radio-1960s')).w],
-  ]) {
-    pic = await onStage(what);
-    assert(pic.sharp && pic.sized && pic.w === n && pic.file === n * 8, 'the Player sees it sharp at its size: ' + JSON.stringify(pic));
-  }
+  pic = await onStage(id);
+  assert(
+    pic.sharp && pic.sized && pic.w === kettle.w && pic.file === kettle.w * 8,
+    'the Player sees the kettle sharp at its size: ' + JSON.stringify(pic),
+  );
+  const radio = await lib('transistor-radio-1960s');
+  pic = await onStage(radioId);
+  assert(!pic.sharp && pic.sized && pic.w === radio.w && pic.file === radio.w, 'and the radio with even pixels: ' + JSON.stringify(pic));
   await x.shot('sharp-4-player');
 });

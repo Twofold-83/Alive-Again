@@ -45,7 +45,7 @@ suite('E2E-BEINGS', 3185, async (t) => {
   await x.start({ type: 'adventure', as: 'both' });
   const slug = 'lakecamp-drowned-counselor',
     being = await lib(slug);
-  assert(being && being.res === 3 && being.v.down && being.v.used, 'the drowned counselor is in the library: ' + JSON.stringify(being));
+  assert(being && being.hq === 3 && !being.res && being.v.down && being.v.used, 'the drowned counselor is in the library: ' + JSON.stringify(being));
   assert(!being.b, 'it has no back of its own yet: it is shown mirrored');
 
   /* ---- each setting has its fifty creatures, first among its kinds (less the colour copies taken out:
@@ -75,7 +75,7 @@ suite('E2E-BEINGS', 3185, async (t) => {
 
   /* ---- on the stage: three times as fine, at its size ---- */
   let pic = await onStage(id);
-  assert.deepEqual([pic.w, pic.file], [being.w, being.w * 3], 'as large as the catalog says, its file three times as fine');
+  assert.deepEqual([pic.w, pic.file], [being.w, being.w], 'as large as the catalog says, with even pixels like all the art');
   await p.locator(`.stage:visible .ent[data-id="${id}"]`).last().click({ force: true });
   await p.waitForSelector('.thingbtns');
 
@@ -83,17 +83,18 @@ suite('E2E-BEINGS', 3185, async (t) => {
   await p.click('#viewRow [data-view=used]');
   await x.until(async () => /\.used\.png$/.test((await onStage(id)).src), { what: 'the counselor roused' });
   pic = await onStage(id);
-  assert.deepEqual([pic.w, pic.file], [being.v.used[0], being.v.used[0] * 3], 'the roused picture at its size');
+  assert.deepEqual([pic.w, pic.file], [being.v.used[0], being.v.used[0]], 'the roused picture at its size');
   assert(await animated(`${slug}.used.png`), 'the roused picture moves');
   assert(await animated(`${slug}.side.used.png`), 'and so does the one from the other side');
   assert(!(await animated(`${slug}.png`)), 'standing still, it stands still');
+  assert(await animated(`hq/${slug}.used.png`), 'its fine picture, as it was painted, moves too');
   await x.shot('beings-2-roused');
 
   /* ---- laid down: the Fallen view ---- */
   await p.click('#viewRow [data-view=down]');
   await x.until(async () => /\.down\.png$/.test((await onStage(id)).src), { what: 'the counselor lying on the floor' });
   pic = await onStage(id);
-  assert.deepEqual([pic.w, pic.file], [being.v.down[0], being.v.down[0] * 3], 'lying down, it is as long as it is drawn');
+  assert.deepEqual([pic.w, pic.file], [being.v.down[0], being.v.down[0]], 'lying down, it is as long as it is drawn');
   await x.shot('beings-3-fallen');
   /* from behind: its front mirrored */
   await p.click('#viewRow [data-view=back]');

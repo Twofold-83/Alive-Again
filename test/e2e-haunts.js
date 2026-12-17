@@ -1,6 +1,7 @@
 // The ten haunted settings, in a real browser: each with its ten kinds (of twenty things, less the colour copies taken
 // out of the library), a thing found by its name,
-// and a thing on the stage with its four pictures, drawn twice as fine as a doll pixel but as big as ever.
+// and a thing on the stage with its four pictures, drawn twice as fine as a doll pixel, shown with even pixels like all
+// the art and as big as ever (its fine pictures kept: a thing's Fine picture switch).
 const assert = require('assert');
 const { suite } = require('./lib');
 
@@ -38,7 +39,7 @@ suite('E2E-HAUNTS', 3181, async (t) => {
     }
   }
   assert(total > 1000 && total < 2000, `the haunted things without their colour copies: ${total}`);
-  /* a sofa on the stage: its four pictures, each twice as fine as the stage and shown at its size on the stage */
+  /* a sofa on the stage: its four pictures, drawn twice as fine as the stage, shown with even pixels at its size */
   await p.click('[data-env=lakecamp]');
   await p.click('[data-kind=lakecamp-seating]');
   const slug = 'lakecamp-orange-vinyl-lounge-sofa';
@@ -55,7 +56,13 @@ suite('E2E-HAUNTS', 3181, async (t) => {
   await p.waitForSelector('.thingbtns');
   assert.match(await pic(), new RegExp(slug + '\\.png'));
   const [natural, onStage] = await sizes();
-  assert(onStage > 20 && natural === onStage * 2, `drawn at ${natural} pixels for ${onStage} doll pixels on the stage`);
+  assert(onStage > 20 && natural === onStage, `even pixels: ${natural} pixels for ${onStage} doll pixels on the stage`);
+  await p.click('#fineToggle');
+  await x.until(async () => /px\/hq\//.test(await pic()), 'the sofa as it was drawn');
+  const [fineW, fineOn] = await sizes();
+  assert(fineOn === onStage && fineW === onStage * 2, `drawn at ${fineW} pixels for ${fineOn} doll pixels on the stage`);
+  await p.click('#fineToggle');
+  await x.until(async () => !/px\/hq\//.test(await pic()), 'the sofa with even pixels again');
   await p.click('#viewRow [data-view=used]');
   await x.until(async () => /\.used\.png/.test(await pic()), 'the slashed sofa');
   await p.click('#viewRow [data-view=side]');

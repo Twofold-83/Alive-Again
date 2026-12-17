@@ -106,6 +106,15 @@ export function screenThing(kit) {
           title: 'Background: only scenery — the Player sees it but cannot click it; a click goes to whatever is behind it',
           onclick: edit(() => (sel.bg = !sel.bg)),
         }),
+      pixelInfo(sel.asset).hq > 1 &&
+        toggle({
+          id: 'fineToggle',
+          on: sel.fine,
+          yes: 'Fine picture ✓',
+          no: 'Fine picture',
+          title: 'Fine picture: show it as it was first drawn, with smaller pixels than the rest of the art',
+          onclick: edit(() => (sel.fine = !sel.fine)),
+        }),
       !isHero &&
         toggle({
           id: 'followToggle',
@@ -155,6 +164,9 @@ export function screenThing(kit) {
     ),
     sel.solid && note('Solid: the Player’s hero cannot walk through it.'),
     sel.hidden && note('Invisible: the Player does not see it and cannot touch it. You see it faintly.'),
+    sel.fine &&
+      pixelInfo(sel.asset).hq > 1 &&
+      note('Fine picture: it is shown as it was first drawn, finer than the rest of the art (switch it off for even pixels).'),
     sel.bg &&
       note(
         'Background: the Player sees it but cannot click it, point at it or pick it — a click goes to whatever is behind it.' +
@@ -211,7 +223,7 @@ async function editDrawing(kit) {
   const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
   if (mine) return openSpriteEditor({ edit: mine, onSave: swap });
   if (isDoll(sel.asset)) return openSpriteEditor({ from: { name: title(sel), urls: { '': await dollDataUrl(sel.asset, sel.feel) } }, onSave: swap });
-  const all = picturesOf(kit.code, sel.asset),
+  const all = picturesOf(kit.code, sel.asset, sel.fine),
     urls = Object.fromEntries(Object.entries(all.pics).map(([k, pic]) => [k, pic.url]));
   const slug = sel.asset.startsWith('p:') ? sel.asset.slice(2) : '',
     cat = slug && PIXEL.find((x) => x.items.some((i) => i.asset === sel.asset));
@@ -228,7 +240,7 @@ async function tinkerWith(kit) {
   const mine = sel.asset.startsWith('c:') && [...OWN.values()].find((o) => o.in && o.in[kit.code] === sel.asset.slice(2));
   if (mine && mine.tinker) return openTinker({ edit: mine, onSave: swap });
   if (isDoll(sel.asset)) return openTinker({ from: [{ name: title(sel), src: await dollDataUrl(sel.asset, sel.feel), res: 1 }], onSave: swap });
-  const all = picturesOf(kit.code, sel.asset);
+  const all = picturesOf(kit.code, sel.asset, true); // the fine picture, if it has one: the table keeps its shape best
   if (!all) return kit.c.toast('This one is not a picture: there is nothing to tinker with');
   openTinker({ from: [{ name: title(sel), src: all.pics[''].url, res: all.res }], onSave: swap });
 }

@@ -344,7 +344,7 @@ function holdIn(fig, me) {
   for (const e of app.draft.entities) {
     if (!(e.tie && e.tie.to === me.id && e.tie.hand)) continue;
     const pl = heldPlace(me, e),
-      pic = glyphNode(app.code, e.asset, 'glyph', e.view, e.used);
+      pic = glyphNode(app.code, e.asset, 'glyph', e.view, e.used, { fine: e.fine });
     Object.assign(pic.style, { rotate: `${e.rot || 0}deg`, scale: e.flip ? '-1 1' : '' });
     dollSocket(fig, e.tie.hand, e.tie.front).append(
       h(

@@ -431,7 +431,7 @@ async function save(asNew) {
 function finds() {
   const code = app.code,
     piece = (asset, name) => {
-      const all = picturesOf(code, asset);
+      const all = picturesOf(code, asset, true); // a thing drawn finer than the stage lays its fine picture down
       return all ? { name, src: all.pics[''].url, res: all.res || 1, asset } : null;
     };
   const words = T.q.toLowerCase().split(/\s+/).filter(Boolean);

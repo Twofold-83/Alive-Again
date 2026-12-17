@@ -23,7 +23,7 @@
  *   view(fn)    a change to what the panel shows only (a tab, a filter, a pen)
  * A screen only draws: it changes nothing while it is being drawn.
  */
-import { allItems, assetLabel, plainName } from '../core/catalog.js';
+import { allItems, assetLabel, plainName, pixelInfo } from '../core/catalog.js';
 import { inStory } from '../build/spriteed.js';
 import { h, clamp, add, taps } from '../core/dom.js';
 import { glyphNode } from '../core/picture.js';
@@ -583,7 +583,7 @@ export function buildGuided(p, c) {
     d.tracks.push({ id: sel.id, pts: [0, fromX, sel.y, Math.round(ms), sel.x, sel.y] });
     return true;
   };
-  const place = (asset) => {
+  const place = (asset, o = {}) => {
     if (asset.startsWith('own:'))
       /* one of my own objects: it is sent into this story first (once), so the other player sees it too */
       return void inStory(asset)
@@ -591,6 +591,7 @@ export function buildGuided(p, c) {
         .catch((e) => c.toast(e.message));
     const e = c.addEntity(asset);
     if (e) {
+      if (o.fine && pixelInfo(asset).hq > 1) e.fine = true; // shown as it was drawn, finer than the stage
       /* stay in the list: put out as many things as you like, drag them into place; pressing one on the stage opens its settings */
       if (!setup) G.log.push(`${Lab(e)} appears`);
       c.select(e.id);

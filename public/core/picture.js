@@ -2,7 +2,8 @@
  * The picture of a thing, whatever kind of asset it is (see catalog.js): as an element for any screen, or as the
  * url of its file. Everything that shows a thing goes through here, so an art pack (public/packs) reaches them all.
  *
- *   glyphNode(code, asset, cls, view, used, o)   the picture as an element; o.closeup = scale sizes it for a close-up
+ *   glyphNode(code, asset, cls, view, used, o)   the picture as an element; o.closeup = scale sizes it for a close-up;
+ *                                                o.fine shows a thing drawn finer than the stage as it was drawn
  *   spriteUrl(code, asset)                       the file of a sprite's main picture
  *   tileUrl(asset)                               the file of a level tile (p:<slug>)
  */
@@ -24,7 +25,7 @@ export function glyphNode(code, asset, cls = '', view = '', used = false, o = {}
     if (near != null) doll.style.fontSize = `calc(var(--cpx) * ${near * CLOSEUP_DOLL_EM})`; // a doll is 16 doll pixels wide
     return doll;
   }
-  const pic = pictureOf(code, asset, view, used);
+  const pic = pictureOf(code, asset, view, used, !!o.fine);
   if (!pic) return h('span', { class: cls }, spriteView(code, asset).glyph);
   const im = h('img', { class: cls + (pic.mirror ? ' mirrored' : '') + (pic.res >= 8 ? ' sharp' : ''), src: pic.url, alt: '', draggable: 'false' }); // mirrored: its back, where none is drawn
   if (near != null) {

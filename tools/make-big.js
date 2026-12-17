@@ -15,8 +15,14 @@
  *
  * A small thing can be drawn finer than the stage's pixels: { w, h, res: 3, draw(c) } is drawn on a canvas of w x h
  * (its views too) and shown at a third of that — w / res doll pixels wide — so a mug the size of a hand still has a
- * handle, a rim and a chip. index.json keeps res with it (w, h and the views' sizes are always doll pixels).
+ * handle, a rim and a chip. (In the game it is shown with even pixels, see below; w, h and the views' sizes are always
+ * doll pixels.)
  * The sharp pictures of tools/big/sharp/ are finer still: 8 pixels of the file to one doll pixel (res 8).
+ *
+ * Even pixels: every picture in public/px has one pixel of its file to one doll pixel, so all of the art has pixels of
+ * one size (the owner's wish: the look of the floor and wall tiles everywhere). A thing drawn finer is brought down to
+ * that by big/_even.js, and its fine pictures are kept as they were drawn in public/px/hq/ (the same file names):
+ * index.json says hq: <res> for such a thing, and the Director can show it fine on the stage ("Fine picture").
  *
  *   node tools/make-big.js --only=furniture --out=/some/dir
  *                                     draws just tools/big/furniture.js into that folder (the PNGs and a
@@ -26,8 +32,11 @@ const fs = require('fs');
 const path = require('path');
 const kit = require('./big/kit.js');
 const { back: backOf } = require('./big/_back.js');
+const { even, evenFrames } = require('./big/_even.js');
+const apng = require('./big/_apng.js');
 
 const PX = path.join(__dirname, '..', 'public', 'px');
+const HQ = path.join(PX, 'hq'); // the fine pictures of things drawn finer than the stage, as they were drawn
 const index = JSON.parse(fs.readFileSync(path.join(PX, 'index.json'), 'utf8'));
 
 /* the freshly drawn sprites */
@@ -176,7 +185,8 @@ function finished(file, raw = false) {
 if (!only)
   for (const slug of Object.keys(require('./big/hi/_sizes.js'))) {
     const d = drawn.get(slug);
-    if (!d || !d.file.startsWith('hi/')) throw new Error(`big/hi/_sizes.js: ${slug} is not drawn finer in tools/big/hi/ (${d ? d.file : 'not drawn'})`);
+    if (!d || !d.file.startsWith('hi/'))
+      throw new Error(`big/hi/_sizes.js: ${slug} is not drawn finer in tools/big/hi/ (${d ? d.file : 'not drawn'})`);
   }
 /* brand-new sprites: a definition that names its category ({ cat, name, catLabel, group, kind }) is added to the
  * library if its slug is not there yet. group: 'thing' (default), 'tile' or 'char'; kind: 'floor' | 'wall' for tiles. */
@@ -316,10 +326,31 @@ function margins(c, s) {
     m = [dp(l), dp(c.w - 1 - r)];
   return m[0] || m[1] ? m : null;
 }
-/** Write a picture: a finished one brought in as it is is copied byte for byte, anything else written as a PNG. */
+/** Write a picture: a finished one brought in as it is is copied byte for byte, a moving one brought down to even
+ * pixels written as it was made (c.buf), anything else written as a PNG. */
 function save(file, c) {
-  if (c.raw) fs.copyFileSync(c.raw, file);
+  if (c.buf) fs.writeFileSync(file, c.buf);
+  else if (c.raw) fs.copyFileSync(c.raw, file);
   else fs.writeFileSync(file, kit.png(c.w, c.h, c.px));
+}
+/** A picture drawn finer (res pixels of its canvas to a doll pixel) brought down to one pixel to a doll pixel, shaded
+ * and outlined as the thing's drawing is (look: { shade, outline }); a moving one frame by frame. */
+function evened(c, res, look) {
+  if (c.raw) {
+    const buf = fs.readFileSync(c.raw);
+    if (animated(buf)) {
+      const mov = apng.frames(buf),
+        frames = evenFrames(mov.frames, res, look),
+        out = frames[0];
+      out.buf = apng.write(
+        frames,
+        mov.frames.map((f) => f.delay),
+        mov.plays,
+      );
+      return out;
+    }
+  }
+  return even(c, res, look);
 }
 const dumpArg = (process.argv.find((a) => a.startsWith('--dump=')) || '').slice(7);
 if (dumpArg) {
@@ -355,19 +386,23 @@ if (dumpArg) {
 }
 if (only) {
   if (!outDir) throw new Error('--only needs --out=<folder>');
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(path.join(outDir, 'even'), { recursive: true }); // (the pictures drawn finer, brought down to even pixels)
   const known = new Set(index.categories.flatMap((c) => c.items.map((i) => i.slug))),
     about = new Map(index.categories.flatMap((c) => c.items.map((i) => [i.slug, [c.group, `${i.t || ''} ${i.name}`]]))),
     sizes = {};
   for (const [slug, d] of drawn) {
     if (d.file !== only + '.js' && d.viewsFile !== only + '.js') continue;
     if (!known.has(slug)) throw new Error(`${slug} is not a sprite of the library`);
-    const base = paint(slug, d);
+    const base = paint(slug, d),
+      res = d.res || 1,
+      look = { shade: d.shade !== false, outline: d.outline !== false };
     save(path.join(outDir, slug + '.png'), base);
-    sizes[slug] = { w: d.w, h: d.h, res: d.res || 1 };
+    if (res > 1) save(path.join(outDir, 'even', slug + '.png'), evened(base, res, look)); // as the game shows it
+    sizes[slug] = { w: d.w, h: d.h, res };
     const [group, words] = about.get(slug);
     for (const [key, c] of Object.entries(paintViews(slug, d, base, group, words))) {
       save(path.join(outDir, slug + VIEW_FILE[key] + '.png'), c);
+      if (res > 1) save(path.join(outDir, 'even', slug + VIEW_FILE[key] + '.png'), evened(c, res, look));
       sizes[slug + VIEW_FILE[key]] = { w: c.w, h: c.h };
     }
   }
@@ -429,8 +464,11 @@ const RETIRED = JSON.parse(fs.readFileSync(path.join(__dirname, 'big', 'retired.
     }
 }
 for (const f of fs.readdirSync(PX)) if (/\.(side|used|back|down)\.png$/.test(f)) fs.unlinkSync(path.join(PX, f)); // the views are drawn again below
+fs.mkdirSync(HQ, { recursive: true });
+for (const f of fs.readdirSync(HQ)) if (f.endsWith('.png')) fs.unlinkSync(path.join(HQ, f)); // and the fine pictures
 let nViews = 0,
   nDrawn = 0,
+  nEven = 0,
   nDoubled = 0,
   nSmall = 0;
 const seen = new Set();
@@ -440,19 +478,30 @@ for (const cat of index.categories)
     const file = path.join(PX, it.slug + '.png');
     const d = drawn.get(it.slug);
     if (d) {
-      const base = paint(it.slug, d);
-      save(file, base);
-      const res = d.res || 1,
-        dp = (n) => Math.round((n / res) * 100) / 100; // file pixels -> doll pixels
+      const res = d.res || 1;
       if (![1, 2, 3, 4, SHARP_RES].includes(res)) throw new Error(`${it.slug} (${d.file}): res is 1, 2, 3, 4 or ${SHARP_RES}`);
-      it.w = dp(d.w);
-      it.h = dp(d.h);
-      if (res > 1) it.res = res;
-      else delete it.res;
+      let base = paint(it.slug, d);
+      const views = paintViews(it.slug, d, base, cat.group, `${it.t || ''} ${it.name}`);
+      if (RETIRED.noSide[it.slug]) delete views.side; // a wrong side picture: turned, it shows its front
+      delete it.res;
+      delete it.hq;
+      if (res > 1) {
+        /* drawn finer than the stage: kept as drawn in px/hq/, and brought down to even pixels for px/ */
+        save(path.join(HQ, it.slug + '.png'), base);
+        for (const [key, c] of Object.entries(views)) save(path.join(HQ, it.slug + VIEW_FILE[key] + '.png'), c);
+        const look = { shade: d.shade !== false, outline: d.outline !== false };
+        base = evened(base, res, look);
+        for (const key of Object.keys(views)) views[key] = evened(views[key], res, look);
+        it.hq = res;
+        nEven++;
+      }
+      save(file, base);
+      it.w = base.w;
+      it.h = base.h;
       it.art = 'big';
       /* how much of it is empty at either side (m: [left, right]; a view's are the third and fourth of its sizes) */
       delete it.m;
-      const m = margins(base, 1 / res);
+      const m = margins(base, 1);
       if (m) it.m = m;
       /* its other pictures: turned a quarter, used, and used seen from the side */
       delete it.v;
@@ -462,21 +511,19 @@ for (const cat of index.categories)
       delete it.long;
       delete it.b;
       delete it.bu;
-      for (const [key, c] of Object.entries(paintViews(it.slug, d, base, cat.group, `${it.t || ''} ${it.name}`))) {
-        if (key === 'side' && RETIRED.noSide[it.slug]) continue; // a wrong side picture: turned, it shows its front
+      for (const [key, c] of Object.entries(views)) {
         save(path.join(PX, it.slug + VIEW_FILE[key] + '.png'), c);
         nViews++;
-        const vm = margins(c, 1 / res) || [];
+        const vm = margins(c, 1) || [];
         /* a back is as large as its front unless it was drawn by hand: only then is its size written down (or where
          * some of it is empty at either side) */
         if (key === 'back' || key === 'backUsed') {
           it[key === 'back' ? 'b' : 'bu'] = 1;
           const front = key === 'back' ? base : null;
-          if ((d.views && d.views[key] && !(front && front.w === c.w && front.h === c.h)) || vm.length)
-            (it.v ||= {})[key] = [dp(c.w), dp(c.h), ...vm];
+          if ((d.views && d.views[key] && !(front && front.w === c.w && front.h === c.h)) || vm.length) (it.v ||= {})[key] = [c.w, c.h, ...vm];
           continue;
         }
-        (it.v ||= {})[key] = [dp(c.w), dp(c.h), ...vm];
+        (it.v ||= {})[key] = [c.w, c.h, ...vm];
       }
       if (it.v && d.views && d.views.base === 'side') it.base = 'side';
       if (d.solid != null) it.solid = d.solid;
@@ -485,6 +532,7 @@ for (const cat of index.categories)
     }
     delete it.art;
     delete it.res;
+    delete it.hq;
     delete it.b;
     delete it.bu;
     delete it.m;
@@ -515,5 +563,5 @@ for (const [slug, d] of drawn)
   if (!seen.has(slug)) throw new Error(`${slug} (${d.file}) is not a sprite of the library: only existing slugs can be redrawn`);
 fs.writeFileSync(path.join(PX, 'index.json'), JSON.stringify(index));
 console.log(
-  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, fallen, back), ${nDoubled} doubled, ${nSmall} shown small`,
+  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, fallen, back; ${nEven} drawn finer, brought down to even pixels), ${nDoubled} doubled, ${nSmall} shown small`,
 );

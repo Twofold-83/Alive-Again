@@ -366,10 +366,10 @@ export function renderStage(root, scene, o = {}) {
       at = spot(e),
       name = nameOf(e);
     const way = seen(e),
-      pic = isDoll(e.asset) ? e.asset : e.asset + '|' + way + (e.used ? '|used' : '');
+      pic = isDoll(e.asset) ? e.asset : e.asset + '|' + way + (e.used ? '|used' : '') + (e.fine ? '|fine' : '');
     if (el._asset !== pic) {
       el._asset = pic;
-      const g = glyphNode(code, e.asset, 'glyph', way, e.used);
+      const g = glyphNode(code, e.asset, 'glyph', way, e.used, { fine: e.fine }); // fine: as it was drawn, finer than the stage
       /* a picture takes the pointer only where it is drawn: an empty element over it, cut to its pixels (stage/hit.js) */
       el._hit = g.tagName === 'IMG' ? h('i', { class: 'hit' + (g.classList.contains('mirrored') ? ' mirrored' : '') }) : null;
       fxw.replaceChildren(g, ...(el._hit ? [el._hit] : []));

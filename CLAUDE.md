@@ -58,6 +58,11 @@ A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<
 - `tools/big/beings/` — creatures that came in as finished pictures (500 for the haunted settings, `res: 3`):
   roused they move (animated PNG), and each has a fallen picture (`down`). `tools/big/sharp/` — 708 small things at
   `res: 8`. Neither is drawn in code; `make-big` copies them.
+- **Even pixels.** The owner wants one grain everywhere: one picture pixel per doll pixel, like the tiles. Whatever is
+  drawn finer (`res` > 1) is kept as drawn in `public/px/hq/` and brought down to that grain in `public/px/` by
+  `tools/big/_even.js` (animations frame by frame with `_apng.js`); `index.json` marks such a thing `hq: <res>` and
+  has no `res` any more. A thing on the stage with `fine` (the **Fine picture** switch), and the browser's **Fine
+  pictures**, show the `hq` files. Draw new things at any `res`; they come out even on their own.
 
 ## Art: who draws
 

@@ -358,6 +358,27 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
           backs++;
         }
   assert(backs > 1000, 'the backs are built');
+  /* a thing drawn finer than the stage is shown with even pixels (one to a doll pixel); its fine pictures are kept in
+   * px/hq/, every one of them, as large on the stage */
+  const { readPng } = (await import('../tools/big/kit.js')).default;
+  let fine = 0;
+  for (const c of ix.categories)
+    for (const i of c.items) {
+      assert(!i.res, `${i.slug}: no picture of the library is finer than the stage (its fine pictures are in px/hq/)`);
+      if (!i.hq) continue;
+      const views = { '': [i.w, i.h], ...Object.fromEntries(Object.entries(i.v || {}).map(([k, v]) => [k, v])) };
+      if (i.b && !views.back) views.back = [i.w, i.h];
+      if (i.bu && !views.backUsed) views.backUsed = views.used;
+      for (const [k, [w, h]] of Object.entries(views)) {
+        const ext = k ? file[k] : '',
+          even = readPng(fs.readFileSync(new URL(`../public/px/${i.slug}${ext}.png`, import.meta.url))),
+          hq = readPng(fs.readFileSync(new URL(`../public/px/hq/${i.slug}${ext}.png`, import.meta.url)));
+        assert(even.w === w && even.h === h, `${i.slug}${ext}: even pixels, ${w} x ${h}`);
+        assert(hq.w === w * i.hq && hq.h === h * i.hq, `${i.slug}${ext}: its fine picture, ${i.hq} times as fine`);
+        fine++;
+      }
+    }
+  assert(fine > 10000, `the fine pictures are kept: ${fine}`);
   const dolls = JSON.parse(fs.readFileSync(new URL('../public/doll/index.json', import.meta.url), 'utf8'));
   for (const part of [...dolls.heads, ...dolls.torsos])
     if (part.b) assert(fs.existsSync(new URL(`../public/doll/b-${part.id}.png`, import.meta.url)), `the back of ${part.id}`);

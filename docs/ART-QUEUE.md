@@ -131,6 +131,10 @@ to four times the resolution. Those are the things drawn at true doll scale (a m
 `{ res: 3, w, h, draw }` is drawn on w x h file pixels and shown w / res doll pixels wide (`tools/make-big.js`,
 `res` in `index.json`), so the thing keeps its size on the stage and gains a rim, a handle, a chip.
 
+*Since 17 December* the stage shows every such drawing at even pixels (one file pixel per doll pixel, made by
+`tools/big/_even.js` at build time) and keeps the fine drawing in `public/px/hq/` behind the **Fine picture** switch.
+Draw at the finer `res` all the same: the even picture is made from it, and the fine one stays on offer.
+
 One batch is one file `tools/big/hi/<batch>.js` (they override the old drawings; `tools/big/hi/_kit.js` is the
 whole file format: read its top comment), and its list is `tools/big/hi/lists/<batch>.md`: per thing its slug, what
 it is, its size now, the `res` and canvas to aim for, the pictures it must have and what each shows.

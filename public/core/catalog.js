@@ -45,6 +45,7 @@ export async function loadPixel() {
           bu: !!i.bu, // ... and of its back when used or roused (<slug>.back.used.png)
           base: i.base || 'front', // which way the main picture looks
           res: i.res || 1, // how fine it is drawn: so many pixels of its file to one pixel of a figure
+          hq: i.hq || 0, // drawn finer than that: its fine pictures are in px/hq/, so many pixels to one of a figure
         };
         PX.set(i.slug, it);
         knowSprite(it.asset, i); // how much floor each of its pictures takes up
@@ -172,14 +173,20 @@ const VIEW_FILE = { side: '.side', used: '.used', sideUsed: '.side.used', down: 
  * knows it (library sprites); res how fine the pictures are drawn (pixels of the file to one doll pixel: 1 to 4, or 8) —
  * every picture that is drawn finer says so itself ({ url, res }). Null for something
  * that is not a picture (an emoji of the first library).
+ * fine: a library thing drawn finer than the stage (hq in index.json) is shown with even pixels like all the art; fine
+ * asks for its fine pictures instead, as they were drawn (px/hq/; a thing's "Fine picture" switch on the stage).
  */
-export function picturesOf(code, asset) {
-  const main = spriteView(code, asset).img;
+export function picturesOf(code, asset, fine = false) {
+  let main = spriteView(code, asset).img;
   if (!main) return null;
-  const lib = pixelInfo(asset),
-    pics = { '': { url: main, w: lib.w } };
+  const lib = pixelInfo(asset);
   let base = lib.base || 'front',
     res = lib.res || 1;
+  if (fine && lib.hq && main === `px/${asset.slice(2)}.png`) {
+    main = 'px/hq/' + main.slice(3);
+    res = lib.hq;
+  }
+  const pics = { '': { url: main, w: lib.w } };
   if (asset.startsWith('p:') && !main.startsWith('packs/')) {
     const file = (k) => main.replace(/\.png$/, VIEW_FILE[k] + '.png');
     for (const [k, size] of Object.entries(lib.v || {})) pics[k] = { url: file(k), w: size[0] };
@@ -201,11 +208,12 @@ export function picturesOf(code, asset) {
   }
   return { base, res, pics };
 }
-/** The one picture to show: seen from the other side and/or used if such a picture exists, else the nearest that does.
+/** The one picture to show: seen from the other side and/or used if such a picture exists, else the nearest that does
+ * (fine: a thing drawn finer than the stage shown as it was drawn, see picturesOf).
  * From behind (view 'back') a thing without a picture of its back is its front mirrored: { ..., mirror: true }.
  * Fallen (view 'down'): a being lying on the floor, where it has that picture; else as drawn. */
-export function pictureOf(code, asset, view, used) {
-  const all = picturesOf(code, asset);
+export function pictureOf(code, asset, view, used, fine = false) {
+  const all = picturesOf(code, asset, fine);
   if (!all) return null;
   if (view === 'down') return all.pics.down || all.pics['']; // lying on the floor, beaten (where it has such a picture)
   if (view === 'back') {
