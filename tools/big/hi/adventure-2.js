@@ -945,10 +945,11 @@ module.exports = (kit) => {
         c.rect(x0, y0, x1, y1, p.m);
         c.row(y0, x0, x1, p.l);
         c.col(x1, y0 + 1, y1, p.d);
-        const mx = Math.floor((x0 + x1) / 2);
-        c.col(mx, y0, y1, q.m);
-        c.row(Math.floor((y0 + y1) / 2), x0, x1, q.m);
-        c.set(mx, y0, q.l);
+        // one band of ribbon round it with its knot (tied both ways, it would make a cross)
+        const mx = Math.floor((x0 + x1) / 2),
+          my = Math.floor((y0 + y1) / 2);
+        c.row(my, x0, x1, q.m);
+        c.set(mx, my, q.l);
       };
       box(9, 10, 14, 16, LF, RC);
       box(15, 12, 19, 16, MBL, YL);

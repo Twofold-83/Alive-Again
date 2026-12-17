@@ -29,3 +29,7 @@ renamed to the ids of the settings (the pack called Cul-de-sac dream `be-boilerd
 `be-puzzleattic`, Backroad farmhouse `be-bonefarm`, October 31st `be-october31`, Arctic outpost `be-iceoutpost`,
 Backwoods cabin `be-rootcellar`, Mining tug `be-deeptug`, Fog harbour `be-fogharbor`), and their labels to the
 names of the settings; their slugs are as the pack had them. The pack's own installer was not used.
+
+Retouched since: the print on the postcard tourist's shirt (`fogharbor-postcard-tourist`, all five pictures, every
+frame) was a scatter of red crosses; each is now a round blossom of the same size and place, with a pale heart
+(December).

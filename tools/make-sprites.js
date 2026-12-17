@@ -19378,7 +19378,8 @@ roomSet('hospital', 'old hospital ward walls lino', {
   details: ['window',
     ['door', 'ward double doors portholes swing', (c) => { c.rect(1, 0, 14, 16, 'k').rect(2, 1, 6, 15, 'v2').rect(8, 1, 6, 15, 'v2').v(2, 1, 15, 'v3').v(8, 1, 15, 'v3').v(7, 1, 15, 'v1'); for (const x of [3, 9]) { c.rect(x, 3, 4, 4, 'k').rect(x + 1, 4, 2, 2, 'u1').px(x + 1, 4, 'u3'); } c.rect(2, 11, 12, 3, 'g2').h(2, 11, 12, 'g1').v(7, 11, 3, 'g4'); }],
     ['chart', 'clipboard patient chart hanging', (c) => ostamp(c, 5, 3, ['.XXXX.', 'TllllT', 'TlXXlT', 'TllllT', 'TlXXXT', 'TllllT', 'TlZllT', 'TTTTTT'])],
-    ['cross', 'red cross sign faded', (c) => ostamp(c, 4, 3, ['llllllll', 'lllZZlll', 'lllZZlll', 'lZZZZZZl', 'lZZZZZZl', 'lllZZlll', 'lllZZlll', 'llllllll'])],
+    // first aid is shown green with a light cross (a red cross on white is a protected emblem)
+    ['cross', 'first aid sign faded green', (c) => ostamp(c, 4, 3, ['NNNNNNNN', 'NNNllNNN', 'NNNllNNN', 'NllllllN', 'NllllllN', 'NNNllNNN', 'NNNllNNN', 'NNNNNNNN'])],
     ['curtain', 'bed curtain rail drawn', (c) => { c.h(0, 1, 16, 'g2').h(0, 2, 16, 'k'); for (let x = 1; x < 15; x++) c.v(x, 3, 12, ['h3', 'h2', 'h3', 'h1'][x % 4]); c.px(4, 10, 'r1').px(5, 11, 'z1').px(5, 10, 'z1'); c.h(1, 15, 14, 'k'); }],
     ['stain', 'handprints smeared wall', (c) => { c.stamp(4, 5, ['o.o.o', 'o.o.o', 'ooooo', '.ooo.']); c.v(5, 9, 5, 'z1').v(7, 9, 3, 'z1'); }],
   ],

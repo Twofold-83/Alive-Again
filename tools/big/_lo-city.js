@@ -1589,9 +1589,10 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
       W2 = hex('#b9bab4'),
       GLS = hex('#4f7088'),
       B = 67;
-    c.rect(32, 1, 45, 10, WHITE); // the cross on the roof
-    c.rect(37, 2, 40, 9, hex('#c2392c'));
-    c.rect(35, 4, 42, 7, hex('#c2392c'));
+    // the sign on the roof: a white cross on green, as first aid is shown (a red cross on white is protected)
+    c.rect(32, 1, 45, 10, hex('#2f7a4a'));
+    c.rect(37, 2, 40, 9, WHITE);
+    c.rect(35, 4, 42, 7, WHITE);
     c.rect(2, 32, 12, B, W2);
     c.rect(65, 32, 75, B, W2);
     slab(c, 1, 30, 13, 31, SLATE);
@@ -1611,8 +1612,8 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd, canvas }) => {
     pts(c, [[33, 60], [41, 60]], WGL);
     c.rect(2, 65, 75, B, W2);
     c.rect(32, 65, 45, B, GLS);
-    c.rect(55, 60, 61, 64, WHITE);
-    c.rect(57, 61, 59, 63, hex('#c2392c'));
+    c.rect(55, 60, 61, 64, hex('#2f7a4a'));
+    c.rect(57, 61, 59, 63, WHITE);
   });
   sp('police-station', 62, 50, (c) => {
     const W = hex('#6f7f96'),

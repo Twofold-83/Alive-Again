@@ -395,7 +395,7 @@ module.exports = (H, O) => {
   });
 
   /* ---------- milestone ---------- */
-  O('hell-milestone-ninth', 'milestone of hell worn stone marker carved number of the circle arrow pointing down', {
+  O('hell-milestone-ninth', 'milestone of hell worn stone marker nine carved pips for the circle a sign pointing down', {
     w: 16,
     h: 22,
     f(c, u) {
@@ -406,11 +406,11 @@ module.exports = (H, O) => {
       c.row(4, 5, 10, BASL);
       c.col(3, 6, b, BASL);
       c.rect(2, b - 1, 13, b, BAS);
-      // IX, and the way: down
-      c.col(5, 7, 10, R);
-      dots(c, R, [7, 7, 8, 8, 9, 9, 10, 10, 10, 7, 9, 8, 8, 9, 7, 10]);
-      c.col(8, 12, 16, R);
-      dots(c, R, [6, 14, 7, 15, 9, 15, 10, 14]);
+      // nine pips for the ninth circle, and the way: down (no numerals, and no arrow crossing its shaft)
+      for (const y of [7, 9, 11]) for (const x of [6, 8, 10]) c.set(x, y, R);
+      c.row(13, 6, 10, R);
+      c.row(14, 7, 9, R);
+      c.set(8, 15, R);
       if (u) for (const [x, y] of [[11, 5], [11, 6], [12, 7], [11, 8], [12, 9], [12, 10], [11, 11]]) c.set(x, y, EMBER);
       else dots(c, hex('#3e4a36'), [4, 17, 5, 18, 4, 18, 11, 16]);
       return () => u && sparks(c, [13, 3, 1, 9], EMBER);

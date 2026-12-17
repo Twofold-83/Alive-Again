@@ -828,11 +828,10 @@ module.exports = ({ C, K, hex, mix, blend, dark, lite, rnd }, T, add) => {
       c.frame(ox + 3, 23, ox + 10, b - 5, D(ENAMEL)); // the doors below
       c.frame(ox + 11, 23, ox + 18, b - 5, D(ENAMEL));
       dots(c, STD, [ox + 9, 28, ox + 12, 28]);
-      c.rect(ox + 13, 25, ox + 16, 28, SHEET); // a label with a cross
-      c.col(ox + 14, 25, 28, REDC);
-      c.row(26, ox + 13, ox + 16, REDC);
-      c.col(ox + 15, 25, 28, REDC);
-      c.row(27, ox + 13, ox + 16, REDC);
+      // a first-aid label: a light cross on green (a red cross on white is a protected emblem)
+      c.rect(ox + 12, 25, ox + 16, 29, hex('#2f7a4a'));
+      c.col(ox + 14, 26, 28, SHEET);
+      c.row(27, ox + 13, ox + 15, SHEET);
     };
     const side = (c, u) => {
       const b = c.h - 2;

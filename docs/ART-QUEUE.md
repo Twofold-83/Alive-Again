@@ -381,3 +381,25 @@ A question for the owner (asked December): the first generic sets (the platform-
 cave, wild, sci-fi and house sets, the coloured carpets) are bright and saturated, and the emotes are pixel copies of
 the standard emoji faces. Recolour or redraw them in the house style? They are used by maps and by the emote bar, so
 they are redrawn in place, never taken out.
+
+## 13. Red crosses left in finished pictures (December)
+
+A red cross is a protected emblem, and the owner wants no red plus shapes in the art (first aid is shown as a light
+cross on green). Every one drawn in code is gone: the hospital and its wall sign, the medicine cabinet, the
+quarantine ambulance, the sleigh's presents, the white van, the altar's spilt cup, the hell milestone, the crossing
+signal, the walking traffic light and the gas pump (December). So is the cross print on the postcard tourist's shirt
+(now round blossoms; its five pictures in `tools/big/beings/beings-1/px/` were retouched frame by frame).
+
+The finely painted pictures that came in as packs were left for now, at the owner's word ("jump over these"); each
+needs a retouch of its PNG (the moving ones are animated: every frame):
+
+- [ ] Sharp things (`tools/big/sharp/`): `pill-box` and its used picture (red cross on its lid), `nurse-fob-watch`
+      (red cross on the enamel), `led-face-mask.used`, `phone-tripod-selfie.used` and `hair-straighteners.used`
+      (a lit dot or a spark drawn as a small plus)
+- [ ] Creatures (`tools/big/beings/beings-1/px/`): the small eyes drawn as a red plus in a dark ring of
+      `iceoutpost-frozen-hand-cluster` (used, side used) and `boilerdream-night-light-woman` (used, side used, first
+      frame)
+
+Left on purpose: rust specks and glowing cracks that happen to meet in a plus (the haunted settings' engines,
+`ashtown-*`, `culdesac-*`), the tartan of the thermos and the lit bars at the top of the dead birdcage; none of them
+reads as a cross.

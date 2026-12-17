@@ -733,7 +733,7 @@ module.exports = (X) => {
           wheel(c, x, b - 4, 4);
         }
         c.speckle(2, 4, 38, by - 2, C.rust, 16, 4);
-        for (const [x, y, n] of [[6, 22, 4], [18, 20, 5], [30, 24, 3], [35, 5, 4]]) c.col(x, y, y + n, C.rust);
+        for (const [x, y, n] of [[6, 22, 4], [18, 20, 5], [30, 24, 3], [37, 6, 4]]) c.col(x, y, y + n, C.rust);
         scribble(c, 5, 9, 18, 11, mix(VAN, 0.78), 2);
         if (u) {
           c.rect(23, 6, 38, by - 2, hex('#121016'));
