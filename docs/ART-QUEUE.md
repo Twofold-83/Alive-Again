@@ -214,7 +214,7 @@ nothing else on them.
 - [x] `weapons-1` (1)
 - [x] `food-1` (1)
 - [x] `tech-1` (1)
-- [ ] `tech-2` (1)
+- [x] `tech-2` (1)
 - [ ] `city-1` (1)
 - [ ] `outdoors-1` (1)
 - [x] `graveyard-1` (1) — all of it has a sharp picture
