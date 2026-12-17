@@ -380,7 +380,7 @@ Weak fronts elsewhere (draw anew, in `tools/big/hi/scrub-1.js` and on):
 A question for the owner (asked December): the first generic sets (the platform-style tiles, outdoor, water, cliffs,
 cave, wild, sci-fi and house sets, the coloured carpets) are bright and saturated, and the emotes are pixel copies of
 the standard emoji faces. Recolour or redraw them in the house style? They are used by maps and by the emote bar, so
-they are redrawn in place, never taken out.
+they are redrawn in place, never taken out. **The owner's answer (17 December): no, leave them as they are.**
 
 ## 13. Red crosses left in finished pictures (December)
 
