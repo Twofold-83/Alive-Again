@@ -154,9 +154,9 @@ How to draw a batch:
 
 Two workers at a time is what the usage limit bears (a batch takes one worker 20–25 minutes).
 
-Where it stands (10 December): 17 batches done, 486 of the 1369 things. `ord-appliances-2` and `home-1` are half
-drawn: their files are on the branch `art-creatures` (`tools/big/hi/`), saved as they stood when the Fable usage
-limit ran out — go on from those files rather than starting them afresh.
+Where it stands (17 December): every batch on the list below is drawn. The last of them (`meals-3` to `outdoors-1`)
+were drawn at the owner's request the way list 12 was (CLAUDE.md, "Art: who draws"), each thing at its natural size;
+they may be gone over later to refine them.
 
 **Sharp pictures came in (10 December).** The owner brought a pack of 708 small things painted at 8 pixels of the
 file to one doll pixel; they are in `tools/big/sharp/` (see its `README.md`) and take the place of any drawing those
@@ -221,7 +221,7 @@ nothing else on them.
 - [x] `tech-1` (1)
 - [x] `tech-2` (1)
 - [x] `city-1` (1)
-- [ ] `outdoors-1` (1)
+- [x] `outdoors-1` (1)
 - [x] `graveyard-1` (1) — all of it has a sharp picture
 - [x] `env-school-1` (1) — all of it has a sharp picture
 - [x] `env-victorian-1` (1)
