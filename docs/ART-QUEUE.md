@@ -212,7 +212,7 @@ nothing else on them.
 - [x] `items-1` (1)
 - [x] `items-2` (1)
 - [x] `weapons-1` (1)
-- [ ] `food-1` (1)
+- [x] `food-1` (1)
 - [ ] `tech-1` (1)
 - [ ] `tech-2` (1)
 - [ ] `city-1` (1)
