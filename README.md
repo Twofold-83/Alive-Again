@@ -102,7 +102,7 @@ choice → narrower choices.
 | Moment and sound | Shake, flash, confetti; sound effects in five groups — click one to hear it. |
 | Mood | Light and dark (four levels of darkness, 26 kinds of light that cut through it, each with its own strength), weather, music (57 tunes), a title card, **a letter** (a page written out over the stage letter by letter: a letter, a note, parchment, a telegram, a typewritten sheet, a diary page), an **ending** of the campaign (the story ends when the turn has played), a surprise scene, story ideas. |
 | Draw on the stage | Freehand lines, or a line, rectangle, square, circle or oval dragged from corner to corner, edge only or filled; they draw themselves in playback; five pen widths, any colour, or pick a colour already on the stage. |
-| Build this room | Walls and floor in one press (81 themes in four shapes), paint single tiles with brushes of 1–5 tiles, fill an area, draw lines, rectangles, squares, circles and ovals of tiles, or pick a tile from the floor to paint with. |
+| Build this room | Walls and floor in one press (101 themes in four shapes), paint single tiles with brushes of 1–5 tiles, fill an area, draw lines, rectangles, squares, circles and ovals of tiles, or pick a tile from the floor to paint with. |
 | Save / Load | Every save and every load: this stage and its variations, rooms, cast set-ups, places, campaigns, games, files — see below. |
 | Campaign overview | The campaign as a whole: the map, title, hero, settings and locks, ways between scenes, endings, variables, close-ups — see below. |
 | Prepare another stage | While a story is played: change a scene the Player is not in, on a workbench they never see — see below. |
@@ -509,10 +509,19 @@ as icons, and what the Player did is read out like the log of an old adventure g
 asks — go back a step, delete a dialogue tree, end the story, a new stat's name — comes in a small card of its own
 (`core/ask.js`; Escape or No says no), not in the browser's grey box.
 
-- **Rooms in one press.** "Build this room" has 81 themes — old-house rooms, institutions (asylum, morgue,
+- **Rooms in one press.** "Build this room" has 101 themes — old-house rooms, institutions (asylum, morgue,
   hospital, school, prison, station, factory), modern homes and streets, and bleak outdoors (dead wood, marsh,
   moor, cemetery, catacomb, shipwreck, carnival …) — in four shapes; one press lays walls, floor and a few
   details. A new story opens in such a room.
+- **Rooms of ordinary modern homes.** Under the Modern home setting, twenty more rooms of an everyday house:
+  tiled kitchen, living room, blue bathroom, sage bedroom, hallway, striped nursery, teen room, home office,
+  laundry room, garage, dining room, Scandinavian room, brick loft, shower room, playroom, sunroom, basement den,
+  entrance hall, guest toilet and walk-in wardrobe. Each has a wall and a floor drawn to go together, and a lower
+  piece of the wall (a skirting board, white panelling, a row of border tiles, a lit strip, half-height tiles) that
+  a built room lays along the floor, with the plain wall above it (a theme's `low` in `shared/rooms.js`). The
+  floors are hard floors — wood, tiles, stone, cork, concrete, terrazzo, foam mats — so rugs and carpets can go on
+  them as things. All sixty tiles are in **Paint walls and floor** under "Rooms: modern homes"
+  (`tools/big/home-tiles.js`). A long list of rooms scrolls.
 - **One scale for everything.** One pixel of any picture is the same size on the stage: a person is
   16 x 33, a floor tile 16 x 16, a bed two tiles wide, a door taller than a person. `tools/make-big.js`
   draws the library at that scale from the modules in `tools/big/`: 1,242 things and people of the house
@@ -598,7 +607,7 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   Suburban, Village, Rural, Medieval, Gothic, Apothecary, Old time, 1920's, Hell, Nightmare, Surreal, and the ten
   haunted settings (Lakeside camp, Ash town, Cul-de-sac dream, Fog rowhouse, Backroad farmhouse, October 31st,
   Arctic outpost, Backwoods cabin, Mining tug, Fog harbour). "Add something" offers Environment, Objects and
-  Beings; every setting has rooms of its own (81 room themes).
+  Beings; every setting has rooms of its own (101 room themes).
 - **Large things.** Each of the newer settings has things three tiles wide and two high — cars, trucks, wagons, a
   streetcar, a tank, a stagecoach, a pipe organ — with their four pictures like everything else. The sprite editor
   makes objects of that size too.

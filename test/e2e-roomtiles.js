@@ -76,5 +76,25 @@ suite('E2E-ROOMTILES', 3189, async (t) => {
   await x.done();
   await x.opt('Build this room');
   assert.equal(await p.locator('#roomPresets option').count(), 2, 'offered on the room screen too');
+
+  /* the rooms of ordinary modern homes: a wall and a floor drawn to go together, and the wall's lower part (a
+   * skirting board, panelling, border tiles) along the floor */
+  await p.click('[data-env=modernhome]');
+  assert.equal(await p.locator('.roomlist [data-room^="home-"]').count(), 20, 'twenty modern home rooms');
+  await p.click('[data-room=home-kitchen]');
+  await p.waitForSelector('[data-room=home-kitchen].on');
+  await p.click('#roomPaint');
+  await p.click('[data-tcat$="home-tiles"]');
+  assert.equal(await p.locator('.grid.tiles[data-set=wall] button').count(), 40, 'twenty walls and their lower parts');
+  assert.equal(await p.locator('.grid.tiles[data-set=floor] button').count(), 20, 'twenty floors');
+  await x.done();
+  await x.toPlayer(); // what the Director built reaches the story when the turn ends
+  s = await x.state();
+  const lv = s.scene.level,
+    at = (x, y) => (lv.pal[parseInt(lv.cells[y * 16 + x], 36) - 1] || {}).a;
+  assert.equal(at(1, 4), 'p:home-kitchen-floor', 'the floor: ' + JSON.stringify(lv));
+  assert.equal(at(1, 3), 'p:home-kitchen-wall-low', 'the lower wall along the floor');
+  assert.equal(at(1, 2), 'p:home-kitchen-wall', 'the plain wall above it');
+  await x.shot('roomtiles-2-modern-kitchen');
   assert.deepEqual(t.errors, []);
 });

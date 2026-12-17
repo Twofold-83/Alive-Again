@@ -31,7 +31,7 @@ export function roomPicker(o) {
         h(
           'button',
           { 'data-room': t.id, class: o.theme === t.id ? 'on' : '', title: `Build: ${t.name}`, onclick: () => o.onPick(t.id) },
-          h('span', { class: 'swatch' }, sample(t.wall), sample(t.deco[0] || t.wall), sample(t.floor)),
+          h('span', { class: 'swatch' }, sample(t.wall), sample(t.deco[0] || t.low || t.wall), sample(t.floor)),
           h('span', { class: 'rname' }, t.name),
         ),
       ),

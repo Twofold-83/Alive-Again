@@ -10,7 +10,7 @@ import { seeded } from './seeded.js';
 
 const sprite = (s) => assert(fs.existsSync(`public/px/${s}.png`), 'sprite ' + s);
 for (const t of ROOM_THEMES) {
-  for (const s of [t.top, t.wall, t.floor, ...t.deco, ...t.more]) sprite(s);
+  for (const s of [t.top, t.wall, t.floor, ...t.deco, ...t.more, ...(t.low ? [t.low] : [])]) sprite(s);
   assert(
     MOODS.some((m) => m.id === t.mood),
     'music ' + t.mood,
@@ -25,6 +25,13 @@ for (const t of ROOM_THEMES) {
     assert(walkable(sc, hero.x, hero.y), `${t.id}/${sh.id}: the hero starts on the floor`);
     assert(walkable(sc, a.x0, a.y0) && walkable(sc, a.x1, a.y1), 'the corners of the floor can be walked on');
     assert(!walkable(sc, 0.5, 0.02) || t.outdoor === undefined || sh.id === 'corridor', 'there is a wall at the back');
+    if (t.low) {
+      /* the wall's lower part runs along the floor, the plain wall above it */
+      const [x0, y0] = sh.floor,
+        at = (x, y) => level.pal[parseInt(level.cells[y * LEVEL_W + x], 36) - 1].a;
+      assert.equal(at(x0, y0 - 1), 'p:' + t.low, `${t.id}/${sh.id}: lower wall along the floor`);
+      assert.equal(at(x0, y0 - 2), 'p:' + t.wall, `${t.id}/${sh.id}: plain wall above`);
+    }
   }
 }
 /* every setting names rooms and library categories that exist, and has things of its own */

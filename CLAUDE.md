@@ -69,6 +69,8 @@ that is planned but not drawn simply is not in the game yet.
 
 In December the owner asked a session that was not Fable to draw list 12 of the queue (the weak pictures, the
 haunted engine fixes, the ore walls); it did, and a Fable session may go over those pictures later to refine them.
+The owner also had it draw the twenty rooms of ordinary modern homes (`tools/big/home-tiles.js`: a wall, its lower
+part and a floor each). The owner draws carpets and rugs as things, so those rooms have no carpet tiles.
 
 When drawing with parallel workers: they exhaust a 5-hour usage window in about an hour. Give each worker its own
 files, have it save after every few things (a file must always load), and commit what is finished whenever a

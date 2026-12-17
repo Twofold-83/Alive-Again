@@ -498,6 +498,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3px;
+  grid-auto-rows: max-content; /* a long list scrolls; its rows never squeeze onto each other */
   max-height: 232px;
   overflow-y: auto;
 }
