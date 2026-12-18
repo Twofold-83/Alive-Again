@@ -563,8 +563,9 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   pixels, fine pictures kept").
 - **Sharp pictures.** The 708 smallest things (a mug, a ring, a pocket watch, a kettle, a teddy) are painted at eight
   pixels to one of a figure's, with every picture they had: turned, used, both, and a back made from the sharp front.
-  They stand exactly as large as before and are shown at even pixels; with **Fine picture** the screen shows them as
-  painted, scaled smoothly rather than pixel by pixel, since they are mostly shown smaller than painted. The sprite
+  They are shown at even pixels with the house outline round them, like everything else; the smallest of them (a ring,
+  a key, a lighter), which would be specks of a few pixels, stand twice as large. With **Fine picture** the screen
+  shows them as painted, scaled smoothly rather than pixel by pixel, since they are mostly shown smaller than painted. The sprite
   editor draws on a fine one at that fineness (with an 8 x 8 brush besides the usual ones), Tinker together lays them
   on a "sharp" table, and stories and saves keep them as sharp
   (`tools/big/sharp/`, see its README; `res: 8` in `index.json`; `FINE` in `public/shared/limits.js`).
@@ -573,8 +574,11 @@ asks — go back a step, delete a dialogue tree, end the story, a new stat's nam
   small things drawn again and the creatures at 3 or 4, the sharp things at 8) are brought down to that grain when
   the library is built — each square of fine pixels becomes the one colour it mostly shows, the outline stays one
   pixel wide, small marks that tell a thing apart (eyes, a drawer's line, a zip) are kept, and a roused creature's
-  animation is brought down frame by frame (`tools/big/_even.js`, `tools/big/_apng.js`). The fine pictures are kept,
-  unchanged, in `public/px/hq/` (`hq: <how fine>` in `index.json`): **Fine picture** on a thing on the stage shows it
+  animation is brought down frame by frame (`tools/big/_even.js`, `tools/big/_apng.js`). So that it all looks of one
+  piece, a thing that would come out under eight pixels at its largest is brought down by half as much and stands
+  twice as large (136 of them), and the sharp pack, painted without an outline, gets the house outline with a pixel
+  of room for it (`bringDown()` in `tools/make-big.js`; `test/rooms.mjs` checks both). The fine pictures are kept
+  in `public/px/hq/` (`hq: <how fine>` in `index.json`): **Fine picture** on a thing on the stage shows it
   as drawn (the scene's `fine`), and **Fine pictures** in the picture browser shows the library fine and places
   things that way. Tinker together always lays the fine picture on its table, so a piece keeps its shape.
 - **Creatures of the haunted settings.** Fifty creatures for each of the ten haunted settings (500: a drowned

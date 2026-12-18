@@ -23,6 +23,8 @@
  * one size (the owner's wish: the look of the floor and wall tiles everywhere). A thing drawn finer is brought down to
  * that by big/_even.js, and its fine pictures are kept as they were drawn in public/px/hq/ (the same file names):
  * index.json says hq: <res> for such a thing, and the Director can show it fine on the stage ("Fine picture").
+ * A thing that would come out too small to read is brought down by half its res and stands twice as large, and the
+ * sharp pack gets the house outline (see bringDown()).
  *
  *   node tools/make-big.js --only=furniture --out=/some/dir
  *                                     draws just tools/big/furniture.js into that folder (the PNGs and a
@@ -352,6 +354,48 @@ function evened(c, res, look) {
   }
   return even(c, res, look);
 }
+/* The smallest a thing drawn finer may come out at even pixels, in doll pixels at its largest: under it a thing is too
+ * small to read (a ring, a key, a lighter five pixels long), so it is brought down by half its res instead and stands
+ * twice as large, with enough pixels to show what it is (the owner's wish: too few pixels, add until it is enough). */
+const SMALLEST = 8;
+/** How many pixels a picture's drawing takes at its widest or tallest (0 for an empty one). */
+function largest(c) {
+  let x0 = c.w,
+    y0 = c.h,
+    x1 = -1,
+    y1 = -1;
+  for (let y = 0; y < c.h; y++)
+    for (let x = 0; x < c.w; x++)
+      if (c.px[y * c.w + x]) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+  return x1 < 0 ? 0 : Math.max(x1 - x0 + 1, y1 - y0 + 1);
+}
+/** How a thing drawn finer comes down to even pixels, from its front (base): { res, pad, look }. res: the grain it is
+ * brought down by (its own, or half of it for a thing that would come out too small, see SMALLEST: drawn under that
+ * size, or so thin that less of it is left at even pixels); pad: fine pixels of room to add at its sides and top first
+ * (the sharp pack is painted without the house outline and fills its canvas: it gets the outline, and a doll pixel of
+ * room to hold it); look: as evened() takes it. */
+function bringDown(d, base) {
+  const res = d.res || 1,
+    sharp = /^sharp\//.test(d.file || ''),
+    look = sharp ? { shade: true, outline: true, rim: 2 } : { shade: d.shade !== false, outline: d.outline !== false, rim: res <= 2 ? 1 : 2 },
+    can = res === 4 || res === SHARP_RES, // (a res that halves to a whole one)
+    drawnSize = largest(base) / res,
+    small = can && drawnSize > 0 && (drawnSize < SMALLEST || largest(evened(padded(base, sharp ? res : 0), res, look)) < SMALLEST),
+    r = small ? res / 2 : res;
+  return { res: r, pad: sharp ? r : 0, look };
+}
+/** A picture with n more pixels of room at its left, its right and its top (its foot stays on the ground). */
+function padded(c, n) {
+  if (!n) return c;
+  const o = kit.canvas(c.w + 2 * n, c.h + n);
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) o.px[(y + n) * o.w + x + n] = c.px[y * c.w + x];
+  return o;
+}
 const dumpArg = (process.argv.find((a) => a.startsWith('--dump=')) || '').slice(7);
 if (dumpArg) {
   /* look at a sprite as text: node tools/make-big.js --dump=bed-single-old   (or bed-single-old.side, .used, .sideUsed) */
@@ -395,14 +439,15 @@ if (only) {
     if (!known.has(slug)) throw new Error(`${slug} is not a sprite of the library`);
     const base = paint(slug, d),
       res = d.res || 1,
-      look = { shade: d.shade !== false, outline: d.outline !== false };
+      down = bringDown(d, base),
+      even = (c) => evened(padded(c, down.pad), down.res, down.look); // as the game shows it
     save(path.join(outDir, slug + '.png'), base);
-    if (res > 1) save(path.join(outDir, 'even', slug + '.png'), evened(base, res, look)); // as the game shows it
+    if (res > 1) save(path.join(outDir, 'even', slug + '.png'), even(base));
     sizes[slug] = { w: d.w, h: d.h, res };
     const [group, words] = about.get(slug);
     for (const [key, c] of Object.entries(paintViews(slug, d, base, group, words))) {
       save(path.join(outDir, slug + VIEW_FILE[key] + '.png'), c);
-      if (res > 1) save(path.join(outDir, 'even', slug + VIEW_FILE[key] + '.png'), evened(c, res, look));
+      if (res > 1) save(path.join(outDir, 'even', slug + VIEW_FILE[key] + '.png'), even(c));
       sizes[slug + VIEW_FILE[key]] = { w: c.w, h: c.h };
     }
   }
@@ -469,6 +514,7 @@ for (const f of fs.readdirSync(HQ)) if (f.endsWith('.png')) fs.unlinkSync(path.j
 let nViews = 0,
   nDrawn = 0,
   nEven = 0,
+  nGrown = 0,
   nDoubled = 0,
   nSmall = 0;
 const seen = new Set();
@@ -486,14 +532,18 @@ for (const cat of index.categories)
       delete it.res;
       delete it.hq;
       if (res > 1) {
-        /* drawn finer than the stage: kept as drawn in px/hq/, and brought down to even pixels for px/ */
+        /* drawn finer than the stage: kept as drawn in px/hq/ (with room for an outline it gets), and brought down
+         * to even pixels for px/ (twice as large, if it would be too small to read: then hq is half its res) */
+        const down = bringDown(d, base);
+        base = padded(base, down.pad);
+        for (const key of Object.keys(views)) views[key] = padded(views[key], down.pad);
         save(path.join(HQ, it.slug + '.png'), base);
         for (const [key, c] of Object.entries(views)) save(path.join(HQ, it.slug + VIEW_FILE[key] + '.png'), c);
-        const look = { shade: d.shade !== false, outline: d.outline !== false };
-        base = evened(base, res, look);
-        for (const key of Object.keys(views)) views[key] = evened(views[key], res, look);
-        it.hq = res;
+        base = evened(base, down.res, down.look);
+        for (const key of Object.keys(views)) views[key] = evened(views[key], down.res, down.look);
+        it.hq = down.res;
         nEven++;
+        if (down.res < res) nGrown++;
       }
       save(file, base);
       it.w = base.w;
@@ -563,5 +613,5 @@ for (const [slug, d] of drawn)
   if (!seen.has(slug)) throw new Error(`${slug} (${d.file}) is not a sprite of the library: only existing slugs can be redrawn`);
 fs.writeFileSync(path.join(PX, 'index.json'), JSON.stringify(index));
 console.log(
-  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, fallen, back; ${nEven} drawn finer, brought down to even pixels), ${nDoubled} doubled, ${nSmall} shown small`,
+  `large-scale art: ${nDrawn} drawn afresh (${nViews} more pictures of them: side, used, fallen, back; ${nEven} drawn finer, brought down to even pixels, ${nGrown} of them twice as large), ${nDoubled} doubled, ${nSmall} shown small`,
 );

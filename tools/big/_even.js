@@ -3,8 +3,10 @@
  * down to one pixel of the file per doll pixel, in the house style of the pictures drawn at that size (the floor and
  * wall tiles, the people): flat colours, the edge shaded on the right, a one-pixel outline in the outline colour.
  *
- *   even(src, res, { shade, outline })  src: { w, h, px } as kit.readPng gives it (px: null or [r, g, b(, a)]);
- *                                       returns a kit canvas of w / res x h / res
+ *   even(src, res, { shade, outline, rim })  src: { w, h, px } as kit.readPng gives it (px: null or [r, g, b(, a)]);
+ *                                       returns a kit canvas of w / res x h / res; rim: how thick the fine outline
+ *                                       is drawn (by default 1 at res 2, else 2: a thing drawn at res 4 and brought
+ *                                       down by 2 still has an outline two fine pixels thick)
  *   evenFrames(frames, res, opts)       the same for every frame of a moving picture ({ w, h, rgba } each, as
  *                                       _apng.js composite() gives them), with one set of colours for them all
  *
@@ -99,12 +101,12 @@ function palette(colours, n) {
 const nearK = (p) => Math.abs(p[0] - K[0]) + Math.abs(p[1] - K[1]) + Math.abs(p[2] - K[2]) <= 12;
 
 /** What each fine pixel of a picture is: 0 empty, 1 outline (the outline colour at the edge), 2 the picture itself. */
-function kinds(src, r) {
+function kinds(src, r, rim = r <= 2 ? 1 : 2) {
+  // (the fine outline is one pixel thick at res 2, two at res 3 to 8)
   const W = src.w,
     H = src.h,
     on = (p) => !!p && alphaOf(p) >= 128,
-    kind = new Uint8Array(W * H),
-    rim = r <= 2 ? 1 : 2; // the fine outline is one pixel thick at res 2, two at res 3 to 8
+    kind = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) kind[i] = on(src.px[i]) ? 2 : 0;
   /* how far each drawn pixel is from empty space (chessboard steps; outside the picture is empty) */
   const far = new Uint8Array(W * H);
@@ -446,7 +448,7 @@ function even(src, res, opts = {}) {
   }
   if (!Number.isInteger(src.w / res) || !Number.isInteger(src.h / res))
     throw new Error(`even: ${src.w} x ${src.h} is not a whole number of ${res} x ${res} blocks`);
-  const kind = kinds(src, res),
+  const kind = kinds(src, res, opts.rim),
     set = cellsOf(src, res, kind, bestShift([kind], [src.px], src.w, src.h, res));
   sameColours([set]);
   return finish(set, opts);
@@ -465,7 +467,7 @@ function evenFrames(frames, res, opts = {}) {
     W = srcs[0].w,
     H = srcs[0].h;
   if (!Number.isInteger(W / res) || !Number.isInteger(H / res)) throw new Error(`even: ${W} x ${H} is not a whole number of ${res} x ${res} blocks`);
-  const all = srcs.map((s) => kinds(s, res)),
+  const all = srcs.map((s) => kinds(s, res, opts.rim)),
     shift = bestShift(
       all,
       srcs.map((s) => s.px),

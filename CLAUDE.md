@@ -62,7 +62,9 @@ A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<
   drawn finer (`res` > 1) is kept as drawn in `public/px/hq/` and brought down to that grain in `public/px/` by
   `tools/big/_even.js` (animations frame by frame with `_apng.js`); `index.json` marks such a thing `hq: <res>` and
   has no `res` any more. A thing on the stage with `fine` (the **Fine picture** switch), and the browser's **Fine
-  pictures**, show the `hq` files. Draw new things at any `res`; they come out even on their own.
+  pictures**, show the `hq` files. Draw new things at any `res`; they come out even on their own. A thing that would
+  come out under 8 pixels is brought down by half its res and stands twice as large, and the sharp pack gets the house
+  outline (`bringDown()` in `make-big.js`).
 
 ## Art: who draws
 

@@ -379,6 +379,43 @@ for (const m of MOODS) if (m.seq) assert(m.seq.some((n) => n != null) && m.seq.l
       }
     }
   assert(fine > 10000, `the fine pictures are kept: ${fine}`);
+  /* one look: the sharp pack has the house outline all round (the outline colour on every edge pixel of its even
+   * pictures), and nothing drawn at res 4 or 8 comes out too small to read (it stands twice as large instead) */
+  const K = [11, 10, 16],
+    sharp = new Set(
+      fs
+        .readdirSync(new URL('../tools/big/sharp/', import.meta.url))
+        .filter((f) => /^[a-z0-9-]+\.png$/.test(f))
+        .map((f) => f.slice(0, -4)),
+    );
+  let outlined = 0;
+  for (const c of ix.categories)
+    for (const i of c.items) {
+      if (!i.hq) continue;
+      const { w, h, px } = readPng(fs.readFileSync(new URL(`../public/px/${i.slug}.png`, import.meta.url))),
+        at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? null : px[y * w + x]);
+      let edge = 0,
+        dark = 0,
+        x0 = w,
+        x1 = -1,
+        y0 = h,
+        y1 = -1;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const q = at(x, y);
+          if (!q) continue;
+          [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.max(y1, y)];
+          if (at(x - 1, y) && at(x + 1, y) && at(x, y - 1) && at(x, y + 1)) continue;
+          edge++;
+          if (q[0] === K[0] && q[1] === K[1] && q[2] === K[2]) dark++;
+        }
+      if (sharp.has(i.slug)) {
+        assert(dark === edge, `${i.slug}: the outline all round (${dark} of ${edge} edge pixels)`);
+        outlined++;
+      }
+      if (i.hq !== 3) assert(Math.max(x1 - x0 + 1, y1 - y0 + 1) >= 8, `${i.slug}: large enough to read`);
+    }
+  assert(outlined > 700, `the sharp pack is outlined: ${outlined}`);
   const dolls = JSON.parse(fs.readFileSync(new URL('../public/doll/index.json', import.meta.url), 'utf8'));
   for (const part of [...dolls.heads, ...dolls.torsos])
     if (part.b) assert(fs.existsSync(new URL(`../public/doll/b-${part.id}.png`, import.meta.url)), `the back of ${part.id}`);
