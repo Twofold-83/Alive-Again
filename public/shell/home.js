@@ -222,7 +222,7 @@ function homeList(rows, what) {
   });
   return [filter, list];
 }
-/** What a file of Twofold's is, in a few words (null: none of its files). */
+/** What a file of this game's is, in a few words (null: none of its files). */
 function fileKind(j) {
   if (!j || typeof j !== 'object') return null;
   if (j.twofoldBackup) return 'a backup of everything';
@@ -243,7 +243,7 @@ function fileTrouble(box, kind, want) {
   sayIn(
     box,
     !kind
-      ? 'That file is not one of Twofold’s — choose a file this game saved (it ends in .json)'
+      ? 'That file was not saved by Teller & Told — choose a file this game saved (it ends in .json)'
       : kind === want
         ? `That file is ${kind}, but it could not be read — it may be damaged`
         : `That file is ${kind}, not ${want}` + (where[kind] ? ` — ${where[kind]}` : ' — add it in Save / Load, Files, inside a story'),
@@ -548,7 +548,7 @@ async function backupBox() {
           const b = await backupAll(),
             d = new Date(b.at),
             stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          download(`Twofold backup ${stamp}.twofold-backup.json`, b);
+          download(`Teller and Told backup ${stamp}.twofold-backup.json`, b);
           localStorage.setItem(LAST_BACKUP, String(b.at));
           toast(`Backup saved: ${things(backupCount(b))}`);
           backupBox();

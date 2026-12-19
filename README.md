@@ -1,8 +1,12 @@
-# Twofold
+# Teller & Told
 
 A two-player, turn-based storytelling stage, for computers and phones. One person is the **Player**
 (the hero). The other is the **Director**, who controls everything else: the cast,
 the place, the music, what every other character says and what happens next.
+
+The game used to be called Twofold. That name stays inside its files (`twofoldSave`, `twofoldCampaign`, endings like
+`.twofold.json` and `.twofold-backup.json`, the browser database `twofold`, the `tf.` settings), so every save, backup and
+library made before the rename still loads.
 
 ## Run it
 
@@ -500,7 +504,7 @@ it, `+`/`-` resize, `r` rotates, `f` flips and Delete removes. On a phone the st
 
 ## The look
 
-Twofold looks like a game on an old computer in a dark room: one pixel typeface (VT323,
+Teller & Told looks like a game on an old computer in a dark room: one pixel typeface (VT323,
 bundled in `public/fonts`, SIL Open Font License), hard edges, bone-white on near-black with
 amber for what matters, faint scan lines, and a stage whose edges fall into shadow. There
 are no emoji anywhere: the stage uses the pixel-art library only, menus use sprites from it

@@ -218,4 +218,4 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
   });
 }
 loadSpriteWidths(); // the server checks the hero's walk with the same footprints as the browser
-server.listen(PORT, () => console.log(`Twofold listening on http://localhost:${PORT}  (${rooms.size} stories loaded)`));
+server.listen(PORT, () => console.log(`Teller & Told listening on http://localhost:${PORT}  (${rooms.size} stories loaded)`));

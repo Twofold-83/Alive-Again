@@ -26,7 +26,9 @@ function showLink(url) {
 export function shareLink() {
   const url = inviteLink();
   if (navigator.share)
-    navigator.share({ title: 'Twofold', text: watchOnly() ? 'Watch my story on Twofold' : 'Join my story on Twofold', url }).catch(() => {});
+    navigator
+      .share({ title: 'Teller & Told', text: watchOnly() ? 'Watch my story in Teller & Told' : 'Join my story in Teller & Told', url })
+      .catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, () => showLink(url));
   else showLink(url);
 }

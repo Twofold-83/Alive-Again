@@ -205,9 +205,9 @@ function dropThumbs() {
 const castThumb = (things) => h('span', { class: 'ovthumb castthumb' }, ...things.slice(0, 3).map((e) => glyphNode(SL.c.code, e.asset, 'mini')));
 const fileName = (name, kind) =>
   `${
-    String(name || 'twofold')
+    String(name || 'Teller and Told')
       .replace(/[^\w -]+/g, '')
-      .trim() || 'twofold'
+      .trim() || 'Teller and Told'
   }.${kind}.json`;
 /** Library writes are refused during a test (nothing of a test is kept). */
 const lockedInTest = (btn) => {
@@ -1296,7 +1296,7 @@ function filesTab() {
       if (!file) return;
       try {
         const got = readFile(JSON.parse(await file.text()), file.name);
-        if (!got) throw new Error('That is no file of Twofold’s');
+        if (!got) throw new Error('That file was not saved by Teller & Told');
         SL.file = got;
       } catch (e) {
         SL.c.toast('Could not read that file: ' + e.message);
@@ -1357,7 +1357,7 @@ function filesTab() {
           'Everything on this device (a backup)',
           async () => {
             const b = await backupAll();
-            download(fileName('Twofold backup ' + new Date(b.at).toISOString().slice(0, 10), 'twofold-backup'), b);
+            download(fileName('Teller and Told backup ' + new Date(b.at).toISOString().slice(0, 10), 'twofold-backup'), b);
             localStorage.setItem('tf.lastBackup', String(b.at));
             SL.c.toast(`Backup saved: ${plural(backupCount(b), 'thing')}`);
           },

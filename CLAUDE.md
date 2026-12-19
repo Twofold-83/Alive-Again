@@ -1,9 +1,13 @@
-# Twofold — notes for whoever works on it next
+# Teller & Told — notes for whoever works on it next
 
-Twofold is an original two-player online storytelling game: a **Director** stages the world, a **Player** plays
+Teller & Told is an original two-player online storytelling game: a **Director** stages the world, a **Player** plays
 the hero. Zero-dependency Node server, plain ES modules in the browser, no build step. `README.md` describes
 every feature and has the code map ("How the code is laid out", "How the pieces fit") — read those two sections
 before changing structure.
+
+It was called Twofold until December 2026 (another Steam game has that name). The old name stays inside the file
+formats and keys (`twofoldSave`, `twofoldCampaign`, `.twofold.json` endings, the IndexedDB database `twofold`, `tf.`
+settings): never rename those, or old saves stop loading.
 
 ## Rules the owner has set
 

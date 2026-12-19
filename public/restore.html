@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Restore Original Twofold</title>
+  <title>Restore Original Teller &amp; Told</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -178,12 +178,12 @@
 </head>
 <body>
   <main class="card">
-    <h1>Restore Original Twofold</h1>
+    <h1>Restore Original Teller &amp; Told</h1>
     <p class="sub">
-      Removes every Sprite Studio sprite override, imported tile block, and preset room stored in this browser so Twofold returns to its clean original artwork and rooms.
+      Removes every Sprite Studio sprite override, imported tile block, and preset room stored in this browser so Teller &amp; Told returns to its clean original artwork and rooms.
     </p>
 
-    <div id="status" class="status">Scanning this browser's Twofold storage…</div>
+    <div id="status" class="status">Scanning this browser's Teller &amp; Told storage…</div>
     <div id="counts" class="grid"></div>
     <div id="safe-box" class="safe-box"></div>
 
@@ -205,13 +205,13 @@
 
     <div id="done-banner" class="done-banner">
       <span>Your browser storage is clean. You can delete restore.html from GitHub anytime.</span>
-      <a class="btn-return" href="/">Open Restored Twofold →</a>
+      <a class="btn-return" href="/">Open Restored Teller &amp; Told →</a>
     </div>
 
     <div id="log" class="log" aria-live="polite"></div>
 
     <div class="foot">
-      Important: Close any other open Twofold tabs before clicking Restore. If you also replaced files in GitHub earlier, revert <code>public/core/catalog.js</code>, <code>public/shared/scene-schema.js</code>, and <code>public/story/screens/scene/room.js</code> back to their originals.
+      Important: Close any other open Teller &amp; Told tabs before clicking Restore. If you also replaced files in GitHub earlier, revert <code>public/core/catalog.js</code>, <code>public/shared/scene-schema.js</code>, and <code>public/story/screens/scene/room.js</code> back to their originals.
     </div>
   </main>
 
@@ -272,7 +272,7 @@
       };
       req.onsuccess = function () { resolve(req.result); };
       req.onerror = function () { reject(req.error || new Error('Could not open IndexedDB')); };
-      req.onblocked = function () { reject(new Error('Close any other open Twofold tabs first, then try again.')); };
+      req.onblocked = function () { reject(new Error('Close any other open Teller & Told tabs first, then try again.')); };
     });
   }
 
@@ -370,7 +370,7 @@
     if (s.safeCode) {
       els.safeBox.style.display = 'block';
       els.safeBox.innerHTML =
-        '<strong>Cloud Safe detected (' + s.safeCode + '):</strong> Twofold has a server copy linked on this browser. ' +
+        '<strong>Cloud Safe detected (' + s.safeCode + '):</strong> Teller &amp; Told has a server copy linked on this browser. ' +
         'Restoring will automatically update your server safe so old imported sprites are not copied back.';
     } else {
       els.safeBox.style.display = 'none';
@@ -437,7 +437,7 @@
     if (res && res.ok) {
       addLog('Server safe updated with your clean library.', 'ok');
     } else {
-      addLog('Note: could not update server safe automatically. If Twofold asks to restore from safe, decline or unlink safe.', 'warn');
+      addLog('Note: could not update server safe automatically. If Teller & Told asks to restore from safe, decline or unlink safe.', 'warn');
     }
   }
 
@@ -456,7 +456,7 @@
     els.btnFactory.disabled = true;
     els.log.innerHTML = '';
     els.doneBanner.style.display = 'none';
-    setStatus('Restoring Twofold library...', 'info');
+    setStatus('Restoring Teller & Told library...', 'info');
 
     try {
       var db = await openDb();
@@ -600,7 +600,7 @@
           var req = indexedDB.deleteDatabase(DB_NAME);
           req.onsuccess = resolve;
           req.onerror = function () { reject(req.error || new Error('Could not delete database')); };
-          req.onblocked = function () { reject(new Error('Close all other Twofold tabs and click again.')); };
+          req.onblocked = function () { reject(new Error('Close all other Teller & Told tabs and click again.')); };
         });
         addLog('Deleted IndexedDB database "twofold".', 'ok');
       }
@@ -622,7 +622,7 @@
       }
 
       notifyTabs();
-      setStatus('Full factory reset complete! Twofold is now completely fresh.', 'ok');
+      setStatus('Full factory reset complete! Teller & Told is now completely fresh.', 'ok');
       els.doneBanner.style.display = 'flex';
       var fresh = await inspectDevice();
       renderSummary(fresh);

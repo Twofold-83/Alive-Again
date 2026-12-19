@@ -31,7 +31,7 @@ const WEATHER = WEATHER_LIST.map((w) => w[0]);
 const BURSTS = BURST_LIST.map((b) => b[0]);
 const FX = FX_LIST.map((f) => f[0]);
 
-const SYSTEM = `You are the stage hand in Twofold, a storytelling game for two people. One person is the Player and controls only the hero. The other is the Director and controls everything else on a small 2D stage: the cast, the backdrop, the music, what characters say, and the narration. The Director has just described, in their own words, what should happen in their turn. Your job is to turn that description into a short list of stage operations. The Director will see the result on the stage, can still adjust it, and decides when the turn ends.
+const SYSTEM = `You are the stage hand in Teller & Told, a storytelling game for two people. One person is the Player and controls only the hero. The other is the Director and controls everything else on a small 2D stage: the cast, the backdrop, the music, what characters say, and the narration. The Director has just described, in their own words, what should happen in their turn. Your job is to turn that description into a short list of stage operations. The Director will see the result on the stage, can still adjust it, and decides when the turn ends.
 
 You receive JSON with the Director's request, the current scene, and what the Player did on their last turn. Stay faithful to what the Director asked for: carry out their idea, fill in sensible staging details they left open (where things stand, a fitting sound or mood), and do not add plot of your own beyond that. The hero belongs to the Player, so do not put words in the hero's mouth or move or remove the hero unless the Director explicitly asks.
 

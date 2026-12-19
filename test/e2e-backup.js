@@ -38,7 +38,7 @@ suite('E2E-BACKUP', 3178, async (t) => {
   await p.waitForSelector('#backupLast');
   assert.match(await p.textContent('#backupLast'), /3\sthings on this device · never backed up/);
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#backupSave')]);
-  assert.match(dl.suggestedFilename(), /^Twofold backup \d{4}-\d\d-\d\d\.twofold-backup\.json$/);
+  assert.match(dl.suggestedFilename(), /^Teller and Told backup \d{4}-\d\d-\d\d\.twofold-backup\.json$/);
   const file = path.join(dir, 'backup.json');
   await dl.saveAs(file);
   const b = JSON.parse(fs.readFileSync(file, 'utf8'));

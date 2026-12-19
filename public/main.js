@@ -1,4 +1,4 @@
-/* Twofold in the browser. Every screen lives in its own module (see README, "How the code is laid out");
+/* Teller & Told in the browser. Every screen lives in its own module (see README, "How the code is laid out");
  * this file starts them, in order, and wires the few things that belong to no screen in particular.
  * Importing a module does nothing by itself: what it listens to and draws starts here. */
 import { initDisplay } from './shell/display.js';

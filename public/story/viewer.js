@@ -100,5 +100,5 @@ export function initViewer() {
   $('#storyClose').onclick = closeStory;
   document.addEventListener('keydown', keys, true);
   document.addEventListener('keyup', keys, true);
-  $('#storySave').onclick = () => download(`twofold-${app.code}.json`, JSON.stringify(story, null, 1));
+  $('#storySave').onclick = () => download(`teller-and-told-${app.code}.json`, JSON.stringify(story, null, 1));
 }

@@ -44,6 +44,7 @@ h1 {
   font: 700 84px/1 var(--font);
   letter-spacing: 6px;
   text-transform: uppercase;
+  text-wrap: balance; /* on a narrow screen the name breaks into two even lines */
   color: var(--title);
   text-shadow:
     0 0 18px rgba(170, 120, 255, 0.75),
