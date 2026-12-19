@@ -11,9 +11,9 @@ import { syncClock, sleepClocks } from './clock.js';
 import { maybeBot } from './bot-runner.js';
 import { fail } from './util.js';
 import { act, BIG_ACTIONS } from './actions.js';
-import { streams, broadcast, heartbeat, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
-import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT, DESKTOP, DESKTOP_KEY, MODS_DIR } from './config.js';
-import { loadSpriteWidths } from './sprites.js';
+import { streams, broadcast, heartbeat, rooms, createRoom, joinRoom, loadRooms, saveDirty, saveAllNow, sweep, dirty, roleOf } from './rooms.js';
+import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, PORT, DESKTOP, DESKTOP_KEY, MODS_DIR } from './config.js';
+import { loadSpriteWidths, indexText, modNotes } from './sprites.js';
 import { redactFor } from './redact.js';
 import { modeOf } from './turns.js';
 import { safe, SAFE_PATH } from './safe.js';
@@ -61,6 +61,15 @@ function serveStatic(req, res, pathname) {
     res.writeHead(403);
     return res.end();
   }
+  if (rel.includes('\0')) {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    return res.end('Not found');
+  }
+  const merged = rel === '/px/index.json' && indexText(); // the desktop app: the library with a mod's list merged in
+  if (merged) {
+    res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(merged);
+  }
   sendFile(res, [modFile(rel), file].filter(Boolean));
 }
 /** The first of the files that can be read (a mod's copy, then the game's own), or "Not found". */
@@ -81,12 +90,25 @@ function sendFile(res, files) {
 }
 /** Where the mods folder would keep its own copy of a file of the game (rel: '/px/candle.png'), or null. The desktop app
  * has a mods folder laid out like public/: a file put there stands in for the game's own. Not the files of shared/: the
- * server runs those too, and both sides must keep the same rules. */
+ * server runs those too, and both sides must keep the same rules. Only what really is in the mods folder: a link there
+ * may point anywhere on the computer, and a name Windows reads as another ('shared.' is 'shared', 'con.png' the
+ * console) is none of the game's. */
 function modFile(rel) {
   if (!MODS_DIR) return null;
-  const f = path.join(MODS_DIR, rel);
-  return f.startsWith(MODS_DIR + path.sep) && !/^shared(?:[\\/]|$)/i.test(path.relative(MODS_DIR, f)) ? f : null;
+  const f = path.join(MODS_DIR, rel),
+    inside = path.relative(MODS_DIR, f);
+  if (!f.startsWith(MODS_DIR + path.sep) || inside.split(/[\\/]/).some((part) => /[. ]$|:|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(part)))
+    return null;
+  let real;
+  try {
+    real = fs.realpathSync(f);
+    modsReal ??= fs.realpathSync(MODS_DIR);
+  } catch {
+    return null; // not there: the game's own
+  }
+  return real.startsWith(modsReal + path.sep) && !/^shared(?:[\\/]|$)/i.test(path.relative(modsReal, real)) ? real : null;
 }
+let modsReal = null; // the mods folder, as the computer names it (realpath)
 
 function openStream(req, res, room, token, tab) {
   res.writeHead(200, {
@@ -128,6 +150,7 @@ async function handle(req, res) {
     return serveStatic(req, res, p);
   }
   if (p === '/api/health') return json(res, 200, { ok: true, rooms: rooms.size });
+  if (p === '/api/mods' && MODS_DIR) return json(res, 200, { notes: modNotes() }); // what of a mod's list was left out, and why
 
   if (p === '/api/rooms' && req.method === 'POST') {
     const body = await readBody(req, MAX_RESTORE); // a saved game or a campaign brings its pictures along
@@ -230,21 +253,18 @@ loadRooms();
 setInterval(saveDirty, 1500);
 setInterval(sweep, 3600 * 1000);
 setInterval(heartbeat, 15000);
-/** Writes every story to disk at once, then stops. A turn's clock stops with it: it goes on with what was left. */
+/** Writes every story not yet written down, then stops. A turn's clock stops with it: it goes on with what was left.
+ * On a player's computer only what changed is written (a library of hundreds of stories closes at once); a web server
+ * writes them all, as it always has. Each one whole or not at all: a stop in the middle leaves the one before. */
 function saveAllAndExit() {
   for (const room of rooms.values())
     if (room.deadline != null) {
       room.remaining = Math.max(0, room.deadline - Date.now());
       room.deadline = null;
+      dirty.add(room.code);
     }
-  for (const code of rooms.keys()) dirty.add(code);
-  for (const code of dirty) {
-    try {
-      fs.writeFileSync(path.join(DATA_DIR, code + '.json'), JSON.stringify(rooms.get(code)));
-    } catch {
-      /* ignore */
-    }
-  }
+  if (!DESKTOP) for (const code of rooms.keys()) dirty.add(code);
+  saveAllNow();
   process.exit(0);
 }
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, saveAllAndExit);

@@ -1,7 +1,9 @@
 // The server as the desktop app runs it (desktop/main.js; no browser, no Electron needed): it tells its parent the
 // port it got, answers only requests that carry the launch key, listens on this computer only, lets a mods folder
-// stand in for the game's files (never the rules in shared/), stops a turn's clock while the computer sleeps and while
-// the game is closed, and writes everything down when told to quit. The web server is checked to be as before.
+// stand in for the game's files (never the rules in shared/, nothing a link there points to) and merges a mod's list
+// of new things into the library (a mistake in it is said, never a stop), stops a turn's clock while the computer
+// sleeps and while the game is closed, and writes down what changed when told to quit, each story whole or not at
+// all. The web server is checked to be as before.
 import { fork } from 'node:child_process';
 import assert from 'node:assert';
 import fs from 'node:fs';
@@ -76,6 +78,34 @@ fs.writeFileSync(path.join(mods, 'css', 'home.css'), '/* modded */');
 fs.writeFileSync(path.join(mods, 'mine.txt'), 'a file of my own');
 fs.writeFileSync(path.join(mods, 'shared', 'battle.js'), 'export const MODDED = 1;');
 fs.writeFileSync(path.join(os.tmpdir(), 'tt-outside.txt'), 'outside');
+/* links in the mods folder that point out of it, and names Windows would read as others */
+fs.symlinkSync(path.join(os.tmpdir(), 'tt-outside.txt'), path.join(mods, 'css', 'game.css'));
+fs.symlinkSync(os.tmpdir(), path.join(mods, 'pack'), 'dir');
+fs.mkdirSync(path.join(mods, 'px'), { recursive: true });
+fs.writeFileSync(path.join(mods, 'px', 'con.png'), 'outside');
+fs.mkdirSync(path.join(mods, 'shared.'), { recursive: true });
+fs.writeFileSync(path.join(mods, 'shared.', 'battle.js'), 'export const MODDED = 1;');
+/* a mod's list of things: a new shelf with a new thing, a change of one of the game's, and two mistakes */
+const GAME_INDEX = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'px', 'index.json'), 'utf8')).categories,
+  modIndex = path.join(mods, 'px', 'index.json');
+fs.writeFileSync(
+  modIndex,
+  JSON.stringify({
+    categories: [
+      {
+        id: 'my-things',
+        label: 'My things',
+        group: 'thing',
+        items: [
+          { slug: 'my-lamp', w: 12, h: 20 },
+          { slug: 'bad-one', w: 'wide', h: 5 },
+        ],
+      },
+      { id: 'items', items: [{ slug: 'candle', w: 30 }] },
+      { id: 'nothing-here' },
+    ],
+  }),
+);
 
 const d = await start({ DESKTOP: '1', DESKTOP_KEY: KEY, DATA_DIR: data, MODS_DIR: mods });
 assert(d.port > 0 && d.port !== 3000, 'PORT=0 gives a free port, told to the parent');
@@ -104,6 +134,44 @@ for (const p of ['/shared/battle.js', '/SHARED/battle.js', '/px%2f..%2fshared/ba
   assert.doesNotMatch(await (await get(p)).text(), /MODDED/, p + ': the rules are never taken from the mods folder');
 for (const p of ['/..%2ftt-outside.txt', '/px/%2e%2e/%2e%2e/%2e%2e/tt-outside.txt', '/..%2f..%2ftt-outside.txt'])
   assert.doesNotMatch(await (await get(p)).text(), /outside/, p + ': nothing outside the folders');
+assert.match(await (await get('/css/game.css')).text(), /^(?!outside)/, 'a link in the mods folder to a file elsewhere is not followed');
+assert.match(await (await get('/css/game.css')).text(), /\{/, '(the game’s own file instead)');
+assert.equal((await get('/pack/tt-outside.txt')).status, 404, 'nor a link to a folder elsewhere');
+assert.equal((await get('/px/con.png')).status, 404, 'a name Windows reads as a device is none of the game’s');
+assert.doesNotMatch(await (await get('/shared./battle.js')).text(), /MODDED/, 'nor one it reads as another (shared. is shared)');
+assert.equal((await get('/px/%00')).status, 404, 'a request with a null in it is simply not found');
+assert.equal((await get('/api/health')).status, 200, 'and the server goes on');
+
+/* ---- a mod's list of things, merged into the library ---- */
+let lib = (await (await get('/px/index.json')).json()).categories;
+const thing = (slug) => lib.flatMap((c) => c.items.map((i) => ({ ...i, shelf: c.id }))).find((i) => i.slug === slug);
+assert.equal(lib.length, GAME_INDEX.length + 1, 'the game’s shelves and the mod’s new one');
+assert.deepEqual(
+  { ...thing('my-lamp') },
+  { slug: 'my-lamp', name: 'my lamp', t: 'My lamp', w: 12, h: 20, shelf: 'my-things' },
+  'a new thing, named from its slug when the mod gives no name',
+);
+assert.equal(lib.find((c) => c.id === 'my-things').group, 'thing');
+assert.equal(thing('candle').w, 30, 'a thing of the game changed by the mod...');
+assert.equal(thing('candle').t, 'Candle', '...keeps all the mod did not change');
+assert(!thing('bad-one'), 'a thing with a mistake is left out');
+assert.equal(
+  lib.reduce((n, c) => n + c.items.length, 0),
+  GAME_INDEX.reduce((n, c) => n + c.items.length, 0) + 1,
+  'nothing else changed',
+);
+let notes = (await (await get('/api/mods')).json()).notes;
+assert.equal(notes.length, 2, 'the two mistakes are said: ' + notes.join(' / '));
+assert.match(notes.join('\n'), /"bad-one".*"w" must be a number/);
+assert.match(notes.join('\n'), /shelf "nothing-here" has no list of things/);
+fs.writeFileSync(modIndex, '{ "categories": [ { "id": ');
+lib = (await (await get('/px/index.json')).json()).categories;
+assert.equal(lib.length, GAME_INDEX.length, 'a list that cannot be read (changed while the game runs): the game’s own library');
+notes = (await (await get('/api/mods')).json()).notes;
+assert.match(notes[0] || '', /cannot be read/, 'and it says so');
+fs.rmSync(modIndex);
+assert.equal((await (await get('/px/index.json')).json()).categories.length, GAME_INDEX.length, 'no list: the game’s own');
+assert.deepEqual((await (await get('/api/mods')).json()).notes, [], 'and nothing to say');
 
 /* ---- the turn clock ---- */
 /** The story's states as they stream to one side; .last is the newest. */
@@ -162,6 +230,9 @@ d.child.send({ type: 'sleep' });
 await sleep(300);
 assert.equal(dee.last.paused, true, 'the computer sleeps: the clock stands still');
 const before = dee.last.remainingMs;
+await sleep(1800);
+const paused = JSON.parse(fs.readFileSync(path.join(data, made.code + '.json'), 'utf8'));
+assert(paused.deadline === null && Math.abs(paused.remaining - before) < 600, 'a clock that stops is written down with the story');
 await sleep(1200);
 d.child.send({ type: 'wake' });
 await sleep(300);
@@ -173,20 +244,47 @@ const kept = JSON.parse(fs.readFileSync(path.join(data, made.code + '.json'), 'u
 assert.equal(kept.deadline, null, 'quitting stops the clock');
 assert(kept.remaining > 55000 && kept.remaining <= 61500, `and keeps what was left (${kept.remaining} ms)`);
 
-/* ---- started again on the same folder: every story is there ---- */
+/* ---- started again on the same folder: every story is there; quitting writes only what changed ---- */
+const madeFile = path.join(data, made.code + '.json'),
+  hourAgo = new Date(Date.now() - 3600e3);
+for (const f of [madeFile, oldFile]) fs.utimesSync(f, hourAgo, hourAgo);
+fs.writeFileSync(path.join(data, 'ZZZZZ.json.tmp'), '{ "code": "ZZ'); // a write cut short by a crash
 const again = await start({ DESKTOP: '1', DESKTOP_KEY: KEY, DATA_DIR: data, MODS_DIR: mods });
 assert.equal((await (await fetch(again.base + '/api/health', { headers: H })).json()).rooms, 2);
+await fetch(`${again.base}/api/rooms/${made.code}/act`, {
+  method: 'POST',
+  headers: { ...H, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ type: 'aside', token: 'director-token-1', on: false }),
+});
 again.child.send({ type: 'quit' });
 await stopped(again.child);
+assert(fs.statSync(madeFile).mtimeMs > Date.now() - 60e3, 'the story that changed is written down');
+assert.equal(fs.statSync(oldFile).mtimeMs, hourAgo.getTime(), 'a story that did not change is left as it is');
+assert.deepEqual(
+  fs.readdirSync(data).filter((f) => !/^[A-Z]{5}\.json$/.test(f)),
+  [],
+  'no half-written file is left behind (the one cut short earlier is cleared away)',
+);
+assert.equal(JSON.parse(fs.readFileSync(oldFile, 'utf8')).code, OLD);
 
 /* ======== the web server: as before ======== */
 const webData = tmp('web');
 const web = await start({ DATA_DIR: webData, DESKTOP: '', DESKTOP_KEY: '', MODS_DIR: '' });
 assert.equal((await fetch(web.base + '/api/health')).status, 200, 'the web server needs no key');
 assert.match(await (await fetch(web.base + '/css/home.css')).text(), /gametitle/, 'and has no mods folder');
+assert.equal((await fetch(web.base + '/api/mods')).status, 404, 'nor a list of a mod’s mistakes');
+assert.equal((await (await fetch(web.base + '/px/index.json')).json()).categories.length, GAME_INDEX.length, 'its library is the game’s');
 if (away) assert(await reaches(away.address, web.port), 'and is reachable from the network');
+const webStory = await (
+  await fetch(web.base + '/api/rooms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{"token":"web-director-1","mode":"director"}',
+  })
+).json();
 web.child.kill('SIGTERM');
 await stopped(web.child);
+assert(fs.existsSync(path.join(webData, webStory.code + '.json')), 'stopped, it writes its stories down, as it always has');
 
 for (const dir of [data, mods, webData]) fs.rmSync(dir, { recursive: true, force: true });
 fs.rmSync(path.join(os.tmpdir(), 'tt-outside.txt'), { force: true });

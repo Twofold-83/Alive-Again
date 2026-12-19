@@ -15,9 +15,13 @@
  * the game's own, see its READ ME), logs/ (what the app and the server said, for finding faults).
  *
  * Keys: F11 or Alt+Enter full screen, F5 or Ctrl+R reload, F12 the developer tools (when run from the repository, or
- * started with --devtools). */
+ * started with --devtools).
+ *
+ * The page is kept to the game: it cannot reach the internet (links open in the player's own browser), cannot read
+ * what was copied in other programs, nor use a camera, a microphone or the player's whereabouts, and no other page
+ * can be put inside it. A mod's script is no more trusted than that. */
 'use strict';
-const { app, BrowserWindow, Menu, dialog, ipcMain, net, powerMonitor, protocol, screen, session, shell, utilityProcess } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, powerMonitor, protocol, screen, session, shell, utilityProcess } = require('electron');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -76,11 +80,24 @@ like the game's own (the folder "public" in the game's files):
   css/home.css           the look of the start screen
   fonts/, dungeon/, ...  and so on
 
-Restart the game (or press F5) to see a change. To undo a mod, take its file out of this folder again.
+Press F5 (or restart the game) to see a change. To undo a mod, take its file out of this folder again.
+
+New things for the library: put their pictures in px/ (px/my-lamp.png) and list them in px/index.json here, laid out
+like the game's own px/index.json but with only your own things in it:
+
+  { "categories": [
+    { "id": "my-things", "label": "My things", "group": "thing",
+      "items": [ { "slug": "my-lamp", "name": "lamp light old", "t": "Old lamp", "w": 12, "h": 20 } ] } ] }
+
+  slug   the picture's file name without .png (small letters, digits and dashes)
+  w, h   its size in pixels;  name: the words it is found by;  t: what it is called
+  group  thing, char (someone), tile (floor or wall) or fx (an effect)
+
+A shelf with the id of one of the game's shelves gets your things added to it. A thing with the slug of one of the
+game's changes only what you list for it (its size, its name...). If something in your list cannot be used, the game
+says so on the start screen and writes why in logs/app.log; the rest still works.
 
 Files in shared/ cannot be replaced from here: they are the rules of the game, which the game's own server keeps too.
-A picture that is in the library's list (px/index.json) can be replaced as it is; to add new things to the library,
-put a copy of px/index.json with them added in this folder as well.
 `;
 function makeModsFolder() {
   try {
@@ -123,11 +140,17 @@ function startServer() {
     port = 0;
     reject(new Error('the server stopped'));
     if (quitting) return;
+    if (code === 0) {
+      log('the server was stopped from outside (the computer is shutting down?): the app ends too');
+      quitting = true;
+      return app.quit();
+    }
     log('server stopped by itself, code', code);
     const now = Date.now();
     crashes.push(now);
     while (crashes.length && now - crashes[0] > 60000) crashes.shift();
     if (crashes.length >= 3) {
+      log('the server stopped three times in a minute: the app ends');
       dialog.showErrorBox(
         'Teller & Told cannot go on',
         `The game's server stopped three times in a minute. Your stories are kept. What happened is written in:\n${path.join(dirs.logs, 'app.log')}`,
@@ -144,16 +167,23 @@ function tellServer(type) {
   if (server) server.postMessage({ type });
 }
 
-/** Asks the server to write every story down and stop; resolves when it has (or after 5 seconds, whatever happens). */
+/** Asks the server to write down what is not yet written and stop; resolves when it has. A server that has not
+ * stopped after 15 seconds is ended (every story is written whole or not at all, server/rooms.js saveAllNow). */
 function stopServer() {
   const child = server;
   if (!child) return Promise.resolve();
   return new Promise((done) => {
-    const timer = setTimeout(() => child.kill(), 5000);
-    child.once('exit', () => {
-      clearTimeout(timer);
+    const end = () => {
+      clearTimeout(slow);
+      clearTimeout(last);
       done();
-    });
+    };
+    const slow = setTimeout(() => {
+        log('the server took too long to stop: it is ended');
+        child.kill();
+      }, 15000),
+      last = setTimeout(end, 20000); // whatever happens
+    child.once('exit', end);
     tellServer('quit');
   });
 }
@@ -163,6 +193,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 const PASSED = ['accept', 'content-type', 'last-event-id', 'range']; // only these go on (with the page's Origin, fonts and scripts failed)
+let toGame = null; // a session of its own for talking to the server: the page's own session lets nothing out (lockDown)
 async function toServer(req) {
   const url = new URL(req.url);
   if (url.host !== 'game') return new Response('Not found', { status: 404 });
@@ -175,7 +206,32 @@ async function toServer(req) {
   for (const k of PASSED) if (req.headers.get(k)) headers[k] = req.headers.get(k);
   const init = { method: req.method, headers };
   if (req.method !== 'GET' && req.method !== 'HEAD') Object.assign(init, { body: req.body, duplex: 'half' });
-  return net.fetch(`http://127.0.0.1:${port}${url.pathname}${url.search}`, init);
+  toGame ??= session.fromPartition('to-the-server');
+  return toGame.fetch(`http://127.0.0.1:${port}${url.pathname}${url.search}`, init);
+}
+
+/* ---- what the page may do: what the game needs, and nothing else ---- */
+const ALLOWED = new Set([
+  'clipboard-sanitized-write', // copying a story's code
+  'fullscreen',
+  'persistent-storage', // the library (IndexedDB) is never cleared to make room
+]);
+let blocked = 0;
+function lockDown(ses) {
+  ses.setPermissionRequestHandler((_wc, perm, answer) => answer(ALLOWED.has(perm)));
+  ses.setPermissionCheckHandler((_wc, perm) => ALLOWED.has(perm) || perm === 'media'); // 'media': only asked whether (playing sound); a camera or microphone is still refused above
+  /* nothing goes out to the internet from the page (a link the player clicks opens in their own browser instead) */
+  ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, answer) => {
+    if (++blocked <= 20) log('kept from going out:', d.url.slice(0, 160));
+    answer({ cancel: true });
+  });
+  /* no spell-checking: Chromium would fetch its dictionaries from the internet at every launch */
+  try {
+    ses.setSpellCheckerLanguages([]);
+  } catch {
+    /* a Mac uses its own, with nothing to fetch */
+  }
+  ses.setSpellCheckerEnabled(false);
 }
 
 /* ---- the window ---- */
@@ -237,6 +293,11 @@ function openWindow() {
   for (const ev of ['enter-full-screen', 'leave-full-screen']) win.on(ev, () => win.webContents.send('desktop:fullscreen', win.isFullScreen()));
   win.on('close', keepPlace);
   win.on('closed', () => (win = null));
+  win.on('session-end', () => {
+    // Windows is shutting down or logging off: the stories are written down now, there may be no time later
+    quitting = true;
+    tellServer('quit');
+  });
 
   const wc = win.webContents;
   /* links out of the game open in the player's own browser; the window itself never leaves the game */
@@ -248,6 +309,11 @@ function openWindow() {
     if (ours(url)) return;
     e.preventDefault();
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
+  });
+  wc.on('will-frame-navigate', (e) => {
+    if (e.isMainFrame || ours(e.url)) return; // (the window itself: will-navigate above)
+    log('kept another page out of the game:', String(e.url).slice(0, 160));
+    e.preventDefault();
   });
   wc.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
@@ -306,11 +372,16 @@ app.whenReady().then(() => {
   log(`Teller & Told ${app.getVersion()} (Electron ${process.versions.electron}, ${process.platform}) from ${GAME}`);
   for (const d of [dirs.stories, dirs.logs]) fs.mkdirSync(d, { recursive: true });
   makeModsFolder();
-  session.defaultSession.setSpellCheckerEnabled(false); // it would fetch dictionaries from the internet; the game asks for none
+  lockDown(session.defaultSession);
   protocol.handle(SCHEME, toServer);
   /* a turn's clock stands still while the computer sleeps (server/clock.js) */
   powerMonitor.on('suspend', () => tellServer('sleep'));
   powerMonitor.on('resume', () => tellServer('wake'));
+  powerMonitor.on('shutdown', (e) => {
+    // Linux and Mac: the computer is shutting down; the app asks for a moment to write the stories down
+    e.preventDefault();
+    app.quit();
+  });
   setMenu();
   startServer();
   openWindow();
@@ -321,5 +392,7 @@ app.on('before-quit', (e) => {
   if (!server) return;
   e.preventDefault(); // first the server writes everything down
   keepPlace();
+  for (const w of BrowserWindow.getAllWindows()) w.hide(); // gone at once for the player, while the writing ends
   stopServer().then(() => app.quit());
 });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => app.quit()); // (Linux, Mac) a stop from outside ends it the same way

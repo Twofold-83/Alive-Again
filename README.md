@@ -784,14 +784,25 @@ npm run desktop:dist       # packs it: desktop/dist/linux-unpacked on Linux, win
   there says how it works) takes the place of the game's own file of the same name, laid out as in `public/`:
   `mods/px/candle.png` replaces the candle (`mods/px/hq/candle.png` its fine drawing), `mods/css/home.css` the look of
   the start screen. F5 shows a change; taking the file out undoes it. The rules in `shared/` cannot be replaced from
-  there, as the server keeps them too. The server reads the library's list from the mods folder as well
-  (`px/index.json`), so a mod can add things to the library.
+  there, as the server keeps them too. **New things for the library**: their pictures go in `mods/px/`, and a
+  `mods/px/index.json` lists them, laid out like the game's own list but with only the mod's things in it (a shelf,
+  and for each thing its `slug`, `w` and `h`, and if wanted the words it is found by, `name`, and what it is called,
+  `t`). The server adds them to the game's list (`server/sprites.js`): a shelf with the id of one of the game's gets
+  the things added to it, and a thing with one of the game's slugs changes only what is listed for it. Whatever in
+  the list cannot be used is left out, the start screen says what (all of it in `logs/app.log`), and the rest still
+  works. Links in the mods folder that point outside it are not followed.
 - **Safe on a home computer.** The server answers only the app's own window: every request carries a key the app
   makes up at each launch, so no web page in a browser on the same computer can reach it, and nothing on the network
-  can. Stories are kept for good (the web server forgets a story nobody opened for two weeks). Quitting writes every
-  story down first. A turn's clock stands still while the computer sleeps (a laptop shut, a Steam Deck's power
+  can. The window in turn is kept to the game: it cannot reach the internet (a link opens in the player's own
+  browser), read what was copied in other programs, use a camera, a microphone or the player's whereabouts, or hold
+  another page inside it; a mod's script can do no more than the game's. Stories are kept for good (the web server
+  forgets a story nobody opened for two weeks). Quitting, and the computer shutting down, write down every story that
+  changed, each one whole: it is written beside its file and then takes the file's place, so a quit cut short never
+  leaves half a story. A turn's clock stands still while the computer sleeps (a laptop shut, a Steam Deck's power
   button) and while the game is closed. One copy of the app runs at a time; starting a second brings the first to
-  the front. A save that Windows holds back for a moment (a virus scanner) is tried again.
+  the front. A save that Windows holds back for a moment (a virus scanner) is tried again. Should the server stop by
+  itself, it is started again at once and the window finds it in a few seconds (stories are written down every 1.5
+  seconds, so at most that much is lost); three stops in a minute end the app with a message.
 - **On the start screen**: *Full screen* (or F11, Alt+Enter), *Mods folder*, *Quit*. The music plays without a
   click first. The app opens in the computer layout, on a Steam Deck too; the Phone / Computer switch still works.
   In a story, the top bar's *CODE* button (*LINK* in a browser) copies the story's code: there is no link to send.

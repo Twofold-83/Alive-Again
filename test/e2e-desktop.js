@@ -1,8 +1,10 @@
 // The desktop app (desktop/, the Steam version), driven as a player would: it opens on the start screen with its own
-// buttons (full screen, the mods folder, quit), the game's server inside it answers nobody but its window, the mods
-// folder's files take the place of the game's own (never the rules in shared/), a story is played and kept, Quit
-// writes everything down and leaves no process behind, a second copy only brings the first to the front, and at the
-// next launch Continue finds the story again.
+// buttons (full screen, the mods folder, quit), the game's server inside it answers nobody but its window, the page
+// is kept to the game (no internet, no reading the clipboard, no outside page inside it), the mods folder's files take
+// the place of the game's own (never the rules in shared/) and a mod's list of new things joins the library (a
+// mistake in it is said on the start screen), a story is played and its code copied, Quit writes everything down and
+// leaves no process behind, a second copy only brings the first to the front, and at the next launch Continue finds
+// the story again.
 // Needs the desktop app installed (npm run desktop:install); on Linux without a screen it runs itself under xvfb-run.
 const assert = require('assert');
 const { spawnSync, spawn } = require('child_process');
@@ -76,6 +78,42 @@ function watchErrors(page, errors) {
   assert.equal((await fetch(`http://127.0.0.1:${port}/api/health`)).status, 403, 'a request from outside the app is refused');
   assert.equal((await fetch(`http://127.0.0.1:${port}/`)).status, 403);
 
+  /* ---- the page is kept to the game ---- */
+  const quiet = errors.length;
+  const locked = await page.evaluate(async () => {
+    const out = {};
+    try {
+      out.read = 'read: ' + (await navigator.clipboard.readText());
+    } catch (e) {
+      out.read = e.name;
+    }
+    try {
+      await fetch('https://example.com/');
+      out.net = 'went out';
+    } catch {
+      out.net = 'kept in';
+    }
+    out.notify = await Notification.requestPermission();
+    out.keep = await navigator.storage.persist();
+    const f = document.createElement('iframe');
+    f.src = 'https://example.com/';
+    document.body.append(f);
+    await new Promise((r) => setTimeout(r, 1000));
+    f.remove();
+    return out;
+  });
+  assert.doesNotMatch(locked.read, /^read/, 'the page cannot read what was copied in other programs');
+  assert.equal(locked.net, 'kept in', 'nor reach the internet');
+  assert.equal(locked.notify, 'denied', 'nor send notifications');
+  assert.equal(locked.keep, true, 'but its library is kept for good (never cleared to make room)');
+  await until(() => /kept another page out of the game: https:\/\/example\.com/.test(fs.readFileSync(dir('logs', 'app.log'), 'utf8')), {
+    what: 'an outside page kept out of the game',
+  });
+  const said = fs.readFileSync(dir('logs', 'app.log'), 'utf8');
+  assert.match(said, /kept from going out: https:\/\/example\.com/, 'what was kept from going out is in the log');
+  assert.doesNotMatch(said, /gvt1|dictionar/i, 'no spell-checking dictionaries are fetched');
+  errors.splice(quiet, errors.length - quiet, ...errors.slice(quiet).filter((e) => !/ERR_BLOCKED_BY_CLIENT|example\.com/.test(e))); // (those were asked for)
+
   /* ---- the mods folder ---- */
   fs.writeFileSync(dir('mods', 'e2e-mod.txt'), 'my own file');
   fs.mkdirSync(dir('mods', 'px'), { recursive: true });
@@ -90,6 +128,38 @@ function watchErrors(page, errors) {
   assert.equal(got.mine, 'my own file', 'a file put in the mods folder is the game’s');
   assert.equal(got.candle, fs.statSync(path.join(ROOT, 'public', 'px', 'barrel.png')).size, 'a picture is replaced by the mod’s');
   assert.doesNotMatch(got.rules, /MODDED/, 'the rules stay the game’s own');
+  /* a mod's list of new things joins the library; a mistake in it is said on the start screen, the rest still works */
+  fs.copyFileSync(path.join(ROOT, 'public', 'px', 'barrel.png'), dir('mods', 'px', 'my-lamp.png'));
+  fs.writeFileSync(
+    dir('mods', 'px', 'index.json'),
+    JSON.stringify({
+      categories: [
+        {
+          id: 'my-things',
+          label: 'My things',
+          group: 'thing',
+          items: [
+            { slug: 'my-lamp', w: 14, h: 17 },
+            { slug: 'Not A Slug', w: 1, h: 1 },
+          ],
+        },
+      ],
+    }),
+  );
+  await page.reload();
+  await page.waitForSelector('#home:not([hidden]) #desktopRow', { timeout: 30000 });
+  await until(async () => /^Mods: a mistake in px\/index\.json — "Not A Slug"/.test(await page.textContent('#toast')), {
+    what: 'the mod’s mistake said',
+  });
+  await until(
+    () =>
+      page.evaluate(async () =>
+        (await import('/core/catalog.js')).PIXEL.some(
+          (c) => c.label === 'My things' && c.items.some((i) => i.asset === 'p:my-lamp' && i.title === 'My lamp'),
+        ),
+      ),
+    { what: 'the mod’s new thing in the library' },
+  );
 
   /* ---- full screen and back ---- */
   await page.click('#fullBtn');
@@ -106,6 +176,9 @@ function watchErrors(page, errors) {
   const code = await page.evaluate(() => location.hash.slice(1));
   assert.match(code, /^[A-Z]{5}$/);
   assert.match(await page.textContent('#top .code'), new RegExp(`^CODE ${code}$`), 'the top bar gives the story code (there is no link to send)');
+  await page.click('#top .code');
+  await until(async () => (await page.textContent('#toast')) === `Story code ${code} copied`, { what: 'the code copied' });
+  assert.equal(await app.evaluate(({ clipboard }) => clipboard.readText()), code, 'the code is on the clipboard');
   await page.click('#top button:has-text("Exit")');
   await page.waitForSelector('#home:not([hidden])');
 

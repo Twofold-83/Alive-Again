@@ -1,6 +1,6 @@
 /* Whose turn it is, and for how long: the turn clock, and handing the turn over to the other side. */
 import { GRACE_MS, MAX_HISTORY } from './config.js';
-import { rooms, timers, online, broadcast, touch } from './rooms.js';
+import { rooms, timers, online, broadcast, touch, dirty } from './rooms.js';
 import { clone } from './util.js';
 import { cutEstimate } from './scene.js';
 import { endStep } from '../public/shared/scene-model.js';
@@ -11,6 +11,11 @@ import { maybeBot } from './bot-runner.js';
  * close-up, the Campaign Overview, Save / Load, a drawing, a character: `aside`): answering what to do with it, and
  * watching the Player's turn play, cost them no time. */
 export function syncClock(room) {
+  const was = [room.deadline, room.remaining];
+  runClock(room);
+  if (room.deadline !== was[0] || room.remaining !== was[1]) dirty.add(room.code); // kept with the story (written down soon), but no change of it
+}
+function runClock(room) {
   const timed = room.deadline != null || room.remaining != null;
   if (!timed || room.ended) {
     clearTimeout(timers.get(room.code));

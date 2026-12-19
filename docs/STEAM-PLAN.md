@@ -25,12 +25,25 @@ one played in the cloud), a manual "Desktop builds" button on GitHub (Actions) t
 tests (`test/desktop.mjs`, `test/e2e-desktop.js`). The game's own files are used as they are: nothing is built or
 copied by hand, so adding and changing things works as before.
 
+An independent review of the app (its desktop side and its security) found these, mended the same day, with tests:
+a broken `px/index.json` in the mods folder stopped the server until the app gave up (now a mod's list holds only
+its own things, is checked and added to the game's, and the start screen names what was left out); the page could
+read the clipboard and was granted every permission (now only copying, full screen and keeping the library);
+Chromium still fetched spelling dictionaries; another page put inside the window could have used the key; links in
+the mods folder, a null byte and Windows' special names (`CON`, a trailing dot) reached files they should not; and
+quitting wrote every story straight over its file with 5 seconds to do it (now only the stories that changed, each
+beside its file and then put in its place, 15 seconds, also when the computer shuts down). Two small ones besides: a
+server stopped from outside was started again instead of ending the app, and the three-crashes message was not
+written in the log. The page now cannot reach the internet at all. One finding stays open (every story loaded at
+start, under "Still to change").
+
 **Step 1, still open:** the owner tries the Windows build on a real PC (Actions, "Desktop builds", "Run workflow");
 the Steam Deck check moves to step 5 with the rest of "Deck Playable".
 
-Step 1's main part took about 4 work units (about 140 model calls, roughly $10-15 at API list prices), against 49
-estimated for the whole step: the estimate is cautious for work that can be done and tested in the cloud. The
-caution is meant for what cannot be: Steam's own connection, rounds on real computers, and teaching strangers.
+Step 1 took about 10 work units (about 140 model calls to build it and about 230 for the review and its fixes,
+roughly $25-40 at API list prices), against 49 estimated for the whole step: the estimate is cautious for work that
+can be done and tested in the cloud. The caution is meant for what cannot be: Steam's own connection, rounds on real
+computers, and teaching strangers.
 
 ## In short
 
@@ -167,14 +180,26 @@ Steam changes).
   `npm install` never fetches it. The game's own server runs unchanged in Electron's utilityProcess
   (`desktop/main.js`), on 127.0.0.1 at a free port, with a key made up at each launch that every request must carry
   (`x-desktop-key`, checked in `server/index.js`).
-- The page always loads from **`app://game`** (a privileged scheme proxied to the server with `net.fetch`; only
-  accept, content-type, last-event-id and range are passed on — with the page's Origin, fonts and scripts failed).
-  The library (IndexedDB, `public/core/kept.js`) and the seat token (`public/core/state.js`) belong to that address:
-  it must never change, nor the data folder's name ("Teller and Told").
+- The page always loads from **`app://game`** (a privileged scheme proxied to the server through a session of its
+  own, `to-the-server`; only accept, content-type, last-event-id and range are passed on — with the page's Origin,
+  fonts and scripts failed). The library (IndexedDB, `public/core/kept.js`) and the seat token
+  (`public/core/state.js`) belong to that address: it must never change, nor the data folder's name ("Teller and
+  Told").
+- The page's own session is locked down (`lockDown` in `desktop/main.js`): permissions only for
+  `clipboard-sanitized-write`, `fullscreen` and `persistent-storage` (checks also answer `media`, which only asks
+  whether sound may play), every http(s)/ws(s) request cancelled (the first 20 logged), no spell-checker, and no
+  frame other than `app://game` (`will-frame-navigate`). Step 3's tunnel must not open any of this up again: it
+  belongs behind the local server, as planned.
 - The server learns it is on a desktop from `DESKTOP=1`: it listens on 127.0.0.1 only, keeps stories for good, serves
-  `MODS_DIR`'s files before the game's own (never `shared/`), reads `px/index.json` from the mods folder first, and
-  hears `quit`, `sleep` and `wake` from its parent (Electron's `process.parentPort`, or `process.send` under plain
-  Node, which `test/desktop.mjs` uses) and tells it `{type: 'ready', port}`.
+  `MODS_DIR`'s files before the game's own (never `shared/`; real paths only, so links out of the folder are not
+  followed; no Windows device names or names ending in a dot or space), adds the mods folder's `px/index.json` to the
+  game's list after checking each thing (`server/sprites.js`; what was left out is at `/api/mods`, shown as a toast
+  on the start screen), and hears `quit`, `sleep` and `wake` from its parent (Electron's `process.parentPort`, or
+  `process.send` under plain Node, which `test/desktop.mjs` uses) and tells it `{type: 'ready', port}`.
+- Quitting (`saveAllAndExit` in `server/index.js`, `saveAllNow` in `server/rooms.js`) writes only the stories that
+  changed, each to `CODE.json.last` and then renamed over `CODE.json`; leftovers of a cut write are removed at the
+  next start. The app gives the server 15 seconds before ending it. A running turn clock that stops (sleep) marks its
+  story changed, so the paused time is written down too.
 - Packing: electron-builder `dir` targets (Steam needs no installer), `asar` (one 76 MB file instead of 58,000),
   Windows and Linux both built from Linux; install size about 350 MB (Linux) and 430 MB (Windows).
 
@@ -224,7 +249,8 @@ Steam changes).
 - Tell Claude: each buyer's own key, stored encrypted (Electron safeStorage), the call made on the Director's own
   machine. Never ship the owner's key.
 - Stories are all loaded at start: with no 14-day expiry, a player with hundreds of long stories waits at launch and
-  holds them all in memory. Load a story when it is first asked for.
+  holds them all in memory (measured: 400 MB of stories took 564 MB of memory and 3 seconds to start). Load a story
+  when it is first asked for.
 
 ### Tests
 

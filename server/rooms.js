@@ -238,9 +238,35 @@ export function saveDirty() {
     });
   }
 }
+/** Writes down at once every story not yet written (the server is about to stop): each one whole or not at all, in a
+ * file of its own that then takes the old one's place, so a stop in the middle leaves the story as it was before.
+ * (Not the .tmp of saveDirty: a write of it may still be under way.) Windows may hold a file a moment (a virus
+ * scanner): it is tried a few times. */
+export function saveAllNow() {
+  for (const code of new Set([...dirty, ...saving])) {
+    const room = rooms.get(code);
+    if (!room) continue;
+    const file = path.join(DATA_DIR, code + '.json');
+    for (let tries = 1; ; tries++) {
+      try {
+        fs.writeFileSync(file + '.last', JSON.stringify(room));
+        fs.renameSync(file + '.last', file);
+        dirty.delete(code);
+        break;
+      } catch (e) {
+        if (tries >= 3) {
+          console.error('Could not save', code, e.message);
+          break;
+        }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100); // a tenth of a second, then again
+      }
+    }
+  }
+}
 export function loadRooms() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   for (const f of fs.readdirSync(DATA_DIR)) {
+    if (/^[A-Z]{5}\.json\.(tmp|last)$/.test(f)) fs.rm(path.join(DATA_DIR, f), { force: true }, () => {}); // a write cut short: the story itself is whole
     if (!/^[A-Z]{5}\.json$/.test(f)) continue;
     try {
       const file = path.join(DATA_DIR, f),

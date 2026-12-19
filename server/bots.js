@@ -71,9 +71,13 @@ function aName(sprite) {
   return (/^[aeiou]/.test(low) ? 'an ' : 'a ') + low;
 }
 const sprite = (e) => (e.asset.startsWith('p:') ? e.asset.slice(2) : '');
-let sizes = null; // sprite -> [width, height, group] (the hero is 16 x 33 pixels; group 'char' is someone, 'thing' something)
+let sizes = null, // sprite -> [width, height, group] (the hero is 16 x 33 pixels; group 'char' is someone, 'thing' something)
+  sizesOf = null; // the index they were read from (a mod's list may change it: server/sprites.js)
 const sizeOf = (e) => {
-  sizes ||= new Map(spriteIndex().flatMap((c) => c.items.map((i) => [i.slug, [i.w || 16, i.h || 16, c.group]])));
+  if (sizesOf !== spriteIndex()) {
+    sizesOf = spriteIndex();
+    sizes = new Map(sizesOf.flatMap((c) => c.items.map((i) => [i.slug, [i.w || 16, i.h || 16, c.group]])));
+  }
   return sizes.get(sprite(e)) || [16, 16, e.asset.startsWith('d:') ? 'char' : 'thing'];
 };
 /** Someone rather than something: a person, an animal, a creature (or a paper doll). */

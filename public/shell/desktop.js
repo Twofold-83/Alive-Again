@@ -1,6 +1,6 @@
 /* The desktop app (desktop/, the Steam version): the same game, in a window of its own on the player's computer. The
  * app gives the page window.desktop (desktop/preload.js); in a browser there is none, and nothing here happens. */
-import { $, h } from '../core/dom.js';
+import { $, h, toast } from '../core/dom.js';
 import { audio } from '../core/audio.js';
 
 /** Whether the game runs in the desktop app. */
@@ -36,4 +36,12 @@ export function initDesktop() {
       h('button', { id: 'quitBtn', title: 'Every story is kept', onclick: () => d.quit() }, 'Quit'),
     ),
   );
+  /* a mistake in a mod's list of new things is said here; the rest of the game goes on (server/sprites.js) */
+  fetch('/api/mods')
+    .then((r) => (r.ok ? r.json() : {}))
+    .then(({ notes = [] }) => {
+      if (notes.length)
+        toast(`Mods: ${notes.length === 1 ? 'a mistake' : notes.length + ' mistakes'} in px/index.json — ${notes[0]} (all of it in logs/app.log)`);
+    })
+    .catch(() => {});
 }

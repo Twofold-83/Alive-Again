@@ -139,13 +139,17 @@ async function interpret(input) {
 }
 
 /* Claude names a thing in words; the pixel-art library has names too. Pick the sprite whose name fits best. */
-let library = null;
+let library = null,
+  libraryOf = null; // the index it was read from (a mod's list may change it: server/sprites.js)
 function spriteFor(words) {
-  library ||= spriteIndex()
-    .filter((c) => c.group !== 'tile' && !c.legacy)
-    .flatMap((c) =>
-      c.items.filter((i) => !i.gone).map((i) => ({ slug: i.slug, words: new Set(`${i.slug.replace(/-/g, ' ')} ${i.name}`.split(/\s+/)) })),
-    );
+  if (libraryOf !== spriteIndex()) {
+    libraryOf = spriteIndex();
+    library = libraryOf
+      .filter((c) => c.group !== 'tile' && !c.legacy)
+      .flatMap((c) =>
+        c.items.filter((i) => !i.gone).map((i) => ({ slug: i.slug, words: new Set(`${i.slug.replace(/-/g, ' ')} ${i.name}`.split(/\s+/)) })),
+      );
+  }
   const want = words
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, ' ')
