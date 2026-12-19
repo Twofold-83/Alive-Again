@@ -42,6 +42,7 @@ const ALL = [
   'turn',
   'hitbox',
   'shapes',
+  'desktop',
 ];
 const args = process.argv.slice(2),
   j = args.indexOf('--jobs');

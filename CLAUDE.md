@@ -27,6 +27,10 @@ npm test                               # protocol, rules, dungeon games, rooms, 
 NODE_PATH=$(npm root -g) node test/run-e2e.js            # all browser suites (about 6 minutes)
 NODE_PATH=$(npm root -g) node test/e2e-battle.js         # one suite; E2E_PORT_SHIFT=700 moves the ports
 npm run shots                          # screenshots of key screens; --against <dir> compares pixel by pixel
+npm run desktop:install                # once: the desktop app's own tools (Electron) into desktop/node_modules
+npm run desktop                        # the desktop (Steam) app, run from these files (F5 reloads; as root add -- --no-sandbox)
+npm run desktop:dist                   # packs it into desktop/dist/ (add -- --win for the Windows build)
+NODE_PATH=$(npm root -g) node test/e2e-desktop.js        # the desktop app's suite (runs itself under xvfb-run)
 ```
 
 A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<name>.js` and its name to `ALL` in
@@ -41,6 +45,12 @@ A new feature gets a browser test (extend a suite in `test/`, or add `test/e2e-<
 - If the shell's safety check refuses a heredoc script, write the script to a file and run that.
 
 ## Where things are (the short version)
+
+- `desktop/` — the desktop (Steam) app around the game, apart from it: `main.js` runs the game's own server inside
+  (127.0.0.1, a key per launch) and shows the page at `app://game`; the player's folder ("Teller and Told") holds
+  `stories/`, `mods/` and `logs/`. **Never change `app://game` or that folder's name**: libraries and stories are kept
+  under them. The game never depends on the app: `public/shell/desktop.js` does its few things only when
+  `window.desktop` exists. `docs/STEAM-PLAN.md` is the road to Steam (steps, estimate, decisions); step 1 is done.
 
 - `server/actions.js` — every request by name: who may ask, stale turns, who is told. `server/redact.js` — what the
   Player may know. `public/shared/scene-schema.js` — every field of a scene, written once.

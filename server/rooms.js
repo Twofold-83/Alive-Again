@@ -227,9 +227,14 @@ export function saveDirty() {
     dirty.delete(code);
     saving.add(code);
     const file = path.join(DATA_DIR, code + '.json');
+    /* a write that fails (a full disk; on Windows, a file held a moment by a virus scanner) is tried again next round */
+    const again = () => {
+      saving.delete(code);
+      dirty.add(code);
+    };
     fs.writeFile(file + '.tmp', JSON.stringify(room), (err) => {
-      if (err) return void saving.delete(code);
-      fs.rename(file + '.tmp', file, () => saving.delete(code));
+      if (err) return void again();
+      fs.rename(file + '.tmp', file, (err2) => (err2 ? again() : saving.delete(code)));
     });
   }
 }
@@ -238,9 +243,12 @@ export function loadRooms() {
   for (const f of fs.readdirSync(DATA_DIR)) {
     if (!/^[A-Z]{5}\.json$/.test(f)) continue;
     try {
-      const room = JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf8'));
+      const file = path.join(DATA_DIR, f),
+        room = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (room.deadline != null) {
-        room.remaining = Math.max(0, room.deadline - Date.now());
+        /* a running clock goes on with what was left when the story was last written down: the time the server was
+         * stopped (the desktop app closed, the computer off) is nobody's turn */
+        room.remaining = Math.max(0, room.deadline - Math.min(Date.now(), Math.floor(fs.statSync(file).mtimeMs)));
         room.deadline = null;
       }
       // stories saved by an older version lack newer fields; a scene of the map with a starting point gives it to its hero first

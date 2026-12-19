@@ -297,3 +297,12 @@ button.big small {
   user-select: all;
   white-space: nowrap;
 }
+
+/* the desktop app (shell/desktop.js): full screen, the mods folder and quitting, under the game's name */
+.desktoprow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}

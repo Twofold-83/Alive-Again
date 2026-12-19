@@ -18,7 +18,7 @@ export function initDevice(o = {}) {
   for (const b of document.querySelectorAll('#devicePick button')) b.onclick = () => setDevice(b.dataset.dev, true);
   setDevice(
     localStorage.getItem('tf.device') ||
-      (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820 ? 'phone' : 'computer'),
+      (!window.desktop && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820 ? 'phone' : 'computer'), // the desktop app (a Steam Deck too) opens as a computer
   );
   /* on a phone the keyboard takes half the screen: while typing in the tools, the stage steps aside */
   document.addEventListener('focusin', (e) => {

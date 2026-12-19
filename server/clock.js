@@ -1,6 +1,6 @@
 /* Whose turn it is, and for how long: the turn clock, and handing the turn over to the other side. */
 import { GRACE_MS, MAX_HISTORY } from './config.js';
-import { timers, online, broadcast, touch } from './rooms.js';
+import { rooms, timers, online, broadcast, touch } from './rooms.js';
 import { clone } from './util.js';
 import { cutEstimate } from './scene.js';
 import { endStep } from '../public/shared/scene-model.js';
@@ -20,7 +20,7 @@ export function syncClock(room) {
   }
   const held =
       (room.whose === 'player' && room.scene.battle && room.scene.battle.paused) || (room.whose === 'director' && (!!room.bench || !!room.aside)),
-    both = online(room, 'director') && online(room, 'player') && !held;
+    both = !asleep && online(room, 'director') && online(room, 'player') && !held;
   if (both && room.deadline == null) {
     room.deadline = Date.now() + room.remaining;
     room.remaining = null;
@@ -43,6 +43,18 @@ export function syncClock(room) {
     room.deadline = null;
     clearTimeout(timers.get(room.code));
   }
+}
+
+/* While the computer the server runs on sleeps (a laptop shut, a Steam Deck's power button), no clock runs: the desktop
+ * app says when it falls asleep and when it wakes (desktop/main.js), and a turn is not lost to a night in a bag. */
+let asleep = false;
+export function sleepClocks(on) {
+  asleep = !!on;
+  for (const room of rooms.values())
+    if (room.deadline != null || room.remaining != null) {
+      syncClock(room);
+      broadcast(room);
+    }
 }
 
 /** The Director works on the campaign aside from the turn, or comes back to it: { on }. On their turn only — a word that

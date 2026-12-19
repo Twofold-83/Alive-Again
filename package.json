@@ -5,7 +5,10 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/smoke.mjs && node test/rpg-sim.mjs && node test/rooms.mjs && node test/types.mjs && node test/campaign.mjs && node test/protocol.mjs && node test/dialogue.mjs",
+    "desktop": "npm --prefix desktop start",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop:dist": "npm --prefix desktop run dist",
+    "test": "node test/smoke.mjs && node test/rpg-sim.mjs && node test/rooms.mjs && node test/types.mjs && node test/campaign.mjs && node test/protocol.mjs && node test/dialogue.mjs && node test/desktop.mjs",
     "test:e2e": "node test/run-e2e.js",
     "shots": "node test/shots.js",
     "sim": "node test/sim-cuts.js 60",

@@ -1,0 +1,16 @@
+{
+  "name": "teller-and-told-desktop",
+  "productName": "Teller & Told",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The desktop version of Teller & Told: the game in a window of its own, played on one computer.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --config builder.config.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

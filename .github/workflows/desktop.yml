@@ -1,0 +1,41 @@
+# The desktop app (the Steam version), built for Windows and Linux on request only: on GitHub, open Actions, choose
+# "Desktop builds" and press "Run workflow". When it is done (about ten minutes), the run's page offers two downloads:
+#   TellerAndTold-windows   unzip it anywhere and start TellerAndTold.exe (Windows asks once about an unknown publisher:
+#                           "More info", then "Run anyway" — the program is not signed yet)
+#   TellerAndTold-linux     a .tar.gz inside; unpack it and start TellerAndTold (Linux, and a Steam Deck's desktop mode)
+# Nothing runs by itself: no build starts on a push. The downloads are kept for 14 days.
+name: Desktop builds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The game's own libraries (the server's go into the app)
+        run: npm ci
+      - name: The desktop app's tools
+        run: npm ci
+        working-directory: desktop
+      - name: Pack the game for Windows and Linux
+        run: npx electron-builder --config builder.config.js --win --linux
+        working-directory: desktop
+      - name: Keep the Linux program's file permissions
+        run: tar -czf TellerAndTold-linux.tar.gz -C desktop/dist linux-unpacked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TellerAndTold-windows
+          path: desktop/dist/win-unpacked
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TellerAndTold-linux
+          path: TellerAndTold-linux.tar.gz
+          retention-days: 14
+          compression-level: 0

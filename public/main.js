@@ -3,6 +3,7 @@
  * Importing a module does nothing by itself: what it listens to and draws starts here. */
 import { initDisplay } from './shell/display.js';
 import { initDevice } from './shell/device.js';
+import { initDesktop } from './shell/desktop.js';
 import { initChrome, renderChrome } from './shell/chrome.js';
 import { initHome, boot, leave } from './shell/home.js';
 import { showState, dungeonEvent, initDungeon } from './shell/modes.js';
@@ -39,6 +40,7 @@ document.addEventListener(
   { capture: true },
 );
 
+initDesktop(); // in the desktop app (the Steam version) only: its buttons, music without a click
 /* the device first: the layout everything else is drawn into */
 initDevice({
   changed() {

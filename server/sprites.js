@@ -1,7 +1,7 @@
 /* The pixel-art library's index (public/px/index.json), read once: how wide each sprite is, and its names. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { PUBLIC } from './config.js';
+import { PUBLIC, MODS_DIR } from './config.js';
 import { knowSprite } from '../public/shared/scene-model.js';
 import { readName, cap, thingKind, fightLine } from '../public/shared/names.js';
 
@@ -9,10 +9,15 @@ let index;
 /** The categories of the library, or none when there is no library. */
 export function spriteIndex() {
   if (index === undefined) {
-    try {
-      index = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'px', 'index.json'), 'utf8')).categories;
-    } catch {
-      index = [];
+    index = [];
+    for (const dir of [MODS_DIR, PUBLIC].filter(Boolean)) {
+      /* the index the browser is given: a mods folder's own (desktop app), else the game's */
+      try {
+        index = JSON.parse(fs.readFileSync(path.join(dir, 'px', 'index.json'), 'utf8')).categories;
+        break;
+      } catch {
+        /* none there: the next */
+      }
     }
   }
   return index;

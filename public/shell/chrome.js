@@ -14,6 +14,7 @@ import { showOverview, showSaveLoad, setKeepSets, pickStage, syncAside, guidedCt
 import { benchOffered, benchName, liveName, liveThumb, leaveBench } from '../story/bench.js';
 import { showEnding } from '../story/ending.js';
 import { shareLink, copyLink } from './invite.js';
+import { inApp } from './desktop.js';
 
 /** The top bar has the Director's own buttons (and the one person's who plays both sides or prepares a campaign). */
 const directorBar = () => !app.S.rpg && (app.S.you === 'director' || isHotseat());
@@ -21,7 +22,7 @@ const directorBar = () => !app.S.rpg && (app.S.you === 'director' || isHotseat()
  * plays one), or you are watching it yourself. */
 const linkWatches = () => app.S.hotseat || app.S.bot || watching();
 /** What the link of this story does: it invites the other side — or, when both sides are taken, lets someone watch. */
-const linkSays = () => (linkWatches() ? 'Copy a link to let someone watch this story' : 'Copy the invite link');
+const linkSays = () => (inApp() ? 'Copy the story code' : linkWatches() ? 'Copy a link to let someone watch this story' : 'Copy the invite link');
 /** Back to the start screen, whoever you are: the story goes on, and Continue there brings you back (a turn not yet
  * sent is kept). Asked first only when the last changes could not be saved. */
 const exitStory = () => (app.S.rpg ? leave() : guidedCtx.leave());
@@ -153,7 +154,7 @@ export function renderChrome(force) {
       h(
         'button',
         { class: 'code', 'aria-label': linkSays(), title: linkSays(), onclick: copyLink },
-        'LINK',
+        inApp() ? 'CODE' : 'LINK', // the desktop app has no link to give (shell/invite.js)
         h('span', { class: 'codetxt' }, ' ' + app.code),
       ),
     !app.S.rpg && h('button', { onclick: openStory, 'aria-label': 'Story so far', title: 'Story so far' }, 'LOG'),
@@ -344,7 +345,10 @@ export function renderChrome(force) {
       ];
     else if (watching()) msg = ['You are watching this story.'];
     else if (!app.S.joined[other()])
-      msg = [`Invite your ${roleName(other())} — code ${app.code}`, h('button', { class: 'primary', onclick: shareLink }, 'Share link')];
+      msg = [
+        `Invite your ${roleName(other())} — code ${app.code}`,
+        h('button', { class: 'primary', onclick: shareLink }, inApp() ? 'Copy code' : 'Share link'),
+      ];
     else if (!app.S.online[other()]) msg = [`${app.S.names[other()]} is offline${app.S.paused ? ' — the clock is paused' : ''}`];
     content = directorBar() ? [directRow(), keepSwitch(), ...(msg || [])] : msg;
   }

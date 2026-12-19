@@ -3,6 +3,7 @@
 import { toast } from '../core/dom.js';
 import { app } from '../core/state.js';
 import { askText } from '../core/ask.js';
+import { inApp } from './desktop.js';
 
 /** The link that brings someone into this story. */
 export const inviteLink = () => location.origin + location.pathname + '#' + app.code;
@@ -22,8 +23,18 @@ function showLink(url) {
   return asked;
 }
 
+/** In the desktop app the story is on this computer, and a link would lead nowhere: the story's code is copied. */
+function copyCode() {
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(app.code).then(
+      () => toast(`Story code ${app.code} copied`),
+      () => {},
+    );
+}
+
 /** Share the link (a phone's share sheet), or copy it. */
 export function shareLink() {
+  if (inApp()) return copyCode();
   const url = inviteLink();
   if (navigator.share)
     navigator
@@ -34,5 +45,6 @@ export function shareLink() {
 }
 /** Copy the link, quietly if that cannot be done (the button in the top bar). */
 export function copyLink() {
+  if (inApp()) return copyCode();
   if (navigator.clipboard) navigator.clipboard.writeText(inviteLink()).then(copied, () => {});
 }

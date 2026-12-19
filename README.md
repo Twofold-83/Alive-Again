@@ -21,6 +21,9 @@ To play over the internet, put it on any host that runs Node or Docker
 on `$PORT`, and stories are saved as JSON files in `$DATA_DIR` (default `./data`) —
 mount a persistent disk there if stories should survive redeploys.
 
+To play it as a program of its own on a computer (the Steam version, offline): `npm run desktop:install` once, then
+`npm run desktop` — see "The desktop app" below.
+
 ## How a game goes
 
 1. Start a story. With a partner: share the invite link or 5-letter code. On your own:
@@ -754,6 +757,52 @@ commands to the hero, and remembers the game across reloads. The screen is `publ
 loop and side panel) with `state.js`, `draw.js`, `effects.js`, `host.js`, `input.js`, `editor.js`, `board.js`,
 `overlord.js` and `hud.js`.
 
+## The desktop app (the Steam version)
+
+The same game in a window of its own, played on one computer without the internet: what goes on Steam. It is being
+built in steps (`docs/STEAM-PLAN.md`); this is the first, the app that plays offline.
+
+```bash
+npm run desktop:install    # once: the desktop app's own tools (Electron, about 400 MB) go into desktop/node_modules
+npm run desktop            # opens the game from the files in this repository
+npm run desktop:dist       # packs it: desktop/dist/linux-unpacked on Linux, win-unpacked on Windows
+```
+
+- **Nothing of the game is built for it.** The app (`desktop/main.js`) starts the game's own server inside itself, on
+  this computer only (127.0.0.1, at any free port), and shows `public/` in its window. Whatever is added or changed in
+  the game (a picture, a tool's output, a rule) is in the app too: `npm run desktop` shows it, and F5 reloads the page.
+  The web version and the app are the same files; `desktop:dist` packs them as they are into one file
+  (`resources/app.asar`), and that folder is what goes up to Steam (Steam does the installing and the updating).
+- **Where a player's things are kept**: a folder of their own — `%APPDATA%\Teller and Told` on Windows,
+  `~/.config/Teller and Told` on Linux and the Steam Deck, `~/Library/Application Support/Teller and Told` on a Mac
+  (run from the repository: `Teller and Told (dev)`, so trying things out never touches a real game). In it:
+  `stories/` (what the server keeps: every story, the safe), `mods/`, `logs/app.log` (what the app and the server
+  said: the first place to look when something goes wrong) and the browser storage with the library. The page always
+  lives at `app://game`, so the library is found again at every launch: neither that address nor the folder's name may
+  ever change.
+- **Mods.** A file put in the `mods` folder (the *Mods folder* button on the start screen opens it; a `READ ME.txt`
+  there says how it works) takes the place of the game's own file of the same name, laid out as in `public/`:
+  `mods/px/candle.png` replaces the candle (`mods/px/hq/candle.png` its fine drawing), `mods/css/home.css` the look of
+  the start screen. F5 shows a change; taking the file out undoes it. The rules in `shared/` cannot be replaced from
+  there, as the server keeps them too. The server reads the library's list from the mods folder as well
+  (`px/index.json`), so a mod can add things to the library.
+- **Safe on a home computer.** The server answers only the app's own window: every request carries a key the app
+  makes up at each launch, so no web page in a browser on the same computer can reach it, and nothing on the network
+  can. Stories are kept for good (the web server forgets a story nobody opened for two weeks). Quitting writes every
+  story down first. A turn's clock stands still while the computer sleeps (a laptop shut, a Steam Deck's power
+  button) and while the game is closed. One copy of the app runs at a time; starting a second brings the first to
+  the front. A save that Windows holds back for a moment (a virus scanner) is tried again.
+- **On the start screen**: *Full screen* (or F11, Alt+Enter), *Mods folder*, *Quit*. The music plays without a
+  click first. The app opens in the computer layout, on a Steam Deck too; the Phone / Computer switch still works.
+  In a story, the top bar's *CODE* button (*LINK* in a browser) copies the story's code: there is no link to send.
+- **Launch options** (Steam's *Launch options*, or after the program's name): `--devtools` lets F12 open the
+  browser's tools in a packed build (run from the repository they are always there), `--no-gpu` draws without the
+  graphics card, for one that misbehaves.
+- **Tell Claude** works when the computer has an `ANTHROPIC_API_KEY` set; a place in the game for a player's own
+  key comes with the Steam features.
+- **Not yet**: playing with a friend on another computer. That comes through Steam — a friend joins from the Steam
+  friends list — and is the next step of the plan. Until then the app plays solo, both sides, and prepares campaigns.
+
 ## Built to be stable
 
 - The server is the single source of truth; clients only edit a local draft.
@@ -854,10 +903,14 @@ public/                   the browser
                           four pictures of a thing), tinker.js (Tinker together: pictures put together into a new object)
   dungeon/                Dungeon mode: screen.js and its parts (see Dungeon mode)
   shell/                  home.js (start screen), chrome.js (top bar, clock), device.js, display.js (filters),
-                          invite.js, modes.js (story or Dungeon mode)
+                          invite.js, modes.js (story or Dungeon mode), desktop.js (the desktop app's buttons)
   css/                    style sheets by area on shared tokens (colours, sizes, one z-index scale in base.css);
                           phone.css holds every phone rule
   px/, doll/, packs/      the pixel-art library, the doll parts, art that replaces built-in pictures
+desktop/                  the desktop app (the Steam version), around the game and apart from it: main.js (the server
+                          inside, the app://game window, the mods folder, the log), preload.js (window.desktop: what
+                          the page may ask of the app), builder.config.js (packing), build/icon.png; its own
+                          package.json, so the web server's `npm install` never fetches Electron
 test/                     see Tests
 tools/                    make-big.js + big/ (the library, drawn in code; big/sharp: 708 sharp pictures;
                           big/beings: 500 creatures, finished pictures), make-dolls.js, make-sprites.js
@@ -897,7 +950,8 @@ How the pieces fit:
 ## Tests
 
 ```bash
-npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, types and titles, campaigns, battle maths
+npm test                 # protocol, the server's rules, dungeon games (300 computer games), rooms, types and titles, campaigns, battle maths,
+                         # the server as the desktop app runs it (test/desktop.mjs)
 npm run test:e2e         # all browser suites (needs playwright); --jobs 2 runs two at a time
 node test/run-e2e.js steps sets      # some of them
 npm run shots            # screenshots of key screens; --against <dir> compares them pixel by pixel
@@ -906,9 +960,11 @@ npm run sim              # many turns played back, checking playback timing
 
 The browser suites are `test/e2e-*.js` (play, steps, adventure, rpg, rpg-api, phone, dolls, battle, drama, clickables,
 prep, sets, closeup, ordinary, haunts, browse, stage, actionbar, library, campaign, overview, saveload, bench, endings, dialogue,
-prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles, hitbox, shapes) on shared
+prepsync, backup, turn, look, cutscene, tinker, sharp, beings, roomtiles, hitbox, shapes, desktop) on shared
 helpers in `test/lib.js`. Each runs its own server on its own port;
-`E2E_PORT_SHIFT` moves them all, so several copies can run side by side.
+`E2E_PORT_SHIFT` moves them all, so several copies can run side by side. `desktop` drives the desktop app itself
+(Playwright's Electron driver, under `xvfb-run` when there is no screen); without `npm run desktop:install` it says it
+was skipped.
 
 ## Solo play
 

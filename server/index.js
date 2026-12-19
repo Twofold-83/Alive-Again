@@ -6,12 +6,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { syncClock } from './clock.js';
+import crypto from 'node:crypto';
+import { syncClock, sleepClocks } from './clock.js';
 import { maybeBot } from './bot-runner.js';
 import { fail } from './util.js';
 import { act, BIG_ACTIONS } from './actions.js';
 import { streams, broadcast, heartbeat, rooms, createRoom, joinRoom, loadRooms, saveDirty, sweep, dirty, roleOf } from './rooms.js';
-import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT } from './config.js';
+import { MAX_BODY, MAX_RESTORE, PUBLIC, MIME, DATA_DIR, PORT, DESKTOP, DESKTOP_KEY, MODS_DIR } from './config.js';
 import { loadSpriteWidths } from './sprites.js';
 import { redactFor } from './redact.js';
 import { modeOf } from './turns.js';
@@ -60,18 +61,31 @@ function serveStatic(req, res, pathname) {
     res.writeHead(403);
     return res.end();
   }
-  fs.readFile(file, (err, buf) => {
+  sendFile(res, [modFile(rel), file].filter(Boolean));
+}
+/** The first of the files that can be read (a mod's copy, then the game's own), or "Not found". */
+function sendFile(res, files) {
+  fs.readFile(files[0], (err, buf) => {
+    if (err && files.length > 1) return sendFile(res, files.slice(1));
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
       return res.end('Not found');
     }
     res.writeHead(200, {
-      'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
+      'Content-Type': MIME[path.extname(files[0])] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(buf);
   });
+}
+/** Where the mods folder would keep its own copy of a file of the game (rel: '/px/candle.png'), or null. The desktop app
+ * has a mods folder laid out like public/: a file put there stands in for the game's own. Not the files of shared/: the
+ * server runs those too, and both sides must keep the same rules. */
+function modFile(rel) {
+  if (!MODS_DIR) return null;
+  const f = path.join(MODS_DIR, rel);
+  return f.startsWith(MODS_DIR + path.sep) && !/^shared(?:[\\/]|$)/i.test(path.relative(MODS_DIR, f)) ? f : null;
 }
 
 function openStream(req, res, room, token, tab) {
@@ -192,7 +206,19 @@ async function handle(req, res) {
   throw fail(405, 'Method not allowed');
 }
 
+/** In the desktop app, whether a request came from the app's own window: the window's requests carry the key the app
+ * made up at launch (desktop/main.js), which no web page in a browser on the same computer can know. */
+function fromTheApp(req) {
+  const key = Buffer.from(String(req.headers['x-desktop-key'] || '')),
+    want = Buffer.from(DESKTOP_KEY);
+  return key.length === want.length && crypto.timingSafeEqual(key, want);
+}
+
 const server = http.createServer((req, res) => {
+  if (DESKTOP_KEY && !fromTheApp(req)) {
+    res.writeHead(403);
+    return void res.end();
+  }
   handle(req, res).catch((e) => {
     if (!e.status) console.error(e);
     if (res.headersSent) return res.end();
@@ -204,18 +230,41 @@ loadRooms();
 setInterval(saveDirty, 1500);
 setInterval(sweep, 3600 * 1000);
 setInterval(heartbeat, 15000);
-for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => {
-    for (const code of rooms.keys()) dirty.add(code);
-    for (const code of dirty) {
-      try {
-        fs.writeFileSync(path.join(DATA_DIR, code + '.json'), JSON.stringify(rooms.get(code)));
-      } catch {
-        /* ignore */
-      }
+/** Writes every story to disk at once, then stops. A turn's clock stops with it: it goes on with what was left. */
+function saveAllAndExit() {
+  for (const room of rooms.values())
+    if (room.deadline != null) {
+      room.remaining = Math.max(0, room.deadline - Date.now());
+      room.deadline = null;
     }
-    process.exit(0);
-  });
+  for (const code of rooms.keys()) dirty.add(code);
+  for (const code of dirty) {
+    try {
+      fs.writeFileSync(path.join(DATA_DIR, code + '.json'), JSON.stringify(rooms.get(code)));
+    } catch {
+      /* ignore */
+    }
+  }
+  process.exit(0);
 }
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, saveAllAndExit);
+/* The desktop app runs this server as a child of its own and tells it, in words (a child cannot be sent a signal on
+ * Windows): 'quit' (write everything down first), 'sleep' and 'wake' (the computer). A child of the desktop app hears
+ * through process.parentPort (Electron), a child of plain Node through process.send (test/desktop.mjs). */
+function told(m) {
+  const type = m && m.type;
+  if (type === 'quit') saveAllAndExit();
+  else if (type === 'sleep' || type === 'wake') sleepClocks(type === 'sleep');
+}
+const tell = process.parentPort ? (m) => process.parentPort.postMessage(m) : process.send ? (m) => process.send(m) : null;
+if (process.parentPort) process.parentPort.on('message', (e) => told(e.data));
+else if (process.send) process.on('message', told);
 loadSpriteWidths(); // the server checks the hero's walk with the same footprints as the browser
-server.listen(PORT, () => console.log(`Teller & Told listening on http://localhost:${PORT}  (${rooms.size} stories loaded)`));
+function listening() {
+  const port = server.address().port;
+  console.log(`Teller & Told listening on http://localhost:${port}  (${rooms.size} stories loaded)`);
+  if (tell) tell({ type: 'ready', port }); // the desktop app learns where to find us
+}
+/* on the player's own computer (the desktop app) the server is there for that computer alone */
+if (DESKTOP) server.listen(PORT, '127.0.0.1', listening);
+else server.listen(PORT, listening);
